@@ -9,10 +9,6 @@ SpiceSharpParser parses SPICE netlists and translates them into ordinary
 It supports broad SPICE, PSpice, and LTspice syntax for .NET Standard 2.0 and
 .NET 8.0.
 
-**Current release:** `3.4.1` is a hardening-only release for experimental
-LTspice A-device integration. It adds fixes and regression coverage without
-adding new A-device families.
-
 For the complete feature and API reference, see the
 [detailed project guide](PROJECT_GUIDE.md).
 
