@@ -95,6 +95,31 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             Assert.True(netlist.Statements[1] is Control);
         }
 
+        [Theory]
+        [InlineData(1, ".ELSE", "Rsecond")]
+        [InlineData(0, ".ELSEIF (1)", "Ralternative")]
+        public void AdjacentIfBlocksSelectTheirOwnBranches(int secondCondition, string alternative, string expectedSecondResistor)
+        {
+            var result = ParseNetlistRaw(
+                false,
+                "Adjacent conditional blocks",
+                ".IF (1)",
+                "Rfirst a 0 1k",
+                ".ENDIF",
+                $".IF ({secondCondition})",
+                "Rsecond b 0 2k",
+                alternative,
+                "Ralternative b 0 3k",
+                ".ENDIF",
+                ".END");
+
+            Assert.Empty(result.ValidationResult.Errors);
+            Assert.Collection(
+                result.FinalModel.Statements,
+                statement => Assert.Equal("Rfirst", Assert.IsType<Component>(statement).Name),
+                statement => Assert.Equal(expectedSecondResistor, Assert.IsType<Component>(statement).Name));
+        }
+
         [Fact]
         public void IfElseIfElse()
         {
