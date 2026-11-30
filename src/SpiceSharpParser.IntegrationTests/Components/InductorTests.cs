@@ -6,6 +6,32 @@ namespace SpiceSharpParser.IntegrationTests.Components
     public class InductorTests : BaseTests
     {
         [Fact]
+        public void CoupledInductorsUseWindingsFromTheirOwnSubcircuitInstance()
+        {
+            var model = GetSpiceSharpModel(
+                "Two independent transformers",
+                ".SUBCKT transformer primary secondary",
+                "L1 primary 0 1m",
+                "L2 secondary 0 1m",
+                "K1 L1 L2 0.5",
+                ".ENDS transformer",
+                "X1 p1 s1 transformer",
+                "X2 p2 s2 transformer",
+                "I1 0 p1 AC 1",
+                "I2 0 p2 AC 2",
+                ".AC LIN 2 1k 2k",
+                ".MEAS AC first FIND VM(s1) AT=1k",
+                ".MEAS AC second FIND VM(s2) AT=1k",
+                ".END");
+
+            RunSimulations(model);
+
+            // Each open secondary has |V| = 2*pi*f*M*|Iprimary|, with M = 0.5 mH.
+            AssertMeasurement(model, "first", Math.PI);
+            AssertMeasurement(model, "second", 2 * Math.PI);
+        }
+
+        [Fact]
         public void When_InductorIC_Expect_Reference()
         {
             double L = 1.0, R = 1.0e3, i0 = 1.0;

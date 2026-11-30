@@ -84,8 +84,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 return null;
             }
 
-            mut.InductorName1 = parameters.Get(0).Value;
-            mut.InductorName2 = parameters.Get(1).Value;
+            mut.InductorName1 = context.NameGenerator.GenerateObjectName(parameters.Get(0).Value);
+            mut.InductorName2 = context.NameGenerator.GenerateObjectName(parameters.Get(1).Value);
 
             context.SetParameter(mut, "k", parameters.Get(2));
 
