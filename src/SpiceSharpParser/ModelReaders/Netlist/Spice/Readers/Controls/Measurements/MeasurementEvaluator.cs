@@ -98,11 +98,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             bool findLast = edgeNumber == EdgeConstants.Last;
             int edgeCount = 0;
             double? lastCrossing = null;
+            bool onInitialThreshold = true;
 
             for (int i = 1; i < data.Count; i++)
             {
                 double x0 = data[i - 1].X;
                 double x1 = data[i].X;
+                double y0 = data[i - 1].Y;
+                double y1 = data[i].Y;
+                onInitialThreshold = onInitialThreshold && y0 == threshold;
 
                 if (td.HasValue && x1 < td.Value)
                 {
@@ -119,36 +123,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                     break;
                 }
 
-                double y0 = data[i - 1].Y - threshold;
-                double y1 = data[i].Y - threshold;
-
-                if (y0 == 0.0 && y1 == 0.0)
+                // Count arrivals at the threshold. A trace starting there has only a departure.
+                bool rising = (y0 < threshold && y1 >= threshold) || (onInitialThreshold && y1 > threshold);
+                bool falling = (y0 > threshold && y1 <= threshold) || (onInitialThreshold && y1 < threshold);
+                bool matchesEdge = edgeType switch
                 {
-                    continue;
-                }
-
-                bool crosses = y0 * y1 < 0 || (y0 == 0.0 && y1 != 0.0) || (y0 != 0.0 && y1 == 0.0);
-
-                if (!crosses)
-                {
-                    continue;
-                }
-
-                bool isRising = y1 > y0;
-
-                bool matchesEdge;
-                switch (edgeType)
-                {
-                    case EdgeType.Rise:
-                        matchesEdge = isRising;
-                        break;
-                    case EdgeType.Fall:
-                        matchesEdge = !isRising;
-                        break;
-                    default:
-                        matchesEdge = true;
-                        break;
-                }
+                    EdgeType.Rise => rising,
+                    EdgeType.Fall => falling,
+                    _ => rising || falling,
+                };
 
                 if (!matchesEdge)
                 {
@@ -157,17 +140,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
 
                 edgeCount++;
 
-                // Linear interpolation to find precise crossing point
-                double crossX;
-                double dy = data[i].Y - data[i - 1].Y;
-                if (Math.Abs(dy) < 1e-30)
+                double crossX = x1;
+                if (y1 != threshold)
                 {
-                    crossX = data[i].X;
-                }
-                else
-                {
-                    double fraction = (threshold - data[i - 1].Y) / dy;
-                    crossX = data[i - 1].X + fraction * (data[i].X - data[i - 1].X);
+                    double fraction = (threshold - y0) / (y1 - y0);
+                    crossX = x0 + fraction * (x1 - x0);
                 }
 
                 if (findLast)

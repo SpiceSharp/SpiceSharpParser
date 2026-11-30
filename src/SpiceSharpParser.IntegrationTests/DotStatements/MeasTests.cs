@@ -187,6 +187,67 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             Assert.True(EqualsWithTol(expected, results[0].Value));
         }
 
+        [Theory]
+        [InlineData("0 2 1", "RISE")]
+        [InlineData("2 0 -1", "FALL")]
+        [InlineData("0 2 1", "CROSS")]
+        public void WhenExactThresholdSampleCountsOnce(string sweep, string edge)
+        {
+            var model = GetSpiceSharpModel(
+                "Monotonic DC sweep through an exact threshold sample",
+                "V1 out 0 0",
+                "R1 out 0 1k",
+                $".DC V1 {sweep}",
+                $".MEAS DC first WHEN V(out)=1 {edge}=1",
+                $".MEAS DC second WHEN V(out)=1 {edge}=2",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "first", 1.0);
+            Assert.False(Assert.Single(model.Measurements["second"]).Success);
+        }
+
+        [Fact]
+        public void WhenExactThresholdSamplesReturnDistinctCrossings()
+        {
+            var model = GetSpiceSharpModel(
+                "Two crossings on exact DC samples",
+                "V1 in 0 0",
+                "B1 out 0 V={(V(in)-1)*(3-V(in))}",
+                "R1 out 0 1k",
+                ".DC V1 0 4 1",
+                ".MEAS DC second WHEN V(out)=0 CROSS=2",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "second", 3.0);
+        }
+
+        [Fact]
+        public void WhenExactThresholdSamplePlateausCountInitialDepartureAndInteriorArrival()
+        {
+            var model = GetSpiceSharpModel(
+                "Initial equality and threshold plateau",
+                "V1 in 0 0",
+                "B1 out 0 V={V(in)*(V(in)-1)*(V(in)-3)*(V(in)-4)}",
+                "R1 out 0 1k",
+                ".DC V1 0 5 1",
+                ".MEAS DC first WHEN V(out)=0 RISE=1",
+                ".MEAS DC falling WHEN V(out)=0 FALL=1",
+                ".MEAS DC second WHEN V(out)=0 CROSS=2",
+                ".MEAS DC anotherRise WHEN V(out)=0 RISE=2",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "first", 1.0);
+            AssertMeasurement(model, "falling", 3.0);
+            AssertMeasurement(model, "second", 3.0);
+            Assert.False(Assert.Single(model.Measurements["anotherRise"]).Success);
+        }
+
         [Fact]
         public void WhenRiseN()
         {
