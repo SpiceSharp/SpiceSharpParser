@@ -72,26 +72,26 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             ifPreprocessor.CaseSettings = subCircuitContext.ReaderSettings.CaseSensitivity;
             ifPreprocessor.Validation = context.Result.ValidationResult;
             ifPreprocessor.EvaluationContext = subCircuitContext.EvaluationContext;
-            subCircuit.Statements = ifPreprocessor.Process(subCircuit.Statements);
+            var instanceStatements = ifPreprocessor.Process(subCircuit.Statements);
 
-            ReadParamControl(subCircuit, subCircuitContext);
-            ReadFuncControl(subCircuit, subCircuitContext);
-            ReadICControl(subCircuit, subCircuitContext);
-            ReadNodeSetControl(subCircuit, subCircuitContext);
-            ReadSubcircuits(subCircuit, subCircuitContext);
+            ReadParamControl(instanceStatements, subCircuitContext);
+            ReadFuncControl(instanceStatements, subCircuitContext);
+            ReadICControl(instanceStatements, subCircuitContext);
+            ReadNodeSetControl(instanceStatements, subCircuitContext);
+            ReadSubcircuits(instanceStatements, subCircuitContext);
 
-            CreateSubcircuitModels(subCircuit, subCircuitContext);
-            CreateSubcircuitComponents(subCircuit, subCircuitContext);
+            CreateSubcircuitModels(instanceStatements, subCircuitContext);
+            CreateSubcircuitComponents(instanceStatements, subCircuitContext);
         }
 
         /// <summary>
         /// Read .PARAM statements.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void ReadParamControl(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void ReadParamControl(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "param"))
+            foreach (Statement statement in statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "param"))
             {
                 subCircuitContext.StatementsReader.Read(statement, subCircuitContext);
             }
@@ -100,11 +100,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Read .IC statements.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void ReadICControl(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void ReadICControl(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "ic"))
+            foreach (Statement statement in statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "ic"))
             {
                 subCircuitContext.StatementsReader.Read(statement, subCircuitContext);
             }
@@ -113,11 +113,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Read .NODESET statements.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void ReadNodeSetControl(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void ReadNodeSetControl(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "nodeset"))
+            foreach (Statement statement in statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "nodeset"))
             {
                 subCircuitContext.StatementsReader.Read(statement, subCircuitContext);
             }
@@ -126,11 +126,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Read .FUNC statements.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void ReadFuncControl(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void ReadFuncControl(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "func"))
+            foreach (Statement statement in statements.Where(s => s is Control && ((Control)s).Name.ToLower() == "func"))
             {
                 subCircuitContext.StatementsReader.Read(statement, subCircuitContext);
             }
@@ -139,11 +139,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Reads .SUBCKT statements.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void ReadSubcircuits(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void ReadSubcircuits(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is SubCircuit))
+            foreach (Statement statement in statements.Where(s => s is SubCircuit))
             {
                 subCircuitContext.StatementsReader.Read((SubCircuit)statement, subCircuitContext);
             }
@@ -152,11 +152,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Creates components for subcircuit.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void CreateSubcircuitComponents(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void CreateSubcircuitComponents(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Component))
+            foreach (Statement statement in statements.Where(s => s is Component))
             {
                 subCircuitContext.StatementsReader.Read((Component)statement, subCircuitContext);
             }
@@ -165,11 +165,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         /// <summary>
         /// Creates models for subcircuit.
         /// </summary>
-        /// <param name="subCircuitDefinition">A subcircuit definition.</param>
+        /// <param name="statements">The statements selected for this instance.</param>
         /// <param name="subCircuitContext">A subcircuit reading context.</param>
-        private void CreateSubcircuitModels(SubCircuit subCircuitDefinition, IReadingContext subCircuitContext)
+        private void CreateSubcircuitModels(Statements statements, IReadingContext subCircuitContext)
         {
-            foreach (Statement statement in subCircuitDefinition.Statements.Where(s => s is Model))
+            foreach (Statement statement in statements.Where(s => s is Model))
             {
                 subCircuitContext.StatementsReader.Read(statement, subCircuitContext);
             }

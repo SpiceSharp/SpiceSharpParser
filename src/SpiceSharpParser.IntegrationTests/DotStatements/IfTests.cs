@@ -330,5 +330,35 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 
             Assert.Equal(2, model.Circuit.Count);
         }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void SubcircuitIfUsesEachInstancesParameters(bool reverseInstanceOrder)
+        {
+            const string firstInstance = "X1 out1 0 load mode=1";
+            const string secondInstance = "X2 out2 0 load mode=2";
+            var model = GetSpiceSharpModel(
+                "Conditional subcircuit instances",
+                ".SUBCKT load p n params: mode=1",
+                ".IF (mode==1)",
+                "Rone p n 1k",
+                ".ELSE",
+                "Rtwo p n 2k",
+                ".ENDIF",
+                ".ENDS load",
+                reverseInstanceOrder ? secondInstance : firstInstance,
+                reverseInstanceOrder ? firstInstance : secondInstance,
+                "I1 0 out1 1m",
+                "I2 0 out2 1m",
+                ".OP",
+                ".SAVE V(out1) V(out2)",
+                ".END");
+
+            var voltages = RunOpSimulation(model, "V(out1)", "V(out2)");
+
+            Assert.Equal(1.0, voltages[0], 9);
+            Assert.Equal(2.0, voltages[1], 9);
+        }
     }
 }
