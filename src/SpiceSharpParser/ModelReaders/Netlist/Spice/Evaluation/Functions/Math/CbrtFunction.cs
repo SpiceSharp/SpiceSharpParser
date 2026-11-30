@@ -18,8 +18,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation.Functions.Math
             }
 
             double x = args[0];
+            if (x == 0.0 || double.IsInfinity(x))
+            {
+                return x;
+            }
 
-            return System.Math.Pow(x, 1.0 / 3.0);
+            double magnitude = System.Math.Abs(x);
+            double root = System.Math.Pow(magnitude, 1.0 / 3.0);
+            // One Newton step corrects roundoff from the approximate exponent.
+            root += (magnitude / (root * root) - root) / 3.0;
+            return x < 0.0 ? -root : root;
         }
     }
 }

@@ -8,6 +8,18 @@ namespace SpiceSharpParser.Tests.Parsers
 {
     public class ExpressionCompatibilityTests
     {
+        [Theory]
+        [InlineData(-0.125, -0.5)]
+        [InlineData(-2.0, -1.2599210498948732)]
+        [InlineData(double.NegativeInfinity, double.NegativeInfinity)]
+        [InlineData(double.NaN, double.NaN)]
+        public void When_CbrtFunctionEvaluates_Expect_RealCubeRoot(double input, double expected)
+        {
+            var function = MathFunctions.CreateCbrt();
+
+            Assert.Equal(expected, function.Logic("cbrt", new[] { input }, null), 12);
+        }
+
         [Fact]
         public void When_FabsFunctionEvaluates_Expect_AbsoluteValue()
         {

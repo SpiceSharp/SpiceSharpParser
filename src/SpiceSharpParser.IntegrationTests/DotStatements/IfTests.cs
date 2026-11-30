@@ -96,6 +96,27 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Theory]
+        [InlineData(-8, -2)]
+        [InlineData(8, 2)]
+        [InlineData(-64, -4)]
+        public void IfSelectsBranchForRealCubeRoot(int input, int root)
+        {
+            var result = ParseNetlistRaw(
+                false,
+                "Cube root in a conditional expression",
+                $".IF (cbrt({input}) == {root})",
+                "Rmatch out 0 1k",
+                ".ELSE",
+                "Rother out 0 2k",
+                ".ENDIF",
+                ".END");
+
+            Assert.Empty(result.ValidationResult.Errors);
+            var resistor = Assert.IsType<Component>(Assert.Single(result.FinalModel.Statements));
+            Assert.Equal("Rmatch", resistor.Name);
+        }
+
+        [Theory]
         [InlineData(1, ".ELSE", "Rsecond")]
         [InlineData(0, ".ELSEIF (1)", "Ralternative")]
         public void AdjacentIfBlocksSelectTheirOwnBranches(int secondCondition, string alternative, string expectedSecondResistor)
