@@ -2818,6 +2818,58 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // =====================================================================
 
         [Fact]
+        public void WhenInterpolatedCrossingBeforeDelayIsExcluded()
+        {
+            var model = GetSpiceSharpModel(
+                "DC ramp crossing before delay",
+                "V1 out 0 0",
+                "R1 out 0 1k",
+                ".DC V1 0 1 1",
+                ".MEAS DC crossing WHEN V(out)=.2 RISE=1 TD=.9",
+                ".END");
+
+            RunSimulations(model);
+
+            Assert.False(Assert.Single(model.Measurements["crossing"]).Success);
+        }
+
+        [Theory]
+        [InlineData("0 2 1", "CROSS=1 FROM=.5 TO=1.75", 1.75)]
+        [InlineData("0 2 1", "CROSS=LAST FROM=.25 TO=1.5", .25)]
+        [InlineData("2 0 -1", "CROSS=1 TD=.25 FROM=.25 TO=.25", .25)]
+        public void WhenInterpolatedCrossingUsesInclusiveBounds(string sweep, string qualifiers, double expected)
+        {
+            var model = GetSpiceSharpModel(
+                "Interpolated crossings at .25 and 1.75",
+                "V1 in 0 0",
+                "B1 out 0 V={V(in)*(2-V(in))}",
+                "R1 out 0 1k",
+                $".DC V1 {sweep}",
+                $".MEAS DC crossing WHEN V(out)=.25 {qualifiers}",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "crossing", expected);
+        }
+
+        [Fact]
+        public void WhenInterpolatedCrossingAtDecimalBoundOnDescendingSweepIsIncluded()
+        {
+            var model = GetSpiceSharpModel(
+                "Descending DC ramp crossing at both window bounds",
+                "V1 out 0 0",
+                "R1 out 0 1k",
+                ".DC V1 1 0 -1",
+                ".MEAS DC crossing WHEN V(out)=.2 FALL=1 FROM=.2 TO=.2",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "crossing", .2);
+        }
+
+        [Fact]
         public void WhenWithTD()
         {
             // Oscillating signal: crosses 0V many times. With TD, skip early crossings.

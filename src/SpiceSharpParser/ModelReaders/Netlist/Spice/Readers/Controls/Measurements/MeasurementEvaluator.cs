@@ -99,6 +99,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             int edgeCount = 0;
             double? lastCrossing = null;
             bool onInitialThreshold = true;
+            double lowerBound = Math.Max(td ?? double.NegativeInfinity, fromX ?? double.NegativeInfinity);
+            double upperBound = toX ?? double.PositiveInfinity;
 
             for (int i = 1; i < data.Count; i++)
             {
@@ -107,21 +109,6 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 double y0 = data[i - 1].Y;
                 double y1 = data[i].Y;
                 onInitialThreshold = onInitialThreshold && y0 == threshold;
-
-                if (td.HasValue && x1 < td.Value)
-                {
-                    continue;
-                }
-
-                if (fromX.HasValue && x1 < fromX.Value)
-                {
-                    continue;
-                }
-
-                if (toX.HasValue && x0 > toX.Value)
-                {
-                    break;
-                }
 
                 // Count arrivals at the threshold. A trace starting there has only a departure.
                 bool rising = (y0 < threshold && y1 >= threshold) || (onInitialThreshold && y1 > threshold);
@@ -138,15 +125,33 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                     continue;
                 }
 
-                edgeCount++;
-
-                double crossX = x1;
-                if (y1 != threshold)
+                double crossX;
+                if (y0 == threshold)
                 {
-                    double fraction = (threshold - y0) / (y1 - y0);
-                    crossX = x0 + fraction * (x1 - x0);
+                    crossX = x0;
+                }
+                else if (y1 == threshold)
+                {
+                    crossX = x1;
+                }
+                else
+                {
+                    // Interpolate from the closer sample to reduce roundoff at an inclusive bound.
+                    double offset0 = threshold - y0;
+                    double offset1 = threshold - y1;
+                    double dx = x1 - x0;
+                    double dy = y1 - y0;
+                    crossX = Math.Abs(offset0) <= Math.Abs(offset1)
+                        ? x0 + (offset0 / dy) * dx
+                        : x1 + (offset1 / dy) * dx;
                 }
 
+                if (!(crossX >= lowerBound && crossX <= upperBound))
+                {
+                    continue;
+                }
+
+                edgeCount++;
                 if (findLast)
                 {
                     lastCrossing = crossX;
