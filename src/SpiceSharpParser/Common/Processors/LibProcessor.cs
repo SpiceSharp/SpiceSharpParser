@@ -219,7 +219,7 @@ namespace SpiceSharpParser.Common.Processors
             string requestedPath = lib.Parameters.Get(0).Value;
             string libPath = PathConverter.Convert(requestedPath);
             bool isAbsolutePath = Path.IsPathRooted(libPath);
-            string libFullPath = isAbsolutePath ? libPath : Path.Combine(currentDirectoryPath, libPath);
+            string libFullPath = isAbsolutePath ? libPath : Path.Combine(lib.SourceDirectory ?? currentDirectoryPath, libPath);
 
             // check if file exists
             if (!File.Exists(libFullPath))

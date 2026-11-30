@@ -29,6 +29,9 @@ namespace SpiceSharpParser.Models.Netlist.Spice.Objects
         /// </summary>
         public ParameterCollection Parameters { get; set; }
 
+        // Relative file references in an included directive retain their original base directory.
+        internal string SourceDirectory { get; set; }
+
         /// <summary>
         /// Gets the end line number.
         /// </summary>
@@ -40,7 +43,7 @@ namespace SpiceSharpParser.Models.Netlist.Spice.Objects
         /// <returns>A clone of the object.</returns>
         public override SpiceObject Clone()
         {
-            return new Control(Name, (ParameterCollection)Parameters.Clone(), LineInfo);
+            return new Control(Name, (ParameterCollection)Parameters.Clone(), LineInfo) { SourceDirectory = SourceDirectory };
         }
 
         /// <summary>

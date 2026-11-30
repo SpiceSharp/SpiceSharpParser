@@ -243,8 +243,10 @@ namespace SpiceSharpParser.Common.Processors
                     }
                 }
 
-                // process includes of include netlist
-                includeModel.Statements = Process(includeModel.Statements, Path.GetDirectoryName(includeFullPath));
+                // Libraries are expanded in a later pass, after these statements have been spliced.
+                var includeDirectory = Path.GetDirectoryName(includeFullPath);
+                SetLibrarySourceDirectory(includeModel.Statements, includeDirectory);
+                includeModel.Statements = Process(includeModel.Statements, includeDirectory);
 
                 // replace statement by the content of the include
                 statements.Replace(include, includeModel.Statements);
@@ -257,6 +259,21 @@ namespace SpiceSharpParser.Common.Processors
                     $"Netlist include at {includeFullPath} could not be read",
                     include.LineInfo);
                 statements.Replace(include, Enumerable.Empty<Statement>());
+            }
+        }
+
+        private static void SetLibrarySourceDirectory(Statements statements, string directory)
+        {
+            foreach (var statement in statements)
+            {
+                if (statement is Control control && control.Name.Equals("lib", StringComparison.OrdinalIgnoreCase))
+                {
+                    control.SourceDirectory = directory;
+                }
+                else if (statement is SubCircuit subCircuit)
+                {
+                    SetLibrarySourceDirectory(subCircuit.Statements, directory);
+                }
             }
         }
 

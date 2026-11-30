@@ -520,6 +520,63 @@ namespace SpiceSharpParser.Tests.Compilation
         }
 
         [Fact]
+        public void CompileText_WhenRootLoadsRelativeLibrary_UsesExplicitWorkingDirectory()
+        {
+            string directory = CreateTempDirectory();
+            string sourceName = Path.Combine(directory, "labels", "root.cir");
+            string libraryPath = Path.Combine(directory, "parts.lib");
+
+            try
+            {
+                File.WriteAllText(libraryPath, Lines(".lib TT", "R1 out 0 1k", ".endl") + Environment.NewLine);
+                string source = Lines("root library lookup", ".lib parts.lib TT", "V1 out 0 1", ".op", ".end");
+                var options = new SpiceCompileOptions { WorkingDirectory = directory };
+
+                SpiceCompilationResult result = SpiceCompiler.CompileText(source, sourceName, options);
+
+                Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+                SpiceDependency library = Assert.Single(result.Dependencies);
+                AssertDependency(library, SpiceDependencyKind.Library, "parts.lib", libraryPath, sourceName, 2);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
+        public void CompileFile_WhenIncludeLoadsRelativeLibrary_UsesIncludingFilesDirectory()
+        {
+            string directory = CreateTempDirectory();
+            string models = Path.Combine(directory, "models");
+            string sourcePath = Path.Combine(directory, "root.cir");
+            string includePath = Path.Combine(models, "top.inc");
+            string libraryPath = Path.Combine(models, "parts.lib");
+
+            try
+            {
+                Directory.CreateDirectory(models);
+                File.WriteAllText(sourcePath, Lines("library lookup", ".include models/top.inc", "V1 out 0 1", ".op", ".end"));
+                File.WriteAllText(includePath, ".lib parts.lib TT" + Environment.NewLine);
+                File.WriteAllText(libraryPath, Lines(".lib TT", "Rlocal out 0 1k", ".endl") + Environment.NewLine);
+                File.WriteAllText(Path.Combine(directory, "parts.lib"), Lines(".lib TT", "Rroot out 0 2k", ".endl") + Environment.NewLine);
+
+                SpiceCompilationResult result = SpiceCompiler.CompileFile(sourcePath);
+
+                Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+                SpiceDependency library = Assert.Single(result.Dependencies, item => item.Kind == SpiceDependencyKind.Library);
+                AssertDependency(library, SpiceDependencyKind.Library, "parts.lib", libraryPath, includePath, 1);
+                Assert.Equal("TT", library.LibrarySection);
+                Assert.Contains(result.Model.Circuit, entity => entity.Name == "Rlocal");
+                Assert.DoesNotContain(result.Model.Circuit, entity => entity.Name == "Rroot");
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [Fact]
         public void CompileFile_WhenIncludedLibraryHasSyntaxError_AttributesDiagnosticToLibraryWithAncestry()
         {
             string directory = CreateTempDirectory();
