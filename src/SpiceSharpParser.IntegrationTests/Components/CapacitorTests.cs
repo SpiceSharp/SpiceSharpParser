@@ -126,6 +126,34 @@ namespace SpiceSharpParser.IntegrationTests.Components
             AssertMeasurement(netlist, "meas_vmax", reference(10e-6));
         }
 
+        [Theory]
+        [InlineData("V(in)", 1e-6)]
+        [InlineData("scale(V(in)) + V(in)", 3e-6)]
+        public void BehavioralCapacitorPreservesUserParameterX(string capacitanceExpression, double expectedCapacitance)
+        {
+            var model = GetSpiceSharpModel(
+                "Behavioral RC circuit with a user parameter named x",
+                ".PARAM x=2",
+                ".FUNC scale(bias) = {x*bias}",
+                "C1 out 0 {" + capacitanceExpression + "}",
+                "Vbias in 0 1u",
+                "Vdrive drive 0 {x}",
+                "Rcharge drive out 1k",
+                ".IC V(out)=0",
+                ".TRAN 1u 1m",
+                ".MEAS TRAN drive_voltage FIND V(drive) AT=1m",
+                ".MEAS TRAN capacitor_voltage FIND V(out) AT=1m",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            Assert.Contains(model.Circuit, entity => entity.Name == "C1");
+            RunSimulations(model);
+
+            double timeConstant = 1e3 * expectedCapacitance;
+            AssertMeasurement(model, "drive_voltage", 2.0);
+            AssertMeasurement(model, "capacitor_voltage", 2.0 * (1.0 - Math.Exp(-1e-3 / timeConstant)));
+        }
+
         [Fact]
         public void When_RCCircuitInTranSimulationBehavioralWithMandN_Expect_Reference()
         {

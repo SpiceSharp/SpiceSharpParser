@@ -4,6 +4,8 @@ using System.Linq;
 using SpiceSharp.Components;
 using SpiceSharp.Components.Capacitors;
 using SpiceSharp.Entities;
+using SpiceSharpBehavioral.Parsers.Nodes;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.Common.Validation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators;
@@ -116,19 +118,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 // CXXXXXXX N1 N2 VALUE
                 var evalContext = context.EvaluationContext;
 
-                var something = parameters[2];
-                string expression;
-
-                if (something is AssignmentParameter asp)
-                {
-                    expression = $"({asp.Value}) * x";
-                }
-                else
-                {
-                    expression = $"({something.Value}) * x";
-                }
-
-                if (evalContext.HaveSpiceProperties(expression))
+                string capacitance = parameters[2].Value;
+                if (evalContext.HaveSpiceProperties(capacitance))
                 {
                     BehavioralCapacitor behavioralCapacitor = new BehavioralCapacitor(name);
                     context.CreateNodes(behavioralCapacitor, parameters.Take(BehavioralCapacitor.BehavioralCapacitorPinCount));
@@ -137,32 +128,27 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                     var nParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "n");
 
                     // the reverse order is intended. Expression defines the capacitance.
-                    expression = MultiplyIfNeeded(expression, ((AssignmentParameter)nParameter)?.Value, ((AssignmentParameter)mParameter)?.Value);
+                    string scaledCapacitance = MultiplyIfNeeded($"({capacitance})", ((AssignmentParameter)nParameter)?.Value, ((AssignmentParameter)mParameter)?.Value);
+                    string chargeExpression = $"{scaledCapacitance} * x";
 
-                    behavioralCapacitor.Parameters.Expression = expression;
-                    behavioralCapacitor.Parameters.ParseAction = (expression) =>
+                    void SetChargeParser(ISimulationWithEvents simulation)
                     {
-                        var parser = context.CreateExpressionResolver(null);
-                        return parser.Resolve(expression);
-                    };
-
-                    evalContext.Parameters.Add("x", new SpiceSharpParser.Common.Evaluation.Expressions.ConstantExpression(1));
-
-                    if (evalContext.HaveFunctions(expression))
-                    {
-                        context.SimulationPreparations.ExecuteActionBeforeSetup((simulation) =>
+                        behavioralCapacitor.Parameters.ParseAction = expression =>
                         {
-                            behavioralCapacitor.Parameters.Expression = expression;
-
-                            behavioralCapacitor.Parameters.ParseAction = (expression) =>
-                            {
-                                var parser = context.CreateExpressionResolver(simulation);
-                                return parser.Resolve(expression);
-                            };
-                        });
+                            var resolver = context.CreateExpressionResolver(simulation);
+                            // SpiceSharp binds this x to the capacitor voltage after netlist parameters are resolved.
+                            return expression == chargeExpression
+                                ? Node.Multiply(resolver.Resolve(scaledCapacitance), Node.Variable("x"))
+                                : resolver.Resolve(expression);
+                        };
                     }
 
-                    evalContext.Parameters.Remove("x");
+                    behavioralCapacitor.Parameters.Expression = chargeExpression;
+                    SetChargeParser(null);
+                    if (evalContext.HaveFunctions(scaledCapacitance))
+                    {
+                        context.SimulationPreparations.ExecuteActionBeforeSetup(SetChargeParser);
+                    }
 
                     return ApplyLtspiceCapacitorParasitics(name, externalParameters, context, parasiticOptions, behavioralCapacitor);
                 }
