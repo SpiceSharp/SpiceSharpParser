@@ -117,6 +117,23 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Theory]
+        [InlineData("3000000000", "3000000000")]
+        [InlineData("-3000000000.75", "-3000000000")]
+        public void IfTruncatesLargeNumbersTowardZero(string input, string expected)
+        {
+            var result = ParseNetlistRaw(
+                false,
+                "Integer truncation outside the 32-bit range",
+                $".IF (int({input}) == {expected})",
+                "Rmatch out 0 1k",
+                ".ENDIF",
+                ".END");
+
+            Assert.Empty(result.ValidationResult.Errors);
+            Assert.Equal("Rmatch", Assert.IsType<Component>(Assert.Single(result.FinalModel.Statements)).Name);
+        }
+
+        [Theory]
         [InlineData(1, ".ELSE", "Rsecond")]
         [InlineData(0, ".ELSEIF (1)", "Ralternative")]
         public void AdjacentIfBlocksSelectTheirOwnBranches(int secondCondition, string alternative, string expectedSecondResistor)

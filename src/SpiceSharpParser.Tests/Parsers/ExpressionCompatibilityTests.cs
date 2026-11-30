@@ -29,6 +29,18 @@ namespace SpiceSharpParser.Tests.Parsers
         }
 
         [Theory]
+        [InlineData(-1.75, -1.0)]
+        [InlineData(3000000000.75, 3000000000.0)]
+        [InlineData(-3000000000.75, -3000000000.0)]
+        [InlineData(1e20, 1e20)]
+        public void When_IntFunctionEvaluates_Expect_TruncationTowardZero(double input, double expected)
+        {
+            var function = MathFunctions.CreateInt();
+
+            Assert.Equal(expected, function.Logic("int", new[] { input }, null));
+        }
+
+        [Theory]
         [InlineData(0.0, 0.0)]
         [InlineData(0.9, 0.8786938680574733)]
         [InlineData(2.0, 0.9995042495646668)]

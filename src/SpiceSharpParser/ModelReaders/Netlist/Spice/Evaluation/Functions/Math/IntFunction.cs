@@ -17,8 +17,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation.Functions.Math
                 throw new ArgumentException("int() function expects one argument");
             }
 
-            double x = args[0];
-            return (int)x;
+            return System.Math.Truncate(args[0]);
         }
     }
 }
