@@ -216,36 +216,57 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
 
                 if (descending ? current.X < targetX : current.X > targetX)
                 {
-                    var previous = data[i - 1];
-                    double fraction = (targetX - previous.X) / (current.X - previous.X);
-                    return previous.Y + fraction * (current.Y - previous.Y);
+                    return InterpolateSegment(data[i - 1], current, targetX);
                 }
             }
 
             return last.Y;
         }
 
+        private static double InterpolateSegment((double X, double Y) previous, (double X, double Y) current, double x)
+        {
+            double fraction = (x - previous.X) / (current.X - previous.X);
+            return previous.Y + fraction * (current.Y - previous.Y);
+        }
+
         private List<(double X, double Y)> GetWindowedData(List<(double X, double Y)> data)
         {
-            if (!Definition.From.HasValue && !Definition.To.HasValue)
+            if (data.Count == 0 || (!Definition.From.HasValue && !Definition.To.HasValue))
             {
                 return data;
             }
 
             var result = new List<(double X, double Y)>();
-            foreach (var point in data)
+            double from = Definition.From ?? double.NegativeInfinity;
+            double to = Definition.To ?? double.PositiveInfinity;
+            if (from > to)
             {
-                if (Definition.From.HasValue && point.X < Definition.From.Value)
-                {
-                    continue;
-                }
+                return result;
+            }
 
-                if (Definition.To.HasValue && point.X > Definition.To.Value)
-                {
-                    break;
-                }
+            bool descending = data[0].X > data[data.Count - 1].X;
+            double start = descending ? to : from;
+            double end = descending ? from : to;
+            int i = data.FindIndex(point => descending ? point.X <= start : point.X >= start);
+            if (i < 0)
+            {
+                return result;
+            }
 
-                result.Add(point);
+            // Add a boundary only when two collected samples bracket it.
+            if (i > 0 && data[i].X != start)
+            {
+                result.Add((start, InterpolateSegment(data[i - 1], data[i], start)));
+            }
+
+            while (i < data.Count && (descending ? data[i].X >= end : data[i].X <= end))
+            {
+                result.Add(data[i++]);
+            }
+
+            if (i > 0 && i < data.Count && data[i - 1].X != end && start != end)
+            {
+                result.Add((end, InterpolateSegment(data[i - 1], data[i], end)));
             }
 
             return result;
@@ -472,9 +493,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             // the slope of the interval (linear interpolation derivative).
             // For interior points where central difference is available, use it
             // for better accuracy.
+            bool descending = windowed[0].X > windowed[windowed.Count - 1].X;
             for (int i = 1; i < windowed.Count; i++)
             {
-                if (windowed[i].X >= targetX)
+                if (descending ? windowed[i].X <= targetX : windowed[i].X >= targetX)
                 {
                     // Compute slope of the interval [i-1, i] containing targetX
                     double dxInterval = windowed[i].X - windowed[i - 1].X;
@@ -487,7 +509,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
 
                     // If targetX is very close to point i and central difference is available, use it
                     double distToI = Math.Abs(windowed[i].X - targetX);
-                    if (distToI < dxInterval * 0.01 && i > 0 && i < windowed.Count - 1)
+                    if (distToI < Math.Abs(dxInterval) * 0.01 && i < windowed.Count - 1)
                     {
                         double dxCentral = windowed[i + 1].X - windowed[i - 1].X;
                         if (Math.Abs(dxCentral) >= 1e-30)

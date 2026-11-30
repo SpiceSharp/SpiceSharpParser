@@ -545,6 +545,26 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // =====================================================================
 
         [Fact]
+        public void DerivOnDescendingDcSweepUsesClippedSamples()
+        {
+            var model = GetSpiceSharpModel(
+                "Derivative on a windowed descending DC sweep",
+                "V1 in 0 0",
+                "B1 out 0 V={V(in)*V(in)}",
+                "R1 out 0 1k",
+                ".DC V1 3 0 -1",
+                ".MEAS DC between_samples DERIV V(out) AT=1.5 FROM=.5 TO=2.5",
+                ".MEAS DC at_sample DERIV V(out) AT=2 FROM=.5 TO=2.5",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "between_samples", 3.0);
+            // The neighboring samples for the central difference are (2.5, 6.5) and (1, 1).
+            AssertMeasurement(model, "at_sample", (6.5 - 1.0) / (2.5 - 1.0));
+        }
+
+        [Fact]
         public void DerivRampVoltage()
         {
             // Linear ramp from 0 to 10V in 10µs. Slope = 1V/µs = 1e6 V/s
@@ -2561,6 +2581,27 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // =====================================================================
         // Group AF: INTEG Additional Cases
         // =====================================================================
+
+        [Theory]
+        [InlineData("0 2 1", "INTEG", "FROM=.5 TO=1.5", 1.0)]
+        [InlineData("0 2 1", "INTEG", "FROM=.25 TO=.75", .25)]
+        [InlineData("0 2 1", "INTEG", "FROM=1.5 TO=3", .875)]
+        [InlineData("2 0 -1", "INTEG", "FROM=.5 TO=1.5", -1.0)]
+        [InlineData("0 2 1", "MAX", "FROM=.5 TO=1.5", 1.5)]
+        public void WindowedDcMeasurementUsesInterpolatedBoundaries(string sweep, string operation, string window, double expected)
+        {
+            var model = GetSpiceSharpModel(
+                "Measurement window on a linear DC ramp",
+                "V1 out 0 0",
+                "R1 out 0 1k",
+                $".DC V1 {sweep}",
+                $".MEAS DC result {operation} V(out) {window}",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "result", expected);
+        }
 
         [Fact]
         public void IntegWithFromToPrecision()
