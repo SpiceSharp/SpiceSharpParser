@@ -79,7 +79,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                                 assignmentParameter.Value));
                     }
                 }
-                else
+                else if (validate)
                 {
                     validation.AddError(
                         ValidationEntrySource.Reader,

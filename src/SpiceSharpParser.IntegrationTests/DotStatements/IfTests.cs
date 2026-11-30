@@ -331,6 +331,78 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             Assert.Equal(2, model.Circuit.Count);
         }
 
+        [Fact]
+        public void InactiveBranchParameterPreservesUnconditionalValue()
+        {
+            var netlist = ParseNetlist(
+                false,
+                true,
+                "Parameter assignment in an inactive branch",
+                ".PARAM pick=1",
+                ".IF (0)",
+                ".PARAM pick=2",
+                ".ENDIF",
+                ".IF (pick==1)",
+                "Rselected out 0 1k",
+                ".ENDIF",
+                ".END");
+
+            Assert.Collection(
+                netlist.Statements,
+                statement => Assert.IsType<Control>(statement),
+                statement => Assert.Equal("Rselected", Assert.IsType<Component>(statement).Name));
+        }
+
+        [Fact]
+        public void LaterUnconditionalParameterOverridesActiveBranchParameter()
+        {
+            var netlist = ParseNetlist(
+                false,
+                true,
+                "Unconditional parameter precedence",
+                ".IF (1)",
+                ".PARAM pick=2",
+                ".PARAM selected=1",
+                ".ENDIF",
+                ".IF (selected==1 && pick==3)",
+                "Rselected out 0 1k",
+                ".ELSE",
+                "Rother out 0 2k",
+                ".ENDIF",
+                ".PARAM pick=3",
+                ".END");
+
+            var resistor = Assert.Single(netlist.Statements, statement => statement is Component);
+            Assert.Equal("Rselected", Assert.IsType<Component>(resistor).Name);
+        }
+
+        [Fact]
+        public void InactiveBranchParameterPreservesSelectedSubcircuitValue()
+        {
+            var model = GetSpiceSharpModel(
+                "Local parameter selected by an instance parameter",
+                ".SUBCKT load p n params: mode=1",
+                ".IF (mode==1)",
+                ".PARAM pick=1",
+                ".ELSEIF (mode==2)",
+                ".PARAM pick=2",
+                ".ELSE",
+                ".PARAM pick=3",
+                ".ENDIF",
+                "Rbase p n 2k",
+                ".IF (pick==2)",
+                "Rparallel p n 2k",
+                ".ENDIF",
+                ".ENDS load",
+                "Xload out 0 load mode=2",
+                "Iload 0 out 1m",
+                ".OP",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.Equal(1.0, RunOpSimulation(model, "V(out)"), 9);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

@@ -31,20 +31,40 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Processors
                 throw new ArgumentNullException(nameof(statements));
             }
 
-            ParamControl paramControl = new ParamControl();
-            foreach (Control param in statements.Where(statement => statement is Control c && c.Name.ToLower() == "param").Cast<Control>())
-            {
-                paramControl.Read(param, EvaluationContext, Validation);
-            }
-
+            ReadUnconditionalParameters(statements);
             return ReadIfs(statements);
         }
 
-        private static int FindFirstMatched(Statements result, int startIndex, string controlToFind)
+        private bool ReadUnconditionalParameters(IEnumerable<Statement> statements, bool validate = true)
+        {
+            var paramControl = new ParamControl();
+            int depth = 0;
+            bool found = false;
+            foreach (var control in statements.OfType<Control>())
+            {
+                switch (control.Name.ToLowerInvariant())
+                {
+                    case "if":
+                        depth++;
+                        break;
+                    case "endif":
+                        depth--;
+                        break;
+                    case "param" when depth == 0:
+                        paramControl.Read(control, EvaluationContext, Validation, validate);
+                        found = true;
+                        break;
+                }
+            }
+
+            return found;
+        }
+
+        private static int FindFirstMatched(Statements result, int startIndex, int endIndex, string controlToFind)
         {
             int ifCount = 0;
 
-            while (startIndex < result.Count)
+            while (startIndex < endIndex)
             {
                 if (result[startIndex] is Control c && c.Name.ToLower() == controlToFind && ifCount == 0)
                 {
@@ -80,7 +100,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Processors
             var result = (Statements)statements.Clone();
 
             // 2. Find matching .ENDIF
-            var matchedEndIfIndex = FindFirstMatched(result, firstIfIndex + 1, "endif");
+            var matchedEndIfIndex = FindFirstMatched(result, firstIfIndex + 1, result.Count, "endif");
 
             if (matchedEndIfIndex == statements.Count)
             {
@@ -90,6 +110,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Processors
 
             // 3. Compute result of .if
             var ifResultStatements = ComputeIfResult(result, firstIfIndex, matchedEndIfIndex);
+            if (ReadUnconditionalParameters(ifResultStatements))
+            {
+                // Later declarations were loaded for forward references and still take precedence.
+                ReadUnconditionalParameters(result.Skip(matchedEndIfIndex + 1), validate: false);
+            }
 
             // 4.Replace .if statements with its result
             result.Replace(firstIfIndex, matchedEndIfIndex, ifResultStatements);
@@ -108,14 +133,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Processors
             Control elseControl = null;
             Control elseIfControl = null;
 
-            var elseControlIndex = FindFirstMatched(result, ifIndex + 1, "else");
-            if (elseControlIndex != result.Count)
+            var elseControlIndex = FindFirstMatched(result, ifIndex + 1, endIfIndex, "else");
+            if (elseControlIndex != endIfIndex)
             {
                 elseControl = result[elseControlIndex] as Control;
             }
 
-            var elseIfControlIndex = FindFirstMatched(result, ifIndex + 1, "elseif");
-            if (elseIfControlIndex != result.Count)
+            var elseIfControlIndex = FindFirstMatched(result, ifIndex + 1, endIfIndex, "elseif");
+            if (elseIfControlIndex != endIfIndex)
             {
                 elseIfControl = result[elseIfControlIndex] as Control;
             }
