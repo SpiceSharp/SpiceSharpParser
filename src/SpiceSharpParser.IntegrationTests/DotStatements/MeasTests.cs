@@ -2640,6 +2640,29 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // Group O: FIND ... AT= Measurements
         // =====================================================================
 
+        [Theory]
+        [InlineData("AT=1", 1)]
+        [InlineData("AT=1.5", 2.5)]
+        [InlineData("AT=0.5", 0.5)]
+        [InlineData("AT=3", 4)]
+        [InlineData("AT=-1", 0)]
+        [InlineData("WHEN V(in)=1.5 FALL=1", 2.5)]
+        public void FindOnDescendingDcSweep(string condition, double expected)
+        {
+            var model = GetSpiceSharpModel(
+                "FIND on a descending DC sweep",
+                "V1 in 0 0",
+                "B1 out 0 V={V(in)*V(in)}",
+                "R1 out 0 1k",
+                ".DC V1 2 0 -1",
+                $".MEAS DC found FIND V(out) {condition}",
+                ".END");
+
+            RunSimulations(model);
+
+            AssertMeasurement(model, "found", expected);
+        }
+
         [Fact]
         public void FindAtConstantVoltage()
         {

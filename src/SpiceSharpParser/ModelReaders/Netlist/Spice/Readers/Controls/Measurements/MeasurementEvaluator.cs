@@ -193,32 +193,36 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 return double.NaN;
             }
 
-            if (targetX <= data[0].X)
+            var first = data[0];
+            var last = data[data.Count - 1];
+            bool descending = first.X > last.X;
+            if (descending ? targetX >= first.X : targetX <= first.X)
             {
-                return data[0].Y;
+                return first.Y;
             }
 
-            if (targetX >= data[data.Count - 1].X)
+            if (descending ? targetX <= last.X : targetX >= last.X)
             {
-                return data[data.Count - 1].Y;
+                return last.Y;
             }
 
             for (int i = 1; i < data.Count; i++)
             {
-                if (data[i].X >= targetX)
+                var current = data[i];
+                if (current.X == targetX)
                 {
-                    double dx = data[i].X - data[i - 1].X;
-                    if (Math.Abs(dx) < 1e-30)
-                    {
-                        return data[i].Y;
-                    }
+                    return current.Y;
+                }
 
-                    double fraction = (targetX - data[i - 1].X) / dx;
-                    return data[i - 1].Y + fraction * (data[i].Y - data[i - 1].Y);
+                if (descending ? current.X < targetX : current.X > targetX)
+                {
+                    var previous = data[i - 1];
+                    double fraction = (targetX - previous.X) / (current.X - previous.X);
+                    return previous.Y + fraction * (current.Y - previous.Y);
                 }
             }
 
-            return data[data.Count - 1].Y;
+            return last.Y;
         }
 
         private List<(double X, double Y)> GetWindowedData(List<(double X, double Y)> data)
