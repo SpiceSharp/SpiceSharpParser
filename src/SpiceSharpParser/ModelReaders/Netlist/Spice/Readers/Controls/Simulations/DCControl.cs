@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using SpiceSharp.Simulations;
 using SpiceSharpParser.Common;
+using SpiceSharpParser.Common.Mathematics;
 using SpiceSharpParser.Common.Validation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Mappings;
@@ -65,7 +65,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
                 var start = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 1));
                 var stop = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 2));
                 var step = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 3));
-                ParameterSweep sweep = new ParameterSweep(statement.Parameters.Get(4 * i).Value, Enumerable.Range(0, (int)((stop - start) / step) + 1).Select(index => start + (index * step)));
+                ParameterSweep sweep = new ParameterSweep(statement.Parameters.Get(4 * i).Value, DcSweep.CreatePoints(start, stop, step));
 
                 sweeps.Add(sweep);
             }

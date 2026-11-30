@@ -1,12 +1,31 @@
 ﻿using System.IO;
 using System.Linq;
 using SpiceSharp.Components;
+using SpiceSharp.Simulations;
 using Xunit;
 
 namespace SpiceSharpParser.IntegrationTests.ModelWriters
 {
     public class CSharpWriterTests : BaseTests
     {
+        [Fact]
+        public void GeneratedDcSweepIncludesDecimalEndpointAndStopsBeforeOffGridEndpoint()
+        {
+            var netlist = ParseNetlistRaw(false,
+                "Generated nested DC sweep",
+                "V1 in 0 0",
+                "V2 out 0 0",
+                ".param CreatePoints=0.1",
+                ".dc V1 0 0.3 {CreatePoints} V2 1 -0.1 -0.5",
+                ".end").FinalModel;
+
+            var simulations = new SpiceSharpCSharpWriter().CreateSimulations(netlist);
+            var dc = Assert.IsType<DC>(Assert.Single(simulations));
+            Assert.Collection(dc.DCParameters.Sweeps,
+                sweep => Assert.Equal(new[] { 0.0, 0.1, 0.2, 0.3 }, Assert.IsType<ParameterSweep>(sweep).Points),
+                sweep => Assert.Equal(new[] { 1.0, 0.5, 0.0 }, Assert.IsType<ParameterSweep>(sweep).Points));
+        }
+
         [Fact]
         public void Example01()
         {

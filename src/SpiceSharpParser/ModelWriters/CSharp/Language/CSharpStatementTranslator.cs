@@ -1,6 +1,10 @@
-﻿using System.Linq;
+﻿using System.IO;
+using System.Linq;
 using System.Text;
+using SpiceSharp.Simulations;
+using SpiceSharpParser.Common.Mathematics;
 using SpiceSharpParser.Lexers.Expressions;
+using SpiceSharpParser.ModelWriters.CSharp.Language;
 using SpiceSharpParser.Parsers.Expression;
 
 namespace SpiceSharpParser.ModelWriters.CSharp
@@ -9,6 +13,9 @@ namespace SpiceSharpParser.ModelWriters.CSharp
     {
         public string GetCSharpCode(CSharpClass @class)
         {
+            bool usesDc = @class.Methods.SelectMany(m => m.Statements).Any(s =>
+                s.Kind == CSharpStatementKind.CreateSimulation && s.Metadata.TryGetValue("type", out var type) && type == nameof(DC));
+            string sweepNamespace = $"SpiceSharp.Generated.{@class.ClassName}";
             var builder = new StringBuilder();
             builder.AppendLine($"using System;");
             builder.AppendLine($"using System.Collections.Generic;");
@@ -18,6 +25,11 @@ namespace SpiceSharpParser.ModelWriters.CSharp
             builder.AppendLine($"using SpiceSharp.Entities;");
             builder.AppendLine($"using SpiceSharpBehavioral.Parsers;");
             builder.AppendLine($"using System.Linq;");
+            if (usesDc)
+            {
+                builder.AppendLine($"using DcSweepSupport = global::{sweepNamespace};");
+            }
+
             builder.AppendLine();
 
             builder.AppendLine($"public class {@class.ClassName}");
@@ -42,6 +54,14 @@ namespace SpiceSharpParser.ModelWriters.CSharp
             }
 
             builder.AppendLine("}");
+
+            if (usesDc)
+            {
+                // Each generated circuit carries the same sweep implementation in its own namespace.
+                using var source = new StreamReader(typeof(DcSweep).Assembly.GetManifestResourceStream(typeof(DcSweep), nameof(DcSweep) + ".cs"));
+                builder.AppendLine();
+                builder.Append(source.ReadToEnd().Replace($"namespace {typeof(DcSweep).Namespace}", $"namespace {sweepNamespace}"));
+            }
 
             return builder.ToString();
         }

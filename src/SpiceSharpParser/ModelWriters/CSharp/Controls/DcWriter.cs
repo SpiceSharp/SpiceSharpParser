@@ -1,6 +1,7 @@
-﻿using SpiceSharp.Simulations;
+﻿using System.Collections.Generic;
+using SpiceSharp.Simulations;
+using SpiceSharpParser.Common.Mathematics;
 using SpiceSharpParser.Models.Netlist.Spice.Objects;
-using System.Collections.Generic;
 using SpiceSharpParser.ModelWriters.CSharp.Language;
 
 namespace SpiceSharpParser.ModelWriters.CSharp.Controls
@@ -35,7 +36,7 @@ namespace SpiceSharpParser.ModelWriters.CSharp.Controls
                 result.Add(
                     new CSharpNewStatement(
                         sweepsId + "_" + i,
-                        @$"new ParameterSweep(""{@object.Parameters.Get(4 * i).Value}"", Enumerable.Range(0, (int)(({stop} - {start}) / {step}) + 1).Select(index => {start} + (index * {step})))")
+                        @$"new ParameterSweep(""{@object.Parameters.Get(4 * i).Value}"", DcSweepSupport::{nameof(DcSweep)}.{nameof(DcSweep.CreatePoints)}({start}, {stop}, {step}))")
                     {
                         Kind = CSharpStatementKind.CreateSimulationInitBefore,
                         Metadata = new Dictionary<string, string>() { { "type", typeof(DC).Name }, { "dependency", dcId } },
