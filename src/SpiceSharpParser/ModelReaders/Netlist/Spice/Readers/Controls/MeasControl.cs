@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SpiceSharp.Simulations;
 using SpiceSharpParser.Common;
+using SpiceSharpParser.Common.Evaluation;
 using SpiceSharpParser.Common.Validation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Mappings;
@@ -54,15 +55,23 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 return;
             }
 
-            var definition = ParseDefinition(statement, context);
-            if (definition == null)
+            var template = ParseDefinition(statement, context);
+            if (template == null)
             {
                 return;
             }
 
-            foreach (var simulation in FilterSimulations(context.Result.Simulations, definition.AnalysisType))
+            // Keep read-time evaluation for fixed measurements. Sweeps bind their parameters during setup.
+            bool stepped = context.SimulationConfiguration.ParameterSweeps.Count > 0
+                || context.SimulationConfiguration.TemperaturesInKelvins.Count > 0;
+            if (!stepped)
             {
-                SetupMeasurement(definition, simulation, context);
+                template.EvaluateQualifiers(context.Evaluator);
+            }
+
+            foreach (var simulation in FilterSimulations(context.Result.Simulations, template.AnalysisType))
+            {
+                SetupMeasurement(stepped ? template.Copy() : template, simulation, context, stepped);
             }
         }
 
@@ -91,10 +100,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             }
         }
 
-        private void SetupMeasurement(MeasurementDefinition definition, ISimulationWithEvents simulation, IReadingContext context)
+        private void SetupMeasurement(MeasurementTemplate definition, ISimulationWithEvents simulation, IReadingContext context, bool stepped)
         {
-            var evaluator = new MeasurementEvaluator(definition);
-
             // Create exports for the signal(s) being measured
             Export primaryExport = null;
             Export findExport = null;
@@ -104,7 +111,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 // PARAM measurements don't need exports - computed from other measurements
                 simulation.EventAfterExecute += (_, __) =>
                 {
-                    ComputeParamMeasurement(definition, simulation.Name, context);
+                    ComputeParamMeasurement(definition, simulation, context);
                 };
                 return;
             }
@@ -149,7 +156,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 }
             }
 
-            // Hook into simulation events for data collection
+            Func<MeasurementResult> compute;
             if (definition.Type == MeasType.TrigTarg)
             {
                 var trigData = new List<(double X, double Y)>();
@@ -171,7 +178,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     }
                 };
 
-                simulation.EventAfterExecute += (_, __) =>
+                compute = () =>
                 {
                     var data = trigExport == targExport ? trigData : targData;
 
@@ -180,21 +187,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     double? targX = MeasurementEvaluator.FindCrossing(
                         data, definition.TargVal, definition.TargEdge, definition.TargEdgeNumber, definition.TargTd, null, null);
 
-                    MeasurementResult result;
-                    if (trigX.HasValue && targX.HasValue)
-                    {
-                        result = new MeasurementResult(definition.Name, targX.Value - trigX.Value, true, "TRIG_TARG", simulation.Name);
-                    }
-                    else
-                    {
-                        result = new MeasurementResult(definition.Name, double.NaN, false, "TRIG_TARG", simulation.Name);
-                    }
-
-                    AddMeasurementResult(context, result);
+                    bool found = trigX.HasValue && targX.HasValue;
+                    double delay = found ? targX.Value - trigX.Value : double.NaN;
+                    return new MeasurementResult(definition.Name, delay, found, "TRIG_TARG", simulation.Name);
                 };
             }
             else
             {
+                var evaluator = new MeasurementEvaluator(definition);
                 simulation.EventExportData += (_, __) =>
                 {
                     double x = GetIndependentVariable(simulation);
@@ -212,12 +212,28 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     }
                 };
 
-                simulation.EventAfterExecute += (_, __) =>
-                {
-                    var result = evaluator.ComputeResult(simulation.Name);
-                    AddMeasurementResult(context, result);
-                };
+                compute = () => evaluator.ComputeResult(simulation.Name);
             }
+
+            simulation.EventAfterExecute += (_, _) =>
+            {
+                // Collection uses only the signals. Resolve qualifiers when consuming this run's samples.
+                if (stepped)
+                {
+                    try
+                    {
+                        var evaluator = context.EvaluationContext.GetSimulationContext(simulation).Evaluator;
+                        definition.EvaluateQualifiers(evaluator);
+                    }
+                    catch (SpiceSharpParserException ex)
+                    {
+                        ReportEvaluationFailure(context, definition, simulation.Name, ex);
+                        return;
+                    }
+                }
+
+                AddMeasurementResult(context, compute());
+            };
         }
 
         private static Parameter GetPrimarySignalParameter(MeasurementDefinition definition)
@@ -293,12 +309,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 });
         }
 
-        private void ComputeParamMeasurement(MeasurementDefinition definition, string simulationName, IReadingContext context)
+        private static void ComputeParamMeasurement(MeasurementDefinition definition, ISimulationWithEvents simulation, IReadingContext context)
         {
+            string simulationName = simulation.Name;
             try
             {
-                // Set measurement values as parameters in the evaluation context
-                var simContext = context.EvaluationContext;
+                // Earlier results are local to this PARAM expression and must not overwrite circuit parameters.
+                var simContext = context.EvaluationContext.GetSimulationContext(simulation);
+                var local = simContext.CreateChildContext(string.Empty, false);
+                local.CircuitContext = simContext.CircuitContext;
                 foreach (var kvp in context.Result.Measurements)
                 {
                     var results = kvp.Value;
@@ -307,31 +326,95 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     MeasurementResult matchingResult = null;
                     lock (results)
                     {
-                        matchingResult = results.LastOrDefault(r => r.SimulationName == simulationName)
-                                         ?? results.LastOrDefault();
+                        matchingResult = results.LastOrDefault(r => r.SimulationName == simulationName);
                     }
 
                     if (matchingResult != null && matchingResult.Success)
                     {
-                        simContext.SetParameter(kvp.Key, matchingResult.Value);
+                        local.SetParameter(kvp.Key, matchingResult.Value);
                     }
                 }
 
-                double value = context.Evaluator.EvaluateDouble(definition.ParamExpression);
+                double value = local.Evaluator.EvaluateDouble(definition.ParamExpression);
                 var result = new MeasurementResult(definition.Name, value, true, "PARAM", simulationName);
                 AddMeasurementResult(context, result);
             }
             catch (Exception ex)
             {
-                context.Result.ValidationResult.AddError(
-                    ValidationEntrySource.Reader,
-                    $".MEAS PARAM '{definition.Name}': Expression evaluation failed — {ex.Message}");
-                var result = new MeasurementResult(definition.Name, double.NaN, false, "PARAM", simulationName);
-                AddMeasurementResult(context, result);
+                ReportEvaluationFailure(context, definition, simulationName, ex);
             }
         }
 
-        private MeasurementDefinition ParseDefinition(Control statement, IReadingContext context)
+        private static void ReportEvaluationFailure(IReadingContext context, MeasurementDefinition definition, string simulationName, Exception error)
+        {
+            string type = definition.Type switch
+            {
+                MeasType.FindAt => "FIND_AT",
+                MeasType.FindWhen => "FIND_WHEN",
+                MeasType.TrigTarg => "TRIG_TARG",
+                _ => definition.Type.ToString().ToUpperInvariant(),
+            };
+
+            lock (context.Result.ValidationResult)
+            {
+                context.Result.ValidationResult.AddError(
+                    ValidationEntrySource.Reader,
+                    $".MEAS {type} '{definition.Name}': Expression evaluation failed in {simulationName} — {error.Message}");
+            }
+
+            AddMeasurementResult(context, new MeasurementResult(definition.Name, double.NaN, false, type, simulationName));
+        }
+
+        // Signals are needed to create exports at read time. Keep the numeric expressions
+        // until the simulation has its own parameter values.
+        private sealed class MeasurementTemplate : MeasurementDefinition
+        {
+            public string AtExpression { get; set; }
+            public string FromExpression { get; set; }
+            public string ToExpression { get; set; }
+            public string WhenValExpression { get; set; }
+            public string WhenEdgeNumberExpression { get; set; }
+            public string WhenTdExpression { get; set; }
+            public string TrigValExpression { get; set; }
+            public string TrigEdgeNumberExpression { get; set; }
+            public string TrigTdExpression { get; set; }
+            public string TargValExpression { get; set; }
+            public string TargEdgeNumberExpression { get; set; }
+            public string TargTdExpression { get; set; }
+
+            // Only scalar qualifiers change per run. Signal parameters are read-only and can be shared.
+            public MeasurementTemplate Copy() => (MeasurementTemplate)MemberwiseClone();
+
+            public void EvaluateQualifiers(IEvaluator evaluator)
+            {
+                double? Evaluate(string expression) => expression == null ? null : evaluator.EvaluateDouble(expression);
+
+                int EdgeNumber(string expression)
+                {
+                    if (string.Equals(expression, "LAST", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return EdgeConstants.Last;
+                    }
+
+                    return Math.Max(1, (int)(Evaluate(expression) ?? 1));
+                }
+
+                At = Evaluate(AtExpression);
+                From = Evaluate(FromExpression);
+                To = Evaluate(ToExpression);
+                WhenVal = Evaluate(WhenValExpression) ?? 0;
+                WhenEdgeNumber = EdgeNumber(WhenEdgeNumberExpression);
+                WhenTd = Evaluate(WhenTdExpression);
+                TrigVal = Evaluate(TrigValExpression) ?? 0;
+                TrigEdgeNumber = EdgeNumber(TrigEdgeNumberExpression);
+                TrigTd = Evaluate(TrigTdExpression);
+                TargVal = Evaluate(TargValExpression) ?? 0;
+                TargEdgeNumber = EdgeNumber(TargEdgeNumberExpression);
+                TargTd = Evaluate(TargTdExpression);
+            }
+        }
+
+        private MeasurementTemplate ParseDefinition(Control statement, IReadingContext context)
         {
             // Syntax: .MEAS <analysis_type> <name> <measurement_spec>
             // Parameters[0] = analysis type (TRAN, AC, DC, OP, NOISE)
@@ -341,7 +424,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             string analysisType = statement.Parameters[0].Value.ToUpper();
             string measName = statement.Parameters[1].Value;
 
-            var definition = new MeasurementDefinition
+            var definition = new MeasurementTemplate
             {
                 Name = measName,
                 AnalysisType = analysisType,
@@ -375,7 +458,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 case "TRIG":
                     return ParseTrigTarg(definition, specParams, context);
                 case "WHEN":
-                    return ParseWhen(definition, specParams, context);
+                    return ParseWhen(definition, specParams);
                 case "FIND":
                     return ParseFindWhen(definition, specParams, context);
                 case "MIN":
@@ -402,7 +485,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             }
         }
 
-        private MeasurementDefinition ParseTrigTarg(MeasurementDefinition definition, List<Parameter> specParams, IReadingContext context)
+        private MeasurementTemplate ParseTrigTarg(MeasurementTemplate definition, List<Parameter> specParams, IReadingContext context)
         {
             // .MEAS TRAN name TRIG <signal> VAL=<v> [RISE|FALL|CROSS=<n>] [TD=<t>]
             //                  TARG <signal> VAL=<v> [RISE|FALL|CROSS=<n>] [TD=<t>]
@@ -428,23 +511,23 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
 
             // Parse trigger section: TRIG <signal> [VAL=<v>] [RISE|FALL|CROSS=<n>] [TD=<t>]
             var trigParams = specParams.GetRange(1, targIndex - 1);
-            ParseThresholdSection(trigParams, out Parameter trigSignal, out double trigVal, out EdgeType trigEdge, out int trigEdgeNum, out double? trigTd, context);
+            ParseThresholdSection(trigParams, out Parameter trigSignal, out string trigVal, out EdgeType trigEdge, out string trigEdgeNum, out string trigTd);
 
             definition.TrigSignal = trigSignal;
-            definition.TrigVal = trigVal;
+            definition.TrigValExpression = trigVal;
             definition.TrigEdge = trigEdge;
-            definition.TrigEdgeNumber = trigEdgeNum;
-            definition.TrigTd = trigTd;
+            definition.TrigEdgeNumberExpression = trigEdgeNum;
+            definition.TrigTdExpression = trigTd;
 
             // Parse target section: TARG <signal> [VAL=<v>] [RISE|FALL|CROSS=<n>] [TD=<t>]
             var targParams = specParams.GetRange(targIndex + 1, specParams.Count - targIndex - 1);
-            ParseThresholdSection(targParams, out Parameter targSignal, out double targVal, out EdgeType targEdge, out int targEdgeNum, out double? targTd, context);
+            ParseThresholdSection(targParams, out Parameter targSignal, out string targVal, out EdgeType targEdge, out string targEdgeNum, out string targTd);
 
             definition.TargSignal = targSignal;
-            definition.TargVal = targVal;
+            definition.TargValExpression = targVal;
             definition.TargEdge = targEdge;
-            definition.TargEdgeNumber = targEdgeNum;
-            definition.TargTd = targTd;
+            definition.TargEdgeNumberExpression = targEdgeNum;
+            definition.TargTdExpression = targTd;
 
             return definition;
         }
@@ -452,16 +535,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
         private void ParseThresholdSection(
             List<Parameter> parameters,
             out Parameter signal,
-            out double val,
+            out string val,
             out EdgeType edge,
-            out int edgeNumber,
-            out double? td,
-            IReadingContext context)
+            out string edgeNumber,
+            out string td)
         {
             signal = null;
-            val = 0;
+            val = null;
             edge = EdgeType.Cross;
-            edgeNumber = 1;
+            edgeNumber = null;
             td = null;
 
             foreach (var param in parameters)
@@ -471,22 +553,22 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     switch (ap.Name.ToUpper())
                     {
                         case "VAL":
-                            val = context.Evaluator.EvaluateDouble(ap.Value);
+                            val = ap.Value;
                             break;
                         case "RISE":
                             edge = EdgeType.Rise;
-                            edgeNumber = ParseEdgeNumber(ap.Value, context);
+                            edgeNumber = ap.Value;
                             break;
                         case "FALL":
                             edge = EdgeType.Fall;
-                            edgeNumber = ParseEdgeNumber(ap.Value, context);
+                            edgeNumber = ap.Value;
                             break;
                         case "CROSS":
                             edge = EdgeType.Cross;
-                            edgeNumber = ParseEdgeNumber(ap.Value, context);
+                            edgeNumber = ap.Value;
                             break;
                         case "TD":
-                            td = context.Evaluator.EvaluateDouble(ap.Value);
+                            td = ap.Value;
                             break;
                     }
                 }
@@ -501,18 +583,18 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             }
         }
 
-        private MeasurementDefinition ParseWhen(MeasurementDefinition definition, List<Parameter> specParams, IReadingContext context)
+        private MeasurementTemplate ParseWhen(MeasurementTemplate definition, List<Parameter> specParams)
         {
             // .MEAS TRAN name WHEN V(out)=0.5 [RISE|FALL|CROSS=<n>]
             // .MEAS TRAN name WHEN V(out) VAL=0.5 [RISE|FALL|CROSS=<n>]
             definition.Type = MeasType.When;
 
-            ParseWhenCondition(specParams, 1, definition, context);
+            ParseWhenCondition(specParams, 1, definition);
 
             return definition;
         }
 
-        private MeasurementDefinition ParseFindWhen(MeasurementDefinition definition, List<Parameter> specParams, IReadingContext context)
+        private MeasurementTemplate ParseFindWhen(MeasurementTemplate definition, List<Parameter> specParams, IReadingContext context)
         {
             // .MEAS TRAN name FIND V(out) WHEN V(in)=0.5 [RISE|FALL|CROSS=<n>]
             // .MEAS TRAN name FIND V(out) AT=5m
@@ -572,20 +654,20 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 // FIND ... AT= form
                 definition.Type = MeasType.FindAt;
                 var atParam = (AssignmentParameter)specParams[atIndex];
-                definition.At = context.Evaluator.EvaluateDouble(atParam.Value);
+                definition.AtExpression = atParam.Value;
             }
             else
             {
                 // FIND ... WHEN form
                 definition.Type = MeasType.FindWhen;
                 var whenParams = specParams.GetRange(whenIndex, specParams.Count - whenIndex);
-                ParseWhenCondition(whenParams, 1, definition, context);
+                ParseWhenCondition(whenParams, 1, definition);
             }
 
             return definition;
         }
 
-        private void ParseWhenCondition(List<Parameter> specParams, int startIndex, MeasurementDefinition definition, IReadingContext context)
+        private void ParseWhenCondition(List<Parameter> specParams, int startIndex, MeasurementTemplate definition)
         {
             if (startIndex >= specParams.Count)
             {
@@ -611,14 +693,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     }
 
                     definition.WhenSignal = new BracketParameter(ap.Name, signalParams, null);
-                    definition.WhenVal = context.Evaluator.EvaluateDouble(ap.Value);
                 }
                 else
                 {
                     // Simple assignment: just treat name as signal name
                     definition.WhenSignal = new WordParameter(ap.Name, null);
-                    definition.WhenVal = context.Evaluator.EvaluateDouble(ap.Value);
                 }
+
+                definition.WhenValExpression = ap.Value;
             }
             else if (param is BracketParameter bp)
             {
@@ -639,35 +721,35 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     switch (edgeAp.Name.ToUpper())
                     {
                         case "VAL":
-                            definition.WhenVal = context.Evaluator.EvaluateDouble(edgeAp.Value);
+                            definition.WhenValExpression = edgeAp.Value;
                             break;
                         case "RISE":
                             definition.WhenEdge = EdgeType.Rise;
-                            definition.WhenEdgeNumber = ParseEdgeNumber(edgeAp.Value, context);
+                            definition.WhenEdgeNumberExpression = edgeAp.Value;
                             break;
                         case "FALL":
                             definition.WhenEdge = EdgeType.Fall;
-                            definition.WhenEdgeNumber = ParseEdgeNumber(edgeAp.Value, context);
+                            definition.WhenEdgeNumberExpression = edgeAp.Value;
                             break;
                         case "CROSS":
                             definition.WhenEdge = EdgeType.Cross;
-                            definition.WhenEdgeNumber = ParseEdgeNumber(edgeAp.Value, context);
+                            definition.WhenEdgeNumberExpression = edgeAp.Value;
                             break;
                         case "TD":
-                            definition.WhenTd = context.Evaluator.EvaluateDouble(edgeAp.Value);
+                            definition.WhenTdExpression = edgeAp.Value;
                             break;
                         case "FROM":
-                            definition.From = context.Evaluator.EvaluateDouble(edgeAp.Value);
+                            definition.FromExpression = edgeAp.Value;
                             break;
                         case "TO":
-                            definition.To = context.Evaluator.EvaluateDouble(edgeAp.Value);
+                            definition.ToExpression = edgeAp.Value;
                             break;
                     }
                 }
             }
         }
 
-        private MeasurementDefinition ParseStatistical(MeasurementDefinition definition, MeasType type, List<Parameter> specParams, IReadingContext context)
+        private MeasurementTemplate ParseStatistical(MeasurementTemplate definition, MeasType type, List<Parameter> specParams, IReadingContext context)
         {
             // .MEAS TRAN name MAX V(out) [FROM=<t1>] [TO=<t2>]
             definition.Type = type;
@@ -681,10 +763,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     switch (ap.Name.ToUpper())
                     {
                         case "FROM":
-                            definition.From = context.Evaluator.EvaluateDouble(ap.Value);
+                            definition.FromExpression = ap.Value;
                             break;
                         case "TO":
-                            definition.To = context.Evaluator.EvaluateDouble(ap.Value);
+                            definition.ToExpression = ap.Value;
                             break;
                     }
                 }
@@ -705,7 +787,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             return definition;
         }
 
-        private MeasurementDefinition ParseDeriv(MeasurementDefinition definition, List<Parameter> specParams, IReadingContext context)
+        private MeasurementTemplate ParseDeriv(MeasurementTemplate definition, List<Parameter> specParams, IReadingContext context)
         {
             // .MEAS TRAN name DERIV V(out) AT=<t>
             // .MEAS TRAN name DERIV V(out) WHEN V(in)=0.5
@@ -732,13 +814,13 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     switch (ap.Name.ToUpper())
                     {
                         case "AT":
-                            definition.At = context.Evaluator.EvaluateDouble(ap.Value);
+                            definition.AtExpression = ap.Value;
                             break;
                         case "FROM":
-                            definition.From = context.Evaluator.EvaluateDouble(ap.Value);
+                            definition.FromExpression = ap.Value;
                             break;
                         case "TO":
-                            definition.To = context.Evaluator.EvaluateDouble(ap.Value);
+                            definition.ToExpression = ap.Value;
                             break;
                     }
                 }
@@ -760,9 +842,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             {
                 // DERIV ... WHEN form: find crossing point, then compute derivative there
                 var whenParams = specParams.GetRange(whenIndex, specParams.Count - whenIndex);
-                ParseWhenCondition(whenParams, 1, definition, context);
+                ParseWhenCondition(whenParams, 1, definition);
             }
-            else if (!definition.At.HasValue)
+            else if (definition.AtExpression == null)
             {
                 context.Result.ValidationResult.AddError(
                     ValidationEntrySource.Reader,
@@ -773,17 +855,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             return definition;
         }
 
-        private static int ParseEdgeNumber(string value, IReadingContext context)
-        {
-            if (value.Equals("LAST", StringComparison.OrdinalIgnoreCase))
-            {
-                return EdgeConstants.Last;
-            }
-
-            return Math.Max(1, (int)context.Evaluator.EvaluateDouble(value));
-        }
-
-        private MeasurementDefinition ParseParam(MeasurementDefinition definition, List<Parameter> specParams)
+        private MeasurementTemplate ParseParam(MeasurementTemplate definition, List<Parameter> specParams)
         {
             // .MEAS TRAN name PARAM='expression' or PARAM {expression}
             definition.Type = MeasType.Param;

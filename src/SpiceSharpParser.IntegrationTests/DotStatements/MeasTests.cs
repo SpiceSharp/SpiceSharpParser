@@ -948,6 +948,150 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // Group M: .STEP Interaction
         // =====================================================================
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void StepMeasurementsUseTheActiveSimulationParameters(bool parallel)
+        {
+            var model = GetSpiceSharpModel(
+                "FIND and PARAM follow the active step",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".STEP PARAM vlim LIST 1 2",
+                ".DC V1 0 3 1",
+                ".MEAS DC vmeasure FIND V(in) AT={vlim}",
+                ".MEAS DC twice PARAM='vlim*2'",
+                ".MEAS DC combined PARAM='vmeasure+twice+vlim'",
+                ".END");
+
+            if (parallel)
+            {
+                Parallel.ForEach(model.Simulations, sim => sim.InvokeEvents(sim.Run(model.Circuit, -1)).ToArray());
+            }
+            else
+            {
+                RunSimulations(model);
+            }
+
+            var simulations = model.Simulations.ToArray();
+            Assert.Equal(2, simulations.Length);
+            for (int i = 0; i < simulations.Length; i++)
+            {
+                double limit = i + 1;
+                AssertStep("vmeasure", limit);
+                AssertStep("twice", 2 * limit);
+                AssertStep("combined", 4 * limit);
+
+                void AssertStep(string name, double expected)
+                {
+                    var result = Assert.Single(model.Measurements[name], r => r.SimulationName == simulations[i].Name);
+                    Assert.True(result.Success);
+                    Assert.Equal(expected, result.Value, 10);
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData("FIND V(in) AT={limit}", 2, 3)]
+        [InlineData("AVG V(in) FROM={n} TO={n+1}", 1.5, 2.5)]
+        [InlineData("DERIV V(out) AT={n}", 2, 4)]
+        [InlineData("WHEN V(in)={n} RISE=1", 1, 2)]
+        [InlineData("FIND V(out) WHEN V(in) VAL={n}", 1, 4)]
+        [InlineData("TRIG V(in) VAL={n} TARG V(in) VAL={2*n}", 1, 2)]
+        [InlineData("TRIG V(in) VAL=0 TARG V(curve) VAL=0 CROSS={n}", 1, 3)]
+        [InlineData("WHEN V(curve)=0 CROSS={n}", 1, 3)]
+        [InlineData("WHEN V(curve)=0 TD={n}", 1, 3)]
+        public void StepMeasurementsResolveQualifiersPerSimulation(string specification, double first, double second)
+        {
+            var model = GetSpiceSharpModel(
+                "Stepped measurement qualifiers",
+                "V1 in 0 0",
+                "B1 out 0 V={V(in)*V(in)}",
+                "B2 curve 0 V={(V(in)-1)*(3-V(in))}",
+                ".STEP PARAM n LIST 1 2",
+                ".PARAM limit={n+1}",
+                ".DC V1 0 4 1",
+                $".MEAS DC measured {specification}",
+                ".END");
+
+            RunSimulations(model);
+
+            var results = model.Measurements["measured"];
+            Assert.All(results, result => Assert.True(result.Success));
+            Assert.Collection(results,
+                result => Assert.Equal(first, result.Value, 10),
+                result => Assert.Equal(second, result.Value, 10));
+        }
+
+        [Fact]
+        public void StepMeasurementsUseTheActiveTemperature()
+        {
+            var model = GetSpiceSharpModel(
+                "Measurements at two temperatures",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".TEMP 10 20",
+                ".DC V1 0 3 1",
+                ".MEAS DC sample FIND V(in) AT={TEMP/10}",
+                ".MEAS DC doubled PARAM='sample+TEMP/10'",
+                ".END");
+
+            RunSimulations(model);
+
+            Assert.Equal(new[] { 1.0, 2.0 }, model.Measurements["sample"].Select(r => r.Value));
+            Assert.Equal(new[] { 2.0, 4.0 }, model.Measurements["doubled"].Select(r => r.Value));
+        }
+
+        [Fact]
+        public void StepMeasurementsReportInvalidQualifiersWithoutStoppingOtherMeasurements()
+        {
+            var model = GetSpiceSharpModel(
+                "Invalid stepped measurement",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".STEP PARAM n LIST 1 2",
+                ".DC V1 0 3 1",
+                ".MEAS DC invalid FIND V(in) AT={n+unknown}",
+                ".MEAS DC valid PARAM='2*n'",
+                ".END");
+
+            RunSimulations(model);
+
+            Assert.True(model.ValidationResult.HasError);
+            Assert.Equal(2, model.Measurements["invalid"].Count);
+            Assert.All(model.Measurements["invalid"], result =>
+            {
+                Assert.False(result.Success);
+                Assert.Equal("FIND_AT", result.MeasurementType);
+                Assert.True(double.IsNaN(result.Value));
+            });
+            Assert.Equal(new[] { 2.0, 4.0 }, model.Measurements["valid"].Select(r => r.Value));
+        }
+
+        [Fact]
+        public void StepMeasurementsDoNotReuseEarlierStepsInParam()
+        {
+            var model = GetSpiceSharpModel(
+                "Only the first step reaches the threshold",
+                "V1 in 0 1",
+                "R2 in out {r}",
+                "R3 out 0 1k",
+                ".STEP PARAM r LIST 1k 4k",
+                ".DC V1 0 3 1",
+                ".MEAS DC crossing WHEN V(out)=1 RISE=1",
+                ".MEAS DC doubled PARAM='crossing*2'",
+                ".END");
+
+            RunSimulations(model);
+
+            var results = model.Measurements["doubled"];
+            Assert.True(results[0].Success);
+            Assert.Equal(4, results[0].Value, 10);
+            Assert.False(model.Measurements["crossing"][1].Success);
+            Assert.False(results[1].Success);
+            Assert.True(double.IsNaN(results[1].Value));
+        }
+
         [Fact]
         public void MeasWithStepList()
         {
