@@ -8,6 +8,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
     /// </summary>
     public class CurrentExport : Export
     {
+        private RealPropertyExport _drainCurrent;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CurrentExport"/> class.
         /// </summary>
@@ -58,34 +60,31 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// </returns>
         public override double Extract()
         {
-             if (ExportRealImpl != null)
+            if (ExportRealImpl != null)
             {
-                if (!ExportRealImpl.IsValid)
+                if (ExportRealImpl.IsValid)
                 {
-                    if (ExceptionsEnabled)
-                    {
-                        throw new SpiceSharpParserException($"Current export {Name} is invalid");
-                    }
-
-                    return double.NaN;
+                    return ExportRealImpl.Value;
                 }
 
-                return ExportRealImpl.Value;
+                // SpiceSharp exposes FET drain current as "id" instead of "i".
+                _drainCurrent ??= new RealPropertyExport(Simulation, Source, "id");
+                if (_drainCurrent.IsValid)
+                {
+                    return _drainCurrent.Value;
+                }
             }
-            else
+            else if (ExportImpl.IsValid)
             {
-                if (!ExportImpl.IsValid)
-                {
-                    if (ExceptionsEnabled)
-                    {
-                        throw new SpiceSharpParserException($"Current export {Name} is invalid");
-                    }
-
-                    return double.NaN;
-                }
-
                 return ExportImpl.Value.Real;
             }
+
+            if (ExceptionsEnabled)
+            {
+                throw new SpiceSharpParserException($"Current export {Name} is invalid");
+            }
+
+            return double.NaN;
         }
     }
 }

@@ -4537,7 +4537,9 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "VOUT_DC", 0.0, 1e-06);
+        // With the capacitors open, finite gain (1e5) and 1 MΩ output resistors
+        // leave a 2.471 mV offset at the 2.5 V common-mode input.
+        AssertMeasurementNear(result, "VOUT_DC", 2.47104547e-3, 1e-06);
         AssertMeasurementNear(result, "GAIN_1K", 26.444, 1.0);
         AssertMeasurementBetween(result, "GAIN_50K", 20.0, 26.0);
     }
@@ -5751,6 +5753,9 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
+        AssertMeasurementNear(result, "id", 513.206e-6, 1e-6);
+        AssertMeasurementNear(result, "vgs", 1.5, 1e-6);
+        AssertMeasurementNear(result, "vds", 2.368, 1e-3);
         AssertMeasurementBetween(result, "low_gain_db", 20.0, 26.0);
         AssertMeasurementBetween(result, "phase_1k", (-10.0), 10.0);
     }

@@ -1247,6 +1247,27 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Fact]
+        public void OperatingPointCurrentProbeReadsMosfetDrainCurrent()
+        {
+            var model = GetSpiceSharpModel(
+                "NMOS in saturation",
+                "VD drain 0 3",
+                "VG gate 0 2",
+                "M1 drain gate 0 0 nmod W=20u L=1u",
+                ".MODEL nmod NMOS(LEVEL=1 VTO=1 KP=100u)",
+                ".OP",
+                ".MEAS OP drain_current PARAM='i(m1)'",
+                ".MEAS OP supply_current PARAM='i(VD)'",
+                ".END");
+
+            RunSimulations(model);
+
+            // Id = KP / 2 * W/L * (Vgs - Vto)^2.
+            AssertMeasurement(model, "drain_current", 1e-3);
+            AssertMeasurement(model, "supply_current", -1e-3);
+        }
+
+        [Fact]
         public void NonFiniteSamplesCannotProduceExtremaOrASinglePointIntegral()
         {
             var model = GetSpiceSharpModel(
