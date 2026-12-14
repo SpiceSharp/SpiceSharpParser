@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using SpiceSharp;
 using Xunit;
 
 namespace SpiceSharpParser.IntegrationTests.DotStatements
@@ -38,6 +39,40 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             }
 
             AssertMeasurement(model, "peak", points.Max(point => point.Y));
+        }
+
+        [Fact]
+        public void PrintNoiseMatchesThermalNoiseOfRcLowPass()
+        {
+            var model = GetSpiceSharpModel(
+                "Thermal noise of an RC low-pass filter",
+                "V1 in 0 0 AC 1",
+                "R1 in out 1k",
+                "C1 out 0 1u",
+                ".NOISE V(out) V1 DEC 1 10 1k",
+                ".PRINT NOISE",
+                ".END");
+
+            RunSimulations(model);
+
+            // The resistor contributes 4kTR in V²/Hz. Only the output density is filtered.
+            const double resistance = 1e3;
+            const double capacitance = 1e-6;
+            const double inputDensity = 4 * Constants.Boltzmann * Constants.ReferenceTemperature * resistance;
+            const double relativeTolerance = 1e-8;
+
+            var print = Assert.Single(model.Prints);
+            double[] frequencies = { 10, 100, 1000 };
+            Assert.Equal(frequencies.Length, print.Rows.Count);
+            for (int i = 0; i < frequencies.Length; i++)
+            {
+                double omegaRC = 2 * Math.PI * frequencies[i] * resistance * capacitance;
+                double outputDensity = inputDensity / (1 + omegaRC * omegaRC);
+                var columns = print.Rows[i].Columns;
+                Assert.Equal(frequencies[i], columns[0], 9);
+                Assert.Equal(outputDensity, columns[1], outputDensity * relativeTolerance);
+                Assert.Equal(inputDensity, columns[2], inputDensity * relativeTolerance);
+            }
         }
 
         [Fact]
