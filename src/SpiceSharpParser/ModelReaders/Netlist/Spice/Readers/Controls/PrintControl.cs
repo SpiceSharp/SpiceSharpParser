@@ -69,9 +69,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             }
         }
 
-        private static void CreateRowInPrint(ref int rowIndex, ISimulationWithEvents simulation, IReadingContext context, object eventArgs, List<Export> exports, Print print)
+        private static void CreateRowInPrint(ISimulationWithEvents simulation, List<Export> exports, Print print)
         {
-            Row row = new Row(rowIndex++);
+            var row = new Row(print.Rows.Count);
 
             double x = 0;
 
@@ -102,7 +102,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                     double val = exports[i].Extract();
                     row.Columns.Add(val);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     row.Columns.Add(double.NaN);
                 }
@@ -129,23 +129,34 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
 
         private void CreatePrint(string printImage, ParameterCollection parameters, IReadingContext context, ISimulationWithEvents simulation, string firstColumnName, bool filterSpecified)
         {
-            var print = new Print(simulation.Name);
+            var exports = GenerateExports(parameters, simulation, context);
 
-            // Create column names
-            if (!string.IsNullOrEmpty(firstColumnName))
+            Print CreateTable()
             {
-                print.ColumnNames.Add(firstColumnName);
+                var table = new Print(simulation.Name);
+                if (!string.IsNullOrEmpty(firstColumnName))
+                {
+                    table.ColumnNames.Add(firstColumnName);
+                }
+
+                foreach (var export in exports)
+                {
+                    table.ColumnNames.Add(export.Name);
+                }
+
+                return table;
             }
 
-            List<Export> exports = GenerateExports(parameters, simulation, context);
-            for (var i = 0; i < exports.Count; i++)
+            // A completed table belongs to the result history, including its filtered headers.
+            Print current = null;
+            simulation.EventBeforeExecute += (_, _) => current = null;
+            simulation.EventExportData += (_, _) => CreateRowInPrint(simulation, exports, current ??= CreateTable());
+            simulation.EventAfterExecute += (_, _) =>
             {
-                print.ColumnNames.Add(exports[i].Name);
-            }
-
-            int rowIndex = 0;
-            simulation.EventExportData += (_, args) => CreateRowInPrint(ref rowIndex, simulation, context, args, exports, print);
-            simulation.EventAfterExecute += (_, _) => AddPrintToResultIfValid(printImage, context, print, simulation, filterSpecified);
+                var completed = current ?? CreateTable();
+                current = null;
+                AddPrintToResultIfValid(printImage, context, completed, simulation, filterSpecified);
+            };
         }
 
         private void AddPrintToResultIfValid(string printImage, IReadingContext context, Print print, ISimulationWithEvents simulation, bool filterSpecified)
@@ -156,14 +167,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
 
                 if (print.Rows.Count == 0 || print.Rows[0].Columns.Count == (simulation is OP ? 0 : 1))
                 {
-                    context.Result.ValidationResult.AddError(ValidationEntrySource.Reader, $"{printImage} is not valid for: {simulation.Name}");
-                }
-                else
-                {
-                    context.Result.Prints.Add(print);
+                    lock (context.Result.ValidationResult)
+                    {
+                        context.Result.ValidationResult.AddError(ValidationEntrySource.Reader, $"{printImage} is not valid for: {simulation.Name}");
+                    }
+
+                    return;
                 }
             }
-            else
+
+            lock (context.Result.Prints)
             {
                 context.Result.Prints.Add(print);
             }

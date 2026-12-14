@@ -37,7 +37,9 @@ branch-current unknown that MNA created for voltage source `V1`.
 
 ## Output Format
 
-Each `.PRINT` creates a `Print` object in `model.Prints`. The first column contains the independent variable (time for TRAN, frequency for AC, sweep value for DC). Subsequent columns contain the requested signals.
+Each matching simulation execution appends a separate `Print` table to `model.Prints` for each `.PRINT` statement. Row indices start at zero in every table. Running the same simulation again leaves earlier tables unchanged.
+
+The first column contains time for TRAN, frequency for AC, or the sweep value for DC. The remaining columns contain the requested signals. OP tables contain only signal columns.
 
 ## Typical Usage
 
@@ -53,14 +55,21 @@ R1 IN 0 10
 ## C# API
 
 ```csharp
+using SpiceSharpParser.Common;
+
 var model = reader.Read(parseResult.FinalModel);
+
+foreach (var simulation in model.Simulations)
+{
+    simulation.Execute(model.Circuit);
+}
 
 foreach (var print in model.Prints)
 {
     Console.WriteLine(print.Name);
     foreach (var row in print.Rows)
     {
-        Console.WriteLine(string.Join(", ", row.Columns.Select(c => c.Value)));
+        Console.WriteLine(string.Join(", ", row.Columns));
     }
 }
 ```

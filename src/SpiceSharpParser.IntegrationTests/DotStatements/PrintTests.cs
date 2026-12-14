@@ -1,3 +1,5 @@
+using System.Linq;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Prints;
 using Xunit;
 
@@ -5,6 +7,71 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 {
     public class PrintTests : BaseTests
     {
+        [Fact]
+        public void RepeatedExecutionKeepsPrintsAndMeasurementsIndependent()
+        {
+            var model = GetSpiceSharpModel(
+                "Each execution has three samples and one rising edge",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".DC V1 0 2 1",
+                ".PRINT DC V(in)",
+                ".MEAS DC two WHEN V(in)=1 RISE=2",
+                ".END");
+
+            var simulation = Assert.Single(model.Simulations);
+            simulation.Execute(model.Circuit);
+            var first = Assert.Single(model.Prints);
+            Assert.Equal(3, first.Rows.Count);
+
+            simulation.Execute(model.Circuit);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.Same(first, model.Prints[0]);
+            Assert.NotSame(first, model.Prints[1]);
+            Assert.All(model.Prints, print =>
+            {
+                Assert.Equal(new[] { 0, 1, 2 }, print.Rows.Select(row => row.RowIndex));
+                Assert.Equal(new[] { 0.0, 1.0, 2.0 }, print.Rows.Select(row => row.Columns[1]));
+                Assert.All(print.Rows, row => Assert.Equal(print.ColumnNames.Count, row.Columns.Count));
+            });
+            Assert.Equal(2, model.Measurements["two"].Count);
+            Assert.All(model.Measurements["two"], result => Assert.False(result.Success));
+        }
+
+        [Theory]
+        [InlineData(".PRINT V(out) V(missing)", 1)]
+        [InlineData(".PRINT OP V(out) V(missing)", 2)]
+        public void RepeatedExecutionRebuildsPrintHeadersBeforeFiltering(string statement, int expectedColumns)
+        {
+            var model = GetSpiceSharpModel(
+                "Filter unavailable columns separately on each run",
+                "V1 out 0 5",
+                "R1 out 0 1k",
+                ".OP",
+                statement,
+                ".END");
+
+            var simulation = Assert.Single(model.Simulations);
+            simulation.Execute(model.Circuit);
+            simulation.Execute(model.Circuit);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.NotSame(model.Prints[0].ColumnNames, model.Prints[1].ColumnNames);
+            Assert.All(model.Prints, print =>
+            {
+                var row = Assert.Single(print.Rows);
+                Assert.Equal(0, row.RowIndex);
+                Assert.Equal(expectedColumns, print.ColumnNames.Count);
+                Assert.Equal(expectedColumns, row.Columns.Count);
+                Assert.Equal(5.0, row.Columns[0]);
+                if (expectedColumns == 2)
+                {
+                    Assert.True(double.IsNaN(row.Columns[1]));
+                }
+            });
+        }
+
         [Fact]
         public void When_InvalidExportForSimulationWithoutFilter_Expect_Reference()
         {
