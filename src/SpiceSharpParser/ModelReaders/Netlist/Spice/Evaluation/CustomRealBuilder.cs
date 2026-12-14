@@ -156,10 +156,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                     {
                         var name = e.Node.Name;
 
-                        var variable = Variables.FirstOrDefault(v => v.Name == name);
-                        if (variable != null)
+                        // Only a function argument can stand for a node in V(name).
+                        if (Context.Arguments.TryGetValue(name, out var argument))
                         {
-                            name = variable.Value().ToString(CultureInfo.InvariantCulture);
+                            name = Context.Evaluator.EvaluateDouble(argument).ToString(CultureInfo.InvariantCulture);
                         }
 
                         var parameters = new ParameterCollection();

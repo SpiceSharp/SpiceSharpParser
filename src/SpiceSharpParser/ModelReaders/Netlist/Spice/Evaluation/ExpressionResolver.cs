@@ -53,21 +53,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                 {
                     if (args.Node.NodeType == NodeTypes.Voltage)
                     {
-                        if (resolver.TryGetArgument(args.Node.Name, out var variableNode)
-                            || resolver.VariableMap.TryGetValue(args.Node.Name, out variableNode))
+                        if (resolver.TryGetArgument(args.Node.Name, out var argument))
                         {
-                            args.Result = VariableNode.Voltage(variableNode.ToString());
+                            args.Result = VariableNode.Voltage(argument.ToString());
+                        }
+                        else if (Context.CircuitContext.ReaderSettings.ExpandSubcircuits)
+                        {
+                            args.Result = VariableNode.Voltage(Context.NameGenerator.ParseNodeName(args.Node.Name));
                         }
                         else
                         {
-                            if (Context.CircuitContext.ReaderSettings.ExpandSubcircuits)
-                            {
-                                args.Result = VariableNode.Voltage(Context.NameGenerator.ParseNodeName(args.Node.Name));
-                            }
-                            else
-                            {
-                                args.Result = args.Node;
-                            }
+                            args.Result = args.Node;
                         }
                     }
 

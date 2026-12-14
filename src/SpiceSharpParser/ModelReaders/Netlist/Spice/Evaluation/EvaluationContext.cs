@@ -297,6 +297,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             var child = new EvaluationContext(name, _caseSettings, Randomizer, ExpressionParserFactory, ExpressionFeaturesReader, NameGenerator);
 
             child.Parameters = new Dictionary<string, Expression>(Parameters, StringComparerProvider.Get(_caseSettings.IsParameterNameCaseSensitive));
+            foreach (var argument in Arguments)
+            {
+                child.Arguments.Add(argument.Key, argument.Value);
+            }
+
             child.Simulation = Simulation;
             child.Functions = new Dictionary<string, List<IFunction>>(Functions, StringComparerProvider.Get(_caseSettings.IsFunctionNameCaseSensitive));
             child.ExpressionRegistry = ExpressionRegistry.Clone();

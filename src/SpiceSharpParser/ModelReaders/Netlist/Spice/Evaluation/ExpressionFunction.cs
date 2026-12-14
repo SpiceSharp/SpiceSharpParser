@@ -38,7 +38,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             childContext.CircuitContext = context.CircuitContext;
             for (var i = 0; i < Arguments.Count; i++)
             {
-                childContext.SetParameter(Arguments[i], args[i]);
+                var name = Arguments[i];
+                childContext.SetParameter(name, args[i]);
+                childContext.Arguments[name] = childContext.Parameters[name];
             }
 
             var @value = childContext.Evaluator.EvaluateDouble(Expression);
