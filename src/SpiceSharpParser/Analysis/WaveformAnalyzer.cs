@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace SpiceSharpParser.Analysis
 {
@@ -278,37 +279,115 @@ namespace SpiceSharpParser.Analysis
         }
 
         /// <summary>
-        /// Computes Total Harmonic Distortion (THD) as a percentage.
+        /// Computes total harmonic distortion by fitting DC and the requested harmonics
+        /// together over the recording, including when it spans fractional cycles.
         /// </summary>
-        /// <param name="data">Uniformly-sampled time-domain data.</param>
+        /// <param name="data">At least one period of uniformly spaced samples in increasing time order.</param>
         /// <param name="fundamentalFreq">The fundamental frequency to measure THD against.</param>
-        /// <param name="numHarmonics">Number of harmonics to include (default 10).</param>
-        /// <returns>THD as a percentage, or NaN if fundamental not found.</returns>
+        /// <param name="numHarmonics">Number of overtones starting at harmonic 2 (default 10).
+        /// Only frequencies strictly below Nyquist are included.</param>
+        /// <returns>THD as a percentage, or NaN for invalid data or an unresolved fundamental.</returns>
         public static double THD(List<(double Time, double Value)> data, double fundamentalFreq, int numHarmonics = 10)
         {
-            var spectrum = FFT(data);
-            if (spectrum.Count == 0)
+            if (data == null || data.Count < 4 || !(fundamentalFreq > 0) || numHarmonics < 0)
             {
                 return double.NaN;
             }
 
-            // Find fundamental magnitude (nearest bin)
-            double fundamentalMag = FindNearestBinMagnitude(spectrum, fundamentalFreq);
-            if (fundamentalMag <= 0)
+            // N uniformly spaced samples cover N sample intervals for this check.
+            // A shorter record can make the harmonic fit severely ill-conditioned.
+            const double tolerance = 1e-12;
+            double duration = data[data.Count - 1].Time - data[0].Time;
+            double cyclesPerSample = fundamentalFreq * duration / (data.Count - 1);
+            if (!(cyclesPerSample * data.Count >= 1 - tolerance && cyclesPerSample < 0.5 - tolerance))
             {
                 return double.NaN;
             }
 
-            // Sum harmonic powers
-            double harmonicPowerSum = 0;
-            for (int h = 2; h <= numHarmonics + 1; h++)
+            // Each harmonic needs two coefficients in addition to the single DC term.
+            int highest = 1;
+            while (highest <= numHarmonics && highest < (data.Count - 1) / 2
+                && (highest + 1) * cyclesPerSample < 0.5 - tolerance)
             {
-                double harmonicFreq = fundamentalFreq * h;
-                double mag = FindNearestBinMagnitude(spectrum, harmonicFreq);
-                harmonicPowerSum += mag * mag;
+                highest++;
             }
 
-            return Math.Sqrt(harmonicPowerSum) / fundamentalMag * 100.0;
+            var coefficients = FitHarmonics(data, fundamentalFreq, highest);
+            if (coefficients == null)
+            {
+                return double.NaN;
+            }
+
+            // Order zero is at index 'highest'. The factor of two for positive
+            // frequencies cancels when computing each amplitude ratio.
+            double fundamental = coefficients[highest + 1].Magnitude;
+            if (!(fundamental > tolerance))
+            {
+                return double.NaN;
+            }
+
+            double distortionPower = 0;
+            for (int h = 2; h <= highest; h++)
+            {
+                double ratio = coefficients[highest + h].Magnitude / fundamental;
+                distortionPower += ratio * ratio;
+            }
+
+            return 100 * Math.Sqrt(distortionPower);
+        }
+
+        private static Complex[] FitHarmonics(List<(double Time, double Value)> data, double fundamentalFreq, int highest)
+        {
+            // Remove a constant and scale the AC variation so the noise floor is relative
+            // to the signal, independent of the voltage units or bias.
+            double offset = data[0].Value;
+            double scale = 0;
+            for (int i = 1; i < data.Count; i++)
+            {
+                if (!(data[i].Time > data[i - 1].Time))
+                {
+                    return null;
+                }
+
+                scale = Math.Max(scale, Math.Abs(data[i].Value - offset));
+            }
+
+            if (!(scale > 0) || double.IsInfinity(scale))
+            {
+                return null;
+            }
+
+            // Fit exp(i*k*phase) for k = -highest ... highest. The inner product of
+            // two columns depends only on their order difference, so the normal
+            // matrix is Hermitian Toeplitz and we only need its first column.
+            int size = 2 * highest + 1;
+            var column = new Complex[size];
+            var coefficients = new Complex[size];
+            column[0] = data.Count;
+            foreach (var sample in data)
+            {
+                double phase = 2 * Math.PI * (fundamentalFreq * (sample.Time - data[0].Time));
+                var step = new Complex(Math.Cos(phase), -Math.Sin(phase));
+                double value = (sample.Value - offset) / scale;
+                coefficients[highest] += value;
+                var basis = Complex.One;
+                for (int k = 1; k < size; k++)
+                {
+                    basis *= step;
+                    column[k] += basis;
+                    if (k <= highest)
+                    {
+                        coefficients[highest + k] += value * basis;
+                    }
+                }
+            }
+
+            for (int k = 1; k <= highest; k++)
+            {
+                coefficients[highest - k] = Complex.Conjugate(coefficients[highest + k]);
+            }
+
+            return SolveHermitianToeplitz(column, coefficients) ? coefficients : null;
         }
 
         /// <summary>
@@ -598,6 +677,46 @@ namespace SpiceSharpParser.Analysis
             }
 
             return x0 + (x1 - x0) * (yTarget - y0) / (y1 - y0);
+        }
+
+        // Levinson recursion extends the solution one row at a time in linear space.
+        // The conjugate-reversed prediction filter corrects the previous rows when
+        // a new coefficient is introduced. The right-hand side is solved in place.
+        private static bool SolveHermitianToeplitz(Complex[] column, Complex[] rhs)
+        {
+            double error = column[0].Real;
+            var filter = new Complex[column.Length];
+            var previous = new Complex[column.Length];
+            filter[0] = Complex.One;
+            rhs[0] /= error;
+
+            for (int k = 1; k < column.Length; k++)
+            {
+                Complex residual = rhs[k];
+                Complex reflection = Complex.Zero;
+                for (int j = 0; j < k; j++)
+                {
+                    residual -= column[k - j] * rhs[j];
+                    reflection -= column[k - j] * filter[j];
+                }
+
+                reflection /= error;
+                error *= 1 - (reflection.Real * reflection.Real + reflection.Imaginary * reflection.Imaginary);
+                if (!(error > column[0].Real * 1e-12))
+                {
+                    return false;
+                }
+
+                Array.Copy(filter, previous, k);
+                rhs[k] = residual / error;
+                for (int j = 1; j <= k; j++)
+                {
+                    filter[j] = previous[j] + reflection * Complex.Conjugate(previous[k - j]);
+                    rhs[k - j] += rhs[k] * Complex.Conjugate(filter[j]);
+                }
+            }
+
+            return true;
         }
 
         private static double FindNearestBinMagnitude(List<(double Frequency, double Magnitude)> spectrum, double targetFreq)

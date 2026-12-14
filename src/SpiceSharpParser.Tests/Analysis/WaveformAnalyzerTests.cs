@@ -169,20 +169,105 @@ namespace SpiceSharpParser.Tests.Analysis
             Assert.InRange(peak.Frequency, 95, 105); // Should be near 100Hz
         }
 
-        [Fact]
-        public void THD_PureSine_NearZero()
+        [Theory]
+        [InlineData(48000, 1000, 48)]
+        [InlineData(48000, 1000, 480)]
+        [InlineData(48000, 1000, 960)]
+        [InlineData(48000, 1000, 2400)]
+        [InlineData(48000, 1000, 4800)]
+        [InlineData(48000, 1000, 48000)]
+        [InlineData(10000, 100, 4096)]
+        [InlineData(48000, 997, 961)]
+        public void THD_PureSine_NearZero(double sampleRate, double frequency, int samples)
         {
-            var data = new List<(double Time, double Value)>();
-            int samples = 4096;
-            double sampleRate = 10000.0;
-            for (int i = 0; i < samples; i++)
+            var data = SampleTone(sampleRate, frequency, samples, Math.Sin);
+
+            Assert.InRange(WaveformAnalyzer.THD(data, frequency), 0, 1e-9);
+        }
+
+        [Theory]
+        [InlineData(1000, 960)]
+        [InlineData(1000, 961)]
+        [InlineData(997, 960)]
+        public void THD_OnePercentSecondHarmonic_RecoversItsAmplitude(double frequency, int samples)
+        {
+            var data = SampleTone(48000, frequency, samples,
+                x => 0.5 + Math.Sin(x + 0.3) + 0.01 * Math.Cos(2 * x - 0.7));
+
+            Assert.Equal(1.0, WaveformAnalyzer.THD(data, frequency), 9);
+            Assert.Equal(1.0, WaveformAnalyzer.THD(data, frequency, numHarmonics: 1), 9);
+        }
+
+        [Fact]
+        public void THD_OvertoneCountStartsAtSecondHarmonicAndPowersAdd()
+        {
+            var data = SampleTone(48000, 1000, 960,
+                x => 1e-15 * (Math.Cos(x) + 0.03 * Math.Sin(2 * x) + 0.04 * Math.Cos(3 * x)));
+
+            Assert.Equal(3.0, WaveformAnalyzer.THD(data, 1000, numHarmonics: 1), 9);
+            Assert.Equal(5.0, WaveformAnalyzer.THD(data, 1000, numHarmonics: 2), 9);
+        }
+
+        [Fact]
+        public void THD_HarmonicsAtOrAboveNyquist_AreExcluded()
+        {
+            var data = SampleTone(48000, 8000, 960,
+                x => Math.Sin(x) + 0.02 * Math.Cos(2 * x) + 0.1 * Math.Cos(3 * x));
+
+            Assert.Equal(2.0, WaveformAnalyzer.THD(data, 8000), 9);
+            Assert.Equal(2.0, WaveformAnalyzer.THD(data, 8000, int.MaxValue), 9);
+        }
+
+        [Fact]
+        public void THD_FractionalCyclesWithSeveralHarmonics_UsesWholeCapture()
+        {
+            var data = SampleTone(48000, 997, 83,
+                x => 3 + Math.Sin(x) + 0.03 * Math.Cos(4 * x + 0.4) + 0.04 * Math.Sin(11 * x));
+
+            Assert.Equal(5.0, WaveformAnalyzer.THD(data, 997), 9);
+        }
+
+        [Fact]
+        public void THD_LessThanOnePeriod_ReturnsNaN()
+        {
+            var data = SampleTone(48000, 20, 960, Math.Sin);
+
+            Assert.True(double.IsNaN(WaveformAnalyzer.THD(data, 20)));
+        }
+
+        [Fact]
+        public void THD_MissingFundamental_ReturnsNaN()
+        {
+            var data = SampleTone(48000, 997, 960, x => 2 + Math.Cos(2 * x));
+
+            Assert.True(double.IsNaN(WaveformAnalyzer.THD(data, 997)));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1000)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(24000)]
+        [InlineData(25000)]
+        public void THD_InvalidFundamental_ReturnsNaN(double frequency)
+        {
+            var data = SampleTone(48000, 1000, 960, Math.Sin);
+
+            Assert.True(double.IsNaN(WaveformAnalyzer.THD(data, frequency)));
+        }
+
+        private static List<(double Time, double Value)> SampleTone(
+            double sampleRate, double frequency, int count, Func<double, double> waveform)
+        {
+            var data = new List<(double Time, double Value)>(count);
+            for (int i = 0; i < count; i++)
             {
                 double t = i / sampleRate;
-                data.Add((t, Math.Sin(2 * Math.PI * 100 * t)));
+                data.Add((t, waveform(2 * Math.PI * frequency * t)));
             }
 
-            double thd = WaveformAnalyzer.THD(data, 100);
-            Assert.InRange(thd, 0, 1.0); // Should be near 0% for pure sine
+            return data;
         }
     }
 }

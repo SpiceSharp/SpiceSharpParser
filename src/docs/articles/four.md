@@ -6,9 +6,9 @@
 > existing `.TRAN` simulations. After each transient completes, results are
 > stored in `model.FourierAnalyses`.
 >
-> If you want FFT-style Fourier / THD numbers outside netlist control flow, use
-> the [`WaveformAnalyzer` C# helper](#what-you-can-do-today-waveformanalyzer-c).
-> It remains a plain C# utility and uses a different FFT-based method.
+> To analyze samples directly in C#, use the
+> [`WaveformAnalyzer` helper](#what-you-can-do-today-waveformanalyzer-c).
+> It offers a harmonic fit for THD and a separate FFT for the magnitude spectrum.
 >
 > This article is split into three layers: **the concept** (universal),
 > **the C# helper** (`WaveformAnalyzer`), and **the `.FOUR` netlist control**.
@@ -73,10 +73,10 @@ The confusing part of this topic is that two different things share the name
 |--------|---------------------------------------------|--------------------------------|
 | How you invoke it | Call `WaveformAnalyzer.THD(...)` / `FFT(...)` from C# on samples you collected | Write `.FOUR 1k V(OUT)` in the netlist |
 | Parser support | Not a control — it is a plain C# utility | Implemented as a netlist control |
-| Transform used | Zero-pad to a power of two, then Cooley–Tukey radix-2 FFT over the **whole** captured waveform | Resample the **last complete period**, correlate at exact harmonics |
-| Sample spacing | Assumes you supply (roughly) uniform samples; **no window** applied | Automatic resampling of the final period |
+| Transform used | Least-squares fit for `THD` and a zero-padded `FFT` for the spectrum, both over the **whole** capture | Resample the **last complete period**, correlate at exact harmonics |
+| Sample spacing | Supply uniformly spaced samples | Automatic resampling of the final period |
 | Phase | **Not computed** — magnitude only | Cosine-referenced phase in degrees |
-| THD harmonics | Harmonics `2 … numHarmonics+1` (default **2–11**), nearest FFT bin | Harmonics 2–9 at exact multiples of $f_0$ |
+| THD harmonics | Harmonics `2 … numHarmonics+1` (default **2–11**) strictly below Nyquist | Harmonics 2–9 at exact multiples of $f_0$ |
 | Normalized dB | Not provided | Provided per harmonic |
 | Result you get | A `double` THD %, or a raw `List<(double Frequency, double Magnitude)>` | Structured `model.FourierAnalyses` |
 
@@ -335,7 +335,7 @@ double SNR(List<(double Time, double Value)> data, double signalFreq); // dB
 ### How it actually computes (be aware of these)
 
 `FFT`
-([WaveformAnalyzer.cs:232](../../SpiceSharpParser/Analysis/WaveformAnalyzer.cs#L232)):
+([WaveformAnalyzer.cs:233](../../SpiceSharpParser/Analysis/WaveformAnalyzer.cs#L233)):
 
 - Needs **≥ 4** samples, otherwise it returns an empty list.
 - **Zero-pads** the values up to the next power of two, then runs an in-place
@@ -352,22 +352,24 @@ double SNR(List<(double Time, double Value)> data, double signalFreq); // dB
 - **No phase** is computed or returned — magnitude only.
 
 `THD`
-([WaveformAnalyzer.cs:287](../../SpiceSharpParser/Analysis/WaveformAnalyzer.cs#L287)):
+([WaveformAnalyzer.cs:290](../../SpiceSharpParser/Analysis/WaveformAnalyzer.cs#L290)):
 
-- Takes the FFT, then reads the **nearest FFT bin** to `fundamentalFreq` (no
-  interpolation between bins).
-- Sums squared nearest-bin magnitudes for harmonics `h = 2 … numHarmonics + 1`.
-  So the default `numHarmonics = 10` covers harmonics **2 through 11** — *not*
-  2–9. Pass `numHarmonics: 8` to get the classic 2–9 range.
-- Returns $100 \cdot \sqrt{\sum \text{harmonic}^2} / \text{fundamentalMag}$.
-- Returns `double.NaN` if the spectrum is empty (too few samples) or the
-  nearest-bin fundamental magnitude is `≤ 0`.
+- Fits the DC offset and sine/cosine pairs at the fundamental and its exact
+  harmonics together by least squares. The fit uses the actual sample times
+  across the full capture, which can include a fractional number of cycles.
+- Supply at least four samples in increasing time order and enough for one
+  period at the sample rate. For example, 1 kHz at 48 kHz requires at least
+  48 samples. The last sample need not repeat the first.
+- Requests harmonics `2 … numHarmonics + 1` and includes only frequencies
+  strictly below Nyquist (half the sample rate). The default requests **2–11**.
+  Pass `numHarmonics: 8` to request 2–9.
+- For fitted amplitudes $A_h$, returns $100 \cdot \sqrt{\sum_{h \ge 2} A_h^2} / A_1$.
+  The DC offset contributes no distortion.
+- Returns `double.NaN` for invalid inputs or an absent or unresolvable fundamental.
 
-> **Practical tip.** Because the FFT assumes uniform spacing and nearest-bin
-> lookup, the cleanest results come from: a small, even `.TRAN` max step; a
-> capture that is an integer number of fundamental periods; and an $f_0$ that
-> lands close to an FFT bin. Treat magnitudes as good estimates, not exact
-> reference values.
+> **Practical tip.** Supply uniformly spaced samples and trim startup transients
+> before calling `THD`. If you also inspect the `FFT` spectrum, aligning the
+> fundamental with an FFT bin can reduce leakage in that spectrum.
 
 ### Runnable end-to-end example
 
@@ -412,9 +414,8 @@ foreach (var (freq, mag) in spectrum.Where(s => s.Magnitude > 0.01))
     Console.WriteLine($"  {freq,8:F0} Hz : {mag:F4}");
 ```
 
-Expected: THD on the order of `~10%`, a strong bin near `1 kHz`, and a smaller
-bin near `2 kHz`. Exact figures depend on step size and how many whole periods
-were captured (see the practical tip above).
+Expect about `10%` THD. The FFT spectrum should show a strong bin near `1 kHz`
+and a smaller bin near `2 kHz`.
 
 ---
 
@@ -545,10 +546,8 @@ Here is the story end to end:
 5. **It hands back a finished result object** with magnitude, phase, normalized
    dB, and THD already computed, one per analyzed signal.
 
-So the value of `.FOUR` over the C# helper is: it chooses the settled period for
-you, it has no bin-rounding error, it gives phase and normalized dB, and the
-result is structured per signal — none of which the current `WaveformAnalyzer`
-does.
+Both methods measure THD at exact harmonic frequencies. `.FOUR` selects the
+last complete period and reports phase and normalized dB for each signal.
 
 ### Syntax
 
@@ -616,9 +615,8 @@ $$
 That whole table is what you read back from one `FourierAnalysisResult` —
 no FFT code, no manual period trimming.
 
-> Contrast with `WaveformAnalyzer`: it zero-pads and FFTs the entire capture,
-> looks up the *nearest bin* to 1 kHz and 2 kHz, gives you no phase, and (with
-> the default `numHarmonics`) rolls harmonics 2–11 into THD.
+> `WaveformAnalyzer.THD` fits the entire capture and returns a single percentage.
+> Its default harmonic range is 2–11, limited to frequencies below Nyquist.
 
 ### C# API
 
