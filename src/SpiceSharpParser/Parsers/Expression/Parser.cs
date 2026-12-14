@@ -20,9 +20,10 @@ namespace SpiceSharpParser.Parsers.Expression
         /// Parses an expression using the given lexer.
         /// </summary>
         /// <param name="lexer">The lexer.</param>
-        /// <param name="throw">Throw exception if lexer contains more characters.</param>
+        /// <param name="throw">Require the entire expression by default. Pass false to parse
+        /// a prefix and leave the lexer at the first unconsumed token.</param>
         /// <returns>The parsed expression.</returns>
-        public static Node Parse(Lexer lexer, bool @throw = false)
+        public static Node Parse(Lexer lexer, bool @throw = true)
         {
             var result = ParseConditional(lexer);
             if (lexer.Type != TokenType.EndOfExpression && @throw)

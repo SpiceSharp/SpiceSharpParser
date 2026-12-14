@@ -1,13 +1,60 @@
+using SpiceSharpBehavioral.Builders.Direct;
 using SpiceSharpBehavioral.Parsers.Nodes;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.Lexers.Expressions;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation.Functions;
 using Xunit;
 using Parser = SpiceSharpParser.Parsers.Expression.Parser;
+using ParserException = SpiceSharpParser.Parsers.Expression.ParserException;
 
 namespace SpiceSharpParser.Tests.Parsers
 {
     public class ExpressionCompatibilityTests
     {
+        [Theory]
+        [InlineData("1k + 2k) * 3", ")", 8)]
+        [InlineData("1k 2k", "2k", 4)]
+        [InlineData("1 + 2\tjunk", "junk", 7)]
+        [InlineData("1#2", "#", 2)]
+        [InlineData("sin(1),2", ",", 7)]
+        public void When_ExpressionHasTrailingTokens_Expect_FirstUnexpectedTokenAndPosition(
+            string expression, string token, int position)
+        {
+            var error = Assert.Throws<ParserException>(() => Parser.Parse(Lexer.FromString(expression)));
+
+            Assert.Contains($"'{token}' at position {position}", error.Message);
+        }
+
+        [Fact]
+        public void When_ParsingAssignmentPrefix_Expect_NextAssignmentIsPreserved()
+        {
+            var lexer = Lexer.FromString("1k\t+ 2k\tnext=4");
+
+            var node = Parser.Parse(lexer, false);
+
+            Assert.Equal(NodeTypes.Add, node.NodeType);
+            Assert.Equal("next", lexer.Content);
+        }
+
+        [Fact]
+        public void When_EvaluatingOrInspectingExpression_Expect_TrailingTokensAreRejected()
+        {
+            var parser = new ExpressionParser(new RealBuilder(), true);
+
+            Assert.Throws<ParserException>(() => parser.Evaluate("1k + 2k) * 3"));
+            Assert.Throws<ParserException>(() => parser.GetVariables("x y"));
+            Assert.Throws<ParserException>(() => parser.GetFunctions("sin(x) cos(y)"));
+        }
+
+        [Fact]
+        public void When_ExpressionContainsWhitespace_Expect_FullValueAndTrimmedNodeName()
+        {
+            var parser = new ExpressionParser(new RealBuilder(), true);
+
+            Assert.Equal(3000, parser.Evaluate("\t1k\t+\r\n 2k\t"));
+            Assert.Equal(Node.Voltage("out"), Parser.Parse(Lexer.FromString("V(\tout\t)")));
+        }
+
         [Theory]
         [InlineData(-0.125, -0.5)]
         [InlineData(-2.0, -1.2599210498948732)]

@@ -74,20 +74,8 @@ namespace SpiceSharpParser.Lexers.Expressions
         public void Next()
         {
             Length = 0;
-            if (Index >= _expression.Length)
-            {
-                Type = TokenType.EndOfExpression;
-                return;
-            }
-
-            // Skip any spaces
-            char c = _expression[Index];
-            if (c == ' ')
-            {
+            while (Index < _expression.Length && char.IsWhiteSpace(_expression[Index]))
                 Index++;
-                while (Index < _expression.Length && (c = _expression[Index]) == ' ')
-                    Index++;
-            }
 
             // End of the expression
             if (Index >= _expression.Length)
@@ -97,7 +85,7 @@ namespace SpiceSharpParser.Lexers.Expressions
             }
 
             // Please forgive the spaghetti code for number parsing...
-            switch (c)
+            switch (_expression[Index])
             {
                 case '+': Type = TokenType.Plus; Continue(); break;
                 case '-': Type = TokenType.Minus; Continue(); break;
@@ -248,7 +236,7 @@ namespace SpiceSharpParser.Lexers.Expressions
             // Read the node contents
             char c;
             while (Index < _expression.Length &&
-                (c = _expression[Index]) != ' ' &&
+                !char.IsWhiteSpace(c = _expression[Index]) &&
                     c != '(' && c != ')' &&
                     c != '[' && c != ']' &&
                     c != ',')

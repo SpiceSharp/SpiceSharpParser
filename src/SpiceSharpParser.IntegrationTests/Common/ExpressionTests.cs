@@ -4,6 +4,38 @@ namespace SpiceSharpParser.IntegrationTests.Common
 {
     public class ExpressionTests : BaseTests
     {
+        [Theory]
+        [InlineData("", "1k\t+ 2k")]
+        [InlineData(".param first=500\t+ 500\tsecond=2k", "first + second")]
+        public void When_ExpressionContainsTabs_Expect_FullResistance(string parameters, string resistance)
+        {
+            var model = GetSpiceSharpModel(
+                "Expression whitespace",
+                parameters,
+                "* 3 is a comment, not part of the assignment",
+                "V1 in 0 1",
+                "R1 in 0 {" + resistance + "}",
+                ".OP",
+                ".SAVE I(V1)",
+                ".END");
+
+            Assert.False(model.ValidationResult.HasError);
+            Assert.Equal(-1.0 / 3000, RunOpSimulation(model, "I(V1)"), 12);
+        }
+
+        [Fact]
+        public void When_ResistanceHasExtraClosingParenthesis_Expect_ValidationError()
+        {
+            var model = GetSpiceSharpModel(
+                "Malformed expression",
+                "V1 in 0 1",
+                "R1 in 0 {1k + 2k) * 3}",
+                ".OP",
+                ".END");
+
+            Assert.True(model.ValidationResult.HasError);
+        }
+
         [Fact]
         public void When_ExpressionHasNestedBrackets_Expect_Reference()
         {

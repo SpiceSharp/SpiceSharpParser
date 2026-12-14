@@ -13,6 +13,7 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
     /// </summary>
     public class SpiceLexer
     {
+        private static readonly char[] LineBreaks = { '\r', '\n' };
         private readonly SpiceLexerSettings _options;
         private LexerGrammar<SpiceLexerState> _grammar;
 
@@ -232,16 +233,20 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                 {
                     try
                     {
-                        var lexer = Lexer.FromString(textToLex, _options.Compatibility);
+                        // The assignment scanner receives the rest of the netlist. Keep a
+                        // following line (such as a '*' comment) out of the expression.
+                        int lineEnd = textToLex.IndexOfAny(LineBreaks);
+                        var line = lineEnd < 0 ? textToLex : textToLex.Substring(0, lineEnd);
+                        var lexer = Lexer.FromString(line, _options.Compatibility);
                         Parser.Parse(lexer, false);
 
-                        int length = lexer.Index - lexer.Content.Length;
+                        int length = lexer.Index - lexer.Length;
 
-                        if (length >= 1 && textToLex[length - 1] == ' ')
+                        while (length > 0 && char.IsWhiteSpace(line[length - 1]))
                         {
                             length--;
                         }
-                        var expression = textToLex.Substring(0, length);
+                        var expression = line.Substring(0, length);
 
                         return new Tuple<string, int>(expression, length);
                     }
