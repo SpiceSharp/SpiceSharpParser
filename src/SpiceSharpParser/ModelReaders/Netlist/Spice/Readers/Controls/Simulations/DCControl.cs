@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using SpiceSharp.Simulations;
+﻿using SpiceSharp.Simulations;
 using SpiceSharpParser.Common;
+using SpiceSharpParser.Common.Evaluation;
 using SpiceSharpParser.Common.Mathematics;
 using SpiceSharpParser.Common.Validation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
@@ -57,31 +57,21 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
                     return null;
             }
 
-            // Format: .DC SRCNAM VSTART VSTOP VINCR [SRC2 START2 STOP2 INCR2]
-            List<ISweep> sweeps = new List<ISweep>();
-
-            for (int i = 0; i < count; i++)
+            var dc = new DcWithEvents(name);
+            if (context.SimulationConfiguration.ParameterSweeps.Count == 0)
             {
-                var start = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 1));
-                var stop = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 2));
-                var step = context.Evaluator.EvaluateDouble(statement.Parameters.Get((4 * i) + 3));
-                ParameterSweep sweep = new ParameterSweep(statement.Parameters.Get(4 * i).Value, DcSweep.CreatePoints(start, stop, step));
-
-                sweeps.Add(sweep);
+                ConfigureSweeps(dc, statement, context.Evaluator);
             }
-
-            DcWithEvents dc = new DcWithEvents(name, sweeps);
-
-            // TODO: Consult with Sven
-            /*dc.OnParameterSearch += (sender, e) =>
+            else
             {
-                string sweepParameterName = e.Name;
-                if (context.Evaluator.HaveParameter(dc, sweepParameterName))
+                // ParameterSweepUpdater binds each simulation's .STEP values during BeforeSetup.
+                // Resolve the limits once per run, before DC enumerates any of its axes.
+                dc.EventAfterSetup += (_, _) =>
                 {
-                    e.TemperatureNeeded = true;
-                    e.Result = new EvaluationParameter(context.Evaluator.GetEvaluationContext(dc), sweepParameterName);
-                }
-            };*/
+                    var evaluator = context.EvaluationContext.GetSimulationContext(dc).Evaluator;
+                    ConfigureSweeps(dc, statement, evaluator);
+                };
+            }
 
             ConfigureCommonSettings(dc, context);
             ConfigureDcSettings(dc.DCParameters, context);
@@ -89,6 +79,20 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             context.Result.Simulations.Add(dc);
 
             return dc;
+        }
+
+        private static void ConfigureSweeps(DcWithEvents dc, Control statement, IEvaluator evaluator)
+        {
+            var sweeps = dc.DCParameters.Sweeps;
+            sweeps.Clear();
+            for (int i = 0; i < statement.Parameters.Count; i += 4)
+            {
+                var name = statement.Parameters.Get(i).Value;
+                var start = evaluator.EvaluateDouble(statement.Parameters.Get(i + 1));
+                var stop = evaluator.EvaluateDouble(statement.Parameters.Get(i + 2));
+                var step = evaluator.EvaluateDouble(statement.Parameters.Get(i + 3));
+                sweeps.Add(new ParameterSweep(name, DcSweep.CreatePoints(start, stop, step)));
+            }
         }
 
         private void ConfigureDcSettings(DCParameters dCConfiguration, IReadingContext context)

@@ -1,10 +1,58 @@
 using System;
+using System.Linq;
 using Xunit;
 
 namespace SpiceSharpParser.IntegrationTests.DotStatements
 {
     public class DCTests : BaseTests
     {
+        [Theory]
+        [InlineData("0 {n} 1", new double[] { 0, 1 }, new double[] { 0, 1, 2 })]
+        [InlineData("{n} 3 1", new double[] { 1, 2, 3 }, new double[] { 2, 3 })]
+        [InlineData("0 4 {n}", new double[] { 0, 1, 2, 3, 4 }, new double[] { 0, 2, 4 })]
+        [InlineData("{limit} 0 -1", new double[] { 2, 1, 0 }, new double[] { 4, 3, 2, 1, 0 })]
+        public void DcSweepUsesEachStepValue(string limits, double[] first, double[] second)
+        {
+            var model = GetSpiceSharpModel(
+                "Stepped DC sweep limits",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".STEP PARAM n LIST 1 2",
+                ".PARAM limit={2*n}",
+                ".DC V1 " + limits,
+                ".PRINT DC V(in)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.Equal(first, model.Prints[0].Rows.Select(row => row.Columns[1]));
+            Assert.Equal(second, model.Prints[1].Rows.Select(row => row.Columns[1]));
+        }
+
+        [Fact]
+        public void NestedDcSweepsUseBothStepParameters()
+        {
+            var model = GetSpiceSharpModel(
+                "Two independent stepped DC axes",
+                "V1 a 0 0",
+                "V2 b 0 0",
+                "R1 a b 1k",
+                ".STEP PARAM n LIST 1 2",
+                ".STEP PARAM m LIST 2 3",
+                ".DC V1 0 {n} 1 V2 0 {m} 1",
+                ".PRINT DC V(a) V(b)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(new[] { 6, 8, 9, 12 }, model.Prints.Select(print => print.Rows.Count));
+            Assert.Equal(new double[] { 1, 1, 2, 2 }, model.Prints.Select(print => print.Rows.Last().Columns[1]));
+            Assert.Equal(new double[] { 2, 3, 2, 3 }, model.Prints.Select(print => print.Rows.Last().Columns[2]));
+        }
+
         [Theory]
         [InlineData("0 .3 .1", true, new double[] { 0, .1, .2, .3 })]
         [InlineData(".3 0 -.1", true, new double[] { .3, .2, .1, 0 })]
