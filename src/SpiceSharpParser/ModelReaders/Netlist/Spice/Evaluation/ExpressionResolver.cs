@@ -48,15 +48,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             try
             {
                 var resolver = new Resolver();
-                var comparer = StringComparerProvider.Get(CaseSettings.IsParameterNameCaseSensitive);
 
                 resolver.UnknownVariableFound += (_, args) =>
                 {
                     if (args.Node.NodeType == NodeTypes.Voltage)
                     {
-                        if (resolver.VariableMap.Any(v => comparer.Equals(v.Key, args.Node.Name)))
+                        if (resolver.TryGetArgument(args.Node.Name, out var variableNode)
+                            || resolver.VariableMap.TryGetValue(args.Node.Name, out variableNode))
                         {
-                            var variableNode = resolver.VariableMap.First(v => comparer.Equals(v.Key, args.Node.Name)).Value;
                             args.Result = VariableNode.Voltage(variableNode.ToString());
                         }
                         else

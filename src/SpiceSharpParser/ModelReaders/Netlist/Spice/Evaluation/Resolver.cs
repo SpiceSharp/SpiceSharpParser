@@ -6,6 +6,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 {
     public class Resolver
     {
+        private Dictionary<string, Node> _arguments;
+
         public event EventHandler<VariableFoundEventArgs<VariableNode>> UnknownVariableFound;
 
         public Dictionary<string, Node> VariableMap { get; set; }
@@ -60,20 +62,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                         args[i] = Resolve(fn.Arguments[i]);
                     }
 
-                    var funtionUpdated = Node.Function(fn.Name, args);
                     if (FunctionMap != null && FunctionMap.TryGetValue(fn.Name, out var function))
                     {
                         if (function is StaticResolverFunction staticResolverFunction)
                         {
-                            var i = 0;
-                            foreach (VariableNode argument in staticResolverFunction.Arguments)
-                            {
-                                VariableMap[argument.Name] = args[i];
-                                i++;
-                            }
-
-                            var functionBodyResolved = Resolve(staticResolverFunction.GetBody());
-                            return functionBodyResolved;
+                            return ResolveFunctionBody(staticResolverFunction, args);
                         }
 
                         if (function is DynamicResolverFunction dynamicResolverFunction)
@@ -83,11 +76,18 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                         }
                     }
 
-                    return funtionUpdated;
+                    return Node.Function(fn.Name, args);
                 case ConstantNode cn:
                     return cn;
 
                 case VariableNode vn:
+                    // Actual arguments were resolved in the caller. Resolving them again
+                    // here could capture a name belonging to the function body.
+                    if (vn.NodeType == NodeTypes.Variable && TryGetArgument(vn.Name, out var argument))
+                    {
+                        return argument;
+                    }
+
                     if (VariableMap != null && vn.NodeType == NodeTypes.Variable && VariableMap.TryGetValue(vn.Name, out var mapped))
                     {
                         return Resolve(mapped);
@@ -108,6 +108,34 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             }
 
             return expression;
+        }
+
+        internal bool TryGetArgument(string name, out Node argument)
+        {
+            argument = null;
+            return _arguments != null && _arguments.TryGetValue(name, out argument);
+        }
+
+        private Node ResolveFunctionBody(StaticResolverFunction function, Node[] args)
+        {
+            var caller = _arguments;
+            var locals = caller == null
+                ? new Dictionary<string, Node>(function.Arguments.Count, VariableMap?.Comparer)
+                : new Dictionary<string, Node>(caller, caller.Comparer);
+            for (int i = 0; i < function.Arguments.Count; i++)
+            {
+                locals[function.Arguments[i].Name] = args[i];
+            }
+
+            _arguments = locals;
+            try
+            {
+                return Resolve(function.GetBody());
+            }
+            finally
+            {
+                _arguments = caller;
+            }
         }
 
         /// <summary>

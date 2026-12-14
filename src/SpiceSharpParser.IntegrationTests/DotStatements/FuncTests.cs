@@ -4,6 +4,32 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 {
     public class FuncTests : BaseTests
     {
+        [Theory]
+        [InlineData("gain(V(in)) + x", 12)]
+        [InlineData("x + gain(V(in))", 12)]
+        [InlineData("outer(V(in)) + x", 15)]
+        [InlineData("sum(gain(V(in)), x)", 12)]
+        [InlineData("probe(1) + x", 17)]
+        public void BehavioralFunctionArgumentsStayLocalToEachCall(string expression, double expected)
+        {
+            var model = GetSpiceSharpModel(
+                "Behavioral function argument scope",
+                "V1 in 0 1",
+                "V2 1 0 7",
+                ".param x=10",
+                ".func gain(x) {x * 2}",
+                ".func outer(x) {gain(x + 1) + x}",
+                ".func sum(x,y) {x + y}",
+                ".func probe(x) {V(x)}",
+                "B1 out 0 V={" + expression + "}",
+                ".OP",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.False(model.ValidationResult.HasError);
+            Assert.Equal(expected, RunOpSimulation(model, "V(out)"), 12);
+        }
+
         [Fact]
         public void FuncBasic()
         {
