@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using SpiceSharp.Components;
@@ -64,21 +63,13 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 BehavioralResistor resistor = new BehavioralResistor(name);
                 Model resistorModel = model;
                 context.CreateNodes(resistor, parameters.Take(BehavioralResistor.BehavioralResistorPinCount));
-                var vSwitchModelParameters = resistorModel.Parameters as VSwitchModelParameters;
+                var switchParameters = resistorModel.Parameters as VSwitchModelParameters;
+                var control = $"v({parameters.Get(2)}, {parameters.Get(3)})";
+                string GetResistanceExpression() => GetSwitchExpression(
+                    control, switchParameters.OnVoltage, switchParameters.OffVoltage,
+                    switchParameters.OnResistance, switchParameters.OffResistance, mParameter?.Value);
 
-                double vOff = vSwitchModelParameters.OffVoltage;
-                double rOff = vSwitchModelParameters.OffResistance;
-                double vOn = vSwitchModelParameters.OnVoltage;
-                double rOn = vSwitchModelParameters.OnResistance;
-
-                string vc = $"v({parameters.Get(2)}, {parameters.Get(3)})";
-                double lm = Math.Log(Math.Sqrt(rOn * rOff));
-                double lr = Math.Log(rOn / rOff);
-                double vm = (vOn + vOff) / 2.0;
-                double vd = vOn - vOff;
-                string resExpression = GetVSwitchExpression(vOff, rOff, vOn, rOn, vc, lm, lr, vm, vd, mParameter?.Value);
-
-                resistor.Parameters.Expression = resExpression;
+                resistor.Parameters.Expression = GetResistanceExpression();
                 resistor.Parameters.ParseAction = (expression) =>
                 {
                     var parser = context.CreateExpressionResolver(null);
@@ -98,16 +89,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                             }
                         }
 
-                        vOff = vSwitchModelParameters.OffVoltage;
-                        rOff = vSwitchModelParameters.OffResistance;
-                        vOn = vSwitchModelParameters.OnVoltage;
-                        rOn = vSwitchModelParameters.OnResistance;
-                        lm = Math.Log(Math.Sqrt(rOn * rOff));
-                        lr = Math.Log(rOn / rOff);
-                        vm = (vOn + vOff) / 2.0;
-                        vd = vOn - vOff;
-                        resExpression = GetVSwitchExpression(vOff, rOff, vOn, rOn, vc, lm, lr, vm, vd, mParameter?.Value);
-                        resistor.Parameters.Expression = resExpression;
+                        resistor.Parameters.Expression = GetResistanceExpression();
                         resistor.Parameters.ParseAction = (expression) =>
                         {
                             var parser = context.CreateExpressionResolver(simulation);
@@ -155,34 +137,29 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             return ApplyLtspiceSwitchTopology(name, externalParameters, context, topologyOptions, vsw);
         }
 
-        private static string GetISwitchExpression(double iOff, double rOff, double iOn, double rOn, string ic, double lm, double lr, double im, double id, string m)
+        private static string GetSwitchExpression(
+            string control, double on, double off, double rOn, double rOff, string multiplicity)
         {
-            string resExpression;
-            if (iOn >= iOff)
+            if (on == off)
             {
-                resExpression = $"{ic.ToString(CultureInfo.InvariantCulture)} >= {iOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({ic.ToString(CultureInfo.InvariantCulture)} <= {iOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} + 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)})/(2*{id.ToString(CultureInfo.InvariantCulture)}) - 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({id.ToString(CultureInfo.InvariantCulture)},3)))))";
-            }
-            else
-            {
-                resExpression = $"{ic.ToString(CultureInfo.InvariantCulture)} < {iOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({ic.ToString(CultureInfo.InvariantCulture)} > {iOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} - 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)})/(2*{id.ToString(CultureInfo.InvariantCulture)}) + 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({id.ToString(CultureInfo.InvariantCulture)},3)))))";
+                var step = FormattableString.Invariant($"{control} >= {on} ? {rOn} : {rOff}");
+                return BehavioralMultiplicity.Apply(step, multiplicity);
             }
 
-            return BehavioralMultiplicity.Apply(resExpression, m);
-        }
+            // The signed span maps OFF to -0.5 and ON to +0.5 in either direction.
+            // Interpolate log resistance with a cubic whose slope is zero at both ends.
+            var midpoint = (on + off) / 2.0;
+            var position = FormattableString.Invariant($"(({control} - ({midpoint})) / ({on - off}))");
+            var logOn = Math.Log(rOn);
+            var logOff = Math.Log(rOff);
+            var transition = FormattableString.Invariant(
+                $"exp({(logOn + logOff) / 2.0} + ({logOn - logOff}) * (1.5 * {position} - 2 * pow({position}, 3)))");
 
-        private static string GetVSwitchExpression(double vOff, double rOff, double vOn, double rOn, string vc, double lm, double lr, double vm, double vd, string m)
-        {
-            string resExpression;
-            if (vOn >= vOff)
-            {
-                resExpression = $"{vc.ToString(CultureInfo.InvariantCulture)} >= {vOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({vc.ToString(CultureInfo.InvariantCulture)} <= {vOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} + 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)})/(2*{vd.ToString(CultureInfo.InvariantCulture)}) - 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({vd.ToString(CultureInfo.InvariantCulture)},3)))))";
-            }
-            else
-            {
-                resExpression = $"{vc.ToString(CultureInfo.InvariantCulture)} < {vOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({vc.ToString(CultureInfo.InvariantCulture)} > {vOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} - 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)})/(2*{vd.ToString(CultureInfo.InvariantCulture)}) + 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({vd.ToString(CultureInfo.InvariantCulture)},3)))))";
-            }
-
-            return BehavioralMultiplicity.Apply(resExpression, m);
+            var onTest = on > off ? ">=" : "<=";
+            var offTest = on > off ? "<=" : ">=";
+            var resistance = FormattableString.Invariant(
+                $"{control} {onTest} {on} ? {rOn} : ({control} {offTest} {off} ? {rOff} : {transition})");
+            return BehavioralMultiplicity.Apply(resistance, multiplicity);
         }
 
         /// <summary>
@@ -220,20 +197,13 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 BehavioralResistor resistor = new BehavioralResistor(name);
                 Model resistorModel = model;
                 context.CreateNodes(resistor, parameters.Take(2));
-                var ic = $"i({parameters.Get(2)})";
-                var iswitchModelParameters = resistorModel.Parameters as ISwitchModelParameters;
+                var switchParameters = resistorModel.Parameters as ISwitchModelParameters;
+                var control = $"i({parameters.Get(2)})";
+                string GetResistanceExpression() => GetSwitchExpression(
+                    control, switchParameters.OnCurrent, switchParameters.OffCurrent,
+                    switchParameters.OnResistance, switchParameters.OffResistance, mParameter?.Value);
 
-                double iOff = iswitchModelParameters.OffCurrent;
-                double rOff = iswitchModelParameters.OffResistance;
-                double iOn = iswitchModelParameters.OnCurrent;
-                double rOn = iswitchModelParameters.OnResistance;
-
-                double lm = Math.Log(Math.Sqrt(rOn * rOff));
-                double lr = Math.Log(rOn / rOff);
-                double im = (iOn + iOff) / 2.0;
-                double id = iOn - iOff;
-                var resExpression = GetISwitchExpression(iOff, rOff, iOn, rOn, ic, lm, lr, im, id, mParameter?.Value);
-                resistor.Parameters.Expression = resExpression;
+                resistor.Parameters.Expression = GetResistanceExpression();
                 resistor.Parameters.ParseAction = (expression) =>
                 {
                     var parser = context.CreateExpressionResolver(null);
@@ -253,17 +223,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                             }
                         }
 
-                        iOff = iswitchModelParameters.OffCurrent;
-                        rOff = iswitchModelParameters.OffResistance;
-                        iOn = iswitchModelParameters.OnCurrent;
-                        rOn = iswitchModelParameters.OnResistance;
-
-                        lm = Math.Log(Math.Sqrt(rOn * rOff));
-                        lr = Math.Log(rOn / rOff);
-                        im = (iOn + iOff) / 2.0;
-                        id = iOn - iOff;
-                        resExpression = GetISwitchExpression(iOff, rOff, iOn, rOn, ic, lm, lr, im, id, mParameter?.Value);
-                        resistor.Parameters.Expression = resExpression;
+                        resistor.Parameters.Expression = GetResistanceExpression();
                         resistor.Parameters.ParseAction = (expression) =>
                         {
                             var parser = context.CreateExpressionResolver(simulation);
