@@ -161,27 +161,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
 
         private void CreatePointForSeries(ISimulationWithEvents simulation, IReadingContext context, object eventArgs, List<Export> exports, List<Series> series)
         {
-            double x = 0;
-
-            if (simulation is Transient transient)
-            {
-                x = transient.Time;
-            }
-
-            if (simulation is AC frequency)
-            {
-                x = frequency.Frequency;
-            }
-
-            if (simulation is Noise noise)
-            {
-                x = noise.Frequency;
-            }
-
-            if (simulation is DC dc)
-            {
-                x = dc.GetCurrentSweepValue().FirstOrDefault();
-            }
+            // Plots use the first coordinate of a nested DC sweep.
+            double x = simulation is DC dc
+                ? dc.GetCurrentSweepValue().FirstOrDefault()
+                : GetIndependentVariable(simulation);
 
             for (var i = 0; i < exports.Count; i++)
             {

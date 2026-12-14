@@ -966,6 +966,8 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 
             if (parallel)
             {
+                // Each DC sweep writes V1's value. Give each simulation its own source parameters.
+                ((SpiceSharp.Components.VoltageSource)model.Circuit["V1"]).LinkParameters = false;
                 Parallel.ForEach(model.Simulations, sim => sim.InvokeEvents(sim.Run(model.Circuit, -1)).ToArray());
             }
             else

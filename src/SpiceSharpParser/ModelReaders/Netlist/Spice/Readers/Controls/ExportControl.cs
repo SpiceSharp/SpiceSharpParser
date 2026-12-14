@@ -138,36 +138,28 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             return result;
         }
 
+        protected static double GetIndependentVariable(ISimulationWithEvents simulation)
+        {
+            return simulation switch
+            {
+                Transient transient => transient.Time,
+                AC ac => ac.Frequency,
+                Noise noise => noise.Frequency,
+                DC dc => dc.GetCurrentSweepValue()?.LastOrDefault() ?? 0,
+                _ => 0,
+            };
+        }
+
         protected string GetFirstDimensionLabel(ISimulationWithEvents simulation)
         {
-            string firstColumnName = null;
-
-            if (simulation is DC)
+            return simulation switch
             {
-                firstColumnName = "Voltage (V) / Current (I)";
-            }
-
-            if (simulation is Transient)
-            {
-                firstColumnName = "Time (s)";
-            }
-
-            if (simulation is AC)
-            {
-                firstColumnName = "Frequency (Hz)";
-            }
-
-            if (simulation is OP)
-            {
-                firstColumnName = string.Empty;
-            }
-
-            if (simulation is Noise)
-            {
-                firstColumnName = "Frequency (Hz)";
-            }
-
-            return firstColumnName;
+                Transient => "Time (s)",
+                AC or Noise => "Frequency (Hz)",
+                DC => "Voltage (V) / Current (I)",
+                OP => string.Empty,
+                _ => null,
+            };
         }
     }
 }

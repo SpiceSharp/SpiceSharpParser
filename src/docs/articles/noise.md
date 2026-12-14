@@ -26,8 +26,11 @@ V1 IN 0 AC 1
 R1 IN OUT 10k
 R2 OUT 0 10k
 .NOISE V(OUT) V1 DEC 10 1 1MEG
+.PRINT NOISE
 .END
 ```
+
+`.PRINT NOISE` produces one row per frequency with columns for frequency in hertz, output noise density, and input noise density. In a netlist with multiple analyses, this filter selects only the noise sweep. For `.MEAS NOISE`, `AT`, `FROM`, and `TO` use the same frequency scale in hertz.
 
 ## MNA View
 

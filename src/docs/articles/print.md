@@ -5,12 +5,12 @@ The `.PRINT` statement specifies signals to print as tabular data during simulat
 ## Syntax
 
 ```
-.PRINT [<type>] <expr1> [<expr2> ...]
+.PRINT [<type>] [<expr1> <expr2> ...]
 ```
 
 | Parameter | Description |
 |-----------|-------------|
-| `type` | Optional analysis filter: `DC`, `AC`, `TRAN`, `OP` |
+| `type` | Optional analysis filter (`DC`, `AC`, `NOISE`, `TRAN`, `OP`) |
 | `expr` | Signal expressions to output |
 
 ## Examples
@@ -24,6 +24,9 @@ The `.PRINT` statement specifies signals to print as tabular data during simulat
 
 * Print during AC analysis
 .PRINT AC V(OUT)
+
+* Print output and input noise densities at each frequency
+.PRINT NOISE
 ```
 
 ## MNA View
@@ -39,7 +42,7 @@ branch-current unknown that MNA created for voltage source `V1`.
 
 Each matching simulation execution appends a separate `Print` table to `model.Prints` for each `.PRINT` statement. Row indices start at zero in every table. Running the same simulation again leaves earlier tables unchanged.
 
-The first column contains time for TRAN, frequency for AC, or the sweep value for DC. The remaining columns contain the requested signals. OP tables contain only signal columns.
+The first column contains time for TRAN, frequency in hertz for AC and NOISE, or the sweep value for DC. The remaining columns contain the requested signals. OP tables contain only signal columns.
 
 ## Typical Usage
 

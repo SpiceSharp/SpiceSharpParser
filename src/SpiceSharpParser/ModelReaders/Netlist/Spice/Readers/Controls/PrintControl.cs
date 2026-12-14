@@ -30,7 +30,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
         {
         }
 
-        protected ICollection<string> SupportedPrintTypes { get; } = new List<string>() { "dc", "ac", "tran", "op" };
+        protected ICollection<string> SupportedPrintTypes { get; } = new List<string>() { "dc", "ac", "noise", "tran", "op" };
 
         /// <summary>
         /// Reads <see cref="Control"/> statement and modifies the context.
@@ -73,26 +73,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
         {
             var row = new Row(print.Rows.Count);
 
-            double x = 0;
-
-            if (simulation is Transient t)
+            if (simulation is not OP)
             {
-                x = t.Time;
-            }
-
-            if (simulation is AC a)
-            {
-                x = a.Frequency;
-            }
-
-            if (simulation is DC d)
-            {
-                x = d.GetCurrentSweepValue().Last();
-            }
-
-            if (!(simulation is OP))
-            {
-                row.Columns.Add(x);
+                row.Columns.Add(GetIndependentVariable(simulation));
             }
 
             for (var i = 0; i < exports.Count; i++)
@@ -120,6 +103,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 if ((simulation is DC && typeLowered == "dc")
                     || (simulation is Transient && typeLowered == "tran")
                     || (simulation is AC && typeLowered == "ac")
+                    || (simulation is Noise && typeLowered == "noise")
                     || (simulation is OP && typeLowered == "op"))
                 {
                     yield return simulation;

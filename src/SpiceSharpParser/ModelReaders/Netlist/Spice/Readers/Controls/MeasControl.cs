@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using SpiceSharp.Simulations;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.Common.Evaluation;
@@ -220,32 +219,6 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                 default:
                     return null;
             }
-        }
-
-        private static double GetIndependentVariable(ISimulationWithEvents simulation)
-        {
-            if (simulation is Transient t)
-            {
-                return t.Time;
-            }
-
-            if (simulation is AC a)
-            {
-                return a.Frequency;
-            }
-
-            if (simulation is DC d)
-            {
-                var sweepValues = d.GetCurrentSweepValue();
-                if (sweepValues != null && sweepValues.Any())
-                {
-                    return sweepValues.Last();
-                }
-
-                return 0;
-            }
-
-            return 0;
         }
 
         private static MeasurementResult ComputeParamMeasurement(
