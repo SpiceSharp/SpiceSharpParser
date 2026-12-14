@@ -175,38 +175,31 @@ namespace SpiceSharpParser.Validation
                 return;
             }
 
-            // Build adjacency graph of nodes connected through DC-path components.
-            // DC-path components: R, L, V, I, switches, controlled sources, transmission lines, BJT, MOSFET, Diode, JFET.
-            // Non-DC-path at DC: C (open circuit at DC).
             var dcConnected = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             var allNodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var entity in model.Circuit)
+            foreach (var component in model.Circuit.OfType<IComponent>())
             {
-                if (entity is SpiceSharp.Components.Component component)
+                // Even a node connected only to a current source must be checked for a DC path.
+                var nodes = component.Nodes;
+                allNodes.UnionWith(nodes);
+
+                int dcPinCount = component switch
                 {
-                    var nodes = new List<string>();
-                    for (int i = 0; i < component.Nodes.Count; i++)
-                    {
-                        nodes.Add(component.Nodes[i]);
-                        allNodes.Add(component.Nodes[i]);
-                    }
+                    Capacitor or BehavioralCapacitor => 0,
+                    // Ideal current sources impose no voltage constraint between their terminals.
+                    CurrentSource or BehavioralCurrentSource or
+                        CurrentControlledCurrentSource or VoltageControlledCurrentSource or
+                        LaplaceCurrentControlledCurrentSource or LaplaceVoltageControlledCurrentSource => 0,
+                    // Only the first two pins conduct. Control inputs and voltage probes only sense voltage.
+                    VoltageControlledVoltageSource or LaplaceVoltageControlledVoltageSource or
+                        VoltageSwitch or BehavioralVoltageSource or BehavioralResistor => Math.Min(2, nodes.Count),
+                    _ => nodes.Count,
+                };
 
-                    // Capacitors don't provide DC path
-                    bool isDCPath = !(entity is Capacitor || entity is BehavioralCapacitor);
-
-                    if (isDCPath && nodes.Count >= 2)
-                    {
-                        // For 2-terminal devices, connect nodes directly
-                        // For multi-terminal devices (BJT, MOSFET), connect all terminals as potentially DC-connected
-                        for (int i = 0; i < nodes.Count; i++)
-                        {
-                            for (int j = i + 1; j < nodes.Count; j++)
-                            {
-                                AddConnection(dcConnected, nodes[i], nodes[j]);
-                            }
-                        }
-                    }
+                for (int i = 1; i < dcPinCount; i++)
+                {
+                    AddConnection(dcConnected, nodes[0], nodes[i]);
                 }
             }
 

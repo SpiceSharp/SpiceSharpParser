@@ -337,6 +337,119 @@ namespace SpiceSharpParser.Tests.Compilation
         }
 
         [Fact]
+        public void CompileText_CurrentSourceAndCapacitorLeaveNodeFloatingAtDc()
+        {
+            string source = Lines(
+                "Current source with no DC return path",
+                "I1 in 0 1m",
+                "C1 in 0 1u",
+                ".op",
+                ".print op V(in)",
+                ".end");
+
+            var result = SpiceCompiler.CompileText(source);
+
+            var diagnostic = Assert.Single(result.Diagnostics, d => d.Code == SpiceDiagnosticCodes.MissingDcPath);
+            Assert.Equal(DiagnosticStage.Linter, diagnostic.Stage);
+            Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+            Assert.Equal("in", diagnostic.Construct);
+            Assert.False(result.Success);
+            Assert.Null(result.Model);
+            Assert.NotNull(result.TranslatedModel);
+        }
+
+        [Theory]
+        [InlineData("I1 0 out 0")]
+        [InlineData("I1 out ref 1m")]
+        [InlineData("G1 out 0 ref 0 1m")]
+        [InlineData("F1 out 0 Vsense 1")]
+        [InlineData("B1 out 0 I={V(ref)/1k}")]
+        [InlineData("G1 out 0 LAPLACE {V(ref)} = {1m/(1+s)}")]
+        [InlineData("F1 out 0 LAPLACE {I(Vsense)} = {1/(1+s)}")]
+        public void CompileText_IdealCurrentSourceDoesNotGroundItsOutput(string currentSource)
+        {
+            var result = SpiceCompiler.CompileText(Lines(
+                "Floating current source output",
+                "Vsense ref 0 1",
+                currentSource,
+                ".op",
+                ".save V(out)",
+                ".end"));
+
+            var diagnostic = Assert.Single(result.Diagnostics, d => d.Code == SpiceDiagnosticCodes.MissingDcPath);
+            Assert.Equal("out", diagnostic.Construct);
+            Assert.False(result.Success);
+        }
+
+        [Fact]
+        public void CompileText_CurrentSourceDoesNotGroundAnIslandThroughItsOtherTerminal()
+        {
+            var result = SpiceCompiler.CompileText(Lines(
+                "Only the supply has a DC path to ground",
+                "V1 supply 0 5",
+                "I1 supply a 1m",
+                "R1 a b 1k",
+                "C1 b 0 1u",
+                ".op",
+                ".save V(a)",
+                ".end"));
+
+            var floating = result.Diagnostics.Where(d => d.Code == SpiceDiagnosticCodes.MissingDcPath)
+                .Select(d => d.Construct).OrderBy(name => name);
+            Assert.Equal(new[] { "a", "b" }, floating);
+        }
+
+        [Theory]
+        [InlineData("G1 ref 0 out 0 1m")]
+        [InlineData("E1 ref 0 out 0 2")]
+        [InlineData("B1 ref 0 V={V(out)}")]
+        public void CompileText_VoltageSensingInputDoesNotGroundACurrentSource(string controlledSource)
+        {
+            var result = SpiceCompiler.CompileText(Lines(
+                "Only a sense input is connected to the current source",
+                "I1 0 out 1m",
+                controlledSource,
+                "R1 ref 0 1k",
+                ".op",
+                ".save V(out)",
+                ".end"));
+
+            var diagnostic = Assert.Single(result.Diagnostics, d => d.Code == SpiceDiagnosticCodes.MissingDcPath);
+            Assert.Equal("out", diagnostic.Construct);
+        }
+
+        [Theory]
+        [InlineData("R1 out 0 1k")]
+        [InlineData("R1 out ref 1k")]
+        [InlineData("V1 out 0 2")]
+        [InlineData("L1 out 0 1m")]
+        [InlineData("E1 out 0 ref 0 2")]
+        [InlineData("B1 out 0 V={V(ref)*2}")]
+        public void CompileText_CurrentSourceWithSeparateDcPathIsValid(string dcPath)
+        {
+            var result = SpiceCompiler.CompileText(Lines(
+                "Loaded current source",
+                "Vsense ref 0 1",
+                "I1 0 out 1m",
+                dcPath,
+                ".op",
+                ".save V(out)",
+                ".end"));
+
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+        }
+
+        [Fact]
+        public void CompileText_LtspiceCurrentSourceLoadProvidesADcPath()
+        {
+            var result = SpiceCompiler.CompileText(
+                Lines("Current source with a parallel load", "I1 out 0 1m load=1k", ".op", ".save V(out)", ".end"),
+                new SpiceCompileOptions { Dialect = SpiceDialect.LTspice });
+
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+        }
+
+        [Fact]
         public void CompileFile_WhenWorkingDirectoryIsNotSpecified_ResolvesRelativeIncludesFromSourceDirectory()
         {
             string directory = CreateTempDirectory();
