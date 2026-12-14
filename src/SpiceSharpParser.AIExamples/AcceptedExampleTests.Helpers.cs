@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using SpiceSharp.Simulations;
@@ -17,7 +18,13 @@ public sealed partial class AcceptedExampleTests
         var normalizedNetlist = NormalizeInlineNetlist(netlist);
         Assert.Equal(testCase.NetlistHash, ShortHash(normalizedNetlist));
         AssertAcceptedExampleIntegrity(testCase, Integrity.Value);
-        return ExecuteAcceptedExample(testCase, normalizedNetlist);
+        var result = ExecuteAcceptedExample(testCase, normalizedNetlist);
+        // A .MEAS for an absent analysis can disappear without producing a failed result.
+        // Preserve duplicates so a missing step in a parameter sweep is detected too.
+        Assert.Equal(
+            testCase.Measurements.Select(MeasurementName).Order(StringComparer.Ordinal),
+            result.Measurements.Select(MeasurementName).Order(StringComparer.Ordinal));
+        return result;
     }
 
     private static AcceptedExampleCase ExecuteAcceptedExample(AcceptedExampleCase testCase, string netlist)
@@ -88,6 +95,7 @@ public sealed partial class AcceptedExampleTests
         Assert.True(testCase.PromptCount > 0, $"{testCase.Id} has no prompts");
         Assert.Equal(testCase.PromptCount, testCase.Prompts.Count);
         Assert.Equal(testCase.PromptCount, testCase.PairIds.Count);
+        Assert.Equal(testCase.RepresentativePrompt, testCase.Prompts[0]);
         Assert.NotEmpty(testCase.Measurements);
         Assert.True(snapshot.SourceCounts.ContainsKey(testCase.Source), $"{testCase.Id} has unknown source {testCase.Source}");
     }
@@ -236,11 +244,18 @@ public sealed partial class AcceptedExampleTests
         var cases = AcceptedExampleFixture.All;
         var manifest = AcceptedExampleFixture.Manifest;
 
-        Assert.Equal(948, cases.Count);
         Assert.Equal(manifest.TotalUniqueCases, cases.Count);
         Assert.Equal(0, manifest.UnmatchedAcceptedPairHashes);
         Assert.Equal(cases.Count, cases.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(cases.Count, cases.Select(item => item.NetlistHash).Distinct(StringComparer.Ordinal).Count());
+
+        // Every fixture hash must have one runnable example, and each method ends in its hash.
+        var testHashes = typeof(AcceptedExampleTests).GetMethods()
+            .Where(method => method.GetCustomAttribute<FactAttribute>() is { Skip: null })
+            .Select(method => method.Name[(method.Name.LastIndexOf('_') + 1)..]);
+        Assert.Equal(
+            cases.Select(item => item.NetlistHash).Order(StringComparer.Ordinal),
+            testHashes.Order(StringComparer.Ordinal));
 
         var sourceCounts = cases
             .GroupBy(item => item.Source, StringComparer.Ordinal)
@@ -249,6 +264,8 @@ public sealed partial class AcceptedExampleTests
         {
             Assert.True(sourceCounts.TryGetValue(source.Name, out var sourceCaseCount), $"manifest source {source.Name} has no generated cases");
             Assert.Equal(source.UniqueNetlistCount, sourceCaseCount);
+            Assert.Equal(source.MeasuredExampleCount, sourceCaseCount);
+            Assert.Equal(source.AcceptedPairCount, cases.Where(item => item.Source == source.Name).Sum(item => item.PromptCount));
         }
 
         return new FixtureIntegritySnapshot(

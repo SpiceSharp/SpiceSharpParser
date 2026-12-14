@@ -18,7 +18,7 @@ not merely show that SpiceSharpParser can run them.
 The repository contains the infrastructure needed for this direction:
 
 
-- `SpiceSharpParser.AIExamples` contains 948 unique measured netlists. These
+- [SpiceSharpParser.AIExamples](src/SpiceSharpParser.AIExamples/README.md) contains 914 tested netlists. These
   provide candidates for human and AI review and promotion into the cookbook.
 - `circuits/a-devices` demonstrates a strong example format: runnable
   netlists, `.SAVE`, `.PLOT`, `.MEAS`, explanatory guides, and automated

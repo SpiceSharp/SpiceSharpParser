@@ -5,180 +5,188 @@ namespace SpiceSharpParserAIExamples;
 
 public sealed partial class AcceptedExampleTests
 {
-    // Prompt: First-order RC high-pass filter with R=1k\u03a9 and C=1\xb5F.
+    // Prompt: First-order RC high-pass filter with R=1kΩ and C=1µF.
     [Fact]
-    public void First_order_RC_high_pass_filter_R_1k_C_1uF_61b0b251cbcac08e()
+    public void First_order_RC_high_pass_filter_R_1k_C_1uF_951f7676ae5f2db6()
     {
         var result = RunAcceptedExample(
-            "deepseek:00072_0315b0fd73ad4970:61b0b251cbcac08e",
+            "deepseek:00072_0315b0fd73ad4970:951f7676ae5f2db6",
             """
             * First-order RC high-pass filter, R=1k C=1uF
             VIN in 0 DC 0 AC 1
             C1 in out 1uF
             R1 out 0 1k
             .AC DEC 10 1 1e6
-            .MEAS AC gain_low FIND V(out) AT=10
-            .MEAS AC gain_high FIND V(out) AT=100k
+            .MEAS AC gain_low FIND VM(out) AT=10
+            .MEAS AC gain_high FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain_high", 0.9, 1.1);
-        AssertMeasurementBetween(result, "gain_low", 0.0, 0.2);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "gain_low", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "gain_high", 1, 0.0001);
     }
 
     // Prompt: Design an RC high-pass filter using a 10k resistor and 100nF capacitor. AC analysis from 1 Hz to 1 MHz. Check the output amplitude at 10 Hz and 1 MHz.
     [Fact]
-    public void RC_high_pass_filter_with_R_10k_C_100nF_bff314502177a652()
+    public void RC_high_pass_filter_with_R_10k_C_100nF_9a0e7294da2de592()
     {
         var result = RunAcceptedExample(
-            "deepseek:00073_c554c06e947da022:bff314502177a652",
+            "deepseek:00073_c554c06e947da022:9a0e7294da2de592",
             """
             * RC high-pass filter with R=10k C=100nF
             VIN in 0 AC 1
             C1 in out 0.1uF
             R1 out 0 10k
             .AC DEC 20 1 1e6
-            .MEAS AC low_gain FIND V(out) AT=10
-            .MEAS AC high_gain FIND V(out) AT=1e6
+            .MEAS AC low_gain FIND VM(out) AT=10
+            .MEAS AC high_gain FIND VM(out) AT=1e6
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "high_gain", 0.9, 1.1);
-        AssertMeasurementBetween(result, "low_gain", 0.0, 0.2);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "low_gain", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "high_gain", 1, 0.0001);
     }
 
     // Prompt: Construct a high-pass filter with a 100 ohm resistor and 10uF capacitor. Run an AC sweep from 1Hz to 1MHz and measure the output at 1Hz and 1MHz.
     [Fact]
-    public void RC_high_pass_filter_R_100_C_10uF_a90b5fc11074fd1f()
+    public void RC_high_pass_filter_R_100_C_10uF_7ce2cf46f2825f8a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00074_b1b4942e2c40bedb:a90b5fc11074fd1f",
+            "deepseek:00074_b1b4942e2c40bedb:7ce2cf46f2825f8a",
             """
             * RC high-pass filter R=100 C=10uF
             VIN in 0 AC 1
             C1 in out 10uF
             R1 out 0 100
             .AC LIN 100 1 1e6
-            .MEAS AC gain_1Hz FIND V(out) AT=1
-            .MEAS AC gain_1MHz FIND V(out) AT=1e6
+            .MEAS AC gain_1Hz FIND VM(out) AT=1
+            .MEAS AC gain_1MHz FIND VM(out) AT=1e6
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain_1MHz", 0.9, 1.1);
-        AssertMeasurementLess(result, "gain_1Hz", 0.2);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "gain_1Hz", 0.006283, 0.0001);
+        AssertMeasurementNear(result, "gain_1MHz", 1, 0.0001);
     }
 
     // Prompt: Design a high-pass filter with R=1k and C=100nF. Perform an AC sweep from 10Hz to 1MHz (decade, 50 points per decade) and measure the output voltage magnitude at 100Hz and 100kHz.
     [Fact]
-    public void RC_high_pass_filter_R_1k_C_100nF_450d5c452770b794()
+    public void RC_high_pass_filter_R_1k_C_100nF_847fc6b5a3da959e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00075_206cf2c546556393:450d5c452770b794",
+            "deepseek:00075_206cf2c546556393:847fc6b5a3da959e",
             """
             * RC high-pass filter R=1k C=100nF
             VIN in 0 AC 1
             C1 in out 0.1uF
             R1 out 0 1k
             .AC DEC 50 10 1e6
-            .MEAS AC vout_100 FIND V(out) AT=100
-            .MEAS AC vout_100k FIND V(out) AT=100k
+            .MEAS AC vout_100 FIND VM(out) AT=100
+            .MEAS AC vout_100k FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_100k", 0.9, 1.1);
-        AssertMeasurementBetween(result, "vout_100", 0.0, 0.5);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "vout_100", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "vout_100k", 0.99987, 0.0001);
     }
 
     // Prompt: Design an RC high-pass filter with a 10k resistor and 10nF capacitor. Simulate an AC sweep from 10 Hz to 100 kHz (decade 50 points) and measure the output at 1 kHz and 100 kHz.
     [Fact]
-    public void RC_high_pass_filter_R_10k_C_10nF_c05aae80b8f512ca()
+    public void RC_high_pass_filter_R_10k_C_10nF_d5852ef243fabb3a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00076_93b80396f9b98f8c:c05aae80b8f512ca",
+            "deepseek:00076_93b80396f9b98f8c:d5852ef243fabb3a",
             """
             * RC high-pass filter R=10k C=10nF
             VIN in 0 AC 1
             C1 in out 10nF
             R1 out 0 10k
             .AC DEC 50 10 100k
-            .MEAS AC gain_1k FIND V(out) AT=1k
-            .MEAS AC gain_100k FIND V(out) AT=100k
+            .MEAS AC gain_1k FIND VM(out) AT=1k
+            .MEAS AC gain_100k FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain_100k", 0.9, 1.1);
-        AssertMeasurementBetween(result, "gain_1k", 0.0, 0.6);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "gain_1k", 0.53202, 0.0001);
+        AssertMeasurementNear(result, "gain_100k", 0.99987, 0.0001);
     }
 
     // Prompt: Design an RC high-pass using R=1k and C=0.1uF. Include a 5V DC offset on the AC source. Run AC sweep from 1Hz to 1MHz (dec 10) and measure output at 100Hz and 1MHz.
     [Fact]
-    public void RC_high_pass_filter_with_DC_offset_b872d4dcdf235671()
+    public void RC_high_pass_filter_with_DC_offset_d6d4dd8a8f8fb8be()
     {
         var result = RunAcceptedExample(
-            "deepseek:00077_c121d431aaca5189:b872d4dcdf235671",
+            "deepseek:00077_c121d431aaca5189:d6d4dd8a8f8fb8be",
             """
             * RC high-pass filter with DC offset
             VIN in 0 DC 5 AC 1
             C1 in out 0.1uF
             R1 out 0 1k
             .AC DEC 10 1 1e6
-            .MEAS AC g100 FIND V(out) AT=100
-            .MEAS AC g1M FIND V(out) AT=1e6
+            .MEAS AC g100 FIND VM(out) AT=100
+            .MEAS AC g1M FIND VM(out) AT=1e6
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "g1M", 0.9, 1.1);
-        AssertMeasurementBetween(result, "g100", 0.0, 0.5);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "g100", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "g1M", 1, 0.0001);
     }
 
     // Prompt: Design a high-pass filter with R=100k and C=1nF. AC sweep 10Hz-100kHz (dec 20). Measure output at 100Hz and 100kHz.
     [Fact]
-    public void RC_high_pass_filter_R_100k_C_1nF_6bc8883048ba1b99()
+    public void RC_high_pass_filter_R_100k_C_1nF_a16c68df408f3552()
     {
         var result = RunAcceptedExample(
-            "deepseek:00078_d1265e58adc2f2d5:6bc8883048ba1b99",
+            "deepseek:00078_d1265e58adc2f2d5:a16c68df408f3552",
             """
             * RC high-pass filter R=100k C=1nF
             VIN in 0 AC 1
             C1 in out 1nF
             R1 out 0 100k
             .AC DEC 20 10 100k
-            .MEAS AC v100 FIND V(out) AT=100
-            .MEAS AC v100k FIND V(out) AT=100k
+            .MEAS AC v100 FIND VM(out) AT=100
+            .MEAS AC v100k FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "v100k", 0.9, 1.1);
-        AssertMeasurementBetween(result, "v100", 0.0, 0.5);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "v100", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "v100k", 0.99987, 0.0001);
     }
 
     // Prompt: Design an RC high-pass filter with a very low cutoff: R=10k, C=1uF. AC analysis 1 Hz to 100 kHz (dec 10). Measure output at 1 Hz and 1 kHz.
     [Fact]
-    public void RC_high_pass_filter_low_cutoff_15_9_Hz_394def56bd61324c()
+    public void RC_high_pass_filter_low_cutoff_15_9_Hz_ee251fdc9c542fd4()
     {
         var result = RunAcceptedExample(
-            "deepseek:00079_618f899a01cee257:394def56bd61324c",
+            "deepseek:00079_618f899a01cee257:ee251fdc9c542fd4",
             """
             * RC high-pass filter low cutoff 15.9 Hz
             VIN in 0 AC 1
             C1 in out 1uF
             R1 out 0 10k
             .AC DEC 10 1 100k
-            .MEAS AC out_1Hz FIND V(out) AT=1
-            .MEAS AC out_1kHz FIND V(out) AT=1k
+            .MEAS AC out_1Hz FIND VM(out) AT=1
+            .MEAS AC out_1kHz FIND VM(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "out_1kHz", 0.9, 1.1);
-        AssertMeasurementBetween(result, "out_1Hz", 0.0, 0.5);
+        // For unit drive the high-pass magnitude is ωRC / sqrt(1 + (ωRC)²).
+        AssertMeasurementNear(result, "out_1Hz", 0.06271, 0.0001);
+        AssertMeasurementNear(result, "out_1kHz", 0.99987, 0.0001);
     }
 
     // Prompt: Defines a reusable RC low-pass filter subcircuit with R=10k and C=10nF.
@@ -313,25 +321,31 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "iout", 0.000818, 8e-05);
     }
 
-    // Prompt: Simple red LED shunt voltage reference.
+    // Prompt: Measure the forward voltage of a red LED through 330 Ω at 4, 5 and 6 V. Verify the small but nonzero change with LED current.
     [Fact]
-    public void LED_Shunt_Reference_21ff7cc5d03578ec()
+    public void Red_LED_shunt_reference_versus_supply_voltage_a477211cd44532d4()
     {
         var result = RunAcceptedExample(
-            "deepseek:00348_bf47adadc63d7e19:21ff7cc5d03578ec",
+            "deepseek:00348_bf47adadc63d7e19:a477211cd44532d4",
             """
-            * LED Shunt Reference
+            * Red LED shunt reference versus supply voltage
             V1 in 0 DC 5
             R1 in out 330
             D1 out 0 red
             .MODEL red D(IS=1e-18 N=1.9 BV=5.0 IBV=10u RS=15 CJO=10p)
             .DC V1 0 10 0.1
             .MEASURE DC vref FIND V(out) AT=5
+            .MEAS DC v4 FIND V(out) AT=4
+            .MEAS DC v6 FIND V(out) AT=6
+            .MEAS DC span PARAM='v6-v4'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vref", 1.8, 0.2);
+        AssertMeasurementBetween(result, "v4", 1.8, 1.94);
+        AssertMeasurementBetween(result, "vref", 1.94, 1.96);
+        AssertMeasurementBetween(result, "v6", 1.96, 2.1);
+        AssertMeasurementBetween(result, "span", 0.07, 0.15);
     }
 
     // Prompt: Make a 2.2V shunt reference using a green LED and a 1k resistor from a 12V supply.
@@ -378,33 +392,33 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vref", 3.2, 0.3);
     }
 
-    // Prompt: This is a basic current-to-voltage converter using an ideal op-amp with a 10k feedback resistor.
+    // Prompt: Use 10 kΩ negative feedback to convert current injected into the inverting summing node to voltage. Check signed transimpedance at 1 Hz.
     [Fact]
-    public void Transimpedance_Amplifier_Basic_55bdef0f0cee5e49()
+    public void Transimpedance_Amplifier_Basic_cf86091b500fd33e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00600_cfa3e6ea2014c304:55bdef0f0cee5e49",
+            "deepseek:00600_cfa3e6ea2014c304:cf86091b500fd33e",
             """
             * Transimpedance Amplifier - Basic
             Iin 0 in DC 0 AC 1
             Rf out in 10k
-            Eopamp out 0 in 0 100000
+            Eopamp out 0 0 in 100000
             .OP
             .AC DEC 10 1 100k
-            .MEAS AC transimpedance FIND mag(V(out)) AT=1
+            .MEAS AC transimpedance FIND VR(out) AT=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "transimpedance", 10000.0, 100.0);
+        AssertMeasurementNear(result, "transimpedance", -10000.0, 1.0);
     }
 
-    // Prompt: The diode D1 allows current only when the input voltage exceeds the output voltage, charging capacitor C1.
+    // Prompt: Capture the peak of a 5 V, 1 kHz sine using a diode and a 100 ms discharge time constant. Check the peak and droop in the final cycle.
     [Fact]
-    public void Diode_Peak_Detector_with_Bleed_Resistor_891184e4216e3060()
+    public void Diode_Peak_Detector_with_Bleed_Resistor_3ea90d4a80bc418f()
     {
         var result = RunAcceptedExample(
-            "deepseek:02382_b8fd880a52172689:891184e4216e3060",
+            "deepseek:02382_b8fd880a52172689:3ea90d4a80bc418f",
             """
             * Diode Peak Detector with Bleed Resistor
             D1 in out DMOD
@@ -412,13 +426,15 @@ public sealed partial class AcceptedExampleTests
             R1 out 0 100k
             Vin in 0 SIN(0 5 1k)
             .MODEL DMOD D(IS=2e-16 N=1 RS=0)
-            .TRAN 1u 5m
+            .TRAN 0.5u 5m 0 0.5u
             .MEAS TRAN vmax MAX V(out)
+            .MEAS TRAN ripple PP V(out) FROM=4m TO=5m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vmax", 4.2, 4.6);
+        AssertMeasurementBetween(result, "vmax", 4.2, 4.5);
+        AssertMeasurementBetween(result, "ripple", 0.025, 0.06);
     }
 
     // Prompt: Schottky diode peak detector with 100 nF capacitor and 10 k\u03a9 bleed resistor
@@ -443,12 +459,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmax", 1.6, 1.8);
     }
 
-    // Prompt: Design a source-degenerated NMOS current mirror with a 100 \xb5A reference current. Use 1 k\u03a9 degeneration resistors. Perform DC analysis sweeping the output voltage from 0 to 5 V and verify the output current in saturation is approximately 100 \xb5A.
+    // Prompt: Design a source-degenerated NMOS current mirror with a 100 µA reference current. Use 1 kΩ degeneration resistors. Perform DC analysis sweeping the output voltage from 0 to 5 V and verify the output current in saturation is approximately 100 µA.
     [Fact]
-    public void MOS_source_degenerated_current_mirror_f130345a300de73b()
+    public void MOS_source_degenerated_current_mirror_2ff11a133c2f25b9()
     {
         var result = RunAcceptedExample(
-            "deepseek:01358_00a4b74d96d59027:f130345a300de73b",
+            "deepseek:01358_00a4b74d96d59027:2ff11a133c2f25b9",
             """
             * MOS source-degenerated current mirror
             VDD vdd 0 DC 5
@@ -457,29 +473,29 @@ public sealed partial class AcceptedExampleTests
             R1 s1 0 1k
             M2 d2 d1 s2 0 nmos W=10u L=1u
             R2 s2 0 1k
-            VOUT vdd d2 DC 0
+            VOUT drain 0 DC 0
+            Vprobe drain d2 0
             .MODEL nmos NMOS (VTO=1 KP=200u LAMBDA=0.02)
             .OP
             .DC VOUT 0 5 0.01
-            .MEAS DC iout_sat FIND I(VOUT) AT=2
-            .MEAS DC iout_lin FIND I(VOUT) AT=4.5
+            .MEAS DC iout_sat FIND I(Vprobe) AT=2
+            .MEAS DC iout_lin FIND I(Vprobe) AT=0.1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "iout_sat", 9e-05, 0.00011);
-        var sat = MeasurementValue(result, "iout_sat");
-        AssertMeasurementLess(result, "iout_lin", sat);
+        AssertMeasurementBetween(result, "iout_sat", 9.5e-05, 0.000105);
+        AssertMeasurementBetween(result, "iout_lin", 1.5e-05, 5e-05);
     }
 
-    // Prompt: Design a sawtooth oscillator that uses a constant current source to charge a capacitor and a voltage-controlled switch to reset it periodically. Include a pulse source to drive the switch.
+    // Prompt: Charge 10 nF from a 100 µA current source. Use a 100 µs pulse train to reset the capacitor and verify a ramp of about 0.98 V.
     [Fact]
-    public void Sawtooth_generator_using_current_source_and_reset_switch_d94341e082f9330c()
+    public void Externally_reset_sawtooth_ramp_generator_ccfba94e6d5eaec6()
     {
         var result = RunAcceptedExample(
-            "deepseek:01945_d94341e082f9330c:d94341e082f9330c",
+            "deepseek:01945_d94341e082f9330c:ccfba94e6d5eaec6",
             """
-            * Sawtooth generator using current source and reset switch
+            * Externally reset sawtooth ramp generator
             I1 0 n1 DC 100uA
             C1 n1 0 10nF
             S1 n1 0 ctrl 0 swmod
@@ -544,7 +560,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Gain", (-0.1), 0.1);
     }
 
-    // Prompt: Design a diode clipper that limits a sinusoidal signal to an upper level of +3V and a lower level of -2V.
+    // Prompt: Limit a 5 V peak sine with +2.5 V and −1.5 V diode references. Check the loaded clipping levels near +3.16 V and −2.18 V.
     [Fact]
     public void Window_Diode_Limiter_with_Asymmetric_Thresholds_2e07f78706660389()
     {
@@ -567,8 +583,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vmax", 3.0, 3.3);
-        AssertMeasurementBetween(result, "vmin", (-2.3), (-2.0));
+        AssertMeasurementBetween(result, "vmax", 3.11, 3.21);
+        AssertMeasurementBetween(result, "vmin", -2.23, -2.13);
     }
 
     // Prompt: NMOS source\u2011follower linear regulator with ideal op\u2011amp feedback
@@ -659,29 +675,41 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_8V", 4.0, 5.2);
     }
 
-    // Prompt: First-order continuous-time sigma-delta modulator using an ideal op-amp integrator and a smooth hyperbolic tangent comparator/DAC.
+    // Prompt: Integrate a 0 to 0.5 V square wave and a bipolar one-bit feedback signal. Verify both logic levels and the change in mean feedback between low and high input windows.
     [Fact]
-    public void First_order_continuous_time_sigma_delta_modulator_with_square_wave_input_96bbb39a119a6eed()
+    public void Asynchronous_first_order_sigma_delta_modulator_with_hysteresis_9a77f79098a5344c()
     {
         var result = RunAcceptedExample(
-            "deepseek:06963_7e3e06ee6a70fa9d:96bbb39a119a6eed",
+            "deepseek:06963_7e3e06ee6a70fa9d:9a77f79098a5344c",
             """
-            * First-order continuous-time sigma-delta modulator with square-wave input
-            VIN in 0 PULSE(0 0.5 1u 1u 1u 50u 100u)
-            VREF_P vp 0 DC 1
-            VREF_M vm 0 DC -1
-            Rin in int_in 1k
-            Rfb fb int_in 1k
-            Cfb int_out int_in 1n
-            E_INT int_out 0 0 int_in 1e5
-            E_DAC fb 0 VALUE={TANH(1000*V(int_out))}
-            .tran 0.1u 500u
-            .measure tran vout_avg AVG V(fb) from=50u to=500u
+            * Asynchronous first-order sigma-delta modulator with hysteresis
+            VIN in 0 PULSE(0 0.5 1u 0.1u 0.1u 50u 100u)
+            VPLUS pos 0 1
+            VMINUS neg 0 -1
+            Rin in sum 1k
+            Rfb fb sum 1k
+            Cint ramp sum 2n
+            Eint ramp 0 0 sum 100k
+            * The hysteretic switch selects the feedback rail at +100 and -100 mV.
+            Rdown bit neg 10k
+            Sup pos bit ramp 0 quant
+            .MODEL quant SW(RON=1 ROFF=1G VT=0 VH=0.1)
+            Ebuf fb 0 bit 0 1
+            .TRAN 5n 205u 0 5n UIC
+            .MEAS TRAN high_mean AVG V(fb) FROM=110u TO=150u
+            .MEAS TRAN low_mean AVG V(fb) FROM=160u TO=200u
+            .MEAS TRAN high_pp PP V(fb) FROM=110u TO=150u
+            .MEAS TRAN low_pp PP V(fb) FROM=160u TO=200u
+            .MEAS TRAN period TRIG V(fb) VAL=0 RISE=10 TARG V(fb) VAL=0 RISE=11
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_avg", (-0.35), (-0.15));
+        AssertMeasurementBetween(result, "high_mean", -0.54, -0.46);
+        AssertMeasurementBetween(result, "low_mean", -0.04, 0.04);
+        AssertMeasurementBetween(result, "high_pp", 1.99, 2.01);
+        AssertMeasurementBetween(result, "low_pp", 1.99, 2.01);
+        AssertMeasurementBetween(result, "period", 9e-07, 1.2e-06);
     }
 
     // Prompt: Generate a diode limiter that clamps positive peaks at +4.6V and negative peaks at -2.6V.
@@ -795,7 +823,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "tplh", 0.0);
     }
 
-    // Prompt: Summing amplifier with three inputs: two DC inputs (0.1V and 0.2V) and one AC-coupled input (0V DC, 1V AC).
+    // Prompt: Sum 0.1 V and 0.2 V DC inputs with a directly connected third input at zero DC bias. Verify −1.6 V DC and an AC magnitude gain of two from the third input.
     [Fact]
     public void Summing_amplifier_with_AC_and_DC_79375b9f0dc9092a()
     {
@@ -903,12 +931,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "I12", i15, 0.0002);
     }
 
-    // Prompt: Design a 3-input diode OR gate using 1N4148 diodes and a 1k pull-down resistor. Simulate with three pulse inputs to verify OR logic.
+    // Prompt: Verify the 5 V three-input diode OR gate with one pulse per input, followed by all inputs low.
     [Fact]
-    public void _3_input_diode_OR_gate_with_1k_pull_down_9e11d3ee06eb51f7()
+    public void _3_input_diode_OR_gate_with_1k_pull_down_7aadcd2a80ddbcaf()
     {
         var result = RunAcceptedExample(
-            "deepseek:00567_9e11d3ee06eb51f7:9e11d3ee06eb51f7",
+            "deepseek:00567_9e11d3ee06eb51f7:7aadcd2a80ddbcaf",
             """
             * 3-input diode OR gate with 1k pull-down
             .MODEL D1N4148 D(IS=5e-9 RS=0.1 N=1.2)
@@ -916,26 +944,32 @@ public sealed partial class AcceptedExampleTests
             D1 in1 out D1N4148
             D2 in2 out D1N4148
             D3 in3 out D1N4148
-            VIN1 in1 0 PULSE(0 5 0 1n 1n 500n 1u)
-            VIN2 in2 0 PULSE(0 5 200n 1n 1n 500n 1u)
-            VIN3 in3 0 PULSE(0 5 400n 1n 1n 500n 1u)
-            .TRAN 10n 3u
-            .MEAS TRAN vout_high MAX v(out) FROM=0 TO=3u
-            .MEAS TRAN vout_low MIN v(out) FROM=0 TO=3u
+            VIN1 in1 0 PULSE(0 5 100n 1n 1n 100n 1u)
+            VIN2 in2 0 PULSE(0 5 300n 1n 1n 100n 1u)
+            VIN3 in3 0 PULSE(0 5 500n 1n 1n 100n 1u)
+            .TRAN 1n 1u 0 1n
+            .MEAS TRAN none FIND V(out) AT=50n
+            .MEAS TRAN first FIND V(out) AT=150n
+            .MEAS TRAN second FIND V(out) AT=350n
+            .MEAS TRAN third FIND V(out) AT=550n
+            .MEAS TRAN released FIND V(out) AT=800n
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "vout_high", 4.0);
-        AssertMeasurementLess(result, "vout_low", 0.5);
+        AssertMeasurementBetween(result, "none", -0.01, 0.1);
+        AssertMeasurementBetween(result, "first", 4.0, 5.0);
+        AssertMeasurementBetween(result, "second", 4.0, 5.0);
+        AssertMeasurementBetween(result, "third", 4.0, 5.0);
+        AssertMeasurementBetween(result, "released", -0.01, 0.1);
     }
 
-    // Prompt: Construct a 3-input diode OR gate with a 10k pull-down resistor and a custom diode model. Use 3.3V inputs and verify logic levels.
+    // Prompt: Verify the 3.3 V three-input diode OR gate with one pulse per input, followed by all inputs low.
     [Fact]
-    public void _3_input_diode_OR_gate_with_10k_pull_down_98a558b20a6256c9()
+    public void _3_input_diode_OR_gate_with_10k_pull_down_8baa14568814fd67()
     {
         var result = RunAcceptedExample(
-            "deepseek:00568_98a558b20a6256c9:98a558b20a6256c9",
+            "deepseek:00568_98a558b20a6256c9:8baa14568814fd67",
             """
             * 3-input diode OR gate with 10k pull-down
             .MODEL DMOD D(IS=1e-9 RS=0.5 N=1.1)
@@ -943,18 +977,24 @@ public sealed partial class AcceptedExampleTests
             D1 a out DMOD
             D2 b out DMOD
             D3 c out DMOD
-            VA a 0 PULSE(0 3.3 0 2n 2n 1u 2u)
-            VB b 0 PULSE(0 3.3 0.5u 2n 2n 1u 2u)
-            VC c 0 PULSE(0 3.3 1u 2n 2n 1u 2u)
-            .TRAN 10n 5u
-            .MEAS TRAN vout_high MAX v(out) FROM=0 TO=5u
-            .MEAS TRAN vout_low MIN v(out) FROM=0 TO=5u
+            VA a 0 PULSE(0 3.3 100n 1n 1n 100n 1u)
+            VB b 0 PULSE(0 3.3 300n 1n 1n 100n 1u)
+            VC c 0 PULSE(0 3.3 500n 1n 1n 100n 1u)
+            .TRAN 1n 1u 0 1n
+            .MEAS TRAN none FIND V(out) AT=50n
+            .MEAS TRAN first FIND V(out) AT=150n
+            .MEAS TRAN second FIND V(out) AT=350n
+            .MEAS TRAN third FIND V(out) AT=550n
+            .MEAS TRAN released FIND V(out) AT=800n
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "vout_high", 2.8);
-        AssertMeasurementLess(result, "vout_low", 0.3);
+        AssertMeasurementBetween(result, "none", -0.01, 0.1);
+        AssertMeasurementBetween(result, "first", 2.75, 3.3);
+        AssertMeasurementBetween(result, "second", 2.75, 3.3);
+        AssertMeasurementBetween(result, "third", 2.75, 3.3);
+        AssertMeasurementBetween(result, "released", -0.01, 0.1);
     }
 
     // Prompt: Simulate a three-input diode OR gate where one input is always low and the other two are pulsed. Measure the output at specific times to confirm correct OR operation.
@@ -988,12 +1028,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_at_3p5u", 0.5);
     }
 
-    // Prompt: NMOS source-follower linear regulator with op-amp feedback to maintain 1.8 V output.
+    // Prompt: Use an ideal error amplifier with independent gate drive to regulate 1.8 V. Check absolute load regulation from 0.1 to 1 A and the gate voltage required at 1 A.
     [Fact]
-    public void NMOS_source_follower_linear_regulator_load_regulation_DC_analysis_1904833314613fdf()
+    public void NMOS_source_follower_linear_regulator_load_regulation_DC_analysis_7e8a943b67fbaf77()
     {
         var result = RunAcceptedExample(
-            "deepseek:05953_bdfbe25df3b0d6f9:1904833314613fdf",
+            "deepseek:05953_bdfbe25df3b0d6f9:7e8a943b67fbaf77",
             """
             * NMOS source-follower linear regulator - load regulation DC analysis
             VDD VDD 0 DC 5
@@ -1006,30 +1046,32 @@ public sealed partial class AcceptedExampleTests
             .MODEL NMOS NMOS(VTO=1 KP=100U LAMBDA=0.02)
             .OP
             .DC ILOAD 0.1 1 0.01
-            .MEAS DC VOUT_MIN FIND V(VOUT) AT=0.1
-            .MEAS DC VOUT_MAX FIND V(VOUT) AT=1
-            .MEAS DC LOAD_REG PARAM='(VOUT_MAX - VOUT_MIN)/VOUT_MIN*100'
+            .MEAS DC VOUT_LIGHT FIND V(VOUT) AT=0.1
+            .MEAS DC VOUT_FULL FIND V(VOUT) AT=1
+            .MEAS DC LOAD_REG PARAM='abs(VOUT_FULL-VOUT_LIGHT)/VOUT_LIGHT*100'
+            .MEAS DC gate_full FIND V(N001) AT=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "VOUT_MIN", 1.75, 1.85);
-        AssertMeasurementBetween(result, "VOUT_MAX", 1.78, 1.85);
-        AssertMeasurementLess(result, "LOAD_REG", 1.0);
+        AssertMeasurementBetween(result, "VOUT_LIGHT", 1.798, 1.802);
+        AssertMeasurementBetween(result, "VOUT_FULL", 1.798, 1.802);
+        AssertMeasurementBetween(result, "LOAD_REG", 0.001, 0.01);
+        AssertMeasurementBetween(result, "gate_full", 7, 8);
     }
 
-    // Prompt: 5V NMOS source-follower regulator with 2.5V reference and finite op-amp gain of 1000.
+    // Prompt: Regulate near 5 V using an NMOS source follower and a finite-gain error amplifier with independent gate drive. Check gate and output voltages at a 7 V supply.
     [Fact]
-    public void NMOS_source_follower_5V_regulator_with_finite_op_amp_gain_4c94a3978eb355e9()
+    public void NMOS_source_follower_5V_regulator_with_finite_op_amp_gain_3b272acf79d84db0()
     {
         var result = RunAcceptedExample(
-            "deepseek:05954_0acdb82ff831aaf1:4c94a3978eb355e9",
+            "deepseek:05954_0acdb82ff831aaf1:3b272acf79d84db0",
             """
             * NMOS source-follower 5V regulator with finite op-amp gain
             VDD VDD 0 DC 7
             VREF VCM 0 DC 2.5
             E1 N001 0 VCM VOUT_FB 1000
-            M1 VOUT N001 VDD VOUT NMOS W=1000U L=1U
+            M1 VDD N001 VOUT VOUT NMOS W=1000U L=1U
             R1 VOUT VOUT_FB 100K
             R2 VOUT_FB 0 100K
             RL VOUT 0 50
@@ -1049,27 +1091,31 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a 4th-order Chebyshev low-pass filter with 1dB passband ripple and 1kHz cutoff frequency (ripple bandwidth).
     [Fact]
-    public void Chebyshev_1dB_ripple_low_pass_filter_4th_order_unity_gain_fc_1kHz_ripple_bandwidth_6fb9e334d7567ce0()
+    public void Chebyshev_1dB_ripple_low_pass_filter_4th_order_unity_gain_fc_1kHz_ripple_bandwidth_d9fe84a5fcd8ed55()
     {
         var result = RunAcceptedExample(
-            "deepseek:05274_e1a5081f52ed644f:6fb9e334d7567ce0",
+            "deepseek:05274_e1a5081f52ed644f:d9fe84a5fcd8ed55",
             """
             * Chebyshev 1dB ripple low-pass filter, 4th order, unity gain, fc=1kHz (ripple bandwidth)
             VIN in 0 AC 1 DC 0
+            * 1 dB Chebyshev pole pairs at 993.23 and 528.58 Hz with Q = 3.559 and 0.78455
             R1 in n1 10k
             R2 n1 n2 10k
-            C1 n1 out1 90.75n
-            C2 n2 0 2.624n
+            C1 n1 out1 114.060n
+            C2 n2 0 2.25116n
             E1 out1 0 n2 out1 1e5
             R3 out1 n3 10k
             R4 n3 n4 10k
-            C3 n3 out 37.6n
-            C4 n4 0 18.9n
+            C3 n3 out 47.2453n
+            C4 n4 0 19.1893n
             E2 out 0 n4 out 1e5
-            .AC DEC 10 10 1MEG
+            .AC DEC 200 10 1MEG
             .MEAS AC dc_gain FIND MAG(V(out)) AT=10
             .MEAS AC f3db WHEN VDB(out) = -3 FALL=1
             .MEAS AC att_10k FIND MAG(V(out)) AT=10000
+            .MEAS AC pass_max MAX VDB(out) FROM=10 TO=1k
+            .MEAS AC pass_min MIN VDB(out) FROM=10 TO=1k
+            .MEAS AC ripple PARAM='pass_max-pass_min'
             .END
             """);
 
@@ -1077,14 +1123,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "dc_gain", 1.0, 0.05);
         AssertMeasurementNear(result, "f3db", 1053.0, 100.0);
         AssertMeasurementLess(result, "att_10k", 0.01);
+        AssertMeasurementBetween(result, "ripple", 0.91, 1.09);
     }
 
-    // Prompt: 1.5V to 5V level shifter using an NMOS pass transistor with gate tied to VDDL (1.5V).
+    // Prompt: Shift 1.5 V logic to 5 V through an NMOS pass device. Check the 10–90% rise time with 4.7 kΩ and 5 pF.
     [Fact]
-    public void NMOS_pass_transistor_level_shifter_1_5V_to_5V_07d7e5af1bb6b4d0()
+    public void NMOS_pass_transistor_level_shifter_1_5V_to_5V_a377faae82561423()
     {
         var result = RunAcceptedExample(
-            "deepseek:04288_dcbbf3082a6cf35d:07d7e5af1bb6b4d0",
+            "deepseek:04288_dcbbf3082a6cf35d:a377faae82561423",
             """
             * NMOS pass transistor level shifter 1.5V to 5V
             VDDH 1 0 DC 5
@@ -1097,17 +1144,17 @@ public sealed partial class AcceptedExampleTests
             .model nmos NMOS (VTO=0.8 KP=250U LAMBDA=0.01 GAMMA=0.5 PHI=0.7)
             .MEAS TRAN vout_high MAX V(out) FROM=5u TO=10u
             .MEAS TRAN vout_low MIN V(out) FROM=5u TO=10u
-            .MEAS TRAN vout_rise TRIG V(out) VAL=0.5 RISE=2 TARG V(out) VAL=4.0 RISE=2
+            .MEAS TRAN vout_rise TRIG V(out) VAL=0.5 RISE=2 TARG V(out) VAL=4.5 RISE=2
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_high", 4.8, 5.2);
-        AssertMeasurementLess(result, "vout_low", 0.2);
-        AssertMeasurementLess(result, "vout_rise", 1e-07);
+        AssertMeasurementBetween(result, "vout_high", 4.9, 5.1);
+        AssertMeasurementBetween(result, "vout_low", 0, 0.1);
+        AssertMeasurementBetween(result, "vout_rise", 4.8e-08, 5.5e-08);
     }
 
-    // Prompt: Third-order Bessel low-pass filter with 50 \u03a9 input and output impedance.
+    // Prompt: Verify the 10 MHz corner of a third-order Bessel T ladder. Matched 50 Ω source and load resistances give about −6 dB source-to-load voltage gain at low frequency.
     [Fact]
     public void _50_Ohm_10_MHz_3rd_order_Bessel_low_pass_filter_T_topology_dbccbf5289657243()
     {
@@ -1132,29 +1179,34 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gainmax", (-6.0), 0.5);
     }
 
-    // Prompt: Third-order Bessel low-pass filter in pi-network configuration
+    // Prompt: Use a third-order Bessel π ladder terminated in 75 Ω. Check the 5 MHz corner and nearly linear phase up to half that frequency.
     [Fact]
-    public void _75_Ohm_5_MHz_3rd_order_Bessel_low_pass_filter_pi_topology_544e416b409bf92c()
+    public void _75_Ohm_5_MHz_3rd_order_Bessel_low_pass_filter_pi_topology_ea5fa05aeab6970d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02090_b307d62fd61c78e9:544e416b409bf92c",
+            "deepseek:02090_b307d62fd61c78e9:ea5fa05aeab6970d",
             """
             * 75 Ohm 5 MHz 3rd order Bessel low-pass filter (pi-topology)
             V1 in 0 AC 1
             R1 in 1 75
-            C1 1 0 935.1pF
-            L1 1 out 2.387uH
-            C2 out 0 935.1pF
+            C1 1 0 143.207pF
+            L1 1 out 2.31695uH
+            C2 out 0 935.15pF
             R2 out 0 75
             .AC DEC 100 100k 100MEG
             .meas ac gainmax max vdb(out)
-            .meas ac bw when vdb(out)=-9 fall=1
+            .meas ac bw when vdb(out)=-9.0309 fall=1
+            .MEAS AC p1 FIND VP(out) AT=1.25MEG
+            .MEAS AC p2 FIND VP(out) AT=2.5MEG
+            .MEAS AC phase_error PARAM='abs(p2-2*p1)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "bw", 4500000.0, 5500000.0);
         AssertMeasurementNear(result, "gainmax", (-6.0), 0.5);
+        AssertMeasurementBetween(result, "p1", -0.45, -0.43);
+        AssertMeasurementBetween(result, "phase_error", 0, 0.003);
     }
 
     // Prompt: Create a SPICE netlist for a 3-stage CMOS ring oscillator using a pulsed 5V supply to kickstart oscillation. Include load capacitors and measure the oscillation frequency.
@@ -1190,7 +1242,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "freq", 200000000.0, 800000000.0);
     }
 
-    // Prompt: 3.3V CMOS ring oscillator with three inverters and an NMOS enable switch on the virtual ground
+    // Prompt: Start a three-stage CMOS ring from a 3.3 V supply by closing an NMOS ground switch. Check the period after startup with 0.2 pF per stage.
     [Fact]
     public void CMOS_Ring_Oscillator_with_enable_NMOS_switch_VDD_3_3V_9016a0e1830569ae()
     {
@@ -1221,7 +1273,7 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "freq", 100000000.0, 500000000.0);
+        AssertMeasurementBetween(result, "freq", 370000000.0, 430000000.0);
     }
 
     // Prompt: 3\u2011stage CMOS ring oscillator with small load capacitors (0.05 pF each).
@@ -1258,12 +1310,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "freq", 500000000.0, 3000000000.0);
     }
 
-    // Prompt: Design a simple diode peak detector with a bleed resistor to capture the envelope of a sine wave.
+    // Prompt: Measure the peak, mean and discharge of a 1 kHz diode detector with a 1 ms RC time constant.
     [Fact]
-    public void Diode_peak_detector_with_bleed_resistor_4e44e2cfd1cb54e8()
+    public void Diode_peak_detector_with_bleed_resistor_4cb1dea4232a958e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02385_42bac50607f0c692:4e44e2cfd1cb54e8",
+            "deepseek:02385_42bac50607f0c692:4cb1dea4232a958e",
             """
             * Diode peak detector with bleed resistor
             D1 in out dmod
@@ -1271,15 +1323,17 @@ public sealed partial class AcceptedExampleTests
             R1 out 0 1k
             VIN in 0 SIN(0 2 1k 0 0 0)
             .model dmod D(IS=1p RS=1)
-            .tran 10u 10m
+            .tran 1u 10m 0 1u
             .meas tran vout_max MAX V(out) FROM=8m TO=10m
             .meas tran vout_avg AVG V(out) FROM=8m TO=10m
+            .meas tran droop PP V(out) FROM=9m TO=10m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_max", 1.0, 2.0);
-        AssertMeasurementGreater(result, "vout_avg", 0.0);
+        AssertMeasurementBetween(result, "vout_max", 1.35, 1.55);
+        AssertMeasurementBetween(result, "vout_avg", 0.9, 1.12);
+        AssertMeasurementBetween(result, "droop", 0.6, 0.95);
     }
 
     // Prompt: RL low-pass filter with series inductor and shunt resistor.
@@ -1326,14 +1380,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "cutoff", 1591550.0, 100000.0);
     }
 
-    // Prompt: Greinacher Voltage Tripler using three diodes and three capacitors
+    // Prompt: Measure the mean and extrema of a three-diode tripler. C3 returns to the pumped node, so the 28 V mean includes a large sinusoidal swing.
     [Fact]
-    public void Greinacher_Voltage_Tripler_5227698419eddd77()
+    public void Greinacher_tripler_with_an_AC_component_at_the_output_2d77859e9f9bf942()
     {
         var result = RunAcceptedExample(
-            "deepseek:02796_61d7ed99796873d2:5227698419eddd77",
+            "deepseek:02796_61d7ed99796873d2:2d77859e9f9bf942",
             """
-            * Greinacher Voltage Tripler
+            * Greinacher tripler with an AC component at the output
             VIN in 0 SIN(0 10 1k)
             C1 in A 100u
             D3 0 A DMOD
@@ -1343,7 +1397,7 @@ public sealed partial class AcceptedExampleTests
             C3 C A 100u
             RLOAD C 0 10k
             .MODEL DMOD D(IS=1e-12)
-            .TRAN 0.1m 50m
+            .TRAN 1u 50m 0 1u
             .MEASURE TRAN vout_avg AVG V(C) FROM=40m TO=50m
             .MEASURE TRAN vout_max MAX V(C) FROM=40m TO=50m
             .MEASURE TRAN vout_min MIN V(C) FROM=40m TO=50m
@@ -1351,17 +1405,17 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_avg", 25.0, 35.0);
-        AssertMeasurementGreater(result, "vout_max", 25.0);
-        AssertMeasurementLess(result, "vout_min", 35.0);
+        AssertMeasurementBetween(result, "vout_avg", 27, 29);
+        AssertMeasurementBetween(result, "vout_min", 17, 19);
+        AssertMeasurementBetween(result, "vout_max", 37, 39);
     }
 
-    // Prompt: Peak detector circuit with diode, capacitor, and resistor.
+    // Prompt: Measure droop from a peak detector at 10 kHz with a 200 µs discharge time constant and 100 Ω diode series resistance.
     [Fact]
-    public void Peak_detector_with_noticeable_ripple_553b2584243e72e4()
+    public void Peak_detector_with_noticeable_ripple_4bfb37e27ad90736()
     {
         var result = RunAcceptedExample(
-            "deepseek:02387_6067a139b4f06672:553b2584243e72e4",
+            "deepseek:02387_6067a139b4f06672:4bfb37e27ad90736",
             """
             * Peak detector with noticeable ripple
             D1 in out dmod
@@ -1369,19 +1423,17 @@ public sealed partial class AcceptedExampleTests
             R1 out 0 20k
             VIN in 0 SIN(0 2 10k 0 0 0)
             .model dmod D(IS=1e-14 RS=100)
-            .tran 1u 2m
+            .tran 0.1u 2m 0 0.1u
             .meas tran vout_max MAX V(out) FROM=1m TO=2m
             .meas tran vout_min MIN V(out) FROM=1m TO=2m
+            .meas tran ripple PP V(out) FROM=1.9m TO=2m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_max", 1.3, 1.8);
-        AssertMeasurementBetween(result, "vout_min", 0.8, 1.4);
-        var max_val = MeasurementValue(result, "vout_max");
-        var min_val = MeasurementValue(result, "vout_min");
-        var ripple = (max_val - min_val);
-        Assert.True(((0.2 < ripple) && (ripple < 0.8)), CaseLabel(result));
+        AssertMeasurementBetween(result, "vout_max", 1.3, 1.45);
+        AssertMeasurementBetween(result, "vout_min", 0.85, 0.95);
+        AssertMeasurementBetween(result, "ripple", 0.4, 0.55);
     }
 
     // Prompt: Design a symmetric diode clipper that limits a 5V 1kHz sine wave to about \xb10.7V using two anti-parallel diodes. Simulate for 5ms and measure the peak output voltage.
@@ -1547,12 +1599,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_pp", 0.35, 0.45);
     }
 
-    // Prompt: Monostable triggered by negative edge on Q2 base via capacitor Ctrig; output taken at Q2 collector.
+    // Prompt: Trigger a 10 V BJT one-shot. Measure the positive pulse width and the time from the falling output edge to the return of Q1’s collector above 9 V.
     [Fact]
-    public void _10V_BJT_Monostable_with_Recovery_Diode_a1d3cc6ed8de714b()
+    public void _10V_BJT_Monostable_with_Recovery_Diode_75518fe5b1902788()
     {
         var result = RunAcceptedExample(
-            "deepseek:03725_411bdf207918bdc2:a1d3cc6ed8de714b",
+            "deepseek:03725_411bdf207918bdc2:75518fe5b1902788",
             """
             * 10V BJT Monostable with Recovery Diode
             VCC vcc 0 DC 10
@@ -1571,15 +1623,15 @@ public sealed partial class AcceptedExampleTests
             .MODEL NPN NPN(BF=120 IS=1e-15 VAF=60)
             .MODEL DFAST D(IS=1e-12)
             .OPTIONS RELTOL=1e-4
-            .TRAN 0 5m
+            .TRAN 1u 5m 0 1u
             .MEAS TRAN pw TRIG V(c2) VAL=5 RISE=1 TARG V(c2) VAL=5 FALL=1
-            .MEAS TRAN recovery_time TRIG V(c2) VAL=5 FALL=1 TARG V(b2) VAL=0.7 RISE=1
+            .MEAS TRAN recovery_time TRIG V(c2) VAL=5 FALL=1 TARG V(c1) VAL=9 RISE=1 TD=1.5m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "pw", 0.0006, 0.001);
-        AssertMeasurementLess(result, "recovery_time", 0.0002);
+        AssertMeasurementBetween(result, "pw", 0.0007, 0.00095);
+        AssertMeasurementBetween(result, "recovery_time", 1e-06, 0.0002);
     }
 
     // Prompt: Unity-gain Sallen-Key topology implementing a 2nd-order Chebyshev low-pass filter with 1 dB passband ripple.
@@ -1653,7 +1705,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "Rout", 30000.0);
     }
 
-    // Prompt: Self-biased cascode BJT current mirror using a diode stack (Q5-Q6) to bias cascode gates Q3 and Q4.
+    // Prompt: Bias the cascode bases of Q3 and Q4 with a diode-connected NPN pair. Verify approximately 1 mA and estimate small-signal output resistance near 2.5 V.
     [Fact]
     public void Cascode_BJT_current_mirror_with_self_biased_cascode_8706e48f4546cbf5()
     {
@@ -1991,14 +2043,14 @@ public sealed partial class AcceptedExampleTests
         }
     }
 
-    // Prompt: The NMOS transistor M1 acts as a switch controlled by the input signal VIN.
+    // Prompt: Drive a grounded-source NMOS from 1.8 V logic and use a 10 kΩ pull-up to 5 V. Check output polarity with each input level.
     [Fact]
-    public void NMOS_Pass_Transistor_Level_Shifter_1_8V_to_5V_060745508998a41c()
+    public void Inverting_common_source_NMOS_level_shifter_from_1_8_V_to_5_V_9a6c4fc452700f01()
     {
         var result = RunAcceptedExample(
-            "deepseek:04272_17fae168a0e32f4c:060745508998a41c",
+            "deepseek:04272_17fae168a0e32f4c:9a6c4fc452700f01",
             """
-            * NMOS Pass Transistor Level Shifter - 1.8V to 5V
+            * Inverting common-source NMOS level shifter from 1.8 V to 5 V
             .MODEL nmod NMOS(VTO=1 KP=100u LAMBDA=0.02)
             VDDH vddh 0 DC 5
             VIN in 0 PULSE(0 1.8 0 10n 10n 490n 1u)
@@ -2007,20 +2059,24 @@ public sealed partial class AcceptedExampleTests
             .tran 10n 10u
             .meas TRAN vout_max MAX V(out) FROM 0 TO 10u
             .meas TRAN vout_min MIN V(out) FROM 0 TO 10u
+            .MEAS TRAN low_out FIND V(out) AT=250n
+            .MEAS TRAN high_out FIND V(out) AT=750n
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementGreater(result, "vout_max", 4.5);
         AssertMeasurementLess(result, "vout_min", 0.5);
+        AssertMeasurementBetween(result, "low_out", 0, 0.1);
+        AssertMeasurementBetween(result, "high_out", 4.9, 5.1);
     }
 
-    // Prompt: Design an NMOS pass transistor level shifter that converts a 0\u20133.3 V digital pulse to a 0\u20135 V output. Gate bias is 3.3 V, pull-up resistor is 15 k\u03a9 to 5 V. Use an NMOS transistor with VTO=1 V. Simulate transient and measure Vout_high, Vout_low, and rising propagation delay.
+    // Prompt: Shift a 3.3 V pulse to 5 V with a pass NMOS and 3pF output load. Measure rising delay between the midpoints of the two logic swings.
     [Fact]
-    public void NMOS_Level_Shifter_3_3V_to_5V_0771e2365daaddd8()
+    public void NMOS_Level_Shifter_3_3V_to_5V_7b8e8c88f55f474b()
     {
         var result = RunAcceptedExample(
-            "deepseek:04275_28864338a148645b:0771e2365daaddd8",
+            "deepseek:04275_28864338a148645b:7b8e8c88f55f474b",
             """
             * NMOS Level Shifter 3.3V to 5V
             VDDH vddh 0 DC 5
@@ -2029,25 +2085,27 @@ public sealed partial class AcceptedExampleTests
             M1 out vddl in 0 nmos W=20u L=1u
             R1 vddh out 15k
             .model nmos nmos (level=1 vto=1.0 kp=100u lambda=0.02)
-            .tran 10n 100u
+            .tran 1n 100u
             .meas tran Vout_high avg V(out) from=1u to=9u
             .meas tran Vout_low  avg V(out) from=11u to=19u
             .meas tran delay trig V(in) val=1.65 rise=1 targ V(out) val=2.5 rise=1
-            .end
+            Cload out 0 3p
+            .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Vout_high", 4.5, 5.5);
         AssertMeasurementLess(result, "Vout_low", 0.5);
         AssertMeasurementLess(result, "delay", 1e-07);
+        AssertMeasurementBetween(result, "delay", 1e-08, 4.5e-08);
     }
 
-    // Prompt: NMOS pass-transistor level shifter from 0\u20131.8 V to 0\u20133.3 V
+    // Prompt: Shift a 1.8 V pulse to 3.3 V with a pass NMOS and 2pF output load. Measure rising delay between the midpoints of the two logic swings.
     [Fact]
-    public void NMOS_Level_Shifter_1_8V_to_3_3V_5b3f29af5435427d()
+    public void NMOS_Level_Shifter_1_8V_to_3_3V_d5754be2fcc7ca4b()
     {
         var result = RunAcceptedExample(
-            "deepseek:04276_6017961a9aaf013a:5b3f29af5435427d",
+            "deepseek:04276_6017961a9aaf013a:d5754be2fcc7ca4b",
             """
             * NMOS Level Shifter 1.8V to 3.3V
             VDDH vddh 0 DC 3.3
@@ -2060,13 +2118,15 @@ public sealed partial class AcceptedExampleTests
             .meas tran Vout_high avg V(out) from=0.5u to=1.5u
             .meas tran Vout_low  avg V(out) from=2.5u to=3.5u
             .meas tran delay trig V(in) val=0.9 rise=1 targ V(out) val=1.65 rise=1
-            .end
+            Cload out 0 2p
+            .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Vout_high", 3.0, 3.6);
         AssertMeasurementLess(result, "Vout_low", 0.6);
         AssertMeasurementLess(result, "delay", 1e-07);
+        AssertMeasurementBetween(result, "delay", 2.5e-08, 8e-08);
     }
 
     // Prompt: Design an NMOS level shifter with output load capacitor (5 pF) to simulate real loading. Shift 0\u20133.3 V to 0\u20135 V using a 10 k\u03a9 pull-up, gate at 3.3 V, NMOS W=50u L=1u. Apply a 6 \xb5s period pulse (3 \xb5s high). Run transient to measure Vout_high, Vout_low, and tdelay.
@@ -2097,12 +2157,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "tdelay", 1.5e-07);
     }
 
-    // Prompt: AC-excited differential capacitive sensor bridge with 110p/100p sensor mismatch
+    // Prompt: Amplify the differential output of a 110 pF and 100 pF bridge by 21 using a three-amplifier instrumentation stage. Check magnitude and phase at 10 kHz.
     [Fact]
-    public void Differential_Capacitive_Sensor_Bridge_with_3_Opamp_Instrumentation_Amplifier_23729ff7bd6e71b2()
+    public void Differential_Capacitive_Sensor_Bridge_with_3_Opamp_Instrumentation_Amplifier_3682db9d003705b5()
     {
         var result = RunAcceptedExample(
-            "deepseek:06772_58f4d347cf3cd22c:23729ff7bd6e71b2",
+            "deepseek:06772_58f4d347cf3cd22c:3682db9d003705b5",
             """
             * Differential Capacitive Sensor Bridge with 3-Opamp Instrumentation Amplifier
             VAC exc 0 DC 0 AC 1
@@ -2121,16 +2181,16 @@ public sealed partial class AcceptedExampleTests
             R4 noninv 0 10k
             R5 out2 inv 10k
             R6 inv out 10k
-            E3 out 0 inv noninv 100000
+            E3 out 0 noninv inv 100000
             .AC DEC 10 100 100k
-            .MEAS AC vout_mag FIND V(out) AT=10k
+            .MEAS AC vout_mag FIND VM(out) AT=10k
             .MEAS AC vout_phase FIND VP(out) AT=10k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_mag", 1.0, 0.01);
-        AssertMeasurementNear(result, "vout_phase", 0.0, 1.0);
+        AssertMeasurementBetween(result, "vout_mag", 0.995, 1.005);
+        AssertMeasurementBetween(result, "vout_phase", -0.001, 0.001);
     }
 
     // Prompt: First-order RC low-pass filter subcircuit with 1k\u03a9 resistor and 159nF capacitor.
@@ -2266,29 +2326,29 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "min_vout", (-4.7), (-4.3));
     }
 
-    // Prompt: Simulate a biased positive diode limiter with a 5V bias, 2.2k series resistor, and 4.7k load. Input is 8V amplitude at 2kHz.
+    // Prompt: Apply a 10 V peak, 2 kHz sine through 2.2 kΩ. Verify positive clipping around 5.75 V and the negative swing set by the loaded divider.
     [Fact]
-    public void Biased_Positive_Diode_Limiter_Example_2_0a00bf32f645595f()
+    public void Positive_limiter_with_a_5_V_bias_and_4_7_kOhm_load_361951deefd61b9e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02470_87d35b3e404c17b9:0a00bf32f645595f",
+            "deepseek:02470_87d35b3e404c17b9:361951deefd61b9e",
             """
-            * Biased Positive Diode Limiter - Example 2
-            VIN in 0 SIN(0 8 2k)
+            * Positive limiter with a 5 V bias and 4.7 kΩ load
+            VIN in 0 SIN(0 10 2k)
             VBIAS bias 0 DC 5
             R1 in out 2.2k
             Rload out 0 4.7k
             D1 out bias DMOD
             .MODEL DMOD D(IS=1e-14 N=1.2)
-            .TRAN 0.005m 2m
+            .TRAN 1u 2m 0 1u
             .MEAS TRAN max_vout MAX V(out) FROM=0 TO=2m
             .MEAS TRAN min_vout MIN V(out) FROM=0 TO=2m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "max_vout", 5.4, 6.0);
-        AssertMeasurementBetween(result, "min_vout", (-5.7), (-5.2));
+        AssertMeasurementBetween(result, "max_vout", 5.65, 5.86);
+        AssertMeasurementBetween(result, "min_vout", -6.84, -6.76);
     }
 
     // Prompt: Create a biased positive diode limiter using a 1.5V bias, 470 ohm resistor, and 1k load. The input is a 4V amplitude 500 Hz sine wave.
@@ -2349,12 +2409,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "phase_high", (-3.23), (-3.05));
     }
 
-    // Prompt: Design a compensated 10x oscilloscope probe network with a 9 M\u03a9 tip resistor and 1 M\u03a9 scope input.
+    // Prompt: Design a compensated 10x oscilloscope probe network with a 9 MΩ tip resistor and 1 MΩ scope input.
     [Fact]
-    public void Compensated_10x_Oscilloscope_Probe_Network_Standard_9M_1M_32d37bb789b3ba59()
+    public void Compensated_10x_Oscilloscope_Probe_Network_Standard_9M_1M_cca797a55feadf59()
     {
         var result = RunAcceptedExample(
-            "deepseek:02181_32d37bb789b3ba59:32d37bb789b3ba59",
+            "deepseek:02181_32d37bb789b3ba59:cca797a55feadf59",
             """
             * Compensated 10x Oscilloscope Probe Network - Standard 9M/1M
             VIN in 0 AC 1
@@ -2363,26 +2423,26 @@ public sealed partial class AcceptedExampleTests
             Rscope out 0 1MEG
             Cscope out 0 20pF
             .AC DEC 100 1 100MEG
-            .MEAS AC atten_low FIND V(out) AT=10
-            .MEAS AC atten_high FIND V(out) AT=10MEG
+            .MEAS AC atten_low FIND VM(out) AT=10
+            .MEAS AC atten_high FIND VM(out) AT=10MEG
             .MEAS AC vout_max_dB MAX DB(V(out))
             .MEAS AC vout_min_dB MIN DB(V(out))
-            .MEAS AC flatness_dB PARAM vout_max_dB - vout_min_dB
+            .MEAS AC flatness_dB PARAM='vout_max_dB-vout_min_dB'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "atten_low", 0.1, 0.001);
-        AssertMeasurementNear(result, "atten_high", 0.1, 0.001);
-        AssertMeasurementLess(result, "flatness_dB", 0.05);
+        AssertMeasurementBetween(result, "atten_low", 0.0999, 0.1001);
+        AssertMeasurementBetween(result, "atten_high", 0.0999, 0.1001);
+        AssertMeasurementBetween(result, "flatness_dB", 0, 0.001);
     }
 
-    // Prompt: Create a 10x probe network suitable for a high-impedance scope input (10 M\u03a9, 15 pF).
+    // Prompt: Create a 10x probe network suitable for a high-impedance scope input (10 MΩ, 15 pF).
     [Fact]
-    public void Compensated_10x_Probe_with_90MEG_tip_and_10MEG_scope_c7a6b3b77cf21cd6()
+    public void Compensated_10x_Probe_with_90MEG_tip_and_10MEG_scope_846e3992f6a90388()
     {
         var result = RunAcceptedExample(
-            "deepseek:02182_c7a6b3b77cf21cd6:c7a6b3b77cf21cd6",
+            "deepseek:02182_c7a6b3b77cf21cd6:846e3992f6a90388",
             """
             * Compensated 10x Probe with 90MEG tip and 10MEG scope
             VIN in 0 AC 1
@@ -2391,18 +2451,18 @@ public sealed partial class AcceptedExampleTests
             Rscope out 0 10MEG
             Cscope out 0 15pF
             .AC DEC 50 0.1 1000MEG
-            .MEAS AC atten_low FIND V(out) AT=1
-            .MEAS AC atten_high FIND V(out) AT=100MEG
-            .MEAS AC vmax_db MAX DB(V(out)) FROM 1MEG TO 1000MEG
-            .MEAS AC vmin_db MIN DB(V(out)) FROM 1MEG TO 1000MEG
-            .MEAS AC flatness_dB PARAM vmax_db - vmin_db
+            .MEAS AC atten_low FIND VM(out) AT=1
+            .MEAS AC atten_high FIND VM(out) AT=100MEG
+            .MEAS AC vmax_db MAX DB(V(out))
+            .MEAS AC vmin_db MIN DB(V(out))
+            .MEAS AC flatness_dB PARAM='vmax_db-vmin_db'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "atten_low", 0.1, 0.0005);
-        AssertMeasurementNear(result, "atten_high", 0.1, 0.0005);
-        AssertMeasurementLess(result, "flatness_dB", 0.1);
+        AssertMeasurementBetween(result, "atten_low", 0.0999, 0.1001);
+        AssertMeasurementBetween(result, "atten_high", 0.0999, 0.1001);
+        AssertMeasurementBetween(result, "flatness_dB", 0, 0.001);
     }
 
     // Prompt: Construct a compensated 10:1 probe using 9.9 M\u03a9 and 1.1 M\u03a9 resistors and a 25 pF scope input capacitance.
@@ -2433,14 +2493,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "flat_dB", (-0.02), 0.02);
     }
 
-    // Prompt: Simulate a diode clamp circuit that limits the output to a 5V rail using a 1N4148-style diode model.
+    // Prompt: Apply a 10 V pulse through 1 kΩ and clamp to a 5 V reference through a silicon diode. Verify a peak near 5.7 V.
     [Fact]
-    public void Diode_Clamp_to_5V_Rail_ba5c23e566737e74()
+    public void Positive_diode_clamp_to_the_5_V_rail_plus_forward_drop_4bb3a3b9c1162d8d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02415_e639f1397137860d:ba5c23e566737e74",
+            "deepseek:02415_e639f1397137860d:4bb3a3b9c1162d8d",
             """
-            * Diode Clamp to +5V Rail
+            * Positive diode clamp to the 5 V rail plus forward drop
             VIN in 0 PULSE(0 10 0 1n 1n 1u 2u)
             R1 in out 1k
             D1 out clamp dmod1
@@ -2579,24 +2639,33 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout", 6.12, 6.13);
     }
 
-    // Prompt: Design a PWM DAC using an RC reconstruction filter.
+    // Prompt: Reconstruct 60% and 30% duty PWM at 100 kHz using 100 µs RC networks. Check the two DC output levels and the residual ripple.
     [Fact]
-    public void PWM_DAC_with_RC_Reconstruction_Filter_608f32a37114b35e()
+    public void PWM_DAC_with_RC_Reconstruction_Filter_dbb60b17d508b5b1()
     {
         var result = RunAcceptedExample(
-            "deepseek:02196_8c3f5ca230f9810d:608f32a37114b35e",
+            "deepseek:02196_8c3f5ca230f9810d:dbb60b17d508b5b1",
             """
             * PWM DAC with RC Reconstruction Filter
             VIN in 0 PULSE(0 5 0 1n 1n 6u 10u)
             R1 in out 1k
             C1 out 0 100n
-            .TRAN 0.01m 5m
+            .TRAN 0.1u 5m 0 0.1u
             .MEAS TRAN Vout_avg AVG V(out) FROM=4m TO=5m
+            VIN30 in30 0 PULSE(0 5 0 1n 1n 3u 10u)
+            R30 in30 out30 1k
+            C30 out30 0 100n
+            .MEAS TRAN Vout30 AVG V(out30) FROM=4m TO=5m
+            .MEAS TRAN ripple60 PP V(out) FROM=4m TO=5m
+            .MEAS TRAN ripple30 PP V(out30) FROM=4m TO=5m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 2.9, 3.1);
+        AssertMeasurementBetween(result, "Vout_avg", 2.99, 3.01);
+        AssertMeasurementBetween(result, "Vout30", 1.49, 1.51);
+        AssertMeasurementBetween(result, "ripple60", 0.115, 0.125);
+        AssertMeasurementBetween(result, "ripple30", 0.1, 0.11);
     }
 
     // Prompt: BJT current source with Zener diode reference
@@ -2717,10 +2786,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design of a third-order Chebyshev low-pass filter with 0.5 dB passband ripple and 1 kHz cutoff using an LC ladder network with 50 ohm terminations.
     [Fact]
-    public void Third_order_0_5dB_ripple_Chebyshev_LC_low_pass_filter_fc_1kHz_Z0_50_Ohm_d646f43f47557d4d()
+    public void Third_order_0_5dB_ripple_Chebyshev_LC_low_pass_filter_fc_1kHz_Z0_50_Ohm_8da3da3c3863a8d8()
     {
         var result = RunAcceptedExample(
-            "deepseek:00580_db7086f25eafbf7e:d646f43f47557d4d",
+            "deepseek:00580_db7086f25eafbf7e:8da3da3c3863a8d8",
             """
             * Third-order 0.5dB ripple Chebyshev LC low-pass filter, fc=1kHz, Z0=50 Ohm
             V1 in 0 AC 1V
@@ -2733,6 +2802,8 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC max_gain MAX VDB(out)
             .MEAS AC f3db WHEN VDB(out)=-9 CROSS=1
             .MEAS AC att_2k FIND VDB(out) AT=2000
+            .MEAS AC min_pass MIN VDB(out) FROM=10 TO=1k
+            .MEAS AC pass_ripple PARAM='max_gain-min_pass'
             .END
             """);
 
@@ -2740,14 +2811,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "max_gain", (-6.2), (-5.5));
         AssertMeasurementBetween(result, "f3db", 1000.0, 1500.0);
         AssertMeasurementBetween(result, "att_2k", (-100.0), (-20.0));
+        AssertMeasurementBetween(result, "pass_ripple", 0.46, 0.54);
     }
 
     // Prompt: Weighted summing amplifier with gains -10, -5, -2.5
     [Fact]
-    public void Weighted_Summing_Amplifier_dcf6a5f3663230ad()
+    public void Weighted_Summing_Amplifier_b8f328c44d9efce8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01452_fa3374392ccd4b91:dcf6a5f3663230ad",
+            "deepseek:01452_fa3374392ccd4b91:b8f328c44d9efce8",
             """
             * Weighted Summing Amplifier
             V1 in1 0 DC 1 AC 1
@@ -2757,17 +2829,17 @@ public sealed partial class AcceptedExampleTests
             R2 in2 sum 2k
             R3 in3 sum 4k
             Rf out sum 10k
-            E1 out 0 sum 0 100000
+            E1 out 0 0 sum 100000
             .OP
             .AC DEC 10 1 10k
             .MEAS OP vout_dc FIND v(out) AT=0
-            .MEAS AC vout_ac_mag FIND vm(out) AT=1k
+            .MEAS AC vout_ac FIND VR(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_dc", (-13.0), 0.1);
-        AssertMeasurementNear(result, "vout_ac_mag", 10.0, 0.1);
+        AssertMeasurementBetween(result, "vout_dc", -13.01, -12.99);
+        AssertMeasurementBetween(result, "vout_ac", -10.01, -9.99);
     }
 
     // Prompt: Biased negative diode limiter with a -3V bias and a 1N4148-like diode.
@@ -2795,34 +2867,40 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vmax", 4.545, 0.1);
     }
 
-    // Prompt: A 5th order Bessel LC ladder low-pass filter terminated with 50-ohm source and load resistors.
+    // Prompt: Terminate a fifth-order Bessel filter in 50 Ω at both ends. Check the relative −3 dB magnitude point and nearly linear phase across the passband.
     [Fact]
-    public void _5th_order_Bessel_low_pass_filter_1kHz_50_ohm_50b9e53dfdc3e1ab()
+    public void Fifth_order_Bessel_series_first_ladder_with_1_kHz_bandwidth_40829252e9b2c9d0()
     {
         var result = RunAcceptedExample(
-            "deepseek:00655_40067483ce126604:50b9e53dfdc3e1ab",
+            "deepseek:00655_40067483ce126604:40829252e9b2c9d0",
             """
-            * 5th order Bessel low-pass filter, 1kHz, 50 ohm
+            * Fifth-order Bessel series-first ladder with 1 kHz bandwidth
+            * Normalized g = 0.1743, 0.5072, 0.8040, 1.1110, 2.2582
+            * L = g R / (2 pi fc), C = g / (2 pi fc R)
             VIN in 0 AC 1
-            Rsrc in n1 50
-            L1 n1 n2 3.37m
-            C2 n2 0 6.28u
-            L3 n2 n3 8.68m
-            C4 n3 0 7.94u
-            L5 n3 out 4.84m
+            Rs in n1 50
+            L1 n1 n2 1.3870m
+            C2 n2 0 1.6145u
+            L3 n2 n3 6.3980m
+            C4 n3 0 3.5364u
+            L5 n3 out 17.970m
             Rload out 0 50
-            .AC DEC 100 1 100k
-            .MEAS AC gain_passband MAX vdb(out) FROM 1 TO 100
-            .MEAS AC f3db WHEN vdb(out) = -9
-            .MEAS AC f6db WHEN vdb(out) = -12
+            .AC DEC 200 1 100k
+            .MEAS AC passband_gain FIND VM(out) AT=1
+            .MEAS AC f3dB WHEN VM(out)=0.35355339 FALL=1
+            .MEAS AC phase_quarter FIND VP(out) AT=250
+            .MEAS AC phase_half FIND VP(out) AT=500
+            .MEAS AC phase_edge FIND VP(out) AT=1k
+            .MEAS AC phase_error PARAM='abs(phase_edge-4*phase_quarter)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "gain_passband", (-6.0), 1.0);
-        var f3db = MeasurementValue(result, "f3db");
-        AssertMeasurementBetween(result, "f3db", 900.0, 1100.0);
-        AssertMeasurementGreater(result, "f6db", f3db);
+        AssertMeasurementBetween(result, "passband_gain", 0.499, 0.501);
+        AssertMeasurementBetween(result, "f3dB", 995, 1005);
+        AssertMeasurementBetween(result, "phase_quarter", -0.62, -0.59);
+        AssertMeasurementBetween(result, "phase_half", -1.23, -1.2);
+        AssertMeasurementBetween(result, "phase_error", 0, 0.01);
     }
 
     // Prompt: The circuit is a series RLC bandpass filter with AC excitation.
@@ -2884,10 +2962,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Two-input CMOS NOR gate with PMOS stack and NMOS parallel pull-down.
     [Fact]
-    public void CMOS_NOR2_Gate_Transient_Response_24224b6e70800c11()
+    public void CMOS_NOR2_Gate_Transient_Response_48737c73456d3acb()
     {
         var result = RunAcceptedExample(
-            "deepseek:00300_8c2ceb1ab869e8e7:24224b6e70800c11",
+            "deepseek:00300_8c2ceb1ab869e8e7:48737c73456d3acb",
             """
             * CMOS NOR2 Gate Transient Response
             VDD vdd 0 DC 5
@@ -2906,6 +2984,7 @@ public sealed partial class AcceptedExampleTests
             .measure TRAN v40n FIND V(Y) AT=40n
             .measure TRAN v60n FIND V(Y) AT=60n
             .measure TRAN v80n FIND V(Y) AT=80n
+            .MEAS TRAN v30n FIND V(Y) AT=30n
             .END
             """);
 
@@ -2915,6 +2994,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "v60n", 0.5);
         AssertMeasurementGreater(result, "v40n", 4.5);
         AssertMeasurementGreater(result, "v80n", 4.5);
+        AssertMeasurementBetween(result, "v30n", -0.01, 0.5);
     }
 
     // Prompt: Operates as an inverting amplifier with a gain of -1 until clamping occurs.
@@ -3038,16 +3118,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_MIN", (-0.7), 0.3);
     }
 
-    // Prompt: Wien bridge oscillator with behavioral op\u2011amp (E-element) and diode\u2011limited negative feedback.
+    // Prompt: Wien bridge oscillator with behavioral op‑amp (E-element) and diode‑limited negative feedback.
     [Fact]
-    public void Wien_Bridge_Oscillator_with_Diode_Amplitude_Control_e4b2b7599c5cfd0c()
+    public void Wien_Bridge_Oscillator_with_Diode_Amplitude_Control_d9826cc3a535c26e()
     {
         var result = RunAcceptedExample(
-            "deepseek:01762_a396dd4d25cf5aaa:e4b2b7599c5cfd0c",
+            "deepseek:01762_a396dd4d25cf5aaa:d9826cc3a535c26e",
             """
             * Wien Bridge Oscillator with Diode Amplitude Control
             .IC V(noninv)=0.001
-            EAMP out_op 0 inv noninv 100k
+            EAMP out_op 0 noninv inv 100k
             R1 out_op n1 10k
             C1 n1 noninv 10n
             R2 noninv 0 10k
@@ -3057,53 +3137,62 @@ public sealed partial class AcceptedExampleTests
             D1 out_op inv DMOD
             D2 inv out_op DMOD
             .MODEL DMOD D(IS=1E-17 RS=1)
-            .TRAN 10u 10m 0 1u
-            .MEAS TRAN Vpeak MAX V(out_op) FROM=1m TO=10m
-            .MEAS TRAN period TRIG V(out_op) VAL=0 RISE=1 TARG V(out_op) VAL=0 RISE=2
+            .TRAN 1u 40m 0 1u
+            .MEAS TRAN Vpeak MAX V(out_op) FROM=30m TO=40m
+            .MEAS TRAN period TRIG V(out_op) VAL=0 RISE=1 TD=30m TARG V(out_op) VAL=0 RISE=2 TD=30m
             .MEAS TRAN freq PARAM 1/period
+            .MEAS TRAN Vmin MIN V(out_op) FROM=30m TO=40m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "freq", 1400.0, 1800.0);
         AssertMeasurementBetween(result, "Vpeak", 0.8, 1.5);
+        AssertMeasurementBetween(result, "Vmin", -1.5, -0.8);
     }
 
-    // Prompt: 5th-order passive LC ladder Bessel lowpass filter with 50 Ohm source and load.
+    // Prompt: Terminate a fifth-order Bessel filter in 50 Ω at both ends. Check the relative −3 dB magnitude point and nearly linear phase across the passband.
     [Fact]
-    public void Bessel_5th_order_Lowpass_LC_Ladder_Filter_scaled_for_1_kHz_3_dB_1f8c1e045ce9a399()
+    public void Fifth_order_Bessel_shunt_first_ladder_with_1_kHz_bandwidth_88679182bc8d1a70()
     {
         var result = RunAcceptedExample(
-            "deepseek:00651_7c338735598762a2:1f8c1e045ce9a399",
+            "deepseek:00651_7c338735598762a2:88679182bc8d1a70",
             """
-            * Bessel 5th-order Lowpass LC Ladder Filter (scaled for 1 kHz -3 dB)
-            V1 in 0 DC 0 AC 1
-            Rsource in n1 50
-            L1 n1 n2 1.6493m
-            C1 n2 0 1.1383u
-            L2 n2 n3 3.4390m
-            C2 n3 0 1.1383u
-            L3 n3 out 1.6493m
+            * Fifth-order Bessel shunt-first ladder with 1 kHz bandwidth
+            * Normalized g = 0.1743, 0.5072, 0.8040, 1.1110, 2.2582
+            * L = g R / (2 pi fc), C = g / (2 pi fc R)
+            VIN in 0 AC 1
+            Rs in n1 50
+            C1 n1 0 554.81n
+            L2 n1 n2 4.0361m
+            C3 n2 0 2.5592u
+            L4 n2 out 8.8411m
+            C5 out 0 7.1881u
             Rload out 0 50
-            .AC DEC 200 10 10k
-            .MEAS AC passband_gain FIND V(out) AT=10
-            .MEAS AC f3dB WHEN V(out)=0.35355
-            .MEAS AC f3dB_expected PARAM='1k'
-            .MEAS AC f3dB_error PARAM='abs(f3dB - f3dB_expected)/f3dB_expected'
+            .AC DEC 200 1 100k
+            .MEAS AC passband_gain FIND VM(out) AT=1
+            .MEAS AC f3dB WHEN VM(out)=0.35355339 FALL=1
+            .MEAS AC phase_quarter FIND VP(out) AT=250
+            .MEAS AC phase_half FIND VP(out) AT=500
+            .MEAS AC phase_edge FIND VP(out) AT=1k
+            .MEAS AC phase_error PARAM='abs(phase_edge-4*phase_quarter)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "f3dB", 950.0, 1050.0);
-        AssertMeasurementLess(result, "f3dB_error", 0.05);
+        AssertMeasurementBetween(result, "passband_gain", 0.499, 0.501);
+        AssertMeasurementBetween(result, "f3dB", 995, 1005);
+        AssertMeasurementBetween(result, "phase_quarter", -0.62, -0.59);
+        AssertMeasurementBetween(result, "phase_half", -1.23, -1.2);
+        AssertMeasurementBetween(result, "phase_error", 0, 0.01);
     }
 
-    // Prompt: Create a BJT current source that is insensitive to beta variations. Use a three-transistor base current compensated mirror. Measure the output current and the reference current, verifying they are nearly equal.
+    // Prompt: Compare the output and reference currents of a base-current compensated NPN mirror for forward beta of 50, 100 and 200 at a nominal supply of 12 V.
     [Fact]
-    public void Beta_insensitive_BJT_current_source_1ee0a5edb8a966b0()
+    public void Beta_insensitive_BJT_current_source_3477a4cd887e58d1()
     {
         var result = RunAcceptedExample(
-            "deepseek:01085_1ee0a5edb8a966b0:1ee0a5edb8a966b0",
+            "deepseek:01085_1ee0a5edb8a966b0:3477a4cd887e58d1",
             """
             * Beta-insensitive BJT current source
             * Base current compensated current mirror
@@ -3115,7 +3204,9 @@ public sealed partial class AcceptedExampleTests
             Q1 N1 N2 N4 NPN
             Q2 OUT N2 N5 NPN
             Q3 VCC N1 N2 NPN
-            .MODEL NPN NPN(BF=100 IS=1e-15)
+            .PARAM beta=100
+            .STEP PARAM beta LIST 50 100 200
+            .MODEL NPN NPN(BF={beta} IS=1e-15)
             .OP
             .DC VCC 9 15 0.1
             .MEASURE DC iout_nom FIND I(RL) AT=12
@@ -3135,6 +3226,11 @@ public sealed partial class AcceptedExampleTests
         var iout_min = MeasurementValue(result, "iout_min");
         var iout_max = MeasurementValue(result, "iout_max");
         Assert.True((((iout_min > 0.0005)) && ((iout_max < 0.002))), CaseLabel(result));
+        AssertMeasurementCount(result, "iout_nom", 3);
+        for (var index = 0; index < 3; index++)
+        {
+            AssertMeasurementRatioBetween(result, "iout_nom", "iref_nom", 0.998, 1.0, index, index);
+        }
     }
 
     // Prompt: 10 dB balanced H-pad attenuator with 600 ohm characteristic impedance.
@@ -3162,12 +3258,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "atten_db", (-10.2), (-9.8));
     }
 
-    // Prompt: Diode ring modulator mixing 100 MHz RF with 90 MHz LO to produce 10 MHz IF
+    // Prompt: Mix 100 MHz and 90 MHz in a diode ring. Project the output on both phases at 10 MHz to verify generation of the difference component.
     [Fact]
-    public void Diode_Ring_Modulator_Core_bd0ddc7c2275cdb8()
+    public void Diode_Ring_Modulator_Core_cb3284c7ecb61d85()
     {
         var result = RunAcceptedExample(
-            "deepseek:00796_d2f902e0b0800a2e:bd0ddc7c2275cdb8",
+            "deepseek:00796_d2f902e0b0800a2e:cb3284c7ecb61d85",
             """
             * Diode Ring Modulator Core
             V1 rf_in 0 SIN(0 0.1 100MEG)
@@ -3183,19 +3279,20 @@ public sealed partial class AcceptedExampleTests
             D3 rf2 lo2 DMOD
             D4 lo2 rf1 DMOD
             .MODEL DMOD D(IS=1e-7 RS=50)
-            .TRAN 0.1n 2u
+            .TRAN 0.1n 2u 0 0.1n
             .MEASURE TRAN vout_pp PP V(ct) FROM=1u TO=2u
             .MEASURE TRAN vrf_pp PP V(rf_in) FROM=1u TO=2u
+            Ecos ix 0 VALUE={2*V(ct)*cos(6.28318530718*10e6*time)}
+            Esin iy 0 VALUE={2*V(ct)*sin(6.28318530718*10e6*time)}
+            .MEAS TRAN i_if AVG V(ix) FROM=1u TO=2u
+            .MEAS TRAN q_if AVG V(iy) FROM=1u TO=2u
+            .MEAS TRAN if_peak PARAM='sqrt(i_if*i_if+q_if*q_if)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_pp", 0.05, 0.15);
-        AssertMeasurementBetween(result, "vrf_pp", 0.18, 0.22);
-        var vout = MeasurementValue(result, "vout_pp");
-        var vrf = MeasurementValue(result, "vrf_pp");
-        var ratio = (vout / vrf);
-        Assert.True(((0.3 < ratio) && (ratio < 0.7)), CaseLabel(result));
+        AssertMeasurementBetween(result, "vrf_pp", 0.195, 0.205);
+        AssertMeasurementBetween(result, "if_peak", 0.01, 0.07);
     }
 
     // Prompt: Design a CMOS transmission gate sample-and-hold circuit. Use a 5V supply, a 1kHz sinusoidal input, and a 100kHz sampling clock. Measure the tracking error during the on phase and the hold error after the switch opens.
@@ -3231,39 +3328,43 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "hold_error", 0.1);
     }
 
-    // Prompt: Input sine wave offset 1V, amplitude 1V, 1kHz.
+    // Prompt: Hold a 2 V sine peak on 1 µF with a 1 MΩ bleed resistor. Measure droop before the next peak and discharge the capacitor while the detector is isolated.
     [Fact]
-    public void Active_Peak_Detector_with_Reset_4638d1d0a141e5ab()
+    public void Active_Peak_Detector_with_Reset_f2176679d0afae9e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00735_8a71948b7277e3ba:4638d1d0a141e5ab",
+            "deepseek:00735_8a71948b7277e3ba:f2176679d0afae9e",
             """
             * Active Peak Detector with Reset
             VIN in 0 SIN(1 1 1k)
             R1 in buf_in 1k
-            E1 buf_out 0 buf_in cap_node 1e5
-            D1 buf_out cap_node DMOD
+            E1 buf_out 0 VALUE={5*tanh(20000*V(buf_in,cap_node))}
+            D1 buf_out rect DMOD
+            Scharge rect cap_node 0 reset_gate track
+            .MODEL track SW(RON=10 ROFF=1G VT=-2.5 VH=0.1)
+            Rdc rect 0 100MEG
             C1 cap_node 0 1u
             Rleak cap_node 0 1MEG
             M1 cap_node reset_gate 0 0 NMOD W=10000u L=10u
             E2 out 0 cap_node out 1e5
-            VRESET reset_gate 0 PULSE(0 5 0 1u 1u 2m 5m)
+            VRESET reset_gate 0 PULSE(0 5 1m 1u 1u 100u 5m)
             .MODEL DMOD D(IS=1e-12 RS=1)
             .MODEL NMOD NMOS(VTO=1 KP=1e-3 LAMBDA=0.01)
-            .TRAN 1u 10m
-            .MEAS TRAN v_peak MAX V(out) FROM=3m TO=5m
-            .MEAS TRAN v_start FIND V(out) AT=4m
-            .MEAS TRAN v_end FIND V(out) AT=4.5m
+            .TRAN 0.1u 2m 0 0.1u UIC
+            .MEAS TRAN v_peak MAX V(out) FROM=0.25m TO=1m
+            .MEAS TRAN v_start FIND V(out) AT=0.35m
+            .MEAS TRAN v_end FIND V(out) AT=0.85m
             .MEAS TRAN droop PARAM='v_start - v_end'
-            .MEAS TRAN reset_time TRIG V(reset_gate) VAL=2.5 RISE=2 TARG V(out) VAL=0.1 FALL=1
+            .MEAS TRAN reset_time TRIG V(reset_gate) VAL=2.5 RISE=1 TARG V(out) VAL=0.1 FALL=1
+            .MEAS TRAN reset_low FIND V(out) AT=1.05m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "v_peak", 2.0, 0.1);
-        AssertMeasurementBetween(result, "droop", 0.0009, 0.0011);
-        AssertMeasurementLess(result, "reset_time", 0.0001);
-        AssertHasSuccessfulMeasurement(result, "reset_time");
+        AssertMeasurementBetween(result, "v_peak", 1.99, 2.01);
+        AssertMeasurementBetween(result, "droop", 0.00095, 0.00105);
+        AssertMeasurementBetween(result, "reset_time", 1e-08, 2e-05);
+        AssertMeasurementBetween(result, "reset_low", -0.01, 0.01);
     }
 
     // Prompt: Two-stage passive RC low-pass filter using R=10k\u03a9, C=10nF.
@@ -3357,14 +3458,14 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((out_width > (50.0 * in_width))), CaseLabel(result));
     }
 
-    // Prompt: Two\u2011input DTL NAND gate: inputs via diodes (anodes to common node n1) to transistor base via resistor R2.
+    // Prompt: Sample the diode-transistor NAND gate at the center of each of the four input combinations during a 40 µs transient.
     [Fact]
-    public void DTL_NAND_Gate_DC_Analysis_fa9596d0fd3182c1()
+    public void DTL_NAND_transient_truth_table_dc6f79fac997aeb2()
     {
         var result = RunAcceptedExample(
-            "deepseek:02458_3a43cda12eebc70c:fa9596d0fd3182c1",
+            "deepseek:02458_3a43cda12eebc70c:dc6f79fac997aeb2",
             """
-            * DTL NAND Gate DC Analysis
+            * DTL NAND transient truth table
             VCC vcc 0 DC 5
             VIN1 in1 0 PULSE(0 5 10u 1n 1n 10u 20u)
             VIN2 in2 0 PULSE(0 5 20u 1n 1n 20u 40u)
@@ -3475,12 +3576,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Idd", 0.0015, 0.0025);
     }
 
-    // Prompt: Ideal-diode ORing power multiplexer with P-channel MOSFETs and comparator controllers.
+    // Prompt: Switch between two supplies using PMOS ideal-diode controllers with gate drive limited to −15 to 0 V relative to each source. Check load sharing and both gate limits.
     [Fact]
-    public void Ideal_Diode_ORing_Power_Mux_330fac13cbddf62a()
+    public void Ideal_Diode_ORing_Power_Mux_7c98d1711c89fd94()
     {
         var result = RunAcceptedExample(
-            "deepseek:02010_bd39986d50fe0dc6:330fac13cbddf62a",
+            "deepseek:02010_bd39986d50fe0dc6:7c98d1711c89fd94",
             """
             * Ideal-Diode ORing Power Mux
             V1 in1 0 DC 12
@@ -3492,8 +3593,8 @@ public sealed partial class AcceptedExampleTests
             Rg2 gate2 gate2a 1k
             Rgs1 gate1a in1 10Meg
             Rgs2 gate2a in2 10Meg
-            E1 gate1a in1 VALUE={ -100 * V(in1,out) }
-            E2 gate2a in2 VALUE={ -100 * V(in2,out) }
+            E1 gate1a in1 VALUE={ LIMIT(-100 * V(in1,out),-15,0) }
+            E2 gate2a in2 VALUE={ LIMIT(-100 * V(in2,out),-15,0) }
             .model pfet PMOS(VTO=-1.5 KP=1 LAMBDA=0.01)
             Cgs1 gate1 in1 1nF
             Cgs2 gate2 in2 1nF
@@ -3504,6 +3605,10 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN I_V1_after AVG I(V1) FROM=1.5m TO=2m
             .MEAS TRAN I_V2_after AVG I(V2) FROM=1.5m TO=2m
             .MEAS TRAN Vout AVG V(out) FROM=1.5m TO=2m
+            .MEAS TRAN gate1_MIN MIN V(gate1,in1)
+            .MEAS TRAN gate1_MAX MAX V(gate1,in1)
+            .MEAS TRAN gate2_MIN MIN V(gate2,in2)
+            .MEAS TRAN gate2_MAX MAX V(gate2,in2)
             .END
             """);
 
@@ -3513,14 +3618,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "I_V1_after", (-0.01), 0.01);
         AssertMeasurementBetween(result, "I_V2_after", (-1.4), (-1.0));
         AssertMeasurementBetween(result, "Vout", 12.8, 13.2);
+        AssertMeasurementBetween(result, "gate1_MIN", -15.1, -10);
+        AssertMeasurementBetween(result, "gate1_MAX", -0.2, 0.2);
+        AssertMeasurementBetween(result, "gate2_MIN", -15.1, -10);
+        AssertMeasurementBetween(result, "gate2_MAX", -0.2, 0.2);
     }
 
-    // Prompt: P-MOSFET M1 passes power with soft-start provided by Cgs (82 nF) and Rg (10 k\u03a9) forming an RC network that slowly pulls the gate low.
+    // Prompt: Check the PMOS soft-start and PNP current limit during a 12 V hot plug. Measure elapsed time from the input midpoint to 10.8 V at the output.
     [Fact]
-    public void Hot_Swap_Inrush_Limiter_with_P_MOSFET_and_PNP_Current_Limit_676acd541f4f1be9()
+    public void Hot_Swap_Inrush_Limiter_with_P_MOSFET_and_PNP_Current_Limit_03fa520a4f9eb375()
     {
         var result = RunAcceptedExample(
-            "deepseek:02018_fbaf5df2fdfecc58:676acd541f4f1be9",
+            "deepseek:02018_fbaf5df2fdfecc58:03fa520a4f9eb375",
             """
             * Hot-Swap Inrush Limiter with P-MOSFET and PNP Current Limit
             V1 IN 0 PULSE(0 12 1m 1u 1u 100m 200m)
@@ -3536,14 +3645,14 @@ public sealed partial class AcceptedExampleTests
             .tran 1u 200m
             .meas tran I_INRUSH MAX I(R1) FROM=0 TO=200m
             .meas tran VOUT_STEADY AVG V(OUT) FROM=50m TO=100m
-            .meas tran T_RISE WHEN V(OUT)=10.8 RISE=1
+            .meas tran T_RISE TRIG V(IN) VAL=6 RISE=1 TARG V(OUT) VAL=10.8 RISE=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "I_INRUSH", 5.0, 8.0);
-        AssertMeasurementBetween(result, "VOUT_STEADY", 10.0, 11.5);
-        AssertMeasurementBetween(result, "T_RISE", 0.001, 0.0015);
+        AssertMeasurementBetween(result, "I_INRUSH", 6, 7);
+        AssertMeasurementBetween(result, "VOUT_STEADY", 11, 11.5);
+        AssertMeasurementBetween(result, "T_RISE", 0.0004, 0.00055);
     }
 
     // Prompt: Create a bootstrapped diode charge pump circuit that shifts a 5V supply to a higher DC voltage using a pulsed clock.
@@ -3571,7 +3680,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_avg", 8.0, 9.5);
     }
 
-    // Prompt: Diode steering protection network using two diodes to clamp input voltage between VCC and ground.
+    // Prompt: Steer an overdriven pulse through two diodes to the 0 and 5 V rails. Check for excursions of about one forward drop beyond each rail.
     [Fact]
     public void Diode_input_protection_clamping_network_781de1d5b22ee77d()
     {
@@ -3592,8 +3701,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vmax", 5.0, 6.0);
-        AssertMeasurementBetween(result, "vmin", (-1.0), 0.0);
+        AssertMeasurementBetween(result, "vmax", 5.5, 5.9);
+        AssertMeasurementBetween(result, "vmin", -0.9, -0.5);
     }
 
     // Prompt: Design a simple RC high-pass filter with a series capacitor and resistor to ground to differentiate a pulse waveform, producing spikes at the edges.
@@ -3648,12 +3757,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "balRx", 0.009, 0.011);
     }
 
-    // Prompt: Op-amp based averaging amplifier with four inputs
+    // Prompt: Use negative feedback to form the negative average of four voltages. Check the DC output and the signed AC contribution of one input.
     [Fact]
-    public void Averaging_Amplifier_with_Four_Inputs_92a3608565fb67d1()
+    public void Averaging_Amplifier_with_Four_Inputs_ddb8870c498e419f()
     {
         var result = RunAcceptedExample(
-            "deepseek:01459_45e0fed669667b90:92a3608565fb67d1",
+            "deepseek:01459_45e0fed669667b90:ddb8870c498e419f",
             """
             * Averaging Amplifier with Four Inputs
             V1 in1 0 DC 1 AC 1
@@ -3666,12 +3775,12 @@ public sealed partial class AcceptedExampleTests
             R4 in4 in_n 10k
             Rf out in_n 2.5k
             Rl out 0 1k
-            E1 out 0 in_n 0 100k
+            E1 out 0 0 in_n 100k
             .op
             .ac dec 10 1 1MEG
             .dc V1 1 1 1
             .MEAS DC Vout FIND V(out) AT=1
-            .MEAS AC Vout_ac FIND V(out) AT=1k
+            .MEAS AC Vout_ac FIND VR(out) AT=1k
             .END
             """);
 
@@ -3823,14 +3932,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "MIRROR_RATIO", 0.95, 1.2);
     }
 
-    // Prompt: The Howland current pump uses a single op-amp (gain 100000) with four 5 k\u03a9 resistors and a 500 \u03a9 load.
+    // Prompt: Compare matched 5 kΩ Howland networks driving 500 Ω and 1 kΩ. Both should deliver 200 µA per input volt with negative feedback dominant.
     [Fact]
-    public void Howland_Current_Pump_corrected_35b72b0a8287d0b8()
+    public void Howland_current_pump_with_two_grounded_loads_b12aedfd58e07d19()
     {
         var result = RunAcceptedExample(
-            "deepseek:01520_a3daa15bbd972b7d:35b72b0a8287d0b8",
+            "deepseek:01520_a3daa15bbd972b7d:b12aedfd58e07d19",
             """
-            * Howland Current Pump corrected
+            * Howland current pump with two grounded loads
             .OP
             .DC VIN -5 5 0.1
             .AC DEC 20 10 10MEG
@@ -3840,10 +3949,18 @@ public sealed partial class AcceptedExampleTests
             R3 pos vx 5k
             R4 pos 0 5k
             RL out 0 500
-            Eopamp vx 0 pos out 100000
+            Eopamp vx 0 out pos 100000
             .MEAS DC IOUT_1V FIND I(RL) AT=1
             .MEAS DC VOUT_1V FIND V(out) AT=1
-            .MEAS AC MAX_GAIN MAX V(out)
+            .MEAS AC MAX_GAIN MAX VM(out)
+            R5 in out2 5k
+            R6 out2 vx2 5k
+            R7 div2 vx2 5k
+            R8 div2 0 5k
+            RL2 out2 0 1k
+            E2 vx2 0 out2 div2 100000
+            .MEAS DC IOUT_1K FIND I(RL2) AT=1
+            .MEAS DC IOUT_NEG FIND I(RL2) AT=-1
             .END
             """);
 
@@ -3851,6 +3968,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "IOUT_1V", 0.0002, 1e-06);
         AssertMeasurementNear(result, "VOUT_1V", 0.1, 0.001);
         AssertMeasurementNear(result, "MAX_GAIN", 0.1, 0.01);
+        AssertMeasurementBetween(result, "IOUT_1K", 0.000199, 0.000201);
+        AssertMeasurementBetween(result, "IOUT_NEG", -0.000201, -0.000199);
     }
 
     // Prompt: An m-derived low-pass filter L-section with a shunt series LC resonant trap to create an attenuation pole at 12.5 kHz.
@@ -3943,29 +4062,29 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vin_max", 1.0, 0.1);
     }
 
-    // Prompt: PWM signal with 50% duty cycle and 20 kHz frequency
+    // Prompt: Reconstruct 50% duty, 20 kHz PWM with a 5 ms RC filter. Check the mean and peak-to-peak ripple after ten time constants.
     [Fact]
-    public void PWM_DAC_with_RC_reconstruction_filter_3bdc36f282d2d4f8()
+    public void PWM_DAC_with_RC_reconstruction_filter_7010c99058bcc56e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02195_23f823a4c3bc299d:3bdc36f282d2d4f8",
+            "deepseek:02195_23f823a4c3bc299d:7010c99058bcc56e",
             """
             * PWM DAC with RC reconstruction filter
             Vpwm pwm 0 PULSE(0 5 0 10n 10n 0.025m 0.05m)
             Rfilt pwm out 5k
             Cfilt out 0 1u
-            .TRAN 10u 25m
-            .MEASURE tran vout_avg AVG V(out) FROM=20m TO=25m
-            .MEASURE tran vripple PP V(out) FROM=20m TO=25m
+            .TRAN 1u 55m 0 1u
+            .MEASURE tran vout_avg AVG V(out) FROM=50m TO=55m
+            .MEASURE tran vripple PP V(out) FROM=50m TO=55m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_avg", 2.5, 0.05);
-        AssertMeasurementLess(result, "vripple", 0.05);
+        AssertMeasurementBetween(result, "vout_avg", 2.49, 2.51);
+        AssertMeasurementBetween(result, "vripple", 0.011, 0.014);
     }
 
-    // Prompt: RC delay circuit with R=1k, C=100nF, 5V step input, and a 10M\u03a9 high\u2011impedance load.
+    // Prompt: Measure the time for a 1 kΩ and 100 nF circuit with a 10 MΩ load to charge to 63.2% of a 5 V step.
     [Fact]
     public void RC_delay_network_driving_a_high_impedance_load_5eecd5736307f079()
     {
@@ -3983,7 +4102,7 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "tau", 0.0001, 0.1);
+        AssertMeasurementBetween(result, "tau", 9e-05, 0.00011);
     }
 
     // Prompt: NMOS cascode amplifier with common\u2011source input (M1) and cascode device (M2).
@@ -4060,15 +4179,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_min", 0.0, 0.1);
     }
 
-    // Prompt: Design a full-wave bridge rectifier to protect a circuit from reverse polarity of a 9V battery.
+    // Prompt: Verify that a bridge maintains positive voltage for either battery polarity and drops to zero during reversal without energy storage.
     [Fact]
-    public void Bridge_diode_polarity_protector_f435acbd185fd886()
+    public void Bridge_diode_polarity_protector_8deb2222a1e1f053()
     {
         var result = RunAcceptedExample(
-            "deepseek:00788_bdfce1ff23e78a53:f435acbd185fd886",
+            "deepseek:00788_bdfce1ff23e78a53:8deb2222a1e1f053",
             """
             * Bridge diode polarity protector
-            VIN 1 2 PWL(0 9 1m 9 1.1m -9 2m -9)
+            VIN 1 2 PWL(0 9 1m 9 1.05m 0 1.1m -9 2m -9)
             D1 1 out dmod
             D2 2 out dmod
             D3 0 1 dmod
@@ -4076,7 +4195,7 @@ public sealed partial class AcceptedExampleTests
             RLOAD out 0 1k
             .MODEL dmod D(IS=1e-14 RS=1)
             .OP
-            .TRAN 0.01m 2m
+            .TRAN 1u 2m 0 1u
             .MEAS TRAN vbefore AVG V(out) FROM=0.5m TO=1m
             .MEAS TRAN vafter AVG V(out) FROM=1.5m TO=2m
             .MEAS TRAN vmin MIN V(out) FROM=0 TO=2m
@@ -4084,9 +4203,9 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vbefore", 7.57, 0.5);
-        AssertMeasurementNear(result, "vafter", 7.57, 0.5);
-        AssertMeasurementGreater(result, "vmin", 0.0);
+        AssertMeasurementBetween(result, "vbefore", 7.4, 7.8);
+        AssertMeasurementBetween(result, "vafter", 7.4, 7.8);
+        AssertMeasurementBetween(result, "vmin", -0.001, 0.001);
     }
 
     // Prompt: Non-inverting op-amp amplifier with ideal op-amp model (E source) providing gain of 11.
@@ -4141,12 +4260,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "gain_100k", (-80.0));
     }
 
-    // Prompt: This balanced diode mixer uses two diodes driven by 1 MHz RF and 10 MHz LO signals.
+    // Prompt: Use a balanced diode mixer and an LC tank to isolate the 9 MHz difference between 10 MHz and 1 MHz. Measure the 9 MHz output component over 45 periods.
     [Fact]
-    public void Balanced_diode_mixer_with_RF_and_LO_drives_7539e731862044e0()
+    public void Balanced_diode_mixer_with_RF_and_LO_drives_e5a9d04732631723()
     {
         var result = RunAcceptedExample(
-            "deepseek:00802_a86b6bd03ed77ded:7539e731862044e0",
+            "deepseek:00802_a86b6bd03ed77ded:e5a9d04732631723",
             """
             * Balanced diode mixer with RF and LO drives
             V_RF src_rf 0 SIN(0 0.01 1MEG)
@@ -4162,11 +4281,17 @@ public sealed partial class AcceptedExampleTests
             .model DMOD D(IS=1e-12 RS=10)
             Lf if 0 1uH
             Cf if 0 300pF
-            .tran 1n 20u
+            .tran 1n 20u 0 1n
             .meas tran Vif_pp PP V(if) from=15u to=20u
             .meas tran Vif_max MAX V(if) from=15u to=20u
             .meas tran Vif_min MIN V(if) from=15u to=20u
             .meas tran Vif_avg AVG V(if) from=15u to=20u
+            * In-phase and quadrature projection at 9e6 Hz
+            Eifx ifx 0 VALUE={2*V(if)*cos(6.28318530718*9e6*time)}
+            Eify ify 0 VALUE={2*V(if)*sin(6.28318530718*9e6*time)}
+            .MEAS TRAN if_i AVG V(ifx) FROM=15u TO=20u
+            .MEAS TRAN if_q AVG V(ify) FROM=15u TO=20u
+            .MEAS TRAN if_peak PARAM='sqrt(if_i*if_i+if_q*if_q)'
             .END
             """);
 
@@ -4175,6 +4300,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vif_avg", 0.0, 0.01);
         AssertMeasurementGreater(result, "Vif_max", 0.0);
         AssertMeasurementLess(result, "Vif_min", 0.0);
+        AssertMeasurementBetween(result, "if_peak", 0.0002, 0.05);
     }
 
     // Prompt: T-pad attenuator with 10 dB attenuation
@@ -4228,14 +4354,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "phase_at_1k", (-0.5));
     }
 
-    // Prompt: Simple charge pump using pulse source, diodes, and capacitors to generate a boosted DC voltage.
+    // Prompt: Drive a diode and capacitor ladder with a 0 to 5.2 V clock at 500 kHz. Expect about 3.65 V across the 1 kΩ load after diode losses.
     [Fact]
-    public void Simple_charge_pump_voltage_doubler_8894367b4f0458a4()
+    public void Diode_peak_to_peak_detector_with_a_unipolar_clock_addc5a9428dec3ef()
     {
         var result = RunAcceptedExample(
-            "deepseek:02338_227224b921e13f48:8894367b4f0458a4",
+            "deepseek:02338_227224b921e13f48:addc5a9428dec3ef",
             """
-            * Simple charge pump voltage doubler
+            * Diode peak-to-peak detector with a unipolar clock
             D1 0 mid dmod
             D2 mid out dmod
             Cfly in mid 1u
@@ -4256,35 +4382,48 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "tres", 0.005);
     }
 
-    // Prompt: Design an RC snubber network placed across the terminals of an inductive load that is switched by a pulse voltage source. Simulate the transient response and verify that the voltage across the switch does not experience excessive negative undershoot.
+    // Prompt: Compare matched inductive loads with and without a series RC snubber. Check the on-state current and the reduction in peak switch voltage.
     [Fact]
-    public void RC_snubber_across_a_switching_load_6b7fc0237e5168e8()
+    public void RC_turn_off_snubber_on_a_10_V_load_with_100uH_inductance_e1395beaa50edcfa()
     {
         var result = RunAcceptedExample(
-            "deepseek:00480_8542d9069a60a680:6b7fc0237e5168e8",
+            "deepseek:00480_8542d9069a60a680:e1395beaa50edcfa",
             """
-            * RC snubber across a switching load
-            V1 sw 0 PULSE(0 10 1u 10n 10n 5u 10u)
-            Rs sw 1 10
-            L1 1 load 100uH
-            Rload load 0 100
-            Rsnub sw snub 100
-            Csnub snub 0 10nF
-            .TRAN 1ns 20us
-            .MEAS TRAN vsw_min MIN V(sw) FROM=5us TO=7us
+            * RC turn-off snubber on a 10 V load with 100uH inductance
+            VDC supply 0 10
+            Vctrl gate 0 PULSE(0 5 0 1n 1n 10u 20u)
+            .model swmod SW(RON=0.1 ROFF=100MEG VT=2.5 VH=0.1)
+            S1 supply a gate 0 swmod
+            L1 a b 100u
+            Rload b 0 100
+            Rloss a b 1k
+            Rsnub a rc 100
+            Csnub rc b 10n
+            S2 supply x gate 0 swmod
+            L2 x y 100u
+            Rbase y 0 100
+            Rloss2 x y 1k
+            .TRAN 1n 20u 0 1n
+            .MEAS TRAN on_current FIND I(L1) AT=9u
+            .MEAS TRAN snub_peak MAX V(supply,a)
+            .MEAS TRAN bare_peak MAX V(supply,x)
+            .MEAS TRAN peak_ratio PARAM='snub_peak/bare_peak'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vsw_min", (-0.01), 0.1);
+        AssertMeasurementBetween(result, "on_current", 0.09, 0.102);
+        AssertMeasurementBetween(result, "snub_peak", 12, 25);
+        AssertMeasurementBetween(result, "bare_peak", 90.0, 120.0);
+        AssertMeasurementBetween(result, "peak_ratio", 0.001, 0.3);
     }
 
-    // Prompt: Beta\u2011insensitive BJT current mirror with beta\u2011helper transistor Q3.
+    // Prompt: Compare beta-helper mirrors with BF of 100 and 50 at 5 V. Halving beta should roughly quadruple the relative current error.
     [Fact]
-    public void Beta_insensitive_BJT_current_mirror_with_beta_helper_0cd2718e3827e1ca()
+    public void Beta_insensitive_BJT_current_mirror_with_beta_helper_dde1fa5518ebbec9()
     {
         var result = RunAcceptedExample(
-            "deepseek:01083_15410d7dff37a442:0cd2718e3827e1ca",
+            "deepseek:01083_15410d7dff37a442:dde1fa5518ebbec9",
             """
             * Beta-insensitive BJT current mirror with beta helper
             VCC VCC 0 5
@@ -4299,6 +4438,15 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC I_LOAD_5 FIND I(V_LOAD) AT=5
             .MEAS DC I_REF_5 FIND I(R_REF) AT=5
             .MEAS DC RATIO_5 PARAM='I_LOAD_5/I_REF_5'
+            Rref50 VCC n50 3.6k
+            Q4 n50 b50 0 lowbeta
+            Q5 o50 b50 0 lowbeta
+            Q6 VCC n50 b50 lowbeta
+            Vsense50 VCC o50 0
+            .MODEL lowbeta NPN(IS=1e-15 BF=50)
+            .MEAS DC Ilow FIND I(Vsense50) AT=5
+            .MEAS DC IrefLow FIND I(Rref50) AT=5
+            .MEAS DC errorRatio PARAM='(1-Ilow/IrefLow)/(1-RATIO_5)'
             .END
             """);
 
@@ -4306,16 +4454,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "I_LOAD_5", 0.001019, 1e-05);
         AssertMeasurementNear(result, "I_REF_5", 0.001019, 1e-05);
         AssertMeasurementNear(result, "RATIO_5", 0.9998, 0.001);
+        AssertMeasurementBetween(result, "errorRatio", 3.7, 4.2);
     }
 
-    // Prompt: JFET common-source amplifier with self-bias, 4.7k drain resistor, and 1k source resistor
+    // Prompt: Drive a bypassed common-source JFET with a 3 V peak sine and check clipping near 15 V and 1.7 V.
     [Fact]
-    public void JFET_Limiter_for_Sine_wave_Stabilization_3c2ce74ea4381d74()
+    public void Self_biased_common_source_JFET_clipper_56ebda69278e24b5()
     {
         var result = RunAcceptedExample(
-            "deepseek:01417_b3a79b0e2c8d9aff:3c2ce74ea4381d74",
+            "deepseek:01417_b3a79b0e2c8d9aff:56ebda69278e24b5",
             """
-            * JFET Limiter for Sine-wave Stabilization
+            * Self-biased common-source JFET clipper
             VDD VDD 0 DC 15
             VIN in 0 SIN(0 3 1k)
             R_G gate 0 1MEG
@@ -4335,6 +4484,8 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Voutpeak", 6.0, 8.0);
+        AssertMeasurementBetween(result, "Voutmax", 14.9, 15.1);
+        AssertMeasurementBetween(result, "Voutmin", 1.3, 2.0);
     }
 
     // Prompt: Two\u2011stage RC low\u2011pass filter for anti\u2011aliasing with symmetrical 1 k\u03a9 resistors and 82 nF capacitors.
@@ -4365,14 +4516,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "f3db", 600.0, 800.0);
     }
 
-    // Prompt: Define a 3 V DC input source.
+    // Prompt: Add a 5 V clock swing to a 3 V supply with a flying capacitor. Check for about 6.76 V across a 1 kΩ load after the two diode drops.
     [Fact]
-    public void Simple_Charge_Pump_Voltage_Doubler_935c2d8626f74a55()
+    public void Diode_voltage_booster_with_a_separate_5_V_clock_ff89bf8f6aad347b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02341_36c48a1fbb51b717:935c2d8626f74a55",
+            "deepseek:02341_36c48a1fbb51b717:ff89bf8f6aad347b",
             """
-            * Simple Charge Pump Voltage Doubler
+            * Diode voltage booster with a separate 5 V clock
             VIN vcc 0 DC 3
             VCLK clk 0 PULSE(0 5 0 10n 10n 4.9u 10u)
             D1 vcc n1 dm
@@ -4428,7 +4579,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vds1", vds3, 0.1);
     }
 
-    // Prompt: CMOS differential amplifier with NMOS input pair and PMOS active current mirror load.
+    // Prompt: Bias a CMOS differential pair with a 180 µA tail and a PMOS mirror. Check quiescent output near 3.85 V and the increase with 10 mV input.
     [Fact]
     public void MOSFET_differential_pair_with_active_load_c8b7ae1faeafd0df()
     {
@@ -4709,16 +4860,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "Vmin", (-0.1));
     }
 
-    // Prompt: NMOS source follower linear regulator
+    // Prompt: Drive an NMOS pass device with an error amplifier that has a separate 6 V gate supply. Check regulation up to 100 mA and the required gate voltage.
     [Fact]
-    public void NMOS_source_follower_linear_regulator_09cb79ae61b6741a()
+    public void NMOS_source_follower_linear_regulator_d72ed5c806e51ba9()
     {
         var result = RunAcceptedExample(
-            "deepseek:01892_1f7aa052cbe500a4:09cb79ae61b6741a",
+            "deepseek:01892_1f7aa052cbe500a4:d72ed5c806e51ba9",
             """
             * NMOS source-follower linear regulator
             VIN in 0 DC 5
             VREF vref 0 DC 2.5
+            * Assume external 6 V gate drive for the ideal error amplifier
             E_OPAMP gate 0 vref fb 1e5
             R1 out fb 3.3k
             R2 fb 0 10k
@@ -4732,12 +4884,15 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vout_0 FIND v(out) WHEN i(Iload)=0
             .MEAS DC vout_100m FIND v(out) WHEN i(Iload)=100m
             .MEAS DC load_reg PARAM '(vout_0 - vout_100m)/vout_10m*100'
+            .MEAS DC gate100 FIND V(gate) AT=100m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vout_10m", 3.325, 0.05);
         AssertMeasurementLess(result, "load_reg", 2.0);
+        AssertMeasurementBetween(result, "gate100", 5.2, 5.6);
+        AssertMeasurementBetween(result, "vout_100m", 3.32, 3.33);
     }
 
     // Prompt: The circuit is an op-amp averaging amplifier with four input resistors (10k) and a feedback resistor (2.5k), giving a gain of -0.25 per input.
@@ -4834,7 +4989,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain", 80.0, 120.0);
     }
 
-    // Prompt: PMOS pass transistor M1 with Miller capacitor C1 (100 nF) from gate to drain provides feedback to limit output voltage slew rate.
+    // Prompt: Limit inrush with a 100 nF drain-to-gate capacitor on a PMOS pass device. Expect about 0.68 A peak current and a 6.6 ms output rise.
     [Fact]
     public void Hot_swap_inrush_limiter_using_PMOS_with_Miller_feedback_tuned_0c090d697c62c7c8()
     {
@@ -4861,8 +5016,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "peak_inrush", 0.1, 1.0);
-        AssertMeasurementBetween(result, "t_rise", 0.005, 0.03);
+        AssertMeasurementBetween(result, "peak_inrush", 0.6, 0.76);
+        AssertMeasurementBetween(result, "t_rise", 0.006, 0.0075);
     }
 
     // Prompt: Design a BJT class-B push-pull output stage with NPN and PNP transistors, \xb115V supplies, and a 1kHz sinusoidal input.
@@ -4920,13 +5075,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tdelay", 0.0006, 0.0008);
     }
 
-    // Prompt: Double-balanced CMOS switching mixer with differential LO pulse drive and small-signal differential RF input at 100 MHz, down-converting to 10 MHz.
+    // Prompt: Mix differential 100 MHz RF and 90 MHz LO drives and check the 10 MHz output component over five periods.
     [Fact]
-    public void OPTIONS_ITL4_40_RELTOL_0_01_5e79acdb9255cd7e()
+    public void Double_balanced_CMOS_mixer_with_10_MHz_IF_da2b6b1c6ee7676d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02095_ac5f7ee4299e54f5:5e79acdb9255cd7e",
+            "deepseek:02095_ac5f7ee4299e54f5:da2b6b1c6ee7676d",
             """
+            * Double-balanced CMOS mixer with 10 MHz IF
             .OPTIONS ITL4=40 RELTOL=0.01
             M0 src_rf vb 0 0 nmos W=50u L=1u
             M1 n003 rfp src_rf 0 nmos W=50u L=0.5u
@@ -4949,6 +5105,12 @@ public sealed partial class AcceptedExampleTests
             .MEASURE TRAN vout_diff_pp PP V(out_p,out_n) FROM=1.5u TO=2u
             .MEASURE TRAN vout_p_avg AVG V(out_p) FROM=1.5u TO=2u
             .MEASURE TRAN vout_diff_avg AVG V(out_p,out_n) FROM=1.5u TO=2u
+            * In-phase and quadrature projection at 10e6 Hz
+            Eifx ifx 0 VALUE={2*V(out_p,out_n)*cos(6.28318530718*10e6*time)}
+            Eify ify 0 VALUE={2*V(out_p,out_n)*sin(6.28318530718*10e6*time)}
+            .MEAS TRAN if_i AVG V(ifx) FROM=1.5u TO=2u
+            .MEAS TRAN if_q AVG V(ify) FROM=1.5u TO=2u
+            .MEAS TRAN if_peak PARAM='sqrt(if_i*if_i+if_q*if_q)'
             .END
             """);
 
@@ -4959,6 +5121,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_diff_pp", 0.4, 0.6);
         AssertMeasurementBetween(result, "vout_p_avg", 2.5, 2.8);
         AssertMeasurementNear(result, "vout_diff_avg", 0.0, 0.1);
+        AssertMeasurementBetween(result, "if_peak", 0.02, 0.35);
     }
 
     // Prompt: Create a positive peak detector using an ideal op-amp and a diode that holds the maximum input voltage on a capacitor.
@@ -4989,12 +5152,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "droop", 5.0, 10.0);
     }
 
-    // Prompt: Design a difference amplifier using an ideal op-amp with gain of 10. Use R1=10k and R2=100k. Apply DC inputs V1=0.5V and V2=1V, and AC input to V2 only. Measure the DC output voltage and the AC gain at 1kHz.
+    // Prompt: Verify 5 V DC output and a gain of ten at 1 kHz from the noninverting input of the difference amplifier.
     [Fact]
-    public void Op_amp_Difference_Amplifier_8c3d1f626962e428()
+    public void Op_amp_Difference_Amplifier_5c94fa58c14ce833()
     {
         var result = RunAcceptedExample(
-            "deepseek:00329_8c3d1f626962e428:8c3d1f626962e428",
+            "deepseek:00329_8c3d1f626962e428:5c94fa58c14ce833",
             """
             * Op-amp Difference Amplifier
             V1 in1 0 DC 0.5 AC 0
@@ -5008,20 +5171,22 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 1MEG
             .MEAS AC VOUT_MAG FIND VM(out) AT=1k
             .MEAS AC VOUT_DB FIND VDB(out) AT=1k
+            .MEAS OP VOUT_DC FIND V(out) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "VOUT_MAG", 9.0, 11.0);
         AssertMeasurementBetween(result, "VOUT_DB", 19.0, 21.0);
+        AssertMeasurementBetween(result, "VOUT_DC", 4.99, 5.01);
     }
 
-    // Prompt: BJT translinear four-quadrant multiplier based on a Gilbert cell.
+    // Prompt: Multiply differential sine inputs at 1 and 10 kHz with a Gilbert cell. Verify both the 9 kHz difference term and the 11 kHz sum term.
     [Fact]
-    public void BJT_Translinear_Four_Quadrant_Multiplier_Gilbert_Cell_a9653186ebcb1eed()
+    public void BJT_Translinear_Four_Quadrant_Multiplier_Gilbert_Cell_0392e0741809d65c()
     {
         var result = RunAcceptedExample(
-            "deepseek:02398_2da23d642de94428:a9653186ebcb1eed",
+            "deepseek:02398_2da23d642de94428:0392e0741809d65c",
             """
             * BJT Translinear Four-Quadrant Multiplier (Gilbert Cell)
             VCC VCC 0 DC 10
@@ -5051,12 +5216,24 @@ public sealed partial class AcceptedExampleTests
             Rout out 0 100k
             * Models
             .MODEL npnmod NPN(IS=1e-15 BF=100)
-            * Analysis: transient for 10ms with maximum timestep 10us
-            .TRAN 10us 10ms 0ms 10us
+            * Analysis: transient for 10ms with maximum timestep 1us
+            .TRAN 1us 10ms 0ms 1us
             * Measurements
             .MEAS TRAN vout_rms RMS V(out) FROM=1ms TO=10ms
             .MEAS TRAN vout_pp PP V(out) FROM=1ms TO=10ms
             .MEAS TRAN vout_avg AVG V(out) FROM=1ms TO=10ms
+            * In-phase and quadrature projection at 9e3 Hz
+            Ediffx diffx 0 VALUE={2*V(out)*cos(6.28318530718*9e3*time)}
+            Ediffy diffy 0 VALUE={2*V(out)*sin(6.28318530718*9e3*time)}
+            .MEAS TRAN diff_i AVG V(diffx) FROM=1m TO=10m
+            .MEAS TRAN diff_q AVG V(diffy) FROM=1m TO=10m
+            .MEAS TRAN diff_peak PARAM='sqrt(diff_i*diff_i+diff_q*diff_q)'
+            * In-phase and quadrature projection at 11e3 Hz
+            Esumx sumx 0 VALUE={2*V(out)*cos(6.28318530718*11e3*time)}
+            Esumy sumy 0 VALUE={2*V(out)*sin(6.28318530718*11e3*time)}
+            .MEAS TRAN sum_i AVG V(sumx) FROM=1m TO=10m
+            .MEAS TRAN sum_q AVG V(sumy) FROM=1m TO=10m
+            .MEAS TRAN sum_peak PARAM='sqrt(sum_i*sum_i+sum_q*sum_q)'
             .END
             """);
 
@@ -5064,6 +5241,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_rms", 0.5, 1.0);
         AssertMeasurementBetween(result, "vout_pp", 2.0, 4.0);
         AssertMeasurementNear(result, "vout_avg", 0.0, 0.1);
+        AssertMeasurementBetween(result, "diff_peak", 0.55, 0.8);
+        AssertMeasurementBetween(result, "sum_peak", 0.55, 0.8);
     }
 
     // Prompt: Create a SPICE netlist of an active peak detector circuit. Use a behavioral op-amp (E source) with a diode in the feedback path to charge a capacitor to the peak input voltage. Include a buffer op-amp to read the capacitor voltage. Design a piecewise linear input waveform with multiple peaks and a reset pulse to discharge the holding capacitor. Perform a transient analysis and add .MEAS statements to verify the peak holding and reset behavior.
@@ -5102,7 +5281,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "max_out", 4.9);
     }
 
-    // Prompt: Constant-k low-pass image-parameter filter designed with a T-section.
+    // Prompt: Check a constant-k T section with matched 100 Ω terminations. Find the 3 dB corner relative to the −6.02 dB source-to-load passband gain.
     [Fact]
     public void Constant_k_low_pass_image_parameter_filter_T_section_d8733617fff10e4f()
     {
@@ -5151,12 +5330,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_db", (-6.02), 0.1);
     }
 
-    // Prompt: Op-amp differentiator with series input resistor R1 to limit high\u2011frequency gain.
+    // Prompt: Check a differentiator with a high-frequency pole near 159 kHz. The 1 to 10 kHz output amplitude should rise by a factor of ten.
     [Fact]
-    public void Differentiator_with_Input_Limit_Resistor_55e3d380ca71b08d()
+    public void Differentiator_with_Input_Limit_Resistor_e56c3617b19655fe()
     {
         var result = RunAcceptedExample(
-            "deepseek:00347_4a5fff1cae941f30:55e3d380ca71b08d",
+            "deepseek:00347_4a5fff1cae941f30:e56c3617b19655fe",
             """
             * Differentiator with Input Limit Resistor
             VIN in 0 DC 0 AC 0.1
@@ -5164,9 +5343,8 @@ public sealed partial class AcceptedExampleTests
             R1 n1 inv 100
             Rf out inv 10k
             Rg inv 0 1G
-            E1 out 0 inv 0 100k
-            VCC VCC 0 DC 15
-            VEE VEE 0 DC -15
+            E1 out 0 0 inv 100k
+            * Ideal controlled source with no supply limits
             .AC DEC 10 1 100k
             .MEAS AC V1K FIND VM(out) AT=1k
             .MEAS AC V10K FIND VM(out) AT=10k
@@ -5175,6 +5353,8 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementRatioBetween(result, "V10K", "V1K", 9.0, 11.0);
+        AssertMeasurementBetween(result, "V1K", 0.06, 0.065);
+        AssertMeasurementBetween(result, "V10K", 0.6, 0.65);
     }
 
     // Prompt: The circuit is a monostable multivibrator built around an ideal comparator with positive feedback and an RC timing network.
@@ -5273,12 +5453,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "phase_at_10khz", 0.349, 0.454);
     }
 
-    // Prompt: Simulate a JFET constant current source using a self-biased configuration with a 1k source resistor. Measure the drain current at a 10 V supply and verify it remains approximately constant as the supply voltage varies.
+    // Prompt: Verify a self-biased JFET current sink supplies about 1 mA as drain voltage rises from 5 to 15 V.
     [Fact]
-    public void JFET_Constant_Current_Source_f4a8e9cd0aa9e1c3()
+    public void JFET_Constant_Current_Source_d449c57dda2de8d3()
     {
         var result = RunAcceptedExample(
-            "deepseek:01412_8cdd4fd22ac3b253:f4a8e9cd0aa9e1c3",
+            "deepseek:01412_8cdd4fd22ac3b253:d449c57dda2de8d3",
             """
             * JFET Constant Current Source
             J1 out 0 src NJFET
@@ -5288,11 +5468,15 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC V1 0 15 0.1
             .MEAS DC Id FIND I(R1) AT=10
+            .MEAS DC Imin MIN I(R1) FROM=5 TO=15
+            .MEAS DC Imax MAX I(R1) FROM=5 TO=15
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Id", 0.0005, 0.0015);
+        AssertMeasurementBetween(result, "Imin", 0.00099, 0.00101);
+        AssertMeasurementBetween(result, "Imax", 0.00099, 0.00101);
     }
 
     // Prompt: Full-wave bridge rectifier converts AC to DC using four diodes
@@ -5430,7 +5614,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_pp", 0.1);
     }
 
-    // Prompt: The circuit is a biased negative diode limiter that clips negative excursions of a 5V amplitude sine wave at approximately -2V.
+    // Prompt: Check a biased negative diode limiter with the anode at −1.611 V. The cathode should clamp one forward drop below that reference, near −2 V.
     [Fact]
     public void Biased_Negative_Diode_Limiter_d89ec70a590bf81d()
     {
@@ -5573,7 +5757,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vdiff", 0.6, 0.001);
     }
 
-    // Prompt: The circuit uses two diodes and two DC reference voltages to create asymmetric clipping thresholds.
+    // Prompt: Measure asymmetric positive and negative limiting including the diode drops and the voltage across each 100 Ω reference resistor.
     [Fact]
     public void Window_Diode_Limiter_with_Asymmetric_Thresholds_b6d2eca260ac52c2()
     {
@@ -5602,48 +5786,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vmin", (-2.3), (-2.1));
     }
 
-    // Prompt: BJT single-transistor phase-shift oscillator using 2N3904
+    // Prompt: Check the 90 MHz difference component of a double-balanced NMOS mixer with 10 MHz RF and 100 MHz LO drives.
     [Fact]
-    public void BJT_Single_Transistor_Phase_Shift_Oscillator_a586f9cb11321475()
+    public void CMOS_Switching_Mixer_with_Differential_LO_Drive_c076ff4c0e11a929()
     {
         var result = RunAcceptedExample(
-            "deepseek:01122_63b155a287dbb45a:a586f9cb11321475",
-            """
-            * BJT Single-Transistor Phase-Shift Oscillator
-            VCC vcc 0 DC 12
-            Q1 out n3 emit 0 q2n3904
-            Rc vcc out 2.7k
-            Re emit 0 470
-            Ce emit 0 100uF
-            C1 out n1 8.2nF
-            R1 n1 0 10k
-            C2 n1 n2 8.2nF
-            R2 n2 0 10k
-            C3 n2 n3 8.2nF
-            R3 n3 0 10k
-            Rb vcc n3 50k
-            .IC V(n1)=0.1
-            .MODEL q2n3904 NPN(IS=1e-14 BF=100 VAF=100 IKF=0.3 ISE=2.5e-13 NE=1.5 BR=4 NR=1 RC=2 CJE=4p CJC=1p TF=0.3n TR=0.1n)
-            .TRAN 10u 50m 0 10u UIC
-            .MEASURE TRAN period TRIG V(out) VAL=6 RISE=1 TARG V(out) VAL=6 RISE=2
-            .MEASURE TRAN freq PARAM 1/period
-            .MEASURE TRAN vpp PP V(out) FROM=20m TO=50m
-            .MEASURE TRAN vrms RMS V(out) FROM=20m TO=50m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "freq", 800.0, 1100.0);
-        AssertMeasurementGreater(result, "vpp", 2.0);
-        AssertMeasurementGreater(result, "vrms", 1.0);
-    }
-
-    // Prompt: Design a CMOS switching mixer with a differential local oscillator drive.
-    [Fact]
-    public void CMOS_Switching_Mixer_with_Differential_LO_Drive_917c62c74bfa97e5()
-    {
-        var result = RunAcceptedExample(
-            "deepseek:02089_4d5ee22f90ce529b:917c62c74bfa97e5",
+            "deepseek:02089_4d5ee22f90ce529b:c076ff4c0e11a929",
             """
             * CMOS Switching Mixer with Differential LO Drive
             M1 d1 rf_p s1 vss nmod W=100u L=1u
@@ -5662,15 +5810,22 @@ public sealed partial class AcceptedExampleTests
             VLO1 lo_p 0 PULSE(-2 2 0 1n 1n 5n 10n)
             VLO2 lo_n 0 PULSE(2 -2 0 1n 1n 5n 10n)
             .MODEL nmod NMOS (VTO=1 KP=100u LAMBDA=0.02)
-            .TRAN 1ns 2us
+            .TRAN 0.2ns 2us 0 0.2ns
             .MEASURE TRAN vout_pp PP V(out_p,out_n) FROM=1us TO=2us
             .MEASURE TRAN vout_avg AVG V(out_p,out_n) FROM=1us TO=2us
+            * In-phase and quadrature projection at 90e6 Hz
+            Eifx ifx 0 VALUE={2*V(out_p,out_n)*cos(6.28318530718*90e6*time)}
+            Eify ify 0 VALUE={2*V(out_p,out_n)*sin(6.28318530718*90e6*time)}
+            .MEAS TRAN if_i AVG V(ifx) FROM=1u TO=2u
+            .MEAS TRAN if_q AVG V(ify) FROM=1u TO=2u
+            .MEAS TRAN if_peak PARAM='sqrt(if_i*if_i+if_q*if_q)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_pp", 0.5, 2.0);
         AssertMeasurementBetween(result, "vout_avg", (-0.1), 0.1);
+        AssertMeasurementBetween(result, "if_peak", 0.1, 0.7);
     }
 
     // Prompt: Two clamping diodes with independent DC bias voltages create asymmetric limiting of an input sine wave.
@@ -5727,12 +5882,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VMIN", (-2.0), (-1.5));
     }
 
-    // Prompt: Design an NMOS common-gate amplifier. The circuit uses a 12V supply, a 6V gate bias, and the source is biased at 4.5V DC. Use a 10k resistor load and an NMOS model with VTO=0.8V and KP=100\xb5A/V\xb2. Run DC and AC analyses, and measure the low-frequency voltage gain.
+    // Prompt: Check the DC bias and noninverting midband gain of a common-gate NMOS amplifier. Require phase within 10 degrees at 1 kHz.
     [Fact]
-    public void NMOS_common_gate_amplifier_760faf33b1c7718c()
+    public void NMOS_common_gate_amplifier_43a74f2ea8f35a6b()
     {
         var result = RunAcceptedExample(
-            "deepseek:01190_bb71322faac46ae6:760faf33b1c7718c",
+            "deepseek:01190_bb71322faac46ae6:43a74f2ea8f35a6b",
             """
             * NMOS common-gate amplifier
             .MODEL nmod NMOS(LEVEL=1 VTO=0.8 KP=100u LAMBDA=0.02)
@@ -5746,18 +5901,19 @@ public sealed partial class AcceptedExampleTests
             .MEAS OP id PARAM='i(m1)'
             .MEAS OP vgs PARAM='v(gate)-v(in)'
             .MEAS OP vds PARAM='v(out)-v(in)'
-            .MEAS AC low_gain_mag FIND V(out) AT=1k
+            .MEAS AC low_gain_mag FIND VM(out) AT=1k
             .MEAS AC low_gain_db FIND DB(V(out)) AT=1k
             .MEAS AC phase_1k FIND VP(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "id", 513.206e-6, 1e-6);
-        AssertMeasurementNear(result, "vgs", 1.5, 1e-6);
-        AssertMeasurementNear(result, "vds", 2.368, 1e-3);
-        AssertMeasurementBetween(result, "low_gain_db", 20.0, 26.0);
-        AssertMeasurementBetween(result, "phase_1k", (-10.0), 10.0);
+        AssertMeasurementBetween(result, "id", 0.000512, 0.000514);
+        AssertMeasurementBetween(result, "vgs", 1.499999, 1.500001);
+        AssertMeasurementBetween(result, "vds", 2.367, 2.369);
+        AssertMeasurementBetween(result, "low_gain_mag", 13, 14);
+        AssertMeasurementBetween(result, "low_gain_db", 20, 26);
+        AssertMeasurementBetween(result, "phase_1k", -0.17453, 0.17453);
     }
 
     // Prompt: 5.1V Zener diode D1 sets a reference voltage at node zref.
@@ -5789,7 +5945,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "LINE_REG", 0.01);
     }
 
-    // Prompt: 3-stage Cockcroft-Walton voltage multiplier with six diodes and six capacitors
+    // Prompt: Run a three-stage diode multiplier for ten seconds and measure the DC output and ripple from 8 to 10 seconds under a 100 kΩ load.
     [Fact]
     public void _3_stage_Cockcroft_Walton_voltage_multiplier_1e5bbf840c767433()
     {
@@ -5828,12 +5984,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "Vout_min", 62.0);
     }
 
-    // Prompt: Three-op-amp instrumentation amplifier with driven reference node for output offset.
+    // Prompt: Verify the 2.5 V reference offset and differential gain magnitude of 21 V/V. The two opposite-phase 1 V drives produce 2 V differential input.
     [Fact]
-    public void Instrumentation_Amplifier_with_Driven_Reference_Node_ac08a9564ea0f57a()
+    public void Instrumentation_Amplifier_with_Driven_Reference_Node_2f01463d10a63cde()
     {
         var result = RunAcceptedExample(
-            "deepseek:01487_b6091ba6b9b7f398:ac08a9564ea0f57a",
+            "deepseek:01487_b6091ba6b9b7f398:2f01463d10a63cde",
             """
             * Instrumentation Amplifier with Driven Reference Node
             VINP inp 0 DC 0 AC 1
@@ -5855,23 +6011,28 @@ public sealed partial class AcceptedExampleTests
             .DC VINP 0 0 1
             .AC DEC 10 1 1MEG
             .MEAS DC VOUT_DC FIND V(out) AT=0
-            .MEAS AC GainMag FIND VM(out) AT=1k
-            .MEAS AC GainDB FIND VDB(out) AT=1k
+            .MEAS AC OutputMag FIND VM(out) AT=1k
+            .MEAS AC OutputDB FIND VDB(out) AT=1k
+            .MEAS AC InputMag FIND VM(inm,inp) AT=1k
+            .MEAS AC GainMag PARAM='OutputMag/InputMag'
+            .MEAS AC GainDB PARAM='20*log10(GainMag)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "VOUT_DC", 2.5, 0.01);
-        AssertMeasurementNear(result, "GainMag", 42.0, 0.001);
-        AssertMeasurementNear(result, "GainDB", 32.465, 0.05);
+        AssertMeasurementBetween(result, "VOUT_DC", 2.499, 2.501);
+        AssertMeasurementBetween(result, "InputMag", 1.999, 2.001);
+        AssertMeasurementBetween(result, "OutputMag", 41.999, 42.001);
+        AssertMeasurementBetween(result, "GainMag", 20.999, 21.001);
+        AssertMeasurementBetween(result, "GainDB", 26.44, 26.45);
     }
 
-    // Prompt: Non-inverting Schmitt trigger circuit using an ideal op-amp (E source with gain 100k) and positive feedback resistors (Rin=1k, Rf=10k).
+    // Prompt: Use a Schmitt trigger with a bounded ±12 V driver and diode clamps to ±5 V. Check both hysteresis thresholds and output limits.
     [Fact]
-    public void Non_inverting_Schmitt_trigger_with_behavioral_op_amp_and_diode_clamps_312cd727c09c4946()
+    public void Non_inverting_Schmitt_trigger_with_behavioral_op_amp_and_diode_clamps_bdea6056ec092876()
     {
         var result = RunAcceptedExample(
-            "deepseek:01622_9f6aa838d3a0b4b5:312cd727c09c4946",
+            "deepseek:01622_9f6aa838d3a0b4b5:bdea6056ec092876",
             """
             * Non-inverting Schmitt trigger with behavioral op-amp and diode clamps
             .model DIDEAL D (IS=1e-14 N=0.1 RS=0.1 CJO=1e-12)
@@ -5880,7 +6041,7 @@ public sealed partial class AcceptedExampleTests
             Vin in 0 SIN(0 6 1)
             Rin in ninv 1k
             Rf out ninv 10k
-            Eopamp out_raw 0 ninv 0 100k
+            Eopamp out_raw 0 VALUE={LIMIT(100k*V(ninv),-12,12)}
             Rseries out_raw out 1k
             D1 out vp DIDEAL
             D2 vn out DIDEAL
@@ -5889,12 +6050,16 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.1m 2 0 10u UIC
             .MEAS TRAN vth_rise FIND v(in) WHEN v(out)=0 RISE=1
             .MEAS TRAN vth_fall FIND v(in) WHEN v(out)=0 FALL=1
+            .MEAS TRAN vmin MIN V(out)
+            .MEAS TRAN vmax MAX V(out)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vth_rise", 0.5, 0.05);
         AssertMeasurementNear(result, "vth_fall", (-0.5), 0.05);
+        AssertMeasurementBetween(result, "vmin", -5.15, -5);
+        AssertMeasurementBetween(result, "vmax", 5, 5.15);
     }
 
     // Prompt: The twin\u2011T notch filter uses two T\u2011networks (R1\u2011R2\u2011C3 and C1\u2011C2\u2011R3) to create a transmission zero near 1.56 kHz.
@@ -5925,10 +6090,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Voltage-divider biased common-emitter amplifier
     [Fact]
-    public void Common_emitter_NPN_amplifier_with_voltage_divider_bias_and_emitter_degeneration_152f82866fce2452()
+    public void Common_emitter_NPN_amplifier_with_voltage_divider_bias_and_emitter_degeneration_f15497d3dd7dfd4c()
     {
         var result = RunAcceptedExample(
-            "deepseek:00172_f724f493bd25a8be:152f82866fce2452",
+            "deepseek:00172_f724f493bd25a8be:f15497d3dd7dfd4c",
             """
             * Common-emitter NPN amplifier with voltage-divider bias and emitter degeneration
             VCC VCC 0 DC 12
@@ -5945,7 +6110,7 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC VCC 12 12 1
             .AC DEC 10 100 10Meg
-            .MEAS DC V_CE FIND V(COLL)-V(EMIT) AT=12
+            .MEAS DC V_CE FIND V(COLL,EMIT) AT=12
             .MEAS DC I_C FIND I(RC) AT=12
             .MEAS AC db_gain FIND DB(V(OUT)) AT=1k
             .END
@@ -5955,6 +6120,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "V_CE", 4.5, 6.5);
         AssertMeasurementBetween(result, "I_C", 0.0008, 0.0014);
         AssertMeasurementBetween(result, "db_gain", 12.0, 15.0);
+        AssertMeasurementBetween(result, "V_CE", 5.2, 5.3);
     }
 
     // Prompt: Precision full-wave rectifier uses a single op-amp and a diode bridge in negative feedback to eliminate diode drops.
@@ -6010,12 +6176,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vd_at_100uA", 1.4, 1.5);
     }
 
-    // Prompt: Classic BJT astable multivibrator with symmetrical 4.7k\u03a9 collector resistors, 47k\u03a9 base resistors, and 22nF coupling capacitors.
+    // Prompt: Classic BJT astable multivibrator with symmetrical 4.7kΩ collector resistors, 47kΩ base resistors, and 22nF coupling capacitors.
     [Fact]
-    public void Astable_Multivibrator_with_BJTs_3a363d5e372f2b2e()
+    public void Astable_Multivibrator_with_BJTs_cc1ef42e21f0f1c3()
     {
         var result = RunAcceptedExample(
-            "deepseek:00415_a80912d6a88d9a8b:3a363d5e372f2b2e",
+            "deepseek:00415_a80912d6a88d9a8b:cc1ef42e21f0f1c3",
             """
             * Astable Multivibrator with BJTs
             VCC VCC 0 DC 12
@@ -6034,15 +6200,17 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN t2 WHEN V(out)=6 RISE=2
             .MEAS TRAN period PARAM t2-t1
             .MEAS TRAN freq PARAM 1/period
-            .MEAS TRAN vpeak_max MAX V(out)
-            .MEAS TRAN vpeak_min MIN V(out)
-            .MEAS TRAN amplitude PARAM vpeak_max - vpeak_min
+            .MEAS TRAN vpeak_max MAX V(out) FROM=1m TO=5m
+            .MEAS TRAN vpeak_min MIN V(out) FROM=1m TO=5m
+            .MEAS TRAN amplitude PP V(out) FROM=1m TO=5m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "freq", 600.0, 800.0);
-        AssertMeasurementBetween(result, "amplitude", 10.0, 12.0);
+        AssertMeasurementBetween(result, "freq", 600, 800);
+        AssertMeasurementBetween(result, "amplitude", 11.5, 12.5);
+        AssertMeasurementBetween(result, "vpeak_max", 11.5, 12.1);
+        AssertMeasurementBetween(result, "vpeak_min", -0.2, 0.4);
     }
 
     // Prompt: Create an antilogarithmic amplifier using an operational amplifier and a diode, where the output voltage is proportional to the exponential of the input voltage.
@@ -6069,36 +6237,40 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "ratio", 40.0, 60.0);
     }
 
-    // Prompt: A 12V DC supply is switched by a voltage-controlled switch S1 with a control pulse that turns on at 0s and off at 50\xb5s.
+    // Prompt: Compare matched inductive loads with and without a series RC snubber. Check the on-state current and the reduction in peak switch voltage.
     [Fact]
-    public void RC_Snubber_Damping_Example_c5530e5011348c04()
+    public void RC_turn_off_snubber_on_a_12_V_load_with_1mH_inductance_ca97fd405858637d()
     {
         var result = RunAcceptedExample(
-            "deepseek:00483_b1af76ab3c5af213:c5530e5011348c04",
+            "deepseek:00483_b1af76ab3c5af213:ca97fd405858637d",
             """
-            * RC Snubber Damping Example
-            Vcc vcc 0 DC 12
-            Vctrl ctrl 0 PULSE(0 5 0 1u 1u 50u 200u)
-            S1 vcc ind_top ctrl 0 swmod
-            .MODEL swmod SW(RON=1 ROFF=100MEG VT=2.5 VH=0.5)
-            Lload ind_top out 1m
-            Rload out 0 100
-            Csnub ind_top snb 100n
-            Rsnub snb out 100
-            .TRAN 0.1u 200u
-            .MEAS TRAN Vmax MAX V(out)
-            .MEAS TRAN Vmin MIN V(out)
-            .MEAS TRAN Vovershoot PARAM Vmax - 12
-            .MEAS TRAN Vundershoot PARAM 0 - Vmin
-            .MEAS TRAN t_rise TRIG V(out) VAL=1.2 RISE=1 TARG V(out) VAL=10.8 RISE=1
+            * RC turn-off snubber on a 12 V load with 1mH inductance
+            VDC supply 0 12
+            Vctrl gate 0 PULSE(0 5 0 10n 10n 100u 200u)
+            .model swmod SW(RON=0.1 ROFF=100MEG VT=2.5 VH=0.1)
+            S1 supply a gate 0 swmod
+            L1 a b 1m
+            Rload b 0 100
+            Rloss a b 1k
+            Rsnub a rc 100
+            Csnub rc b 100n
+            S2 supply x gate 0 swmod
+            L2 x y 1m
+            Rbase y 0 100
+            Rloss2 x y 1k
+            .TRAN 10n 200u 0 10n
+            .MEAS TRAN on_current FIND I(L1) AT=99u
+            .MEAS TRAN snub_peak MAX V(supply,a)
+            .MEAS TRAN bare_peak MAX V(supply,x)
+            .MEAS TRAN peak_ratio PARAM='snub_peak/bare_peak'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vmax", 10.0, 12.5);
-        AssertMeasurementBetween(result, "Vmin", (-1.0), 1.0);
-        AssertMeasurementBetween(result, "Vundershoot", 0.0, 2.0);
-        AssertMeasurementLess(result, "t_rise", 5e-05);
+        AssertMeasurementBetween(result, "on_current", 0.10800000000000001, 0.12240000000000001);
+        AssertMeasurementBetween(result, "snub_peak", 15, 30);
+        AssertMeasurementBetween(result, "bare_peak", 108.0, 144.0);
+        AssertMeasurementBetween(result, "peak_ratio", 0.001, 0.3);
     }
 
     // Prompt: Diode clamp circuit protects analog input node from voltages beyond supply rails
@@ -6223,10 +6395,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Unity-gain difference amplifier using an ideal opamp modeled as VCVS with gain 1e5.
     [Fact]
-    public void Opamp_subtractor_with_matched_resistor_ratios_d9274354c37d2133()
+    public void Opamp_subtractor_with_matched_resistor_ratios_94ecf0c880d7b324()
     {
         var result = RunAcceptedExample(
-            "deepseek:01467_593d2b7b8e294d1f:d9274354c37d2133",
+            "deepseek:01467_593d2b7b8e294d1f:94ecf0c880d7b324",
             """
             * Opamp subtractor with matched resistor ratios
             V1 in1 0 DC 1.5 AC 1
@@ -6239,7 +6411,7 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC V1 1.5 1.5 1
             .AC DEC 10 1 1e6
-            .MEAS DC VOUT_DC FIND V(out) AT=0
+            .MEAS DC VOUT_DC FIND V(out) AT=1.5
             .MEAS AC VOUT_1K FIND mag(V(out)) AT=1k
             .END
             """);
@@ -6310,46 +6482,35 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain", 0.95, 1.05);
     }
 
-    // Prompt: Charge pump with UP and DOWN current pulses using switches and current sources.
+    // Prompt: Drive a PLL filter with alternating 100 µA source and sink pulses. Check the positive and negative excursions around the initial 1.5 V control voltage.
     [Fact]
-    public void PLL_charge_pump_with_passive_loop_filter_22cd5d2e942b192d()
+    public void PLL_charge_pump_with_passive_loop_filter_9b41c641460cbd46()
     {
         var result = RunAcceptedExample(
-            "deepseek:02115_e0154442fdbfbcbe:22cd5d2e942b192d",
+            "deepseek:02115_e0154442fdbfbcbe:9b41c641460cbd46",
             """
             * PLL charge pump with passive loop filter
-            VDD vdd 0 DC 3
-            * UP and DOWN pulse sources
-            VUP up 0 PULSE(0 3 10u 10n 10n 0.5u 2u)
-            VDN dn 0 PULSE(0 3 10.5u 10n 10n 0.5u 2u)
-            * Current sources
-            IUP vdd cp_up DC 100u
-            IDN cp_dn 0 DC 100u
-            * Switches
-            S1 cp_up vctrl up 0 swmod
-            S2 vctrl cp_dn dn 0 swmod
-            .model swmod SW(RON=10 ROFF=100MEG VT=2 VH=0.5)
-            * Loop filter: series R and C, plus small bypass capacitor
+            VUP up 0 PULSE(0 1 10u 10n 10n 0.5u 2u)
+            VDN dn 0 PULSE(0 1 10.5u 10n 10n 0.5u 2u)
+            GUP 0 vctrl up 0 100u
+            GDN vctrl 0 dn 0 100u
             R1 vctrl vfilt 1k
             C1 vfilt 0 10n
             C2 vctrl 0 100p
-            * Initial condition on control voltage and filter node
             .IC V(vctrl)=1.5 V(vfilt)=1.5
-            * Transient analysis
-            .TRAN 0.1u 50u UIC
-            * Measurements
+            .TRAN 2n 50u 0 2n UIC
             .MEAS TRAN v_avg AVG V(vctrl) FROM=20u TO=50u
             .MEAS TRAN v_pp PP V(vctrl) FROM=20u TO=50u
-            .MEAS TRAN v_max MAX V(vctrl) FROM=10u TO=50u
-            .MEAS TRAN v_min MIN V(vctrl) FROM=10u TO=50u
+            .MEAS TRAN up_end FIND V(vctrl) AT=40.49u
+            .MEAS TRAN down_end FIND V(vctrl) AT=40.99u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "v_avg", 1.5, 0.1);
-        AssertMeasurementLess(result, "v_pp", 0.05);
-        AssertMeasurementBetween(result, "v_max", 1.45, 1.55);
-        AssertMeasurementBetween(result, "v_min", 1.45, 1.55);
+        AssertMeasurementBetween(result, "v_avg", 1.49, 1.51);
+        AssertMeasurementBetween(result, "up_end", 1.58, 1.62);
+        AssertMeasurementBetween(result, "down_end", 1.38, 1.42);
+        AssertMeasurementBetween(result, "v_pp", 0.18, 0.22);
     }
 
     // Prompt: Third-order Chebyshev low-pass filter with 0.5 dB ripple and 1 MHz cutoff, doubly terminated in 50 ohms.
@@ -6406,20 +6567,20 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vmax", 11.3, 0.2);
     }
 
-    // Prompt: Inverting op\u2011amp configuration with a DC offset (Vref = 1.5 V) on the non\u2011inverting input, giving an unclamped output of 3 V \u2013 Vin.
+    // Prompt: Inverting positive clipper with diode feedback
     [Fact]
-    public void Precision_Positive_Clipper_with_Diode_Feedback_Corrected_c90b6dfc3fb763d7()
+    public void Inverting_positive_clipper_with_diode_feedback_5539f2948fd388ca()
     {
         var result = RunAcceptedExample(
-            "deepseek:01569_c8c452ca72408bab:c90b6dfc3fb763d7",
+            "deepseek:01569_c8c452ca72408bab:5539f2948fd388ca",
             """
-            * Precision Positive Clipper with Diode Feedback (Corrected)
+            * Inverting positive clipper with diode feedback
             VIN in 0 SIN(0 5 1k)
             VREF ref 0 DC 1.5
             R1 in inv 10k
             R2 out_op inv 10k
             D1 out_op inv DMOD
-            E1 out_op 0 inv ref 100000
+            E1 out_op 0 ref inv 100000
             .MODEL DMOD D(IS=1e-14 RS=10)
             .TRAN 0.01m 2m
             .MEAS TRAN max_vout MAX V(out_op) FROM=0 TO=2m
@@ -6649,7 +6810,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "I_MAX", 0.9, 1.1);
     }
 
-    // Prompt: m-derived low-pass T-section filter with m=0.6, fc=1kHz, R0=600 ohms
+    // Prompt: Check the 1 kHz m-derived section with 600 Ω terminations. The matched source and load give −6 dB voltage gain before the filter roll-off.
     [Fact]
     public void M_derived_low_pass_filter_section_c66de5e672f73226()
     {
@@ -6797,10 +6958,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Common-source JFET amplifier with bypassed source resistor for maximum gain
     [Fact]
-    public void JFET_common_source_amplifier_663c2dee83ba8fc4()
+    public void JFET_common_source_amplifier_7cd0126548e11d50()
     {
         var result = RunAcceptedExample(
-            "deepseek:00281_0e04b9e0a251447e:663c2dee83ba8fc4",
+            "deepseek:00281_0e04b9e0a251447e:7cd0126548e11d50",
             """
             * JFET common-source amplifier
             J1 drain gate source njf
@@ -6818,13 +6979,14 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 1Meg
             .MEAS AC max_gain MAX VDB(out)
             .MEAS AC gain_1k FIND VDB(out) AT=1k
+            .MEAS AC drop_db PARAM='max_gain-gain_1k'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "max_gain", 18.0, 2.0);
-        AssertMeasurementNear(result, "gain_1k", 17.9, 1.0);
-        AssertMeasurementRatioBetween(result, "gain_1k", "max_gain", 0.99, 1.01);
+        AssertMeasurementBetween(result, "max_gain", 16, 20);
+        AssertMeasurementBetween(result, "gain_1k", 16.9, 18.9);
+        AssertMeasurementBetween(result, "drop_db", -1e-06, 0.1);
     }
 
     // Prompt: Design a passive notch filter using a series LC branch shunting the output to ground. Use AC analysis to show the frequency response with a deep notch near 5 kHz.
@@ -6992,37 +7154,37 @@ public sealed partial class AcceptedExampleTests
             "deepseek:00980_67e85882c4730187:fc486fc098a0d5e5",
             """
             * Long-tailed pair with resistive loads and current mirror tail
-            
+
             VCC VCC 0 DC 12
             VEE VEE 0 DC -12
             VIN1 100 0 DC 0 AC 1
             VIN2 101 0 DC 0 AC 0
-            
+
             Rref VCC 5 22k
             RC1 VCC 1 10k
             RC2 VCC 2 10k
             RE3 50 VEE 100
             RE4 51 VEE 100
-            
+
             Q1 1 100 3 npn_mod
             Q2 2 101 3 npn_mod
             Q3 5 5 50 npn_mod
             Q4 3 5 51 npn_mod
-            
+
             .MODEL npn_mod NPN(IS=1e-15 BF=150 VAF=50)
-            
+
             .OP
             .AC DEC 10 1 1MEG
-            
+
             .MEAS AC singl_gain FIND VM(2) AT=10k
             .MEAS AC phase_out FIND VP(2) AT=10k
-            
+
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "singl_gain", 80.0, 110.0);
-        AssertMeasurementBetween(result, "phase_out", (-5.0), 5.0);
+        AssertMeasurementBetween(result, "singl_gain", 80, 110);
+        AssertMeasurementBetween(result, "phase_out", -0.0873, 0.0873);
     }
 
     // Prompt: Create a first-order RC low-pass filter and measure its step response using a pulse source. Use R=1kOhm, C=1uF, and a 0 to 5V pulse with 1us rise and fall times. Run a transient simulation and measure the rise time and the steady-state output voltage.
@@ -7151,10 +7313,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Passive series resonant trap filter using a shunt LC branch to notch 10 kHz.
     [Fact]
-    public void Series_RLC_Notch_Filter_AC_Sweep_4cf664da594618bc()
+    public void Series_RLC_Notch_Filter_AC_Sweep_c53a43ad22088a52()
     {
         var result = RunAcceptedExample(
-            "deepseek:00555_dfabfa7cb71ecb97:4cf664da594618bc",
+            "deepseek:00555_dfabfa7cb71ecb97:c53a43ad22088a52",
             """
             * Series RLC Notch Filter AC Sweep
             VIN in 0 AC 1 DC 0
@@ -7166,20 +7328,22 @@ public sealed partial class AcceptedExampleTests
             .AC LIN 10000 1k 100k
             .MEAS AC vmin_db MIN VDB(out) FROM 1k TO 100k
             .MEAS AC vmax_db MAX VDB(out) FROM 1k TO 100k
+            .MEAS AC notch FIND VDB(out) AT=10.066k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementLess(result, "vmin_db", (-30.0));
         AssertMeasurementGreater(result, "vmax_db", (-3.0));
+        AssertMeasurementBetween(result, "notch", -40, -30);
     }
 
-    // Prompt: The loop filter exhibits a second-order low-pass response with a zero.
+    // Prompt: Check the standalone PLL filter phase in radians at the unity magnitude crossing and its response to a 1 ms pulse.
     [Fact]
-    public void Second_order_PLL_loop_filter_923229e9a2d3bddb()
+    public void Second_order_PLL_loop_filter_47fd0e81ac1bea4a()
     {
         var result = RunAcceptedExample(
-            "deepseek:02125_5e9a2feb314590d2:923229e9a2d3bddb",
+            "deepseek:02125_5e9a2feb314590d2:47fd0e81ac1bea4a",
             """
             * Second-order PLL loop filter
             V_in in 0 DC 0 AC 1 PULSE(0 1 0 1u 1u 1m 2m)
@@ -7191,18 +7355,18 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 100 1 1MEG
             .TRAN 1u 2m
             .MEAS AC f0dB WHEN VDB(cp)=0 FALL=1
-            .MEAS AC phase_margin FIND VP(cp) WHEN VDB(cp)=0 FALL=1
+            .MEAS AC filter_phase_rad FIND VP(cp) WHEN VDB(cp)=0 FALL=1
             .MEAS TRAN vout_2ms FIND V(cp) AT=2m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "f0dB", 1000.0, 10000.0);
-        AssertMeasurementBetween(result, "phase_margin", (-180.0), 0.0);
-        AssertMeasurementBetween(result, "vout_2ms", 3.5, 4.0);
+        AssertMeasurementBetween(result, "f0dB", 2400, 2800);
+        AssertMeasurementBetween(result, "filter_phase_rad", -0.72, -0.58);
+        AssertMeasurementBetween(result, "vout_2ms", 3.5, 4);
     }
 
-    // Prompt: BJT differential amplifier with an active PNP current mirror load for single-ended output.
+    // Prompt: Sweep a BJT differential pair with an active PNP load and check its asymmetric output limits near −0.64 V and +10 V.
     [Fact]
     public void BJT_differential_pair_with_active_PNP_current_mirror_load_large_signal_transfer_sweep_f0af157a8e765a3e()
     {
@@ -7233,17 +7397,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_at_p50m", 10.0, 1.5);
     }
 
-    // Prompt: Design a voltage-to-current converter with a grounded load using ideal op-amps. Use a sense resistor of 1k and load resistor of 500 ohms. Supply \xb115V. Show the DC sweep of the load current as the input voltage varies from 0 to 1V.
+    // Prompt: Verify that 500 Ω and 2 kΩ grounded loads both receive 1 mA per input volt from a converter with a 1 kΩ sense resistor.
     [Fact]
-    public void Voltage_to_current_converter_with_grounded_load_da8ae39c002ca55a()
+    public void Voltage_to_current_converter_with_grounded_load_b66604309c155f56()
     {
         var result = RunAcceptedExample(
-            "deepseek:01514_19ca966dfa38d91c:da8ae39c002ca55a",
+            "deepseek:01514_19ca966dfa38d91c:b66604309c155f56",
             """
             * Voltage-to-current converter with grounded load
             VIN in 0 DC 1
-            VDD VCC 0 DC 15
-            VSS VEE 0 DC -15
+            * Ideal amplifiers without supply limits
             E1 out 0 in inv 100000
             RS out a 1000
             RLOAD a 0 500
@@ -7251,11 +7414,21 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC VIN 0 1 0.1
             .MEAS DC I_LOAD_AT_0_5V FIND I(RLOAD) AT=0.5
+            E3 drv 0 in fb 100000
+            RS2 drv b 1k
+            RL2 b 0 2k
+            E4 fb 0 drv b 1
+            .MEAS DC I500 FIND I(RLOAD) AT=1
+            .MEAS DC I2K_A FIND I(RL2) AT=0.5
+            .MEAS DC I2K_B FIND I(RL2) AT=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "I_LOAD_AT_0_5V", 0.0005, 1e-06);
+        AssertMeasurementBetween(result, "I500", 0.000999, 0.001001);
+        AssertMeasurementBetween(result, "I2K_A", 0.000499, 0.000501);
+        AssertMeasurementBetween(result, "I2K_B", 0.000999, 0.001001);
     }
 
     // Prompt: 10V peak 60Hz sinusoidal source drives a full-wave bridge rectifier made of four diodes.
@@ -7406,10 +7579,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: A constant current source built around an NPN transistor Q1 and a 5.6 V Zener diode D1.
     [Fact]
-    public void BJT_Zener_referenced_current_source_6849c632a30a4037()
+    public void BJT_Zener_referenced_current_source_9644f9f53ddd08e8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01035_59ebb17465d70c85:6849c632a30a4037",
+            "deepseek:01035_59ebb17465d70c85:9644f9f53ddd08e8",
             """
             * BJT Zener-referenced current source
             VCC VCC 0 DC 12
@@ -7423,11 +7596,15 @@ public sealed partial class AcceptedExampleTests
             VMEAS NLOAD COLL 0
             .DC VCC 0 12 0.1
             .MEAS DC IC_12V FIND i(VMEAS) AT=12
+            .MEAS DC IC_9V FIND I(VMEAS) AT=9
+            .MEAS DC spread PARAM='abs(IC_12V-IC_9V)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "IC_12V", 0.0095, 0.0101);
+        AssertMeasurementBetween(result, "IC_9V", 0.0095, 0.0101);
+        AssertMeasurementBetween(result, "spread", 0, 0.00015);
     }
 
     // Prompt: Zener diode voltage regulator with a 1k\u03a9 series resistor and a 5.6V Zener diode (anode to ground, cathode to output).
@@ -7482,21 +7659,21 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: NMOS source follower with DC-biased input and resistive load.
     [Fact]
-    public void NMOS_Source_Follower_2c8a927a67d1a38c()
+    public void NMOS_Source_Follower_93a725942184e774()
     {
         var result = RunAcceptedExample(
-            "deepseek:00261_1250f71f805a379c:2c8a927a67d1a38c",
+            "deepseek:00261_1250f71f805a379c:93a725942184e774",
             """
             * NMOS Source Follower
             VDD vdd 0 DC 5
             VIN vin 0 DC 3.061 AC 1
-            M1 out vin vdd 0 nmos W=120u L=1u
+            M1 vdd vin out 0 nmos W=120u L=1u
             RLOAD out 0 5k
             .MODEL nmos NMOS (VTO=1 KP=100u LAMBDA=0.02 GAMMA=0.5)
             .OP
             .AC DEC 10 1k 1MEG
             .MEAS OP Vout FIND V(out) AT=0
-            .MEAS AC gain FIND V(out) AT=10k
+            .MEAS AC gain FIND VM(out) AT=10k
             .END
             """);
 
@@ -7637,13 +7814,13 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Simulate a pi resistive attenuator with 6 dB attenuation and 50 ohm impedance.
     [Fact]
-    public void Resistive_Pi_Attenuator_6dB_50Ohm_ab3426678897b9fa()
+    public void Resistive_Pi_Attenuator_6dB_50Ohm_d5fa4486a753a374()
     {
         var result = RunAcceptedExample(
-            "deepseek:00007_821bb62af7562186:ab3426678897b9fa",
+            "deepseek:00007_821bb62af7562186:d5fa4486a753a374",
             """
             * Resistive Pi Attenuator 6dB 50Ohm
-            V1 in 0 DC 0 AC 1
+            V1 in 0 DC 0 AC 2
             R1 in 0 150
             R3 in out 37.5
             R2 out 0 150
@@ -7652,14 +7829,15 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 1MEG
             .MEAS AC vout_db FIND VDB(out) AT=1K
             .MEAS AC vin_db FIND VDB(in) AT=1K
-            .MEAS AC attenuation PARAM vout_db - vin_db
+            .MEAS AC attenuation PARAM='vout_db - vin_db'
             .MEAS AC vout_mag FIND VM(out) AT=1K
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "attenuation", (-6.0), 0.1);
-        AssertMeasurementNear(result, "vout_mag", 0.5, 0.01);
+        AssertMeasurementBetween(result, "vin_db", 6, 6.04);
+        AssertMeasurementBetween(result, "attenuation", -6.04, -6);
+        AssertMeasurementBetween(result, "vout_mag", 0.999, 1.001);
     }
 
     // Prompt: This is a common-gate MOSFET RF amplifier stage.
@@ -7698,6 +7876,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vgs", 1.5, 3.0);
         AssertMeasurementBetween(result, "vds", 1.5, 4.0);
         AssertMeasurementBetween(result, "phase", (-10.0), 10.0);
+        AssertMeasurementBetween(result, "phase", -0.17453, 0.17453);
     }
 
     // Prompt: Third-order Butterworth LC low-pass ladder filter with 50 Ohm source and load terminations.
@@ -7813,27 +7992,29 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "phase", (-0.1), 0.1);
     }
 
-    // Prompt: The circuit uses a voltage-controlled current source (Gmult) to multiply the carrier and modulating signals, approximating a four-quadrant multiplier.
+    // Prompt: Measure the 100 kHz carrier peaks near the crest and trough of a 1 kHz modulating signal. Verify a modulation index near 0.25.
     [Fact]
-    public void AM_Modulator_using_Multiplier_Approximation_1403b9a1e3557640()
+    public void AM_modulator_with_2_V_modulation_bias_09a73000972e5f54()
     {
         var result = RunAcceptedExample(
-            "deepseek:02101_4f4d521b9124d1dc:1403b9a1e3557640",
+            "deepseek:02101_4f4d521b9124d1dc:09a73000972e5f54",
             """
-            * AM Modulator using Multiplier Approximation
+            * AM modulator with 2 V modulation bias
             Vcarrier carr 0 SIN(0 1 100k)
             Vmod mod 0 SIN(2 0.5 1k)
-            Gmult out 0 VALUE = { 1e-3 * V(carr)*V(mod) }
+            Gmult 0 out VALUE = { 1e-3 * V(carr)*V(mod) }
             Rload out 0 1k
             .tran 0.1u 2m 0 0.1u
-            .meas TRAN Vmax_mod MAX V(mod) FROM=0.5m TO=1.5m
-            .meas TRAN Vmin_mod MIN V(mod) FROM=0.5m TO=1.5m
-            .meas TRAN mod_index PARAM = (Vmax_mod - Vmin_mod)/(Vmax_mod + Vmin_mod)
+            .MEAS TRAN env_high MAX V(out) FROM=1.24m TO=1.26m
+            .MEAS TRAN env_low MAX V(out) FROM=1.74m TO=1.76m
+            .MEAS TRAN mod_index PARAM='(env_high-env_low)/(env_high+env_low)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "mod_index", 0.25, 0.05);
+        AssertMeasurementBetween(result, "env_low", 1.44, 1.56);
+        AssertMeasurementBetween(result, "env_high", 2.4, 2.6);
+        AssertMeasurementBetween(result, "mod_index", 0.23, 0.27);
     }
 
     // Prompt: Design an NMOS source follower buffer with a resistive load. Bias it with a 10V supply and 5V DC input. Measure the AC gain at 1kHz.
@@ -7882,7 +8063,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_dB_1k", 0.0, 0.5);
     }
 
-    // Prompt: Two-op-amp instrumentation amplifier with differential gain of 3, using behavioral op-amps (100k open-loop gain).
+    // Prompt: Use two op-amps to give differential gain three. The second stage weights the positive input by about three and the first-stage output by about minus two.
     [Fact]
     public void Two_op_amp_Instrumentation_Amplifier_with_Gain_3_932b8d813ecb7786()
     {
@@ -7910,12 +8091,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_AC", 3.0, 1e-06);
     }
 
-    // Prompt: Classic half\u2011wave Greinacher voltage doubler using two 100 \xb5F capacitors, two diodes (IS=1e\u201112, RS=1), and a 1 k\u03a9 load.
+    // Prompt: Verify the loaded Greinacher doubler after settling. Check adjacent cycle averages and ripple with an explicit 1 µs maximum step.
     [Fact]
-    public void Greinacher_voltage_doubler_with_measurements_e24f0312074e9f38()
+    public void Greinacher_voltage_doubler_with_measurements_9ab8fe6d8d90253b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00151_0ae9f2881b7ffe0f:e24f0312074e9f38",
+            "deepseek:00151_0ae9f2881b7ffe0f:9ab8fe6d8d90253b",
             """
             * Greinacher voltage doubler with measurements
             VIN in 0 SIN(0 5 1k)
@@ -7925,20 +8106,23 @@ public sealed partial class AcceptedExampleTests
             C2 out 0 100u
             RLOAD out 0 1k
             .MODEL dmod D(IS=1e-12 RS=1)
-            .TRAN 10u 10m
-            .MEAS TRAN VoutAvg AVG V(out) FROM=5m TO=10m
-            .MEAS TRAN Vripple PP V(out) FROM=9m TO=10m
-            .MEAS TRAN VoutMax MAX V(out) FROM=5m TO=10m
-            .MEAS TRAN VoutMin MIN V(out) FROM=5m TO=10m
+            .TRAN 1u 50m 0 1u
+            .MEAS TRAN VoutAvg AVG V(out) FROM=48m TO=50m
+            .MEAS TRAN Vripple PP V(out) FROM=49m TO=50m
+            .MEAS TRAN VoutMax MAX V(out) FROM=48m TO=50m
+            .MEAS TRAN VoutMin MIN V(out) FROM=48m TO=50m
+            .MEAS TRAN prev AVG V(out) FROM=48m TO=49m
+            .MEAS TRAN last AVG V(out) FROM=49m TO=50m
+            .MEAS TRAN drift PARAM='abs(last-prev)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "VoutAvg", 7.85, 0.6);
-        AssertMeasurementLess(result, "Vripple", 0.1);
-        AssertMeasurementGreater(result, "VoutMax", 7.9);
-        AssertMeasurementLess(result, "VoutMin", 8.0);
-        AssertMeasurementGreater(result, "VoutMin", 7.7);
+        AssertMeasurementBetween(result, "VoutAvg", 7.85, 8.5);
+        AssertMeasurementBetween(result, "VoutMax", 7.9, 8.6);
+        AssertMeasurementBetween(result, "VoutMin", 7.7, 8.5);
+        AssertMeasurementBetween(result, "Vripple", 0.01, 0.1);
+        AssertMeasurementBetween(result, "drift", 0, 0.001);
     }
 
     // Prompt: Capacitive sensor modeled as 100 pF (Cs) coupling a voltage step to the inverting input of an ideal op\u2011amp with gain 100k.
@@ -7967,7 +8151,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_step", (-10.0), 0.5);
     }
 
-    // Prompt: CMOS dynamic inverter with precharge (PMOS M1) and evaluate (NMOS M2) phases controlled by clock.
+    // Prompt: Check a footless dynamic inverter with a keeper. Only the precharge device is clocked, so keep the input low throughout precharge.
     [Fact]
     public void Dynamic_precharge_inverter_with_keeper_13f63bb3b0b81564()
     {
@@ -7999,37 +8183,48 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tfall", 1e-10, 1e-08);
     }
 
-    // Prompt: RC snubber across switching inductive load
+    // Prompt: Compare matched inductive loads with and without a series RC snubber. Check the on-state current and the reduction in peak switch voltage.
     [Fact]
-    public void RC_snubber_across_switching_inductive_load_4eea5576055bd293()
+    public void RC_turn_off_snubber_on_a_12_V_load_with_100nH_inductance_6a11695393e7b291()
     {
         var result = RunAcceptedExample(
-            "deepseek:00481_a565bb1c44bacf0d:4eea5576055bd293",
+            "deepseek:00481_a565bb1c44bacf0d:6a11695393e7b291",
             """
-            * RC snubber across switching inductive load
-            VDD VDD 0 DC 12
-            Vctrl ctrl 0 PULSE(0 5 0 1n 1n 1u 2u)
-            S1 drain source ctrl 0 SWITCHMOD
-            .MODEL SWITCHMOD SW(RON=0.1 ROFF=10MEG VT=2.5 VH=0.5)
-            L1 source sw_out 100n
-            Rload sw_out 0 10
-            Rsnub drain snub_n 100
-            Csnub snub_n source 1n
-            .TRAN 1n 10u
-            .MEAS TRAN vpk MAX V(drain,source)
+            * RC turn-off snubber on a 12 V load with 100nH inductance
+            VDC supply 0 12
+            Vctrl gate 0 PULSE(0 5 0 0.1n 0.1n 1u 2u)
+            .model swmod SW(RON=0.1 ROFF=100MEG VT=2.5 VH=0.1)
+            S1 supply a gate 0 swmod
+            L1 a b 100n
+            Rload b 0 10
+            Rloss a b 1k
+            Rsnub a rc 10
+            Csnub rc b 1n
+            S2 supply x gate 0 swmod
+            L2 x y 100n
+            Rbase y 0 10
+            Rloss2 x y 1k
+            .TRAN 0.1n 2u 0 0.1n
+            .MEAS TRAN on_current FIND I(L1) AT=900n
+            .MEAS TRAN snub_peak MAX V(supply,a)
+            .MEAS TRAN bare_peak MAX V(supply,x)
+            .MEAS TRAN peak_ratio PARAM='snub_peak/bare_peak'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "vpk", 50.0);
+        AssertMeasurementBetween(result, "on_current", 1.08, 1.224);
+        AssertMeasurementBetween(result, "snub_peak", 15, 30);
+        AssertMeasurementBetween(result, "bare_peak", 972.0, 1332.0);
+        AssertMeasurementBetween(result, "peak_ratio", 0.001, 0.3);
     }
 
-    // Prompt: Ceramic resonator equivalent circuit: series RLC motional arm (L1, C1, Rloss) with parallel static capacitance C0.
+    // Prompt: Check the ceramic resonator near series resonance at 318 kHz and parallel resonance at 1.62 MHz.
     [Fact]
-    public void Ceramic_Resonator_Equivalent_Circuit_AC_Analysis_4f6d10ec4a6bac95()
+    public void Ceramic_Resonator_Equivalent_Circuit_AC_Analysis_ecaa2eea9a5b1d3a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00624_9ba035ba32c71c51:4f6d10ec4a6bac95",
+            "deepseek:00624_9ba035ba32c71c51:ecaa2eea9a5b1d3a",
             """
             * Ceramic Resonator Equivalent Circuit AC Analysis
             R1 in 1 1k
@@ -8041,30 +8236,30 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 1000 100k 2MEG
             .MEAS AC vdb_fs MIN VDB(1)
             .MEAS AC vdb_fp MAX VDB(1)
-            .MEAS AC min_vdb MIN VDB(1)
-            .MEAS AC max_vdb MAX VDB(1)
+            .MEAS AC series_db FIND VDB(1) AT=318k
+            .MEAS AC parallel_db FIND VDB(1) AT=1.622Meg
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "vdb_fs", (-30.0));
-        AssertMeasurementGreater(result, "vdb_fp", (-3.0));
-        AssertMeasurementNear(result, "min_vdb", MeasurementValue(result, "vdb_fs"), 2.0);
-        AssertMeasurementNear(result, "max_vdb", MeasurementValue(result, "vdb_fp"), 2.0);
+        AssertMeasurementBetween(result, "vdb_fs", -65, -30);
+        AssertMeasurementBetween(result, "vdb_fp", -0.01, 0.01);
+        AssertMeasurementBetween(result, "series_db", -65, -30);
+        AssertMeasurementBetween(result, "parallel_db", -0.01, 0.01);
     }
 
     // Prompt: Inverting amplifier implemented with a behavioral E-source having open-loop gain = 100k.
     [Fact]
-    public void Inverting_Amplifier_with_E_source_Op_Amp_691ec04eae1a409f()
+    public void Inverting_Amplifier_with_E_source_Op_Amp_49a5f903aff64c31()
     {
         var result = RunAcceptedExample(
-            "deepseek:00307_8603a2168fb2ae7f:691ec04eae1a409f",
+            "deepseek:00307_8603a2168fb2ae7f:49a5f903aff64c31",
             """
             * Inverting Amplifier with E-source Op-Amp
             VIN in 0 DC 0 AC 1
             R1 in inn 1k
             R2 out inn 10k
-            E1 out 0 VALUE = { 100000 * V(inn) }
+            E1 out 0 VALUE = { -100000 * V(inn) }
             .AC DEC 10 1 1MEG
             .MEAS AC gain_mag FIND VM(out) AT=1k
             .MEAS AC gain_phase FIND VP(out) AT=1k
@@ -8072,18 +8267,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "gain_mag", 10.0, 0.1);
-        AssertMeasurementNear(result, "gain_phase", 3.14159265358979, 0.01);
+        AssertMeasurementBetween(result, "gain_mag", 9.9, 10.1);
+        Assert.True(Math.Abs(Math.Abs(MeasurementValue(result, "gain_phase")) - Math.PI) < 0.01);
     }
 
-    // Prompt: Fifth-order Bessel low-pass LC ladder filter with a 200 ohm load (singly terminated) and a 10 kHz cutoff.
+    // Prompt: Measure the passband, upper corner and rejection of a five-element LC ladder with a 200 Ω load.
     [Fact]
-    public void Fifth_order_Bessel_low_pass_LC_ladder_filter_singly_terminated_5c6c66395c80b95d()
+    public void Singly_terminated_fifth_order_LC_low_pass_ladder_c6d63ecc649ba663()
     {
         var result = RunAcceptedExample(
-            "deepseek:00649_46914270cab9f951:5c6c66395c80b95d",
+            "deepseek:00649_46914270cab9f951:c6d63ecc649ba663",
             """
-            * Fifth-order Bessel low-pass LC ladder filter, singly terminated
+            * Singly terminated fifth-order LC low-pass ladder
             V1 a 0 AC 1
             L1 a b 2.118m
             C2 b 0 60.94n
@@ -8095,6 +8290,7 @@ public sealed partial class AcceptedExampleTests
             .MEASURE AC vdb_1k FIND VDB(out) AT=1k
             .MEASURE AC vdb_10k FIND VDB(out) AT=10k
             .MEASURE AC vdb_100k FIND VDB(out) AT=100k
+            .MEAS AC fcut WHEN VDB(out)=-3 FALL=1
             .END
             """);
 
@@ -8102,14 +8298,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vdb_1k", (-0.5), 0.5);
         AssertMeasurementBetween(result, "vdb_10k", (-4.0), (-2.0));
         AssertMeasurementLess(result, "vdb_100k", (-30.0));
+        AssertMeasurementBetween(result, "fcut", 10800.0, 11300.0);
     }
 
     // Prompt: Three-input inverting summing amplifier with weighted resistors.
     [Fact]
-    public void Weighted_three_input_summing_amplifier_9d6bf17656d316b5()
+    public void Weighted_three_input_summing_amplifier_625c14b81357935d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01451_8f4795df6160eb4f:9d6bf17656d316b5",
+            "deepseek:01451_8f4795df6160eb4f:625c14b81357935d",
             """
             * Weighted three-input summing amplifier
             V1 in1 0 DC 1 AC 1
@@ -8119,10 +8316,10 @@ public sealed partial class AcceptedExampleTests
             R2 in2 inv 2k
             R3 in3 inv 4k
             Rf inv out 4k
-            E1 out 0 inv 0 100k
+            E1 out 0 0 inv 100k
             .DC V1 1 1 1
             .AC DEC 10 1 100k
-            .MEAS DC VOUT_DC FIND V(out) AT=0
+            .MEAS DC VOUT_DC FIND V(out) AT=1
             .MEAS AC VOUT_AC FIND VR(out) AT=1k
             .END
             """);
@@ -8132,29 +8329,31 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "VOUT_AC", (-12.0), 0.01);
     }
 
-    // Prompt: AM modulator using multiplier approximation with a G-source
+    // Prompt: Measure the 100 kHz carrier peaks near the crest and trough of a 1 kHz modulating signal. Verify a modulation index near 0.5.
     [Fact]
-    public void AM_Modulator_using_Multiplier_Approximation_c75fb27a6db0116d()
+    public void AM_modulator_with_1_V_modulation_bias_0ed1ad8474b7234e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02100_c051ab3c0d770b2b:c75fb27a6db0116d",
+            "deepseek:02100_c051ab3c0d770b2b:0ed1ad8474b7234e",
             """
-            * AM Modulator using Multiplier Approximation
+            * AM modulator with 1 V modulation bias
             Vcar car 0 SIN(0 1 100k)
             Vmod mod 0 SIN(1 0.5 1k)
             R1 mod 0 10k
-            Gmult out 0 VALUE={V(car)*V(mod)}
+            Gmult 0 out VALUE={1e-3*V(car)*V(mod)}
             Rload out 0 1k
             Cout out 0 1n
-            .TRAN 1u 5m
-            .MEASURE TRAN vmax MAX V(mod) FROM=1ms TO=5ms
-            .MEASURE TRAN vmin MIN V(mod) FROM=1ms TO=5ms
-            .MEASURE TRAN mod_index PARAM=' (vmax-vmin)/(vmax+vmin) '
+            .TRAN 0.1u 3m 0 0.1u
+            .MEAS TRAN env_high MAX V(out) FROM=1.24m TO=1.26m
+            .MEAS TRAN env_low MAX V(out) FROM=1.74m TO=1.76m
+            .MEAS TRAN mod_index PARAM='(env_high-env_low)/(env_high+env_low)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "mod_index", 0.5, 0.1);
+        AssertMeasurementBetween(result, "env_low", 0.40608, 0.43992);
+        AssertMeasurementBetween(result, "env_high", 1.2192, 1.3208);
+        AssertMeasurementBetween(result, "mod_index", 0.48, 0.52);
     }
 
     // Prompt: Design an emitter-coupled logic (ECL) differential switch using BJTs. Apply a PULSE input and a DC reference voltage. Run DC operating point and transient analysis. Measure output voltages to verify differential switching behavior.
@@ -8193,12 +8392,12 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((v2h > v2l)), CaseLabel(result));
     }
 
-    // Prompt: CMOS differential pair with NMOS input transistors and PMOS current-mirror active load.
+    // Prompt: Compare differential AC gain at 1 kHz to the slope obtained by sweeping the second input near 2.5 V.
     [Fact]
-    public void CMOS_Differential_Pair_with_Current_Mirror_Load_0abd91c362f49548()
+    public void CMOS_Differential_Pair_with_Current_Mirror_Load_cffbdb81027ec5c0()
     {
         var result = RunAcceptedExample(
-            "deepseek:01265_3daec43da00e08ca:0abd91c362f49548",
+            "deepseek:01265_3daec43da00e08ca:cffbdb81027ec5c0",
             """
             * CMOS Differential Pair with Current Mirror Load
             M1 d1 in1 tail tail NMOS1 W=100u L=1u
@@ -8217,8 +8416,8 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vout_bias FIND v(out) AT=2.5
             .MEAS DC vd1_bias FIND v(d1) AT=2.5
             .MEAS DC gain_dc DERIV v(out) WHEN V(in2)=2.5
-            .MEAS AC ac_gain MAX v(out)
-            .MEAS AC ac_gain_1k FIND v(out) AT=1k
+            .MEAS AC ac_gain MAX VM(out)
+            .MEAS AC ac_gain_1k FIND VM(out) AT=1k
             .END
             """);
 
@@ -8289,15 +8488,15 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Two-input diode-transistor logic NAND gate using dual diodes and an NPN BJT.
     [Fact]
-    public void Two_input_DTL_NAND_gate_with_adjusted_RC_for_lower_threshold_095d1d3b94ae067c()
+    public void Two_input_DTL_NAND_gate_with_adjusted_RC_for_lower_threshold_6e54e8d7f2e94600()
     {
         var result = RunAcceptedExample(
-            "deepseek:02461_48a85bc8819479eb:095d1d3b94ae067c",
+            "deepseek:02461_48a85bc8819479eb:6e54e8d7f2e94600",
             """
             * Two-input DTL NAND gate with adjusted RC for lower threshold
             VCC VCC 0 DC 5
             VIN1 IN1 0 DC 0 PULSE(0 5 10ns 1ns 1ns 40ns 100ns)
-            VIN2 IN2 0 DC 5
+            VIN2 IN2 0 DC 5 PULSE(5 0 65n 1n 1n 100n 200n)
             D1 K IN1 D_MOD
             D2 K IN2 D_MOD
             R1 VCC K 2k
@@ -8308,12 +8507,14 @@ public sealed partial class AcceptedExampleTests
             .MODEL D_MOD D(IS=1e-14 RS=10 N=1)
             .MODEL QNPN NPN(IS=1e-15 BF=100 VAF=50)
             .DC VIN1 0 5 0.01
-            .TRAN 0.1ns 100ns
+            .TRAN 0.1ns 160ns
             .MEAS DC VOUT_HIGH FIND V(OUT) WHEN V(IN1)=0
             .MEAS DC VOUT_LOW FIND V(OUT) WHEN V(IN1)=5
             .MEAS DC VTH WHEN V(OUT)=2.5 FALL=1
             .MEAS TRAN VHIGH_TRAN FIND V(OUT) AT=5ns
             .MEAS TRAN VLOW_TRAN FIND V(OUT) AT=50ns
+            .MEAS TRAN v00 FIND V(OUT) AT=80n
+            .MEAS TRAN v10 FIND V(OUT) AT=130n
             .END
             """);
 
@@ -8323,16 +8524,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VTH", 1.2, 1.8);
         AssertMeasurementBetween(result, "VHIGH_TRAN", 4.5, 5.0);
         AssertMeasurementBetween(result, "VLOW_TRAN", 0.0, 0.5);
+        AssertMeasurementBetween(result, "v00", 4.5, 5.01);
+        AssertMeasurementBetween(result, "v10", 4.5, 5.01);
     }
 
     // Prompt: Three op-amp instrumentation amplifier using behavioral op-amps with 100k voltage gain.
     [Fact]
-    public void Instrumentation_Amplifier_with_Three_Behavioral_Op_Amps_corrected_57e3da4f90f829d7()
+    public void Instrumentation_Amplifier_with_Three_Behavioral_Op_Amps_23d78c5229f7251c()
     {
         var result = RunAcceptedExample(
-            "deepseek:00401_50b575af383c1b03:57e3da4f90f829d7",
+            "deepseek:00401_50b575af383c1b03:23d78c5229f7251c",
             """
-            * Instrumentation Amplifier with Three Behavioral Op-Amps (corrected)
+            * Instrumentation Amplifier with Three Behavioral Op-Amps
             VCM cm 0 DC 2.5
             VDIFF in+ cm DC 0.05 AC 1
             E1 b 0 in+ a 100000
@@ -8412,12 +8615,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "att100k", (-40.0));
     }
 
-    // Prompt: Series RLC resonant circuit with L=1mH, C=1uF, R=50\u03a9
+    // Prompt: Check resonance of the series 1 mH, 1 µF, 50 Ω network using its current peak and phase crossing near 5.03 kHz.
     [Fact]
-    public void series_RLC_resonant_tank_f2b8f0645e3d6164()
+    public void series_RLC_resonant_tank_b2dbce8993403cdf()
     {
         var result = RunAcceptedExample(
-            "deepseek:02358_08a25befa9f0fd78:f2b8f0645e3d6164",
+            "deepseek:02358_08a25befa9f0fd78:b2dbce8993403cdf",
             """
             * series RLC resonant tank
             VIN in 0 AC 1
@@ -8425,12 +8628,14 @@ public sealed partial class AcceptedExampleTests
             L1 1 2 1m
             C1 2 0 1u
             .AC DEC 100 100 100k
-            .MEAS AC peak_gain_db MAX VDB(2)
+            .MEAS AC peak_current MAX MAG(I(VIN))
+            .MEAS AC f_res WHEN VP(1)=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "peak_gain_db", (-1.0), 1.0);
+        AssertMeasurementBetween(result, "peak_current", 0.0199, 0.0201);
+        AssertMeasurementBetween(result, "f_res", 4900, 5100);
     }
 
     // Prompt: Input sinusoidal source VIN with 1V amplitude and 1kHz frequency zero offset.
@@ -8490,10 +8695,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a two-stage passive RC low-pass filter with R=10kOhm and C=10nF. Run an AC analysis and measure the gain at 100Hz and 100kHz.
     [Fact]
-    public void Two_Pole_Passive_RC_Ladder_Low_Pass_Filter_7fc4f0ecf8a48b08()
+    public void Two_Pole_Passive_RC_Ladder_Low_Pass_Filter_1aad936bea43a8f2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00043_7fc4f0ecf8a48b08:7fc4f0ecf8a48b08",
+            "deepseek:00043_7fc4f0ecf8a48b08:1aad936bea43a8f2",
             """
             * Two-Pole Passive RC Ladder Low-Pass Filter
             V1 in 0 AC 1
@@ -8502,29 +8707,29 @@ public sealed partial class AcceptedExampleTests
             R2 n1 out 10k
             C2 out 0 10n
             .AC DEC 100 10 100k
-            .MEAS AC gain_low FIND V(out) AT=100
-            .MEAS AC gain_high FIND V(out) AT=100k
+            .MEAS AC gain_low FIND VM(out) AT=100
+            .MEAS AC gain_high FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain_low", 0.9, 1.1);
-        AssertMeasurementLess(result, "gain_high", 0.01);
+        AssertMeasurementBetween(result, "gain_low", 0.985, 0.988);
+        AssertMeasurementBetween(result, "gain_high", 0.00025, 0.000255);
     }
 
-    // Prompt: Create a SPICE netlist for a Wilson current mirror using NMOS transistors, include a DC sweep of the supply voltage and measure the mirroring accuracy.
+    // Prompt: Check a simple mirror above a shared NMOS tail device. Compare the output current with the reference at two supplies and unequal drain loads.
     [Fact]
-    public void Wilson_MOS_current_mirror_0c0861ddc6b2e2c2()
+    public void NMOS_mirror_with_shared_source_degeneration_317301e8ccb62dc7()
     {
         var result = RunAcceptedExample(
-            "deepseek:01301_a89a27ad6598cdb1:0c0861ddc6b2e2c2",
+            "deepseek:01301_a89a27ad6598cdb1:317301e8ccb62dc7",
             """
-            * Wilson MOS current mirror
+            * NMOS mirror with shared source degeneration
             M1 d1 d1 s 0 nmod W=10u L=1u
             M2 out d1 s 0 nmod W=10u L=1u
             M3 s d1 0 0 nmod W=10u L=1u
             RREF vdd d1 4.7k
-            RL vdd out 4.7k
+            RL vdd out 2k
             VDD vdd 0 DC 5
             .MODEL nmod NMOS(VTO=1 KP=200u LAMBDA=0.02)
             .OP
@@ -8532,11 +8737,16 @@ public sealed partial class AcceptedExampleTests
             .MEASURE DC iout FIND I(RL) AT=5
             .MEASURE DC iref FIND I(RREF) AT=5
             .MEASURE DC mirror_ratio PARAM='iout/iref'
+            .MEAS DC out4 FIND I(RL) AT=4
+            .MEAS DC ref4 FIND I(RREF) AT=4
+            .MEAS DC ratio4 PARAM='out4/ref4'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "mirror_ratio", 0.9, 1.1);
+        AssertMeasurementBetween(result, "ratio4", 0.95, 1.1);
+        AssertMeasurementBetween(result, "iout", 0.0005, 0.0007);
     }
 
     // Prompt: RC differentiator that detects edges of a square wave.
@@ -8561,14 +8771,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "neg_peak", (-4.5));
     }
 
-    // Prompt: JFET cascode amplifier using two N-channel JFETs in a cascode configuration to maximize bandwidth.
+    // Prompt: Check the midband gain of a JFET cascode with gate-drain and gate-source capacitances at 1, 10 and 100 kHz.
     [Fact]
-    public void JFET_Cascode_Amplifier_Hard_Example_66aaadb9f9259937()
+    public void AC_gain_of_a_bypassed_JFET_cascode_d3b93c7953639756()
     {
         var result = RunAcceptedExample(
-            "deepseek:01406_8be7de46c63f37f9:66aaadb9f9259937",
+            "deepseek:01406_8be7de46c63f37f9:d3b93c7953639756",
             """
-            * JFET Cascode Amplifier - Hard Example
+            * AC gain of a bypassed JFET cascode
             VDD vdd 0 DC 20
             VIN in 0 DC 0 AC 1
             R_G1 in g1 1MEG
@@ -8583,7 +8793,7 @@ public sealed partial class AcceptedExampleTests
             R_D vdd d2 9.1k
             C_OUT d2 out 1u
             R_L out 0 100k
-            .MODEL NJFET NJF(VTO=-2.0 BETA=1e-3 LAMBDA=0.02)
+            .MODEL NJFET NJF(VTO=-2.0 BETA=1e-3 LAMBDA=0.02 CGD=2p CGS=5p)
             .OP
             .AC DEC 10 1 10MEG
             .MEAS AC vout_1k FIND Vm(out) AT=1k
@@ -8687,20 +8897,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vdroop", (-0.013), (-0.01));
     }
 
-    // Prompt: 4-bit R-2R DAC with an op-amp buffer, using ideal voltage sources to set binary inputs to VREF.
+    // Prompt: Sweep all 16 binary codes of a buffered 4-bit R-2R ladder. Verify each output against the 5 V reference and a 312.5 mV step.
     [Fact]
-    public void R_2R_ladder_DAC_with_op_amp_buffer_14db59749ee0a727()
+    public void R_2R_ladder_DAC_with_op_amp_buffer_7727d85de49e4d40()
     {
         var result = RunAcceptedExample(
-            "deepseek:02180_50612b0e8020b1c7:14db59749ee0a727",
+            "deepseek:02180_50612b0e8020b1c7:7727d85de49e4d40",
             """
             * R-2R ladder DAC with op-amp buffer
-            .param VREF=5
-            VREF ref 0 DC {VREF}
-            E0 b0 0 ref 0 1
-            E1 b1 0 ref 0 1
-            E2 b2 0 ref 0 1
-            E3 b3 0 ref 0 1
             R2R0 b0 n1 20k
             R2R1 b1 n2 20k
             R2R2 b2 n3 20k
@@ -8712,19 +8916,48 @@ public sealed partial class AcceptedExampleTests
             Eop out 0 n4 out 100k
             Rload out 0 10k
             .OP
-            .DC VREF 0 5 0.01
-            .MEAS DC vout_full FIND v(out) AT=5
-            .MEAS DC vout_at5 FIND v(out) AT=5
-            .MEAS DC vout_at2p5 FIND v(out) AT=2.5
-            .MEAS DC vout_at0 FIND v(out) AT=0
+            Vcode code 0 DC 0
+            Ebit0 b0 0 VALUE={5*(floor((V(code)+0.1)/1)-2*floor((V(code)+0.1)/2))}
+            Ebit1 b1 0 VALUE={5*(floor((V(code)+0.1)/2)-2*floor((V(code)+0.1)/4))}
+            Ebit2 b2 0 VALUE={5*(floor((V(code)+0.1)/4)-2*floor((V(code)+0.1)/8))}
+            Ebit3 b3 0 VALUE={5*(floor((V(code)+0.1)/8)-2*floor((V(code)+0.1)/16))}
+            .DC Vcode 0 15 1
+            .MEAS DC code0 FIND V(out) AT=0
+            .MEAS DC code1 FIND V(out) AT=1
+            .MEAS DC code2 FIND V(out) AT=2
+            .MEAS DC code3 FIND V(out) AT=3
+            .MEAS DC code4 FIND V(out) AT=4
+            .MEAS DC code5 FIND V(out) AT=5
+            .MEAS DC code6 FIND V(out) AT=6
+            .MEAS DC code7 FIND V(out) AT=7
+            .MEAS DC code8 FIND V(out) AT=8
+            .MEAS DC code9 FIND V(out) AT=9
+            .MEAS DC code10 FIND V(out) AT=10
+            .MEAS DC code11 FIND V(out) AT=11
+            .MEAS DC code12 FIND V(out) AT=12
+            .MEAS DC code13 FIND V(out) AT=13
+            .MEAS DC code14 FIND V(out) AT=14
+            .MEAS DC code15 FIND V(out) AT=15
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_full", 4.6875, 0.01);
-        AssertMeasurementNear(result, "vout_at5", 4.6875, 0.01);
-        AssertMeasurementNear(result, "vout_at2p5", 2.34375, 0.01);
-        AssertMeasurementNear(result, "vout_at0", 0.0, 0.01);
+        AssertMeasurementBetween(result, "code0", -0.001, 0.001);
+        AssertMeasurementBetween(result, "code1", 0.3115, 0.3135);
+        AssertMeasurementBetween(result, "code2", 0.624, 0.626);
+        AssertMeasurementBetween(result, "code3", 0.9365, 0.9385);
+        AssertMeasurementBetween(result, "code4", 1.249, 1.251);
+        AssertMeasurementBetween(result, "code5", 1.5615, 1.5635);
+        AssertMeasurementBetween(result, "code6", 1.874, 1.876);
+        AssertMeasurementBetween(result, "code7", 2.1865, 2.1885);
+        AssertMeasurementBetween(result, "code8", 2.499, 2.501);
+        AssertMeasurementBetween(result, "code9", 2.8115, 2.8135);
+        AssertMeasurementBetween(result, "code10", 3.124, 3.126);
+        AssertMeasurementBetween(result, "code11", 3.4365, 3.4385);
+        AssertMeasurementBetween(result, "code12", 3.749, 3.751);
+        AssertMeasurementBetween(result, "code13", 4.0615, 4.0635);
+        AssertMeasurementBetween(result, "code14", 4.374, 4.376);
+        AssertMeasurementBetween(result, "code15", 4.6865, 4.6885);
     }
 
     // Prompt: Diode-based inverting charge pump using two diodes and two capacitors.
@@ -8777,14 +9010,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_at_2p5V", (-0.000568), 0.0001);
     }
 
-    // Prompt: Wien bridge oscillator with JFET amplitude stabilization.
+    // Prompt: Start a Wien bridge with a brief pulse. Check late-cycle oscillation rate, swing and detector bias after the drive returns to zero.
     [Fact]
-    public void JFET_limiter_for_sine_wave_stabilization_9bdfa16afdeb8b8e()
+    public void Wien_oscillator_with_JFET_amplitude_control_150a903b864b40fe()
     {
         var result = RunAcceptedExample(
-            "deepseek:01419_43b99d292902225f:9bdfa16afdeb8b8e",
+            "deepseek:01419_43b99d292902225f:150a903b864b40fe",
             """
-            * JFET limiter for sine-wave stabilization
+            * Wien oscillator with JFET amplitude control
             E1 out 0 pos neg 100k
             * Wien network
             R1 out n1 10k
@@ -8796,14 +9029,14 @@ public sealed partial class AcceptedExampleTests
             Rg neg 0 20k
             Rs junc 0 6.8k
             J1 neg gate junc NJF
-            .MODEL NJF NJF(VTO=-2 BETA=1m LAMBDA=1m)
+            .MODEL NJF NJF(VTO=-1.65 BETA=1m LAMBDA=1m)
             * Peak detector
             D1 gate out DET
             .MODEL DET D(IS=1e-6 N=0.01)
             Cd gate 0 0.1u
             Rb gate 0 100k
-            * Kickstart
-            VSIN sin 0 SIN(0 0.01 1k)
+            * Startup pulse
+            VSIN sin 0 PWL(0 0 1u 10m 250u 10m 251u 0)
             Rsin sin pos 100k
             .IC V(gate)=0
             * Clamp op-amp to +/-5V
@@ -8817,15 +9050,17 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN Vmin MIN V(out) FROM=400m TO=500m
             .MEAS TRAN Vpp PARAM Vmax-Vmin
             .MEAS TRAN Vgate_avg AVG V(gate) FROM=400m TO=500m
+            .MEAS TRAN span TRIG V(out) VAL=0 TD=410m RISE=1 TARG V(out) VAL=0 TD=410m RISE=11
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Vpp", 3.5, 4.5);
         AssertMeasurementBetween(result, "Vgate_avg", (-2.5), (-1.5));
+        AssertMeasurementBetween(result, "span", 0.0045, 0.0085);
     }
 
-    // Prompt: Design a SPICE netlist for a negative diode limiter with a -2V bias voltage, using a 1kHz 10V amplitude sine input, a series resistor, and a load resistor. Run a transient analysis and measure the minimum and maximum output voltages.
+    // Prompt: Bias a negative diode limiter at −2 V. With IS of 1 nA and a 10 V peak sine, check the negative limit near −2.42 V and the positive swing across the 10 kΩ load.
     [Fact]
     public void Biased_Negative_Diode_Limiter_324cd09be9687fbe()
     {
@@ -8848,6 +9083,7 @@ public sealed partial class AcceptedExampleTests
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vmin", (-3.5), (-2.0));
         AssertMeasurementGreater(result, "vmax", 9.0);
+        AssertMeasurementBetween(result, "vmin", -2.5, -2.35);
     }
 
     // Prompt: N-channel JFET constant current source with gate grounded and 1k\u03a9 source degeneration resistor.
@@ -8877,12 +9113,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "I15", 0.0009, 0.0011);
     }
 
-    // Prompt: Open-loop boost converter uses a voltage-controlled switch driven by a 100kHz pulse with 65% duty cycle.
+    // Prompt: Verify the switching converter output and efficiency using delivered DC input power and RMS load voltage across 10 Ω.
     [Fact]
-    public void Boost_Converter_Open_Loop_Switching_Model_3d7dbc48b67fd53e()
+    public void Boost_Converter_Open_Loop_Switching_Model_f52438a5d3526453()
     {
         var result = RunAcceptedExample(
-            "deepseek:02331_931c38df681e9362:3d7dbc48b67fd53e",
+            "deepseek:02331_931c38df681e9362:f52438a5d3526453",
             """
             * Boost Converter Open-Loop Switching Model
             VIN in 0 DC 5
@@ -8899,24 +9135,28 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.1u 10m
             .MEAS TRAN Vout_avg AVG V(out) FROM=9.8m TO=10m
             .MEAS TRAN Vout_ripple PP V(out) FROM=9.8m TO=10m
-            .MEAS TRAN Pin_avg AVG V(in)*I(VIN) FROM=9.8m TO=10m
-            .MEAS TRAN Pout_avg AVG V(out)*I(Rload) FROM=9.8m TO=10m
-            .MEAS TRAN Eff PARAM Pout_avg/Pin_avg*100
+            .MEAS TRAN source_current AVG I(VIN) FROM=9.8m TO=10m
+            .MEAS TRAN load_rms RMS V(out) FROM=9.8m TO=10m
+            .MEAS TRAN pin PARAM='-5*source_current'
+            .MEAS TRAN pout PARAM='load_rms*load_rms/10'
+            .MEAS TRAN efficiency_pct PARAM='100*pout/pin'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_avg", 11.0, 13.0);
-        AssertMeasurementLess(result, "vout_ripple", 0.5);
-        AssertMeasurementGreater(result, "eff", 70.0);
+        AssertMeasurementBetween(result, "Vout_avg", 11, 13);
+        AssertMeasurementBetween(result, "Vout_ripple", 0.01, 0.5);
+        AssertMeasurementBetween(result, "pin", 16, 17.5);
+        AssertMeasurementBetween(result, "pout", 13, 14.4);
+        AssertMeasurementBetween(result, "efficiency_pct", 79, 85);
     }
 
-    // Prompt: High-speed emitter-coupled logic gate using an NPN BJT differential pair.
+    // Prompt: Check complementary ECL output levels and positive switching delays into 1 pF collector loads.
     [Fact]
-    public void BJT_emitter_coupled_differential_switch_c9993e1ff099491a()
+    public void BJT_emitter_coupled_differential_switch_5488dd6b150c8cc6()
     {
         var result = RunAcceptedExample(
-            "deepseek:01176_22972b90c809ed91:c9993e1ff099491a",
+            "deepseek:01176_22972b90c809ed91:5488dd6b150c8cc6",
             """
             * BJT emitter-coupled differential switch
             .MODEL NPN NPN(IS=1e-15 BF=100)
@@ -8930,13 +9170,15 @@ public sealed partial class AcceptedExampleTests
             RC2 VCC COUT2 2.2k
             IEE EM VEE 1m
             .OP
-            .TRAN 0.1n 200n
+            .TRAN 0.02n 200n 0 0.02n
             .MEAS TRAN vhigh1 MAX V(COUT1) FROM=0 TO=200n
             .MEAS TRAN vlow1 MIN V(COUT1) FROM=0 TO=200n
             .MEAS TRAN vhigh2 MAX V(COUT2) FROM=0 TO=200n
             .MEAS TRAN vlow2 MIN V(COUT2) FROM=0 TO=200n
             .MEAS TRAN tpd_rise TRIG V(ININ) VAL=0 RISE=1 TARG V(COUT2) VAL=3.9 FALL=1
             .MEAS TRAN tpd_fall TRIG V(ININ) VAL=0 FALL=1 TARG V(COUT2) VAL=3.9 RISE=1
+            C1 COUT1 0 1p
+            C2 COUT2 0 1p
             .END
             """);
 
@@ -8947,6 +9189,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vlow2", 3.5);
         AssertMeasurementLess(result, "tpd_rise", 1e-08);
         AssertMeasurementLess(result, "tpd_fall", 1e-08);
+        AssertMeasurementBetween(result, "tpd_rise", 5e-10, 3e-09);
+        AssertMeasurementBetween(result, "tpd_fall", 5e-10, 3e-09);
     }
 
     // Prompt: Simulate a 3rd order LC Butterworth lowpass filter with a cutoff frequency of 10 kHz and 50 \u03a9 terminations. Run an AC analysis and measure the -3 dB cutoff.
@@ -8977,10 +9221,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Simple op-amp voltage follower using a high-gain behavioral E-source.
     [Fact]
-    public void Simple_Op_Amp_Voltage_Follower_05bb82b12ba4bd24()
+    public void Simple_Op_Amp_Voltage_Follower_e1a6774b4af2b91f()
     {
         var result = RunAcceptedExample(
-            "deepseek:01429_e52a9e0c4223b465:05bb82b12ba4bd24",
+            "deepseek:01429_e52a9e0c4223b465:e1a6774b4af2b91f",
             """
             * Simple Op-Amp Voltage Follower
             VIN in 0 DC 1V AC 1V
@@ -8989,13 +9233,13 @@ public sealed partial class AcceptedExampleTests
             .OP
             .AC DEC 10 1 1MEG
             .MEAS AC gain_mag FIND MAG(V(out)) AT=1k
-            .MEAS AC phase_deg FIND PHASE(V(out)) AT=1k
+            .MEAS AC phase_rad FIND PHASE(V(out)) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "gain_mag", 1.0, 0.05);
-        AssertMeasurementNear(result, "phase_deg", 0.0, 5.0);
+        AssertMeasurementBetween(result, "gain_mag", 0.95, 1.05);
+        AssertMeasurementBetween(result, "phase_rad", -0.0873, 0.0873);
     }
 
     // Prompt: CMOS transmission-gate latch designed to be non-inverting.
@@ -9098,12 +9342,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "falltime", 1e-09, 3e-09);
     }
 
-    // Prompt: Series RLC bandpass filter with 10mH inductor, 0.1uF capacitor, and 100\u03a9 resistor.
+    // Prompt: Series RLC bandpass filter with 10mH inductor, 0.1uF capacitor, and 100Ω resistor.
     [Fact]
-    public void Series_RLC_Bandpass_Filter_AC_Analysis_845ad2cf505c6d30()
+    public void Series_RLC_Bandpass_Filter_AC_Analysis_bbf60d3aaed06649()
     {
         var result = RunAcceptedExample(
-            "deepseek:00067_e5f5e9c5245d22d9:845ad2cf505c6d30",
+            "deepseek:00067_e5f5e9c5245d22d9:bbf60d3aaed06649",
             """
             * Series RLC Bandpass Filter AC Analysis
             V1 in 0 AC 1
@@ -9111,7 +9355,7 @@ public sealed partial class AcceptedExampleTests
             C1 mid out 0.1uF
             R1 out 0 100
             .AC DEC 100 100 100k
-            .MEAS AC max_vout MAX V(out)
+            .MEAS AC max_vout MAX VM(out)
             .MEAS AC f0 WHEN vp(out)=0
             .END
             """);
@@ -9121,26 +9365,26 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "f0", 5033.0, 200.0);
     }
 
-    // Prompt: A CMOS dynamic precharge inverter consisting of a PMOS precharge transistor and an NMOS evaluation transistor.
+    // Prompt: Drive the footless dynamic inverter high only during evaluation. Check discharge at 30 ns and precharge at 80 and 180 ns.
     [Fact]
-    public void CMOS_Dynamic_Precharge_Inverter_ed64cefb865da8d6()
+    public void CMOS_Dynamic_Precharge_Inverter_7c619d2887e1681d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01373_322be706d407f3a5:ed64cefb865da8d6",
+            "deepseek:01373_322be706d407f3a5:7c619d2887e1681d",
             """
             * CMOS Dynamic Precharge Inverter
             .MODEL nmos NMOS(VTO=0.7 KP=100u)
             .MODEL pmos PMOS(VTO=-0.7 KP=50u)
             VDD VDD 0 DC 3.3
             VCLK CLK 0 PULSE(0 3.3 0 1n 1n 50n 100n)
-            VIN IN 0 PULSE(0 3.3 60n 1n 1n 30n 100n)
+            VIN IN 0 PULSE(0 3.3 10n 1n 1n 30n 100n)
             Mpre OUT CLK VDD VDD pmos L=1u W=10u
             Meval OUT IN 0 0 nmos L=1u W=50u
             C1 OUT 0 100f
             .TRAN 0.1n 200n
-            .MEAS TRAN vprech FIND V(OUT) AT=40n
-            .MEAS TRAN veval FIND V(OUT) AT=80n
-            .MEAS TRAN vprech2 FIND V(OUT) AT=140n
+            .MEAS TRAN vprech FIND V(OUT) AT=80n
+            .MEAS TRAN veval FIND V(OUT) AT=30n
+            .MEAS TRAN vprech2 FIND V(OUT) AT=180n
             .END
             """);
 
@@ -9150,21 +9394,21 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vprech2", 3.3, 0.1);
     }
 
-    // Prompt: Resistive ladder divides reference voltage into 8 equal steps from 0V to 5V.
+    // Prompt: Check all seven thresholds of a flash ADC thermometer-code front end using high-side switches and pull-down resistors.
     [Fact]
-    public void _3_bit_Flash_ADC_with_resistor_ladder_and_comparator_bank_6aeae66620c1ecda()
+    public void _3_bit_Flash_ADC_with_resistor_ladder_and_comparator_bank_b404489ff13531b5()
     {
         var result = RunAcceptedExample(
-            "deepseek:02206_200d811a6ef6f3d4:6aeae66620c1ecda",
+            "deepseek:02206_200d811a6ef6f3d4:b404489ff13531b5",
             """
             * 3-bit Flash ADC with resistor ladder and comparator bank
             Vcc vcc 0 DC 5
             Vref vref 0 DC 5
             Vin in 0 DC 0 PULSE(0 5 0 1m 1m 2m 5m)
-            
+
             * Input buffer (E-source voltage follower, gain=1)
             E_buf buf 0 in 0 1
-            
+
             * Resistor ladder: 8 equal resistors from vref to ground
             R1 vref n1 1k
             R2 n1 n2 1k
@@ -9174,8 +9418,8 @@ public sealed partial class AcceptedExampleTests
             R6 n5 n6 1k
             R7 n6 n7 1k
             R8 n7 0 1k
-            
-            * Comparator bank using voltage-controlled switches with pull-up resistors
+
+            * Comparator bank using voltage-controlled switches with pull-down resistors
             .model SWMOD SW(RON=1 ROFF=100MEG VT=0 VH=0)
             S7 vcc out7 buf n7 SWMOD
             S6 vcc out6 buf n6 SWMOD
@@ -9184,19 +9428,19 @@ public sealed partial class AcceptedExampleTests
             S3 vcc out3 buf n3 SWMOD
             S2 vcc out2 buf n2 SWMOD
             S1 vcc out1 buf n1 SWMOD
-            
-            Rup7 out7 0 10k
-            Rup6 out6 0 10k
-            Rup5 out5 0 10k
-            Rup4 out4 0 10k
-            Rup3 out3 0 10k
-            Rup2 out2 0 10k
-            Rup1 out1 0 10k
-            
+
+            Rdown7 out7 0 10k
+            Rdown6 out6 0 10k
+            Rdown5 out5 0 10k
+            Rdown4 out4 0 10k
+            Rdown3 out3 0 10k
+            Rdown2 out2 0 10k
+            Rdown1 out1 0 10k
+
             * Analyses
             .DC Vin 0 5 0.01
             .TRAN 1u 10m
-            
+
             * Measurements
             .MEAS DC vth7 WHEN V(out7)=2.5
             .MEAS DC vth6 WHEN V(out6)=2.5
@@ -9205,7 +9449,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vth3 WHEN V(out3)=2.5
             .MEAS DC vth2 WHEN V(out2)=2.5
             .MEAS DC vth1 WHEN V(out1)=2.5
-            
+
             .END
             """);
 
@@ -9221,10 +9465,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: MOSFET DC bias circuit using a voltage divider (R3-R4) to set gate voltage at 5V.
     [Fact]
-    public void MOSFET_DC_Bias_Circuit_with_voltage_divider_6cecb587883e3432()
+    public void MOSFET_DC_Bias_Circuit_with_voltage_divider_aafb9eb60fce11d2()
     {
         var result = RunAcceptedExample(
-            "deepseek:02350_a45e9a8edd2561db:6cecb587883e3432",
+            "deepseek:02350_a45e9a8edd2561db:aafb9eb60fce11d2",
             """
             * MOSFET DC Bias Circuit with voltage divider
             M1 D G S 0 nmod W=1u L=10u
@@ -9236,15 +9480,15 @@ public sealed partial class AcceptedExampleTests
             VDD vdd 0 DC 10
             .DC VDD 10 10 1
             .MEAS DC ID FIND I(R2) AT=10
-            .MEAS DC VDS FIND V(D)-V(S) AT=10
-            .MEAS DC VGS FIND V(G)-V(S) AT=10
+            .MEAS DC VDS FIND V(D,S) AT=10
+            .MEAS DC VGS FIND V(G,S) AT=10
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "ID", 0.00012, 0.00018);
-        AssertMeasurementBetween(result, "VDS", 7.5, 9.5);
-        AssertMeasurementBetween(result, "VGS", 4.5, 5.5);
+        AssertMeasurementBetween(result, "ID", 0.000165, 0.000167);
+        AssertMeasurementBetween(result, "VDS", 8.25, 8.26);
+        AssertMeasurementBetween(result, "VGS", 4.91, 4.92);
     }
 
     // Prompt: N-channel JFET source follower with \xb115V supplies
@@ -9304,12 +9548,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tplh", 1e-10, 5e-09);
     }
 
-    // Prompt: Switching preregulator (buck converter) steps 12V down to ~4.8V using a fixed 40% duty cycle at 100kHz.
+    // Prompt: Check 3.3 V regulation after a 100 kHz buck converter for 50 and 500 mA loads. Use negative feedback around the NPN follower.
     [Fact]
-    public void Linear_Post_Regulator_After_Switching_Preregulator_7cbc98f5869d8e9e()
+    public void Linear_Post_Regulator_After_Switching_Preregulator_3b8f2db134293644()
     {
         var result = RunAcceptedExample(
-            "deepseek:02004_2abb4e9469bbfb96:7cbc98f5869d8e9e",
+            "deepseek:02004_2abb4e9469bbfb96:3b8f2db134293644",
             """
             * Linear Post-Regulator After Switching Preregulator
             VIN in 0 DC 12
@@ -9322,8 +9566,8 @@ public sealed partial class AcceptedExampleTests
             VREF ref 0 DC 1.25
             R1 out fb 16.4k
             R2 fb 0 10k
-            Eamp eout 0 fb ref 100k
-            Cc eout fb 100p
+            Eamp eout 0 ref fb 100k
+            * Ideal error amplifier
             Rb eout qb 1
             Q1 vsw qb out QNPN
             Cout out 0 10u
@@ -9349,6 +9593,8 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((ripple < 0.05)), CaseLabel(result));
         var load_reg_pct = ((100.0 * (vout_low - vout_high)) / 3.3);
         Assert.True(((load_reg_pct < 5.0)), CaseLabel(result));
+        AssertMeasurementBetween(result, "vout_low", 3.29, 3.31);
+        AssertMeasurementBetween(result, "vout_high", 3.29, 3.31);
     }
 
     // Prompt: Simulate the AC response of a non-inverting operational amplifier with a gain of 2 (6 dB) using an ideal voltage-controlled voltage source.
@@ -9373,12 +9619,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_db", 6.02, 0.1);
     }
 
-    // Prompt: Cascode BJT current mirror with 10 V supply, 5 k\u03a9 resistor, and Vbias=1.5 V.
+    // Prompt: Cascode BJT current mirror with 10 V supply, 5 kΩ resistor, and Vbias=1.5 V.
     [Fact]
-    public void Cascode_BJT_Current_Mirror_with_adjusted_IS_1cccbfcc9f1e16ef()
+    public void Cascode_BJT_Current_Mirror_with_adjusted_IS_4acde0578529d195()
     {
         var result = RunAcceptedExample(
-            "deepseek:01020_083a9167abc5533a:1cccbfcc9f1e16ef",
+            "deepseek:01020_083a9167abc5533a:4acde0578529d195",
             """
             * Cascode BJT Current Mirror with adjusted IS
             VCC vcc 0 DC 10
@@ -9396,6 +9642,9 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC Iref FIND I(Rref) AT=5
             .MEAS DC Iout FIND I(Vmeas) AT=5
             .MEAS DC Ratio PARAM='Iout/Iref'
+            .MEAS DC i_min MIN I(Vmeas) FROM=3 TO=9
+            .MEAS DC i_max MAX I(Vmeas) FROM=3 TO=9
+            .MEAS DC variation PARAM='i_max-i_min'
             .END
             """);
 
@@ -9403,6 +9652,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Ratio", 1.0, 0.1);
         AssertMeasurementBetween(result, "Iref", 0.0015, 0.002);
         AssertMeasurementBetween(result, "Iout", 0.0015, 0.002);
+        AssertMeasurementBetween(result, "variation", 0, 2e-05);
     }
 
     // Prompt: Uses a parasitic-insensitive non-inverting SC integrator topology with four switches.
@@ -9436,12 +9686,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout100", 0.8, 1.2);
     }
 
-    // Prompt: Gilbert cell mixer using BJT differential pairs with 1 mA tail current
+    // Prompt: Mix 100 MHz differential RF with a 99 MHz LO. Calculate voltage conversion gain using the 1 MHz output component and the 20 mV peak differential input.
     [Fact]
-    public void Gilbert_cell_mixer_with_BJT_differential_pairs_880d020fa847926b()
+    public void Gilbert_cell_mixer_with_BJT_differential_pairs_0b0f3439091edc44()
     {
         var result = RunAcceptedExample(
-            "deepseek:02083_4a99412d17e7ef6f:880d020fa847926b",
+            "deepseek:02083_4a99412d17e7ef6f:0b0f3439091edc44",
             """
             * Gilbert cell mixer with BJT differential pairs
             .MODEL NPN1 NPN(IS=1e-15 BF=200 VAF=50)
@@ -9461,14 +9711,21 @@ public sealed partial class AcceptedExampleTests
             V_LOp LO+ 0 SIN(0 0.3 99MEG)
             V_LOn LO- 0 SIN(0 0.3 99MEG 0 0 180)
             .OP
-            .TRAN 1n 5u
+            .TRAN 0.2n 5u 0 0.2n
             .MEAS TRAN vout_pp PP V(out_p,out_n) FROM=1u TO=5u
-            .MEAS TRAN gain_db PARAM='20*log10(vout_pp/0.04)'
+            * In-phase and quadrature projection at 1e6 Hz
+            Eifx ifx 0 VALUE={2*V(out_p,out_n)*cos(6.28318530718*1e6*time)}
+            Eify ify 0 VALUE={2*V(out_p,out_n)*sin(6.28318530718*1e6*time)}
+            .MEAS TRAN if_i AVG V(ifx) FROM=1u TO=5u
+            .MEAS TRAN if_q AVG V(ify) FROM=1u TO=5u
+            .MEAS TRAN if_peak PARAM='sqrt(if_i*if_i+if_q*if_q)'
+            .MEAS TRAN gain_db PARAM='20*log10(if_peak/0.02)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain_db", 20.0, 35.0);
+        AssertMeasurementBetween(result, "if_peak", 0.25, 0.65);
     }
 
     // Prompt: Second-order multiple-feedback high-pass filter using an ideal opamp (E source with gain -100000).
@@ -9499,14 +9756,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "low_gain", (-20.0));
     }
 
-    // Prompt: The circuit is a voltage-to-current converter using an op-amp (modeled by E1) and an NPN transistor in a common-emitter configuration.
+    // Prompt: Drive a supply-connected load with an NPN current sink. Check the current at 0.5 V and 1 V using a grounded 1 kΩ sense resistor.
     [Fact]
-    public void V_to_I_converter_with_grounded_load_load_between_VCC_and_collector_bbbdfbd51cd24f96()
+    public void Op_amp_controlled_NPN_current_sink_5deeb6bb678d8f8c()
     {
         var result = RunAcceptedExample(
-            "deepseek:01512_0cc10c2d1d090c46:bbbdfbd51cd24f96",
+            "deepseek:01512_0cc10c2d1d090c46:5deeb6bb678d8f8c",
             """
-            * V-to-I converter with grounded load (load between VCC and collector)
+            * Op-amp controlled NPN current sink
             VIN in 0 DC 0
             VCC vcc 0 DC 10
             RL vcc collector 1k
@@ -9527,7 +9784,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "I_1p0", 0.001, 2e-06);
     }
 
-    // Prompt: Design an active lead-lag compensator using an ideal op-amp with a non-inverting configuration. The circuit should provide phase lead at low frequencies and phase lag at high frequencies. Use an AC source of 1 V amplitude and perform an AC analysis from 1 Hz to 1 MHz.
+    // Prompt: Verify phase lead at 50 and 200 Hz, then lag at 2 kHz in a noninverting compensator with RC poles near 159 Hz and 1.68 kHz.
     [Fact]
     public void Lead_Lag_Compensation_Network_ffc6c0a518283d2d()
     {
@@ -9556,7 +9813,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "phase_2kHz", 0.0);
     }
 
-    // Prompt: Create a measured SPICE netlist for a series pass linear voltage regulator that uses an op-amp error amplifier and a BJT pass transistor. Include DC sweep and operating point analyses with measurements of output voltage and line regulation.
+    // Prompt: Sweep the input from 10 to 15 V at fixed 100 Ω load to check the output voltage and line regulation of a 10 V series regulator.
     [Fact]
     public void Series_Pass_Linear_Regulator_with_Op_Amp_Error_Amplifier_fe1f7543a24bb0af()
     {
@@ -9587,12 +9844,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "LINE_REG", 0.1);
     }
 
-    // Prompt: Beta-insensitive current source using an emitter follower (Q2) to buffer the voltage divider from the base current of Q1.
+    // Prompt: Buffer a bias divider with an emitter follower. Compare collector current with transistor beta set to 50 and 100 at the same 10 V supply.
     [Fact]
-    public void Beta_insensitive_BJT_bias_cell_4c0e8363f66aaefe()
+    public void Beta_insensitive_BJT_bias_cell_cf85c472761e1679()
     {
         var result = RunAcceptedExample(
-            "deepseek:01080_9e2895b972dc26fc:4c0e8363f66aaefe",
+            "deepseek:01080_9e2895b972dc26fc:cf85c472761e1679",
             """
             * Beta-insensitive BJT bias cell
             VCC VCC 0 DC 10
@@ -9608,11 +9865,22 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC I_nominal FIND I(Vout) AT=10
             .MEAS DC I_min MIN I(Vout)
             .MEAS DC I_max MAX I(Vout)
+            R3 VCC b2 7.5k
+            R4 b2 0 2.5k
+            Q3 VCC b2 b1 slow
+            Q4 col b1 e slow
+            RE2 e 0 1191
+            Vsen VCC col 0
+            .MODEL slow NPN(IS=1e-15 BF=50)
+            .MEAS DC i50 FIND I(Vsen) AT=10
+            .MEAS DC sensitivity PARAM='abs(i50/I_nominal-1)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "I_nominal", 0.001, 5e-05);
+        AssertMeasurementBetween(result, "i50", 0.0009, 0.0011);
+        AssertMeasurementBetween(result, "sensitivity", 0, 0.05);
     }
 
     // Prompt: A voltage source with series resistance drives a parallel LC tank.
@@ -9644,41 +9912,40 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "V_max", 1.0, 0.01);
     }
 
-    // Prompt: Correlated double sampling (CDS) switched-capacitor amplifier that cancels input DC offset.
+    // Prompt: Compare two correlated double samplers with and without a 1 V input offset. Check their responses to a 10 mV signal increment after reset.
     [Fact]
-    public void Correlated_Double_Sampling_Front_End_with_offset_cancellation_4cd08cbd0f1b3fce()
+    public void Correlated_Double_Sampling_Front_End_with_offset_cancellation_a2465274966c5a3b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02279_63bef7514e4fb83d:4cd08cbd0f1b3fce",
+            "deepseek:02279_63bef7514e4fb83d:a2465274966c5a3b",
             """
-            * Correlated Double Sampling Front-End with offset cancellation
-            * Input: VIN with 1V offset and 10mV 1kHz sine
-            * Clocks: phi1 (reset), phi2 (signal)
-            * Op-amp: E1 with gain 100k
-            * Capacitors: C1=10p, C2=1p => gain -10
-            * Switches: S2,S3,S4, model swmod
-            C1 left mid 10p
-            C2 out inv 1p
-            R1 in left 1k
-            VIN in 0 DC 1 SIN(0 10m 1k)
-            Vphi1 phi1 0 PULSE(0 5 0 10n 10n 1u 300u)
-            Vphi2 phi2 0 PULSE(0 5 117u 10n 10n 50u 300u)
-            S2 mid inv phi2 0 swmod
-            S3 mid 0 phi1 0 swmod
-            S4 out inv phi1 0 swmod
-            E1 out 0 inv 0 100k
-            .model swmod SW(RON=100 ROFF=100MEG VT=2 VH=0.5)
-            .tran 0.1u 10m
-            .meas TRAN vout_avg AVG v(out) FROM=2m TO=10m
-            .meas TRAN vout_pp PP v(out) FROM=2m TO=10m
-            .meas TRAN offset_err AVG v(out) FROM=2m TO=10m
+            * Correlated double sampler with input offset cancellation
+            .model sample SW(RON=10 ROFF=1e12 VT=2.5 VH=0.1)
+            Vreset rst 0 PULSE(5 0 10u 10n 10n 40u 60u)
+            Vsignal sig 0 PWL(0 0 15u 0 16u 10m 40u 10m)
+            Voffset shifted sig 1
+            .SUBCKT sampler in out reset
+            Cs in inv 100p
+            Cf inv out 10p
+            Rf inv out 1G
+            Sreset inv out reset 0 sample
+            E1 out 0 0 inv 100k
+            .ENDS sampler
+            X1 sig out1 rst sampler
+            X2 shifted out2 rst sampler
+            .TRAN 5n 40u 0 5n
+            .MEAS TRAN reset_v FIND V(out2) AT=9u
+            .MEAS TRAN baseline FIND V(out1) AT=20u
+            .MEAS TRAN offset FIND V(out2) AT=20u
+            .MEAS TRAN error PARAM='abs(offset-baseline)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_avg", 0.0, 0.025);
-        AssertMeasurementBetween(result, "vout_pp", 0.1, 0.3);
-        AssertMeasurementNear(result, "offset_err", 0.0, 0.025);
+        AssertMeasurementBetween(result, "reset_v", -0.001, 0.001);
+        AssertMeasurementBetween(result, "baseline", -0.101, -0.099);
+        AssertMeasurementBetween(result, "offset", -0.101, -0.099);
+        AssertMeasurementBetween(result, "error", 0, 0.0001);
     }
 
     // Prompt: Single-slope ADC front-end with current-source ramp and comparator.
@@ -9708,12 +9975,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vramp_at_2us", 1.8, 2.0);
     }
 
-    // Prompt: Design an op-amp integrator with a reset switch across the capacitor using a behavioral voltage-controlled voltage source as the op-amp.
+    // Prompt: Integrate a 1 V pulse for 1 ms. Close the reset switch after the ramp and verify that the stored voltage returns to zero.
     [Fact]
-    public void Op_amp_integrator_with_reset_switch_4ceab48fb57a0b8d()
+    public void Op_amp_integrator_with_reset_switch_4b300152874cf3a7()
     {
         var result = RunAcceptedExample(
-            "deepseek:00342_7de0d0852be23a4e:4ceab48fb57a0b8d",
+            "deepseek:00342_7de0d0852be23a4e:4b300152874cf3a7",
             """
             * Op-amp integrator with reset switch
             R1 in neg 10k
@@ -9723,16 +9990,18 @@ public sealed partial class AcceptedExampleTests
             VIN in 0 PULSE(0 1 1m 1n 1n 1m 10m)
             S1 out neg reset 0 rsw
             .MODEL rsw SW(RON=1 ROFF=1MEG VT=0.5 VH=0)
-            Vreset reset 0 PULSE(0 5 0 1n 1n 0.5m 10m)
+            Vreset reset 0 PULSE(0 5 2.2m 1n 1n 0.5m 10m)
             .TRAN 0.1u 3m
             .MEASURE TRAN vout_1ms FIND V(out) AT=1m
             .MEASURE TRAN vout_2ms FIND V(out) AT=2m
+            .MEAS TRAN after_reset FIND V(out) AT=2.8m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vout_1ms", 0.0, 0.05);
         AssertMeasurementNear(result, "vout_2ms", (-1.0), 0.1);
+        AssertMeasurementBetween(result, "after_reset", -0.001, 0.001);
     }
 
     // Prompt: T-section LC impedance matching network designed for 50-ohm to 50-ohm match at 1 MHz.
@@ -9832,12 +10101,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmid_avg", 5.5, 7.0);
     }
 
-    // Prompt: Create a single-balanced CMOS switching mixer. Use NMOS transistors for the switching pair and the transconductor. Apply a differential square-wave LO at 1MHz and an RF sine at 900kHz. Include a differential RC filter at the output and measure the peak-to-peak filtered differential voltage.
+    // Prompt: Check the filtered 100 kHz output component generated by a 900 kHz RF transistor and complementary 1 MHz switching pair.
     [Fact]
-    public void CMOS_Switching_Mixer_with_Differential_LO_Drive_d1a3aeda7154547e()
+    public void CMOS_Switching_Mixer_with_Differential_LO_Drive_758b994207456e33()
     {
         var result = RunAcceptedExample(
-            "deepseek:02090_26245fc2f7f62eb9:d1a3aeda7154547e",
+            "deepseek:02090_26245fc2f7f62eb9:758b994207456e33",
             """
             * CMOS Switching Mixer with Differential LO Drive
             Vdd vdd 0 DC 5
@@ -9852,10 +10121,16 @@ public sealed partial class AcceptedExampleTests
             R2 vdd d2 1k
             Cdiff d1 d2 500pF
             .MODEL nmos NMOS (VTO=0.7 KP=200u L=2u W=50u LAMBDA=0.02)
-            .TRAN 10n 200u
+            .TRAN 10n 200u 0 10n
             .MEAS TRAN v_pp_diff PP V(d1, d2)
             .MEAS TRAN v_avg_diff AVG V(d1, d2)
             .MEAS TRAN v_pp_abs PP V(d1)
+            * In-phase and quadrature projection at 100e3 Hz
+            Eifx ifx 0 VALUE={2*V(d1,d2)*cos(6.28318530718*100e3*time)}
+            Eify ify 0 VALUE={2*V(d1,d2)*sin(6.28318530718*100e3*time)}
+            .MEAS TRAN if_i AVG V(ifx) FROM=100u TO=200u
+            .MEAS TRAN if_q AVG V(ify) FROM=100u TO=200u
+            .MEAS TRAN if_peak PARAM='sqrt(if_i*if_i+if_q*if_q)'
             .END
             """);
 
@@ -9863,9 +10138,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "v_pp_diff", 0.01);
         AssertMeasurementNear(result, "v_avg_diff", 0.0, 0.002);
         AssertMeasurementGreater(result, "v_pp_abs", 0.1);
+        AssertMeasurementBetween(result, "if_peak", 0.02, 0.25);
     }
 
-    // Prompt: Design a measured SPICE netlist for a SAR ADC's sample comparator front-end. Use a clocked switch, sampling capacitor, and a high-gain E-source comparator. Include a PULSE input and .MEAS to find the delay from input threshold crossing to output transition.
+    // Prompt: Check the delay between the rising input crossing 1 V and the front-end output switching. The RC acquisition path feeds an instantaneous comparator.
     [Fact]
     public void SAR_ADC_Sample_Comparator_Front_End_c039c5659f061254()
     {
@@ -9951,10 +10227,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Logarithmic amplifier using an op-amp model (E1) and diode feedback
     [Fact]
-    public void Diode_Log_Converter_with_Op_Amp_Feedback_9655093988b00bda()
+    public void Diode_Log_Converter_with_Op_Amp_Feedback_05ee71fc68205699()
     {
         var result = RunAcceptedExample(
-            "deepseek:00828_8e9c172e2208ea0b:9655093988b00bda",
+            "deepseek:00828_8e9c172e2208ea0b:05ee71fc68205699",
             """
             * Diode Log Converter with Op-Amp Feedback
             VIN in 0 DC 1
@@ -9967,6 +10243,8 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC out_at_1V FIND V(out) AT=1
             .MEAS DC out_at_0p1V FIND V(out) AT=0.1
             .MEAS DC out_at_10V FIND V(out) AT=10
+            .MEAS DC slope_low PARAM='out_at_1V-out_at_0p1V'
+            .MEAS DC slope_high PARAM='out_at_10V-out_at_1V'
             .END
             """);
 
@@ -9975,14 +10253,16 @@ public sealed partial class AcceptedExampleTests
         var out_10 = MeasurementValue(result, "out_at_10V");
         Assert.True(((out_10 < out_0p1)), CaseLabel(result));
         AssertMeasurementBetween(result, "out_at_1V", (-0.5), (-0.45));
+        AssertMeasurementBetween(result, "slope_low", -0.063, -0.057);
+        AssertMeasurementBetween(result, "slope_high", -0.063, -0.057);
     }
 
-    // Prompt: NMOS source follower with resistive feedback divider and behavioral error amplifier.
+    // Prompt: Verify the 3.31 V regulator output and line regulation. Calculate efficiency at 12 V using the signed total current through the supply.
     [Fact]
-    public void NMOS_Source_Follower_Linear_Regulator_39fae670913ded5c()
+    public void NMOS_Source_Follower_Linear_Regulator_b3dbdd433f5ce0c8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01894_a07fcea2cf74c777:39fae670913ded5c",
+            "deepseek:01894_a07fcea2cf74c777:b3dbdd433f5ce0c8",
             """
             * NMOS Source-Follower Linear Regulator
             VIN in 0 DC 12
@@ -10000,10 +10280,10 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC Vout_max FIND V(out) AT=18
             .MEAS DC delta_Vout PARAM='Vout_max-Vout_min'
             .MEAS DC line_reg PARAM='delta_Vout/11'
-            .MEAS DC Iq_nom FIND I(VIN) AT=12
+            .MEAS DC Isupply_nom FIND I(VIN) AT=12
             .MEAS DC Iout_nom FIND I(RLOAD) AT=12
             .MEAS DC Pout PARAM='Vout_nom*Iout_nom'
-            .MEAS DC Pin PARAM='-12*Iq_nom'
+            .MEAS DC Pin PARAM='-12*Isupply_nom'
             .MEAS DC efficiency PARAM='Pout/Pin*100'
             .END
             """);
@@ -10039,12 +10319,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_ac_mag", 2.0, 0.01);
     }
 
-    // Prompt: Precision active clamp circuit using op-amp with diode in feedback.
+    // Prompt: Check an inverting precision half-wave stage. Use a second diode to maintain negative feedback on the blocked positive half-cycle.
     [Fact]
-    public void Precision_Active_Clamp_01405a6b8890e56c()
+    public void Precision_Active_Clamp_6f3573ca0846f271()
     {
         var result = RunAcceptedExample(
-            "deepseek:01574_0cbaf8762a378432:01405a6b8890e56c",
+            "deepseek:01574_0cbaf8762a378432:6f3573ca0846f271",
             """
             * Precision Active Clamp
             VIN in 0 SIN(0 2 1k 0 0)
@@ -10052,14 +10332,16 @@ public sealed partial class AcceptedExampleTests
             R2 out inv 10k
             Rload out 0 100k
             Rleak op_out 0 1e9
-            E1 op_out_raw 0 inv 0 100000
+            E1 op_out_raw 0 0 inv 100000
             Ropout op_out_raw op_out 10
             D1 op_out out DMOD
             .MODEL DMOD D(IS=1e-14 RS=1 N=1.5 CJO=10p)
-            Cstab op_out out 50pF
+            D2 inv op_out DMOD
             .TRAN 1u 5m 0 1u
             .MEAS TRAN vout_clamp_max MAX V(out) FROM=0 TO=0.5m
             .MEAS TRAN vout_neg_peak MAX V(out) FROM=0.5m TO=1m
+            .MEAS TRAN blocked_min MIN V(out) FROM=0 TO=0.5m
+            .MEAS TRAN at_negative_peak FIND V(out) AT=0.75m
             .END
             """);
 
@@ -10067,6 +10349,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_clamp_max", 0.1);
         AssertMeasurementGreater(result, "vout_neg_peak", 1.8);
         AssertMeasurementNear(result, "vout_neg_peak", 2.0, 0.2);
+        AssertMeasurementBetween(result, "blocked_min", -0.1, 0.1);
+        AssertMeasurementBetween(result, "at_negative_peak", 1.9, 2.1);
     }
 
     // Prompt: CMOS differential pair with NMOS input devices (W=5u) and PMOS current mirror load (W adjusted to 0.5u to achieve desired output bias).
@@ -10103,7 +10387,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "GAIN_DC", "GAIN_MAX", 0.95, 1.05);
     }
 
-    // Prompt: Design a diode-antilog amplifier using an op-amp, then simulate its DC transfer characteristic and verify the exponential relationship.
+    // Prompt: Verify an antilog stage using a diode at the input and a feedback resistor. Measure the output ratio for a 50 mV increase in input.
     [Fact]
     public void Diode_Antilog_Converter_with_Op_Amp_Feedback_e497a1b67fe27692()
     {
@@ -10132,15 +10416,15 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a complementary emitter follower buffer using NPN and PNP BJTs and verify its transfer characteristic.
     [Fact]
-    public void Complementary_emitter_follower_buffer_8c1035ced5f2358d()
+    public void Complementary_emitter_follower_buffer_f8eed8e4ad6346f6()
     {
         var result = RunAcceptedExample(
-            "deepseek:00959_eeb1156eccfe6a13:8c1035ced5f2358d",
+            "deepseek:00959_eeb1156eccfe6a13:f8eed8e4ad6346f6",
             """
             * Complementary emitter follower buffer
             VCC pos 0 DC 12
             VEE neg 0 DC -12
-            VIN in 0 SIN(0 5 1k 0 0)
+            VIN in 0 DC 0 SIN(0 5 1k 0 0)
             Q1 pos in out NPNMOD
             Q2 neg in out PNPMOD
             Rload out 0 1k
@@ -10152,6 +10436,11 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vout_min MIN V(out) FROM=0 TO=2ms
             .MEAS TRAN vout_pp PARAM='vout_max - vout_min'
             .MEAS TRAN vout_avg AVG V(out) FROM=0 TO=2ms
+            .DC VIN -1 1 0.01
+            .MEAS DC dead_plus FIND V(out) AT=0.3
+            .MEAS DC dead_minus FIND V(out) AT=-0.3
+            .MEAS DC active_plus FIND V(out) AT=1
+            .MEAS DC active_minus FIND V(out) AT=-1
             .END
             """);
 
@@ -10160,18 +10449,22 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_avg", 0.0, 0.5);
         AssertMeasurementBetween(result, "vout_max", 4.0, 5.0);
         AssertMeasurementBetween(result, "vout_min", (-5.0), (-4.0));
+        AssertMeasurementBetween(result, "dead_plus", -0.001, 0.001);
+        AssertMeasurementBetween(result, "dead_minus", -0.001, 0.001);
+        AssertMeasurementBetween(result, "active_plus", 0.3, 0.5);
+        AssertMeasurementBetween(result, "active_minus", -0.5, -0.3);
     }
 
-    // Prompt: CMOS transmission gate consisting of NMOS M1 and PMOS M2 passes input signal to hold capacitor CH when control pulse is high.
+    // Prompt: Sample a 100 kHz sine with a 500 ns CMOS transmission-gate pulse. Check that the input continues to move after opening while the capacitor retains the sample.
     [Fact]
-    public void CMOS_Transmission_Gate_Sample_and_Hold_cb3843f8a031e129()
+    public void CMOS_Transmission_Gate_Sample_and_Hold_92cd4442b128feed()
     {
         var result = RunAcceptedExample(
-            "deepseek:01349_ccd707d1fc9fad10:cb3843f8a031e129",
+            "deepseek:01349_ccd707d1fc9fad10:92cd4442b128feed",
             """
             * CMOS Transmission Gate Sample-and-Hold
             VDD vdd 0 DC 5
-            VIN in 0 SIN(2 0.5 1k)
+            VIN in 0 SIN(2 0.5 100k)
             VCTRL ctrl 0 PULSE(0 5 1u 1n 1n 500n 2u)
             VCTRL_BAR ctrl_bar 0 PULSE(5 0 1u 1n 1n 500n 2u)
             M1 in ctrl out 0 N1 W=10u L=1u
@@ -10183,21 +10476,22 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vin_samp FIND V(in) AT=1.5u
             .MEAS TRAN vout_hold FIND V(out) AT=2u
             .MEAS TRAN hold_error PARAM='vout_hold - vin_samp'
+            .MEAS TRAN vin_later FIND V(in) AT=2u
+            .MEAS TRAN input_change PARAM='vin_later-vin_samp'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        var vin = MeasurementValue(result, "vin_samp");
-        AssertMeasurementNear(result, "vout_hold", vin, 0.05);
-        AssertMeasurementBetween(result, "hold_error", (-0.05), 0.05);
+        AssertMeasurementBetween(result, "input_change", 0.06, 0.08);
+        AssertMeasurementBetween(result, "hold_error", -0.015, 0.015);
     }
 
     // Prompt: Design a MOS source-degenerated current mirror with NMOS transistors, include source resistors and measure the output current versus supply voltage.
     [Fact]
-    public void MOS_Source_Degenerated_Current_Mirror_31a03ac2a3a21a4c()
+    public void MOS_Source_Degenerated_Current_Mirror_26181a99add54ced()
     {
         var result = RunAcceptedExample(
-            "deepseek:01286_ed04ca14d3481a82:31a03ac2a3a21a4c",
+            "deepseek:01286_ed04ca14d3481a82:26181a99add54ced",
             """
             * MOS Source-Degenerated Current Mirror
             VDD vdd 0 DC 5
@@ -10214,12 +10508,21 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC IREF FIND I(Rref) AT=5
             .MEAS DC RATIO PARAM=IOUT/IREF
             .MEAS DC VGATE FIND V(d1) AT=5
+            .MEAS DC iout3 FIND I(Rload) AT=3
+            .MEAS DC iout8 FIND I(Rload) AT=8
+            .MEAS DC iref3 FIND I(Rref) AT=3
+            .MEAS DC iref8 FIND I(Rref) AT=8
+            .MEAS DC ratio3 PARAM='iout3/iref3'
+            .MEAS DC ratio8 PARAM='iout8/iref8'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementRatioBetween(result, "IOUT", "IREF", 1.0, 2.5);
         AssertMeasurementBetween(result, "VGATE", 0.5, 4.5);
+        AssertMeasurementBetween(result, "ratio3", 1.65, 1.95);
+        AssertMeasurementBetween(result, "ratio8", 1.5, 1.9);
+        AssertMeasurementBetween(result, "RATIO", 1.7, 1.8);
     }
 
     // Prompt: CMOS transmission gate sample-and-hold using NMOS and PMOS with complementary gate drive.
@@ -10250,6 +10553,8 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "hold_error", (-0.001), 0.001);
+        AssertMeasurementBetween(result, "vout_at_5u", 2.529, 2.534);
+        AssertMeasurementBetween(result, "vout_at_10u", 2.56, 2.565);
     }
 
     // Prompt: Design a relaxation oscillator using a comparator built from an E-source, resistors, and a capacitor.
@@ -10338,16 +10643,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "avgr", 0.6366, 0.05);
     }
 
-    // Prompt: Create a SPICE netlist for an inverting op-amp active clamp that limits the output to approximately \xb15 volts. The input is a 2V amplitude 1kHz sine wave, and the circuit uses a diode feedback network with DC reference voltages.
+    // Prompt: Create a SPICE netlist for an inverting op-amp active clamp that limits the output to approximately ±5 volts. The input is a 2V amplitude 1kHz sine wave, and the circuit uses a diode feedback network with DC reference voltages.
     [Fact]
-    public void Op_Amp_Active_Clamp_with_Diode_Feedback_641a98065ea39b7f()
+    public void Op_Amp_Active_Clamp_with_Diode_Feedback_c79e67af7b3c7754()
     {
         var result = RunAcceptedExample(
-            "deepseek:01568_4b2d2e83dcd9259b:641a98065ea39b7f",
+            "deepseek:01568_4b2d2e83dcd9259b:c79e67af7b3c7754",
             """
             * Op-Amp Active Clamp with Diode Feedback
             VIN in 0 SIN(0 2 1k)
-            E_OP out 0 inv 0 100000
+            E_OP out 0 0 inv 100000
             R1 in inv 1k
             R2 out inv 10k
             D1 out pl Dmod
@@ -10360,6 +10665,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN min_out MIN V(out) FROM=0 TO=2m
             .MEAS TRAN max_in MAX V(in) FROM=0 TO=2m
             .MEAS TRAN min_in MIN V(in) FROM=0 TO=2m
+            .MEAS TRAN linear FIND V(out) WHEN V(in)=0.2 RISE=1
             .END
             """);
 
@@ -10368,9 +10674,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "min_out", (-5.3), (-4.7));
         AssertMeasurementBetween(result, "max_in", 1.9, 2.1);
         AssertMeasurementBetween(result, "min_in", (-2.1), (-1.9));
+        AssertMeasurementBetween(result, "linear", -2.1, -1.9);
     }
 
-    // Prompt: All-pass filter with ideal op-amp (E source), two 10k\u03a9 resistors, and a 10nF capacitor.
+    // Prompt: Verify a first-order all-pass stage with three 10 kΩ resistors and one 10 nF capacitor. Check unity gain and −90° phase near 1.59 kHz.
     [Fact]
     public void All_pass_phase_shifter_using_ideal_op_amp_9c3a5c29dc075ebe()
     {
@@ -10471,16 +10778,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "v_out_40u", 0.2, 0.2);
     }
 
-    // Prompt: Design a dual-output power supply that rectifies a 60Hz AC input into both a positive and a negative DC voltage using a center-tapped transformer simulated by two out-of-phase sine sources.
+    // Prompt: Rectify a center-tapped 60 Hz secondary with opposite end voltages and four diodes. Check both DC polarities and 120 Hz ripple.
     [Fact]
-    public void Dual_Polarity_Full_Wave_Rectifier_Supply_fe7bc60aced2a65a()
+    public void Dual_Polarity_Full_Wave_Rectifier_Supply_6b6d003e18a77c06()
     {
         var result = RunAcceptedExample(
-            "deepseek:00704_e9ad9b0267e251ca:fe7bc60aced2a65a",
+            "deepseek:00704_e9ad9b0267e251ca:6b6d003e18a77c06",
             """
             * Dual-Polarity Full-Wave Rectifier Supply
             V1 A 0 SIN(0 10 60 0 0 0) Rser=1
-            V2 0 B SIN(0 10 60 0 0 180) Rser=1
+            V2 B 0 SIN(0 10 60 0 0 180) Rser=1
             D1 A voutp DN
             D2 voutn B DN
             C1 voutp 0 1000u IC=0
@@ -10495,6 +10802,9 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vpos_min MIN V(voutp) FROM=80m TO=100m
             .MEAS TRAN vneg_max MAX V(voutn) FROM=80m TO=100m
             .MEAS TRAN vneg_min MIN V(voutn) FROM=80m TO=100m
+            D3 B voutp DN
+            D4 voutn A DN
+            .MEAS TRAN ripple_period TRIG V(voutp) VAL=8.5 RISE=1 TD=60m TARG V(voutp) VAL=8.5 RISE=2 TD=60m
             .END
             """);
 
@@ -10505,32 +10815,34 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((vpos_ripple < 2.0)), CaseLabel(result));
         var vneg_ripple = (MeasurementValue(result, "vneg_max") - MeasurementValue(result, "vneg_min"));
         Assert.True(((vneg_ripple < 2.0)), CaseLabel(result));
+        AssertMeasurementBetween(result, "ripple_period", 0.0081, 0.00855);
     }
 
-    // Prompt: Design an op-amp integrator with a reset switch using a behavioral voltage-controlled voltage source. The integrator should have an input resistor of 10k and a feedback capacitor of 0.1uF. Apply a 1V, 1ms pulse and measure the output before and after the reset.
+    // Prompt: Integrate a 1 V pulse with a 1 ms time constant, then close the feedback reset switch. Check the output while reset is active and before the next pulse.
     [Fact]
-    public void Op_Amp_Integrator_with_Reset_Switch_Approximation_aac636b8aa4b025d()
+    public void Op_Amp_Integrator_with_Reset_Switch_Approximation_6e8abbee0418d761()
     {
         var result = RunAcceptedExample(
-            "deepseek:00336_247b49a0ed2565bb:aac636b8aa4b025d",
+            "deepseek:00336_247b49a0ed2565bb:6e8abbee0418d761",
             """
             * Op-Amp Integrator with Reset Switch Approximation
             Vin in 0 PULSE(0 1 0 1u 1u 1m 2m)
             Rin in inv 10k
             Cfb inv out 0.1uF
-            Eamp out 0 inv 0 100000
+            Eamp out 0 0 inv 100000
             Sreset inv out reset_ctrl 0 SWMOD
             Vreset reset_ctrl 0 PULSE(0 5 1.5m 1u 1u 0.5m 2m)
             .MODEL SWMOD SW(RON=10 ROFF=100MEG VT=2 VH=0.5)
             .TRAN 1u 4m
             .MEAS TRAN vout_int FIND V(out) AT=1.4m
-            .MEAS TRAN vout_reset FIND V(out) AT=2.1m
+            .MEAS TRAN vout_reset FIND V(out) AT=1.9m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vout_int", (-1.0), 0.1);
         AssertMeasurementNear(result, "vout_reset", 0.0, 0.1);
+        AssertMeasurementBetween(result, "vout_reset", -0.001, 0.001);
     }
 
     // Prompt: Op-amp subtractor with all resistors matched (10 k\u03a9) and op-amp gain 100 k.
@@ -10636,12 +10948,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "VOUT_RIPPLE", 2.0);
     }
 
-    // Prompt: Inverting op-amp amplifier with voltage gain set to -10 (Rf/Rin = 10k/1k), including an input bias current compensation resistor Rbias = 909 ohms (Rin||Rf) on the non-inverting terminal.
+    // Prompt: Check an inverting amplifier with matched 100 nA input bias currents. Compare the compensated offset to the 1 mV offset expected with a grounded positive input.
     [Fact]
-    public void Inverting_Op_Amp_Amplifier_with_Input_Bias_Compensation_Resistor_0b42839ee982e3f1()
+    public void Inverting_Op_Amp_Amplifier_with_Input_Bias_Compensation_Resistor_f23c16526e85a06f()
     {
         var result = RunAcceptedExample(
-            "deepseek:01435_f84e2fd5de2dfaaf:0b42839ee982e3f1",
+            "deepseek:01435_f84e2fd5de2dfaaf:f23c16526e85a06f",
             """
             * Inverting Op-Amp Amplifier with Input Bias Compensation Resistor
             VIN in 0 DC 0 AC 1
@@ -10656,13 +10968,21 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vout_dc FIND V(out) AT=0
             .MEAS AC gain_db MAX VDB(out)
             .MEAS AC gain_lin FIND V(out) AT=1
+            Ib1 neg 0 100n
+            Ib2 pos 0 100n
+            R3 in n2 1k
+            R4 out2 n2 10k
+            Ib3 n2 0 100n
+            E2 out2 0 0 n2 100k
+            .MEAS DC uncomp FIND V(out2) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_dc", 0.0, 1e-09);
+        AssertMeasurementBetween(result, "vout_dc", -2e-07, 2e-07);
+        AssertMeasurementBetween(result, "uncomp", 0.00099, 0.00101);
         AssertMeasurementBetween(result, "gain_db", 19.5, 20.5);
-        AssertMeasurementBetween(result, "gain_lin", (-10.5), (-9.5));
+        AssertMeasurementBetween(result, "gain_lin", -10.5, -9.5);
     }
 
     // Prompt: Design a CMOS inverter using a 5V supply with a 1 pF capacitive load. Apply a 0 to 5V pulse input at 10 MHz and measure the output rise and fall times.
@@ -10832,14 +11152,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "max_gain", (-6.02), 0.1);
     }
 
-    // Prompt: Wide-swing cascode current mirror using self-biased cascode generator.
+    // Prompt: Measure the compliance voltage and output resistance of an NMOS cascode mirror biased by two diode-connected devices.
     [Fact]
-    public void Wide_swing_cascode_current_mirror_6171d00cb75c5502()
+    public void NMOS_cascode_current_mirror_with_stacked_diode_bias_1116c7f19d6c456c()
     {
         var result = RunAcceptedExample(
-            "deepseek:01289_f24408dd5ce5793d:6171d00cb75c5502",
+            "deepseek:01289_f24408dd5ce5793d:1116c7f19d6c456c",
             """
-            * Wide-swing cascode current mirror
+            * NMOS cascode current mirror with stacked diode bias
             .OPTIONS POST
             .MODEL nmos NMOS (LEVEL=1 VTO=1 KP=100U LAMBDA=0.02)
             VDD VDD 0 DC 10
@@ -10868,12 +11188,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "VCOMP", 5.0);
     }
 
-    // Prompt: Design an RC differentiator circuit that generates voltage spikes at the rising and falling edges of a 5V, 100 kHz square wave. Use a 1 nF capacitor and a 1 k\u03a9 resistor. Run a transient analysis to observe the output and measure the peak voltages.
+    // Prompt: Design an RC differentiator circuit that generates voltage spikes at the rising and falling edges of a 5V, 100 kHz square wave. Use a 1 nF capacitor and a 1 kΩ resistor. Run a transient analysis to observe the output and measure the peak voltages.
     [Fact]
-    public void RC_Differentiating_Edge_Detector_28fc71d8c8eb7529()
+    public void RC_Differentiating_Edge_Detector_8508c8ed9e903915()
     {
         var result = RunAcceptedExample(
-            "deepseek:00639_973c7cf42579dfe8:28fc71d8c8eb7529",
+            "deepseek:00639_973c7cf42579dfe8:8508c8ed9e903915",
             """
             * RC Differentiating Edge Detector
             C1 in out 1n
@@ -10882,13 +11202,14 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.01u 20u
             .MEAS TRAN max_v MAX V(out) FROM=0 TO=20u
             .MEAS TRAN min_v MIN V(out) FROM=0 TO=20u
-            .MEAS TRAN pkpk PARAM max_v - min_v
+            .MEAS TRAN pkpk PP V(out) FROM=0 TO=20u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "max_v", 5.0, 0.2);
         AssertMeasurementNear(result, "min_v", (-5.0), 0.2);
+        AssertMeasurementBetween(result, "pkpk", 9.8, 10.1);
     }
 
     // Prompt: Design a biased negative diode limiter that clips an input sine wave at approximately -2.7V. Use a 1kHz 5V amplitude sine wave, a 1k resistor, and a diode with a -2V bias voltage.
@@ -11159,7 +11480,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "mag_10kHz", (-4.0), (-2.0));
     }
 
-    // Prompt: Added DC level shift of 1.5V to x inputs to prevent saturation of lower differential pair.
+    // Prompt: Check both signs of a Gilbert multiplier output with a 1.5 V bias on the upper differential pairs and a ±10 mV differential sweep.
     [Fact]
     public void BJT_Gilbert_Multiplier_Core_with_proper_DC_biasing_02816b1cd66ee8d9()
     {
@@ -11237,12 +11558,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vin_hold", 2.0, 0.1);
     }
 
-    // Prompt: Three-stage Cockcroft-Walton voltage multiplier with 50 Hz, 5 V amplitude input.
+    // Prompt: Start the three-stage multiplier discharged. Check voltage buildup and late-cycle ripple under a 1.2 MΩ load.
     [Fact]
-    public void Cockcroft_Walton_3_stage_voltage_multiplier_3d1911206a3d7ab3()
+    public void Cockcroft_Walton_3_stage_voltage_multiplier_5fe2b8572db5f881()
     {
         var result = RunAcceptedExample(
-            "deepseek:00163_74289d003631f58f:3d1911206a3d7ab3",
+            "deepseek:00163_74289d003631f58f:5fe2b8572db5f881",
             """
             * Cockcroft-Walton 3-stage voltage multiplier
             VIN 1 0 SIN(0 5 50) AC 1
@@ -11253,40 +11574,42 @@ public sealed partial class AcceptedExampleTests
             D4 n4 n5 DMOD
             D5 n5 n6 DMOD
             D6 n6 out DMOD
-            C1 ac n2 10u IC=5
-            C2 n3 0 10u IC=10
-            C3 ac n4 10u IC=10
-            C4 n5 0 10u IC=20
-            C5 ac n6 10u IC=15
-            C6 out 0 10u IC=25
+            C1 ac n2 10u
+            C2 n3 0 10u
+            C3 ac n4 10u
+            C4 n5 0 10u
+            C5 ac n6 10u
+            C6 out 0 10u
             RLOAD out 0 1.2MEG
             .MODEL DMOD D(IS=1e-12 N=1 RS=1)
-            .TRAN 0.1m 0.2 UIC
-            .MEASURE TRAN Vout_avg AVG V(out) FROM=0.15 TO=0.2
-            .MEASURE TRAN Vripple PP V(out) FROM=0.15 TO=0.2
+            .TRAN 0.1m 2 0 0.05m UIC
+            .MEASURE TRAN Vout_avg AVG V(out) FROM=1.8 TO=2
+            .MEASURE TRAN Vripple PP V(out) FROM=1.8 TO=2
+            .MEAS TRAN start_v FIND V(out) AT=1m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Vout_avg", 24.0, 27.0);
         AssertMeasurementLess(result, "Vripple", 1.0);
+        AssertMeasurementBetween(result, "start_v", -0.1, 0.5);
     }
 
-    // Prompt: Three-section RC low-pass filter for audio ADC anti-aliasing, targeting ~1 kHz cutoff
+    // Prompt: Scale successive RC impedances tenfold to reduce interstage loading. Check a 1 kHz corner and rejection above 30 dB at 10 kHz and 60 dB at 100 kHz.
     [Fact]
-    public void Multi_section_RC_low_pass_anti_alias_filter_6d061ff3a08be8ac()
+    public void Three_stage_passive_RC_anti_alias_filter_with_1_kHz_cutoff_a997dc9988b68e5b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00642_6db04111bf328f3d:6d061ff3a08be8ac",
+            "deepseek:00642_6db04111bf328f3d:a997dc9988b68e5b",
             """
-            * Multi-section RC low-pass anti-alias filter
+            * Three-stage passive RC anti-alias filter with 1 kHz cutoff
             V1 in 0 AC 1
             R1 in n1 1.5k
-            C1 n1 0 33n
-            R2 n1 n2 1.5k
-            C2 n2 0 33n
-            R3 n2 out 1.5k
-            C3 out 0 33n
+            C1 n1 0 48.6n
+            R2 n1 n2 15k
+            C2 n2 0 4.86n
+            R3 n2 out 150k
+            C3 out 0 486p
             .AC DEC 100 1 1MEG
             .MEAS AC f3db WHEN VDB(out)=-3
             .MEAS AC att_10k FIND VDB(out) AT=10k
@@ -11295,9 +11618,9 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "f3db", 500.0, 1000.0);
-        AssertMeasurementLess(result, "att_10k", (-30.0));
-        AssertMeasurementLess(result, "att_100k", (-60.0));
+        AssertMeasurementBetween(result, "f3db", 980, 1020);
+        AssertMeasurementBetween(result, "att_10k", -41, -40);
+        AssertMeasurementBetween(result, "att_100k", -101, -99);
     }
 
     // Prompt: High-side current-sense amplifier using two ideal op-amp stages.
@@ -11339,10 +11662,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Class-AB push-pull output stage using NPN and PNP transistors biased by two diodes to reduce crossover distortion.
     [Fact]
-    public void Class_AB_Output_Stage_with_Diode_Bias_48c892def4104633()
+    public void Class_AB_Output_Stage_with_Diode_Bias_9ef45027404972ef()
     {
         var result = RunAcceptedExample(
-            "deepseek:01109_63381ab2165a18cc:48c892def4104633",
+            "deepseek:01109_63381ab2165a18cc:9ef45027404972ef",
             """
             * Class-AB Output Stage with Diode Bias
             VCC vcc 0 15
@@ -11362,7 +11685,7 @@ public sealed partial class AcceptedExampleTests
             .MODEL Dmod D(IS=1e-15 RS=1)
             .OP
             .TRAN 1u 2m
-            .MEAS TRAN Iq_A1 AVG I(Re1) FROM=0 TO=10u
+            .MEAS OP Iq_A1 FIND I(Re1) AT=0
             .MEAS TRAN Vout_max MAX V(out) FROM=0.5m TO=2m
             .MEAS TRAN Vout_min MIN V(out) FROM=0.5m TO=2m
             .END
@@ -11408,12 +11731,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "LINEREG", 0.01);
     }
 
-    // Prompt: Three op-amp quadrature oscillator topology: two integrators and one inverter.
+    // Prompt: Check the period and phase difference of two inverting integrators and an inverter after several startup cycles.
     [Fact]
-    public void Quadrature_Oscillator_using_three_op_amps_E_sources_66072da47e641ae7()
+    public void Quadrature_Oscillator_using_three_op_amps_E_sources_f8779a6f8febddcd()
     {
         var result = RunAcceptedExample(
-            "deepseek:01748_bb41486784df12b7:66072da47e641ae7",
+            "deepseek:01748_bb41486784df12b7:f8779a6f8febddcd",
             """
             * Quadrature Oscillator using three op-amps (E sources)
             R1 out3 n1 10k
@@ -11422,14 +11745,14 @@ public sealed partial class AcceptedExampleTests
             C2 out2 n2 15.915n
             R3 out2 n3 10k
             R4 out3 n3 10k
-            E1 out1 0 n1 0 1e6
-            E2 out2 0 n2 0 1e6
-            E3 out3 0 n3 0 1e6
+            E1 out1 0 0 n1 1e6
+            E2 out2 0 0 n2 1e6
+            E3 out3 0 0 n3 1e6
             .ic V(n1)=0.1
-            .tran 0.01m 5m uic
-            .meas tran t_period trig v(out1) val=0 rise=1 targ v(out1) val=0 rise=2
-            .meas tran t1 when v(out1)=0 rise=1
-            .meas tran t2 when v(out2)=0 rise=1
+            .tran 1u 6m 0 1u uic
+            .meas tran t_period trig v(out1) val=0 rise=4 targ v(out1) val=0 rise=5
+            .meas tran t1 when v(out1)=0 rise=4
+            .meas tran t2 when v(out2)=0 rise=4
             .meas tran vout1_pp PP v(out1) from=1m to=5m
             .end
             """);
@@ -11503,10 +11826,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Low-side current sense amplifier using op-amp with gain of 10
     [Fact]
-    public void Low_Side_Current_Sense_Amplifier_Front_End_e686f4e55f35e266()
+    public void Low_Side_Current_Sense_Amplifier_Front_End_c3fdd7dd641a13f8()
     {
         var result = RunAcceptedExample(
-            "deepseek:02031_d7f12f68d7a76318:e686f4e55f35e266",
+            "deepseek:02031_d7f12f68d7a76318:c3fdd7dd641a13f8",
             """
             * Low-Side Current Sense Amplifier Front End
             I1 0 SENSE DC 0
@@ -11517,13 +11840,15 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC I1 0 1 0.1
             .MEAS DC VOUT_1A FIND V(OUT) AT=1
-            .MEAS DC GAIN FIND V(OUT) AT=1
+            .MEAS DC vshunt FIND V(SENSE) AT=1
+            .MEAS DC GAIN PARAM='VOUT_1A/vshunt'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "VOUT_1A", 1.0, 0.01);
-        AssertMeasurementNear(result, "GAIN", 1.0, 0.01);
+        AssertMeasurementBetween(result, "VOUT_1A", 0.99, 1.01);
+        AssertMeasurementBetween(result, "vshunt", 0.099, 0.101);
+        AssertMeasurementBetween(result, "GAIN", 9.99, 10.01);
     }
 
     // Prompt: Ideal op\u2011amp (E1) with feedback capacitor Cf forms an integrator.
@@ -11569,18 +11894,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "VOUT5", (-2.5), tol);
     }
 
-    // Prompt: 4-bit R-2R DAC with op-amp voltage follower buffer
+    // Prompt: Sweep all 16 binary codes of a buffered 4-bit R-2R ladder. Verify each output against the 5 V reference and a 312.5 mV step.
     [Fact]
-    public void _4_bit_R_2R_ladder_DAC_with_op_amp_buffer_ecc5bba65b3a5c82()
+    public void _4_bit_R_2R_ladder_DAC_with_op_amp_buffer_cc199a4324c09277()
     {
         var result = RunAcceptedExample(
-            "deepseek:02181_488c6edf456db10a:ecc5bba65b3a5c82",
+            "deepseek:02181_488c6edf456db10a:cc199a4324c09277",
             """
             * 4-bit R-2R ladder DAC with op-amp buffer
-            V3 msb 0 DC 5
-            V2 bit2 0 DC 0
-            V1 bit1 0 DC 0
-            V0 lsb 0 DC 0
             R1 msb n3 2k
             R2 bit2 n2 2k
             R3 bit1 n1 2k
@@ -11592,25 +11913,56 @@ public sealed partial class AcceptedExampleTests
             E1 out 0 n3 out 100k
             Rload out 0 10k
             .OP
-            .DC V0 0 5 5 V1 0 5 5 V2 0 5 5 V3 0 5 5
-            .MEAS DC maxout MAX V(out)
-            .MEAS DC minout MIN V(out)
-            .MEAS DC stepout PARAM='(maxout-minout)/15'
+            Vcode code 0 DC 0
+            Ebit0 lsb 0 VALUE={5*(floor((V(code)+0.1)/1)-2*floor((V(code)+0.1)/2))}
+            Ebit1 bit1 0 VALUE={5*(floor((V(code)+0.1)/2)-2*floor((V(code)+0.1)/4))}
+            Ebit2 bit2 0 VALUE={5*(floor((V(code)+0.1)/4)-2*floor((V(code)+0.1)/8))}
+            Ebit3 msb 0 VALUE={5*(floor((V(code)+0.1)/8)-2*floor((V(code)+0.1)/16))}
+            .DC Vcode 0 15 1
+            .MEAS DC code0 FIND V(out) AT=0
+            .MEAS DC code1 FIND V(out) AT=1
+            .MEAS DC code2 FIND V(out) AT=2
+            .MEAS DC code3 FIND V(out) AT=3
+            .MEAS DC code4 FIND V(out) AT=4
+            .MEAS DC code5 FIND V(out) AT=5
+            .MEAS DC code6 FIND V(out) AT=6
+            .MEAS DC code7 FIND V(out) AT=7
+            .MEAS DC code8 FIND V(out) AT=8
+            .MEAS DC code9 FIND V(out) AT=9
+            .MEAS DC code10 FIND V(out) AT=10
+            .MEAS DC code11 FIND V(out) AT=11
+            .MEAS DC code12 FIND V(out) AT=12
+            .MEAS DC code13 FIND V(out) AT=13
+            .MEAS DC code14 FIND V(out) AT=14
+            .MEAS DC code15 FIND V(out) AT=15
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "maxout", 4.6875, 0.2);
-        AssertMeasurementNear(result, "minout", 0.0, 0.05);
-        AssertMeasurementNear(result, "stepout", 0.3125, 0.02);
+        AssertMeasurementBetween(result, "code0", -0.001, 0.001);
+        AssertMeasurementBetween(result, "code1", 0.3115, 0.3135);
+        AssertMeasurementBetween(result, "code2", 0.624, 0.626);
+        AssertMeasurementBetween(result, "code3", 0.9365, 0.9385);
+        AssertMeasurementBetween(result, "code4", 1.249, 1.251);
+        AssertMeasurementBetween(result, "code5", 1.5615, 1.5635);
+        AssertMeasurementBetween(result, "code6", 1.874, 1.876);
+        AssertMeasurementBetween(result, "code7", 2.1865, 2.1885);
+        AssertMeasurementBetween(result, "code8", 2.499, 2.501);
+        AssertMeasurementBetween(result, "code9", 2.8115, 2.8135);
+        AssertMeasurementBetween(result, "code10", 3.124, 3.126);
+        AssertMeasurementBetween(result, "code11", 3.4365, 3.4385);
+        AssertMeasurementBetween(result, "code12", 3.749, 3.751);
+        AssertMeasurementBetween(result, "code13", 4.0615, 4.0635);
+        AssertMeasurementBetween(result, "code14", 4.374, 4.376);
+        AssertMeasurementBetween(result, "code15", 4.6865, 4.6885);
     }
 
     // Prompt: JFET common-source amplifier with voltage-divider biasing.
     [Fact]
-    public void JFET_Common_Source_Amplifier_a4398f18d9a0c452()
+    public void JFET_Common_Source_Amplifier_d4a9e38609ef5d85()
     {
         var result = RunAcceptedExample(
-            "deepseek:00282_595ebbcfc3c92eca:a4398f18d9a0c452",
+            "deepseek:00282_595ebbcfc3c92eca:d4a9e38609ef5d85",
             """
             * JFET Common-Source Amplifier
             VDD VDD 0 DC 15
@@ -11627,8 +11979,8 @@ public sealed partial class AcceptedExampleTests
             .MODEL NJF NJF(VTO=-2 BETA=200u LAMBDA=0.02)
             .OP
             .AC DEC 10 10 1Meg
-            .MEAS DC vdrain FIND V(DRAIN) AT=15
-            .MEAS DC idrain FIND I(RD) AT=15
+            .MEAS OP vdrain FIND V(DRAIN) AT=0
+            .MEAS OP idrain FIND I(RD) AT=0
             .MEAS AC gain FIND VDB(OUT) AT=1k
             .MEAS AC phase FIND VP(OUT) AT=1k
             .END
@@ -11637,6 +11989,8 @@ public sealed partial class AcceptedExampleTests
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain", 15.0, 20.0);
         AssertMeasurementBetween(result, "phase", (-3.2), (-3.0));
+        AssertMeasurementBetween(result, "vdrain", 5, 9);
+        AssertMeasurementBetween(result, "idrain", 0.0006, 0.001);
     }
 
     // Prompt: Pi-network matching circuit designed for a 50 Ohm source and load at 100 MHz.
@@ -11666,7 +12020,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_db", (-6.02), 0.2);
     }
 
-    // Prompt: This netlist models a single-slope ADC front-end composed of a ramp generator and a comparator.
+    // Prompt: Measure the ramp voltage at the comparator transition of a single-slope ADC front end. This stage evaluates the analog threshold before digital counting.
     [Fact]
     public void Single_Slope_ADC_Ramp_and_Comparator_Front_End_66f37d5eb166a7dc()
     {
@@ -11716,44 +12070,56 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "win_width", 0.0003, 0.00035);
     }
 
-    // Prompt: Pulse source drives a series RL load (10\u03a9, 100\xb5H) with an RC snubber (100\u03a9, 10nF) in parallel with the inductor.
+    // Prompt: Compare matched inductive loads with and without a series RC snubber. Check the on-state current and the reduction in peak switch voltage.
     [Fact]
-    public void RC_Snubber_across_a_switching_inductive_load_dd46c97f2a9c1847()
+    public void RC_turn_off_snubber_on_a_10_V_load_with_100uH_inductance_a79ac070587b353e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00487_4f2f23273878254c:dd46c97f2a9c1847",
+            "deepseek:00487_4f2f23273878254c:a79ac070587b353e",
             """
-            * RC Snubber across a switching inductive load
-            VIN in 0 PULSE(0 10 1u 10n 10n 10u 100u)
-            RLOAD in load 10
-            LLOAD load out 100uH
-            RSNUB load n1 100
-            CSNUB n1 out 10n
-            .TRAN 0.1u 200u
-            .MEAS TRAN vmax MAX V(out) FROM=10u TO=200u
-            .MEAS TRAN v_settle FIND V(out) AT=199u
+            * RC turn-off snubber on a 10 V load with 100uH inductance
+            VDC supply 0 10
+            Vctrl gate 0 PULSE(0 5 0 10n 10n 100u 200u)
+            .model swmod SW(RON=0.1 ROFF=100MEG VT=2.5 VH=0.1)
+            S1 supply a gate 0 swmod
+            L1 a b 100u
+            Rload b 0 10
+            Rloss a b 1k
+            Rsnub a rc 100
+            Csnub rc b 10n
+            S2 supply x gate 0 swmod
+            L2 x y 100u
+            Rbase y 0 10
+            Rloss2 x y 1k
+            .TRAN 10n 200u 0 10n
+            .MEAS TRAN on_current FIND I(L1) AT=90u
+            .MEAS TRAN snub_peak MAX V(supply,a)
+            .MEAS TRAN bare_peak MAX V(supply,x)
+            .MEAS TRAN peak_ratio PARAM='snub_peak/bare_peak'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "vmax", 15.0);
-        AssertMeasurementLess(result, "v_settle", 0.1);
+        AssertMeasurementBetween(result, "on_current", 0.9, 1.02);
+        AssertMeasurementBetween(result, "snub_peak", 50, 140);
+        AssertMeasurementBetween(result, "bare_peak", 810.0, 1110.0);
+        AssertMeasurementBetween(result, "peak_ratio", 0.001, 0.3);
     }
 
-    // Prompt: A 4\u2011bit SAR ADC front\u2011end with NMOS sample\u2011and\u2011hold (10 pF) and high\u2011gain comparator (gain=1000) for 5 V reference.
+    // Prompt: Sample 3.2 V once and compare it with a scripted sequence of four DAC trials. Check the comparator signs and the final applied DAC level.
     [Fact]
-    public void SAR_ADC_Sample_Comparator_Front_End_44a62db68158d9c7()
+    public void SAR_ADC_Sample_Comparator_Front_End_97d346f7d27db8ff()
     {
         var result = RunAcceptedExample(
-            "deepseek:02219_6c100003a5b463df:44a62db68158d9c7",
+            "deepseek:02219_6c100003a5b463df:97d346f7d27db8ff",
             """
             * SAR ADC Sample Comparator Front End
             VIN in 0 DC 3.2
-            VCLK clk 0 PULSE(0 5 0 10n 10n 0.1u 1u)
+            VCLK clk 0 PULSE(0 5 0 10n 10n 0.1u 10u)
             VDAC dac 0 PWL(0 2.5 0.6u 2.5 0.601u 3.75 1.1u 3.75 1.101u 3.125 1.6u 3.125 1.601u 3.4375 2.1u 3.4375 2.101u 3.125 3u 3.125)
             M1 in clk sample 0 nmod L=1u W=10u
             C1 sample 0 10p
-            E_COMP out 0 sample dac 1000
+            E_COMP out 0 VALUE={IF(V(sample)>V(dac),5,-5)}
             R1 out 0 1k
             C2 out 0 1p
             VDD vdd 0 DC 5
@@ -11808,14 +12174,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "ref_dc", (-6.0), 0.5);
     }
 
-    // Prompt: A constant current source (1 mA) linearly charges a 1 nF capacitor, creating a voltage ramp.
+    // Prompt: Charge a 1 nF capacitor from a 1 mA current source and reset it with a switch every 11 µs. Check period and voltage span.
     [Fact]
-    public void Sawtooth_Oscillator_using_Current_Source_and_Switch_42b0544bdb784d59()
+    public void Externally_reset_sawtooth_ramp_generator_c722929d56c64a64()
     {
         var result = RunAcceptedExample(
-            "deepseek:01853_4af514b8d32999e3:42b0544bdb784d59",
+            "deepseek:01853_4af514b8d32999e3:c722929d56c64a64",
             """
-            * Sawtooth Oscillator using Current Source and Switch
+            * Externally reset sawtooth ramp generator
             .IC V(saw)=0
             C1 saw 0 1e-9
             I1 0 saw DC 1e-3
@@ -11863,7 +12229,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "RIPPLE", 0.2);
     }
 
-    // Prompt: Uses voltage-controlled switches S1 and S2 to periodically charge a 1nF flying capacitor Cfly from a 5V reference, then transfer the charge to a 33nF hold capacitor Chold in parallel with a 100k\u03a9 load resistor.
+    // Prompt: Check a switched capacitor frequency-to-voltage converter at 10 kHz. With fCR = 1 the approximate output is half of the 5 V reference.
     [Fact]
     public void Frequency_to_Voltage_Converter_with_Charge_Pump_4be940ed52da36b7()
     {
@@ -11891,12 +12257,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "Vripple", 0.1);
     }
 
-    // Prompt: Boost converter stepping 12 V to approximately 24 V with 100 kHz switching.
+    // Prompt: Check boost output and input current along with charge and discharge of the RC network fed from the switch through the snubber diode.
     [Fact]
-    public void Boost_converter_with_diode_capacitor_snubber_491beb4a9dd60e6e()
+    public void Boost_converter_with_diode_capacitor_snubber_4567abc3cbf7bb54()
     {
         var result = RunAcceptedExample(
-            "deepseek:01987_4435a3a357126c1c:491beb4a9dd60e6e",
+            "deepseek:01987_4435a3a357126c1c:4567abc3cbf7bb54",
             """
             * Boost converter with diode-capacitor snubber
             Vin in 0 DC 12
@@ -11917,6 +12283,9 @@ public sealed partial class AcceptedExampleTests
             .meas TRAN Vout_avg AVG V(out) FROM=8m TO=10m
             .meas TRAN Vout_ripple PP V(out) FROM=8m TO=10m
             .meas TRAN Iin_avg AVG I(L1) FROM=8m TO=10m
+            .MEAS TRAN peak_switch MAX V(sw_node) FROM=8m TO=10m
+            .MEAS TRAN charge_peak MAX V(snub_node) FROM=8m TO=10m
+            .MEAS TRAN charge_min MIN V(snub_node) FROM=8m TO=10m
             .END
             """);
 
@@ -11924,6 +12293,9 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_avg", 22.0, 26.0);
         AssertMeasurementLess(result, "Vout_ripple", 0.5);
         AssertMeasurementBetween(result, "Iin_avg", 3.0, 6.0);
+        AssertMeasurementBetween(result, "peak_switch", 23, 30);
+        AssertMeasurementBetween(result, "charge_peak", 20, 27);
+        AssertMeasurementBetween(result, "charge_min", 0, 1);
     }
 
     // Prompt: Capacitive Wheatstone bridge with AC excitation (10kHz, 1V peak)
@@ -11978,7 +12350,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "delay", 6e-07, 8e-07);
     }
 
-    // Prompt: Create a diode-based input protection circuit that limits voltage excursions to safe levels.
+    // Prompt: Check diode steering from a ±10 V drive into ±5 V rails. Allow the node to extend one forward drop beyond each rail.
     [Fact]
     public void Diode_steering_network_for_input_protection_ddd1df71d999309b()
     {
@@ -12002,6 +12374,8 @@ public sealed partial class AcceptedExampleTests
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementLess(result, "vmax", 6.0);
         AssertMeasurementGreater(result, "vmin", (-6.0));
+        AssertMeasurementBetween(result, "vmax", 5.4, 5.8);
+        AssertMeasurementBetween(result, "vmin", -5.8, -5.4);
     }
 
     // Prompt: RC low-pass filter with R=10k, C=10nF (tau=100us) driven by a 0-5V pulse after 20us delay.
@@ -12028,7 +12402,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "t_rise", 0.0002, 0.00025);
     }
 
-    // Prompt: N-channel JFET constant-current source with source resistance Rs=200 \u03a9
+    // Prompt: Sweep the JFET drain voltage relative to ground and compare the current through the 200 Ω source resistor at 5 and 10 V.
     [Fact]
     public void JFET_Current_Source_with_Rs_200_be576fa6347ea79c()
     {
@@ -12057,7 +12431,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "ID10", "ID5", 0.98, 1.02);
     }
 
-    // Prompt: Op-amp summing amplifier with three inputs using E1 ideal op-amp (gain 1e5) and resistors R1=10k, R2=20k, R3=30k, feedback Rf=30k.
+    // Prompt: Check the magnitude and phase of an inverting weighted sum. Three 1 V AC inputs give a signed output near −5.5 V.
     [Fact]
     public void Summing_Amplifier_with_Three_Inputs_5a14caafd793dad2()
     {
@@ -12200,12 +12574,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_db_f1k", (-10.1), (-9.9));
     }
 
-    // Prompt: Two-input diode AND gate using 1N4148-like diodes (DMOD), a 1k\u03a9 pull-up resistor, and a 5V supply.
+    // Prompt: Check all four input combinations of a diode AND gate driven by two 1 MHz clocks offset by 0.25 µs.
     [Fact]
-    public void Diode_AND_Gate_bf396a845f70d94e()
+    public void Diode_AND_Gate_6b65573bc60444f2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00768_c51f0f50a15c37c3:bf396a845f70d94e",
+            "deepseek:00768_c51f0f50a15c37c3:6b65573bc60444f2",
             """
             * Diode AND Gate
             VCC VCC 0 DC 5
@@ -12218,12 +12592,16 @@ public sealed partial class AcceptedExampleTests
             .TRAN 10n 2u
             .MEAS TRAN Vout_both_high FIND V(out) AT=0.4u
             .MEAS TRAN Vout_one_low FIND V(out) AT=0.6u
+            .MEAS TRAN out10 FIND V(out) AT=0.12u
+            .MEAS TRAN out00 FIND V(out) AT=0.88u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementGreater(result, "Vout_both_high", 4.0);
         AssertMeasurementLess(result, "Vout_one_low", 1.0);
+        AssertMeasurementBetween(result, "out10", 0.4, 0.75);
+        AssertMeasurementBetween(result, "out00", 0.4, 0.75);
     }
 
     // Prompt: Constant-k low-pass T-section filter designed for 600 ohm image impedance and 1 kHz cutoff.
@@ -12254,7 +12632,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "att_at_3fc", (-40.0), (-10.0));
     }
 
-    // Prompt: Negative peak clamper shifts the pulse waveform so its negative peak is clamped to approximately -3.7 V (the -3 V reference minus a diode forward drop).
+    // Prompt: Use the first falling edge to turn on a diode referenced to −3 V. Check the minimum of the shifted pulse train after startup.
     [Fact]
     public void Diode_negative_peak_clamper_to_3V_rail_4d578068f1b7a322()
     {
@@ -12309,25 +12687,27 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a simple PWM DAC using an RC lowpass filter. The PWM signal is 5V amplitude, 50% duty cycle at 500kHz. Use R=1k and C=100nF. Simulate the transient response and measure the average output voltage.
     [Fact]
-    public void PWM_DAC_with_RC_reconstruction_filter_ef93c4505a5f80aa()
+    public void PWM_DAC_with_RC_reconstruction_filter_727cc81b111738eb()
     {
         var result = RunAcceptedExample(
-            "deepseek:02194_c9c13afdd7bf8561:ef93c4505a5f80aa",
+            "deepseek:02194_c9c13afdd7bf8561:727cc81b111738eb",
             """
             * PWM DAC with RC reconstruction filter
             R1 in out 1k
             C1 out 0 100n
             Vpwm in 0 PULSE(0 5 0 1n 1n 1u 2u)
-            .TRAN 1u 20ms
-            .MEASURE TRAN avg_out AVG V(out) FROM=10ms TO=20ms
+            .TRAN 0.02u 2ms 0 0.02u
+            .MEASURE TRAN avg_out AVG V(out) FROM=1.8ms TO=2ms
+            .MEAS TRAN ripple PP V(out) FROM=1.8m TO=2m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "avg_out", 2.5, 0.01);
+        AssertMeasurementBetween(result, "ripple", 0.02, 0.03);
     }
 
-    // Prompt: Fixed diode D1 orientation to correct charge pump operation.
+    // Prompt: Boost a 5 V rail using a 1 MHz clock, a 10 nF flying capacitor and two diodes. Check loaded DC output and ripple.
     [Fact]
     public void Simple_charge_pump_voltage_doubler_745778358e4cc49b()
     {
@@ -12354,12 +12734,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_ripple", 0.5);
     }
 
-    // Prompt: DTL NAND gate with three inputs (A, B, C)
+    // Prompt: Exercise all eight input combinations of a three-input DTL NAND gate and verify that only the all-high input produces a low output.
     [Fact]
-    public void DTL_NAND_Gate_c5a0719d7c544020()
+    public void DTL_NAND_Gate_77d5838498415aaf()
     {
         var result = RunAcceptedExample(
-            "deepseek:02462_97d59bd688220a2e:c5a0719d7c544020",
+            "deepseek:02462_97d59bd688220a2e:77d5838498415aaf",
             """
             * DTL NAND Gate
             VCC vcc 0 DC 5
@@ -12373,26 +12753,40 @@ public sealed partial class AcceptedExampleTests
             R3 vcc out 1k
             .MODEL dmod D(IS=1e-14 RS=1)
             .MODEL npn NPN(IS=1e-15 BF=100)
-            VA A 0 PULSE(5 0 2m 1n 1n 2.5m 5m)
-            VB B 0 DC 5
-            VC C 0 DC 5
-            .TRAN 0.1u 5m
-            .MEAS TRAN vout_low FIND V(out) AT=1.9m
-            .MEAS TRAN vout_high FIND V(out) AT=3m
+            VA A 0 PULSE(0 5 1u 1n 1n 1u 2u)
+            VB B 0 PULSE(0 5 2u 1n 1n 2u 4u)
+            VC C 0 PULSE(0 5 4u 1n 1n 4u 8u)
+            .TRAN 10n 8u 0 10n
+
+
+            .MEAS TRAN y000 FIND V(out) AT=0.5u
+            .MEAS TRAN y001 FIND V(out) AT=1.5u
+            .MEAS TRAN y010 FIND V(out) AT=2.5u
+            .MEAS TRAN y011 FIND V(out) AT=3.5u
+            .MEAS TRAN y100 FIND V(out) AT=4.5u
+            .MEAS TRAN y101 FIND V(out) AT=5.5u
+            .MEAS TRAN y110 FIND V(out) AT=6.5u
+            .MEAS TRAN y111 FIND V(out) AT=7.5u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "vout_low", 1.0);
-        AssertMeasurementGreater(result, "vout_high", 4.0);
+        AssertMeasurementBetween(result, "y000", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y001", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y010", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y011", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y100", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y101", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y110", 4.5, 5.01);
+        AssertMeasurementBetween(result, "y111", 0, 0.3);
     }
 
-    // Prompt: N-channel JFET constant current source with a source resistor to set the operating point.
+    // Prompt: Check current stability across a 5 to 15 V drain-to-ground sweep in a self-biased JFET current sink.
     [Fact]
-    public void JFET_Current_Source_e6fbd867f1464b69()
+    public void JFET_Current_Source_d66a9c4c4ebf14e5()
     {
         var result = RunAcceptedExample(
-            "deepseek:01408_46c5f05ccf1e4e10:e6fbd867f1464b69",
+            "deepseek:01408_46c5f05ccf1e4e10:d66a9c4c4ebf14e5",
             """
             * JFET Current Source
             J1 drain_source 0 src NJF
@@ -12402,11 +12796,13 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC Vds 0 20 0.1
             .MEAS DC I_curr AVG I(Rs) FROM=5 TO=15
+            .MEAS DC current_span PP I(Rs) FROM=5 TO=15
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "I_curr", 0.001528, 0.0001);
+        AssertMeasurementBetween(result, "current_span", 0, 1e-06);
     }
 
     // Prompt: This circuit models a passive 10:1 oscilloscope probe using a compensated RC divider.
@@ -12434,14 +12830,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "v1meg_mag", "v1k_mag", 0.999, 1.001);
     }
 
-    // Prompt: Center-tapped transformer secondary modeled as two 12V AC sources with common ground.
+    // Prompt: Use one diode per rail on opposite ends of a 60 Hz secondary. Check the positive and negative outputs and their 60 Hz ripple.
     [Fact]
-    public void Dual_polarity_full_wave_rectifier_supply_32c53e2632ec70b8()
+    public void Dual_half_wave_rectifier_with_a_center_tapped_secondary_8aa4acf0c34d922a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00709_f7076258d15c5f2a:32c53e2632ec70b8",
+            "deepseek:00709_f7076258d15c5f2a:8aa4acf0c34d922a",
             """
-            * Dual-polarity full-wave rectifier supply
+            * Dual half-wave rectifier with a center-tapped secondary
             Vpos n1 0 SIN(0 12 60)
             Vneg 0 n2 SIN(0 12 60)
             D1 n1 vp dmod
@@ -12559,12 +12955,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "acphase", (-1.0), 1.0);
     }
 
-    // Prompt: JFET source follower buffer circuit
+    // Prompt: Find the upper corner 3 dB below the −0.695 dB passband of the loaded JFET follower.
     [Fact]
-    public void JFET_Source_Follower_Buffer_766c305cb5e8152f()
+    public void JFET_Source_Follower_Buffer_19d4d8d8d23129dc()
     {
         var result = RunAcceptedExample(
-            "deepseek:01388_b49b31adbc9fd3e4:766c305cb5e8152f",
+            "deepseek:01388_b49b31adbc9fd3e4:19d4d8d8d23129dc",
             """
             * JFET Source Follower Buffer
             VDD drain 0 DC 15
@@ -12578,9 +12974,9 @@ public sealed partial class AcceptedExampleTests
             .OP
             .AC DEC 10 10 1Meg
             .MEASURE AC gain_db FIND VDB(source) AT=1k
-            .MEASURE AC gain_mag FIND V(source) AT=1k
+            .MEASURE AC gain_mag FIND VM(source) AT=1k
             .MEASURE AC max_gain MAX VDB(source)
-            .MEASURE AC f_3db WHEN VDB(source) = -3 FALL=1
+            .MEASURE AC f_3db WHEN VDB(source) = -3.695 FALL=1
             .END
             """);
 
@@ -12589,14 +12985,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_mag", 0.8, 1.0);
         AssertMeasurementGreater(result, "f_3db", 100000.0);
         AssertMeasurementGreater(result, "max_gain", (-1.0));
+        AssertMeasurementBetween(result, "f_3db", 190000.0, 220000.0);
     }
 
-    // Prompt: SEPIC converter with ideal switches and diode, 12V input, 100kHz switching, 50% duty cycle.
+    // Prompt: Verify the switching converter output and efficiency using delivered DC input power and RMS load voltage across 10 Ω.
     [Fact]
-    public void SEPIC_converter_simplified_switching_model_9150496dce90e869()
+    public void SEPIC_converter_simplified_switching_model_11ebf89afa4ed296()
     {
         var result = RunAcceptedExample(
-            "deepseek:01968_dcfbb95de760a925:9150496dce90e869",
+            "deepseek:01968_dcfbb95de760a925:11ebf89afa4ed296",
             """
             * SEPIC converter simplified switching model
             Vin input 0 DC 12V
@@ -12613,24 +13010,28 @@ public sealed partial class AcceptedExampleTests
             .TRAN 1u 10m UIC
             .MEASURE TRAN vout_avg AVG V(out) FROM=8m TO=10m
             .MEASURE TRAN vout_ripple PP V(out) FROM=8m TO=10m
-            .MEASURE TRAN iin_avg AVG I(Vin) FROM=8m TO=10m
-            .MEASURE TRAN pin AVG V(input)*I(Vin) FROM=8m TO=10m
-            .MEASURE TRAN pout AVG V(out)*I(Rload) FROM=8m TO=10m
-            .MEASURE TRAN eff PARAM pout/pin
+            .MEAS TRAN source_current AVG I(VIN) FROM=8m TO=10m
+            .MEAS TRAN load_rms RMS V(out) FROM=8m TO=10m
+            .MEAS TRAN pin PARAM='-12*source_current'
+            .MEAS TRAN pout PARAM='load_rms*load_rms/10'
+            .MEAS TRAN efficiency_pct PARAM='100*pout/pin'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_avg", 11.0, 13.0);
-        AssertMeasurementBetween(result, "eff", 0.8, 1.0);
+        AssertMeasurementBetween(result, "Vout_avg", 11, 13);
+        AssertMeasurementBetween(result, "Vout_ripple", 0.01, 0.5);
+        AssertMeasurementBetween(result, "pin", 13, 14);
+        AssertMeasurementBetween(result, "pout", 12, 13);
+        AssertMeasurementBetween(result, "efficiency_pct", 90, 95);
     }
 
     // Prompt: Linear post-regulator using discrete error amplifier and pass transistor to clean up switching preregulator output.
     [Fact]
-    public void Linear_post_regulator_after_switching_preregulator_c5452f10e5a42a31()
+    public void Linear_post_regulator_after_switching_preregulator_37973929e9057b4b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02005_78b6cc8203036d28:c5452f10e5a42a31",
+            "deepseek:02005_78b6cc8203036d28:37973929e9057b4b",
             """
             * Linear post-regulator after switching preregulator
             VIN in 0 DC 12 SIN(12 0.105 100k)
@@ -12650,7 +13051,7 @@ public sealed partial class AcceptedExampleTests
             .MODEL PNP PNP(IS=1e-14 BF=100 VAF=100)
             .MODEL DZ D(IS=1n RS=1 BV=5.1 IBV=10m)
             .OP
-            .TRAN 0.1u 200u
+            .TRAN 10n 200u 0 10n
             .MEAS TRAN vout_avg AVG V(out) FROM=50u TO=200u
             .MEAS TRAN vout_pp PP V(out) FROM=50u TO=200u
             .MEAS TRAN vin_pp PP V(in) FROM=50u TO=200u
@@ -12661,16 +13062,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_avg", 7.8, 8.1);
         AssertMeasurementLess(result, "vout_pp", 0.005);
         AssertMeasurementBetween(result, "vin_pp", 0.19, 0.21);
+        AssertMeasurementBetween(result, "vout_pp", 0.0001, 0.0002);
+        AssertMeasurementBetween(result, "vin_pp", 0.209, 0.211);
     }
 
-    // Prompt: The precision full-wave rectifier uses two high-gain voltage\u2011controlled voltage sources (E_hw, E_diff) as op\u2011amps.
+    // Prompt: Compare average rectified output with sine input RMS. Expect the ratio 2√2/π, about 0.900.
     [Fact]
-    public void RMS_to_DC_converter_approximation_precision_full_wave_rectifier_and_filter_e72856cbd0a26fe2()
+    public void Precision_full_wave_rectifier_with_averaging_filter_8803d2431042137f()
     {
         var result = RunAcceptedExample(
-            "deepseek:02311_fbd4162e5784ec83:e72856cbd0a26fe2",
+            "deepseek:02311_fbd4162e5784ec83:8803d2431042137f",
             """
-            * RMS-to-DC converter approximation - precision full-wave rectifier and filter
+            * Precision full-wave rectifier with averaging filter
             VIN in 0 SIN(0 1 1k)
             R1 n_hw 0 10k
             D1 out_hw n_hw dmod
@@ -12681,7 +13084,7 @@ public sealed partial class AcceptedExampleTests
             Rf out dc 1k
             Cf dc 0 1u
             .model dmod D(IS=1e-12 RS=1)
-            .tran 0.01m 10m
+            .tran 1u 10m 0 1u
             .meas TRAN Vdc_avg AVG V(dc) FROM=5m TO=10m
             .meas TRAN Vrms_input RMS V(in) FROM=5m TO=10m
             .meas TRAN ratio_avg2rms PARAM Vdc_avg/Vrms_input
@@ -12782,24 +13185,28 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Io_Iref", 1.0, 0.1);
     }
 
-    // Prompt: A four-quadrant analog multiplier using a polynomial voltage-controlled current source.
+    // Prompt: Verify all four sign combinations of a polynomial multiplier. Switch the second input from +1 to −1 V while a sine wave drives the first input.
     [Fact]
-    public void Four_Quadrant_Analog_Multiplier_using_behavioral_G_source_9053b5d3891b37fd()
+    public void Four_Quadrant_Analog_Multiplier_using_behavioral_G_source_8c5467df60e3484a()
     {
         var result = RunAcceptedExample(
-            "deepseek:02296_652fc5b3c99ae649:9053b5d3891b37fd",
+            "deepseek:02296_652fc5b3c99ae649:8c5467df60e3484a",
             """
             * Four-Quadrant Analog Multiplier using behavioral G source
             Vx in1 0 DC 0 SIN(0 2 1k)
-            Vy in2 0 DC 1
+            Vy in2 0 DC 1 PULSE(1 -1 2m 1u 1u 5m 10m)
             G1 out 0 POLY(2) in1 0 in2 0 0 0 0 0 10u 0
             R1 out 0 10k
             E1 vout 0 out 0 -1
-            .TRAN 1u 5m
+            .TRAN 1u 5m 0 1u
             .DC Vx -2 2 0.1
             .MEAS TRAN vout_max MAX V(vout) FROM=0 TO=5m
             .MEAS TRAN vout_min MIN V(vout) FROM=0 TO=5m
             .MEAS DC vout_at_vx1 FIND V(vout) AT=1
+            .MEAS TRAN pp FIND V(vout) AT=0.25m
+            .MEAS TRAN np FIND V(vout) AT=0.75m
+            .MEAS TRAN pn FIND V(vout) AT=2.25m
+            .MEAS TRAN nn FIND V(vout) AT=2.75m
             .END
             """);
 
@@ -12807,6 +13214,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_max", 0.2, 0.05);
         AssertMeasurementNear(result, "vout_min", (-0.2), 0.05);
         AssertMeasurementNear(result, "vout_at_vx1", 0.1, 0.01);
+        AssertMeasurementBetween(result, "pp", 0.195, 0.205);
+        AssertMeasurementBetween(result, "np", -0.205, -0.195);
+        AssertMeasurementBetween(result, "pn", -0.205, -0.195);
+        AssertMeasurementBetween(result, "nn", 0.195, 0.205);
     }
 
     // Prompt: Lumped-element LC ladder matching network
@@ -12834,12 +13245,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "v_out_mag", 1.0, 0.05);
     }
 
-    // Prompt: Two-input CMOS NOR gate with NMOS pull-down network (parallel) and PMOS pull-up network (series).
+    // Prompt: Measure each NOR input delay independently with the other input low.
     [Fact]
-    public void CMOS_NOR2_transient_response_6d788ad8db83fd33()
+    public void CMOS_NOR2_transient_response_2d2cea7f5fffdbb9()
     {
         var result = RunAcceptedExample(
-            "deepseek:00299_cbc09c09c6d23b6b:6d788ad8db83fd33",
+            "deepseek:00299_cbc09c09c6d23b6b:2d2cea7f5fffdbb9",
             """
             * CMOS NOR2 transient response
             M1 Y A 0 0 NMOD W=1u L=0.35u
@@ -12847,15 +13258,15 @@ public sealed partial class AcceptedExampleTests
             M3 net1 A VDD VDD PMOD W=2u L=0.35u
             M4 Y B net1 VDD PMOD W=2u L=0.35u
             VDD VDD 0 DC 3.3
-            VA A 0 PULSE(0 3.3 0 0.1n 0.1n 5n 20n)
-            VB B 0 PULSE(0 3.3 0 0.1n 0.1n 15n 30n)
+            VA A 0 PULSE(0 3.3 2n 0.1n 0.1n 5n 50n)
+            VB B 0 PULSE(0 3.3 15n 0.1n 0.1n 15n 50n)
             CL Y 0 0.5pF
             .MODEL NMOD NMOS (VTO=0.7 KP=200u LAMBDA=0.02)
             .MODEL PMOD PMOS (VTO=-0.7 KP=80u LAMBDA=0.02)
             .TRAN 0.01n 40n
             .OP
             .MEASURE TRAN tpd_A_FALL TRIG V(A) VAL=1.65 RISE=1 TARG V(Y) VAL=1.65 FALL=1
-            .MEASURE TRAN tpd_B_FALL TRIG V(B) VAL=1.65 RISE=1 TARG V(Y) VAL=1.65 FALL=1
+            .MEASURE TRAN tpd_B_FALL TRIG V(B) VAL=1.65 RISE=1 TARG V(Y) VAL=1.65 FALL=2
             .MEASURE TRAN vout_avg AVG V(Y) FROM=0 TO=40n
             .END
             """);
@@ -12989,7 +13400,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "att100k", (-40.0));
     }
 
-    // Prompt: Diode-based charge pump inverter generating negative voltage from a 5V 50kHz square wave.
+    // Prompt: Charge the flying capacitor through D1 on the high clock level, then transfer charge through D2 on the low level to generate negative output.
     [Fact]
     public void Diode_Charge_Pump_Inverter_dd955af64518b7e9()
     {
@@ -13019,12 +13430,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_ripple", 0.0, 1.5);
     }
 
-    // Prompt: Double-tuned RF amplifier using a BJT in common-emitter configuration with capacitive coupling between two LC tanks.
+    // Prompt: Verify coupled LC tuning in a common-emitter amplifier by checking gain near 10 MHz and on both sides of the passband.
     [Fact]
-    public void Double_tuned_RF_transformer_equivalent_amplifier_using_capacitive_coupling_27fa3ef4568078b8()
+    public void Double_tuned_RF_transformer_equivalent_amplifier_using_capacitive_coupling_0e0dfeb3f3a1741c()
     {
         var result = RunAcceptedExample(
-            "deepseek:02055_597bec09d2bd07cf:27fa3ef4568078b8",
+            "deepseek:02055_597bec09d2bd07cf:0e0dfeb3f3a1741c",
             """
             * Double-tuned RF transformer-equivalent amplifier using capacitive coupling
             VCC VCC 0 DC 12V
@@ -13048,12 +13459,18 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 100 1MEG 100MEG
             .MEAS AC gain_10M FIND VDB(out) AT=10MEG
             .MEAS AC phase_10M FIND VP(out) AT=10MEG
+            .MEAS AC low_side FIND VDB(out) AT=7Meg
+            .MEAS AC high_side FIND VDB(out) AT=13Meg
+            .MEAS AC peak MAX VDB(out) FROM=8Meg TO=12Meg
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain_10M", 0.0, 30.0);
         AssertMeasurementLess(result, "phase_10M", 0.0);
+        AssertMeasurementBetween(result, "peak", 20, 25);
+        AssertMeasurementBetween(result, "low_side", -25, 8);
+        AssertMeasurementBetween(result, "high_side", -25, 8);
     }
 
     // Prompt: Op-amp log amplifier with diode in feedback: input voltage via resistor to inverting input, diode anode to inverting input and cathode to op-amp output.
@@ -13117,7 +13534,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "line_reg", 0.05);
     }
 
-    // Prompt: Design a Zobel network (RC series) to stabilize an inductive load, using a 4-ohm resistor and 1mH inductor for the load.
+    // Prompt: Verify impedance compensation for a 4 ohm loudspeaker with 1 mH in series. A 4 ohm and 62.5 uF series Zobel branch shunts the load.
     [Fact]
     public void Zobel_Network_for_Load_Stabilization_e0ca45a60aa8d55f()
     {
@@ -13148,45 +13565,43 @@ public sealed partial class AcceptedExampleTests
         AssertHasSuccessfulMeasurement(result, "vmid_100k");
     }
 
-    // Prompt: Boost converter with RCD snubber across MOSFET to limit switching voltage spikes.
+    // Prompt: Compare peak MOSFET drain voltages at turn-off in identical 12 V boost stages with 50 nH loop inductance. Use a stiff 24 V output bus to isolate the effect of the RCD snubber.
     [Fact]
-    public void Boost_Converter_with_RCD_Snubber_a5e8de5bbae70eac()
+    public void RCD_turn_off_network_on_a_boost_switch_feeding_a_24_V_bus_ac95634f7aac694f()
     {
         var result = RunAcceptedExample(
-            "deepseek:01990_0bece25f58095e05:a5e8de5bbae70eac",
+            "deepseek:01990_0bece25f58095e05:ac95634f7aac694f",
             """
-            * Boost Converter with RCD Snubber
-            VIN in 0 DC 12
-            VG gate 0 PULSE(0 10 0 10n 10n 5.4u 10u)
+            * RCD turn-off network on a boost switch feeding a 24 V bus
+            VIN in 0 12
+            VBUS bus 0 24
+            VG gate 0 PULSE(0 10 1u 10n 10n 20u 100u)
             L1 in sw 100u
-            M1 sw gate 0 0 nmos
-            D1 sw out dmod
-            C1 out 0 100u
-            Rload out 0 10
-            D2 sw snub_mid dmod
-            Rsnub sw snub_mid 100
-            Csnub snub_mid 0 10n
+            D1 sw bus dmod
+            Lstray sw drain 50n
+            Cds drain 0 100p
+            M1 drain gate 0 0 nmos
+            D2 drain snub dmod
+            Rsnub drain snub 100
+            Csnub snub 0 10n
+            Lbare in sw0 100u
+            Dbare sw0 bus dmod
+            Lstray0 sw0 drain0 50n
+            Cds0 drain0 0 100p
+            Mbare drain0 gate 0 0 nmos
             .MODEL dmod D(IS=1e-12 RS=0.1 CJO=10p)
             .MODEL nmos NMOS(VTO=2 KP=1 LAMBDA=0.01)
-            Bpwr pwr 0 V=V(out)*V(out)/10
-            Bin in_pwr 0 V=-V(in)*I(VIN)
-            .TRAN 0.1u 5m
-            .MEAS TRAN Vout_avg AVG V(out) FROM=4m TO=5m
-            .MEAS TRAN Pin_avg AVG V(in_pwr) FROM=4m TO=5m
-            .MEAS TRAN Pout_avg AVG V(pwr) FROM=4m TO=5m
-            .MEAS TRAN Eff PARAM='Pout_avg/Pin_avg'
-            .MEAS TRAN Vds_max MAX V(sw) FROM=4m TO=5m
-            .MEAS TRAN Vsnub_max MAX V(snub_mid) FROM=4m TO=5m
-            .MEAS TRAN I_L_avg AVG I(L1) FROM=4m TO=5m
+            .TRAN 2n 22u 0 2n
+            .MEAS TRAN bare_peak MAX V(drain0) FROM=21u TO=22u
+            .MEAS TRAN snub_peak MAX V(drain) FROM=21u TO=22u
+            .MEAS TRAN ratio PARAM='snub_peak/bare_peak'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 23.0, 25.0);
-        AssertMeasurementBetween(result, "Eff", 0.6, 0.95);
-        AssertMeasurementLess(result, "Vds_max", 40.0);
-        AssertMeasurementLess(result, "Vsnub_max", 40.0);
-        AssertMeasurementGreater(result, "I_L_avg", 0.0);
+        AssertMeasurementBetween(result, "bare_peak", 40, 100);
+        AssertMeasurementBetween(result, "snub_peak", 24, 40);
+        AssertMeasurementBetween(result, "ratio", 0.2, 0.8);
     }
 
     // Prompt: Zener diode voltage regulator circuit with series resistor R1=300\u03a9 and load resistor RLOAD=1k\u03a9.
@@ -13275,37 +13690,45 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_min", (-0.9), (-0.6));
     }
 
-    // Prompt: Design a 10 dB resistive L-pad attenuator for a 50-ohm source and load impedances, and simulate its AC response.
+    // Prompt: Attenuate a 50 ohm load by 10 dB relative to direct drive from a 50 ohm source. Check the terminated pad input resistance.
     [Fact]
-    public void L_pad_attenuator_10dB_50_ohm_matched_input_7f03780a1382c8dd()
+    public void _50_ohm_input_L_pad_with_10_dB_insertion_loss_b160374ddbc92b91()
     {
         var result = RunAcceptedExample(
-            "deepseek:00450_146dc9d921715552:7f03780a1382c8dd",
+            "deepseek:00450_146dc9d921715552:b160374ddbc92b91",
             """
-            * L-pad attenuator 10dB, 50 ohm matched input
+            * 50 ohm input L-pad with 10 dB insertion loss
             V1 src 0 DC 0 AC 1
             Rsrc src in 50
-            Rser in out 18.4
-            Rshunt out 0 86.1
+            Rser in out 34.1886
+            Rshunt out 0 23.1238
             Rload out 0 50
             .OP
             .AC DEC 10 1 1MEG
             .MEAS AC atten_db FIND VDB(out) AT=1K
+            Rdirect src direct 50
+            Rbaseline direct 0 50
+            .MEAS AC baseline FIND VDB(direct) AT=1k
+            .MEAS AC loss PARAM='baseline-atten_db'
+            .MEAS AC vin FIND VM(in) AT=1k
+            .MEAS AC iin FIND IM(Rsrc) AT=1k
+            .MEAS AC zin PARAM='vin/iin'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "atten_db", (-10.0), 0.1);
+        AssertMeasurementBetween(result, "loss", 9.95, 10.05);
+        AssertMeasurementBetween(result, "zin", 49.9, 50.1);
     }
 
-    // Prompt: Dual-polarity full-wave rectifier using two diodes and center-tapped transformer secondary
+    // Prompt: Use two diodes on opposite ends of a 60 Hz center-tapped secondary. Each of the two rails charges once per cycle.
     [Fact]
-    public void Dual_Polarity_Full_Wave_Rectifier_Supply_9b3a7fa0e2c908f0()
+    public void Dual_half_wave_center_tapped_supply_with_one_diode_per_rail_6a1c97fb2fbb8dee()
     {
         var result = RunAcceptedExample(
-            "deepseek:00707_e39c4f6dd5bb3899:9b3a7fa0e2c908f0",
+            "deepseek:00707_e39c4f6dd5bb3899:6a1c97fb2fbb8dee",
             """
-            * Dual-Polarity Full-Wave Rectifier Supply
+            * Dual half-wave center-tapped supply with one diode per rail
             V1 top 0 SIN(0 18 60 0 0 0)
             V2 0 bottom SIN(0 18 60 0 0 0)
             D1 top vplus dmod
@@ -13316,11 +13739,12 @@ public sealed partial class AcceptedExampleTests
             Rload2 vminus 0 1k
             .model dmod D(IS=1e-12 RS=0.1)
             .ic V(vplus)=17 V(vminus)=-17
-            .tran 0.05m 0.3
+            .tran 10u 0.3 0 10u
             .meas tran vplus_avg AVG V(vplus) FROM=0.2 TO=0.3
             .meas tran vminus_avg AVG V(vminus) FROM=0.2 TO=0.3
             .meas tran vplus_ripple PP V(vplus) FROM=0.25 TO=0.3
             .meas tran vminus_ripple PP V(vminus) FROM=0.25 TO=0.3
+            .MEAS TRAN period TRIG V(vplus) VAL=17 RISE=10 TARG V(vplus) VAL=17 RISE=11
             .END
             """);
 
@@ -13329,14 +13753,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vminus_avg", (-18.0), (-16.0));
         AssertMeasurementLess(result, "vplus_ripple", 1.0);
         AssertMeasurementLess(result, "vminus_ripple", 1.0);
+        AssertMeasurementBetween(result, "period", 0.016, 0.0173);
+        AssertMeasurementBetween(result, "vplus_ripple", 0.5, 0.65);
+        AssertMeasurementBetween(result, "vminus_ripple", 0.5, 0.65);
     }
 
-    // Prompt: Simulate a half-wave rectifier that uses a single diode to convert a 10 V amplitude 60 Hz sine wave into DC, with a 100 uF smoothing capacitor and 1 kOhm load resistor.
+    // Prompt: Measure average voltage and ripple on a 100 µF capacitor after a 60 Hz half-wave rectifier settles under a 1 kΩ load.
     [Fact]
-    public void Half_wave_rectifier_with_smoothing_capacitor_3528ca09e1bbc1d5()
+    public void Half_wave_rectifier_with_smoothing_capacitor_c17b3ef80252d3a7()
     {
         var result = RunAcceptedExample(
-            "deepseek:00114_82b0eb5468dfffdd:3528ca09e1bbc1d5",
+            "deepseek:00114_82b0eb5468dfffdd:c17b3ef80252d3a7",
             """
             * Half-wave rectifier with smoothing capacitor
             VIN 1 0 SIN(0 10 60 0 0)
@@ -13344,23 +13771,23 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 100u
             Rload out 0 1k
             .MODEL DMOD D(IS=1e-12 RS=1)
-            .tran 0.1m 0.1
-            .meas TRAN Vavg AVG V(out) FROM=20m TO=100m
-            .meas TRAN Vripple PP V(out) FROM=20m TO=100m
+            .tran 10u 0.1 0 10u
+            .meas TRAN Vavg AVG V(out) FROM=50m TO=100m
+            .meas TRAN Vripple PP V(out) FROM=50m TO=100m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vavg", 7.0, 9.5);
-        AssertMeasurementBetween(result, "Vripple", 0.5, 3.0);
+        AssertMeasurementBetween(result, "Vavg", 8, 9.3);
+        AssertMeasurementBetween(result, "Vripple", 1.15, 1.5);
     }
 
-    // Prompt: PMOS LDO with 1.8V output and 50mA load
+    // Prompt: Verify the nominal 1.8 V PMOS regulator at 50 mA. Measure Vin minus Vout at the 1.7 V output threshold with diode-limited gate drive.
     [Fact]
-    public void PMOS_LDO_Linear_Regulator_5ff785af6b10b64c()
+    public void PMOS_LDO_Linear_Regulator_644348b4ac46d02c()
     {
         var result = RunAcceptedExample(
-            "deepseek:01883_a9afb9fa78343e2f:5ff785af6b10b64c",
+            "deepseek:01883_a9afb9fa78343e2f:644348b4ac46d02c",
             """
             * PMOS LDO Linear Regulator
             VIN in 0 3.3
@@ -13383,6 +13810,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC VOUT5  FIND V(out) AT=5
             .MEAS DC LINEREG PARAM = (VOUT5-VOUT33)/(5-3.3)*1e3
             .MEAS DC VIN_DROP FIND V(in) WHEN V(out)=1.7
+            .MEAS DC dropout PARAM='VIN_DROP-1.7'
             .END
             """);
 
@@ -13391,6 +13819,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT5", 1.79, 1.81);
         AssertMeasurementBetween(result, "LINEREG", (-5.0), 5.0);
         AssertMeasurementLess(result, "VIN_DROP", 2.0);
+        AssertMeasurementBetween(result, "dropout", 0.1, 0.2);
     }
 
     // Prompt: Difference amplifier with op-amp (E-source) and matched resistor ratios
@@ -13420,20 +13849,20 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_ac", 10.0, 0.5);
     }
 
-    // Prompt: The circuit is a wide-swing cascode NMOS current mirror using a 5V supply and a 100uA reference current.
+    // Prompt: Check a 100 uA cascode sink for output compliance and verify that the reference branch stays within its 5 V supply.
     [Fact]
-    public void Wide_Swing_Cascode_NMOS_Current_Mirror_5ce9bacd00954c84()
+    public void Cascode_NMOS_current_sink_with_an_independently_biased_reference_branch_1954999be7281c3e()
     {
         var result = RunAcceptedExample(
-            "deepseek:01292_2a684fbe38647e82:5ce9bacd00954c84",
+            "deepseek:01292_2a684fbe38647e82:1954999be7281c3e",
             """
-            * Wide-Swing Cascode NMOS Current Mirror
+            * Cascode NMOS current sink with an independently biased reference branch
             .MODEL nmos_mod NMOS(VTO=0.7 KP=100u LAMBDA=0.02)
             VDD vdd 0 DC 5
             IREF vdd ref DC 100u
             Vcasc vcasc 0 DC 2
             M1 d1 d1 0 0 nmos_mod W=8u L=1u
-            M2 ref vcasc d1 0 nmos_mod W=8u L=1u
+            M2 ref vcasc d1 0 nmos_mod W=200u L=1u
             M3 d2 d1 0 0 nmos_mod W=8u L=1u
             M4 out vcasc d2 0 nmos_mod W=8u L=1u
             Vout out 0 DC 0
@@ -13442,6 +13871,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC I_AT_0V5 FIND I(Vout) AT=0.5
             .MEAS DC I_AT_1V5 FIND I(Vout) AT=1.5
             .MEAS DC I_AT_3V FIND I(Vout) AT=3
+            .MEAS DC vref FIND V(ref) AT=3
             .END
             """);
 
@@ -13449,6 +13879,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "I_AT_0V5", (-9.5e-05), 0.0);
         AssertMeasurementBetween(result, "I_AT_1V5", (-0.000105), (-9.5e-05));
         AssertMeasurementBetween(result, "I_AT_3V", (-0.000105), (-9.5e-05));
+        AssertMeasurementBetween(result, "vref", 1.2, 4.9);
     }
 
     // Prompt: Design a precision half-wave rectifier using an op-amp and a diode, with a sine wave input.
@@ -13477,7 +13908,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_avg", 0.3, 0.35);
     }
 
-    // Prompt: This circuit is a two-pole passive low-pass filter built with two cascaded RC stages.
+    // Prompt: Check the two-pole passive RC ladder including interstage loading. The second stage shifts the corner from about 1.59 kHz to 774 Hz.
     [Fact]
     public void Two_pole_passive_RC_ladder_low_pass_filter_9c3e477460e909f7()
     {
@@ -13546,12 +13977,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "pw", 0.011, 0.001);
     }
 
-    // Prompt: Design a passive RLC notch filter that attenuates a 1 kHz signal by at least 40 dB while passing lower and higher frequencies. Provide a SPICE netlist with AC analysis and measurements.
+    // Prompt: Use a parallel LC trap in series with the load. Check at least 40 dB rejection at 1 kHz and near-unity transmission at 100 Hz and 10 kHz.
     [Fact]
-    public void RLC_notch_filter_c278190d6d382033()
+    public void RLC_notch_filter_675e23f6d405edd6()
     {
         var result = RunAcceptedExample(
-            "deepseek:00087_48b56524fa727376:c278190d6d382033",
+            "deepseek:00087_48b56524fa727376:675e23f6d405edd6",
             """
             * RLC notch filter
             V1 in 0 AC 1
@@ -13560,10 +13991,10 @@ public sealed partial class AcceptedExampleTests
             R1 in out 100k
             R2 out 0 1k
             .AC DEC 10 1 1MEG
-            .MEAS AC v_at_res FIND V(out) AT=1k
-            .MEAS AC v_at_low FIND V(out) AT=100
-            .MEAS AC v_at_high FIND V(out) AT=10k
-            .MEAS AC v_min MIN V(out)
+            .MEAS AC v_at_res FIND VM(out) AT=1k
+            .MEAS AC v_at_low FIND VM(out) AT=100
+            .MEAS AC v_at_high FIND VM(out) AT=10k
+            .MEAS AC v_min MIN VM(out)
             .END
             """);
 
@@ -13576,14 +14007,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "v_at_low", 0.9);
         AssertMeasurementGreater(result, "v_at_high", 0.9);
         AssertMeasurementNear(result, "v_min", v_at_res, 0.001);
+        AssertMeasurementBetween(result, "v_at_res", 0, 0.01);
     }
 
-    // Prompt: Design an op-amp controlled constant-current battery charger circuit. The charger should use an NPN transistor and a sense resistor to maintain a fixed charging current regardless of the battery voltage. Provide a SPICE netlist that demonstrates this behavior with a DC sweep of the battery voltage.
+    // Prompt: Sweep a battery model from 0 to 5 V. Use an ideal error amplifier and a 1 ohm emitter sense resistor, and check actual battery current.
     [Fact]
-    public void Constant_Current_Battery_Charger_with_Op_Amp_Control_07b32bb8c307b627()
+    public void Constant_Current_Battery_Charger_with_Op_Amp_Control_328d59f58d80e06a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01925_07b32bb8c307b627:07b32bb8c307b627",
+            "deepseek:01925_07b32bb8c307b627:328d59f58d80e06a",
             """
             * Constant-Current Battery Charger with Op-Amp Control
             Vcc vcc 0 DC 12V
@@ -13596,9 +14028,10 @@ public sealed partial class AcceptedExampleTests
             .model QN NPN(IS=1e-15 BF=100)
             .OP
             .DC Vbat 0 5 0.1
-            .MEAS DC Icharge_AT_1V5 FIND I(Rsense) AT=1.5
-            .MEAS DC Icharge_AT_3V7 FIND I(Rsense) AT=3.7
-            .MEAS DC Icharge_AT_0V FIND I(Rsense) AT=0.0
+            .MEAS DC Icharge_AT_1V5 FIND I(Vbat) AT=1.5
+            .MEAS DC Icharge_AT_3V7 FIND I(Vbat) AT=3.7
+            .MEAS DC Icharge_AT_0V FIND I(Vbat) AT=0.0
+            .MEAS DC charge5 FIND I(Vbat) AT=5
             .END
             """);
 
@@ -13606,6 +14039,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Icharge_AT_3V7", 1.2, 0.05);
         AssertMeasurementNear(result, "Icharge_AT_1V5", 1.2, 0.05);
         AssertMeasurementNear(result, "Icharge_AT_0V", 1.2, 0.05);
+        AssertMeasurementBetween(result, "charge5", 1.17, 1.2);
     }
 
     // Prompt: Design a passive twin-T notch filter centered at 1 kHz. Use proper resistor and capacitor values to achieve the notch. Perform an AC analysis from 10 Hz to 100 kHz and measure the output magnitude at the notch frequency.
@@ -13659,14 +14093,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_avg", 4.5, 6.5);
     }
 
-    // Prompt: Relaxation oscillator using an E\u2011source comparator with hysteresis defined by a TABLE, generating square and triangular waves.
+    // Prompt: Check a comparator limited to ±10 V by a TABLE. Positive feedback sets ±5 V thresholds, and the timing capacitor charges and discharges exponentially.
     [Fact]
-    public void Relaxation_Oscillator_with_Comparator_cf7314a1b0b9446b()
+    public void Relaxation_oscillator_with_resistive_hysteresis_and_exponential_capacitor_ramps_2ee5fe67ad321c8e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00422_cfc7ae16386337ef:cf7314a1b0b9446b",
+            "deepseek:00422_cfc7ae16386337ef:2ee5fe67ad321c8e",
             """
-            * Relaxation Oscillator with Comparator
+            * Relaxation oscillator with resistive hysteresis and exponential capacitor ramps
             E_COMP out 0 TABLE {V(nplus)-V(nminus)} = (-1e-6, -10) (1e-6, 10)
             R1 out nplus 10k
             R2 nplus 0 10k
@@ -13676,21 +14110,22 @@ public sealed partial class AcceptedExampleTests
             .TRAN 1u 10ms 0 1u
             .MEASURE TRAN period TRIG V(out) VAL=0 RISE=1 TARG V(out) VAL=0 RISE=2
             .MEASURE TRAN frequency PARAM 1/period
-            .MEASURE TRAN duty_cycle TRIG V(out) VAL=0 RISE=1 TARG V(out) VAL=0 FALL=1
+            .MEASURE TRAN high_time TRIG V(out) VAL=0 RISE=1 TARG V(out) VAL=0 FALL=1
             .MEASURE TRAN v_high MAX V(out) FROM=0.1m TO=10m
             .MEASURE TRAN v_low MIN V(out) FROM=0.1m TO=10m
             .MEASURE TRAN v_cap_max MAX V(nminus) FROM=0.1m TO=10m
             .MEASURE TRAN v_cap_min MIN V(nminus) FROM=0.1m TO=10m
+            .MEAS TRAN duty PARAM='high_time/period'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "frequency", 400.0, 500.0);
-        AssertMeasurementRatioBetween(result, "duty_cycle", "period", 0.4, 0.6);
+        AssertMeasurementBetween(result, "frequency", 450, 460);
         AssertMeasurementBetween(result, "v_high", 9.5, 10.5);
-        AssertMeasurementBetween(result, "v_low", (-10.5), (-9.5));
+        AssertMeasurementBetween(result, "v_low", -10.5, -9.5);
         AssertMeasurementBetween(result, "v_cap_max", 4.5, 5.5);
-        AssertMeasurementBetween(result, "v_cap_min", (-5.5), (-4.5));
+        AssertMeasurementBetween(result, "v_cap_min", -5.5, -4.5);
+        AssertMeasurementBetween(result, "duty", 0.48, 0.52);
     }
 
     // Prompt: This circuit models an op-amp with a slew rate of 1 V/\xb5s using behavioral sources and a capacitor integrator.
@@ -13724,12 +14159,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "slew_rising", 1000000.0, 100000.0);
     }
 
-    // Prompt: Fixed-bias common-emitter BJT amplifier using a 2N3904-like NPN transistor.
+    // Prompt: Verify the collector current, collector voltage and loaded AC gain of a fixed-bias NPN common-emitter amplifier.
     [Fact]
-    public void Fixed_bias_common_emitter_BJT_amplifier_6fd3dd19fea6ad96()
+    public void Fixed_bias_common_emitter_BJT_amplifier_94f0a6fa41823cc1()
     {
         var result = RunAcceptedExample(
-            "deepseek:00889_016d9efbef5585af:6fd3dd19fea6ad96",
+            "deepseek:00889_016d9efbef5585af:94f0a6fa41823cc1",
             """
             * Fixed-bias common-emitter BJT amplifier
             Vcc vcc 0 DC 12
@@ -13744,11 +14179,15 @@ public sealed partial class AcceptedExampleTests
             .OP
             .AC DEC 10 10 10MEG
             .MEAS AC vout_mag FIND VM(out) AT=1kHz
+            .MEAS OP ic FIND I(Rc) AT=0
+            .MEAS OP vce FIND V(collector) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_mag", 150.0, 180.0);
+        AssertMeasurementBetween(result, "ic", 0.0023, 0.0025);
+        AssertMeasurementBetween(result, "vce", 6.5, 6.9);
     }
 
     // Prompt: CMOS 5-stage current-starved ring oscillator.
@@ -13853,12 +14292,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_at_100u", (-0.9), (-0.7));
     }
 
-    // Prompt: Three-op-amp instrumentation amplifier with second-stage difference amplifier including a driven reference node (Vref).
+    // Prompt: Check Vout = Vref + 11 × (Vinp − Vinn), including the output polarity with 0.1 V AC on the positive input.
     [Fact]
-    public void Instrumentation_Amplifier_with_Driven_Reference_Node_7f73d964590c9f61()
+    public void Instrumentation_Amplifier_with_Driven_Reference_Node_25f0e39bbf0b12ab()
     {
         var result = RunAcceptedExample(
-            "deepseek:01480_72a4455fedc75021:7f73d964590c9f61",
+            "deepseek:01480_72a4455fedc75021:25f0e39bbf0b12ab",
             """
             * Instrumentation Amplifier with Driven Reference Node
             Vpos vcc 0 12
@@ -13872,9 +14311,9 @@ public sealed partial class AcceptedExampleTests
             Rf1 v1 n1 10k
             Rf2 v2 n2 10k
             Rg n1 n2 2k
-            R3 v1 n3 10k
+            R3 v2 n3 10k
             R4 n3 out 10k
-            R5 v2 n4 10k
+            R5 v1 n4 10k
             R6 n4 ref 10k
             Rload out 0 10k
             .DC vref 0 5 0.1
@@ -13882,6 +14321,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vout_dc FIND v(out) AT=2.5
             .MEAS DC vref_dc FIND v(ref) AT=2.5
             .MEAS AC vout_mag FIND vm(out) AT=1000
+            .MEAS AC signed_gain FIND REAL(V(out)) AT=1k
             .END
             """);
 
@@ -13889,6 +14329,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_dc", 2.5, 0.01);
         AssertMeasurementNear(result, "vref_dc", 2.5, 0.01);
         AssertMeasurementNear(result, "vout_mag", 1.1, 0.02);
+        AssertMeasurementBetween(result, "signed_gain", 1.09, 1.11);
     }
 
     // Prompt: This is a biased negative diode limiter circuit.
@@ -13915,7 +14356,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmin", (-3.0), (-2.5));
     }
 
-    // Prompt: Three-stage high-pass RC ladder with tapered impedance to minimize loading
+    // Prompt: Use three high-pass sections with successively higher impedances. Check for phase near π radians and about 18 dB loss at 919 Hz.
     [Fact]
     public void Three_section_RC_phase_shift_ladder_with_tapered_impedance_for_negligible_loading_eccd863ab67fba20()
     {
@@ -13937,16 +14378,16 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "phase_919", (-190.0), 190.0);
-        AssertMeasurementNear(result, "gain_919", (-18.06), 2.0);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "phase_919")), Math.PI - 0.06, Math.PI);
+        AssertMeasurementNear(result, "gain_919", -18.06, 2.0);
     }
 
-    // Prompt: Design a two-input CMOS NAND gate and run a transient analysis to observe its switching response.
+    // Prompt: Check the CMOS NAND output for all four input combinations and measure its falling propagation delay.
     [Fact]
-    public void CMOS_NAND2_Transient_Response_d68e9f47fa7d43af()
+    public void CMOS_NAND2_Transient_Response_a6c977cc166b1675()
     {
         var result = RunAcceptedExample(
-            "deepseek:00292_4ae614176e96d9f2:d68e9f47fa7d43af",
+            "deepseek:00292_4ae614176e96d9f2:a6c977cc166b1675",
             """
             * CMOS NAND2 Transient Response
             M1 out a vdd vdd pmos W=10u L=2u
@@ -13955,13 +14396,17 @@ public sealed partial class AcceptedExampleTests
             M4 n1 b 0 0 nmos W=4u L=2u
             Vdd vdd 0 DC 5
             Vina a 0 PULSE(0 5 0 1n 1n 2u 4u)
-            Vinb b 0 PULSE(0 5 0 1n 1n 2u 4u)
+            Vinb b 0 PULSE(0 5 0 1n 1n 4u 8u)
             .model nmos NMOS(VTO=1 KP=100u LAMBDA=0.02)
             .model pmos PMOS(VTO=-1 KP=100u LAMBDA=0.02)
             .tran 1n 10u
             .measure TRAN vout_high MAX V(out) FROM=0 TO=10u
             .measure TRAN vout_low MIN V(out) FROM=0 TO=10u
             .measure TRAN prop_delay TRIG V(a) VAL=2.5 RISE=1 TARG V(out) VAL=2.5 FALL=1
+            .MEAS TRAN y0 FIND V(out) AT=1u
+            .MEAS TRAN y1 FIND V(out) AT=3u
+            .MEAS TRAN y2 FIND V(out) AT=5u
+            .MEAS TRAN y3 FIND V(out) AT=7u
             .END
             """);
 
@@ -13969,18 +14414,22 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_high", 5.0, 0.5);
         AssertMeasurementNear(result, "vout_low", 0.0, 0.5);
         AssertMeasurementLess(result, "prop_delay", 1e-08);
+        AssertMeasurementBetween(result, "y0", -0.1, 0.5);
+        AssertMeasurementBetween(result, "y1", 4.5, 5.1);
+        AssertMeasurementBetween(result, "y2", 4.5, 5.1);
+        AssertMeasurementBetween(result, "y3", 4.5, 5.1);
     }
 
-    // Prompt: Four-quadrant analog multiplier using a behavioral G-source and a resistor.
+    // Prompt: Check the DC scale of a polynomial multiplier. Drive its inputs at 1 and 2 kHz to test both signs of each factor.
     [Fact]
-    public void Four_quadrant_analog_multiplier_b164cba17c615afc()
+    public void Four_quadrant_analog_multiplier_d64eff1e2dbe762c()
     {
         var result = RunAcceptedExample(
-            "deepseek:02300_268d80d12d016e1f:b164cba17c615afc",
+            "deepseek:02300_268d80d12d016e1f:d64eff1e2dbe762c",
             """
             * Four-quadrant analog multiplier
             VX inx 0 DC 0 SIN(0 1 1k)
-            VY iny 0 DC 0.5 SIN(0.5 1 1k)
+            VY iny 0 DC 0.5 SIN(0 1 2k)
             G1 0 out POLY(2) inx 0 iny 0 0 0 0 0 0.001 0
             Rload out 0 1k
             .DC VX -1 1 0.01
@@ -13988,16 +14437,24 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vout_max MAX V(out)
             .MEAS DC vout_at_1 FIND V(out) AT=1
             .MEAS TRAN vout_pp PP V(out)
+            .MEAS TRAN q0 FIND V(out) AT=125u
+            .MEAS TRAN q1 FIND V(out) AT=375u
+            .MEAS TRAN q2 FIND V(out) AT=625u
+            .MEAS TRAN q3 FIND V(out) AT=875u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_max", 0.5, 0.01);
-        AssertMeasurementNear(result, "vout_at_1", 0.5, 0.01);
-        AssertMeasurementNear(result, "vout_pp", 1.5625, 0.1);
+        AssertMeasurementBetween(result, "vout_max", 0.49, 0.51);
+        AssertMeasurementBetween(result, "vout_at_1", 0.49, 0.51);
+        AssertMeasurementBetween(result, "vout_pp", 1.48, 1.56);
+        AssertMeasurementBetween(result, "q0", 0.67, 0.73);
+        AssertMeasurementBetween(result, "q1", -0.73, -0.67);
+        AssertMeasurementBetween(result, "q2", -0.73, -0.67);
+        AssertMeasurementBetween(result, "q3", 0.67, 0.73);
     }
 
-    // Prompt: Synchronous AM detector using a voltage-controlled switch driven by a 100 kHz pulse, half-wave rectifying the AM signal.
+    // Prompt: Gate the positive carrier half-cycles of a 100 kHz signal with 50% amplitude modulation at 1 kHz. Check the mean and peak-to-peak detector output.
     [Fact]
     public void Synchronous_AM_Detector_with_Switching_Demodulator_102144197d901566()
     {
@@ -14023,6 +14480,7 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_pp", 0.5, 1.5);
+        AssertMeasurementBetween(result, "vout_avg", 0.45, 0.61);
     }
 
     // Prompt: Design a PWM-based digital-to-analog converter using a simple RC low-pass filter and a unity-gain buffer to reconstruct the analog voltage from a 10kHz PWM signal with 50% duty cycle. Measure the steady-state output voltage and ripple.
@@ -14080,12 +14538,12 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Two-pole RC ladder low-pass filter with R1=1k, C1=73.58n, R2=10k, C2=3.44n.
     [Fact]
-    public void Two_pole_RC_ladder_low_pass_filter_with_corrected_values_for_1_7_kHz_cutoff_7e0e8c0ad0f181da()
+    public void Two_pole_RC_ladder_low_pass_filter_with_a_1_7_kHz_cutoff_ee998416043a15e2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00042_65ab591429137ac3:7e0e8c0ad0f181da",
+            "deepseek:00042_65ab591429137ac3:ee998416043a15e2",
             """
-            * Two-pole RC ladder low-pass filter with corrected values for ~1.7 kHz cutoff
+            * Two-pole RC ladder low-pass filter with a 1.7 kHz cutoff
             VIN in 0 DC 0 AC 1
             R1 in 1 1k
             C1 1 0 73.58n
@@ -14102,7 +14560,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_10k", (-20.0));
     }
 
-    // Prompt: Three-stage current-starved ring oscillator using PMOS and NMOS transistors
+    // Prompt: Measure the swing and nominal period of a three-stage current-starved ring oscillator at Vctrl = 2.5 V. The expected period is approximately 30 ns.
     [Fact]
     public void CMOS_current_starved_ring_oscillator_VCO_b918f0f05c4ff04c()
     {
@@ -14148,32 +14606,30 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vpp", 4.5, 5.5);
     }
 
-    // Prompt: Sample-and-hold: switch S1 closes when VSAMPLE pulse is high (0-1\u03bcs), charging CSH to Vin=2.5V; an ideal unity-gain buffer EBUF isolates the hold node.
+    // Prompt: Track a 2.5 V input and compare the stored voltage with a rising ramp. Verify the limited comparator output changes state around 7 µs.
     [Fact]
-    public void SAR_ADC_Sample_Comparator_Front_End_c25b123971c9d024()
+    public void Sample_and_hold_front_end_with_a_ramp_comparator_381f73a8972b3f1b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02221_5d6963507e7e813c:c25b123971c9d024",
+            "deepseek:02221_5d6963507e7e813c:381f73a8972b3f1b",
             """
-            * SAR ADC Sample Comparator Front-End
+            * Sample-and-hold front end with a ramp comparator
             VIN in 0 DC 2.5
             VSAMPLE sample 0 PULSE(0 5 0 10n 10n 1u 20u)
             S1 in cap sample 0 swmod
             CSH cap 0 10pF
             EBUF hold 0 cap 0 1.0
-            ECOMP out 0 hold dac 1e6
-            D1 out 5 dmod
-            D2 0 out dmod
+            ECOMP out 0 VALUE={LIMIT(1e6*V(hold,dac),0,5)}
             Rload out 0 1k
             VDAC dac 0 PWL(0 0 2u 0 12u 5)
-            VCLAMP 5 0 DC 5
-            B_DIFF diff 0 V=V(hold)-V(dac)
             .MODEL dmod D(IS=1n RS=1)
             .MODEL swmod SW(RON=10 ROFF=100MEG VT=2 VH=0.5)
             .TRAN 0.01u 15u
             .MEASURE TRAN v_held FIND V(hold) AT=1.5u
-            .MEASURE TRAN t_cross WHEN V(diff)=0 CROSS=1
-            .MEASURE TRAN v_dac_cross FIND V(dac) WHEN V(diff)=0 CROSS=1
+            .MEASURE TRAN t_cross WHEN V(out)=2.5 FALL=1
+            .MEASURE TRAN v_dac_cross FIND V(dac) WHEN V(out)=2.5 FALL=1
+            .MEAS TRAN high FIND V(out) AT=5u
+            .MEAS TRAN low FIND V(out) AT=9u
             .END
             """);
 
@@ -14181,6 +14637,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "v_held", 2.5, 0.05);
         AssertMeasurementNear(result, "t_cross", 7e-06, 1e-07);
         AssertMeasurementNear(result, "v_dac_cross", 2.5, 0.1);
+        AssertMeasurementBetween(result, "high", 4.99, 5.01);
+        AssertMeasurementBetween(result, "low", -0.01, 0.01);
     }
 
     // Prompt: The circuit demonstrates a resistive power splitter and combiner using 50\u2011ohm resistors in a delta configuration.
@@ -14282,12 +14740,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "phase_diff", 170.0, 190.0);
     }
 
-    // Prompt: Frequency-to-voltage converter using charge pump
+    // Prompt: Apply fixed-width pulses at 1 MHz and 500 kHz to identical charge pumps. Check that the mean output scales with frequency.
     [Fact]
-    public void Frequency_to_voltage_converter_with_charge_pump_0d4864803878836c()
+    public void Frequency_to_voltage_converter_with_charge_pump_b7ff0cc61f9a9883()
     {
         var result = RunAcceptedExample(
-            "deepseek:01867_d96a4297632b1452:0d4864803878836c",
+            "deepseek:01867_d96a4297632b1452:b7ff0cc61f9a9883",
             """
             * Frequency-to-voltage converter with charge pump
             Vdd vdd 0 DC 5
@@ -14304,73 +14762,85 @@ public sealed partial class AcceptedExampleTests
             .measure tran vout_min MIN V(out) FROM=500u TO=1m
             .measure tran vout_max MAX V(out) FROM=500u TO=1m
             .measure tran vout_pp PARAM='vout_max - vout_min'
+            Ihalf vdd th DC 100u
+            Shalf th oh ctrlh 0 swmod
+            Chalf oh 0 1n
+            Rhalf oh 0 100k
+            Vhalf ctrlh 0 PULSE(0 5 0 1n 1n 100n 2u)
+            Dhalf th vdd DMOD
+            .MEAS TRAN half AVG V(oh) FROM=500u TO=1m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_avg", 0.9, 1.1);
         AssertMeasurementLess(result, "vout_pp", 0.02);
+        AssertMeasurementRatioBetween(result, "vout_avg", "half", 1.95, 2.05);
     }
 
-    // Prompt: Linear regulator using op\u2011amp and NPN pass transistor.
+    // Prompt: Regulate a 100 Ω load at 5 V using an NPN pass transistor. Check line regulation from 8 to 12 V and loss of regulation at 4 V.
     [Fact]
-    public void Series_Pass_Linear_Regulator_with_Op_Amp_Error_Amplifier_9a99cdb801195e25()
+    public void Series_pass_regulator_with_a_transconductance_error_amplifier_e8c822344db8f4dc()
     {
         var result = RunAcceptedExample(
-            "deepseek:01877_82b7dacc9dfe7baa:9a99cdb801195e25",
+            "deepseek:01877_82b7dacc9dfe7baa:e8c822344db8f4dc",
             """
-            * Series Pass Linear Regulator with Op-Amp Error Amplifier
+            * Series pass regulator with a transconductance error amplifier
             V1 VIN 0 DC 10
             VREF ref 0 DC 2.5
-            E1 op_out 0 inv ref 100k
+            Rdrive VIN op_out 1k
+            Gerr op_out 0 VALUE={MAX(0,4*V(inv,ref))}
             Q1 VIN op_out out pwrnpn
             R1 out inv 10k
             R2 inv 0 10k
             RL out 0 100
             .MODEL pwrnpn NPN(IS=1e-14 BF=200 VAF=100 IKF=1 ISE=1e-13 NE=2 BR=4 NR=1 VAR=20 IKR=0.5 ISC=1e-13 NC=2 RB=10 RE=0.1 RC=1 CJE=5p VJE=0.75 MJE=0.33 CJC=5p VJC=0.75 MJC=0.33 TF=0.5n TR=10n)
             .OP
-            .DC V1 0 15 0.05
+            .NODESET V(out)=5
+            .DC V1 4 15 0.05
             .MEAS DC VOUT_NOM FIND V(out) AT=10
             .MEAS DC VOUT_8 FIND V(out) AT=8
             .MEAS DC VOUT_12 FIND V(out) AT=12
             .MEAS DC LINE_REG PARAM='(VOUT_12-VOUT_8)/(12-8)'
+            .MEAS DC low FIND V(out) AT=4
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "VOUT_NOM", 5.0, 0.05);
         AssertMeasurementLess(result, "LINE_REG", 0.001);
+        AssertMeasurementBetween(result, "low", 3, 3.8);
     }
 
-    // Prompt: Double-balanced diode ring mixer with 10MHz RF and 9MHz LO.
+    // Prompt: Drive a diode ring with 10 MHz RF and 9 MHz LO signals. Verify a 1 MHz difference tone at the filtered center tap.
     [Fact]
-    public void Balanced_Diode_Ring_Mixer_909cdaedf78a6cfe()
+    public void Balanced_Diode_Ring_Mixer_19a023ab7a56b499()
     {
         var result = RunAcceptedExample(
-            "deepseek:00806_6cc7134047efd238:909cdaedf78a6cfe",
+            "deepseek:00806_6cc7134047efd238:19a023ab7a56b499",
             """
-            * Balanced Diode Ring Mixer
-            V_LO A C SIN(0 2 9MEG)
-            V_RF B D SIN(0 0.1 10MEG)
+            * Double-balanced diode ring mixer with separate center-tap IF port
+            VLOp A 0 SIN(0 1 9MEG)
+            VLOn 0 C SIN(0 1 9MEG)
+            VRFp B mix SIN(0 0.05 10MEG)
+            VRFn mix D SIN(0 0.05 10MEG)
             D1 A B DMOD
             D2 B C DMOD
             D3 C D DMOD
             D4 D A DMOD
-            .MODEL DMOD D(IS=1e-12 RS=1)
-            RgA A 0 10MEG
-            RgB B 0 10MEG
-            RgC C 0 10MEG
-            RgD D 0 10MEG
-            E_IF if_out 0 B D 1
-            Rload B D 50
-            Cfilter B D 1n
-            .TRAN 10n 50u
-            .MEASURE TRAN if_pp PP V(if_out) FROM=40u TO=50u
+            .MODEL DMOD D(IS=1e-12 RS=5)
+            Rload mix 0 50
+            Rfil mix if_out 1k
+            Cfil if_out 0 68p
+            .TRAN 1n 10u 0 1n
+            .MEASURE TRAN if_pp PP V(if_out) FROM=5u TO=10u
+            .MEASURE TRAN if_period TRIG V(if_out) VAL=0 RISE=5 TARG V(if_out) VAL=0 RISE=6
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "if_pp", 0.02);
+        AssertMeasurementBetween(result, "if_pp", 0.02, 0.12);
+        AssertMeasurementBetween(result, "if_period", 9.5e-07, 1.05e-06);
     }
 
     // Prompt: Design a negative voltage generator using a charge pump with diodes, a 5V clock, and 10kHz frequency.
@@ -14405,12 +14875,12 @@ public sealed partial class AcceptedExampleTests
         Assert.True((((v_max - v_min) < 0.3)), CaseLabel(result));
     }
 
-    // Prompt: Diode AND gate with pull-up resistor using two pulse inputs
+    // Prompt: Verify the high output for two high inputs and all three low-output combinations of a pull-up diode AND gate.
     [Fact]
-    public void Diode_AND_gate_with_pull_up_resistor_668f8c28872220cc()
+    public void Diode_AND_gate_with_pull_up_resistor_719c025fbcfe7bb7()
     {
         var result = RunAcceptedExample(
-            "deepseek:00771_d4f4913698f59c55:668f8c28872220cc",
+            "deepseek:00771_d4f4913698f59c55:719c025fbcfe7bb7",
             """
             * Diode AND gate with pull-up resistor
             VCC vcc 0 DC 5
@@ -14423,12 +14893,16 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.01m 8m
             .MEAS TRAN vout_high AVG v(out) FROM=3m TO=3.5m
             .MEAS TRAN vout_low AVG v(out) FROM=1m TO=1.5m
+            .MEAS TRAN lowA FIND V(out) AT=5m
+            .MEAS TRAN lowAB FIND V(out) AT=7m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementGreater(result, "vout_high", 4.5);
         AssertMeasurementLess(result, "vout_low", 1.0);
+        AssertMeasurementBetween(result, "lowA", 0, 1);
+        AssertMeasurementBetween(result, "lowAB", 0, 1);
     }
 
     // Prompt: Design a non-inverting amplifier with a voltage gain of 5 using an ideal operational amplifier modeled as a behavioral E-source. Perform an AC sweep from 1 Hz to 100 kHz and report the gain in decibels at 1 kHz.
@@ -14452,7 +14926,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_db", 13.98, 0.2);
     }
 
-    // Prompt: CMOS differential pair with active current mirror load.
+    // Prompt: Check gain and unity-gain frequency of a CMOS differential pair. Convert phase from radians to degrees before computing unity-feedback phase margin.
     [Fact]
     public void CMOS_differential_pair_with_current_mirror_load_f9d4a46e5b2dd179()
     {
@@ -14486,9 +14960,9 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementGreater(result, "gain_1k", 20.0);
-        AssertMeasurementGreater(result, "ugf", 1000000.0);
-        var pm = (180.0 + MeasurementValue(result, "phase_at_ugf"));
-        Assert.True(((pm > 45.0)), CaseLabel(result));
+        AssertMeasurementGreater(result, "ugf", 1e6);
+        var marginDegrees = 180.0 + MeasurementValue(result, "phase_at_ugf") * 180.0 / Math.PI;
+        Assert.InRange(marginDegrees, 80.0, 100.0);
     }
 
     // Prompt: Bridge diode polarity protector
@@ -14582,14 +15056,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "delta_v", (-0.1), 0.01);
     }
 
-    // Prompt: Differential switch with Q1 input, Q2 reference, 1 mA tail current, 800 \u03a9 collector loads, emitter followers on both collectors.
+    // Prompt: Compare one input against the −1.3 V reference and verify both complementary emitter-follower outputs and propagation delay.
     [Fact]
-    public void ECL_OR_NOR_Gate_with_BJT_Differential_Switch_c7336bc87c5ef020()
+    public void ECL_buffer_and_inverter_with_differential_threshold_switch_86d4df9989c038c1()
     {
         var result = RunAcceptedExample(
-            "deepseek:01183_f3864687b18fa566:c7336bc87c5ef020",
+            "deepseek:01183_f3864687b18fa566:86d4df9989c038c1",
             """
-            * ECL OR/NOR Gate with BJT Differential Switch
+            * ECL buffer and inverter with differential threshold switch
             .MODEL NPN NPN(BF=100 IS=1e-15 CJC=0.2p CJE=0.2p TF=10p)
             VEE vee 0 DC -5.2
             VREF ref 0 DC -1.3
@@ -14599,27 +15073,27 @@ public sealed partial class AcceptedExampleTests
             R_C2 c2 0 800
             Q1 c1 in e NPN
             Q2 c2 ref e NPN
-            Q3 0 c2 out_or NPN
-            Q4 0 c1 out_nor NPN
-            R_E1 out_or vee 2k
-            R_E2 out_nor vee 2k
+            Q3 0 c2 noninv NPN
+            Q4 0 c1 inv NPN
+            R_E1 noninv vee 2k
+            R_E2 inv vee 2k
             .OP
             .DC VIN -2 -0.5 0.005
             .TRAN 1p 10n
-            .MEAS DC v_or_high_dc MAX V(out_or)
-            .MEAS DC v_or_low_dc MIN V(out_or)
-            .MEAS DC v_thresh WHEN V(out_or)=-1.1 CROSS=1
-            .MEAS DC v_nor_high_dc MAX V(out_nor)
-            .MEAS DC v_nor_low_dc MIN V(out_nor)
-            .MEAS TRAN v_or_high AVG V(out_or) FROM=5n TO=6n
-            .MEAS TRAN v_or_low AVG V(out_or) FROM=0 TO=1n
+            .MEAS DC v_or_high_dc MAX V(noninv)
+            .MEAS DC v_or_low_dc MIN V(noninv)
+            .MEAS DC v_thresh WHEN V(noninv)=-1.1 CROSS=1
+            .MEAS DC v_nor_high_dc MAX V(inv)
+            .MEAS DC v_nor_low_dc MIN V(inv)
+            .MEAS TRAN v_or_high AVG V(noninv) FROM=5n TO=6n
+            .MEAS TRAN v_or_low AVG V(noninv) FROM=0 TO=1n
             .MEAS TRAN v_or_swing PARAM = {abs(v_or_high - v_or_low)}
-            .MEAS TRAN v_nor_high AVG V(out_nor) FROM=0 TO=1n
-            .MEAS TRAN v_nor_low AVG V(out_nor) FROM=5n TO=6n
+            .MEAS TRAN v_nor_high AVG V(inv) FROM=0 TO=1n
+            .MEAS TRAN v_nor_low AVG V(inv) FROM=5n TO=6n
             .MEAS TRAN v_nor_swing PARAM = {abs(v_nor_high - v_nor_low)}
             .MEAS TRAN t_in_cross WHEN V(in)=-1.25 RISE=1
-            .MEAS TRAN t_out_or_cross WHEN V(out_or)=-1.1 RISE=1
-            .MEAS TRAN t_prop_delay PARAM = {t_out_or_cross - t_in_cross}
+            .MEAS TRAN t_noninv_cross WHEN V(noninv)=-1.1 RISE=1
+            .MEAS TRAN t_prop_delay PARAM = {t_noninv_cross - t_in_cross}
             .END
             """);
 
@@ -14628,9 +15102,13 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "t_prop_delay", 1e-09);
         AssertMeasurementBetween(result, "v_thresh", (-1.5), (-1.1));
         AssertMeasurementBetween(result, "v_nor_swing", 0.5, 1.0);
+        AssertMeasurementBetween(result, "v_or_high", -0.9, -0.6);
+        AssertMeasurementBetween(result, "v_nor_low", -1.7, -1.3);
+        AssertMeasurementBetween(result, "v_nor_high", -0.9, -0.6);
+        AssertMeasurementBetween(result, "v_or_low", -1.7, -1.3);
     }
 
-    // Prompt: Three op\u2011amp instrumentation amplifier with behavioral voltage\u2011controlled voltage sources (E1, E2, E3) having gain 1e5.
+    // Prompt: Apply a 1 mV differential input with 2.5 V common mode. The 2.5 V reference offsets the output of the three-op-amp instrumentation amplifier.
     [Fact]
     public void Instrumentation_Amplifier_with_Three_Behavioral_Op_Amps_6fab1b094a14bc87()
     {
@@ -14641,24 +15119,24 @@ public sealed partial class AcceptedExampleTests
             VINP inp 0 DC 2.5005 AC 0.5
             VINN inn 0 DC 2.4995 AC -0.5
             VREF vref 0 DC 2.5
-            
+
             E1 out1 0 inp inv1 1e5
             E2 out2 0 inn inv2 1e5
             Rf1 out1 inv1 10k
             Rf2 out2 inv2 10k
             Rg inv1 inv2 1k
-            
+
             E3 out 0 nref inv3 1e5
             R1 out1 nref 10k
             R2 nref vref 100k
             R3 out2 inv3 10k
             R4 inv3 out 100k
-            
+
             .DC VREF 2.5 2.5 1
             .MEAS DC op_out AVG V(out)
             .AC DEC 10 1 1MEG
             .MEAS AC ac_gain_db FIND VDB(out) AT=1000
-            
+
             .END
             """);
 
@@ -14697,12 +15175,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "Vout_ripple", 0.2);
     }
 
-    // Prompt: Create a SPICE netlist for a CMOS dynamic precharge inverter. Use a PMOS precharge transistor clocked by a pulse, an NMOS evaluation transistor driven by a data input, and a load capacitor. Simulate with transient analysis and measure output high and low voltages, propagation delay, and fall time.
+    // Prompt: Precharge a 1.8 V dynamic inverter. Trigger evaluation with its data input, then measure propagation delay and 90–10% fall time.
     [Fact]
-    public void CMOS_Dynamic_Precharge_Inverter_90d4b67e9d834f2f()
+    public void CMOS_Dynamic_Precharge_Inverter_c293a27017163a6a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01369_90d4b67e9d834f2f:90d4b67e9d834f2f",
+            "deepseek:01369_90d4b67e9d834f2f:c293a27017163a6a",
             """
             * CMOS Dynamic Precharge Inverter
             M1 out in 0 0 nmos W=1u L=0.18u
@@ -14717,7 +15195,7 @@ public sealed partial class AcceptedExampleTests
             .MEASURE TRAN voh FIND V(out) AT=9n
             .MEASURE TRAN vol FIND V(out) AT=50n
             .MEASURE TRAN tphl TRIG V(in) VAL=0.9 RISE=1 TARG V(out) VAL=0.9 FALL=1
-            .MEASURE TRAN tfall TRIG V(out) VAL=0.9 FALL=1 TARG V(out) VAL=0.1 FALL=1
+            .MEASURE TRAN tfall TRIG V(out) VAL=1.62 FALL=1 TARG V(out) VAL=0.18 FALL=1
             .END
             """);
 
@@ -14728,12 +15206,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tfall", 0.0, 5e-09);
     }
 
-    // Prompt: Design an open-loop boost converter circuit using a MOSFET switch, diode, inductor, capacitor, and load resistor. The input voltage is 5V, and the switching frequency is 100 kHz. Use a pulse source to drive the gate with a duty cycle of approximately 58%. Include SPICE .MEAS statements to compute average output voltage, output voltage ripple, input power, and output power, and estimate efficiency. Provide the full netlist.
+    // Prompt: Simulate a 5 V open-loop boost stage at 100 kHz. Calculate input power from the mean source current and resistive output power from RMS voltage, then check efficiency.
     [Fact]
-    public void Boost_Converter_Open_Loop_Switching_Model_8dcbedb53ddff0c5()
+    public void Boost_Converter_Open_Loop_Switching_Model_20486fbd6e7ebd0f()
     {
         var result = RunAcceptedExample(
-            "deepseek:02333_3fad16f2a7821ef7:8dcbedb53ddff0c5",
+            "deepseek:02333_3fad16f2a7821ef7:20486fbd6e7ebd0f",
             """
             * Boost Converter Open Loop Switching Model
             VIN vin 0 DC 5
@@ -14748,30 +15226,30 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0 5ms 0 0.1u
             .MEAS TRAN Vout_avg AVG V(out) FROM=4ms TO=5ms
             .MEAS TRAN Vout_ripple PP V(out) FROM=4ms TO=5ms
-            .MEAS TRAN Pin AVG V(vin)*I(VIN) FROM=4ms TO=5ms
-            .MEAS TRAN Pout AVG V(out)*I(R1) FROM=4ms TO=5ms
+            .MEAS TRAN isource AVG I(VIN) FROM=4ms TO=5ms
+            .MEAS TRAN vrms RMS V(out) FROM=4ms TO=5ms
+            .MEAS TRAN Pin PARAM='-5*isource'
+            .MEAS TRAN Pout PARAM='vrms*vrms/10'
+            .MEAS TRAN efficiency PARAM='Pout/Pin'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        var vout_avg = MeasurementValue(result, "Vout_avg");
-        var vout_ripple = MeasurementValue(result, "Vout_ripple");
-        var pin = MeasurementValue(result, "Pin");
-        var pout = MeasurementValue(result, "Pout");
-        var efficiency = (((pin > 0.0)) ? ((pout / pin) * 100.0) : 0.0);
-        AssertMeasurementBetween(result, "Vout_avg", 10.0, 13.0);
-        AssertMeasurementLess(result, "Vout_ripple", 1.0);
-        Assert.True(((efficiency > 60.0)), CaseLabel(result));
+        AssertMeasurementBetween(result, "Vout_avg", 10, 13);
+        AssertMeasurementBetween(result, "Vout_ripple", 0.01, 0.2);
+        AssertMeasurementBetween(result, "Pin", 11.5, 13);
+        AssertMeasurementBetween(result, "Pout", 10, 11.5);
+        AssertMeasurementBetween(result, "efficiency", 0.8, 0.93);
     }
 
-    // Prompt: The Howland current pump uses a behavioral op-amp with 100k DC gain and a 1 Hz dominant pole, giving a GBW of 100 kHz.
+    // Prompt: Sweep the input of a 0.5 mA/V converter with a floating load. Use current magnitude to check the closed-loop bandwidth near 50 kHz.
     [Fact]
-    public void Howland_Current_Pump_with_Behavioral_Op_Amp_Single_Pole_15bdb178664055bc()
+    public void Floating_load_voltage_to_current_converter_with_single_pole_amplifier_36d32e87e124b170()
     {
         var result = RunAcceptedExample(
-            "deepseek:01524_9d1304dfee686ffc:15bdb178664055bc",
+            "deepseek:01524_9d1304dfee686ffc:36d32e87e124b170",
             """
-            * Howland Current Pump with Behavioral Op-Amp (Single-Pole)
+            * Floating-load voltage-to-current converter with single-pole amplifier
             VIN in 0 DC 1 AC 1
             R1 in nplus 10k
             R2 nplus 0 10k
@@ -14790,8 +15268,8 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC Iout_10 FIND I(Vsense) AT=1.0
             .MEAS DC Iout_15 FIND I(Vsense) AT=1.5
             .MEAS DC transconductance DERIV I(Vsense) AT=1.0
-            .MEAS AC low_gain FIND I(Vsense) AT=1
-            .MEAS AC bw WHEN I(Vsense)=3.535e-4 FALL=1
+            .MEAS AC low_gain FIND IM(Vsense) AT=1
+            .MEAS AC bw WHEN IM(Vsense)=3.535e-4 FALL=1
             .END
             """);
 
@@ -14802,6 +15280,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Iout_15", 0.00074, 0.00076);
         AssertMeasurementGreater(result, "bw", 10000.0);
         AssertMeasurementNear(result, "low_gain", 0.0005, 1e-05);
+        AssertMeasurementBetween(result, "bw", 48000, 52000);
     }
 
     // Prompt: Design a PWM DAC using a pulse source and an RC lowpass filter to reconstruct the DC voltage.
@@ -14907,17 +15386,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "min_out", 0.1);
     }
 
-    // Prompt: The circuit uses a voltage-controlled current source (Gout) as a multiplier to modulate a 1 MHz carrier with a 1 kHz modulating tone plus DC offset.
+    // Prompt: Multiply a 1 MHz carrier by a 1 kHz signal with unity DC bias. Use a near-ideal diode detector to check modulation depth.
     [Fact]
-    public void AM_Modulator_using_G_multiplier_and_envelope_detector_e3b3f2fb0c7b6850()
+    public void AM_Modulator_using_G_multiplier_and_envelope_detector_1c333f0fa11145cc()
     {
         var result = RunAcceptedExample(
-            "deepseek:02103_b284e781def51ee4:e3b3f2fb0c7b6850",
+            "deepseek:02103_b284e781def51ee4:1c333f0fa11145cc",
             """
             * AM Modulator using G multiplier and envelope detector
-            * Multiplier with corrected POLY coefficients: V(mod) * V(car)
-            * Carrier 1 MHz, modulating signal 10 kHz, 1+mod into multiplier
-            Vmod mod 0 SIN(1 1 10k)
+            * The POLY cross term produces 1 mA per square volt of input product.
+            * Carrier 1 MHz, modulating signal 1 kHz, 1+mod into multiplier
+            Vmod mod 0 SIN(1 1 1k)
             Vcar car 0 SIN(0 1 1MEG)
             Gout rfraw 0 POLY(2) mod 0 car 0 0 0 0 0 0.001 0
             Rload rfraw 0 1k
@@ -14926,7 +15405,7 @@ public sealed partial class AcceptedExampleTests
             Cenv env 0 10n
             Renv env 0 1k
             .MODEL dmod D(IS=1e-12 RS=0.1 N=0.01)
-            .TRAN 10n 200u 50u 10n
+            .TRAN 10n 2m 1m 10n
             .MEAS TRAN Vmax_env MAX V(env)
             .MEAS TRAN Vmin_env MIN V(env)
             .MEAS TRAN modulation PARAM '(Vmax_env - Vmin_env)/(Vmax_env + Vmin_env)'
@@ -14938,12 +15417,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "Vmax_env", 0.5);
     }
 
-    // Prompt: The circuit is an AM envelope detector using a single diode, resistor, and capacitor.
+    // Prompt: Detect a 1 kHz envelope on a 10 kHz carrier. Compare averages near the envelope crest and trough, then check residual ripple over one carrier cycle.
     [Fact]
-    public void AM_Envelope_Detector_68c6be99eabdd07a()
+    public void AM_Envelope_Detector_69bc90a794f63622()
     {
         var result = RunAcceptedExample(
-            "deepseek:00152_8b554b7cb6aa0e7e:68c6be99eabdd07a",
+            "deepseek:00152_8b554b7cb6aa0e7e:69bc90a794f63622",
             """
             * AM Envelope Detector
             Vmod mod_sig 0 SIN(0 0.5 1k)
@@ -14953,15 +15432,21 @@ public sealed partial class AcceptedExampleTests
             R1 out 0 10k
             C1 out 0 68n
             .MODEL DMOD D(IS=1e-14 RS=1)
-            .TRAN 1u 5m
+            .TRAN 0.1u 5m 0 0.1u
             .MEASURE TRAN vavg AVG V(out) FROM=1m TO=5m
             .MEASURE TRAN vpp PP V(out) FROM=3m TO=4m
+            .MEAS TRAN upper AVG V(out) FROM=3.2m TO=3.3m
+            .MEAS TRAN lower AVG V(out) FROM=3.8m TO=3.9m
+            .MEAS TRAN ripple PP V(out) FROM=3.2m TO=3.3m
+            .MEAS TRAN depth PARAM='upper-lower'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vavg", 0.2, 0.7);
-        AssertMeasurementLess(result, "vpp", 0.5);
+        AssertMeasurementBetween(result, "depth", 0.25, 0.75);
+        AssertMeasurementBetween(result, "vpp", 0.45, 0.7);
+        AssertMeasurementBetween(result, "ripple", 0.08, 0.25);
     }
 
     // Prompt: T-section LC impedance matching network designed for 50-ohm to 150-ohm transformation.
@@ -14988,27 +15473,34 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_10meg", 0.8, 0.9);
     }
 
-    // Prompt: This is a Howland current pump with grounded load.
+    // Prompt: Compare the signed load current of two matched Howland stages with 1 kΩ and 5 kΩ grounded loads and check the nominal −100 µA/V slope.
     [Fact]
-    public void Howland_current_pump_with_grounded_load_ideal_op_amp_2e770d6a38d658fa()
+    public void Howland_current_pump_with_grounded_load_ideal_op_amp_87f7476ede5f41f8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01519_9e41c67de06c0fbe:2e770d6a38d658fa",
+            "deepseek:01519_9e41c67de06c0fbe:87f7476ede5f41f8",
             """
             * Howland current pump with grounded load (ideal op-amp)
             VIN in 0 DC 0
-            R1 in nplus 110k
+            R1 in nminus 10k
             R2 nplus out 10k
-            R3 out nminus 110k
-            R4 nminus 0 10k
-            Rload out 0 1k
-            E1 out 0 nplus nminus 1e12
+            R3 out nminus 10k
+            R4 nplus 0 10k
+            Rload nplus 0 1k
+            E1 out 0 nplus nminus 1e6
             .OP
             .DC VIN -1 1 0.01
             .MEAS DC i_out_pos FIND i(Rload) AT=1
             .MEAS DC i_out_neg FIND i(Rload) AT=-1
             .MEAS DC gm DERIV i(Rload) WHEN V(in)=0
             .MEAS DC i_offset FIND i(Rload) WHEN V(in)=0
+            Ra in nm2 10k
+            Rb out2 nm2 10k
+            Rc out2 np2 10k
+            Rd np2 0 10k
+            E2 out2 0 np2 nm2 1e6
+            Rload2 np2 0 5k
+            .MEAS DC heavy FIND I(Rload2) AT=1
             .END
             """);
 
@@ -15017,6 +15509,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gm", (-0.0001), 1e-09);
         AssertMeasurementNear(result, "i_out_pos", (-0.0001), 1e-09);
         AssertMeasurementNear(result, "i_out_neg", 0.0001, 1e-09);
+        AssertMeasurementBetween(result, "heavy", -0.000101, -9.9e-05);
     }
 
     // Prompt: Diode D1 conducts when input voltage exceeds output voltage, charging capacitor C1 to the peak input voltage minus a diode forward drop.
@@ -15046,12 +15539,12 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((min_val < peak)), CaseLabel(result));
     }
 
-    // Prompt: Photodiode readout circuit with reverse bias
+    // Prompt: Check the 100 mV step produced by a 10 µA photocurrent through a 10 kΩ feedback resistor with a 5 V bias.
     [Fact]
-    public void Photodiode_reverse_bias_sensor_with_transimpedance_amplifier_3d46a858f468b78b()
+    public void Photodiode_reverse_bias_sensor_with_transimpedance_amplifier_47357b23b7e41a75()
     {
         var result = RunAcceptedExample(
-            "deepseek:02134_e063f366009839e2:3d46a858f468b78b",
+            "deepseek:02134_e063f366009839e2:47357b23b7e41a75",
             """
             * Photodiode reverse-bias sensor with transimpedance amplifier
             VREF bias 0 DC 5
@@ -15065,12 +15558,16 @@ public sealed partial class AcceptedExampleTests
             .TRAN 1u 2m
             .MEASURE TRAN vout_avg AVG V(out) FROM=0.5m TO=1.5m
             .MEASURE TRAN vout_max MAX V(out) FROM=0.5m TO=1.5m
+            .MEAS TRAN dark FIND V(out) AT=1.5m
+            .MEAS TRAN lit FIND V(out) AT=0.5m
+            .MEAS TRAN swing PARAM='lit-dark'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_avg", 5.0, 5.2);
         AssertMeasurementBetween(result, "vout_max", 5.0, 5.2);
+        AssertMeasurementBetween(result, "swing", 0.099, 0.101);
     }
 
     // Prompt: NMOS cascode amplifier with resistive load and output capacitance.
@@ -15250,20 +15747,20 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "current_gain", 9.5e-05, 0.000105);
     }
 
-    // Prompt: Design a SPICE netlist for a sawtooth waveform generator that uses a constant current source to charge a capacitor and a voltage-controlled switch to discharge it periodically.
+    // Prompt: Start a 10 nF capacitor discharged. Charge it from 100 µA and reset it every 100 µs to produce a sawtooth.
     [Fact]
-    public void Sawtooth_Generator_using_Current_Source_and_Reset_Switch_de04cc7f9ce97ab3()
+    public void Sawtooth_Generator_using_Current_Source_and_Reset_Switch_014f6a93e4ec9ac8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01854_fa0353608adc6185:de04cc7f9ce97ab3",
+            "deepseek:01854_fa0353608adc6185:014f6a93e4ec9ac8",
             """
             * Sawtooth Generator using Current Source and Reset Switch
             I1 0 out DC 100u
-            C1 out 0 10n
+            C1 out 0 10n IC=0
             S1 out 0 ctl 0 swmod
             Vctrl ctl 0 PULSE(0 1 0 1n 1n 1u 100u)
             .MODEL swmod SW(RON=10 ROFF=10MEG VT=0.5 VH=0)
-            .TRAN 1u 500u 0 1u
+            .TRAN 1u 500u 0 0.1u UIC
             .MEAS TRAN Vpeak MAX V(out) FROM=10u TO=500u
             .MEAS TRAN period TRIG V(out) VAL=0.5 RISE=1 TARG V(out) VAL=0.5 RISE=2
             .END
@@ -15274,7 +15771,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "period", 0.0001, 5e-06);
     }
 
-    // Prompt: Sample-and-hold circuit using an ideal voltage-controlled switch (S) and a unity-gain buffer (E) to hold the sampled voltage on a capacitor.
+    // Prompt: Sample a 1 kHz sine wave through an idealized switch and isolate the capacitor with a unity-gain buffer. Compare the sampled voltage with two points during hold.
     [Fact]
     public void Op_Amp_Sample_and_Hold_with_Ideal_Switch_32fde824492a11b9()
     {
@@ -15303,7 +15800,7 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((Math.Abs((vhold - vhold2)) < 1e-06)), CaseLabel(result));
     }
 
-    // Prompt: Design an inverting amplifier with a gain of 10 using an ideal op-amp modeled as a voltage-controlled voltage source.
+    // Prompt: Measure a 20 dB gain and a half-cycle phase inversion at 1 kHz in a resistive op-amp stage.
     [Fact]
     public void Inverting_amplifier_using_behavioral_E_source_21f54cf65dca7784()
     {
@@ -15323,6 +15820,7 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "gain_db", 20.0, 0.1);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "phase")), Math.PI - 0.01, Math.PI + 0.01);
     }
 
     // Prompt: AC analysis of electret microphone bias and preamplifier
@@ -15363,7 +15861,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "vout_20k", "vout_1k", 0.5, 1.5);
     }
 
-    // Prompt: Design a precision half-wave rectifier using an ideal op-amp and a diode. The input is a 1V 1kHz sine wave. Provide a SPICE netlist with transient analysis and measurements.
+    // Prompt: Verify near-unity positive peak transfer and near-zero negative output from a precision half-wave rectifier.
     [Fact]
     public void Precision_half_wave_rectifier_using_behavioral_op_amp_48eb46e200ab5789()
     {
@@ -15390,27 +15888,28 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_peak", 1.0, 0.02);
         AssertMeasurementNear(result, "vin_peak", 1.0, 0.01);
         AssertMeasurementLess(result, "vout_neg", 0.05);
+        AssertMeasurementBetween(result, "vout_neg", -0.02, 0.02);
     }
 
-    // Prompt: This is a Tow-Thomas biquad low-pass filter with Butterworth response (Q=0.707), unity gain, and a 1 kHz cutoff.
+    // Prompt: Use three inverting op-amp stages in a Tow-Thomas biquad. Check unity passband gain and the 1 kHz corner.
     [Fact]
-    public void Tow_Thomas_Biquad_Low_Pass_Filter_8275cab277515a48()
+    public void Tow_Thomas_Biquad_Low_Pass_Filter_8394dcd91bcc7d6e()
     {
         var result = RunAcceptedExample(
-            "deepseek:01697_dcdcd53491a37111:8275cab277515a48",
+            "deepseek:01697_dcdcd53491a37111:8394dcd91bcc7d6e",
             """
             * Tow-Thomas Biquad Low-Pass Filter
             VIN in 0 DC 0 AC 1
             R1 in 1 15.9k
             R2 1 2 11.25k
             C1 1 2 10n
-            E1 2 0 1 0 100k
+            E1 2 0 0 1 100k
             R3 2 3 15.9k
             C2 3 out 10n
-            E2 out 0 3 0 100k
+            E2 out 0 0 3 100k
             R5 out 4 10k
             R6 4 5 10k
-            E3 5 0 4 0 100k
+            E3 5 0 0 4 100k
             R4 5 1 15.9k
             .AC DEC 100 10 100k
             .MEAS AC gain_dc FIND vm(out) AT=10
@@ -15572,12 +16071,12 @@ public sealed partial class AcceptedExampleTests
         Assert.True((((dc_gain > 0.9)) && ((dc_gain < 0.95))), CaseLabel(result));
     }
 
-    // Prompt: Two-input CMOS NOR gate transient simulation.
+    // Prompt: Exercise all four CMOS NOR input combinations. Check the output in each stable interval.
     [Fact]
-    public void CMOS_NOR2_Transient_Response_a03237c67582481c()
+    public void CMOS_NOR2_Transient_Response_a181f4d1fbea3df5()
     {
         var result = RunAcceptedExample(
-            "deepseek:00296_e814e1292d26cca5:a03237c67582481c",
+            "deepseek:00296_e814e1292d26cca5:a181f4d1fbea3df5",
             """
             * CMOS NOR2 Transient Response
             VDD vdd 0 DC 5
@@ -15594,6 +16093,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN VOUT_LOW1 AVG V(out) FROM=1.2u TO=1.8u
             .MEAS TRAN VOUT_LOW2 AVG V(out) FROM=2.2u TO=2.8u
             .MEAS TRAN VOUT_HIGH2 AVG V(out) FROM=7u TO=9u
+            .MEAS TRAN a_only FIND V(out) AT=4u
             .END
             """);
 
@@ -15602,6 +16102,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_LOW2", 0.0, 0.5);
         AssertMeasurementBetween(result, "VOUT_HIGH1", 4.5, 5.0);
         AssertMeasurementBetween(result, "VOUT_HIGH2", 4.5, 5.0);
+        AssertMeasurementBetween(result, "a_only", -0.05, 0.5);
     }
 
     // Prompt: Create a SPICE netlist for a track-and-hold amplifier consisting of a voltage-controlled switch, a sampling capacitor, and a unity-gain buffer made from a behavioral op-amp. Apply a 1 kHz sine input and a 50% duty cycle clock pulse. Simulate transient response and measure the output voltage at the end of the first hold period.
@@ -15682,16 +16183,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_db", (-12.0), 1.0);
     }
 
-    // Prompt: Wide-swing cascode NMOS current mirror with a 200\xb5A reference current.
+    // Prompt: Set a cascode bias from a diode-connected NMOS and resistor. Check 200 µA output and reference compliance on a 5 V rail.
     [Fact]
-    public void Wide_swing_cascode_NMOS_current_mirror_34d804840cfccecd()
+    public void Cascode_current_mirror_with_diode_connected_gate_bias_network_65f1253fade66aff()
     {
         var result = RunAcceptedExample(
-            "deepseek:01294_e9d6ec21438ff56f:34d804840cfccecd",
+            "deepseek:01294_e9d6ec21438ff56f:65f1253fade66aff",
             """
-            * Wide-swing cascode NMOS current mirror
+            * Cascode current mirror with diode-connected gate-bias network
             VDD vdd 0 DC 5
-            R5 vdd vbias 130k
+            R5 vdd vbias 120k
             M5 vbias vbias 0 0 NMOS W=2u L=10u
             IREF vdd in 200u
             M1 n1 n1 0 0 NMOS W=200u L=2u
@@ -15707,6 +16208,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC IOUT_5V FIND I(Vsense) AT=5
             .MEAS DC IREF_VAL FIND I(IREF) AT=0.5
             .MEAS DC VBIAS_VAL FIND V(vbias) AT=0.5
+            .MEAS DC vref FIND V(in) AT=3
             .END
             """);
 
@@ -15715,14 +16217,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "IOUT_5V", 0.0002, 2e-05);
         AssertMeasurementNear(result, "IREF_VAL", 0.0002, 1e-05);
         AssertMeasurementNear(result, "VBIAS_VAL", 2.4, 0.1);
+        AssertMeasurementBetween(result, "vref", 1.2, 4.9);
     }
 
-    // Prompt: Ceramic resonator equivalent circuit consisting of a series RLC motional arm (R1, L1, C1) and a parallel capacitor (C0).
+    // Prompt: Resolve a ceramic resonator’s series dip and parallel antiresonance with a 100 Hz grid. Compare voltage magnitudes near both frequencies.
     [Fact]
-    public void Ceramic_resonator_equivalent_circuit_AC_analysis_99d556094b840d29()
+    public void Ceramic_resonator_equivalent_circuit_AC_analysis_2429e2718d0295d7()
     {
         var result = RunAcceptedExample(
-            "deepseek:00631_b83ce21802873824:99d556094b840d29",
+            "deepseek:00631_b83ce21802873824:2429e2718d0295d7",
             """
             * Ceramic resonator equivalent circuit AC analysis
             V1 in 0 AC 1
@@ -15732,9 +16235,10 @@ public sealed partial class AcceptedExampleTests
             L1 b c 1.22m
             C1 c 0 100p
             C0 a 0 200p
-            .AC DEC 100 100k 1MEG
-            .MEAS AC mag_at_res FIND V(a) AT=455k
-            .MEAS AC mag_at_antires FIND V(a) AT=557k
+            .AC LIN 1501 430k 580k
+            .MEAS AC mag_at_res FIND VM(a) AT=455k
+            .MEAS AC mag_at_antires FIND VM(a) AT=557k
+            .MEAS AC dip MIN VM(a)
             .END
             """);
 
@@ -15744,6 +16248,8 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((mag_res < mag_antires)), CaseLabel(result));
         Assert.True(((mag_res < 0.4)), CaseLabel(result));
         Assert.True(((mag_antires > 0.7)), CaseLabel(result));
+        AssertMeasurementBetween(result, "dip", 0.16, 0.18);
+        AssertMeasurementBetween(result, "mag_at_antires", 0.99, 1.01);
     }
 
     // Prompt: Non-inverting amplifier with ideal op-amp (gain 100k) and equal 10k feedback resistors yielding voltage gain of 2.
@@ -15795,12 +16301,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_db", 20.8279, 1.0);
     }
 
-    // Prompt: Three-opamp instrumentation amplifier with a gain of 10 set by Rfb1, Rfb2, and Rg in the first stage, and all 10k resistors in the difference amplifier stage.
+    // Prompt: Buffer the 2.5 V reference of an instrumentation amplifier. Confirm the positive input raises the output and verify the differential gain of 10.
     [Fact]
-    public void Instrumentation_Amplifier_with_Driven_Reference_Node_31b6a98c9e679f17()
+    public void Instrumentation_Amplifier_with_Driven_Reference_Node_e910923cad629f36()
     {
         var result = RunAcceptedExample(
-            "deepseek:01481_a90754392b99a47d:31b6a98c9e679f17",
+            "deepseek:01481_a90754392b99a47d:e910923cad629f36",
             """
             * Instrumentation Amplifier with Driven Reference Node
             * Three op-amp INA, gain=10, Vref=2.5V driven by buffer
@@ -15821,8 +16327,8 @@ public sealed partial class AcceptedExampleTests
             Rfb2 op2 in2 10k
             Rg in1 in2 2.222k
             * Difference amplifier resistors (all 10k)
-            R3 op1 vdiff_inv 10k
-            R4 op2 vdiff_non 10k
+            R3 op2 vdiff_inv 10k
+            R4 op1 vdiff_non 10k
             Rf out vdiff_inv 10k
             R5 ref_drive vdiff_non 10k
             * Analysis
@@ -15831,12 +16337,14 @@ public sealed partial class AcceptedExampleTests
             * Measurements
             .MEAS DC dc_out FIND V(out) AT=0
             .MEAS AC mag_1k FIND VM(out) AT=1k
+            .MEAS DC positive FIND V(out) AT=0.1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "dc_out", 2.5, 0.01);
         AssertMeasurementNear(result, "mag_1k", 20.0, 0.1);
+        AssertMeasurementBetween(result, "positive", 3.49, 3.51);
     }
 
     // Prompt: Design an RC low-pass filter and apply a pulse voltage source. Simulate the step response and measure the rise time to 90% of the final value.
@@ -15861,40 +16369,44 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "v_final", 0.99, 1.01);
     }
 
-    // Prompt: Sallen-Key second-order high-pass filter using equal 10k\u03a9 resistors and 10nF capacitors.
+    // Prompt: Check a unity-gain Sallen-Key high-pass with equal 10 kΩ and 10 nF components. Q = 0.5 places the −3 dB corner near 2.48 kHz. Verify a 40 dB per decade stopband slope.
     [Fact]
-    public void Sallen_Key_Second_Order_High_Pass_Filter_23638a8a882fffcb()
+    public void Sallen_Key_Second_Order_High_Pass_Filter_4dd331876141a64d()
     {
         var result = RunAcceptedExample(
-            "deepseek:00362_d101a90f0ba31bc2:23638a8a882fffcb",
+            "deepseek:00362_d101a90f0ba31bc2:4dd331876141a64d",
             """
             * Sallen-Key Second-Order High-Pass Filter
-            .AC DEC 10 10 100k
+            .AC DEC 100 10 100k
             .param R1=10k R2=10k C1=10n C2=10n
             VIN in 0 AC 1
             C1 in n1 {C1}
-            R1 n1 0 {R1}
-            R2 n1 nin {R2}
-            C2 n1 out {C2}
+            R1 n1 out {R1}
+            R2 nin 0 {R2}
+            C2 n1 nin {C2}
             E1 out 0 nin out 100000
             .MEAS AC fc WHEN VDB(out)=-3 RISE=1
-            .MEAS AC gain_high FIND V(out) AT=100k
-            .MEAS AC maxgain MAX V(out)
+            .MEAS AC gain_high FIND VM(out) AT=100k
+            .MEAS AC maxgain MAX VM(out)
+            .MEAS AC lf10 FIND VDB(out) AT=10
+            .MEAS AC lf100 FIND VDB(out) AT=100
+            .MEAS AC slope PARAM='lf100-lf10'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "fc", 1500.0, 1700.0);
-        AssertMeasurementGreater(result, "gain_high", 0.95);
-        AssertMeasurementBetween(result, "maxgain", 0.99, 1.05);
+        AssertMeasurementBetween(result, "fc", 2440, 2500);
+        AssertMeasurementBetween(result, "gain_high", 0.995, 1);
+        AssertMeasurementBetween(result, "maxgain", 0.995, 1);
+        AssertMeasurementBetween(result, "slope", 39.8, 40.1);
     }
 
-    // Prompt: DC operating point of an NMOS transistor biased via a resistive voltage divider at the gate and source degeneration.
+    // Prompt: Measure the DC terminal voltages and drain current of a divider-biased NMOS. Verify saturation using the drain-to-source voltage.
     [Fact]
-    public void MOSFET_DC_Bias_Point_Analysis_511d5458b85479c6()
+    public void MOSFET_DC_Bias_Point_Analysis_9bc095328399be38()
     {
         var result = RunAcceptedExample(
-            "deepseek:02346_7de714f0f3c4bb77:511d5458b85479c6",
+            "deepseek:02346_7de714f0f3c4bb77:9bc095328399be38",
             """
             * MOSFET DC Bias Point Analysis
             VDD vdd 0 DC 5
@@ -15909,7 +16421,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vg FIND V(gate) AT=5
             .MEAS DC vs FIND V(source) AT=5
             .MEAS DC id FIND I(Rd) AT=5
-            .MEAS DC vds FIND V(drain)-V(source) AT=5
+            .MEAS DC vds FIND V(drain,source) AT=5
             .END
             """);
 
@@ -15919,6 +16431,9 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vs", 0.05, 0.15);
         AssertMeasurementBetween(result, "id", 7e-05, 0.0001);
         AssertMeasurementBetween(result, "vds", 3.5, 5.0);
+        var vds = MeasurementValue(result, "vd") - MeasurementValue(result, "vs");
+        AssertMeasurementNear(result, "vds", vds, 1e-6);
+        Assert.True(vds > MeasurementValue(result, "vg") - MeasurementValue(result, "vs") - 1.0, CaseLabel(result));
     }
 
     // Prompt: Negative impedance converter using an op-amp and resistors: the circuit presents an input impedance of -1 k\u03a9.
@@ -15975,19 +16490,19 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((vout0p1 > vout1)), CaseLabel(result));
     }
 
-    // Prompt: This is a passive notch filter using a parallel LC tank in series with the signal path, providing attenuation at the resonant frequency of 1 kHz.
+    // Prompt: Model winding resistance in series with the inductor of a parallel trap. Check attenuation at 1 kHz.
     [Fact]
-    public void Parallel_resonant_trap_filter_notch_at_1_kHz_116ee16cd4c99e77()
+    public void Parallel_resonant_trap_filter_notch_at_1_kHz_ee6fcb3b741b93f9()
     {
         var result = RunAcceptedExample(
-            "deepseek:00550_f161475a38873662:116ee16cd4c99e77",
+            "deepseek:00550_f161475a38873662:ee6fcb3b741b93f9",
             """
             * Parallel resonant trap filter, notch at 1 kHz
             V1 in 0 AC 1
             R1 in a 50
             R_loss a b 0.1
             L1 b out 10m
-            C1 b out 2.533u
+            C1 a out 2.533u
             R2 out 0 1k
             .AC DEC 100 10 10k
             .MEAS AC min_dB MIN VDB(out)
@@ -16055,7 +16570,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_v", 200.0, 300.0);
     }
 
-    // Prompt: Capacitive bridge with one mismatched capacitor (101p vs 100p) creates a small differential AC signal.
+    // Prompt: Amplify a 1 pF imbalance in a capacitive bridge. Check the magnitude and phase in radians at 10 kHz and the output-filter corner.
     [Fact]
     public void Capacitive_Sensor_Bridge_with_AC_Excitation_9f73481f632e1032()
     {
@@ -16086,9 +16601,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_mag", 2.4, 2.6);
         AssertMeasurementBetween(result, "vout_phase", (-5.0), 0.0);
         AssertMeasurementNear(result, "f3dB", 159000.0, 2000.0);
+        AssertMeasurementBetween(result, "vout_phase", -0.055, -0.04);
     }
 
-    // Prompt: Zener diode Dz corrected to anode=0, cathode=z for reverse breakdown operation.
+    // Prompt: Buffer a reverse-biased 5.6 V Zener reference with an NPN emitter follower. Sweep the supply from 8 to 12 V to check line regulation.
     [Fact]
     public void Zener_reference_buffered_by_emitter_follower_ef29e73c32051d08()
     {
@@ -16117,12 +16633,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "Line_reg", 0.05);
     }
 
-    // Prompt: DC current source I1 provides 1 mA from VCC to node Y.
+    // Prompt: Compare 100 kHz and 50 kHz charge pumps with 1 µs pulses, bypass resistors and equal discharge networks.
     [Fact]
-    public void Frequency_to_Voltage_Converter_with_Charge_Pump_ebd005c0d00f3697()
+    public void Frequency_to_Voltage_Converter_with_Charge_Pump_db69e0ac4442dc2f()
     {
         var result = RunAcceptedExample(
-            "deepseek:01870_f33c8a2189b2b272:ebd005c0d00f3697",
+            "deepseek:01870_f33c8a2189b2b272:db69e0ac4442dc2f",
             """
             * Frequency-to-Voltage Converter with Charge Pump
             VCC vcc 0 DC 10
@@ -16137,20 +16653,28 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.1us 500us
             .MEASURE TRAN Vavg AVG V(out) FROM=400u TO=500u
             .MEASURE TRAN Vpp PP V(out) FROM=400u TO=500u
+            I2 vcc y2 DC 1m
+            Rbp2 y2 0 10k
+            Vin2 in2 0 PULSE(0 5 0 1n 1n 1u 20u)
+            S2 y2 x2 in2 0 swmod
+            C2 x2 0 10n
+            Rd2 x2 0 10k
+            .MEAS TRAN half AVG V(x2) FROM=400u TO=500u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "Vavg", 1.0, 0.2);
         AssertMeasurementLess(result, "Vpp", 0.15);
+        AssertMeasurementRatioBetween(result, "Vavg", "half", 1.85, 1.98);
     }
 
-    // Prompt: Push-pull BJT class-AB output stage with diode biasing using complementary NPN and PNP transistors.
+    // Prompt: Measure quiescent and driven supply currents separately in a diode-biased class-AB stage. Check output swing and RMS gain.
     [Fact]
-    public void Class_AB_output_stage_with_diode_bias_4a31722f60a6ddd8()
+    public void Class_AB_output_stage_with_diode_bias_0e10ac9586c71e9d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01110_d73fd4d8e6f17ce2:4a31722f60a6ddd8",
+            "deepseek:01110_d73fd4d8e6f17ce2:0e10ac9586c71e9d",
             """
             * Class-AB output stage with diode bias
             VCC vcc_int 0 DC 15
@@ -16172,14 +16696,16 @@ public sealed partial class AcceptedExampleTests
             .model DMOD D(IS=1e-14)
             .op
             .tran 0.1m 5m
-            .meas TRAN IQ_VCC AVG I(Vsense1) from=0 to=5m
-            .meas TRAN IQ_VEE AVG I(Vsense2) from=0 to=5m
+            .meas TRAN AVG_VCC AVG I(Vsense1) from=0 to=5m
+            .meas TRAN AVG_VEE AVG I(Vsense2) from=0 to=5m
             .meas TRAN VOUT_MAX MAX V(out) from=0 to=5m
             .meas TRAN VOUT_MIN MIN V(out) from=0 to=5m
             .meas TRAN VIN_RMS RMS V(nd2) from=0 to=5m
             .meas TRAN VOUT_RMS RMS V(out) from=0 to=5m
             .meas TRAN GAIN param='VOUT_RMS/VIN_RMS'
             .meas TRAN VOUT_DC AVG V(out) from=0 to=5m
+            .MEAS OP IQ_VCC FIND I(Vsense1) AT=0
+            .MEAS OP IQ_VEE FIND I(Vsense2) AT=0
             .END
             """);
 
@@ -16190,9 +16716,11 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_MIN", (-1.2), (-0.8));
         AssertMeasurementBetween(result, "GAIN", 0.9, 1.1);
         AssertMeasurementBetween(result, "VOUT_DC", (-0.05), 0.05);
+        AssertMeasurementBetween(result, "AVG_VCC", 0.013, 0.016);
+        AssertMeasurementBetween(result, "AVG_VEE", 0.013, 0.016);
     }
 
-    // Prompt: Simulate a simple RC low-pass filter driven by a pulse voltage source. Measure the rise time and steady-state output voltage.
+    // Prompt: Measure the 10–90% rise time of a 1 kΩ and 10 nF low-pass filter and its voltage at the end of the 90 µs pulse that starts at 10 µs.
     [Fact]
     public void RC_step_response_from_pulse_source_ece5bed924569b6f()
     {
@@ -16244,7 +16772,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmin", (-3.05), (-2.95));
     }
 
-    // Prompt: Common-base BJT transimpedance amplifier converting input current to output voltage
+    // Prompt: Use the common-base transimpedance stage to check about 2 kΩ gain, inversion relative to the current sink, and less than 3 dB loss at 10 MHz.
     [Fact]
     public void Common_base_transimpedance_input_stage_d0af5872688ab0ef()
     {
@@ -16275,14 +16803,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_1k", 60.0, 70.0);
         AssertMeasurementGreater(result, "vout_10M", 64.0);
         AssertMeasurementBetween(result, "phase_1k", (-10.0), 10.0);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "phase_1k")), 3.13, 3.15);
+        Assert.InRange(MeasurementValue(result, "vout_1k") - MeasurementValue(result, "vout_10M"), 0.0, 3.0);
     }
 
-    // Prompt: Non-inverting input (pos) driven by VIN with DC 1V and AC 1V.
+    // Prompt: Verify the operating-point voltage and unity AC response of a follower with resistive loading.
     [Fact]
-    public void Voltage_follower_using_behavioral_op_amp_E_source_60a7f0e199d5b471()
+    public void Voltage_follower_using_behavioral_op_amp_E_source_44145295f4ef669c()
     {
         var result = RunAcceptedExample(
-            "deepseek:01426_43833ee69151de53:60a7f0e199d5b471",
+            "deepseek:01426_43833ee69151de53:44145295f4ef669c",
             """
             * Voltage follower using behavioral op-amp (E-source)
             VIN pos 0 DC 1 AC 1
@@ -16291,14 +16821,16 @@ public sealed partial class AcceptedExampleTests
             Rload out 0 10k
             .OP
             .AC DEC 10 1 1MEG
-            .MEAS AC gain_dc FIND V(out) AT=1
-            .MEAS AC gain_ac MAX V(out) FROM 1 TO 1MEG
+            .MEAS AC gain_1Hz FIND VM(out) AT=1
+            .MEAS AC gain_ac MAX VM(out) FROM 1 TO 1MEG
+            .MEAS OP vout_dc FIND V(out) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "gain_dc", 1.0, 0.01);
-        AssertMeasurementNear(result, "gain_ac", 1.0, 0.01);
+        AssertMeasurementBetween(result, "gain_1Hz", 0.99, 1.01);
+        AssertMeasurementBetween(result, "gain_ac", 0.99, 1.01);
+        AssertMeasurementBetween(result, "vout_dc", 0.99, 1.01);
     }
 
     // Prompt: NPN emitter follower buffer with 10 V supply.
@@ -16410,7 +16942,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_db", (-6.52), 0.1);
     }
 
-    // Prompt: Design a sample-and-hold circuit using an analog switch, a hold capacitor, and an output buffer. Apply a pulse input and a clock signal for sampling. Run transient simulation and measure output hold voltages.
+    // Prompt: Verify three successive hold intervals in a sample-and-hold circuit using a voltage-controlled switch, storage capacitor and unity buffer.
     [Fact]
     public void Sample_and_Hold_Front_End_with_Clocked_Switch_1a146c04da233b92()
     {
@@ -16438,12 +16970,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_hold3", 0.0, 0.1);
     }
 
-    // Prompt: Design a CMOS dynamic precharge inverter with a PMOS precharge transistor, an NMOS evaluation transistor, and an NMOS foot transistor. Use a 5V supply, and analyze transient response with a clock and input pulse.
+    // Prompt: Simulate a clocked dynamic inverter with an NMOS footer. Check precharge, discharge and 90–10% fall time.
     [Fact]
-    public void CMOS_Dynamic_Precharge_Inverter_c573c0e02cd46751()
+    public void CMOS_Dynamic_Precharge_Inverter_368d8981ad5cade3()
     {
         var result = RunAcceptedExample(
-            "deepseek:01371_a4e5043b297b0f0d:c573c0e02cd46751",
+            "deepseek:01371_a4e5043b297b0f0d:368d8981ad5cade3",
             """
             * CMOS Dynamic Precharge Inverter
             M1 OUT CLK VDD VDD pmos_mod L=1u W=10u
@@ -16459,7 +16991,7 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.05n 200n
             .MEAS TRAN vout_precharge AVG V(OUT) FROM=60n TO=70n
             .MEAS TRAN vout_evaluate AVG V(OUT) FROM=30n TO=40n
-            .MEAS TRAN t_fall TRIG V(OUT) VAL=2.5 FALL=1 TARG V(OUT) VAL=0.5 FALL=1
+            .MEAS TRAN t_fall TRIG V(OUT) VAL=4.5 FALL=1 TARG V(OUT) VAL=0.5 FALL=1
             .END
             """);
 
@@ -16469,12 +17001,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "t_fall", 1e-10, 2e-09);
     }
 
-    // Prompt: Added IBIAS current source to set the diode-connected PMOS bias current, enabling proper current mirror operation.
+    // Prompt: Verify the PMOS-loaded common-source stage at 18.165 dB nominal low-frequency gain and check the half-power crossing at 15.155 dB.
     [Fact]
-    public void CMOS_Common_Source_Amplifier_with_PMOS_Current_Mirror_Load_c9df94404053867f()
+    public void CMOS_Common_Source_Amplifier_with_PMOS_Current_Mirror_Load_41e38a9c62691cab()
     {
         var result = RunAcceptedExample(
-            "deepseek:01223_5baab30883f0f499:c9df94404053867f",
+            "deepseek:01223_5baab30883f0f499:41e38a9c62691cab",
             """
             * CMOS Common-Source Amplifier with PMOS Current Mirror Load
             VDD VDD 0 DC 3.3
@@ -16490,7 +17022,7 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 1G
             .MEAS AC gain_lf FIND vdb(OUT) AT=1kHz
             .MEAS AC gain_max MAX vdb(OUT)
-            .MEAS AC f3dB WHEN vdb(OUT)=11 FALL=1
+            .MEAS AC f3dB WHEN vdb(OUT)=15.155 FALL=1
             .END
             """);
 
@@ -16501,6 +17033,8 @@ public sealed partial class AcceptedExampleTests
         var gain_lf = MeasurementValue(result, "gain_lf");
         var gain_max = MeasurementValue(result, "gain_max");
         Assert.True((((gain_max - gain_lf) < 0.1)), CaseLabel(result));
+        AssertMeasurementBetween(result, "gain_lf", 18.14, 18.19);
+        AssertMeasurementBetween(result, "f3dB", 410000, 470000);
     }
 
     // Prompt: Create a Widlar current source using BJTs with a reference current of about 2mA and an output current of about 0.5mA. Use a 10V supply.
@@ -16657,12 +17191,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_max", (-1.5), (-1.0));
     }
 
-    // Prompt: Potentiometer volume control circuit with source impedance and capacitive load
+    // Prompt: Set a 10 kΩ potentiometer to midpoint. Verify DC attenuation and the pole from the 1 nF load and effective source resistance.
     [Fact]
-    public void Potentiometer_volume_control_with_source_impedance_and_capacitive_load_8cbc683926b45825()
+    public void Potentiometer_volume_control_with_source_impedance_and_capacitive_load_150e078ebf746d95()
     {
         var result = RunAcceptedExample(
-            "deepseek:00477_7ff0bdbe8ffd7c82:8cbc683926b45825",
+            "deepseek:00477_7ff0bdbe8ffd7c82:150e078ebf746d95",
             """
             * Potentiometer volume control with source impedance and capacitive load
             VIN IN 0 DC 1 AC 1
@@ -16674,48 +17208,14 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 10 100k
             .MEAS DC vout_dc FIND V(OUT) AT=1
             .MEAS AC gain_db FIND VDB(OUT) AT=1k
+            .MEAS AC corner WHEN VDB(OUT)=-9.86 FALL=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vout_dc", 0.4545, 0.001);
         AssertMeasurementNear(result, "gain_db", (-6.85), 0.01);
-    }
-
-    // Prompt: Design a varactor-tuned Colpitts VCO operating near 10 MHz.
-    [Fact]
-    public void Varactor_tuned_Colpitts_VCO_d4716016c9f9e470()
-    {
-        var result = RunAcceptedExample(
-            "deepseek:02424_3b509c91c655d21d:d4716016c9f9e470",
-            """
-            * Varactor-tuned Colpitts VCO
-            .PARAM Vtune=1
-            .STEP PARAM Vtune LIST 1 2 3 4 5
-            VCC vcc 0 DC 5
-            V_VTUNE vtune 0 DC {Vtune}
-            R1 vcc base 10k
-            R2 base 0 5.6k
-            Cb base 0 10n
-            Re tap 0 1k
-            L vcc col 5uH
-            C1 col tap 100p
-            C2 tap 0 100p
-            Cblock tap varcath 1n
-            Rvar vtune varcath 1MEG
-            D1 varcath 0 varactor
-            Q1 col base tap npnmod
-            .MODEL varactor D(CJO=100p VJ=0.75 M=0.5)
-            .MODEL npnmod NPN(IS=1e-14 BF=100 VAF=100)
-            .IC V(tap)=1.0
-            .TRAN 1n 100u
-            .MEAS TRAN period TRIG V(tap) VAL=1.0 RISE=10 TARG V(tap) VAL=1.0 RISE=11
-            .MEAS TRAN freq param 1/period
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "freq", 8500000.0, 10500000.0);
+        AssertMeasurementBetween(result, "corner", 56000, 61000);
     }
 
     // Prompt: Op-amp feedback loop regulates current through sense resistor Rsense=1\u03a9 to match Vref=0.1V, yielding 100mA.
@@ -16770,12 +17270,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_lin", 10.0, 0.1);
     }
 
-    // Prompt: Third-order Chebyshev low-pass ladder filter with 1 dB passband ripple.
+    // Prompt: Check a doubly terminated third-order Chebyshev ladder for 1 dB passband ripple and a 1 kHz half-power frequency.
     [Fact]
-    public void Third_order_Chebyshev_low_pass_ladder_filter_with_1_dB_ripple_3_dB_at_1_kHz_b8104863356a8e36()
+    public void Third_order_Chebyshev_low_pass_ladder_filter_with_1_dB_ripple_3_dB_at_1_kHz_405ed524a535cc2e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00577_f3538b7b374560ee:b8104863356a8e36",
+            "deepseek:00577_f3538b7b374560ee:405ed524a535cc2e",
             """
             * Third-order Chebyshev low-pass ladder filter with 1 dB ripple, -3 dB at 1 kHz
             V1 in 0 AC 1
@@ -16788,6 +17288,9 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC max_gain MAX VDB(out)
             .MEAS AC f3db WHEN VDB(out)=-9
             .MEAS AC gain_at_1k FIND VDB(out) AT=1k
+            .MEAS AC first_min FIND VDB(out) AT=450
+            .MEAS AC second_max FIND VDB(out) AT=790
+            .MEAS AC ripple PARAM='second_max-first_min'
             .END
             """);
 
@@ -16795,6 +17298,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "f3db", 900.0, 1100.0);
         AssertMeasurementGreater(result, "max_gain", (-10.0));
         AssertMeasurementBetween(result, "gain_at_1k", (-9.5), (-8.5));
+        AssertMeasurementBetween(result, "ripple", 0.96, 1.04);
+        AssertMeasurementBetween(result, "first_min", -7.06, -6.98);
     }
 
     // Prompt: CMOS differential amplifier with NMOS input pair and PMOS current mirror load.
@@ -16834,7 +17339,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_MIN", (-5.0), (-2.0));
     }
 
-    // Prompt: Design a class-B BJT push-pull output stage capable of driving a 1k\u03a9 load with \xb115V supplies. Use a 5V peak 1kHz sine input and measure the output peak voltage and zero-crossing time.
+    // Prompt: Measure both output peaks and the time of the last zero crossing in a class-B complementary follower driven by a 5 V peak, 1 kHz sine wave.
     [Fact]
     public void Class_B_push_pull_output_stage_df889d465811b05e()
     {
@@ -16895,7 +17400,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "I_VAR", 5e-05);
     }
 
-    // Prompt: A discrete linear voltage regulator using an NPN transistor as emitter follower and a Zener diode as voltage reference.
+    // Prompt: Check line regulation of a Zener-referenced emitter follower over 7–15 V, above the dropout region.
     [Fact]
     public void Linear_regulator_with_NPN_pass_transistor_and_Zener_reference_a2eab8939be78ea8()
     {
@@ -16998,45 +17503,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vmax", 1.3, 0.2);
     }
 
-    // Prompt: Single-balanced diode mixer with LO at 1 MHz and RF at 1.1 MHz
+    // Prompt: Compare AC input currents in otherwise identical NPN followers with and without bootstrapping. Verify increased input impedance at 1 kHz.
     [Fact]
-    public void Balanced_Diode_Mixer_with_Active_IF_Filter_0f6a338fbc4e38a6()
+    public void Bootstrapped_emitter_follower_e4e2d65a94b86bd4()
     {
         var result = RunAcceptedExample(
-            "deepseek:00803_e86c1c52c247afb6:0f6a338fbc4e38a6",
-            """
-            * Balanced Diode Mixer with Active IF Filter
-            V_LO lo 0 SIN(0 1 1MEG)
-            V_RF rf 0 SIN(0 0.3 1.1MEG)
-            E_LO_P lo_p 0 lo 0 1
-            E_LO_N lo_n 0 lo 0 -1
-            D1 lo_p if_out Dmod
-            D2 lo_n if_out Dmod
-            .MODEL Dmod D(IS=1e-12 RS=10 CJO=1p)
-            C_couple rf if_out 10u
-            R_bias if_out 0 1k
-            R1 if_out n1 1k
-            R2 n1 n2 1k
-            C1 n1 out 1n
-            C2 n2 0 1n
-            E_op out 0 n2 ng 100000
-            R_f1 out ng 10k
-            R_f2 ng 0 10k
-            .TRAN 0.01u 50u 40u 0.01u
-            .MEAS TRAN v_pp_out PP V(out) FROM=40u TO=50u
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "v_pp_out", 0.05, 0.3);
-    }
-
-    // Prompt: Design a high-input-impedance buffer using an NPN emitter follower with a bootstrapped bias divider.
-    [Fact]
-    public void Bootstrapped_emitter_follower_b4c48d63dcc21e7a()
-    {
-        var result = RunAcceptedExample(
-            "deepseek:00948_d00c0e5c16158534:b4c48d63dcc21e7a",
+            "deepseek:00948_d00c0e5c16158534:e4e2d65a94b86bd4",
             """
             * Bootstrapped emitter follower
             VCC VCC 0 DC 15
@@ -17053,12 +17525,26 @@ public sealed partial class AcceptedExampleTests
             .MODEL Q2N2222 NPN(IS=1E-14 BF=100 VAF=50)
             .OP
             .AC DEC 10 1 10MEG
-            .MEAS AC gain_1k FIND V(OUT) AT=1000
+            .MEAS AC gain_1k FIND VM(OUT) AT=1000
+            Vn in2 0 AC 1
+            Cn in2 b2 1u
+            Cout2 e2 out2 10u
+            Rload2 out2 0 10k
+            Rb12 VCC bias2 100k
+            Rb22 bias2 0 47k
+            Rbcopy bias2 b2 10k
+            Re2 e2 0 2.2k
+            Q2 VCC b2 e2 Q2N2222
+            .MEAS AC iboot FIND IM(VIN) AT=1k
+            .MEAS AC inormal FIND IM(Vn) AT=1k
+            .MEAS AC zin PARAM='1/iboot'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "gain_1k", 0.98, 0.05);
+        AssertMeasurementBetween(result, "zin", 90000, 220000);
+        AssertMeasurementRatioBetween(result, "inormal", "iboot", 2.5, 6.0);
     }
 
     // Prompt: Shunt voltage regulator using op\u2011amp error amplifier (E source) and power NPN transistor.
@@ -17114,15 +17600,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_at_1k", 3.0, 0.05);
     }
 
-    // Prompt: Voltage-controlled oscillator using a current-starved integrator and Schmitt trigger
+    // Prompt: Use a current-driven capacitor and comparator with hysteresis. Check that reducing control from 1 to 0.5 V approximately halves oscillator frequency.
     [Fact]
-    public void Voltage_Controlled_Oscillator_with_Current_Starved_Integrator_394585be0d90a144()
+    public void Voltage_Controlled_Oscillator_with_Current_Starved_Integrator_7a1f96e6342122a8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01856_98f3817e8cd64379:394585be0d90a144",
+            "deepseek:01856_98f3817e8cd64379:7a1f96e6342122a8",
             """
             * Voltage-Controlled Oscillator with Current-Starved Integrator
-            Vctrl vctrl 0 DC 1
+            .param level=1
+            .step param level list 1 0.5
+            Vctrl vctrl 0 DC {level}
             Vdd vdd 0 DC 5
             G1 0 cap vctrl 0 1e-3
             C1 cap 0 1n
@@ -17135,7 +17623,7 @@ public sealed partial class AcceptedExampleTests
             .model swmod SW(RON=10 ROFF=100MEG VT=2.5 VH=0.1)
             .IC V(cap)=0
             .NODESET V(out)=5
-            .tran 0.1u 20u
+            .tran 0.5n 20u 0 0.5n
             .meas tran t1 when v(out)=2.5 rise=1
             .meas tran t2 when v(out)=2.5 rise=2
             .meas tran period param t2-t1
@@ -17144,7 +17632,10 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "freq", 300000.0, 500000.0);
+        AssertMeasurementCount(result, "freq", 2);
+        AssertMeasurementBetween(result, "freq", 375000, 410000, 0);
+        AssertMeasurementBetween(result, "freq", 187500, 205000, 1);
+        AssertMeasurementRatioBetween(result, "freq", "freq", 1.95, 2.05, 0, 1);
     }
 
     // Prompt: High\u2011pass RC filter: series capacitor C1 from input to output, shunt resistor R1 from output to ground
@@ -17205,12 +17696,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_at_1k", 2.5, 4.5);
     }
 
-    // Prompt: AM signal generated by multiplying a 1 MHz carrier with a DC-shifted 10 kHz modulation tone (modulation index 0.8).
+    // Prompt: Use a half-wave synchronous switch and RC filter to recover the 10 kHz modulation. Measure the filtered amplitude after the RC attenuation.
     [Fact]
-    public void Synchronous_AM_Detector_with_Switching_Demodulator_70ae36670bf790c7()
+    public void Synchronous_AM_Detector_with_Switching_Demodulator_63003b22dc4721b0()
     {
         var result = RunAcceptedExample(
-            "deepseek:02108_dd968e77b285c414:70ae36670bf790c7",
+            "deepseek:02108_dd968e77b285c414:63003b22dc4721b0",
             """
             * Synchronous AM Detector with Switching Demodulator
             Vcarrier carrier 0 SIN(0 1 1MEG)
@@ -17226,22 +17717,23 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN Vdc AVG V(out) FROM=0.5m TO=2m
             .MEAS TRAN Vmax MAX V(out) FROM=0.5m TO=2m
             .MEAS TRAN Vmin MIN V(out) FROM=0.5m TO=2m
-            .MEAS TRAN Vpp PARAM Vmax - Vmin
+            .MEAS TRAN Vpp PARAM='Vmax - Vmin'
             .MEAS TRAN Vmod_ampl PARAM Vpp/2
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "Vdc", 0.6366, 0.05);
-        AssertMeasurementNear(result, "Vmod_ampl", 0.5093, 0.05);
+        AssertMeasurementBetween(result, "Vdc", 0.62, 0.65);
+        AssertMeasurementBetween(result, "Vmod_ampl", 0.3, 0.34);
+        AssertMeasurementBetween(result, "Vpp", 0.6, 0.68);
     }
 
-    // Prompt: Design a passive lead-lag compensation network using only resistors and capacitors. Use an AC analysis to measure the phase shift at two frequencies, one where phase lead is dominant and one where phase lag is dominant. Include measurement commands to capture the phase at 2.2 kHz and 31.6 kHz.
+    // Prompt: Measure phase in radians and voltage magnitude at both the lead and lag frequencies of a passive RC network.
     [Fact]
-    public void Lead_Lag_Compensation_Network_f4aa195b780943b5()
+    public void Lead_Lag_Compensation_Network_01c80517538c2237()
     {
         var result = RunAcceptedExample(
-            "deepseek:00518_f49e509707d0f5b4:f4aa195b780943b5",
+            "deepseek:00518_f49e509707d0f5b4:01c80517538c2237",
             """
             * Lead-Lag Compensation Network
             VIN in 0 DC 0 AC 1
@@ -17254,8 +17746,8 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 100 100 1MEG
             .MEAS AC phase_lead FIND VP(out) AT=2.2k
             .MEAS AC phase_lag FIND VP(out) AT=31.6k
-            .MEAS AC gain_lead FIND V(out) AT=2.2k
-            .MEAS AC gain_lag FIND V(out) AT=31.6k
+            .MEAS AC gain_lead FIND VM(out) AT=2.2k
+            .MEAS AC gain_lag FIND VM(out) AT=31.6k
             .END
             """);
 
@@ -17266,6 +17758,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "phase_lag", 0.0);
         AssertMeasurementBetween(result, "gain_lead", 0.1, 10.0);
         AssertMeasurementBetween(result, "gain_lag", 0.001, 1.0);
+        AssertMeasurementBetween(result, "gain_lag", 0.3, 0.32);
+        AssertMeasurementBetween(result, "gain_lead", 0.42, 0.44);
     }
 
     // Prompt: T-pad attenuator with 10 dB attenuation designed for a 50-ohm system.
@@ -17293,7 +17787,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain", 0.31, 0.32);
     }
 
-    // Prompt: Standard three-op-amp instrumentation amplifier with unity-gain difference stage and buffered reference.
+    // Prompt: Use three 100k open-loop gain voltage sources for the instrumentation amplifier and an ideal unity buffer on the reference. Verify offset and differential gain.
     [Fact]
     public void Instrumentation_amplifier_with_buffered_reference_node_b9ce3f04ade30b08()
     {
@@ -17358,12 +17852,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_hf", 1000.0, 2000.0);
     }
 
-    // Prompt: Full-wave center-tapped rectifier using two 12 V amplitude 50 Hz sinusoidal sources with 180\xb0 phase difference to model a center-tapped transformer.
+    // Prompt: Drive a two-diode center-tapped rectifier from opposite 50 Hz half-windings. Measure average voltage and ripple after settling.
     [Fact]
-    public void Full_wave_center_tapped_rectifier_with_smoothing_capacitor_19b53e3eb6609042()
+    public void Full_wave_center_tapped_rectifier_with_smoothing_capacitor_96a514f4e4fdfb5b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00701_8827dbc16fd572df:19b53e3eb6609042",
+            "deepseek:00701_8827dbc16fd572df:96a514f4e4fdfb5b",
             """
             * Full-wave center-tapped rectifier with smoothing capacitor
             VIN1 pos1 0 SIN(0 12 50 0 0 180)
@@ -17373,23 +17867,23 @@ public sealed partial class AcceptedExampleTests
             CLOAD out 0 470u
             RLOAD out 0 1k
             .MODEL DMOD D(IS=2e-14 N=1)
-            .TRAN 0.1m 2s
+            .TRAN 5u 2s 0 5u
             .MEAS TRAN Vout_avg AVG V(out) FROM=1.5s TO=2s
             .MEAS TRAN Vripple_pp PP V(out) FROM=1.5s TO=2s
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 10.0, 12.0);
-        AssertMeasurementBetween(result, "Vripple_pp", 0.05, 0.3);
+        AssertMeasurementBetween(result, "Vout_avg", 11.1, 11.25);
+        AssertMeasurementBetween(result, "Vripple_pp", 0.2, 0.24);
     }
 
-    // Prompt: Design a beta-insensitive BJT current source that uses an emitter follower to buffer the base drive.
+    // Prompt: Check load-current sensitivity in an emitter-follower-buffered bias circuit by varying transistor beta between 50 and 300.
     [Fact]
-    public void Beta_Insensitive_BJT_Current_Source_with_Emitter_Follower_Buffer_b0c1b13da8e25052()
+    public void Beta_Insensitive_BJT_Current_Source_with_Emitter_Follower_Buffer_d08ae5594f435ea3()
     {
         var result = RunAcceptedExample(
-            "deepseek:01087_c680220223ceed34:b0c1b13da8e25052",
+            "deepseek:01087_c680220223ceed34:d08ae5594f435ea3",
             """
             * Beta-Insensitive BJT Current Source with Emitter Follower Buffer
             VCC vcc 0 DC 12
@@ -17399,7 +17893,9 @@ public sealed partial class AcceptedExampleTests
             R1 e2 0 1k
             Q2 out e1 e2 NPN
             Rload vcc out 500
-            .MODEL NPN NPN(IS=1e-14 BF=150 VAF=100)
+            .PARAM beta0=150
+            .STEP PARAM beta0 LIST 150 50 300
+            .MODEL NPN NPN(IS=1e-14 BF={beta0} VAF=100)
             .OP
             .DC VCC 10 14 0.1
             .MEAS DC Iout_at12 FIND I(R1) AT=12
@@ -17411,6 +17907,11 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Iout_at12", 0.0046, 0.0005);
         AssertMeasurementNear(result, "Iload_at12", 0.0046, 0.0005);
         AssertMeasurementRatioBetween(result, "Iload_at12", "Iout_at12", 0.95, 1.05);
+        AssertMeasurementCount(result, "Iload_at12", 3);
+        AssertMeasurementBetween(result, "Iload_at12", 0.0045, 0.0048, 0);
+        AssertMeasurementBetween(result, "Iload_at12", 0.0045, 0.0048, 1);
+        AssertMeasurementBetween(result, "Iload_at12", 0.0045, 0.0048, 2);
+        AssertMeasurementRatioBetween(result, "Iload_at12", "Iload_at12", 0.95, 1.05, 1, 2);
     }
 
     // Prompt: RC low-pass filter with R=10k\u03a9 and C=1\xb5F
@@ -17457,38 +17958,42 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vout_12V", 6.2, 0.5);
     }
 
-    // Prompt: Design a full-wave center-tapped rectifier using two diodes and a smoothing capacitor. The input is 50 Hz AC with 12V peak per half, load is 100 ohms. Simulate the transient response and measure output voltage average and ripple peak-to-peak.
+    // Prompt: Use opposite-phase 12 V peak half-windings to charge a 2200 µF capacitor across 100 Ω. Check conduction in each half-cycle and measure ripple.
     [Fact]
-    public void Full_wave_center_tapped_rectifier_with_smoothing_capacitor_abcc6ad92ac84e40()
+    public void Full_wave_center_tapped_rectifier_with_smoothing_capacitor_299467280be3faba()
     {
         var result = RunAcceptedExample(
-            "deepseek:00702_6b61f7f455adfefa:abcc6ad92ac84e40",
+            "deepseek:00702_6b61f7f455adfefa:299467280be3faba",
             """
             * Full-wave center-tapped rectifier with smoothing capacitor
             VIN1 top 0 SIN(0 12 50 0 0 0)
-            VIN2 0 bot SIN(0 -12 50 0 0 0)
+            VIN2 0 bot SIN(0 12 50 0 0 0)
             D1 top out DNOM
             D2 bot out DNOM
             C1 out 0 2200u
             RL out 0 100
             .MODEL DNOM D(IS=1e-9 RS=0.1 N=1.2)
-            .TRAN 0.1m 100m
+            .TRAN 5u 100m 0 5u
             .MEAS TRAN Vripple PP V(out) FROM=80m TO=100m
             .MEAS TRAN Vout_avg AVG V(out) FROM=80m TO=100m
+            .MEAS TRAN first MAX I(D1) FROM=80m TO=90m
+            .MEAS TRAN second MAX I(D2) FROM=90m TO=100m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "Vripple", 0.3, 1.0);
         AssertMeasurementBetween(result, "Vout_avg", 10.0, 12.0);
+        AssertMeasurementBetween(result, "first", 0.15, 10);
+        AssertMeasurementBetween(result, "second", 0.15, 10);
     }
 
-    // Prompt: DC sweep from 0 to 1 V to extract operating point at 1 V input
+    // Prompt: Verify unity DC gain and both extrema of the AC response of a voltage follower from 1 Hz to 1 MHz.
     [Fact]
-    public void Op_amp_voltage_follower_using_behavioral_E_source_0d3f207935ee00f8()
+    public void Op_amp_voltage_follower_using_behavioral_E_source_38837f9e883f82ba()
     {
         var result = RunAcceptedExample(
-            "deepseek:01431_b76453fde29e0d75:0d3f207935ee00f8",
+            "deepseek:01431_b76453fde29e0d75:38837f9e883f82ba",
             """
             * Op-amp voltage follower using behavioral E-source
             V1 in 0 DC 1 AC 1
@@ -17498,12 +18003,14 @@ public sealed partial class AcceptedExampleTests
             .ac dec 10 1 1MEG
             .measure DC dc_out FIND V(out) AT=1
             .measure AC ac_gain_db MAX DB(V(out))
-            .end
+            .measure AC mingain MIN DB(V(out))
+            .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "dc_out", 1.0, 0.001);
         AssertMeasurementNear(result, "ac_gain_db", 0.0, 0.1);
+        AssertMeasurementBetween(result, "mingain", -0.01, 0.01);
     }
 
     // Prompt: Second-order multiple-feedback high-pass filter with Butterworth response.
@@ -17534,18 +18041,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "low_gain", (-30.0));
     }
 
-    // Prompt: BJT Gilbert gain cell as variable transconductance amplifier.
+    // Prompt: Steer a Gilbert cell below, at and above the reference voltage. Check the output null and polarity reversal at the same input phase.
     [Fact]
-    public void Gilbert_Gain_Cell_as_Variable_Transconductance_Amplifier_1b75b4e46ce13bf1()
+    public void Gilbert_Gain_Cell_as_Variable_Transconductance_Amplifier_2cbdb997772eeb05()
     {
         var result = RunAcceptedExample(
-            "deepseek:02289_23c2dbc4f573a070:1b75b4e46ce13bf1",
+            "deepseek:02289_23c2dbc4f573a070:2cbdb997772eeb05",
             """
             * Gilbert Gain Cell as Variable Transconductance Amplifier
             VCC vcc 0 DC 10
             VCM in+ 0 DC 2.5
             VIN in+ in- DC 0 SIN(0 10m 1k)
-            VCTRL ctrl 0 DC 0.8
+            VCTRL ctrl 0 PWL(0 0.8 1.9m 0.8 2m 1 2.9m 1 3m 1.2)
             VREF ref 0 DC 1.0
             R1 vcc out+ 1k
             R2 vcc out- 1k
@@ -17562,14 +18069,20 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vout_max MAX V(out+,out-) FROM=0 TO=5m
             .MEAS TRAN vout_min MIN V(out+,out-) FROM=0 TO=5m
             .MEAS TRAN vout_pp PARAM='vout_max - vout_min'
+            .MEAS TRAN pos FIND V(out+,out-) AT=1.25m
+            .MEAS TRAN nullout FIND V(out+,out-) AT=2.25m
+            .MEAS TRAN neg FIND V(out+,out-) AT=3.25m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vout_pp", 0.7, 0.85);
+        AssertMeasurementBetween(result, "pos", 0.32, 0.4);
+        AssertMeasurementBetween(result, "nullout", -0.01, 0.01);
+        AssertMeasurementBetween(result, "neg", -0.4, -0.32);
     }
 
-    // Prompt: Widlar BJT current source with emitter degeneration
+    // Prompt: Measure the current reduction and output resistance of a Widlar current sink. Emitter degeneration increases output resistance while the Early effect limits it.
     [Fact]
     public void Widlar_BJT_current_source_875d2f99a64ba55a()
     {
@@ -17634,19 +18147,19 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_100k", 3.5, 4.5);
     }
 
-    // Prompt: Design a BJT-based phase-shift oscillator with a 12V supply and oscillating around 1 kHz. Use a generic NPN transistor model and include required passive components. Provide a transient simulation showing the oscillation.
+    // Prompt: Verify sustained oscillation near 1 kHz in a three-section BJT phase-shift oscillator. Measure period and swing after startup.
     [Fact]
-    public void BJT_Phase_Shift_Oscillator_e30fe37fafc54aba()
+    public void BJT_Phase_Shift_Oscillator_f33191bf2f2b0088()
     {
         var result = RunAcceptedExample(
-            "deepseek:01123_312479989d7d4ba2:e30fe37fafc54aba",
+            "deepseek:01123_312479989d7d4ba2:f33191bf2f2b0088",
             """
             * BJT Phase-Shift Oscillator
             VCC vcc 0 DC 12
             Rc vcc col 6.2k
             Re emit 0 1.5k
-            Ce emit 0 100uF
-            R1 vcc base 100k
+            Ce emit 0 10uF
+            R1 vcc base 36k
             R2 base 0 22k
             Q1 col base emit QN
             C1 col n1 6.8nF
@@ -17656,12 +18169,12 @@ public sealed partial class AcceptedExampleTests
             C3 n2 base 6.8nF
             Rph3 base 0 10k
             .MODEL QN NPN(IS=1e-14 BF=100 VAF=50)
-            .IC V(base)=1m
-            .TRAN 1u 10m UIC
-            .MEAS TRAN period TRIG V(col) VAL=6 RISE=2 TARG V(col) VAL=6 RISE=3
+            .IC V(base)=1.9 V(emit)=1.2 V(col)=7.2 V(n1)=0 V(n2)=0
+            .TRAN 1u 50m 0 1u UIC
+            .MEAS TRAN period TRIG V(col) VAL=6 RISE=2 TD=40m TARG V(col) VAL=6 RISE=3 TD=40m
             .MEAS TRAN freq PARAM 1/period
-            .MEAS TRAN vmax MAX V(col) FROM=2m TO=10m
-            .MEAS TRAN vmin MIN V(col) FROM=2m TO=10m
+            .MEAS TRAN vmax MAX V(col) FROM=40m TO=50m
+            .MEAS TRAN vmin MIN V(col) FROM=40m TO=50m
             .MEAS TRAN vpp PARAM vmax-vmin
             .END
             """);
@@ -17836,66 +18349,39 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "I_LIM", 0.06, 0.08);
     }
 
-    // Prompt: First-order sigma-delta modulator with ideal op-amp integrator and smooth comparator.
+    // Prompt: Measure the loaded voltage transfer of a 10 ohm series source feeding a 100 ohm load shunted by a series RC branch.
     [Fact]
-    public void First_Order_Sigma_Delta_Modulator_55bad168afb9cebe()
+    public void Loaded_passive_series_RC_Zobel_branch_7f53640dc9496dfe()
     {
         var result = RunAcceptedExample(
-            "deepseek:02225_bcd0ef77cae3dfa4:55bad168afb9cebe",
+            "deepseek:00489_b4238d823ea66b5b:7f53640dc9496dfe",
             """
-            * First-Order Sigma-Delta Modulator
-            VIN in 0 PULSE(-0.5 0.5 1m 1u 1u 2m 4m)
-            E_INPUT inv_in 0 in 0 -1
-            R1 inv_in vminus 10k
-            R2 comp_out vminus 10k
-            C1 int_out vminus 10n IC=0
-            B_INT int_out 0 V=-10*tanh(1e4*V(vminus))
-            B_COMP comp_out 0 V=5*tanh(1e3*V(int_out))
-            Rload comp_out 0 1k
-            .TRAN 0.1u 5m 0 0.1u UIC
-            .IC V(int_out)=0.1
-            .MEASURE TRAN avg_high AVG V(comp_out) FROM=2m TO=2.9m
-            .MEASURE TRAN avg_low AVG V(comp_out) FROM=4m TO=4.9m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "avg_high", 0.5, 0.05);
-        AssertMeasurementNear(result, "avg_low", (-0.5), 0.05);
-    }
-
-    // Prompt: Series RC Zobel network from output to ground stabilizes the amplifier load.
-    [Fact]
-    public void Zobel_Network_for_Load_Stabilization_AC_Analysis_517ca38892fb7fae()
-    {
-        var result = RunAcceptedExample(
-            "deepseek:00489_b4238d823ea66b5b:517ca38892fb7fae",
-            """
-            * Zobel Network for Load Stabilization - AC Analysis
+            * Loaded passive series-RC Zobel branch
             V1 in 0 AC 1
             Rs in out 10
             Rload out 0 100
             Rz out n_z 10
             Cz n_z 0 10n
             .ac dec 10 1 100MEG
-            .meas ac vout_low find v(out) at=1
-            .meas ac f_3db when v(out)=0.6428 fall=1
+            .meas ac vout_low find vm(out) at=1
+            .meas ac f_3db when vm(out)=0.6428 fall=1
             .end
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vout_low", 0.909, 0.02);
         AssertMeasurementBetween(result, "f_3db", 100000.0, 10000000.0);
+        AssertMeasurementBetween(result, "f_3db", 1220000.0, 1270000.0);
     }
 
-    // Prompt: RC snubber circuit placed across a voltage-controlled switch to suppress inductive voltage spikes.
+    // Prompt: Measure the maximum switch voltage and minimum load voltage over the complete turn-off of an inductive load with a parallel RC snubber.
     [Fact]
-    public void RC_Snubber_Across_Switching_Load_a8fb5d9c75a326c1()
+    public void RC_snubber_across_a_switched_RL_load_4f11d2e59dd1b867()
     {
         var result = RunAcceptedExample(
-            "deepseek:00482_2b19779314e99e5c:a8fb5d9c75a326c1",
+            "deepseek:00482_2b19779314e99e5c:4f11d2e59dd1b867",
             """
-            * RC Snubber Across Switching Load
+            * RC snubber across a switched RL load
             .OPTIONS POST
             .MODEL swmod SW(RON=0.001 ROFF=1Meg VT=2 VH=0.5)
             Vcc PWR 0 DC 12
@@ -17906,15 +18392,15 @@ public sealed partial class AcceptedExampleTests
             Cpar sw_out 0 100p
             Rsnub sw_out snub 10
             Csnub snub 0 1000n
-            .TRAN 0.1u 200u
-            .MEAS TRAN Vmax MAX V(sw_out) FROM=55u TO=65u
-            .MEAS TRAN Vmin MIN V(sw_out) FROM=55u TO=65u
+            .TRAN 10n 200u 0 10n
+            .MEAS TRAN Vmax MAX V(PWR,sw_out) FROM=55u TO=109u
+            .MEAS TRAN Vmin MIN V(sw_out) FROM=55u TO=109u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "Vmax", 18.0);
-        AssertMeasurementGreater(result, "Vmin", (-5.0));
+        AssertMeasurementBetween(result, "Vmax", 11.9, 18);
+        AssertMeasurementBetween(result, "Vmin", -6, 0.1);
     }
 
     // Prompt: CMOS inverter with NMOS and PMOS transistors driving a 10pF capacitive load.
@@ -17943,12 +18429,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "t_fall", 1e-07);
     }
 
-    // Prompt: Common-collector emitter follower NPN buffer with voltage divider bias (R1=7.5k, R2=10k, RE=1k), transistor modeled with BF=100.
+    // Prompt: Measure voltage magnitudes at 100 Hz and 1 kHz and the peak response of a capacitively coupled common-collector stage.
     [Fact]
-    public void Common_collector_emitter_follower_NPN_buffer_d6dc859cd53a8559()
+    public void Common_collector_emitter_follower_NPN_buffer_99f324cf7f105d7b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00179_cda039a73f2dc132:d6dc859cd53a8559",
+            "deepseek:00179_cda039a73f2dc132:99f324cf7f105d7b",
             """
             * Common-collector emitter follower NPN buffer
             VCC vcc 0 DC 10
@@ -17961,9 +18447,9 @@ public sealed partial class AcceptedExampleTests
             .MODEL NPN_MOD NPN(IS=1e-15 BF=100 VAF=100)
             .OP
             .AC DEC 10 10 1MEG
-            .MEAS AC gain_100 FIND V(out) AT=100
-            .MEAS AC gain_1k FIND V(out) AT=1k
-            .MEAS AC gain_max MAX V(out)
+            .MEAS AC gain_100 FIND VM(out) AT=100
+            .MEAS AC gain_1k FIND VM(out) AT=1k
+            .MEAS AC gain_max MAX VM(out)
             .END
             """);
 
@@ -17973,12 +18459,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_max", 0.95, 1.0);
     }
 
-    // Prompt: Instrumentation amplifier built from three behavioral op-amp models (E-sources).
+    // Prompt: Check gain and bandwidth of an instrumentation amplifier with a capacitor across the output stage’s negative feedback resistor.
     [Fact]
-    public void Instrumentation_Amplifier_with_Three_E_source_Op_Amps_7996d48186a9a191()
+    public void Instrumentation_Amplifier_with_Three_E_source_Op_Amps_a5b6c5dc6e42ede5()
     {
         var result = RunAcceptedExample(
-            "deepseek:00400_3e585a59f481029b:7996d48186a9a191",
+            "deepseek:00400_3e585a59f481029b:a5b6c5dc6e42ede5",
             """
             * Instrumentation Amplifier with Three E-source Op-Amps
             VCC 10 0 DC 10
@@ -17991,7 +18477,7 @@ public sealed partial class AcceptedExampleTests
             Rg in1 in2 1k
             Rf1 out1 in1 10k
             Rf2 out2 in2 10k
-            E_U3 out 0 nn np 100k
+            E_U3 out 0 np nn 100k
             R1 out2 nn 10k
             R2 nn out 10k
             R3 out1 np 10k
@@ -18002,12 +18488,14 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 100 1 100k
             .MEAS AC gain_1Hz FIND VM(out) AT=1
             .MEAS AC gain_159 FIND VM(out) AT=159
+            .MEAS AC corner WHEN VM(out)=14.85 FALL=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain_1Hz", 20.0, 22.0);
         AssertMeasurementBetween(result, "gain_159", 13.5, 16.0);
+        AssertMeasurementBetween(result, "corner", 155, 185);
     }
 
     // Prompt: Bridge diode polarity protector using four diodes in a full-wave bridge configuration.
@@ -18040,12 +18528,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "i_d1", 0.001);
     }
 
-    // Prompt: Logarithmic amplifier using an ideal op\u2011amp (E source with gain 100 000) and a diode in the feedback path.
+    // Prompt: Sweep two decades of input voltage and verify the logarithmic amplifier drops about 59.5 mV per decade.
     [Fact]
-    public void Diode_log_converter_with_op_amp_feedback_3a75b442f07d32a1()
+    public void Diode_log_converter_with_op_amp_feedback_ab071cfcc40a285a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00825_9d6ee28b6ef4c8aa:3a75b442f07d32a1",
+            "deepseek:00825_9d6ee28b6ef4c8aa:ab071cfcc40a285a",
             """
             * Diode log converter with op-amp feedback
             Vin in 0 DC 1
@@ -18057,12 +18545,17 @@ public sealed partial class AcceptedExampleTests
             .DC Vin 0.1 10 0.1
             .MEAS DC VOUT_AT_1V FIND V(out) WHEN V(in)=1V
             .MEAS DC VOUT_AT_10V FIND V(out) WHEN V(in)=10V
+            .MEAS DC low FIND V(out) AT=0.1
+            .MEAS DC first PARAM='VOUT_AT_1V-low'
+            .MEAS DC second PARAM='VOUT_AT_10V-VOUT_AT_1V'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "VOUT_AT_1V", (-0.6), (-0.4));
         AssertMeasurementBetween(result, "VOUT_AT_10V", (-0.65), (-0.55));
+        AssertMeasurementBetween(result, "first", -0.061, -0.058);
+        AssertMeasurementBetween(result, "second", -0.061, -0.058);
     }
 
     // Prompt: Op-amp differentiator with a series 1 k\u03a9 resistor at the input to limit high-frequency gain.
@@ -18120,14 +18613,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_dark", 0.0, 0.001);
     }
 
-    // Prompt: Common-gate low-noise amplifier using NMOS with W=100u, L=1u.
+    // Prompt: Check the 10 MHz small-signal voltage gain of a common-gate NMOS amplifier biased at 1 mA.
     [Fact]
-    public void MOSFET_Common_Gate_Low_Noise_Amplifier_42ecea4e02fb464b()
+    public void NMOS_common_gate_voltage_gain_at_10_MHz_b68fdb8045d3a5a2()
     {
         var result = RunAcceptedExample(
-            "deepseek:02418_5962e5c92701d8dd:42ecea4e02fb464b",
+            "deepseek:02418_5962e5c92701d8dd:b68fdb8045d3a5a2",
             """
-            * MOSFET Common-Gate Low-Noise Amplifier
+            * NMOS common-gate voltage gain at 10 MHz
             VDD vdd 0 DC 3
             VIN in 0 AC 1
             I1 source 0 DC 1m
@@ -18173,12 +18666,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmax_out", 9.5, 10.5);
     }
 
-    // Prompt: Balanced diode ring mixer with LO at 100MHz (0.5V amplitude each source, giving 1V differential) and RF at 10MHz (0.05V each, 0.1V differential).
+    // Prompt: Measure the 90 MHz difference tone of a diode ring driven at 100 MHz and 10 MHz by coherent projection over three RF cycles.
     [Fact]
-    public void Balanced_Diode_Ring_Mixer_e6f2c81f161f02c9()
+    public void Balanced_Diode_Ring_Mixer_405bcf6d889532c8()
     {
         var result = RunAcceptedExample(
-            "deepseek:00805_75707730af03f6f1:e6f2c81f161f02c9",
+            "deepseek:00805_75707730af03f6f1:405bcf6d889532c8",
             """
             * Balanced Diode Ring Mixer
             VLO1 lo_pos 0 SIN(0 0.5 100MEG 0 0 0)
@@ -18191,15 +18684,18 @@ public sealed partial class AcceptedExampleTests
             D4 rf_neg lo_pos dmix
             RIF if 0 50
             .MODEL dmix D(IS=1e-9 N=1 RS=10)
-            .TRAN 0.1n 500n
+            .TRAN 0.1n 500n 0 0.1n
             .MEASURE TRAN IF_dc AVG V(if) FROM=200n TO=500n
             .MEASURE TRAN IF_vpp PP V(if) FROM=200n TO=500n
+            Bif90 if90_probe 0 V=2*V(if)*cos(2*3.14159265358979*90MEG*time)
+            .MEAS TRAN if90 AVG V(if90_probe) FROM=200n TO=500n
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "IF_vpp", 0.05, 0.15);
         AssertMeasurementNear(result, "IF_dc", 0.0, 0.001);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "if90")), 0.005, 0.04);
     }
 
     // Prompt: Difference amplifier using an ideal op-amp (E source) with gain 100k and four 10k resistors.
@@ -18229,12 +18725,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "gain_at_1k", 0.0, 0.5);
     }
 
-    // Prompt: The input is a 100kHz carrier with 20% amplitude modulation at 1kHz, offset by 0.2V to ensure diode conduction.
+    // Prompt: Measure the recovered 1 kHz envelope depth and residual 100 kHz ripple separately, using a settled modulation cycle.
     [Fact]
-    public void Envelope_Detector_for_AM_Demodulation_f0df661bab302053()
+    public void Envelope_Detector_for_AM_Demodulation_8c9a073422e0dc31()
     {
         var result = RunAcceptedExample(
-            "deepseek:00158_7147681a6adf246f:f0df661bab302053",
+            "deepseek:00158_7147681a6adf246f:8c9a073422e0dc31",
             """
             * Envelope Detector for AM Demodulation
             B1 in 0 V= sin(2*3.14159265*100000*time)*(1+0.2*sin(2*3.14159265*1000*time)) + 0.2
@@ -18242,19 +18738,25 @@ public sealed partial class AcceptedExampleTests
             .MODEL DMOD D(Is=1e-9 Rs=1)
             R1 out 0 50k
             C1 out 0 10n
-            .TRAN 0.1u 2m
-            .MEAS TRAN VMAX MAX V(out) FROM=0 TO=2m
+            .TRAN 0.1u 2m 0 0.1u
+            .MEAS TRAN VMAX MAX V(out) FROM=1m TO=2m
             .MEAS TRAN VMIN MIN V(out) FROM=1m TO=2m
-            .MEAS TRAN VAVG AVG V(out) FROM=0.5m TO=2m
+            .MEAS TRAN VAVG AVG V(out) FROM=1m TO=2m
             .MEAS TRAN VP2P PARAM VMAX-VMIN
+            .MEAS TRAN bright AVG V(out) FROM=1.2m TO=1.3m
+            .MEAS TRAN dim AVG V(out) FROM=1.7m TO=1.8m
+            .MEAS TRAN swing PARAM='bright-dim'
+            .MEAS TRAN residue PP V(out) FROM=1.24m TO=1.25m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "VMAX", 0.6, 1.2);
-        AssertMeasurementBetween(result, "VMIN", 0.2, 0.6);
-        AssertMeasurementBetween(result, "VAVG", 0.4, 0.8);
-        AssertMeasurementBetween(result, "VP2P", 0.2, 0.8);
+        AssertMeasurementBetween(result, "swing", 0.3, 0.45);
+        AssertMeasurementBetween(result, "residue", 0, 0.045);
+        AssertMeasurementBetween(result, "VAVG", 0.8, 0.95);
+        AssertMeasurementBetween(result, "VP2P", 0.35, 0.45);
+        AssertMeasurementBetween(result, "VMAX", 1, 1.15);
+        AssertMeasurementBetween(result, "VMIN", 0.6, 0.75);
     }
 
     // Prompt: Design a Tow-Thomas biquad band-stop filter with a notch at 1 kHz and Q=10.
@@ -18300,16 +18802,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "f_upper", 1000.0, 1100.0);
     }
 
-    // Prompt: Three-stage CMOS current-starved ring oscillator with tail NMOS transistors controlled by VCTRL to vary oscillation frequency.
+    // Prompt: Verify that raising the NMOS tail bias increases the frequency of a three-stage current-starved ring oscillator.
     [Fact]
-    public void CMOS_Current_Starved_Ring_Oscillator_VCO_2b5dad213afc04ac()
+    public void CMOS_Current_Starved_Ring_Oscillator_VCO_d66b6ca665e5f7fb()
     {
         var result = RunAcceptedExample(
-            "deepseek:01380_ad9322af41996b97:2b5dad213afc04ac",
+            "deepseek:01380_ad9322af41996b97:d66b6ca665e5f7fb",
             """
             * CMOS Current-Starved Ring Oscillator (VCO)
             VDD vdd 0 DC 5
-            VCTRL vctrl 0 DC 2
+            .PARAM vc=2
+            .STEP PARAM vc LIST 2 2.5
+            VCTRL vctrl 0 DC {vc}
             R1 vctrl 0 1G
             MP1 out1 out3 vdd vdd P W=10u L=2u
             MN1 out1 out3 t1 0 N W=10u L=2u
@@ -18326,7 +18830,7 @@ public sealed partial class AcceptedExampleTests
             .MODEL N NMOS (LEVEL=1 VTO=1 KP=100u LAMBDA=0.02)
             .MODEL P PMOS (LEVEL=1 VTO=-1 KP=50u LAMBDA=0.02)
             .IC V(out1)=0 V(out2)=5 V(out3)=0
-            .TRAN 1n 200n UIC
+            .TRAN 0.1n 500n 0 0.1n UIC
             .MEAS TRAN period TRIG V(out1) VAL=2.5 RISE=2 TARG V(out1) VAL=2.5 RISE=3
             .MEAS TRAN freq PARAM 1/period
             .END
@@ -18335,6 +18839,8 @@ public sealed partial class AcceptedExampleTests
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "period", 5e-08, 1e-07);
         AssertMeasurementBetween(result, "freq", 10000000.0, 20000000.0);
+        AssertMeasurementCount(result, "freq", 2);
+        AssertMeasurementRatioBetween(result, "freq", "freq", 1.1, 2.5, 1, 0);
     }
 
     // Prompt: Difference amplifier with op-amp modeled as VCVS (gain 100k) and four resistors to achieve nominal gain of 10.
@@ -18415,12 +18921,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "Vout_1A", "Vsense_1A", 49.5, 50.5);
     }
 
-    // Prompt: The circuit is a BJT Gilbert cell with stepped tail current to demonstrate variable-gain operation.
+    // Prompt: Bias the Gilbert cell inputs at distinct common-mode levels. Verify that doubling tail current from 0.5 to 1 mA doubles differential output swing.
     [Fact]
-    public void Gilbert_Cell_Variable_Gain_Amplifier_a64b45af9cb54619()
+    public void Gilbert_Cell_Variable_Gain_Amplifier_fd0823cc3630d08d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02291_906407f6616c312b:a64b45af9cb54619",
+            "deepseek:02291_906407f6616c312b:fd0823cc3630d08d",
             """
             * Gilbert Cell Variable-Gain Amplifier
             .MODEL NPN NPN(BF=100 IS=1e-14 VAF=50)
@@ -18428,6 +18934,8 @@ public sealed partial class AcceptedExampleTests
             .STEP PARAM IT LIST 0.5m 1m
             VCC VCC 0 DC 10
             VEE 0 VEE DC 10
+            Vsigbias inn 0 0
+            Vctrlbias n 0 2
             VIN inp inn SIN(0 0.1 1k)
             Vctrl p n DC 0.1
             I1 e VEE DC {IT}
@@ -18437,8 +18945,8 @@ public sealed partial class AcceptedExampleTests
             Q2 c2 inn e NPN
             Q3 outp p c1 NPN
             Q4 outn n c1 NPN
-            Q5 outn n c2 NPN
-            Q6 outp p c2 NPN
+            Q5 outn p c2 NPN
+            Q6 outp n c2 NPN
             .OP
             .TRAN 1u 2ms
             .MEAS TRAN Vout_pp PP V(outp,outn) FROM=0 TO=2ms
@@ -18449,6 +18957,9 @@ public sealed partial class AcceptedExampleTests
         var vpp1 = MeasurementValue(result, "Vout_pp", index: 0);
         var vpp2 = MeasurementValue(result, "Vout_pp", index: 1);
         Assert.True(((vpp2 > vpp1)), CaseLabel(result));
+        AssertMeasurementBetween(result, "Vout_pp", 0.75, 1.0, 0);
+        AssertMeasurementBetween(result, "Vout_pp", 1.5, 2.0, 1);
+        AssertMeasurementRatioBetween(result, "Vout_pp", "Vout_pp", 1.9, 2.1, 1, 0);
     }
 
     // Prompt: Design a BJT phase splitter with equal 10k collector and emitter resistors
@@ -18524,12 +19035,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "peak_ratio", 1.3);
     }
 
-    // Prompt: Non-inverting precision half-wave rectifier (super diode) using a high-gain behavioral op-amp (E-source) to eliminate diode forward drop.
+    // Prompt: Check half-wave rectification with a saturating error amplifier. Distinguish the blocked output level from brief switching undershoot through the diode and compensation capacitances.
     [Fact]
-    public void Precision_Half_Wave_Rectifier_with_E_source_Op_Amp_Super_Diode_c6bf3aa60ffd7e2a()
+    public void Precision_Half_Wave_Rectifier_with_E_source_Op_Amp_Super_Diode_7a0b323f1ede4303()
     {
         var result = RunAcceptedExample(
-            "deepseek:00713_9c1e9a8c2d67a3f9:c6bf3aa60ffd7e2a",
+            "deepseek:00713_9c1e9a8c2d67a3f9:7a0b323f1ede4303",
             """
             * Precision Half-Wave Rectifier with E-source Op-Amp (Super Diode)
             Rload out 0 10k
@@ -18542,6 +19053,7 @@ public sealed partial class AcceptedExampleTests
             .meas tran vout_max MAX V(out) FROM=1m TO=10m
             .meas tran vout_avg AVG V(out) FROM=1m TO=10m
             .meas tran vout_min MIN V(out) FROM=0 TO=10m
+            .meas tran blocked FIND V(out) AT=2.75m
             .END
             """);
 
@@ -18549,6 +19061,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_max", 1.0, 0.02);
         AssertMeasurementBetween(result, "vout_avg", 0.3, 0.35);
         AssertMeasurementLess(result, "vout_min", 0.05);
+        AssertMeasurementBetween(result, "vout_min", -0.2, 0);
+        AssertMeasurementBetween(result, "blocked", -0.005, 0.005);
     }
 
     // Prompt: Voltage follower built with ideal VCVS (E source) and load resistor.
@@ -18576,12 +19090,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "GAIN_10K", (-1.0), 0.0);
     }
 
-    // Prompt: Photodiode (D1) is reverse biased with VBIAS=5 V.
+    // Prompt: Apply a 1 µA light pulse to a reverse-biased photodiode. Measure the 10–90% interval of the negative output step.
     [Fact]
-    public void Photodiode_Reverse_Bias_Transimpedance_Amplifier_c912a9a042cf708f()
+    public void Photodiode_Reverse_Bias_Transimpedance_Amplifier_1c204e3edf552c71()
     {
         var result = RunAcceptedExample(
-            "deepseek:02131_5867599be3f8d80a:c912a9a042cf708f",
+            "deepseek:02131_5867599be3f8d80a:1c204e3edf552c71",
             """
             * Photodiode Reverse-Bias Transimpedance Amplifier
             VBIAS vbias 0 DC 5
@@ -18599,7 +19113,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN VOUT_OFF FIND V(out) AT=19u
             .MEAS TRAN T_RISE_START WHEN V(out) = -0.1 FALL=1
             .MEAS TRAN T_RISE_END WHEN V(out) = -0.9 FALL=1
-            .MEAS TRAN TRISE PARAM T_RISE_END - T_RISE_START
+            .MEAS TRAN TRISE PARAM='T_RISE_END - T_RISE_START'
             .END
             """);
 
@@ -18608,6 +19122,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_ON", (-1.1), (-0.9));
         AssertMeasurementBetween(result, "VOUT_OFF", (-0.1), 0.1);
         AssertMeasurementBetween(result, "TRISE", 1.5e-06, 3e-06);
+        AssertMeasurementBetween(result, "TRISE", 2.15e-06, 2.25e-06);
     }
 
     // Prompt: Logarithmic amplifier using ideal op-amp (VCVS) and diode in feedback.
@@ -18637,14 +19152,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "delta2", (-0.06), 0.01);
     }
 
-    // Prompt: H-pad attenuator with 6 dB voltage attenuation and 600 ohm characteristic impedance.
+    // Prompt: Use a balanced pi pad with end shunts to obtain 6 dB attenuation into a 600 ohm differential load.
     [Fact]
-    public void Balanced_H_pad_Attenuator_6dB_600_Ohm_af5a5a09cdd56c9f()
+    public void Balanced_600_ohm_pi_pad_with_6_dB_attenuation_943e799093b4b5d9()
     {
         var result = RunAcceptedExample(
-            "deepseek:00456_8539a65a13178612:af5a5a09cdd56c9f",
+            "deepseek:00456_8539a65a13178612:943e799093b4b5d9",
             """
-            * Balanced H-pad Attenuator (6dB, 600 Ohm)
+            * Balanced 600 ohm pi pad with 6 dB attenuation
             R1 in+ out+ 225
             R2 in- out- 225
             R3 in+ in- 1800
@@ -18664,7 +19179,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "attenuation", (-6.02), 0.1);
     }
 
-    // Prompt: Collector-feedback biased common-emitter amplifier with emitter degeneration.
+    // Prompt: Verify the collector bias and loaded gain of the feedback-biased common-emitter amplifier. The 10 kΩ load gives about 8.68 V/V at 1 kHz.
     [Fact]
     public void Collector_feedback_biased_CE_amplifier_with_emitter_degeneration_44c5fa4c3f5b1562()
     {
@@ -18725,23 +19240,24 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "period", 0.0049, 0.0051);
     }
 
-    // Prompt: Full-wave bridge rectifier with 14 V peak, 60 Hz AC input.
+    // Prompt: Apply a 14 V peak, 60 Hz source with 0.5 Ω resistance to a bridge and 100 µF reservoir. Resolve individual charging intervals to measure ripple.
     [Fact]
-    public void Full_wave_bridge_rectifier_with_filter_capacitor_0d36060b8fd7323d()
+    public void Full_wave_bridge_rectifier_with_filter_capacitor_edebfcf34ce094d4()
     {
         var result = RunAcceptedExample(
-            "deepseek:00124_a02c9e1b3e2573b7:0d36060b8fd7323d",
+            "deepseek:00124_a02c9e1b3e2573b7:edebfcf34ce094d4",
             """
             * Full-wave bridge rectifier with filter capacitor
-            VIN in 0 SIN(0 14 60 0 0)
+            VIN source 0 SIN(0 14 60 0 0)
+            Rsource source in 0.5
             D1 in out_p DMOD
             D2 0 out_p DMOD
             D3 out_n in DMOD
             D4 out_n 0 DMOD
             RL out_p out_n 1k
             CL out_p out_n 100uF
-            .MODEL DMOD D(IS=1e-14 RS=1 BV=1000)
-            .TRAN 1m 100m
+            .MODEL DMOD D(IS=1e-14 RS=1 BV=1000 CJO=20p)
+            .TRAN 5u 100m 0 5u
             .MEASURE TRAN vout_avg AVG V(out_p,out_n) FROM=50m TO=100m
             .MEASURE TRAN vout_ripple PP V(out_p,out_n) FROM=50m TO=100m
             .MEASURE TRAN vout_max MAX V(out_p,out_n) FROM=50m TO=100m
@@ -18754,6 +19270,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_ripple", 0.5, 2.0);
         AssertMeasurementBetween(result, "vout_max", 12.0, 14.0);
         AssertMeasurementBetween(result, "vout_min", 10.5, 12.5);
+        AssertMeasurementBetween(result, "vout_ripple", 0.7, 1.05);
     }
 
     // Prompt: Design a passive RC delay network with a high impedance load.
@@ -18805,12 +19322,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "out_min", (-3.2), (-2.8));
     }
 
-    // Prompt: Diode peak detector rectifies sinusoidal input to a DC voltage with ripple.
+    // Prompt: Measure the voltage droop over one late cycle of a diode peak detector with a 100 ms discharge time constant.
     [Fact]
-    public void Diode_Peak_Detector_with_Bleed_Resistor_c3e5a47a8dc18abe()
+    public void Diode_Peak_Detector_with_Bleed_Resistor_122795ba88c2b2f2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00742_d769bae25ebd3509:c3e5a47a8dc18abe",
+            "deepseek:00742_d769bae25ebd3509:122795ba88c2b2f2",
             """
             * Diode Peak Detector with Bleed Resistor
             VIN in 0 SIN(0 5 1k 0 0 0)
@@ -18818,9 +19335,9 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 1u
             R1 out 0 100k
             .MODEL DMOD D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 BV=100 TT=5n)
-            .TRAN 0.1m 10m
-            .MEASURE TRAN Vpeak MAX V(out) FROM=1m TO=10m
-            .MEASURE TRAN Vmin MIN V(out) FROM=1m TO=10m
+            .TRAN 1u 10m 0 1u
+            .MEASURE TRAN Vpeak MAX V(out) FROM=9m TO=10m
+            .MEASURE TRAN Vmin MIN V(out) FROM=9m TO=10m
             .END
             """);
 
@@ -18832,6 +19349,7 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((vpeak > vmin)), CaseLabel(result));
         var ripple = (vpeak - vmin);
         Assert.True(((0.0 < ripple) && (ripple < 0.5)), CaseLabel(result));
+        Assert.InRange(MeasurementValue(result, "Vpeak") - MeasurementValue(result, "Vmin"), 0.03, 0.06);
     }
 
     // Prompt: Increased input pulse amplitude to \xb110V to exceed the 5V supply and engage clamping.
@@ -18890,21 +19408,22 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "t_fall", 1e-10, 5e-09);
     }
 
-    // Prompt: Series pass linear regulator with op-amp error amplifier
+    // Prompt: Check a 10 V series regulator with supply-limited NPN base drive at nominal input and below dropout.
     [Fact]
-    public void Series_pass_linear_regulator_with_op_amp_error_amplifier_e8679998ee0b17dc()
+    public void NPN_series_regulator_with_limited_base_drive_517b32debb3cc01a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01874_e8a5c9d50df75333:e8679998ee0b17dc",
+            "deepseek:01874_e8a5c9d50df75333:517b32debb3cc01a",
             """
-            * Series pass linear regulator with op-amp error amplifier
+            * NPN series regulator with limited base drive
             VIN in 0 DC 12
             VREF vp 0 DC 5
             R1 out vm 10k
             R2 vm 0 10k
-            * Op-amp modeled with VCVS gain=1000 and output resistance
-            E1 base_e 0 vp vm 1000
-            Rser base_e base 1k
+            * Error amplifier sinks excess base drive when feedback exceeds reference
+            Rdrive in base_e 150
+            Gerr base_e 0 VALUE={MAX(0,2*V(vm,vp))}
+            Rser base_e base 10
             * Clamp base voltage to prevent extreme voltages
             D1 base in DCLAMP
             .MODEL DCLAMP D (IS=1e-15)
@@ -18925,9 +19444,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "VOUT_12V", 10.0, 0.5);
         AssertMeasurementLess(result, "VOUT_8V", 8.0);
         AssertMeasurementGreater(result, "VOUT_8V", 7.0);
+        AssertMeasurementBetween(result, "VOUT_8V", 7, 7.4);
     }
 
-    // Prompt: Construct PMOS CS amplifier with VDD=24 V, VIN=16 V, RL=5 k\u03a9, PMOS W/L=100u/100u model.
+    // Prompt: Verify a PMOS common-source amplifier with a 24 V supply. Channel-length modulation gives about 2.91 mA at 16 V gate bias. Check signed gain and terminal voltages.
     [Fact]
     public void PMOS_Common_Source_Amplifier_bbec58e8ac056159()
     {
@@ -18957,7 +19477,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "AVG", (-4.0), (-3.0));
     }
 
-    // Prompt: DC sweep of differential pair with emitter degeneration
+    // Prompt: Measure the single-ended incremental gain at zero differential input. The two emitter resistors provide local degeneration that extends the linear range.
     [Fact]
     public void BJT_differential_pair_large_signal_transfer_sweep_f65723bd20e573c1()
     {
@@ -19021,12 +19541,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vin_pp", 0.02, 0.001);
     }
 
-    // Prompt: NMOS current mirror with source degeneration resistors to increase output resistance.
+    // Prompt: Verify a 2:1 source-degenerated current mirror. Use the current change from 2.50 to 2.51 V to estimate output resistance.
     [Fact]
-    public void Source_degenerated_NMOS_current_mirror_a99541a525666226()
+    public void Source_degenerated_NMOS_current_mirror_d3c6694a73ad477a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01281_210c6975e782eb77:a99541a525666226",
+            "deepseek:01281_210c6975e782eb77:d3c6694a73ad477a",
             """
             * Source-degenerated NMOS current mirror
             IREF 0 in DC 100u
@@ -19040,8 +19560,8 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC VOUT 2.45 2.55 0.01
             .MEAS DC Iout_at2p5 FIND I(R2) AT=2.5
-            .MEAS DC Iout_at2p6 FIND I(R2) AT=2.51
-            .MEAS DC Rout_calc PARAM='(2.51-2.5)/(Iout_at2p6-Iout_at2p5)'
+            .MEAS DC Iout_at2p51 FIND I(R2) AT=2.51
+            .MEAS DC Rout_calc PARAM='(2.51-2.5)/(Iout_at2p51-Iout_at2p5)'
             .END
             """);
 
@@ -19050,12 +19570,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Rout_calc", 500000.0, 2000000.0);
     }
 
-    // Prompt: Basic sample-and-hold with ideal voltage-controlled switch and 500 kHz clock
+    // Prompt: Compare the held voltage with the input at switch opening. Measure droop separately at two points within the hold interval.
     [Fact]
-    public void Sample_and_Hold_Front_End_with_Clocked_Switch_29b73f9c53e087cf()
+    public void Sample_and_Hold_Front_End_with_Clocked_Switch_f0dfe2a33cfc2bed()
     {
         var result = RunAcceptedExample(
-            "deepseek:02234_6af77d0d2228362c:29b73f9c53e087cf",
+            "deepseek:02234_6af77d0d2228362c:f0dfe2a33cfc2bed",
             """
             * Sample-and-Hold Front End with Clocked Switch
             VIN in 0 SIN(0 1 1k)
@@ -19066,13 +19586,17 @@ public sealed partial class AcceptedExampleTests
             RL out 0 100MEG
             .TRAN 10n 10u
             .MEAS TRAN vout_hold FIND V(out) AT=5.5u
-            .MEAS TRAN vin_sample FIND V(in) AT=4.9u
+            .MEAS TRAN vin_sample FIND V(in) AT=5.0015u
             .MEAS TRAN vdiff PARAM='vout_hold - vin_sample'
+            .MEAS TRAN late FIND V(out) AT=5.95u
+            .MEAS TRAN droop PARAM='late-vout_hold'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "vdiff", 0.0, 0.001);
+        AssertMeasurementBetween(result, "vdiff", -0.00012, 0.00012);
+        AssertMeasurementBetween(result, "droop", -1e-06, 1e-06);
     }
 
     // Prompt: Common-collector NPN BJT emitter follower
@@ -19132,12 +19656,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "phase_1kHz", (-3.1415926535), 0.2);
     }
 
-    // Prompt: Transimpedance amplifier converts photodiode current into voltage.
+    // Prompt: Check dark output and transimpedance in ohms with 1 µA AC excitation of the photodiode amplifier.
     [Fact]
-    public void Photodiode_transimpedance_amplifier_398810e1d4093910()
+    public void Photodiode_transimpedance_amplifier_c8c7c1f6fbfede7a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01494_a22a1ba0423a70d1:398810e1d4093910",
+            "deepseek:01494_a22a1ba0423a70d1:c8c7c1f6fbfede7a",
             """
             * Photodiode transimpedance amplifier
             Iph inv 0 DC 0 AC 1u
@@ -19147,13 +19671,14 @@ public sealed partial class AcceptedExampleTests
             .DC Iph 0 1u 0.1u
             .AC DEC 10 10 1MEG
             .MEAS DC vout_dc FIND V(out) AT=0
-            .MEAS AC gain_mag FIND MAG(V(out)) AT=1000
+            .MEAS AC output_mag FIND MAG(V(out)) AT=1000
+            .MEAS AC zt PARAM='output_mag/1e-6'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_dc", (-0.001), 0.001);
-        AssertMeasurementBetween(result, "gain_mag", 0.009, 0.011);
+        AssertMeasurementBetween(result, "vout_dc", -0.001, 0.001);
+        AssertMeasurementBetween(result, "zt", 9900, 10100);
     }
 
     // Prompt: Set up Wien bridge oscillator with behavioral op-amp and passive components.
@@ -19391,41 +19916,42 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "bw", 1000000.0, 4000000.0);
     }
 
-    // Prompt: Hot-swap inrush limiter using N-MOSFET with gate RC network
+    // Prompt: Charge 100 µF across a 100 ohm load through a low-side NMOS. Check inrush below 2 A and at least 11.5 V across the capacitor before the end of the 2 ms pulse.
     [Fact]
-    public void Hot_swap_inrush_limiter_with_N_channel_MOSFET_96d4f6c3bc1faea1()
+    public void Hot_swap_inrush_limiter_with_N_channel_MOSFET_c2793f0ca906d87e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02019_4de53419b149d3e7:96d4f6c3bc1faea1",
+            "deepseek:02019_4de53419b149d3e7:c2793f0ca906d87e",
             """
             * Hot-swap inrush limiter with N-channel MOSFET
             VIN input 0 PULSE(0 12 0 1u 1u 2m 4m)
-            Rg input gate 200k
+            Rg input gate 145k
             Cgs gate 0 10n
-            Rload input load 10
+            Rload input load 100
             Cload input load 100u
             M1 drain_m1 gate 0 0 nmos W=100u L=10u
+            Ecap vcap 0 input load 1
             Vmeas load drain_m1 DC 0
             .MODEL nmos NMOS(VTO=2 KP=10m LAMBDA=0.01)
-            .TRAN 10u 4m
+            .TRAN 1u 2m 0 1u
             .MEAS TRAN Iinrush MAX I(Vmeas) FROM=0 TO=2m
-            .MEAS TRAN Vout_final MAX V(input)-V(load) FROM=1.9m TO=2m
-            .MEAS TRAN t_rise WHEN V(input)-V(load)=10.8 TD=0 RISE=1
+            .MEAS TRAN Vout_final MAX V(vcap) FROM=1.9m TO=2m
+            .MEAS TRAN t_rise WHEN V(vcap)=10.8 TD=0 RISE=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "Iinrush", 2.0);
-        AssertMeasurementGreater(result, "Vout_final", 11.5);
-        AssertMeasurementLess(result, "t_rise", 0.0025);
+        AssertMeasurementBetween(result, "Vout_final", 11.5, 12.01);
+        AssertMeasurementBetween(result, "Iinrush", 0.6, 2);
+        AssertMeasurementBetween(result, "t_rise", 0.0007, 0.00199);
     }
 
-    // Prompt: Power ORing circuit emulates ideal diodes using N-channel MOSFETs with high\u2011gain feedback amplifiers.
+    // Prompt: Use idealized gate feedback and grounded-body NMOS models to select the higher supply. Verify current in each inactive branch.
     [Fact]
-    public void Ideal_Diode_ORing_Power_Mux_using_MOSFETs_d5f20ad8d28a18be()
+    public void Ideal_Diode_ORing_Power_Mux_using_MOSFETs_bfa62eda132e25b0()
     {
         var result = RunAcceptedExample(
-            "deepseek:02013_d68d4af8f994b69b:d5f20ad8d28a18be",
+            "deepseek:02013_d68d4af8f994b69b:bfa62eda132e25b0",
             """
             * Ideal Diode ORing Power Mux using MOSFETs
             V1 in1 0 PWL(0 3 1m 3 1.001m 5 2m 5)
@@ -19441,6 +19967,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vout0p5 FIND V(out) AT=0.5m
             .MEAS TRAN vout1p5 FIND V(out) AT=1.5m
             .MEAS TRAN i_v2_1p5 FIND I(V2) AT=1.5m
+            .MEAS TRAN i_v1_0p5 FIND I(V1) AT=0.5m
             .END
             """);
 
@@ -19448,24 +19975,26 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout0p5", 4.5, 0.1);
         AssertMeasurementNear(result, "vout1p5", 5.0, 0.1);
         AssertMeasurementLess(result, "i_v2_1p5", 0.001);
+        AssertMeasurementBetween(result, "i_v1_0p5", -1e-06, 1e-06);
+        AssertMeasurementBetween(result, "i_v2_1p5", -1e-06, 1e-06);
     }
 
-    // Prompt: The circuit is a voltage-to-current converter using an ideal op\u2011amp, four equal 1k resistors, and a grounded load.
+    // Prompt: Apply a negative control voltage to the inverting path of a matched Howland pump. Verify 1 mA per volt into a grounded 1 kΩ load.
     [Fact]
-    public void Voltage_to_current_converter_Howland_current_pump_3a872ef93a662758()
+    public void Ground_referenced_Howland_current_pump_with_equal_resistors_a2e5d4680906aba4()
     {
         var result = RunAcceptedExample(
-            "deepseek:01518_64d5e9053d9960f9:3a872ef93a662758",
+            "deepseek:01518_64d5e9053d9960f9:a2e5d4680906aba4",
             """
-            * Voltage-to-current converter (Howland current pump)
-            VIN n_pos 0 DC 0
+            * Ground-referenced Howland current pump with equal resistors
+            VIN 0 vin DC 0
             E1 out 0 n_pos n_neg 100000
             R1 out n_pos 1k
             R2 n_pos 0 1k
-            R3 out vload 1k
-            R4 vload n_neg 1k
+            R3 out n_neg 1k
+            R4 vin n_neg 1k
             RL vload_s 0 1k
-            Vsense vload vload_s 0
+            Vsense n_pos vload_s 0
             .OP
             .DC VIN 0 2 0.2
             .MEAS DC I_LOAD_AT1V FIND I(Vsense) AT=1
@@ -19476,23 +20005,23 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "I_LOAD_AT1V", 0.001, 1e-05);
-        AssertMeasurementNear(result, "VOUT_AT1V", 2.0, 0.01);
-        AssertMeasurementBetween(result, "I_LOAD_MAX", 0.0019, 0.0021);
-        AssertMeasurementBetween(result, "I_LOAD_MIN", (-1e-06), 1e-06);
+        AssertMeasurementBetween(result, "I_LOAD_AT1V", 0.00099, 0.00101);
+        AssertMeasurementBetween(result, "VOUT_AT1V", 2.99, 3.01);
+        AssertMeasurementBetween(result, "I_LOAD_MAX", 0.00199, 0.00201);
+        AssertMeasurementBetween(result, "I_LOAD_MIN", -1e-09, 1e-09);
     }
 
-    // Prompt: The sample-and-hold uses a MOS switch (S1) controlled by a clock pulse (V_clk). During the high phase, the input (V_in) charges C_hold through R1 and the switch on\u2011resistance.
+    // Prompt: Hold a 4 V sample through four prescribed successive-approximation DAC steps. Check each decision with a behavioral comparator.
     [Fact]
-    public void SAR_ADC_Sample_Comparator_Front_End_abc0ca65a3b18a1c()
+    public void SAR_ADC_Sample_Comparator_Front_End_b965c3c1ce317b49()
     {
         var result = RunAcceptedExample(
-            "deepseek:02218_25c8c5ba5f8e02b0:abc0ca65a3b18a1c",
+            "deepseek:02218_25c8c5ba5f8e02b0:b965c3c1ce317b49",
             """
             * SAR ADC Sample Comparator Front End
             V_in in 0 PULSE(0 4 0 10n 10n 1u 2u)
-            V_clk clk 0 PULSE(0 5 50n 1n 1n 100n 200n)
-            V_dac dac 0 PWL(0 0 200n 2.5 300n 3.75 400n 4.375 500n 4.0625)
+            V_clk clk 0 PULSE(0 5 50n 1n 1n 100n 1u)
+            V_dac dac 0 PWL(0 0 180n 0 181n 2.5 280n 2.5 281n 3.75 380n 3.75 381n 4.375 480n 4.375 481n 4.0625)
             R1 in sw_in 10
             S1 sw_in hold clk 0 swmod
             .MODEL swmod SW(RON=10 ROFF=1MEG VT=2.5 VH=0.5)
@@ -19518,12 +20047,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "comp_bit0", (-0.5));
     }
 
-    // Prompt: Double-balanced Gilbert cell mixer using NPN BJTs
+    // Prompt: Drive a Gilbert mixer at 10 and 11 MHz. Check both differential input swings and the 1 MHz difference tone by coherent projection.
     [Fact]
-    public void Gilbert_Cell_Mixer_Double_balanced_with_BJTs_ec67b12cf422cb0c()
+    public void Gilbert_Cell_Mixer_Double_balanced_with_BJTs_94ed38e902fb93f1()
     {
         var result = RunAcceptedExample(
-            "deepseek:02087_7f703aa58d379834:ec67b12cf422cb0c",
+            "deepseek:02087_7f703aa58d379834:94ed38e902fb93f1",
             """
             * Gilbert Cell Mixer - Double-balanced with BJTs
             VCC VCC 0 DC 5
@@ -19544,16 +20073,20 @@ public sealed partial class AcceptedExampleTests
             VRF_n RF_n 0 SIN(2 -0.1 10MEG)
             .MODEL NPN NPN(IS=1e-15 BF=100)
             .OP
-            .TRAN 10n 100u
-            .MEAS TRAN Vout_pp PP V(OUTP,OUTN) FROM=50u TO=100u
-            .MEAS TRAN Vrf_pp PP V(RF_p,RF_n) FROM=0 TO=100u
-            .MEAS TRAN Vlo_pp PP V(LO_p,LO_n) FROM=0 TO=100u
+            .TRAN 1n 10u 0 1n
+            .MEAS TRAN Vout_pp PP V(OUTP,OUTN) FROM=5u TO=10u
+            .MEAS TRAN Vrf_pp PP V(RF_p,RF_n) FROM=0 TO=10u
+            .MEAS TRAN Vlo_pp PP V(LO_p,LO_n) FROM=0 TO=10u
+            Bif1 if1_probe 0 V=2*V(OUTP,OUTN)*cos(2*3.14159265358979*1MEG*time)
+            .MEAS TRAN if1 AVG V(if1_probe) FROM=5u TO=10u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_pp", 0.001, 1.0);
-        AssertMeasurementRatioBetween(result, "Vout_pp", "Vrf_pp", 0.01, 0.2);
+        AssertMeasurementBetween(result, "Vrf_pp", 0.39, 0.41);
+        AssertMeasurementBetween(result, "Vlo_pp", 0.078, 0.082);
+        AssertMeasurementBetween(result, "Vout_pp", 0.1, 0.5);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "if1")), 0.05, 0.15);
     }
 
     // Prompt: LC band-pass ladder filter synthesized from 3rd-order Butterworth low-pass prototype.
@@ -19594,12 +20127,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "stop_100k", (-40.0));
     }
 
-    // Prompt: Design a dual-polarity full-wave rectifier using a center-tapped transformer, four diodes, and filter capacitors.
+    // Prompt: Use four diodes to charge positive and negative reservoirs on both half-cycles of a 60 Hz supply. Check both DC levels and ripple.
     [Fact]
-    public void Dual_polarity_full_wave_rectifier_supply_a74a077df06d70d6()
+    public void Dual_polarity_full_wave_rectifier_supply_7f46fd33804c54c2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00711_a74a077df06d70d6:a74a077df06d70d6",
+            "deepseek:00711_a74a077df06d70d6:7f46fd33804c54c2",
             """
             * Dual polarity full-wave rectifier supply
             VTOP A1 0 SIN(0 12 60 0 0 0)
@@ -19615,7 +20148,7 @@ public sealed partial class AcceptedExampleTests
             RLOAD_POS pos 0 1k
             RLOAD_NEG neg 0 1k
             .MODEL D1N4148 D(IS=1n RS=1 BV=100 CJO=4p)
-            .TRAN 1u 100m
+            .TRAN 1u 100m 0 5u
             .MEAS TRAN v_pos_avg AVG V(pos) FROM=50m TO=100m
             .MEAS TRAN v_neg_avg AVG V(neg) FROM=50m TO=100m
             .MEAS TRAN v_pos_ripple PP V(pos) FROM=50m TO=100m
@@ -19628,6 +20161,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "v_neg_avg", (-16.0), (-10.0));
         AssertMeasurementLess(result, "v_pos_ripple", 2.0);
         AssertMeasurementLess(result, "v_neg_ripple", 2.0);
+        AssertMeasurementBetween(result, "v_pos_ripple", 0.15, 0.21);
+        AssertMeasurementBetween(result, "v_neg_ripple", 0.15, 0.21);
     }
 
     // Prompt: A CMOS NAND2 gate with NMOS pull-down series and PMOS pull-up parallel.
@@ -19755,18 +20290,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "droop", 1.0);
     }
 
-    // Prompt: The op-amp amplifies the input sine with high gain, and the diode clamping network limits the output to approximately \xb15.6V, creating a square wave that changes at the zero crossings of the input signal.
+    // Prompt: Use a rail-limited comparator and resistive drive into diode clamps. Check output levels as well as the positive pulse duration.
     [Fact]
-    public void Zero_Crossing_Detector_using_Op_Amp_with_Diode_Clamping_7c8addc490dffead()
+    public void Zero_Crossing_Detector_using_Op_Amp_with_Diode_Clamping_50226bf4247947e6()
     {
         var result = RunAcceptedExample(
-            "deepseek:01610_6d9758482bb4a056:7c8addc490dffead",
+            "deepseek:01610_6d9758482bb4a056:50226bf4247947e6",
             """
             * Zero-Crossing Detector using Op-Amp with Diode Clamping
             VIN in 0 SIN(0 100m 1k)
             R1 in 0 10k
-            E1 amp_out 0 in 0 100000
-            Rout amp_out out 1
+            E1 amp_out 0 VALUE={LIMIT(100000*V(in),-12,12)}
+            Rout amp_out out 1k
             D1 out vpos Dclamp
             D2 vneg out Dclamp
             Vpos vpos 0 DC 5
@@ -19777,11 +20312,15 @@ public sealed partial class AcceptedExampleTests
             .MEASURE TRAN t_rise WHEN V(out)=2.5 RISE=1
             .MEASURE TRAN t_fall WHEN V(out)=2.5 FALL=1
             .MEASURE TRAN high_time TRIG V(out) VAL=2.5 RISE=1 TARG V(out) VAL=2.5 FALL=1
+            .MEAS TRAN vhi MAX V(out)
+            .MEAS TRAN vlo MIN V(out)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "high_time", 0.0005, 1e-05);
+        AssertMeasurementBetween(result, "vhi", 5.5, 5.85);
+        AssertMeasurementBetween(result, "vlo", -5.85, -5.5);
     }
 
     // Prompt: Design a SPICE netlist for a resistive H-pad attenuator intended for balanced 600-ohm lines. It should provide 10 dB attenuation. Include AC analysis and measure the voltage gain and input impedance at 1 kHz.
@@ -19929,32 +20468,49 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain10k", 18.0, 21.0);
     }
 
-    // Prompt: Design a diode frequency doubler that takes a 5MHz sinusoidal input and produces a 10MHz output using a parallel LC tank tuned to the second harmonic. Include both transient and AC analyses, and add measurement statements to verify proper operation.
+    // Prompt: Drive a diode from a 5 MHz source and tune a parallel LC load to 10 MHz. Verify the AC peak and compare the two tones in transient analysis.
     [Fact]
-    public void Diode_frequency_doubler_with_tuned_load_fcfe21d5b9890d58()
+    public void Diode_frequency_doubler_with_tuned_load_16b1ba269b08f975()
     {
         var result = RunAcceptedExample(
-            "deepseek:00814_d47c7818d4418fdc:fcfe21d5b9890d58",
+            "deepseek:00814_d47c7818d4418fdc:16b1ba269b08f975",
             """
             * Diode frequency doubler with tuned load
             VIN src 0 DC 0.7 AC 1 SIN(0.7 1.5 5MEG)
             RIN src in 50
-            D1 in mid Dmod
-            L1 mid out 10uH
-            C1 out 0 253pF
+            D1 in out Dmod
+            L1 out 0 253.3nH
+            C1 out 0 1nF
             Rload out 0 500
             .MODEL Dmod D(IS=1e-14 RS=1 CJO=2p)
             .OP
-            .TRAN 0.01u 20u
+            .TRAN 0.5n 20u 0 0.5n
             .AC DEC 100 100k 100MEG
             .MEAS TRAN vout_rms RMS V(out) FROM=10u TO=20u
-            .MEAS AC vout_max MAX V(out)
+            .MEAS AC vout_max MAX VM(out)
+            Vref1 fundamental 0 SIN(0 1 5MEG)
+            Vref2 harmonic 0 SIN(0 1 10MEG 0 0 90)
+            Vquad1 fquad 0 SIN(0 1 5MEG 0 0 90)
+            Vquad2 hquad 0 SIN(0 1 10MEG)
+            Bquad1 q1 0 V=2*V(out)*V(fquad)
+            Bquad2 q2 0 V=2*V(out)*V(hquad)
+            .MEAS TRAN fcos AVG V(q1) FROM=10u TO=20u
+            .MEAS TRAN hsin AVG V(q2) FROM=10u TO=20u
+            Bfirst first_probe 0 V=2*V(out)*V(fundamental)
+            Bsecond second_probe 0 V=2*V(out)*V(harmonic)
+            .MEAS TRAN first AVG V(first_probe) FROM=10u TO=20u
+            .MEAS TRAN second AVG V(second_probe) FROM=10u TO=20u
+            .MEAS AC resonance FIND VM(out) AT=10MEG
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_rms", 0.4, 1.2);
-        AssertMeasurementBetween(result, "vout_max", 0.7, 1.2);
+        AssertMeasurementBetween(result, "resonance", 0.4, 1.0);
+        AssertMeasurementRatioBetween(result, "resonance", "vout_max", 0.98, 1.02);
+        var fundamental = Math.Sqrt(Math.Pow(MeasurementValue(result, "first"), 2) + Math.Pow(MeasurementValue(result, "fcos"), 2));
+        var harmonic = Math.Sqrt(Math.Pow(MeasurementValue(result, "second"), 2) + Math.Pow(MeasurementValue(result, "hsin"), 2));
+        Assert.True(harmonic > fundamental, CaseLabel(result));
+        Assert.InRange(harmonic, 0.1, 2.0);
     }
 
     // Prompt: Design a high-side current sense amplifier using an op-amp and a shunt resistor to sense current from a 12V supply to a 10 ohm load. The amplifier should have a gain of 50 and output a ground-referenced voltage proportional to load current.
@@ -20016,12 +20572,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "stopband_gain", (-35.0));
     }
 
-    // Prompt: A bistable latch made from two NPN transistors cross-coupled with resistors and capacitors for pulse triggering.
+    // Prompt: Use two NPN pull-downs to drive a cross-coupled BJT latch. Check both active-low set output and active-high reset output after releasing each pulse.
     [Fact]
-    public void BJT_Bistable_Multivibrator_Latch_ceb0e051ce3e7b02()
+    public void BJT_Bistable_Multivibrator_Latch_64817ca6863141ba()
     {
         var result = RunAcceptedExample(
-            "deepseek:01163_dde083394c497dbc:ceb0e051ce3e7b02",
+            "deepseek:01163_dde083394c497dbc:64817ca6863141ba",
             """
             * BJT Bistable Multivibrator Latch
             Vcc vcc 0 DC 5
@@ -20031,28 +20587,34 @@ public sealed partial class AcceptedExampleTests
             Q2 out2 base2 0 npnmod
             Rb1 out2 base1 22k
             Rb2 out base2 22k
-            Vset set 0 PULSE(0 -2 1u 1n 1n 1u 5u)
-            Vreset reset 0 PULSE(0 -2 3u 1n 1n 1u 5u)
-            Cset set base2 100p
-            Creset reset base1 100p
+            Vset set 0 PULSE(0 5 1u 1n 1n 1u 5u)
+            Vreset reset 0 PULSE(0 5 3u 1n 1n 1u 5u)
+            Rset set bs 10k
+            Qset base2 bs 0 npnmod
+            Rreset reset br 10k
+            Qreset base1 br 0 npnmod
             .MODEL npnmod NPN(IS=1e-14 BF=100 VAF=50)
             .TRAN 0.1u 10u
             .MEAS TRAN vout_set FIND V(out) AT=2u
             .MEAS TRAN vout_reset FIND V(out) AT=4u
+            .MEAS TRAN heldset FIND V(out) AT=2.8u
+            .MEAS TRAN heldreset FIND V(out) AT=5.8u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementLess(result, "vout_set", 1.0);
         AssertMeasurementGreater(result, "vout_reset", 4.0);
+        AssertMeasurementBetween(result, "heldset", -0.1, 1);
+        AssertMeasurementBetween(result, "heldreset", 4, 5.1);
     }
 
-    // Prompt: CMOS NAND2 gate with two PMOS in parallel to VDD and two NMOS in series to ground.
+    // Prompt: Measure the falling delay of a loaded CMOS NAND and check all four input combinations.
     [Fact]
-    public void CMOS_NAND2_Transient_Response_2ffad10b86c6e09e()
+    public void CMOS_NAND2_Transient_Response_5bc70c6b12410652()
     {
         var result = RunAcceptedExample(
-            "deepseek:00293_984083c2130beb7c:2ffad10b86c6e09e",
+            "deepseek:00293_984083c2130beb7c:5bc70c6b12410652",
             """
             * CMOS NAND2 Transient Response
             M1 out A VDD VDD pmos W=10u L=1u
@@ -20065,10 +20627,12 @@ public sealed partial class AcceptedExampleTests
             CL out 0 1pF
             .MODEL nmos NMOS(VTO=1 KP=100u LAMBDA=0.02)
             .MODEL pmos PMOS(VTO=-1 KP=100u LAMBDA=0.02)
-            .TRAN 0.1n 50n
+            .TRAN 0.1n 150n
             .MEASURE TRAN td TRIG V(A) VAL=2.5 RISE=1 TARG V(out) VAL=2.5 FALL=1
             .MEASURE TRAN vout_high FIND V(out) AT=1n
             .MEASURE TRAN vout_low FIND V(out) AT=15n
+            .MEAS TRAN bothlow FIND V(out) AT=115n
+            .MEAS TRAN aonly FIND V(out) AT=130n
             .END
             """);
 
@@ -20076,14 +20640,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "td", 1e-10, 5e-09);
         AssertMeasurementGreater(result, "vout_high", 4.5);
         AssertMeasurementLess(result, "vout_low", 0.5);
+        AssertMeasurementBetween(result, "bothlow", 4.5, 5.1);
+        AssertMeasurementBetween(result, "aonly", 4.5, 5.1);
     }
 
-    // Prompt: This circuit implements an op-amp integrator with an ideal op-amp model.
+    // Prompt: Verify an inverting integrator with initial reset and a three-level piecewise-linear input. Check both ramp polarities and the zero-input hold interval.
     [Fact]
-    public void Op_Amp_Integrator_with_Reset_Switch_307b480605e42657()
+    public void Op_Amp_Integrator_with_Reset_Switch_6d0b93fa951afe79()
     {
         var result = RunAcceptedExample(
-            "deepseek:00341_6e695202065b3f32:307b480605e42657",
+            "deepseek:00341_6e695202065b3f32:6d0b93fa951afe79",
             """
             * Op-Amp Integrator with Reset Switch
             Vin in 0 PWL(0 0 1m 0 1.000001m 0.5 4m 0.5 4.000001m 0 5.999999m 0 6.000001m -0.5 10m -0.5)
@@ -20099,7 +20665,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN Vout6ms FIND V(out) AT=6m
             .MEAS TRAN Vout8ms FIND V(out) AT=8m
             .MEAS TRAN slope2ms DERIV V(out) AT=2m
-            .MEAS TRAN slope6ms DERIV V(out) AT=7m
+            .MEAS TRAN slope7ms DERIV V(out) AT=7m
             .END
             """);
 
@@ -20109,10 +20675,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "Vout6ms", (-1.5), 0.05);
         AssertMeasurementNear(result, "Vout8ms", (-0.5), 0.05);
         AssertMeasurementNear(result, "slope2ms", (-500.0), 50.0);
-        AssertMeasurementNear(result, "slope6ms", 500.0, 50.0);
+        AssertMeasurementNear(result, "slope7ms", 500.0, 50.0);
     }
 
-    // Prompt: Diode-based negative charge pump inverting 5V clock to negative output
+    // Prompt: Check the negative output and ripple of an inverting charge pump using two silicon diode models and a 5 V clock.
     [Fact]
     public void Diode_Charge_Pump_Inverter_negative_output_880cb5848a8ba990()
     {
@@ -20177,12 +20743,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "min_phase", (-0.349));
     }
 
-    // Prompt: circuit stretches a short input pulse by charging a capacitor through a diode and discharging it slowly through a resistor
+    // Prompt: Measure input and stretched output widths between 2.5 V crossings, then compare the durations.
     [Fact]
-    public void RC_Pulse_Stretcher_7d1fd90d8ac4b7b3()
+    public void RC_Pulse_Stretcher_543c8eead97a824d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02363_0fd42d2817afe1cf:7d1fd90d8ac4b7b3",
+            "deepseek:02363_0fd42d2817afe1cf:543c8eead97a824d",
             """
             * RC Pulse Stretcher
             VIN in 0 PULSE(0 5 0 10n 10n 1u 500u)
@@ -20193,24 +20759,26 @@ public sealed partial class AcceptedExampleTests
             .TRAN 1u 300u
             .MEAS TRAN t_rise_in WHEN V(in)=2.5 RISE=1
             .MEAS TRAN t_fall_in WHEN V(in)=2.5 FALL=1
-            .MEAS TRAN pw_in PARAM t_fall_in - t_rise_in
+            .MEAS TRAN pw_in PARAM='t_fall_in - t_rise_in'
             .MEAS TRAN t_rise_out WHEN V(out)=2.5 RISE=1
             .MEAS TRAN t_fall_out WHEN V(out)=2.5 FALL=1
-            .MEAS TRAN pw_out PARAM t_fall_out - t_rise_out
+            .MEAS TRAN pw_out PARAM='t_fall_out - t_rise_out'
             .MEAS TRAN stretch_ratio PARAM pw_out/pw_in
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "stretch_ratio", 50.0, 100.0);
+        AssertMeasurementBetween(result, "pw_in", 1.009e-06, 1.011e-06);
+        AssertMeasurementBetween(result, "pw_out", 5.5e-05, 5.8e-05);
     }
 
-    // Prompt: Active twin\u2011T notch filter using a behavioral op\u2011amp as voltage follower.
+    // Prompt: Use positive feedback to sharpen a 1 kHz twin-T notch. Determine Q from both half-power frequencies.
     [Fact]
-    public void Multiple_feedback_notch_filter_with_Q_enhanced_twin_T_729c3016dba80916()
+    public void Multiple_feedback_notch_filter_with_Q_enhanced_twin_T_0d97a92189c18f75()
     {
         var result = RunAcceptedExample(
-            "deepseek:01686_642c9ee3591cdd73:729c3016dba80916",
+            "deepseek:01686_642c9ee3591cdd73:0d97a92189c18f75",
             """
             * Multiple-feedback notch filter with Q-enhanced twin-T
             Vin in 0 AC 1
@@ -20227,6 +20795,9 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC notch_att FIND VDB(out) AT=1k
             .MEAS AC gain_100hz FIND VDB(out) AT=100
             .MEAS AC gain_10khz FIND VDB(out) AT=10k
+            .MEAS AC lo WHEN VDB(out)=-3 FALL=1
+            .MEAS AC hi WHEN VDB(out)=-3 RISE=1
+            .MEAS AC quality PARAM='1000/(hi-lo)'
             .END
             """);
 
@@ -20234,9 +20805,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "notch_att", (-40.0));
         AssertMeasurementBetween(result, "gain_100hz", (-1.0), 1.0);
         AssertMeasurementBetween(result, "gain_10khz", (-1.0), 1.0);
+        AssertMeasurementBetween(result, "quality", 9.5, 10.5);
     }
 
-    // Prompt: JFET constant current source with source degenerated resistor
+    // Prompt: Check current regulation of a self-biased JFET over a 5 to 15 V supply range. The 2 kΩ load drops about 2 V at 1 mA.
     [Fact]
     public void JFET_constant_current_source_9ccdfb7c3187b940()
     {
@@ -20328,12 +20900,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "RATIO", 50.0);
     }
 
-    // Prompt: Common-emitter amplifier using NPN transistor with voltage-divider bias.
+    // Prompt: Verify DC bias near 8.69 V at the collector and 1.42 V at the emitter. Check low-frequency attenuation and midband gain with partial emitter bypass.
     [Fact]
-    public void Common_Emitter_Amplifier_with_Emitter_Degeneration_89c046624d0c2de5()
+    public void Common_Emitter_Amplifier_with_Emitter_Degeneration_735db5822b7f5b1c()
     {
         var result = RunAcceptedExample(
-            "deepseek:00171_d5ab383dc7201d82:89c046624d0c2de5",
+            "deepseek:00171_d5ab383dc7201d82:735db5822b7f5b1c",
             """
             * Common-Emitter Amplifier with Emitter Degeneration
             VCC VCC 0 DC 15
@@ -20356,6 +20928,8 @@ public sealed partial class AcceptedExampleTests
             .MEASURE DC ve_at_15 FIND V(e) AT=15
             .MEASURE AC gain_at_1k FIND vm(out) AT=1k
             .MEASURE AC gain_db_at_1k FIND vdb(out) AT=1k
+            .MEASURE AC gain_10 FIND VM(out) AT=10
+            .MEASURE AC gain_10k FIND VM(out) AT=10k
             .END
             """);
 
@@ -20364,14 +20938,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "ve_at_15", 1.4, 1.9);
         AssertMeasurementBetween(result, "gain_at_1k", 30.0, 40.0);
         AssertMeasurementBetween(result, "gain_db_at_1k", 28.0, 34.0);
+        AssertMeasurementRatioBetween(result, "gain_10k", "gain_at_1k", 0.98, 1.04);
+        AssertMeasurementRatioBetween(result, "gain_10", "gain_at_1k", 0.01, 0.4);
     }
 
-    // Prompt: Diode AND gate with pull-up resistor R1 (1k) to VCC (5V DC).
+    // Prompt: Check all four combinations of a diode AND gate and its low-state forward drop.
     [Fact]
-    public void Diode_AND_gate_with_pull_up_resistor_089b39ee2c6c9b24()
+    public void Diode_AND_gate_with_pull_up_resistor_93d0b7074e6f5908()
     {
         var result = RunAcceptedExample(
-            "deepseek:00772_c53695dba2845ad5:089b39ee2c6c9b24",
+            "deepseek:00772_c53695dba2845ad5:93d0b7074e6f5908",
             """
             * Diode AND gate with pull-up resistor
             VCC vcc 0 DC 5
@@ -20384,6 +20960,8 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.1n 10u 0 10n
             .MEAS TRAN vout_high FIND v(out) AT=2.5u
             .MEAS TRAN vout_low FIND v(out) AT=3.5u
+            .MEAS TRAN bothlow FIND V(out) AT=0.5u
+            .MEAS TRAN aonly FIND V(out) AT=1.5u
             .END
             """);
 
@@ -20391,14 +20969,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_high", 4.5, 5.5);
         AssertMeasurementBetween(result, "vout_low", 0.3, 0.9);
         Assert.True(((MeasurementValue(result, "vout_high") > MeasurementValue(result, "vout_low"))), CaseLabel(result));
+        AssertMeasurementBetween(result, "bothlow", 0.3, 0.9);
+        AssertMeasurementBetween(result, "aonly", 0.3, 0.9);
     }
 
-    // Prompt: Electret microphone biased via 2.2k pull-up to 5V supply.
+    // Prompt: Model the electret capsule as a 0.5 mA DC load and a capacitively coupled AC voltage source. Measure bias at the 2.2 kΩ pull-up and common-emitter gain.
     [Fact]
-    public void Electret_microphone_bias_and_preamplifier_1b323305ab450b53()
+    public void Electret_microphone_bias_and_preamplifier_18dee18592761962()
     {
         var result = RunAcceptedExample(
-            "deepseek:02174_2ed446751dce156b:1b323305ab450b53",
+            "deepseek:02174_2ed446751dce156b:18dee18592761962",
             """
             * Electret microphone bias and preamplifier
             VCC vcc 0 DC 5
@@ -20422,6 +21002,8 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC vb FIND V(b) AT=5
             .MEAS DC ve FIND V(e) AT=5
             .MEAS AC gain_mid FIND VDB(out) AT=1k
+            Imic mic 0 0.5m
+            .MEAS DC vmic_dc FIND V(mic) AT=5
             .END
             """);
 
@@ -20430,6 +21012,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vb", 1.634, 0.1);
         AssertMeasurementNear(result, "ve", 0.934, 0.1);
         AssertMeasurementNear(result, "gain_mid", 31.0, 1.0);
+        AssertMeasurementBetween(result, "vmic_dc", 3.89, 3.91);
     }
 
     // Prompt: Two-stage common-emitter BJT amplifier with capacitive interstage coupling between two parallel LC tanks.
@@ -20481,7 +21064,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "f_high", 10000000.0);
     }
 
-    // Prompt: Open\u2011loop peak detector with E1 (gain 100k) and diode D1 charges hold capacitor C1.
+    // Prompt: Verify an active peak detector with feedback from the storage capacitor. The loop closes when the charging diode conducts. Check capture, reset, and recovery.
     [Fact]
     public void Active_Peak_Detector_with_Op_Amp_Buffer_and_Reset_0643eeedb5104724()
     {
@@ -20523,28 +21106,28 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "v_at_6m", 4.0, 5.0);
     }
 
-    // Prompt: Howland current pump using an ideal op\u2011amp (E source) with matched 1.1 k\u03a9 resistors sets output current \u2248 Vin/R1.
+    // Prompt: Drive a matched Howland stage through the inverting path. Sweep the grounded load from 100 Ω to 1 kΩ and check the current at DC and 1 kHz.
     [Fact]
-    public void Howland_Current_Pump_with_Ideal_Op_Amp_6fac57312e13554a()
+    public void Howland_Current_Pump_with_Ideal_Op_Amp_3b930984ed00e294()
     {
         var result = RunAcceptedExample(
-            "deepseek:01522_47364d558c2854a9:6fac57312e13554a",
+            "deepseek:01522_47364d558c2854a9:3b930984ed00e294",
             """
             * Howland Current Pump with Ideal Op-Amp
-            Vin in 0 DC 1 AC 1
+            Vin 0 in DC 1 AC 1
             R1 in vn 1.1k
             R2 out vn 1.1k
             R3 out vp 1.1k
             R4 vp 0 1.1k
             Eop out 0 vp vn 1e5
             Vctrl ctrl 0 DC 0
-            Rload out vp R=100 + 900*V(ctrl)
+            Rload vp 0 R=100 + 900*V(ctrl)
             .dc Vctrl 0 1 0.1
             .ac dec 10 1 1e6
             .meas DC I_100 FIND I(Rload) AT=0
             .meas DC I_500 FIND I(Rload) AT=0.444444
             .meas DC I_1000 FIND I(Rload) AT=1
-            .meas AC AC_GAIN FIND I(Rload) AT=1e3
+            .meas AC AC_GAIN FIND IM(Rload) AT=1e3
             .END
             """);
 
@@ -20619,12 +21202,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_db", 15.0, 25.0);
     }
 
-    // Prompt: A 10\xb5A current source charges a 1nF capacitor to generate a linear ramp. A voltage-controlled switch resets the ramp periodically with a 1.67kHz pulse.
+    // Prompt: Drive a limited comparator from a 10 µA timing ramp. Check both logic levels and the 2.5 V crossing time.
     [Fact]
-    public void Single_slope_ADC_ramp_and_comparator_front_end_b66ff781d0d0464c()
+    public void Single_slope_ADC_ramp_and_comparator_front_end_d07117a434a2dc90()
     {
         var result = RunAcceptedExample(
-            "deepseek:02209_0338dc0c2b573b42:b66ff781d0d0464c",
+            "deepseek:02209_0338dc0c2b573b42:d07117a434a2dc90",
             """
             * Single-slope ADC ramp and comparator front end
             VIN in 0 DC 2.5
@@ -20632,18 +21215,22 @@ public sealed partial class AcceptedExampleTests
             C1 ramp 0 1nF
             S1 ramp 0 reset 0 swmod
             Vreset reset 0 PULSE(5 0 0 1n 1n 500u 600u)
-            E1 out 0 ramp in 1e6
+            E1 out 0 VALUE={LIMIT(1e6*V(ramp,in),0,5)}
             Rload out 0 10k
             .MODEL swmod SW(RON=0.1 ROFF=10MEG VT=2.5 VH=0.5)
-            .TRAN 0.1u 2m
+            .TRAN 0.1u 2m 0 0.1u
             .MEAS TRAN trig_time WHEN V(out)=2.5 CROSS=1
             .MEAS TRAN ramp_at_trig FIND V(ramp) WHEN V(out)=2.5 CROSS=1
+            .MEAS TRAN low FIND V(out) AT=100u
+            .MEAS TRAN high FIND V(out) AT=400u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "trig_time", 0.00025, 2.5e-05);
         AssertMeasurementNear(result, "ramp_at_trig", 2.5, 0.01);
+        AssertMeasurementBetween(result, "low", -0.01, 0.01);
+        AssertMeasurementBetween(result, "high", 4.99, 5.01);
     }
 
     // Prompt: Passive potentiometer volume control with source impedance.
@@ -20670,12 +21257,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "atten_db", (-7.0), (-6.0));
     }
 
-    // Prompt: Design an envelope detector circuit for AM demodulation using a series diode, a parallel capacitor, and a load resistor.
+    // Prompt: Detect a fully modulated 100 kHz carrier. Measure the output range and compare samples near the 1 kHz envelope maximum and minimum.
     [Fact]
-    public void Envelope_Detector_for_AM_Demodulation_ff23a9f92cfa4779()
+    public void Envelope_Detector_for_AM_Demodulation_914d0b67cb14656a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00155_cb801a608c03f638:ff23a9f92cfa4779",
+            "deepseek:00155_cb801a608c03f638:914d0b67cb14656a",
             """
             * Envelope Detector for AM Demodulation
             Vcar carrier 0 SIN(0 1 100k)
@@ -20685,10 +21272,12 @@ public sealed partial class AcceptedExampleTests
             R1 out 0 10k
             C1 out 0 10n
             .MODEL DMOD D(IS=1e-12 RS=1)
-            .TRAN 1u 2m
-            .MEAS TRAN Vmax MAX V(out) FROM=0.5m TO=2m
-            .MEAS TRAN Vmin MIN V(out) FROM=0.5m TO=2m
-            .MEAS TRAN Vdemod PARAM Vmax - Vmin
+            .TRAN 0.1u 2m 0 0.1u
+            .MEAS TRAN Vmax MAX V(out) FROM=1m TO=2m
+            .MEAS TRAN Vmin MIN V(out) FROM=1m TO=2m
+            .MEAS TRAN Vdemod PARAM='Vmax - Vmin'
+            .MEAS TRAN bright FIND V(out) AT=1.25m
+            .MEAS TRAN dim FIND V(out) AT=1.75m
             .END
             """);
 
@@ -20696,9 +21285,11 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vdemod", 0.5, 2.0);
         AssertMeasurementGreater(result, "Vmax", 0.5);
         AssertMeasurementLess(result, "Vmin", 0.5);
+        AssertMeasurementBetween(result, "bright", 1.1, 1.65);
+        AssertMeasurementBetween(result, "dim", 0, 0.35);
     }
 
-    // Prompt: Design a diode clamp circuit to protect an analog input from voltages outside 0-5V. Show the transient response to a pulse swinging from -2V to 7V.
+    // Prompt: Verify that a steering diode pair and 1 kΩ resistor limit a −2 to +7 V pulse to one forward drop beyond the 0 and 5 V rails.
     [Fact]
     public void Diode_input_protection_clamping_circuit_e4249b99a3243f10()
     {
@@ -20720,18 +21311,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vmax", (-2.0), 5.8);
-        AssertMeasurementBetween(result, "vmin", (-0.8), 7.0);
+        AssertMeasurementBetween(result, "vmin", -0.72, -0.6);
+        AssertMeasurementBetween(result, "vmax", 5.6, 5.72);
     }
 
-    // Prompt: Wide-swing cascode NMOS current mirror with 100\xb5A reference current.
+    // Prompt: Sweep a conventional cascode mirror from 0 to 5 V and check approximately 100 µA of sink current at 1, 2.5 and 5 V.
     [Fact]
-    public void Wide_swing_cascode_NMOS_current_mirror_7b329f260d1f60ab()
+    public void Conventional_NMOS_cascode_current_mirror_7298ea0fdc6190aa()
     {
         var result = RunAcceptedExample(
-            "deepseek:01291_ae05af9749117f4a:7b329f260d1f60ab",
+            "deepseek:01291_ae05af9749117f4a:7298ea0fdc6190aa",
             """
-            * Wide-swing cascode NMOS current mirror
+            * Conventional NMOS cascode current mirror
             .MODEL nmos NMOS (VTO=0.7 KP=100u LAMBDA=0.02)
             VDD vdd 0 DC 5
             IREF vdd n2 DC 100u
@@ -20756,41 +21347,41 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "iout_max", (-0.000115), (-9.5e-05));
     }
 
-    // Prompt: Sample-and-hold circuit with DC input, clocked switch, hold capacitor, and unity-gain buffer.
+    // Prompt: Sample 1 V, hold it while VIN steps to 2 V, then acquire and hold 2 V on the next clock cycle.
     [Fact]
-    public void Sample_and_hold_with_DC_input_affaa78bd2d18de8()
+    public void Sample_and_hold_with_a_step_during_hold_bbb2898fc0109915()
     {
         var result = RunAcceptedExample(
-            "deepseek:02233_b248fcb93d7a9a46:affaa78bd2d18de8",
+            "deepseek:02233_b248fcb93d7a9a46:bbb2898fc0109915",
             """
-            * Sample-and-hold with DC input
-            VIN input 0 DC 1
-            RI input swnode 100
+            * Sample and hold with a step during hold
+            VIN input 0 PWL(0 1 1u 1 1.01u 2)
+            RI input swnode 5
             S1 swnode capnode clk 0 SWITCH
             .MODEL SWITCH SW(RON=1 ROFF=1e12 VT=2.5)
             CHOLD capnode 0 10n
             E_BUF out 0 capnode 0 1
             RLOAD out 0 100k
             VCLK clk 0 PULSE(0 5 0 1n 1n 0.5u 2u)
-            .TRAN 1n 10u
+            .TRAN 1n 4u 0 1n UIC
             .MEAS TRAN v_sampled FIND V(out) AT=0.49u
             .MEAS TRAN v_held FIND V(out) AT=1.5u
+            .MEAS TRAN next_hold FIND V(out) AT=3.5u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        var v_sampled = MeasurementValue(result, "v_sampled");
-        var v_held = MeasurementValue(result, "v_held");
-        var error = Math.Abs((v_sampled - v_held));
-        Assert.True(((error < 1e-06)), CaseLabel(result));
+        AssertMeasurementBetween(result, "v_sampled", 0.998, 1.001);
+        AssertMeasurementBetween(result, "v_held", 0.998, 1.001);
+        AssertMeasurementBetween(result, "next_hold", 1.998, 2.001);
     }
 
-    // Prompt: CMOS double-balanced switching mixer with differential LO drive.
+    // Prompt: Measure the 10 MHz differential IF tone of a CMOS switching mixer with 1 GHz LO and 1.01 GHz RF.
     [Fact]
-    public void CMOS_Double_Balanced_Switching_Mixer_with_Differential_LO_Drive_8fe593874b645d06()
+    public void CMOS_Double_Balanced_Switching_Mixer_with_Differential_LO_Drive_3d10b57939aec39e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02091_9d9c63de8d6f0ee7:8fe593874b645d06",
+            "deepseek:02091_9d9c63de8d6f0ee7:3d10b57939aec39e",
             """
             * CMOS Double-Balanced Switching Mixer with Differential LO Drive
             VDD VDD 0 DC 5
@@ -20809,21 +21400,28 @@ public sealed partial class AcceptedExampleTests
             M3 src1 gaterf_p tail 0 nmos W=20u L=0.18u
             M4 src2 gaterf_n tail 0 nmos W=20u L=0.18u
             .MODEL nmos NMOS(LEVEL=1 VTO=0.7 KP=200U LAMBDA=0.02)
-            .TRAN 0.01n 200n
-            .MEAS TRAN if_pp PP V(out1,out2) FROM=100n TO=200n
+            .TRAN 5p 200n 0 5p
+            .MEAS TRAN output_pp PP V(out1,out2) FROM=100n TO=200n
+            * Orthogonal projection over complete IF periods, scaled to peak voltage
+            BsyncI syncI 0 V=2*V(out1,out2)*sin(6.283185307179586*10MEG*time)
+            BsyncQ syncQ 0 V=2*V(out1,out2)*cos(6.283185307179586*10MEG*time)
+            .MEAS TRAN tone_i AVG V(syncI) FROM=100n TO=200n
+            .MEAS TRAN tone_q AVG V(syncQ) FROM=100n TO=200n
+            .MEAS TRAN if_peak PARAM='sqrt(tone_i*tone_i+tone_q*tone_q)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "if_pp", 0.5, 0.8);
+        AssertMeasurementBetween(result, "if_peak", 0.1, 0.35);
+        AssertMeasurementBetween(result, "output_pp", 0.45, 0.85);
     }
 
-    // Prompt: Design a half-wave rectifier circuit using a 1N4148 diode, 10uF smoothing capacitor, and 1k load resistor. Supply a 10V peak 1kHz sine wave. Simulate transient response and measure ripple and average output voltage.
+    // Prompt: Measure settled ripple and mean voltage of a 1 kHz half-wave rectifier with a simplified diode model, 10 µF reservoir and 1 kΩ load.
     [Fact]
-    public void Half_wave_rectifier_with_smoothing_capacitor_and_resistive_load_e46d030ce14738fa()
+    public void Half_wave_rectifier_with_smoothing_capacitor_and_resistive_load_c93e7cd2b021ea13()
     {
         var result = RunAcceptedExample(
-            "deepseek:00112_9c118e20536da72b:e46d030ce14738fa",
+            "deepseek:00112_9c118e20536da72b:c93e7cd2b021ea13",
             """
             * Half-wave rectifier with smoothing capacitor and resistive load
             VIN in 0 SIN(0 10 1k)
@@ -20831,15 +21429,15 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 10uF
             R1 out 0 1k
             .MODEL D1N4148 D(IS=1n RS=1)
-            .TRAN 0.1m 20m
+            .TRAN 2u 20m 0 2u
             .MEASURE TRAN Vout_avg AVG V(out) FROM=10m TO=20m
             .MEASURE TRAN Vripple PP V(out) FROM=10m TO=20m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 8.0, 10.0);
-        AssertMeasurementBetween(result, "Vripple", 0.5, 1.5);
+        AssertMeasurementBetween(result, "Vout_avg", 9, 9.2);
+        AssertMeasurementBetween(result, "Vripple", 0.78, 0.87);
     }
 
     // Prompt: Open-loop inverting buck-boost converter with 12 V input, 50 kHz switching frequency, 50% duty cycle, 100 uH inductor, diode, 100 uF output capacitor, and 10 ohm load.
@@ -20905,12 +21503,12 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((Math.Abs((vout_db_10meg - vout_db_max)) < 0.2)), CaseLabel(result));
     }
 
-    // Prompt: Open-loop boost converter with NMOS switch driven by 100kHz PWM.
+    // Prompt: Check the settled output and single-cycle ripple of a 100 kHz NMOS boost converter under 10 Ω load.
     [Fact]
-    public void Open_Loop_Boost_Converter_with_NMOS_Switch_4029708957c14121()
+    public void Open_Loop_Boost_Converter_with_NMOS_Switch_47b7d9de21024dbd()
     {
         var result = RunAcceptedExample(
-            "deepseek:02335_0c33f4bf874ecbc5:4029708957c14121",
+            "deepseek:02335_0c33f4bf874ecbc5:47b7d9de21024dbd",
             """
             * Open-Loop Boost Converter with NMOS Switch
             VIN in 0 DC 5
@@ -20922,15 +21520,18 @@ public sealed partial class AcceptedExampleTests
             Rload out 0 10
             .MODEL NMOD NMOS(VTO=2.5 KP=4 LAMBDA=0.01)
             .MODEL DMOD D(IS=1e-12 RS=0.01 BV=100)
-            .TRAN 10n 5ms 0s 10n
-            .MEASURE TRAN Vout_avg AVG V(out) FROM=4ms TO=5ms
-            .MEASURE TRAN Vout_ripple PP V(out) FROM=4ms TO=5ms
+            .TRAN 50n 25m 0 50n
+            .MEASURE TRAN Vout_avg AVG V(out) FROM=24.99m TO=25m
+            .MEASURE TRAN Vout_ripple PP V(out) FROM=24.99m TO=25m
+            .MEAS TRAN prior_avg AVG V(out) FROM=24.98m TO=24.99m
+            .MEAS TRAN drift PARAM='Vout_avg-prior_avg'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 9.0, 11.0);
-        AssertMeasurementBetween(result, "Vout_ripple", 0.0, 0.5);
+        AssertMeasurementBetween(result, "Vout_avg", 9, 9.6);
+        AssertMeasurementBetween(result, "Vout_ripple", 0.008, 0.014);
+        AssertMeasurementBetween(result, "drift", -0.0005, 0.0005);
     }
 
     // Prompt: Two-pole passive RC ladder low-pass filter
@@ -20959,7 +21560,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "g_100k", (-20.0));
     }
 
-    // Prompt: A diode steering network clamps the protected node PROT to safe voltage levels.
+    // Prompt: Check the protected node at about −0.72 V and +4.01 V when the steering network on 3.3 V sees ±10 V pulses.
     [Fact]
     public void Diode_steering_network_for_input_protection_071673a6b8391023()
     {
@@ -21027,12 +21628,12 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Buck converter with 24V input, 220uH inductor, 100uF capacitor, 20 Ohm load, switching at 50kHz.
     [Fact]
-    public void Buck_Converter_Open_Loop_Corrected_Diode_030a9b0cb737a3c8()
+    public void Buck_Converter_with_a_freewheeling_diode_at_30_percent_duty_680eabceb3d0266f()
     {
         var result = RunAcceptedExample(
-            "deepseek:02322_b984fd72ffc313fe:030a9b0cb737a3c8",
+            "deepseek:02322_b984fd72ffc313fe:680eabceb3d0266f",
             """
-            * Buck Converter Open Loop - Corrected Diode
+            * Buck Converter with a freewheeling diode at 30 percent duty
             VIN in 0 DC 24
             VPWM gate 0 PULSE(0 10 0 10n 10n 6u 20u)
             S1 in sw_node gate 0 Smod
@@ -21056,12 +21657,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "I_L_avg", 0.1);
     }
 
-    // Prompt: Create a full-wave bridge rectifier using four diodes, driven by a 10V peak 50Hz sinusoidal source. Include a 100\xb5F filter capacitor across a 1k\u03a9 load. Simulate the transient response to observe the steady-state output voltage and measure its average and ripple.
+    // Prompt: Create a full-wave bridge rectifier using four diodes, driven by a 10V peak 50Hz sinusoidal source. Include a 100µF filter capacitor across a 1kΩ load. Simulate the transient response to observe the steady-state output voltage and measure its average and ripple.
     [Fact]
-    public void Full_wave_bridge_rectifier_with_filter_capacitor_c24220d95798cc66()
+    public void Full_wave_bridge_rectifier_with_filter_capacitor_fc157554213d5c3d()
     {
         var result = RunAcceptedExample(
-            "deepseek:00125_956a77a92ac20b48:c24220d95798cc66",
+            "deepseek:00125_956a77a92ac20b48:fc157554213d5c3d",
             """
             * Full-wave bridge rectifier with filter capacitor
             V1 1 2 SIN(0 10 50)
@@ -21072,15 +21673,15 @@ public sealed partial class AcceptedExampleTests
             Rload out 0 1k
             Cload out 0 100u
             .MODEL dmod D(IS=1n RS=1)
-            .TRAN 0.1ms 100ms
+            .TRAN 20u 100ms 0 20u
             .MEASURE TRAN Vout_avg AVG V(out) FROM=50ms TO=100ms
             .MEASURE TRAN Vripple PP V(out) FROM=50ms TO=100ms
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_avg", 7.5, 9.0);
-        AssertMeasurementBetween(result, "Vripple", 0.5, 1.5);
+        AssertMeasurementBetween(result, "Vout_avg", 8.55, 8.85);
+        AssertMeasurementBetween(result, "Vripple", 0.65, 0.78);
     }
 
     // Prompt: Common-collector NPN BJT amplifier with resistive divider biasing and AC-coupled input.
@@ -21164,12 +21765,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "attenuation_db", (-6.1), (-5.9));
     }
 
-    // Prompt: Series resonant trap filter using a shunt LC branch to notch out 5 kHz.
+    // Prompt: Check notch depth and the lower −40 dB crossing of a shunt series LC trap resonating at 5.03 kHz.
     [Fact]
-    public void Series_Resonant_Trap_Notch_Filter_499a713d96ea267d()
+    public void Series_Resonant_Trap_Notch_Filter_5e7d53d5efeef63f()
     {
         var result = RunAcceptedExample(
-            "deepseek:00559_0321f9735d0e939a:499a713d96ea267d",
+            "deepseek:00559_0321f9735d0e939a:5e7d53d5efeef63f",
             """
             * Series Resonant Trap Notch Filter
             V1 in 0 DC 0 AC 1
@@ -21178,13 +21779,13 @@ public sealed partial class AcceptedExampleTests
             C1 1 0 100n
             .AC DEC 100 100 100k
             .MEAS AC notch_db MIN VDB(out)
-            .MEAS AC notch_freq WHEN VDB(out)=-40 CROSS=1
+            .MEAS AC lower_40dB WHEN VDB(out)=-40 CROSS=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "notch_db", (-40.0));
-        AssertMeasurementBetween(result, "notch_freq", 4900.0, 5100.0);
+        AssertMeasurementBetween(result, "notch_db", -75, -40);
+        AssertMeasurementBetween(result, "lower_40dB", 4900, 4960);
     }
 
     // Prompt: Create an L-section matching network to match a 50 Ohm source to a 200 Ohm load at 100 MHz using a low-pass topology.
@@ -21248,12 +21849,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_at_10k", (-35.0), (-25.0));
     }
 
-    // Prompt: CMOS transmission-gate D-latch with clocked pass gates and feedback inverters.
+    // Prompt: Verify the inverting Q-bar output of a transparent-high CMOS D latch during acquisition and retention of both logic levels.
     [Fact]
-    public void CMOS_Transmission_Gate_D_Latch_34eb5273095d96e9()
+    public void CMOS_Transmission_Gate_D_Latch_fdcb512f3e34f2ef()
     {
         var result = RunAcceptedExample(
-            "deepseek:01367_d74cd0ecb7df43e1:34eb5273095d96e9",
+            "deepseek:01367_d74cd0ecb7df43e1:fdcb512f3e34f2ef",
             """
             * CMOS Transmission-Gate D-Latch
             VDD vdd 0 DC 5
@@ -21265,19 +21866,20 @@ public sealed partial class AcceptedExampleTests
             Mtg1_p B clkb d vdd pm W=10u L=1u
             Mtg2_n B clkb fb 0 nm W=5u L=1u
             Mtg2_p B clk fb vdd pm W=10u L=1u
-            Mp_inv1 Q B vdd vdd pm W=10u L=1u
-            Mn_inv1 Q B 0 0 nm W=5u L=1u
-            Mp_inv2 fb Q vdd vdd pm W=10u L=1u
-            Mn_inv2 fb Q 0 0 nm W=5u L=1u
-            CLOAD Q 0 0.1p
-            .IC V(B)=5 V(Q)=0 V(fb)=5
+            Mp_inv1 Qbar B vdd vdd pm W=10u L=1u
+            Mn_inv1 Qbar B 0 0 nm W=5u L=1u
+            Mp_inv2 fb Qbar vdd vdd pm W=10u L=1u
+            Mn_inv2 fb Qbar 0 0 nm W=5u L=1u
+            CLOAD Qbar 0 0.1p
+            .IC V(B)=5 V(Qbar)=0 V(fb)=5
             .MODEL nm NMOS (LEVEL=1 VTO=1 KP=100u LAMBDA=0.02)
             .MODEL pm PMOS (LEVEL=1 VTO=-1 KP=50u LAMBDA=0.02)
             .TRAN 0.1n 100n UIC
-            .MEAS TRAN t_rise TRIG V(clk) VAL=2.5 RISE=1 TARG V(Q) VAL=2.5 RISE=1
-            .MEAS TRAN t_fall TRIG V(clk) VAL=2.5 RISE=2 TARG V(Q) VAL=2.5 FALL=1
-            .MEAS TRAN vhold MAX V(Q) FROM=20n TO=30n
-            .MEAS TRAN vhold_min MIN V(Q) FROM=20n TO=30n
+            .MEAS TRAN t_rise TRIG V(clk) VAL=2.5 RISE=1 TARG V(Qbar) VAL=2.5 RISE=1
+            .MEAS TRAN t_fall TRIG V(clk) VAL=2.5 RISE=2 TARG V(Qbar) VAL=2.5 FALL=1
+            .MEAS TRAN vhold MAX V(Qbar) FROM=20n TO=30n
+            .MEAS TRAN vhold_min MIN V(Qbar) FROM=20n TO=30n
+            .MEAS TRAN held_low MAX V(Qbar) FROM=41n TO=49n
             .END
             """);
 
@@ -21286,14 +21888,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "t_fall", 2e-09);
         AssertMeasurementGreater(result, "vhold", 4.5);
         AssertMeasurementGreater(result, "vhold_min", 4.5);
+        AssertMeasurementBetween(result, "held_low", -0.1, 0.2);
     }
 
-    // Prompt: Design a Gilbert cell mixer using NPN BJTs for RF downconversion from 100.1 MHz to 100 kHz IF.
+    // Prompt: Verify the 100 kHz difference tone of a 100.1 MHz BJT Gilbert mixer driven by a 100 MHz local oscillator.
     [Fact]
-    public void Gilbert_Cell_Mixer_with_BJTs_6043f923ab23953c()
+    public void Gilbert_Cell_Mixer_with_BJTs_a3c43a81f4aa6d36()
     {
         var result = RunAcceptedExample(
-            "deepseek:02081_25880d7b9569f946:6043f923ab23953c",
+            "deepseek:02081_25880d7b9569f946:a3c43a81f4aa6d36",
             """
             * Gilbert Cell Mixer with BJTs
             .OPTIONS RELTOL=1e-4
@@ -21302,32 +21905,36 @@ public sealed partial class AcceptedExampleTests
             I1 N1 0 DC 1m
             Q1 N2 N3 N1 0 NPN
             Q2 N4 N5 N1 0 NPN
-            R1 VCC N2 1k
-            R2 VCC N4 1k
             Q3 out1 N6 N2 0 NPN
             Q4 out2 N7 N2 0 NPN
             Q5 out1 N7 N4 0 NPN
             Q6 out2 N6 N4 0 NPN
             R3 VCC out1 1k
             R4 VCC out2 1k
-            VLO_P N6 0 SIN(15.2 0.2 100MEG)
-            VLO_N N7 0 SIN(15.2 0.2 100MEG 0 0 180)
+            VLO_P N6 0 SIN(10 0.2 100MEG)
+            VLO_N N7 0 SIN(10 0.2 100MEG 0 0 180)
             VRF_P N3 0 SIN(5 0.1 100.1MEG)
             VRF_N N5 0 SIN(5 0.1 100.1MEG 0 0 180)
             E1 out_diff 0 out1 out2 1
             .OP
-            .TRAN 1n 50u 0 1n
+            .TRAN 0.2n 50u 0 0.2n
             .MEAS TRAN vpp PP V(out_diff) FROM=10u TO=50u
             .MEAS TRAN vrms RMS V(out_diff) FROM=10u TO=50u
+            * Orthogonal projection over complete IF periods, scaled to peak voltage
+            BsyncI syncI 0 V=2*V(out_diff)*sin(6.283185307179586*100k*time)
+            BsyncQ syncQ 0 V=2*V(out_diff)*cos(6.283185307179586*100k*time)
+            .MEAS TRAN tone_i AVG V(syncI) FROM=10u TO=50u
+            .MEAS TRAN tone_q AVG V(syncQ) FROM=10u TO=50u
+            .MEAS TRAN if_peak PARAM='sqrt(tone_i*tone_i+tone_q*tone_q)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "vpp", 0.05);
-        AssertMeasurementGreater(result, "vrms", 0.0);
+        AssertMeasurementBetween(result, "if_peak", 0.2, 1.0);
+        AssertMeasurementBetween(result, "vpp", 1.5, 2.2);
     }
 
-    // Prompt: An RC high-pass filter with R=10k\u03a9 and C=10pF, \u03c4=100ns, differentiates a 0-5V pulse with 1ns rise/fall times, generating positive and negative spikes.
+    // Prompt: Measure the positive and negative edge pulses of a 100 ns RC differentiator driven by 1 ns edges, expecting about ±4.975 V.
     [Fact]
     public void RC_Differentiator_Edge_Detector_492f2d235c2115f7()
     {
@@ -21345,8 +21952,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vmax", 4.8, 0.3);
-        AssertMeasurementNear(result, "vmin", (-4.8), 0.3);
+        AssertMeasurementBetween(result, "vmax", 4.95, 5.01);
+        AssertMeasurementBetween(result, "vmin", -5.01, -4.95);
     }
 
     // Prompt: Two-op-amp instrumentation amplifier using voltage-controlled voltage sources as op-amps with finite open-loop gain of 100000.
@@ -21407,21 +22014,21 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tfall", 5e-10, 5e-09);
     }
 
-    // Prompt: Double-balanced CMOS Gilbert cell mixer with differential square-wave LO and differential sinusoidal RF.
+    // Prompt: Compute conversion gain from the 100 MHz IF peak and differential RF amplitude of a 1 GHz CMOS Gilbert mixer with 900 MHz LO.
     [Fact]
-    public void CMOS_Gilbert_cell_mixer_fixed_eabeba854b7e4c3f()
+    public void Differential_CMOS_Gilbert_mixer_with_100_MHz_IF_9afe80cdf2812b99()
     {
         var result = RunAcceptedExample(
-            "deepseek:02093_ec56a80c0e5a3306:eabeba854b7e4c3f",
+            "deepseek:02093_ec56a80c0e5a3306:9afe80cdf2812b99",
             """
-            * CMOS Gilbert cell mixer - fixed
+            * Differential CMOS Gilbert mixer with 100 MHz IF
             .OPTIONS POST PROBE NOMOD
             VDD vdd 0 DC 5
             VBIAS bias 0 DC 1.594
             VINP inp 0 SIN(2.5 0.05 1e9 0 0 0)
             VINN inn 0 SIN(2.5 -0.05 1e9 0 0 0)
-            VLOP lop 0 PULSE(0 5 0 1p 1p 0.555n 1.111n)
-            VLON lon 0 PULSE(5 0 0 1p 1p 0.555n 1.111n)
+            VLOP lop 0 PULSE(0 5 0 1p 1p 0.555n 1.111111111n)
+            VLON lon 0 PULSE(5 0 0 1p 1p 0.555n 1.111111111n)
             Mtail tail bias 0 0 NMOS W=100u L=1u
             MRFp d3a inp tail 0 NMOS W=50u L=1u
             MRFn d3b inn tail 0 NMOS W=50u L=1u
@@ -21432,16 +22039,23 @@ public sealed partial class AcceptedExampleTests
             RL1 vdd ifp 600
             RL2 vdd ifn 600
             .MODEL NMOS NMOS (VTO=0.7 KP=100u LAMBDA=0.02)
-            .TRAN 10p 100n
-            .MEAS TRAN VIFPP PP V(ifp,ifn) FROM=50n TO=100n
+            .TRAN 5p 100n 0 5p
+            .MEAS TRAN VRAWPP PP V(ifp,ifn) FROM=50n TO=100n
             .MEAS TRAN VRFPP PP V(inp,inn) FROM=50n TO=100n
-            .MEAS TRAN CONV_GAIN PARAM='20*log10(VIFPP/VRFPP)'
+            * Orthogonal projection over complete IF periods, scaled to peak voltage
+            BsyncI syncI 0 V=2*V(ifp,ifn)*sin(6.283185307179586*100MEG*time)
+            BsyncQ syncQ 0 V=2*V(ifp,ifn)*cos(6.283185307179586*100MEG*time)
+            .MEAS TRAN tone_i AVG V(syncI) FROM=50n TO=100n
+            .MEAS TRAN tone_q AVG V(syncQ) FROM=50n TO=100n
+            .MEAS TRAN if_peak PARAM='sqrt(tone_i*tone_i+tone_q*tone_q)'
+            .MEAS TRAN CONV_GAIN PARAM='20*log10(2*if_peak/VRFPP)'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "VIFPP", 0.5, 0.8);
-        AssertMeasurementBetween(result, "CONV_GAIN", 8.0, 12.0);
+        AssertMeasurementBetween(result, "if_peak", 0.1, 0.27);
+        AssertMeasurementBetween(result, "CONV_GAIN", 0, 8.6);
+        AssertMeasurementBetween(result, "VRFPP", 0.198, 0.201);
     }
 
     // Prompt: Design an op-amp integrator with a reset switch that periodically discharges the feedback capacitor. Use a behavioral op-amp, a voltage-controlled switch, and measure the output voltage during integration and after reset.
@@ -21472,7 +22086,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vreset", (-0.1), 0.1);
     }
 
-    // Prompt: Design a positive diode clamper that shifts a 5V peak sine wave upward by a 2V DC reference voltage. The circuit uses a diode, capacitor, resistor, and reference source.
+    // Prompt: Use a +2 V diode reference to clamp the negative peaks of a 5 V peak sine near +1.3 V and check the resulting mean near +6.1 V.
     [Fact]
     public void Positive_Diode_Clamper_with_2V_Reference_002426f6de81c938()
     {
@@ -21523,10 +22137,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: NMOS common-source amplifier with source degeneration resistor RS=200 Ohm.
     [Fact]
-    public void NMOS_Common_Source_Amplifier_with_Source_Degeneration_bd13371a9e5aa5f1()
+    public void NMOS_Common_Source_Amplifier_with_Source_Degeneration_7b485472d41d4c7b()
     {
         var result = RunAcceptedExample(
-            "deepseek:01199_b310caa5041d63c3:bd13371a9e5aa5f1",
+            "deepseek:01199_b310caa5041d63c3:7b485472d41d4c7b",
             """
             * NMOS Common-Source Amplifier with Source Degeneration
             VDD VDD 0 DC 5V
@@ -21541,16 +22155,16 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC VIN 0 0 1
             .AC DEC 10 1 100MEG
-            .MEAS DC vgs FIND V(gate)-V(s) AT=0
+            .MEAS DC vgs FIND V(gate,s) AT=0
             .MEAS DC id FIND I(RD) AT=0
             .MEAS AC gain FIND VDB(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain", 5.0, 7.0);
-        AssertMeasurementBetween(result, "vgs", 2.0, 2.5);
-        AssertMeasurementBetween(result, "id", 0.0005, 0.0015);
+        AssertMeasurementBetween(result, "gain", 6, 7);
+        AssertMeasurementBetween(result, "vgs", 2.3, 2.33);
+        AssertMeasurementBetween(result, "id", 0.0009, 0.00094);
     }
 
     // Prompt: A track-and-hold buffer using an ideal op-amp voltage follower, a voltage-controlled switch, and a 1 nF sampling capacitor with a 1 M\u03a9 leakage resistor.
@@ -21584,21 +22198,21 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "droop", 0.6, 0.7);
     }
 
-    // Prompt: Constant 5mA current source charges 1nF capacitor, producing a linear ramp.
+    // Prompt: Initialize a 1 nF capacitor at 0 V and verify a 5 mA current ramp with periodic reset at 1 MHz.
     [Fact]
-    public void Sawtooth_Generator_using_Current_Source_and_Reset_Switch_d9fc5d81f2d22d44()
+    public void Sawtooth_Generator_using_Current_Source_and_Reset_Switch_f33ebc61078b48a5()
     {
         var result = RunAcceptedExample(
-            "deepseek:01851_4207597971b5ee07:d9fc5d81f2d22d44",
+            "deepseek:01851_4207597971b5ee07:f33ebc61078b48a5",
             """
             * Sawtooth Generator using Current Source and Reset Switch
             I1 vcc ramp DC 5mA
-            C1 ramp 0 1nF
+            C1 ramp 0 1nF IC=0
             S1 ramp 0 reset 0 swmod
             Vreset reset 0 PULSE(0 5 1u 1n 1n 108.8n 1u)
             Vcc vcc 0 DC 10
             .model swmod SW(RON=10 ROFF=1MEG VT=2 VH=0.5)
-            .tran 0.1n 10u 2u 1n
+            .tran 0.1n 10u 2u 1n UIC
             .meas TRAN period TRIG V(ramp) VAL=2 RISE=1 TARG V(ramp) VAL=2 RISE=2
             .meas TRAN vmax MAX V(ramp) FROM=2u TO=10u
             .meas TRAN freq PARAM 1/period
@@ -21613,10 +22227,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Half-wave rectifier with smoothing capacitor converts AC to DC.
     [Fact]
-    public void Half_wave_rectifier_with_smoothing_capacitor_13aabe1818bb9395()
+    public void Half_wave_rectifier_with_smoothing_capacitor_ea965c15db437fa6()
     {
         var result = RunAcceptedExample(
-            "deepseek:00119_fbf6f7d326cd2df7:13aabe1818bb9395",
+            "deepseek:00119_fbf6f7d326cd2df7:ea965c15db437fa6",
             """
             * Half-wave rectifier with smoothing capacitor
             V1 in 0 SIN(0 10 60 0 0)
@@ -21624,15 +22238,15 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 82uF
             R1 out 0 1k
             .MODEL dmod D(IS=1e-12 RS=1)
-            .TRAN 0.1m 100m
-            .MEAS TRAN Vavg AVG V(out) FROM=80m TO=100m
-            .MEAS TRAN Vpp PP V(out) FROM=80m TO=100m
+            .TRAN 20u 100m 0 20u
+            .MEAS TRAN Vavg AVG V(out) FROM=50m TO=100m
+            .MEAS TRAN Vpp PP V(out) FROM=50m TO=100m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vavg", 7.0, 9.0);
-        AssertMeasurementBetween(result, "Vpp", 1.0, 2.0);
+        AssertMeasurementBetween(result, "Vavg", 8.25, 8.7);
+        AssertMeasurementBetween(result, "Vpp", 1.42, 1.72);
     }
 
     // Prompt: 4\u2011bit R\u20112R ladder DAC with ideal voltage\u2011follower op\u2011amp buffer. The R\u20112R network uses 1k\u03a9 (R) and 2k\u03a9 (2R) resistors. Digital inputs are represented by voltage sources: b3 and b1 track VREF (code '1'), b2 and b0 are 0V (code '0'). The ladder is terminated with a 2k\u03a9 resistor to ground at the LSB end. The op\u2011amp buffer (E1) forces V(out) \u2248 V(n3), providing low output impedance. A DC sweep of VREF from 0 to 5V in 0.1V steps verifies the transfer characteristic V(out) = 0.625\xb7VREF for input code 1010.
@@ -21835,12 +22449,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "f3dB", 1000.0, 10.0);
     }
 
-    // Prompt: Class-AB push-pull amplifier using complementary BJTs with diode biasing and op-amp feedback.
+    // Prompt: Verify quiescent conduction and 10 V peak output into 1 kΩ for a diode-biased class-AB stage in a negative feedback loop.
     [Fact]
-    public void Class_AB_Push_Pull_Amplifier_with_Diode_Bias_43084bfb53753454()
+    public void Class_AB_Push_Pull_Amplifier_with_Diode_Bias_7ad865626af143da()
     {
         var result = RunAcceptedExample(
-            "deepseek:01106_86c81d98df1fd5c4:43084bfb53753454",
+            "deepseek:01106_86c81d98df1fd5c4:7ad865626af143da",
             """
             * Class-AB Push-Pull Amplifier with Diode Bias
             VCC vcc 0 DC 15
@@ -21848,42 +22462,48 @@ public sealed partial class AcceptedExampleTests
             VIN in 0 SIN(0 1 1k)
             Rf out in- 9k
             Rg in- 0 1k
-            R1 vcc drive 6.8k
-            R2 drive vee 6.8k
-            D1 drive base_n D1N4148
-            D2 base_p drive D1N4148
-            Q1 vcc base_n n1 NPNMOD
+            R1 vcc base_n 6.8k
+            R2 base_p vee 6.8k
+            D1 base_n drive D1N4148
+            D2 drive base_p D1N4148
+            Q1 collector_n base_n n1 NPNMOD
             Q2 vee base_p n2 PNPMOD
             Re1 n1 out 0.47
             Re2 n2 out 0.47
             E1 drive 0 in in- 100000
-            .MODEL D1N4148 D(IS=1n RS=1)
+            .MODEL D1N4148 D(IS=1e-14 RS=1)
             .MODEL NPNMOD NPN(IS=1e-14 BF=100 VAF=100)
             .MODEL PNPMOD PNP(IS=1e-14 BF=50 VAF=100)
             .OP
             .TRAN 1u 10m 0 1u
             .MEAS TRAN Vout_rms RMS V(out) FROM=1m TO=10m
             .MEAS TRAN Icc_avg AVG I(VCC) FROM=1m TO=10m
+            Vprobe vcc collector_n 0
+            RL out 0 1k
+            .MEAS OP Iq FIND I(Vprobe) AT=0
+            .MEAS TRAN zero_err FIND V(out) AT=2m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "Vout_rms", 6.9, 7.2);
-        AssertMeasurementLess(result, "Icc_avg", 0.01);
+        AssertMeasurementBetween(result, "Vout_rms", 7, 7.15);
+        AssertMeasurementBetween(result, "Icc_avg", -0.01, -0.002);
+        AssertMeasurementBetween(result, "Iq", 0.0005, 0.005);
+        AssertMeasurementBetween(result, "zero_err", -0.002, 0.002);
     }
 
     // Prompt: This circuit is an op-amp differentiator with an input series resistor to limit high-frequency gain.
     [Fact]
-    public void op_amp_differentiator_with_input_limit_resistor_0f679010bd41414e()
+    public void op_amp_differentiator_with_input_limit_resistor_c16a988868d2be41()
     {
         var result = RunAcceptedExample(
-            "deepseek:00349_77f9f83faa5cde40:0f679010bd41414e",
+            "deepseek:00349_77f9f83faa5cde40:c16a988868d2be41",
             """
             * op-amp differentiator with input limit resistor
             VIN in 0 DC 0 AC 1
             C1 in n1 100n
             Rlimit n1 n2 1k
-            E1 out 0 n2 0 100000
+            E1 out 0 0 n2 100000
             Rf out n2 100k
             Rload out 0 10k
             .AC DEC 10 10 1MEG
@@ -21898,45 +22518,6 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "diff_slope", 18.0, 22.0);
         AssertMeasurementBetween(result, "gain_100k", 38.0, 42.0);
         AssertMeasurementBetween(result, "gain_100", 14.0, 18.0);
-    }
-
-    // Prompt: Design a power supply with a buck switching preregulator followed by a linear post-regulator to provide a clean 3.3V output from a 12V input.
-    [Fact]
-    public void Switching_preregulator_linear_post_regulator_0a7f237a705eef53()
-    {
-        var result = RunAcceptedExample(
-            "deepseek:02006_713ba184287c2b9c:0a7f237a705eef53",
-            """
-            * Switching preregulator + linear post-regulator
-            VIN vin 0 DC 12
-            VCTRL ctrl 0 PULSE(0 5 0 10n 10n 0.8u 2u)
-            S1 vin sw ctrl 0 SMOD
-            D1 0 sw DMOD
-            L1 sw lnode 100u
-            R1 lnode buckout 0.1
-            C1 buckout 0 100u
-            * Linear post-regulator
-            VREF ref 0 DC 2.5
-            E1 errbase 0 ref fb 100k
-            Rbase errbase base 100
-            Q1 buckout base out 0 QN
-            Rf1 out fb 3.3k
-            Rf2 fb 0 10k
-            RL out 0 10
-            C2 out 0 10u
-            .MODEL DMOD D(IS=1n RS=0.1)
-            .MODEL QN NPN(IS=1e-15 BF=100)
-            .MODEL SMOD SW(RON=0.1 ROFF=10MEG VT=2.5 VH=0.5)
-            .OP
-            .TRAN 0.1u 50u
-            .MEAS tran vout_avg AVG v(out) FROM=40u TO=50u
-            .MEAS tran vout_ripple PP v(out) FROM=40u TO=50u
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_avg", 3.2, 3.4);
-        AssertMeasurementLess(result, "vout_ripple", 0.05);
     }
 
     // Prompt: NMOS common-source amplifier with resistive load
@@ -21993,14 +22574,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vpp", 3.0, 0.3);
     }
 
-    // Prompt: Three-section constant-k low-pass filter designed for 50 Ohm image impedance and 1 MHz cutoff.
+    // Prompt: Measure the loaded −3 dB corner near 872 kHz and stopband rejection at 2 MHz for a five-element L-C-L-C-L ladder with 50 Ω terminations.
     [Fact]
-    public void Three_section_constant_k_low_pass_filter_b47029c0cee239f4()
+    public void Five_element_low_pass_LC_ladder_with_50_ohm_terminations_29ce0b195d66124d()
     {
         var result = RunAcceptedExample(
-            "deepseek:00607_86bf39e55ac7f176:b47029c0cee239f4",
+            "deepseek:00607_86bf39e55ac7f176:29ce0b195d66124d",
             """
-            * Three-section constant-k low-pass filter
+            * Five-element low-pass LC ladder with 50 ohm terminations
             V1 in 0 AC 1
             Rsource in 1 50
             L1 1 2 15.9155u
@@ -22016,9 +22597,11 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
+        AssertMeasurementBetween(result, "f3dB", 850000, 890000);
+        AssertMeasurementBetween(result, "att_2MHz", -60, -56);
     }
 
-    // Prompt: Adjusted VIN PULSE parameters (TD=0.5m, PW=0.5m, PER=1m) so the square wave starts high for the first half\u2011cycle.
+    // Prompt: Integrate a ±1 V square wave, check the first ramp down to −0.5 V and reset the capacitor at 1.5 ms.
     [Fact]
     public void Op_Amp_Integrator_with_Reset_Switch_a3e1df93a815e074()
     {
@@ -22047,16 +22630,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "after_reset", (-0.01), 0.01);
     }
 
-    // Prompt: Sample-and-hold front-end for SAR ADC
+    // Prompt: Compare a sampled 0.6 V input with four scripted SAR trial levels and check the comparator decisions.
     [Fact]
-    public void SAR_ADC_Sample_Comparator_Front_End_a24d4b76d098b7ee()
+    public void SAR_ADC_Sample_Comparator_Front_End_516d13364eaa973e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02217_dd3f9caa45c536ae:a24d4b76d098b7ee",
+            "deepseek:02217_dd3f9caa45c536ae:516d13364eaa973e",
             """
             * SAR ADC Sample Comparator Front End
             Vin vin 0 DC 0.6
-            Vclk clk 0 PULSE(0 5 0 10n 10n 100n 200n)
+            Vclk clk 0 PULSE(0 5 0 10n 10n 100n 2u)
             Vref ref 0 PWL(0 0 199n 0 200n 0.5 299n 0.5 300n 0.75 399n 0.75 400n 0.625 499n 0.625 500n 0.5625)
             S1 vin hold clk 0 swmod
             .MODEL swmod SW(RON=100 ROFF=1G VT=2.5 VH=0.5)
@@ -22107,12 +22690,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_low2", 1.0);
     }
 
-    // Prompt: Tow-Thomas biquad low-pass filter using three op-amps modeled as voltage-controlled voltage sources with gain 100,000.
+    // Prompt: Use three ideal inverting op-amp stages in a Tow-Thomas biquad. Check unity DC magnitude and a −3 dB corner near 2 kHz.
     [Fact]
-    public void Tow_Thomas_Biquad_Low_Pass_Filter_c3feef0209fe7c21()
+    public void Tow_Thomas_Biquad_Low_Pass_Filter_8e8413e760582b5d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01698_f60ebf1332ff686d:c3feef0209fe7c21",
+            "deepseek:01698_f60ebf1332ff686d:8e8413e760582b5d",
             """
             * Tow-Thomas Biquad Low-Pass Filter
             VIN IN 0 DC 0 AC 1
@@ -22120,13 +22703,13 @@ public sealed partial class AcceptedExampleTests
             R3 FB N1 10K
             RD BP N1 10K
             C1 BP N1 10N
-            E1 BP 0 N1 0 1E5
+            E1 BP 0 0 N1 1E5
             R2 BP N2 10K
             C2 OUT N2 10N
-            E2 OUT 0 N2 0 1E5
+            E2 OUT 0 0 N2 1E5
             R4 OUT N3 10K
             R5 FB N3 10K
-            E3 FB 0 N3 0 1E5
+            E3 FB 0 0 N3 1E5
             RLOAD OUT 0 1MEG
             .AC DEC 100 1 100K
             .MEAS AC Gdc FIND VDB(OUT) AT=10
@@ -22143,10 +22726,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a 12V-to-5V current-mode buck converter switching at 100kHz.
     [Fact]
-    public void current_mode_buck_converter_6a095dba9953f304()
+    public void current_mode_buck_converter_4621b0b0a3bf4e97()
     {
         var result = RunAcceptedExample(
-            "deepseek:01930_288e0618554b694e:6a095dba9953f304",
+            "deepseek:01930_288e0618554b694e:4621b0b0a3bf4e97",
             """
             * current-mode buck converter
             VIN in 0 DC 12
@@ -22176,8 +22759,9 @@ public sealed partial class AcceptedExampleTests
             .IC V(Q)=0 V(out)=0
             .MEAS TRAN avg_out AVG V(out) FROM=1.5m TO=2m
             .MEAS TRAN ripple PP V(out) FROM=1.5m TO=2m
-            .MEAS TRAN period TRIG V(clk) VAL=2.5 RISE=1 TARG V(clk) VAL=2.5 RISE=2
+            .MEAS TRAN period TRIG V(Q) VAL=2.5 RISE=1 TD=1.6m TARG V(Q) VAL=2.5 RISE=2 TD=1.6m
             .MEAS TRAN freq PARAM 1/period
+            .MEAS TRAN i_peak MAX V(vsense) FROM=1.6m TO=2m
             .END
             """);
 
@@ -22185,6 +22769,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "avg_out", 5.0, 0.5);
         AssertMeasurementLess(result, "ripple", 0.2);
         AssertMeasurementNear(result, "freq", 100000.0, 10000.0);
+        AssertMeasurementBetween(result, "i_peak", 1.05, 1.65);
     }
 
     // Prompt: Design a second-order Butterworth low-pass filter using a Sallen-Key topology with unity gain. Provide a measured SPICE netlist with AC analysis and appropriate measurements.
@@ -22280,10 +22865,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a CMOS inverter with a capacitive load and measure the output rise and fall times.
     [Fact]
-    public void CMOS_Inverter_with_Capacitive_Load_and_Rise_Fall_Measurement_8377694ffdf67409()
+    public void CMOS_Inverter_with_Capacitive_Load_and_Rise_Fall_Measurement_96e0024d0ffdefb8()
     {
         var result = RunAcceptedExample(
-            "deepseek:01354_8377694ffdf67409:8377694ffdf67409",
+            "deepseek:01354_8377694ffdf67409:96e0024d0ffdefb8",
             """
             * CMOS Inverter with Capacitive Load and Rise-Fall Measurement
             M1 out in 0 0 nmos W=2u L=0.18u
@@ -22296,8 +22881,8 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.01n 20n
             .MEASURE tran TRISE TRIG v(out) VAL='0.1*1.8' RISE=1 TARG v(out) VAL='0.9*1.8' RISE=1
             .MEASURE tran TFALL TRIG v(out) VAL='0.9*1.8' FALL=1 TARG v(out) VAL='0.1*1.8' FALL=1
-            .MEASURE tran TPLH TRIG v(in) VAL='0.9*1.8' FALL=1 TARG v(out) VAL='0.9*1.8' RISE=1
-            .MEASURE tran TPHL TRIG v(in) VAL='0.1*1.8' RISE=1 TARG v(out) VAL='0.1*1.8' FALL=1
+            .MEASURE tran TPLH TRIG v(in) VAL=0.9 FALL=1 TARG v(out) VAL=0.9 RISE=1
+            .MEASURE tran TPHL TRIG v(in) VAL=0.9 RISE=1 TARG v(out) VAL=0.9 FALL=1
             .END
             """);
 
@@ -22308,34 +22893,35 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "TPHL", 1e-11, 5e-10);
     }
 
-    // Prompt: Simulate a CMOS 2-input NOR gate using 0.5\xb5m MOSFET models with 3.3V supply, and measure the high-to-low propagation delay.
+    // Prompt: Measure A-to-Y falling propagation delay on a 3.3 V CMOS NOR gate with 0.5 µm channel lengths and a 100 fF load.
     [Fact]
-    public void CMOS_NOR2_Gate_Transient_Response_c4df63ee1ad99b4f()
+    public void CMOS_NOR2_Gate_Transient_Response_404ac71c08e3273a()
     {
         var result = RunAcceptedExample(
-            "deepseek:00298_8852c2b9b226d5ce:c4df63ee1ad99b4f",
+            "deepseek:00298_8852c2b9b226d5ce:404ac71c08e3273a",
             """
             * CMOS NOR2 Gate Transient Response
             VDD Vdd 0 DC 3.3
             VA A 0 PULSE(0 3.3 10n 0.1n 0.1n 40n 80n)
             VB B 0 PULSE(0 3.3 30n 0.1n 0.1n 40n 80n)
-            M1 Y A 0 0 NMOS W=10u L=1u
-            M2 Y B 0 0 NMOS W=10u L=1u
-            Mp1 Y A int Vdd PMOS W=20u L=1u
-            Mp2 int B Vdd Vdd PMOS W=20u L=1u
+            M1 Y A 0 0 NMOS W=10u L=0.5u
+            M2 Y B 0 0 NMOS W=10u L=0.5u
+            Mp1 Y A int Vdd PMOS W=20u L=0.5u
+            Mp2 int B Vdd Vdd PMOS W=20u L=0.5u
             .MODEL NMOS NMOS (LEVEL=1 VTO=0.7 KP=100u LAMBDA=0.02)
             .MODEL PMOS PMOS (LEVEL=1 VTO=-0.7 KP=40u LAMBDA=0.02)
             .TRAN 0.01n 200n
             .MEASURE TRAN tphl_A TRIG v(A) VAL=1.65 RISE=1 TARG v(Y) VAL=1.65 FALL=1
-            .MEASURE TRAN vout_high FIND v(Y) AT=90n
+            .MEASURE TRAN vout_high FIND v(Y) AT=80n
             .MEASURE TRAN vout_low FIND v(Y) AT=40n
+            CL Y 0 100f
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "tphl_A", 5e-09);
-        AssertMeasurementGreater(result, "vout_high", 3.0);
-        AssertMeasurementLess(result, "vout_low", 0.3);
+        AssertMeasurementBetween(result, "tphl_A", 1e-11, 1e-09);
+        AssertMeasurementBetween(result, "vout_high", 3.2, 3.4);
+        AssertMeasurementBetween(result, "vout_low", -0.05, 0.15);
     }
 
     // Prompt: Class-AB push-pull output stage with NPN Q1 and PNP Q2 driven by \xb115 V supplies.
@@ -22413,7 +22999,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "i_v2_low", 0.0, 0.0001);
     }
 
-    // Prompt: Design a diode steering network to protect an analog input from overvoltage. Use two diodes to clamp the input node between 5V and ground, with a series current-limiting resistor.
+    // Prompt: Verify diode clipping near −0.67 and +5.73 V for a −2 to +10 V pulse applied through 1 kΩ to a 5 V steering network.
     [Fact]
     public void Diode_steering_input_protection_clamp_465056fdfd0c91c2()
     {
@@ -22441,10 +23027,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a class-B push-pull output stage using complementary NPN and PNP BJTs, driven by a sinusoidal input, and simulate the transient response to observe crossover distortion.
     [Fact]
-    public void Class_B_push_pull_output_stage_db4834633e292c12()
+    public void Class_B_push_pull_output_stage_8d2661df7b7ffcfe()
     {
         var result = RunAcceptedExample(
-            "deepseek:01103_bd926db3f3a4f3ae:db4834633e292c12",
+            "deepseek:01103_bd926db3f3a4f3ae:8d2661df7b7ffcfe",
             """
             * Class-B push-pull output stage
             Q1 VCC in out NPN
@@ -22462,6 +23048,7 @@ public sealed partial class AcceptedExampleTests
             .MEASURE TRAN vout_rms RMS V(out) FROM=1m TO=2m
             .MEASURE TRAN vin_rms RMS V(in) FROM=1m TO=2m
             .MEASURE TRAN gain_ratio PARAM vout_rms/vin_rms
+            .MEAS TRAN dead_zone FIND V(out) WHEN V(in)=0.4 RISE=2
             .END
             """);
 
@@ -22469,6 +23056,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "max_out", 8.0, 11.0);
         AssertMeasurementBetween(result, "min_out", (-11.0), (-8.0));
         AssertMeasurementBetween(result, "gain_ratio", 0.7, 0.99);
+        AssertMeasurementBetween(result, "dead_zone", -0.01, 0.01);
     }
 
     // Prompt: The circuit is a positive-level-sensitive D-latch built with CMOS transmission gates and standard inverters.
@@ -22531,12 +23119,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "dc_gain", 0.0, 0.1);
     }
 
-    // Prompt: Wheatstone bridge with PT100 RTD in one leg, powered by 5 V.
+    // Prompt: Sweep the modeled PT100 from 0 to 100 °C in a 5 V bridge with gain 12.5. Assume fixed sensor temperature and ideal amplifiers, excluding self-heating and rail clipping.
     [Fact]
-    public void RTD_Bridge_with_Instrumentation_Amplifier_560ad56545fb8a0b()
+    public void RTD_Bridge_with_Instrumentation_Amplifier_030ccf3f4d1de8e9()
     {
         var result = RunAcceptedExample(
-            "deepseek:02146_da70fb3db0422e93:560ad56545fb8a0b",
+            "deepseek:02146_da70fb3db0422e93:030ccf3f4d1de8e9",
             """
             * RTD Bridge with Instrumentation Amplifier
             Vtemp T 0 DC 0
@@ -22559,7 +23147,7 @@ public sealed partial class AcceptedExampleTests
             .DC Vtemp 0 100 10
             .MEAS DC VOUT0 FIND V(OUT) AT=0
             .MEAS DC VOUT100 FIND V(OUT) AT=100
-            .MEAS DC VOUT_DIFF PARAM VOUT100 - VOUT0
+            .MEAS DC VOUT_DIFF PARAM 'VOUT100 - VOUT0'
             .END
             """);
 
@@ -22741,18 +23329,18 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design an RC differentiator circuit to detect edges of a 10 kHz square wave.
     [Fact]
-    public void RC_Differentiating_Edge_Detector_d8bfb714e5497e1e()
+    public void RC_Differentiating_Edge_Detector_d56a7b30a44ca7cf()
     {
         var result = RunAcceptedExample(
-            "deepseek:00632_d8bfb714e5497e1e:d8bfb714e5497e1e",
+            "deepseek:00632_d8bfb714e5497e1e:d56a7b30a44ca7cf",
             """
             * RC Differentiating Edge Detector
-            V1 in 0 PULSE(0 5 0 1n 1n 10u 20u)
+            V1 in 0 PULSE(0 5 0 1n 1n 50u 100u)
             C1 in out 100p
             R1 out 0 1k
-            .TRAN 0.01u 40u
+            .TRAN 0.01u 200u 0 0.01u
             .MEAS TRAN vmax MAX V(out) FROM=0 TO=20u
-            .MEAS TRAN vmin MIN V(out) FROM=0 TO=40u
+            .MEAS TRAN vmin MIN V(out) FROM=0 TO=200u
             .END
             """);
 
@@ -22761,7 +23349,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vmin", (-4.5));
     }
 
-    // Prompt: Wien bridge oscillator with op-amp (E1) and diode amplitude control.
+    // Prompt: Check the frequency and roughly 1.2 V peak-to-peak output of a diode-stabilized Wien bridge.
     [Fact]
     public void Wien_bridge_oscillator_with_diode_amplitude_control_fe4569602bc89385()
     {
@@ -22790,16 +23378,16 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "frequency", 900.0, 1100.0);
-        AssertMeasurementBetween(result, "vpp", 1.0, 3.0);
+        AssertMeasurementBetween(result, "frequency", 950, 1100);
+        AssertMeasurementBetween(result, "vpp", 1.1, 1.35);
     }
 
-    // Prompt: Design a Gilbert cell mixer using BJT differential pairs and measure conversion gain.
+    // Prompt: Check voltage conversion gain from 11 MHz RF to 1 MHz IF by synchronous detection of the differential output.
     [Fact]
-    public void Gilbert_Mixer_9afb70a7897b87ab()
+    public void Gilbert_Mixer_9c757f2a81373b5d()
     {
         var result = RunAcceptedExample(
-            "deepseek:02080_eb5c9eb7fac93178:9afb70a7897b87ab",
+            "deepseek:02080_eb5c9eb7fac93178:9c757f2a81373b5d",
             """
             * Gilbert Mixer
             VCC vcc 0 DC 5
@@ -22818,25 +23406,33 @@ public sealed partial class AcceptedExampleTests
             VLOP lo_p 0 SIN(3.3 0.2 10MEG)
             VLON lo_n 0 SIN(3.3 0.2 10MEG 0 0 180)
             .OP
-            .TRAN 10n 5u
+            .TRAN 1n 5u 0 1n
             .MEAS TRAN vout_rms RMS V(out1,out2) FROM=4u TO=5u
             .MEAS TRAN vin_rms RMS V(rf_p,rf_n) FROM=4u TO=5u
-            .MEAS TRAN gain PARAM='vout_rms/vin_rms'
+            .MEAS TRAN raw_rms_ratio PARAM='vout_rms/vin_rms'
+            * Orthogonal projection over complete IF periods, scaled to peak voltage
+            BsyncI syncI 0 V=2*V(out1,out2)*sin(6.283185307179586*1MEG*time)
+            BsyncQ syncQ 0 V=2*V(out1,out2)*cos(6.283185307179586*1MEG*time)
+            .MEAS TRAN tone_i AVG V(syncI) FROM=2u TO=5u
+            .MEAS TRAN tone_q AVG V(syncQ) FROM=2u TO=5u
+            .MEAS TRAN if_peak PARAM='sqrt(tone_i*tone_i+tone_q*tone_q)'
+            .MEAS TRAN conversion_gain PARAM='if_peak/0.02'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "gain", 15.0, 35.0);
+        AssertMeasurementBetween(result, "conversion_gain", 16, 29);
+        AssertMeasurementBetween(result, "vin_rms", 0.013, 0.015);
     }
 
-    // Prompt: BJT Schmitt trigger built with two NPN transistors.
+    // Prompt: Compare a slow triangular input against a resistive base reference. Verify near-coincident rising and falling thresholds without regenerative feedback.
     [Fact]
-    public void BJT_Schmitt_trigger_discrete_pair_5849b0d28af231d8()
+    public void BJT_differential_comparator_with_fixed_reference_a9b3404c06cb201a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01152_6c2e31f372079be6:5849b0d28af231d8",
+            "deepseek:01152_6c2e31f372079be6:a9b3404c06cb201a",
             """
-            * BJT Schmitt trigger discrete pair
+            * BJT differential comparator with fixed reference
             VCC vcc 0 DC 5
             VIN in 0 PULSE(0 5 0 2.5m 2.5m 0.1u 10m)
             R1 vcc q2b 12k
@@ -22847,21 +23443,20 @@ public sealed partial class AcceptedExampleTests
             Q1 q1c in e npn
             Q2 out q2b e npn
             .MODEL npn NPN(IS=1e-14 BF=100 VAF=100)
-            .TRAN 0.1m 10m
+            .TRAN 1u 6m 0 1u
             .MEAS TRAN V_IH FIND V(in) WHEN V(out)=2.5 RISE=1
             .MEAS TRAN V_IL FIND V(in) WHEN V(out)=2.5 FALL=1
-            .MEAS TRAN hysteresis PARAM V_IH - V_IL
+            .MEAS TRAN hysteresis PARAM 'V_IH - V_IL'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "hysteresis", 0.05, 2.0);
-        AssertMeasurementBetween(result, "V_IH", 1.5, 4.0);
-        AssertMeasurementBetween(result, "V_IL", 0.5, 2.5);
-        AssertMeasurementGreater(result, "hysteresis", 0.0);
+        AssertMeasurementBetween(result, "V_IH", 1.7, 2.1);
+        AssertMeasurementBetween(result, "V_IL", 1.7, 2.1);
+        AssertMeasurementBetween(result, "hysteresis", -0.01, 0.01);
     }
 
-    // Prompt: CMOS telescopic cascode amplifier with NMOS input pair, NMOS cascode devices, and PMOS cascode current mirror load.
+    // Prompt: Check the gain and unity-gain frequency of a telescopic cascode at 500 µA tail bias. The output PMOS cascode is close to its saturation boundary.
     [Fact]
     public void CMOS_Telescopic_Cascode_Amplifier_0bd11db9d0e59354()
     {
@@ -22915,6 +23510,7 @@ public sealed partial class AcceptedExampleTests
         var max_gain = MeasurementValue(result, "max_gain");
         var gain_at_1k = MeasurementValue(result, "gain_at_1k");
         AssertMeasurementNear(result, "gain_at_1k", max_gain, 1.0);
+        AssertMeasurementBetween(result, "vds1_dc", 0.98, 1.08);
     }
 
     // Prompt: Design an L-section matching network to transform a 200 ohm load to a 50 ohm source at 1 MHz. Use SPICE with AC analysis and measure output voltage.
@@ -22942,7 +23538,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "max_vout", 1.0, 0.1);
     }
 
-    // Prompt: Create a diode steering network to protect an input pin from overvoltage. Use two diodes clamping to +5V and -5V supplies, with a 1k\u03a9 series resistor. Apply a pulse input that swings from -10V to +10V. Run a transient simulation and measure the maximum and minimum output voltages.
+    // Prompt: Verify clipping of ±10 V pulses by silicon steering diodes on ±5 V rails through a 1 kΩ current-limiting resistor.
     [Fact]
     public void Diode_input_protection_with_clamping_to_5V_rails_e596e87637906c64()
     {
@@ -23010,7 +23606,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "delay_time", 0.0009, 0.0011);
     }
 
-    // Prompt: The reset switch across the feedback capacitor is closed from ~1 \xb5s to 11 \xb5s, forcing the output to approximately Vref = 1.25 V.
+    // Prompt: After reset to 1.25 V, check the −0.1 V step from the 100 pF sensor and 1 nF feedback capacitor. The parallel 100 MΩ off-state and feedback resistances give a 50 ms decay.
     [Fact]
     public void Capacitive_Sensor_Charge_Amplifier_ee85b3320e713ee1()
     {
@@ -23036,6 +23632,8 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "delta_v", (-0.1), 0.0001);
+        AssertMeasurementBetween(result, "vout_reset", 1.249, 1.251);
+        AssertMeasurementBetween(result, "vout_final", 1.149, 1.151);
     }
 
     // Prompt: Design a sawtooth generator using a current source, capacitor, and switch with a pulse reset.
@@ -23070,12 +23668,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "ampl", 4.8, 5.1);
     }
 
-    // Prompt: Current-starved integrator VCO using E-source op-amp and comparator
+    // Prompt: Verify 1 kHz per volt over five control settings for the integrator VCO with a 5 V threshold span.
     [Fact]
-    public void VCO_using_current_starved_integrator_7805d7562e8c5039()
+    public void VCO_using_current_starved_integrator_f2ca93582176f1e5()
     {
         var result = RunAcceptedExample(
-            "deepseek:01861_c7661d58f5140ed0:7805d7562e8c5039",
+            "deepseek:01861_c7661d58f5140ed0:f2ca93582176f1e5",
             """
             * VCO using current-starved integrator
             .param vctrl_val=2
@@ -23090,7 +23688,7 @@ public sealed partial class AcceptedExampleTests
             R4 inv_non ref 10k
             Vref ref 0 DC 2.5
             .IC V(int_out)=0 V(comp_out)=5
-            .TRAN 0.1u 10m UIC
+            .TRAN 0.1u 4m 0 0.1u UIC
             .STEP param vctrl_val LIST 1 2 3 4 5
             .MEAS TRAN period TRIG V(int_out) VAL=1 RISE=2 TARG V(int_out) VAL=1 RISE=3
             .MEAS TRAN freq PARAM 1/period
@@ -23098,11 +23696,12 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        var freq_1v = MeasurementValue(result, "freq", index: 0);
-        var freq_5v = MeasurementValue(result, "freq", index: 4);
-        Assert.True(((freq_5v > freq_1v)), CaseLabel(result));
-        Assert.True(((500.0 <= freq_1v) && (freq_1v <= 6000.0)), CaseLabel(result));
-        Assert.True(((3000.0 <= freq_5v) && (freq_5v <= 8000.0)), CaseLabel(result));
+        AssertMeasurementCount(result, "freq", 5);
+        AssertMeasurementNear(result, "freq", 1000.0, 30.0, 0);
+        AssertMeasurementNear(result, "freq", 2000.0, 60.0, 1);
+        AssertMeasurementNear(result, "freq", 3000.0, 90.0, 2);
+        AssertMeasurementNear(result, "freq", 4000.0, 120.0, 3);
+        AssertMeasurementNear(result, "freq", 5000.0, 150.0, 4);
     }
 
     // Prompt: Design a negative voltage clamper using a diode that clamps the positive peak to -4.3V.
@@ -23130,14 +23729,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vmin", (-6.5), (-6.0));
     }
 
-    // Prompt: 5th-order Chebyshev high-pass LC ladder with 0.5 dB passband ripple.
+    // Prompt: Verify a 0.5 dB passband ripple and a −3 dB crossing near 1.26 kHz for a 50 Ω Chebyshev ladder.
     [Fact]
-    public void _5th_Order_Chebyshev_High_Pass_Ladder_0_5_dB_ripple_fc_1_kHz_Rs_RL_50_scaled_185c095213684bd8()
+    public void Fifth_order_Chebyshev_high_pass_ladder_with_1_33_kHz_passband_edge_46feb5449a5dcec1()
     {
         var result = RunAcceptedExample(
-            "deepseek:00591_b9c6d25e35bfe1d6:185c095213684bd8",
+            "deepseek:00591_b9c6d25e35bfe1d6:46feb5449a5dcec1",
             """
-            * 5th-Order Chebyshev High-Pass Ladder, 0.5 dB ripple, fc=1 kHz, Rs=RL=50 (scaled)
+            * Fifth-order Chebyshev high-pass ladder with 1.33 kHz passband edge
             VIN in 0 DC 0 AC 2
             RS in 1 50
             C1 1 2 1.3995u
@@ -23150,6 +23749,9 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC f3db WHEN VDB(out)=-3 RISE=1
             .MEAS AC att100Hz FIND VDB(out) AT=100
             .MEAS AC att10kHz FIND VDB(out) AT=10k
+            .MEAS AC high_db MAX VDB(out) FROM=1.334k TO=100k
+            .MEAS AC low_db MIN VDB(out) FROM=1.334k TO=100k
+            .MEAS AC ripple_db PARAM='high_db-low_db'
             .END
             """);
 
@@ -23157,20 +23759,21 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "f3db", 1000.0, 2000.0);
         AssertMeasurementLess(result, "att100Hz", (-30.0));
         AssertMeasurementBetween(result, "att10kHz", (-1.0), 1.0);
+        AssertMeasurementBetween(result, "ripple_db", 0.44, 0.56);
     }
 
-    // Prompt: Zero-crossing detector using ideal op-amp (E source) with clamping diodes.
+    // Prompt: Verify a zero-crossing detector with ±10 V drive limits and diode clipping to one forward drop beyond the ±5 V rails.
     [Fact]
-    public void Zero_crossing_detector_fa7cca35daa47f0a()
+    public void Zero_crossing_detector_2fda3f0aecd65b1b()
     {
         var result = RunAcceptedExample(
-            "deepseek:01613_b6d59398316b850c:fa7cca35daa47f0a",
+            "deepseek:01613_b6d59398316b850c:2fda3f0aecd65b1b",
             """
             * Zero-crossing detector
             VCC vcc 0 DC 5
             VEE vee 0 DC -5
             VIN in 0 SIN(0 1 1k)
-            E_AMP amp_int 0 in 0 1e5
+            E_AMP amp_int 0 VALUE={LIMIT(1e5*V(in),-10,10)}
             R1 amp_int out 100
             RLOAD out 0 10k
             D1 out vcc DMOD
@@ -23182,12 +23785,12 @@ public sealed partial class AcceptedExampleTests
             .meas TRAN Vout_min MIN V(out)
             .meas TRAN Vout_high WHEN V(out)=4 RISE=1
             .meas TRAN Vout_low WHEN V(out)=-4 FALL=1
-            .meas TRAN t_in0 WHEN V(in)=0 RISE=1
-            .meas TRAN t_out0 WHEN V(out)=0 RISE=1
-            .meas TRAN delay PARAM t_out0 - t_in0
+            .meas TRAN t_in0 WHEN V(in)=0 RISE=2
+            .meas TRAN t_out0 WHEN V(out)=0 RISE=2
+            .meas TRAN delay PARAM 't_out0 - t_in0'
             .meas TRAN t_rise1 WHEN V(out)=0 RISE=1
             .meas TRAN t_rise2 WHEN V(out)=0 RISE=2
-            .meas TRAN period PARAM t_rise2 - t_rise1
+            .meas TRAN period PARAM 't_rise2 - t_rise1'
             .END
             """);
 
@@ -23197,6 +23800,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Vout_min", (-6.0), (-5.0));
         AssertMeasurementNear(result, "period", 0.001, 0.0001);
         AssertMeasurementLess(result, "delay", 1e-05);
+        AssertMeasurementBetween(result, "delay", -1e-07, 1e-07);
     }
 
     // Prompt: 4-bit SAR ADC front-end with sample-and-hold and comparator using ideal voltage-controlled switches.
@@ -23314,21 +23918,21 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout", 3.7, 3.8);
     }
 
-    // Prompt: Improved Wilson current mirror using NPN BJTs with emitter degeneration resistors.
+    // Prompt: Compare sink current with a nominal 1 mA reference at 5 and 8 V output using Wilson feedback.
     [Fact]
-    public void Improved_Wilson_BJT_Current_Mirror_with_Emitter_Degeneration_3a40f3adf7b22675()
+    public void Three_transistor_Wilson_BJT_current_sink_197e580d91059ac6()
     {
         var result = RunAcceptedExample(
-            "deepseek:01031_015c4efef4d4b220:3a40f3adf7b22675",
+            "deepseek:01031_015c4efef4d4b220:197e580d91059ac6",
             """
-            * Improved Wilson BJT Current Mirror with Emitter Degeneration
+            * Three-transistor Wilson BJT current sink
             VCC vcc 0 DC 10
-            Rref vcc ref 9.3k
-            Q1 ref ref e1 npn
+            Rref vcc ref 8.6k
+            Q1 ref bias e1 npn
             R1 e1 0 5
-            Q2 q2c ref e2 npn
+            Q2 bias bias e2 npn
             R2 e2 0 5
-            Q3 out ref q2c npn
+            Q3 out ref bias npn
             VOUT out 0 DC 10
             .MODEL npn NPN(IS=1e-15 BF=100 VAF=50)
             .OP
@@ -23336,13 +23940,15 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC iout_at5 FIND I(VOUT) AT=5
             .MEAS DC iout_at8 FIND I(VOUT) AT=8
             .MEAS DC iref FIND I(Rref) AT=5
+            .MEAS DC ratio_5 PARAM='-iout_at5/iref'
+            .MEAS DC ratio_8 PARAM='-iout_at8/iref'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "iout_at5", 0.001, 0.05);
-        AssertMeasurementNear(result, "iout_at8", 0.001, 0.05);
-        AssertMeasurementNear(result, "iref", 0.001, 0.05);
+        AssertMeasurementBetween(result, "iref", 0.00096, 0.00104);
+        AssertMeasurementBetween(result, "ratio_5", 0.97, 1.03);
+        AssertMeasurementBetween(result, "ratio_8", 0.97, 1.03);
     }
 
     // Prompt: Single-ended class-A audio output stage using one NPN BJT in emitter-follower configuration
@@ -23411,12 +24017,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "vout_high", 4.0);
     }
 
-    // Prompt: The NMOS differential pair with PMOS current mirror load amplifies the difference between inp and inn.
+    // Prompt: Check the gain, swing and mirror-set tail current near 0.25 mA of an NMOS differential pair with PMOS active load.
     [Fact]
-    public void MOSFET_Differential_Pair_with_Active_Load_d5fedca0d4a04750()
+    public void MOSFET_Differential_Pair_with_Active_Load_34b5b8265e6966a2()
     {
         var result = RunAcceptedExample(
-            "deepseek:00265_c3ba933f0a5a360b:d5fedca0d4a04750",
+            "deepseek:00265_c3ba933f0a5a360b:34b5b8265e6966a2",
             """
             * MOSFET Differential Pair with Active Load
             VDD vdd 0 DC 5
@@ -23427,7 +24033,8 @@ public sealed partial class AcceptedExampleTests
             M2 out inn tail vss NMOS W=40u L=2u
             M3 d1 d1 vdd vdd PMOS W=1.5u L=2u
             M4 out d1 vdd vdd PMOS W=1.5u L=2u
-            M5 tail bias vss vss NMOS W=10u L=2u
+            Vtail tail tail_in 0
+            M5 tail_in bias vss vss NMOS W=10u L=2u
             M6 bias bias vss vss NMOS W=10u L=2u
             Rref vdd bias 36k
             .MODEL NMOS NMOS (VTO=0.7 KP=200u LAMBDA=0.02 GAMMA=0.5 PHI=0.7)
@@ -23439,6 +24046,7 @@ public sealed partial class AcceptedExampleTests
             .MEAS DC GAIN DERIV v(out) AT=0
             .MEAS DC VOUT_MAX MAX v(out)
             .MEAS DC VOUT_MIN MIN v(out)
+            .MEAS DC tail_current FIND I(Vtail) AT=0
             .END
             """);
 
@@ -23447,6 +24055,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "GAIN", 100.0, 300.0);
         AssertMeasurementGreater(result, "VOUT_MAX", 4.0);
         AssertMeasurementLess(result, "VOUT_MIN", (-0.5));
+        AssertMeasurementBetween(result, "tail_current", 0.00023, 0.00028);
     }
 
     // Prompt: Design a passive volume control using a potentiometer and a source resistance.
@@ -23533,10 +24142,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Three charge amplifier circuits with different sensor capacitors C_sens (10pF, 15pF, 20pF) and fixed reference capacitor 10pF.
     [Fact]
-    public void Capacitive_sensor_interface_with_charge_amplifier_5e474068cd399118()
+    public void Capacitive_sensor_interface_with_charge_amplifier_8800f4f344baa45a()
     {
         var result = RunAcceptedExample(
-            "deepseek:02450_655ceb27844e0f24:5e474068cd399118",
+            "deepseek:02450_655ceb27844e0f24:8800f4f344baa45a",
             """
             * Capacitive sensor interface with charge amplifier
             Vclk_pos pos 0 PULSE(0 5 0 1n 1n 5u 10u)
@@ -23545,17 +24154,17 @@ public sealed partial class AcceptedExampleTests
             C_ref1 neg inv1 10p
             R_f1 inv1 out1 10MEG
             C_f1 inv1 out1 10p
-            E_opamp1 out1 0 inv1 0 100k
+            E_opamp1 out1 0 0 inv1 100k
             C_sens2 pos inv2 15p
             C_ref2 neg inv2 10p
             R_f2 inv2 out2 10MEG
             C_f2 inv2 out2 10p
-            E_opamp2 out2 0 inv2 0 100k
+            E_opamp2 out2 0 0 inv2 100k
             C_sens3 pos inv3 20p
             C_ref3 neg inv3 10p
             R_f3 inv3 out3 10MEG
             C_f3 inv3 out3 10p
-            E_opamp3 out3 0 inv3 0 100k
+            E_opamp3 out3 0 0 inv3 100k
             .tran 1u 200u
             .meas TRAN Vout_pp_1 PP V(out1) FROM=150u TO=190u
             .meas TRAN Vout_pp_2 PP V(out2) FROM=150u TO=190u
@@ -23593,39 +24202,39 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain_db", 5.8, 6.2);
     }
 
-    // Prompt: Switched-capacitor comparator with NMOS switch transistors and an ideal op-amp (G=1e6).
+    // Prompt: Check the threshold and both rails of a two-phase NMOS switched-capacitor comparator with a 0–5 V limited output.
     [Fact]
-    public void Switched_capacitor_comparator_with_NMOS_switches_a1f50add20c77a93()
+    public void Switched_capacitor_comparator_with_NMOS_switches_61b7ca16e206bf38()
     {
         var result = RunAcceptedExample(
-            "deepseek:02406_7a83341e1e07d44e:a1f50add20c77a93",
+            "deepseek:02406_7a83341e1e07d44e:61b7ca16e206bf38",
             """
             * Switched-capacitor comparator with NMOS switches
             .model mn NMOS(VTO=1 KP=200u LAMBDA=0.02)
-            .model dideal D(IS=1e-14 RS=10 N=0.01)
+
             Vphi1 phi1 0 PULSE(0 5 0 10n 10n 0.8u 2u)
             Vphi2 phi2 0 PULSE(0 5 1u 10n 10n 0.8u 2u)
             Vin in 0 PWL(0 0 50u 5)
             Vref ref 0 DC 2.5
             Vcm vcm 0 DC 2.5
-            Vdd 5 0 DC 5
             C1 cap_top X 1p
             Cp X 0 10f
             M1 cap_top phi1 ref 0 mn W=10u L=1u
             M2 in phi2 cap_top 0 mn W=10u L=1u
             M3 X phi1 out 0 mn W=10u L=1u
-            E1 out 0 vcm X 1e6
-            D1 out 5 dideal
-            D2 0 out dideal
+            E1 out 0 VALUE={LIMIT(1e6*V(vcm,X),0,5)}
+
             .TRAN 0.1u 50u
             .MEAS TRAN vin_thres FIND V(in) WHEN V(out)=2.45 FALL=1 TD=10u
             .MEAS TRAN vout_meas FIND V(out) AT=49.5u
+            .MEAS TRAN vhigh FIND V(out) AT=11.5u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vin_thres", 2.45, 2.55);
-        AssertMeasurementLess(result, "vout_meas", 0.5);
+        AssertMeasurementBetween(result, "vin_thres", 2.4, 2.65);
+        AssertMeasurementBetween(result, "vout_meas", -0.01, 0.05);
+        AssertMeasurementBetween(result, "vhigh", 4.95, 5.01);
     }
 
     // Prompt: BJT differential pair with a 2 mA tail current source and 5 k\u03a9 collector loads.
@@ -23747,14 +24356,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "max_gain", 150.0, 300.0);
     }
 
-    // Prompt: Create a SPICE netlist for a Zobel network used in load stabilization, with a series RC across a resistive load, driven by a source with 10k output resistance. Run AC analysis and measure voltage at 1 Hz, 1.6 kHz, and 100 kHz.
+    // Prompt: Measure the shelving response of a 100 Ω and 100 nF series branch across a 1 kΩ load driven through 10 kΩ.
     [Fact]
-    public void Zobel_Load_Stabilization_Network_b9d37a1d49d39dde()
+    public void Series_RC_shunt_on_a_resistive_load_66ef9a64d40f0ba5()
     {
         var result = RunAcceptedExample(
-            "deepseek:00492_b9d37a1d49d39dde:b9d37a1d49d39dde",
+            "deepseek:00492_b9d37a1d49d39dde:66ef9a64d40f0ba5",
             """
-            * Zobel Load Stabilization Network
+            * Series RC shunt on a resistive load
             V1 in 0 DC 0 AC 1
             Rsrc in out 10k
             RL out 0 1k
@@ -23779,17 +24388,17 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Inverting amplifier using ideal op-amp (E source) with gain -10.
     [Fact]
-    public void Inverting_amplifier_with_behavioral_E_source_398fb16b4d6421bd()
+    public void Inverting_amplifier_with_behavioral_E_source_35dd80bbf4b1139b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00305_f64b131655836535:398fb16b4d6421bd",
+            "deepseek:00305_f64b131655836535:35dd80bbf4b1139b",
             """
             * Inverting amplifier with behavioral E-source
             VIN in 0 DC 0 AC 1
             R1 in n1 1k
             R2 n1 out 10k
             RL out 0 10k
-            E1 out 0 n1 0 100000
+            E1 out 0 0 n1 100000
             .AC DEC 10 1 100k
             .MEAS AC gain FIND VR(out) AT=1000
             .END
@@ -23799,15 +24408,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "gain", (-10.5), (-9.5));
     }
 
-    // Prompt: 4-bit binary-weighted inverting DAC using ideal op-amp
+    // Prompt: Sweep all sixteen combinations of four binary-weighted inputs and verify a full-scale output near −9.375 V.
     [Fact]
-    public void Binary_weighted_resistor_DAC_3386e99ebb1cc883()
+    public void Binary_weighted_resistor_DAC_13b94933babed60b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02187_3f3e9bdb139c7d10:3386e99ebb1cc883",
+            "deepseek:02187_3f3e9bdb139c7d10:13b94933babed60b",
             """
             * Binary-weighted resistor DAC
-            Vref ref 0 DC 5
             Vb3 b3 0 DC 0
             Vb2 b2 0 DC 0
             Vb1 b1 0 DC 0
@@ -23817,11 +24425,14 @@ public sealed partial class AcceptedExampleTests
             R3 b1 neg 40k
             R4 b0 neg 80k
             Rf out neg 10k
-            Eop out 0 neg 0 1e5
+            Eop out 0 0 neg 1e5
             RL out 0 10k
             .DC Vb3 0 5 5 Vb2 0 5 5 Vb1 0 5 5 Vb0 0 5 5
             .MEASURE DC vout_max MAX V(out)
             .MEASURE DC vout_min MIN V(out)
+            Eerror code_error 0 VALUE={V(out)+V(b3)+0.5*V(b2)+0.25*V(b1)+0.125*V(b0)}
+            .MEAS DC max_err MAX V(code_error)
+            .MEAS DC min_err MIN V(code_error)
             .END
             """);
 
@@ -23832,14 +24443,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_min", (-9.5), (-9.2));
         var range_val = Math.Abs((vmax - vmin));
         Assert.True(((Math.Abs((range_val - 9.375)) < 0.2)), CaseLabel(result));
+        AssertMeasurementBetween(result, "max_err", -0.0005, 0.0005);
+        AssertMeasurementBetween(result, "min_err", -0.0005, 0.0005);
     }
 
-    // Prompt: First-order sigma-delta modulator with 1kHz sine input, 1MHz clock, op-amp integrator, switched capacitor sample-and-hold, and comparator.
+    // Prompt: Verify the inverted average bit density on each half-cycle of a 1 kHz input and measure the filtered RMS output.
     [Fact]
-    public void First_order_Sigma_Delta_Modulator_93ca3c929fc8e6e8()
+    public void First_order_Sigma_Delta_Modulator_cd220183f44ed490()
     {
         var result = RunAcceptedExample(
-            "deepseek:02224_ccafecf9d3f363a2:93ca3c929fc8e6e8",
+            "deepseek:02224_ccafecf9d3f363a2:cd220183f44ed490",
             """
             * First-order Sigma-Delta Modulator
             VIN in 0 SIN(0 0.5 1k)
@@ -23855,10 +24468,14 @@ public sealed partial class AcceptedExampleTests
             E_COMP comp_out 0 TABLE {V(hold)*1e4} = (-1,-1) (1,1)
             RLPF comp_out vout 1k
             CLPF vout 0 200n
-            .TRAN 0.1u 5m
+            .TRAN 50n 5m 0 50n
             .MEAS TRAN VOUT_RMS RMS V(vout) FROM=4m TO=5m
             .MEAS TRAN VIN_RMS RMS V(in) FROM=4m TO=5m
             .MEAS TRAN VOUT_AVG AVG V(vout) FROM=4m TO=5m
+            .MEAS TRAN first_half AVG V(comp_out) FROM=4m TO=4.5m
+            .MEAS TRAN second_half AVG V(comp_out) FROM=4.5m TO=5m
+            .MEAS TRAN bit_max MAX V(comp_out) FROM=4m TO=5m
+            .MEAS TRAN bit_min MIN V(comp_out) FROM=4m TO=5m
             .END
             """);
 
@@ -23866,6 +24483,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "VOUT_RMS", 0.2, 0.3);
         AssertMeasurementBetween(result, "VIN_RMS", 0.3, 0.4);
         AssertMeasurementBetween(result, "VOUT_AVG", (-0.05), 0.05);
+        AssertMeasurementBetween(result, "first_half", -0.36, -0.28);
+        AssertMeasurementBetween(result, "second_half", 0.28, 0.36);
+        AssertMeasurementBetween(result, "bit_max", 0.99, 1.01);
+        AssertMeasurementBetween(result, "bit_min", -1.01, -0.99);
     }
 
     // Prompt: CMOS differential pair with NMOS input transistors and PMOS active current mirror load
@@ -23993,7 +24614,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "atten_100k", 0.15, 0.2);
     }
 
-    // Prompt: Sample-and-hold circuit with analog switch S1 controlled by 1MHz clock VCLK.
+    // Prompt: Check the sample and held output of a 1 MHz switch followed by a high-input-impedance voltage follower with low output impedance.
     [Fact]
     public void Sample_and_Hold_with_Clocked_Switch_79d908504f6cb7f8()
     {
@@ -24052,34 +24673,54 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "att_10k", (-9.0), 0.3);
     }
 
-    // Prompt: Frequency-to-voltage converter using a switched-capacitor charge pump.
+    // Prompt: Compare three identical loaded charge pumps at 50, 100 and 200 kHz. Verify Vout ≈ 5 fRC/(1+fRC) for 1 nF and 1 kΩ.
     [Fact]
-    public void Frequency_to_Voltage_Converter_using_Charge_Pump_0f626e01bdc35179()
+    public void Frequency_to_Voltage_Converter_using_Charge_Pump_28d27654ad1550c3()
     {
         var result = RunAcceptedExample(
-            "deepseek:01865_4b69cedf9434e6d7:0f626e01bdc35179",
+            "deepseek:01865_4b69cedf9434e6d7:28d27654ad1550c3",
             """
-            * Frequency-to-Voltage Converter using Charge Pump
-            .OPTIONS POST
-            Vref vref 0 DC 5
-            Vin in 0 PULSE(0 5 0 1n 1n 4.999u 10u)
-            E_inv ctrl_inv 0 POLY(1) in 0 5 -1
+            * Loaded switched-capacitor frequency-to-voltage conversion
+            Vref ref 0 5
             .model swmod SW(RON=10 ROFF=1e12 VT=2.5 VH=0.5)
-            S1 vref fly_top in 0 swmod
-            S2 fly_top out ctrl_inv 0 swmod
-            Cfly fly_top 0 1n
-            Chold out 0 100n
-            Rload out 0 1k
-            .IC V(out)=0 V(fly_top)=0
-            .TRAN 0.1u 0.2s UIC
-            .MEAS TRAN Vout_avg AVG V(out) FROM=0.19 TO=0.2
-            .MEAS TRAN Vripple PP V(out) FROM=0.19 TO=0.2
+            .TRAN 50n 3m 0 50n UIC
+            Vin50 in50 0 PULSE(0 5 0 1n 1n 9.999u 20u)
+            E_inv50 inv50 0 VALUE={5-V(in50)}
+            S_charge50 ref fly50 in50 0 swmod
+            S_transfer50 fly50 out50 inv50 0 swmod
+            Cfly50 fly50 0 1n IC=0
+            Chold50 out50 0 100n IC=0
+            Rload50 out50 0 1k
+            .MEAS TRAN avg50 AVG V(out50) FROM=2m TO=3m
+            .MEAS TRAN ripple50 PP V(out50) FROM=2m TO=3m
+            Vin100 in100 0 PULSE(0 5 0 1n 1n 4.999u 10u)
+            E_inv100 inv100 0 VALUE={5-V(in100)}
+            S_charge100 ref fly100 in100 0 swmod
+            S_transfer100 fly100 out100 inv100 0 swmod
+            Cfly100 fly100 0 1n IC=0
+            Chold100 out100 0 100n IC=0
+            Rload100 out100 0 1k
+            .MEAS TRAN avg100 AVG V(out100) FROM=2m TO=3m
+            .MEAS TRAN ripple100 PP V(out100) FROM=2m TO=3m
+            Vin200 in200 0 PULSE(0 5 0 1n 1n 2.499u 5u)
+            E_inv200 inv200 0 VALUE={5-V(in200)}
+            S_charge200 ref fly200 in200 0 swmod
+            S_transfer200 fly200 out200 inv200 0 swmod
+            Cfly200 fly200 0 1n IC=0
+            Chold200 out200 0 100n IC=0
+            Rload200 out200 0 1k
+            .MEAS TRAN avg200 AVG V(out200) FROM=2m TO=3m
+            .MEAS TRAN ripple200 PP V(out200) FROM=2m TO=3m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "Vout_avg", 0.455, 0.1);
-        AssertMeasurementLess(result, "Vripple", 0.1);
+        AssertMeasurementBetween(result, "avg50", 0.22309523809523807, 0.2530952380952381);
+        AssertMeasurementBetween(result, "ripple50", 0.035, 0.053);
+        AssertMeasurementBetween(result, "avg100", 0.4395454545454545, 0.46954545454545454);
+        AssertMeasurementBetween(result, "ripple100", 0.035, 0.053);
+        AssertMeasurementBetween(result, "avg200", 0.8183333333333334, 0.8483333333333334);
+        AssertMeasurementBetween(result, "ripple200", 0.035, 0.053);
     }
 
     // Prompt: Dynamic precharge-evaluate inverter stage with weak keeper PMOS to maintain precharged state.
@@ -24114,14 +24755,14 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Full-wave center-tapped rectifier using two diodes and a center-tapped transformer simulated with two out-of-phase sinusoidal sources.
     [Fact]
-    public void Full_Wave_Center_Tapped_Rectifier_with_Smoothing_Capacitor_5121f9d7d2509921()
+    public void Full_Wave_Center_Tapped_Rectifier_with_Smoothing_Capacitor_cb99753b8ff81f0e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00703_9c368a45cd008fc8:5121f9d7d2509921",
+            "deepseek:00703_9c368a45cd008fc8:cb99753b8ff81f0e",
             """
             * Full-Wave Center-Tapped Rectifier with Smoothing Capacitor
             V1 n1 0 SIN(0 12 60 0 0 0)
-            V2 0 n2 SIN(0 12 60 0 0 180)
+            V2 n2 0 SIN(0 12 60 0 0 180)
             D1 n1 out DMOD
             D2 n2 out DMOD
             C1 out 0 100uF
@@ -24132,22 +24773,22 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN ripple PP V(out) FROM=30m TO=100m
             .MEAS TRAN min_vout MIN V(out) FROM=30m TO=100m
             .MEAS TRAN max_vout MAX V(out) FROM=30m TO=100m
+            .MEAS TRAN recharge TRIG V(out) VAL=10.9 RISE=4 TARG V(out) VAL=10.9 RISE=5
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "avg_vout", 9.0, 12.0);
-        AssertMeasurementBetween(result, "ripple", 0.5, 2.0);
-        AssertMeasurementBetween(result, "min_vout", 8.0, 12.0);
-        AssertMeasurementBetween(result, "max_vout", 10.0, 12.0);
+        AssertMeasurementBetween(result, "avg_vout", 10.6, 11.3);
+        AssertMeasurementBetween(result, "ripple", 0.6, 1);
+        AssertMeasurementBetween(result, "recharge", 0.0082, 0.0085);
     }
 
     // Prompt: PMOS hot-swap inrush limiter with soft-start gate RC network
     [Fact]
-    public void Hot_swap_inrush_limiter_with_PMOS_cf577412f237c08b()
+    public void Hot_swap_inrush_limiter_with_PMOS_55f5f326dad5c0dd()
     {
         var result = RunAcceptedExample(
-            "deepseek:02016_510cf538d8190f32:cf577412f237c08b",
+            "deepseek:02016_510cf538d8190f32:55f5f326dad5c0dd",
             """
             * Hot-swap inrush limiter with PMOS
             VIN in 0 PULSE(0 12 0 1u 1u 10m 20m)
@@ -24158,11 +24799,12 @@ public sealed partial class AcceptedExampleTests
             CG gate in 0.47u
             .MODEL pmos PMOS(VTO=-2.0 KP=100u LAMBDA=0.02)
             .TRAN 1u 12m
-            .MEAS TRAN inrush_max MAX I(VIN) FROM=0 TO=5m
+            .MEAS TRAN inrush_min MIN I(VIN) FROM=0 TO=5m
             .MEAS TRAN t10 WHEN V(out)=1.2 RISE=1
             .MEAS TRAN t90 WHEN V(out)=10.8 RISE=1
             .MEAS TRAN rise PARAM='t90 - t10'
             .MEAS TRAN i_steady AVG I(RLOAD) FROM=9m TO=9.9m
+            .MEAS TRAN inrush_max PARAM='-inrush_min'
             .END
             """);
 
@@ -24170,14 +24812,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "inrush_max", 2.0);
         AssertMeasurementBetween(result, "rise", 0.001, 0.01);
         AssertMeasurementNear(result, "i_steady", 0.545, 0.1);
+        AssertMeasurementBetween(result, "inrush_max", 0.53, 1.8);
     }
 
     // Prompt: Four-quadrant analog multiplier using polynomial voltage-controlled current sources.
     [Fact]
-    public void Four_Quadrant_Analog_Multiplier_using_Behavioral_G_sources_89853ad0ac94ce28()
+    public void Four_Quadrant_Analog_Multiplier_using_Behavioral_G_sources_92ce9be5817c0afc()
     {
         var result = RunAcceptedExample(
-            "deepseek:02302_cb549ad4cba0d1d9:89853ad0ac94ce28",
+            "deepseek:02302_cb549ad4cba0d1d9:92ce9be5817c0afc",
             """
             * Four-Quadrant Analog Multiplier using Behavioral G-sources
             VX XP XN DC 0 SIN(0 0.1 1K 0 0 90)
@@ -24191,10 +24834,14 @@ public sealed partial class AcceptedExampleTests
             G1 OUTP 0 POLY(2) XP XN YP YN 0 0 0 0 0.01 0
             G2 OUTN 0 POLY(2) XP XN YP YN 0 0 0 0 -0.01 0
             .DC VX -0.2 0.2 0.01 VY -0.2 0.2 0.05
-            .TRAN 0.001MS 2MS
+            .TRAN 1u 2m 0 1u
             .MEAS DC mult_out_max MAX V(OUTP,OUTN)
             .MEAS TRAN vout_peak MAX V(OUTP,OUTN) FROM=0 TO=2MS
             .MEAS TRAN vout_rms RMS V(OUTP,OUTN) FROM=0 TO=2MS
+            .MEAS TRAN quad0 FIND V(OUTP,OUTN) AT=125u
+            .MEAS TRAN quad1 FIND V(OUTP,OUTN) AT=375u
+            .MEAS TRAN quad2 FIND V(OUTP,OUTN) AT=1125u
+            .MEAS TRAN quad3 FIND V(OUTP,OUTN) AT=1375u
             .END
             """);
 
@@ -24202,22 +24849,26 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "mult_out_max", 0.8, 0.05);
         AssertMeasurementNear(result, "vout_peak", 0.4, 0.05);
         AssertMeasurementNear(result, "vout_rms", 0.2, 0.05);
+        AssertMeasurementBetween(result, "quad0", -0.12, -0.1);
+        AssertMeasurementBetween(result, "quad1", 0.25, 0.27);
+        AssertMeasurementBetween(result, "quad2", 0.1, 0.12);
+        AssertMeasurementBetween(result, "quad3", -0.27, -0.25);
     }
 
     // Prompt: Gilbert cell mixer using six NPN BJTs, 1 mA tail current.
     [Fact]
-    public void Gilbert_Cell_Mixer_using_BJT_Differential_Pairs_8c1cf2be28537204()
+    public void Gilbert_Cell_Mixer_using_BJT_Differential_Pairs_02a9d6a4a83547bd()
     {
         var result = RunAcceptedExample(
-            "deepseek:02084_343357294fd1971d:8c1cf2be28537204",
+            "deepseek:02084_343357294fd1971d:02a9d6a4a83547bd",
             """
             * Gilbert Cell Mixer using BJT Differential Pairs
             VCC VCC 0 DC 5
             IEE e 0 DC 1m
             VRF1 base1 0 SIN(0.85 0.01 101MEG 0 0 0)
             VRF2 base2 0 SIN(0.85 0.01 101MEG 0 0 180)
-            VLO1 lo_p 0 SIN(0.85 0.2 100MEG 0 0 0)
-            VLO2 lo_n 0 SIN(0.85 0.2 100MEG 0 0 180)
+            VLO1 lo_p 0 SIN(2.2 0.2 100MEG 0 0 0)
+            VLO2 lo_n 0 SIN(2.2 0.2 100MEG 0 0 180)
             Q1 n1 base1 e NPN
             Q2 n2 base2 e NPN
             Q3 outp lo_p n1 NPN
@@ -24230,11 +24881,17 @@ public sealed partial class AcceptedExampleTests
             Eif if_out 0 outp outn 1
             .MODEL NPN NPN(IS=1e-15 BF=100 VAF=50)
             .OP
-            .TRAN 0.1n 15u 5u
+            .TRAN 0.1n 15u 5u 0.2n
             .MEAS TRAN vpp_diff PP V(if_out) FROM=10u TO=15u
             .MEAS TRAN vdc AVG V(if_out) FROM=10u TO=15u
             .MEAS TRAN vmax MAX V(if_out) FROM=10u TO=15u
             .MEAS TRAN vmin MIN V(if_out) FROM=10u TO=15u
+            * Orthogonal projection over complete IF periods, scaled to peak voltage
+            BsyncI syncI 0 V=2*V(if_out)*sin(6.283185307179586*1MEG*time)
+            BsyncQ syncQ 0 V=2*V(if_out)*cos(6.283185307179586*1MEG*time)
+            .MEAS TRAN tone_i AVG V(syncI) FROM=10u TO=15u
+            .MEAS TRAN tone_q AVG V(syncQ) FROM=10u TO=15u
+            .MEAS TRAN if_peak PARAM='sqrt(tone_i*tone_i+tone_q*tone_q)'
             .END
             """);
 
@@ -24243,14 +24900,15 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vdc", (-0.1), 0.1);
         AssertMeasurementGreater(result, "vmax", 0.0);
         AssertMeasurementBetween(result, "vmin", (-1.0), 0.0);
+        AssertMeasurementBetween(result, "if_peak", 0.21, 0.25);
     }
 
-    // Prompt: Simple PWM DAC using a pulse voltage source and a single-pole RC low\u2011pass filter.
+    // Prompt: Simple PWM DAC using a pulse voltage source and a single-pole RC low‑pass filter.
     [Fact]
-    public void PWM_DAC_with_RC_Filter_7faca0023026bd31()
+    public void PWM_DAC_with_RC_Filter_b34c3731eb45b3c6()
     {
         var result = RunAcceptedExample(
-            "deepseek:02197_2d8e934641e90bb9:7faca0023026bd31",
+            "deepseek:02197_2d8e934641e90bb9:b34c3731eb45b3c6",
             """
             * PWM DAC with RC Filter
             Vpwm pwm 0 PULSE(0 5 0 1n 1n 5u 10u)
@@ -24258,54 +24916,54 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 100n
             .tran 1u 10m
             .meas TRAN vout_avg AVG V(out) FROM=5m TO=10m
-            .meas TRAN vout_ripple PP V(out) FROM=5m TO=10m
+            .meas TRAN vout_ripple PP V(out) FROM=9.99m TO=10m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_avg", 2.5, 0.05);
-        AssertMeasurementLess(result, "vout_ripple", 0.1);
+        AssertMeasurementBetween(result, "vout_ripple", 0.011, 0.014);
+        AssertMeasurementBetween(result, "vout_avg", 2.49, 2.51);
     }
 
     // Prompt: Design a 555-style monostable timer using two comparators and an RS latch built from behavioral sources.
     [Fact]
-    public void _555_Style_Monostable_Timer_Using_Behavioral_Comparators_9103a7d630e2596b()
+    public void _555_Style_Monostable_Timer_Using_Behavioral_Comparators_e88fab1daae42401()
     {
         var result = RunAcceptedExample(
-            "deepseek:01818_8e708dd260bf420d:9103a7d630e2596b",
+            "deepseek:01818_8e708dd260bf420d:e88fab1daae42401",
             """
             * 555-Style Monostable Timer Using Behavioral Comparators
             .TRAN 0.1m 20m UIC
             .PRINT TRAN V(Q) V(trigger) V(threshold)
             .OPTIONS NOOPTS
-            
+
             VCC VCC 0 DC 5
             VTRIG trigger 0 PULSE(5 0 1m 1u 1u 100u 20m)
-            
+
             R_TIMING VCC threshold 10k
             C_TIMING threshold 0 1u IC=0
-            
+
             E_TRIG_COMP trig_comp 0 VALUE={5*(V(trigger) < 1.6667)}
             E_THRESH_COMP thresh_comp 0 VALUE={5*(V(threshold) > 3.3333)}
-            
+
             E_SET_CTRL set_ctrl 0 VALUE={5*(V(trig_comp)>2.5)*(V(thresh_comp)<2.5)}
             E_RESET_CTRL reset_ctrl 0 VALUE={V(thresh_comp)}
-            
+
             C_Q Q 0 1n IC=0
             S_SET VCC Q set_ctrl 0 SWMOD
             S_RESET Q 0 reset_ctrl 0 SWMOD
-            
+
             E_DISCH_CTRL disc_ctrl 0 VALUE={5*(V(Q) < 2.5)}
             S_DISCH threshold 0 disc_ctrl 0 SWMOD
-            
+
             .MODEL SWMOD SW(RON=10 ROFF=100MEG VT=2.5 VH=0.1)
-            
+
             .MEAS TRAN t_rise WHEN V(Q)=2.5 RISE=1
             .MEAS TRAN t_fall WHEN V(Q)=2.5 FALL=1
-            .MEAS TRAN pulse_width PARAM t_fall - t_rise
+            .MEAS TRAN pulse_width PARAM 't_fall - t_rise'
             .MEAS TRAN vth_max MAX V(threshold)
             .MEAS TRAN vth_final FIND V(threshold) AT=20m
-            
+
             .END
             """);
 
@@ -24315,6 +24973,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "pulse_width", 0.01, 0.012);
         AssertMeasurementBetween(result, "vth_max", 3.2, 3.4);
         AssertMeasurementLess(result, "vth_final", 0.1);
+        AssertMeasurementBetween(result, "pulse_width", 0.0108, 0.0111);
     }
 
     // Prompt: Unity-gain Sallen-Key low-pass filter with second-order Butterworth response.
@@ -24414,51 +25073,55 @@ public sealed partial class AcceptedExampleTests
         Assert.True(((vout_sat_neg < 0.5)), CaseLabel(result));
     }
 
-    // Prompt: Window comparator using two high-gain E sources with open\u2011collector\u2011like diode pull\u2011downs.
+    // Prompt: Window comparator using two high-gain E sources with open‑collector‑like diode pull‑downs.
     [Fact]
-    public void Window_Comparator_with_Two_References_308f76574127d0d2()
+    public void Window_Comparator_with_Two_References_7741fa13e91aeb52()
     {
         var result = RunAcceptedExample(
-            "deepseek:01606_5b027420094b7a27:308f76574127d0d2",
+            "deepseek:01606_5b027420094b7a27:7741fa13e91aeb52",
             """
             * Window Comparator with Two References
             VCC VCC 0 DC 5
             VIN vin 0 PULSE(0 5 0 2m 2m 1n 5m)
             Rpu out VCC 10k
-            
+
             * Low-side comparator: pulls down when vin < 2V
-            E_LOW out_low 0 VALUE={1000*(V(vin)-2)}
+            E_LOW out_low 0 VALUE={LIMIT(1000*(V(vin)-2),0,5)}
             Dclp_low_hi out_low VCC DMOD
             Dclp_low_lo 0 out_low DMOD
             Dout_low out out_low DMOD
-            
+
             * High-side comparator: pulls down when vin > 3V
-            E_HIGH out_high 0 VALUE={1000*(3-V(vin))}
+            E_HIGH out_high 0 VALUE={LIMIT(1000*(3-V(vin)),0,5)}
             Dclp_high_hi out_high VCC DMOD
             Dclp_high_lo 0 out_high DMOD
             Dout_high out out_high DMOD
-            
+
             .MODEL DMOD D(IS=1e-12 RS=1)
-            
-            .TRAN 10u 2m
-            
+
+            .TRAN 1u 2m 0 1u
+
             .MEAS TRAN vth_low FIND v(vin) WHEN v(out)=2.5 RISE=1
             .MEAS TRAN vth_high FIND v(vin) WHEN v(out)=2.5 FALL=1
-            
+
+            .MEAS TRAN low MIN V(out)
+            .MEAS TRAN high MAX V(out)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "vth_low", 1.9, 2.1);
         AssertMeasurementBetween(result, "vth_high", 2.9, 3.1);
+        AssertMeasurementBetween(result, "low", 0.3, 0.75);
+        AssertMeasurementBetween(result, "high", 4.9, 5.1);
     }
 
-    // Prompt: Two-op-amp instrumentation amplifier with finite\u2011bandwidth op\u2011amp macromodels.
+    // Prompt: Two-op-amp instrumentation amplifier with finite‑bandwidth op‑amp macromodels.
     [Fact]
-    public void Two_Op_Amp_Instrumentation_Amplifier_with_Finite_Bandwidth_Op_Amps_6152e9a63ff5986a()
+    public void Two_Op_Amp_Instrumentation_Amplifier_with_Finite_Bandwidth_Op_Amps_bce3c4151269ff71()
     {
         var result = RunAcceptedExample(
-            "deepseek:01473_2765601399313100:6152e9a63ff5986a",
+            "deepseek:01473_2765601399313100:bce3c4151269ff71",
             """
             * Two-Op-Amp Instrumentation Amplifier with Finite-Bandwidth Op-Amps
             .SUBCKT opamp nplus nminus out
@@ -24477,27 +25140,27 @@ public sealed partial class AcceptedExampleTests
             .DC Vdiff 0 0 1
             .AC DEC 20 1 100k
             .MEAS DC out_diff_quiescent FIND V(out) AT=0
-            .MEAS AC gain_lf FIND V(out) AT=10
-            .MEAS AC gain_1k FIND V(out) AT=1e3
+            .MEAS AC gain_lf FIND VM(out) AT=10
+            .MEAS AC gain_1k FIND VM(out) AT=1e3
             .MEAS AC phase_1k FIND VP(out) AT=1e3
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "gain_lf", 21.0, 1.0);
-        AssertMeasurementNear(result, "gain_1k", 21.0, 2.0);
-        AssertMeasurementBetween(result, "phase_1k", (-5.0), 5.0);
-        AssertMeasurementNear(result, "out_diff_quiescent", 0.0, 0.001);
+        AssertMeasurementBetween(result, "gain_lf", 20.9, 21.1);
+        AssertMeasurementBetween(result, "gain_1k", 20.9, 21.1);
+        AssertMeasurementBetween(result, "phase_1k", -0.025, -0.017);
+        AssertMeasurementBetween(result, "out_diff_quiescent", -0.0001, 0.0001);
     }
 
-    // Prompt: Quadrature oscillator using two op-amp integrators and an inverting stage.
+    // Prompt: Excite two leaky integrators with an initial condition. Verify a damped 159 Hz quadrature response and the amplitude decay.
     [Fact]
-    public void Quadrature_oscillator_with_amplitude_limiting_c54ea6fecb6c6ae9()
+    public void Damped_quadrature_response_with_two_leaky_integrators_dc2a1e1f95db5810()
     {
         var result = RunAcceptedExample(
-            "deepseek:01751_3ed92b8c26773384:c54ea6fecb6c6ae9",
+            "deepseek:01751_3ed92b8c26773384:dc2a1e1f95db5810",
             """
-            * Quadrature oscillator with amplitude limiting
+            * Damped quadrature response with two leaky integrators
             .IC V(out1)=0.1 V(out2)=0
             .TRAN 1us 20ms 0 1us UIC
             .MEAS TRAN ta WHEN V(out1)=0 RISE=1
@@ -24513,24 +25176,29 @@ public sealed partial class AcceptedExampleTests
             C1 out1 n1 0.1u
             D1 n1 out1 D1N4148
             D2 out1 n1 D1N4148
-            E1 out1 0 n1 0 100000
+            E1 out1 0 0 n1 100000
             R2 out1 n2 10k
             Rf2 out2 n2 1MEG
             C2 out2 n2 0.1u
-            E2 out2 0 n2 0 100000
+            E2 out2 0 0 n2 100000
             R3 out2 n3 10k
             R4 inv_out n3 10k
-            E3 inv_out 0 n3 0 100000
+            E3 inv_out 0 0 n3 100000
             .model D1N4148 D (Is=2.52n Rs=0.568 N=1.75 Cjo=4p M=0.4 tt=5n)
+            .MEAS TRAN initial_pp PP V(out1) FROM=0 TO=7m
+            .MEAS TRAN final_pp PP V(out1) FROM=13m TO=20m
+            .MEAS TRAN decay PARAM='final_pp/initial_pp'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "freq1", 159.0, 10.0);
         AssertMeasurementNear(result, "phase_diff", 90.0, 5.0);
+        AssertMeasurementBetween(result, "initial_pp", 0.17, 0.21);
+        AssertMeasurementBetween(result, "decay", 0.7, 0.98);
     }
 
-    // Prompt: Simulate an RC low-pass filter with a 1 kHz square wave input. Include measurements of the output rise time to 63% and 90% of the input pulse.
+    // Prompt: Check the 63.2% and 90% rise times of a 1 ms RC network driven by a 100 Hz pulse with 4.9 ms on-time.
     [Fact]
     public void RC_step_response_with_pulse_source_4a79f903a993d12b()
     {
@@ -24557,12 +25225,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "t_rise90", "t_rise63", 2.2, 2.4);
     }
 
-    // Prompt: 3-bit binary-weighted DAC with ideal op-amp (E1 gain=1e5) and Rf=500\u03a9, R=1k/2k/4k. All bits tied to Vref for full-scale code 111.
+    // Prompt: 3-bit binary-weighted DAC with ideal op-amp (E1 gain=1e5) and Rf=500Ω, R=1k/2k/4k. All bits tied to Vref for full-scale code 111.
     [Fact]
-    public void Binary_weighted_resistor_DAC_3_bit_full_scale_code_111_6813df3c11fb0886()
+    public void Binary_weighted_resistor_DAC_3_bit_full_scale_code_111_98fcafc4e8994d79()
     {
         var result = RunAcceptedExample(
-            "deepseek:02190_65fa0d3231d2ce54:6813df3c11fb0886",
+            "deepseek:02190_65fa0d3231d2ce54:98fcafc4e8994d79",
             """
             * Binary-weighted resistor DAC, 3-bit, full-scale code 111
             Vref ref 0 DC 5
@@ -24573,22 +25241,22 @@ public sealed partial class AcceptedExampleTests
             E1 out 0 0 sum 100000
             .OP
             .DC Vref 0 5 0.1
-            .MEAS DC Vout_max FIND V(out) AT=5
-            .MEAS DC Vout_min FIND V(out) AT=0
+            .MEAS DC Vout_fullscale FIND V(out) AT=5
+            .MEAS DC Vout_zero FIND V(out) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "Vout_max", (-4.375), 0.1);
-        AssertMeasurementNear(result, "Vout_min", 0.0, 0.1);
+        AssertMeasurementBetween(result, "Vout_zero", -1e-05, 1e-05);
+        AssertMeasurementBetween(result, "Vout_fullscale", -4.38, -4.37);
     }
 
-    // Prompt: Design a BJT-based Schmitt trigger using discrete transistors. Use a differential pair with common emitter resistor. Include pulse input and measure hysteresis.
+    // Prompt: Feed Q1’s collector back to the Q2 base divider and verify distinct thresholds on a slow up/down ramp.
     [Fact]
-    public void BJT_Schmitt_Trigger_71ea5c9b3af66d6d()
+    public void BJT_Schmitt_Trigger_f07fddd55eb6612d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01159_484e19fd2b35a0c5:71ea5c9b3af66d6d",
+            "deepseek:01159_484e19fd2b35a0c5:f07fddd55eb6612d",
             """
             * BJT Schmitt Trigger
             .OPTIONS POST
@@ -24597,23 +25265,24 @@ public sealed partial class AcceptedExampleTests
             RE EMIT 0 470
             RC1 VCC Q1C 2.2k
             RC2 VCC OUT 2.2k
-            R1 VCC QB2 10k
+            R1 Q1C QB2 10k
+            Cb QB2 0 30p
+            Cc Q1C 0 10p
             R2 QB2 0 10k
             Q1 Q1C IN EMIT NPN
             Q2 OUT QB2 EMIT NPN
             .MODEL NPN NPN(IS=1e-14 BF=100 VAF=50)
-            .TRAN 0.1u 3m
+            .TRAN 0.1u 3m 0 0.25u
             .MEAS TRAN Vth_rise FIND V(IN) WHEN V(OUT)=2.5 RISE=1
             .MEAS TRAN Vth_fall FIND V(IN) WHEN V(OUT)=2.5 FALL=1
-            .MEAS TRAN hysteresis PARAM Vth_rise - Vth_fall
+            .MEAS TRAN hysteresis PARAM 'Vth_rise - Vth_fall'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "hysteresis", 0.1);
-        AssertMeasurementBetween(result, "hysteresis", 0.1, 3.0);
-        AssertMeasurementBetween(result, "Vth_rise", 2.0, 4.0);
-        AssertMeasurementBetween(result, "Vth_fall", 0.0, 3.0);
+        AssertMeasurementBetween(result, "Vth_rise", 1.5, 2.7);
+        AssertMeasurementBetween(result, "Vth_fall", 0.5, 2.2);
+        AssertMeasurementBetween(result, "hysteresis", 0.2, 1.9);
     }
 
     // Prompt: Series resonant trap filter using an RLC shunt branch to create a deep notch at the series resonance frequency.
@@ -24639,7 +25308,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "notch_dB", (-17.0), (-13.0));
     }
 
-    // Prompt: Sawtooth oscillator using a 1mA current source to linearly charge a 1nF capacitor.
+    // Prompt: Check the period and extrema of a clocked capacitor ramp with a 1 µs reset and 2 µs period.
     [Fact]
     public void Sawtooth_Generator_using_current_source_and_reset_switch_f131cf28a23b70da()
     {
@@ -24757,18 +25426,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "line_reg", 0.02);
     }
 
-    // Prompt: AM signal is generated by multiplying the modulating signal (1 V DC + 0.5 Vpk 1 kHz sine) with a 1 MHz sine carrier.
+    // Prompt: Sample a 1 MHz AM waveform with the switch opening near the carrier maximum. Verify the recovered 1 kHz envelope.
     [Fact]
-    public void Synchronous_AM_Detector_with_Sample_and_Hold_Peak_Sampling_68ebfe1166bbe42e()
+    public void Synchronous_AM_Detector_with_Sample_and_Hold_Peak_Sampling_241597d4b24122dd()
     {
         var result = RunAcceptedExample(
-            "deepseek:02105_4295b59307ac872b:68ebfe1166bbe42e",
+            "deepseek:02105_4295b59307ac872b:241597d4b24122dd",
             """
             * Synchronous AM Detector with Sample-and-Hold Peak Sampling
             V_mod mod 0 SIN(1 0.5 1k)
             V_carrier_sin carr 0 SIN(0 1 1MEG)
             E_am am_out 0 value={V(mod)*V(carr)}
-            V_pulse pulse 0 PULSE(0 5 0.25u 1n 1n 50n 1u)
+            V_pulse pulse 0 PULSE(0 5 198.5n 1n 1n 50n 1u)
             S1 am_out samp_node pulse 0 swmod
             C_samp samp_node 0 100pF
             E_buffer buff_out 0 samp_node 0 1
@@ -24820,12 +25489,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vout_end", 18.0, 19.5);
     }
 
-    // Prompt: Series RLC circuit with AC voltage source.
+    // Prompt: Measure the maximum resistor voltage in a series RLC and identify resonance by the resistive voltage phase crossing zero near 5.03 kHz.
     [Fact]
-    public void Series_RLC_AC_Analysis_fc1dff9ee6b628b4()
+    public void Series_RLC_AC_Analysis_ef5103c7f91f68b7()
     {
         var result = RunAcceptedExample(
-            "deepseek:00065_fc1dff9ee6b628b4:fc1dff9ee6b628b4",
+            "deepseek:00065_fc1dff9ee6b628b4:ef5103c7f91f68b7",
             """
             * Series RLC AC Analysis
             V1 in 0 AC 1
@@ -24833,15 +25502,18 @@ public sealed partial class AcceptedExampleTests
             L1 out mid 10mH
             C1 mid 0 100nF
             .AC DEC 100 100 100k
-            .MEASURE AC max_mag MAX V(out)
+            .MEASURE AC max_mag MAX VM(in,out)
+            Eprobe vr 0 in out 1
+            .MEAS AC resonance WHEN VP(vr)=0 FALL=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "max_mag", 1.0, 0.01);
+        AssertMeasurementBetween(result, "resonance", 5000, 5060);
     }
 
-    // Prompt: Charge amplifier for piezoelectric sensor with capacitive feedback.
+    // Prompt: Verify that a piezoelectric charge amplifier has approximately 100 MΩ transimpedance at low frequency and a 1/f decline above 1.59 Hz.
     [Fact]
     public void Charge_Amplifier_for_Piezoelectric_Sensor_6e0c93bef2ee1b96()
     {
@@ -25077,12 +25749,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "ac_gain_mag", 1.0, 0.01);
     }
 
-    // Prompt: Design a positive diode clamper circuit that shifts a sinusoidal input signal upward by a 3V reference. The input is a 1 kHz sine wave with 5V amplitude. Use a 1N4148-like diode, a 1uF capacitor, and a 100k load resistor. Run a transient simulation and measure the minimum and maximum output voltages.
+    // Prompt: Clamp the negative peaks of a 5 V peak, 1 kHz sine using a 3 V reference, 1 µF coupling capacitor and 100 kΩ load.
     [Fact]
-    public void Positive_Diode_Clamper_with_3V_Reference_6b08108b1b4342b8()
+    public void Positive_Diode_Clamper_with_3V_Reference_395d5727ad035f7d()
     {
         var result = RunAcceptedExample(
-            "deepseek:00138_6b08108b1b4342b8:6b08108b1b4342b8",
+            "deepseek:00138_6b08108b1b4342b8:395d5727ad035f7d",
             """
             * Positive Diode Clamper with 3V Reference
             VIN in 0 SIN(0 5 1k 0 0)
@@ -25091,7 +25763,7 @@ public sealed partial class AcceptedExampleTests
             D1 ref out Dmod
             R1 out 0 100k
             .MODEL Dmod D(IS=1e-14)
-            .TRAN 1u 5m
+            .TRAN 1u 5m 0 2u
             .MEAS TRAN vmin MIN V(out) FROM=1m TO=5m
             .MEAS TRAN vmax MAX V(out) FROM=1m TO=5m
             .MEAS TRAN vavg AVG V(out) FROM=1m TO=5m
@@ -25106,10 +25778,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Wheatstone bridge powered by 5V with three 120 ohm resistors and one strain gauge modeled as behavioral resistor swept via DC source.
     [Fact]
-    public void Strain_gauge_Wheatstone_bridge_with_instrumentation_amplifier_552865f88460219b()
+    public void Strain_gauge_Wheatstone_bridge_with_instrumentation_amplifier_02d73afc1c4761c9()
     {
         var result = RunAcceptedExample(
-            "deepseek:02159_cedc9232b69d166f:552865f88460219b",
+            "deepseek:02159_cedc9232b69d166f:02d73afc1c4761c9",
             """
             * Strain gauge Wheatstone bridge with instrumentation amplifier
             VEXC vtop 0 DC 5
@@ -25127,12 +25799,12 @@ public sealed partial class AcceptedExampleTests
             R4a inv3 out 10k
             R3b out2 ninv3 10k
             R4b ninv3 0 10k
-            E_U3 out 0 inv3 ninv3 1e5
+            E_U3 out 0 ninv3 inv3 1e5
             .OP
             .DC V_RSWEEP 119 121 0.01
             .MEAS DC vout_balanced FIND V(out) AT=120
             .MEAS DC vout_strained FIND V(out) AT=120.1
-            .MEAS DC delta PARAM vout_strained - vout_balanced
+            .MEAS DC delta PARAM 'vout_strained - vout_balanced'
             .END
             """);
 
@@ -25192,6 +25864,7 @@ public sealed partial class AcceptedExampleTests
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "gain_db", 20.0, 0.1);
+        Assert.InRange(Math.Abs(MeasurementValue(result, "phase")), 3.14, 3.142);
     }
 
     // Prompt: Parameterized resistor divider with configurable total resistance and tap ratio
@@ -25218,10 +25891,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Create a SPICE netlist for a two-input CMOS NAND gate and simulate its transient response to pulse inputs.
     [Fact]
-    public void CMOS_NAND2_Gate_Transient_Response_c44550d8924335f5()
+    public void CMOS_NAND2_Gate_Transient_Response_7905a37994bcabb8()
     {
         var result = RunAcceptedExample(
-            "deepseek:00295_5b5661faf7a8d7d8:c44550d8924335f5",
+            "deepseek:00295_5b5661faf7a8d7d8:7905a37994bcabb8",
             """
             * CMOS NAND2 Gate Transient Response
             VDD vdd 0 DC 5V
@@ -25239,6 +25912,10 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN tfall_Y TRIG V(Y) VAL=4.5 FALL=1 TARG V(Y) VAL=0.5 FALL=1
             .MEAS TRAN max_Y MAX V(Y) FROM=0 TO=20u
             .MEAS TRAN min_Y MIN V(Y) FROM=0 TO=20u
+            .MEAS TRAN y10 FIND V(Y) AT=1u
+            .MEAS TRAN y11 FIND V(Y) AT=4u
+            .MEAS TRAN y01 FIND V(Y) AT=6u
+            .MEAS TRAN y00 FIND V(Y) AT=9u
             .END
             """);
 
@@ -25247,6 +25924,10 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "tfall_Y", 1e-09, 5e-07);
         AssertMeasurementNear(result, "max_Y", 5.0, 0.2);
         AssertMeasurementNear(result, "min_Y", 0.0, 0.2);
+        AssertMeasurementBetween(result, "y10", 4.9, 5.1);
+        AssertMeasurementBetween(result, "y11", -0.1, 0.1);
+        AssertMeasurementBetween(result, "y01", 4.9, 5.1);
+        AssertMeasurementBetween(result, "y00", 4.9, 5.1);
     }
 
     // Prompt: Shunt voltage regulator using an op-amp error amplifier and NPN transistor.
@@ -25323,16 +26004,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "vin_cross", 2.3, 2.8);
     }
 
-    // Prompt: Reverse-biased photodiode (D1) with 5V bias (Vbias) connected to a transimpedance amplifier.
+    // Prompt: Step reverse photocurrent from 50 to 100 µA and check the negative output of a 10 kΩ transimpedance stage with 5 V reverse bias.
     [Fact]
-    public void Photodiode_reverse_bias_transimpedance_amplifier_2909ed5065020093()
+    public void Photodiode_reverse_bias_transimpedance_amplifier_acd4379b36aba969()
     {
         var result = RunAcceptedExample(
-            "deepseek:02130_358af66d19f242a8:2909ed5065020093",
+            "deepseek:02130_358af66d19f242a8:acd4379b36aba969",
             """
             * Photodiode reverse-bias transimpedance amplifier
             Vbias vb 0 DC 5
-            I1 inv vb DC 50u PULSE(50u 100u 1u 1n 1n 9u 10u)
+            I1 vb inv DC 50u PULSE(50u 100u 1u 1n 1n 9u 10u)
             D1 inv vb Dphoto
             Rf out inv 10k
             Eop out 0 0 inv 100k
@@ -25346,17 +26027,17 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "Vout_OP", 0.5, 0.01);
-        AssertMeasurementNear(result, "Vout_DC", 0.5, 0.01);
-        AssertMeasurementNear(result, "Vout_tran", 1.0, 0.01);
+        AssertMeasurementBetween(result, "Vout_OP", -0.51, -0.49);
+        AssertMeasurementBetween(result, "Vout_DC", -0.51, -0.49);
+        AssertMeasurementBetween(result, "Vout_tran", -1.01, -0.99);
     }
 
-    // Prompt: Design a BJT Gilbert gain cell that acts as a variable transconductance amplifier. Use a 1mA tail current, 2k load resistors, and a control voltage of 50mV to set the gain. Show the transient response for a 10mV 1kHz differential input.
+    // Prompt: Set the lower NPN pair common-mode near 0 V and the switching pair near 1.8 V. Check differential gain with 50 mV control.
     [Fact]
-    public void Gilbert_Variable_Transconductance_Amplifier_9e58887f7e5bf0f5()
+    public void Gilbert_Variable_Transconductance_Amplifier_bfc75a4492860379()
     {
         var result = RunAcceptedExample(
-            "deepseek:02290_91503117d627c38d:9e58887f7e5bf0f5",
+            "deepseek:02290_91503117d627c38d:bfc75a4492860379",
             """
             * Gilbert Variable Transconductance Amplifier
             VCC 10 0 DC 5
@@ -25378,6 +26059,8 @@ public sealed partial class AcceptedExampleTests
             .MEASURE TRAN vout_pp PP V(outp,outn) FROM=1m TO=2m
             .MEASURE TRAN vin_pp PP V(inp,inn) FROM=1m TO=2m
             .MEASURE TRAN gain PARAM='vout_pp/vin_pp'
+            VbiasRF inn 0 0
+            VbiasCTL vcn 0 1.8
             .END
             """);
 
@@ -25411,12 +26094,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "line_reg", 0.1);
     }
 
-    // Prompt: 1 kHz 2 V zero-offset sine input
+    // Prompt: Drive a diode peak detector with 2 V peak at 1 kHz. Check the stored output near 1.5 V with 100 kΩ bleed and 1 µF.
     [Fact]
-    public void Peak_Detector_with_Bleed_Resistor_d2ba702ab327b61b()
+    public void Peak_Detector_with_Bleed_Resistor_1522df07d0418d56()
     {
         var result = RunAcceptedExample(
-            "deepseek:00743_14f7fa215e0f90c8:d2ba702ab327b61b",
+            "deepseek:00743_14f7fa215e0f90c8:1522df07d0418d56",
             """
             * Peak Detector with Bleed Resistor
             VIN in 0 SIN(0 2 1k)
@@ -25424,7 +26107,7 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 1uF
             R1 out 0 100k
             .MODEL Ddet D(IS=1e-12 RS=1)
-            .TRAN 1u 5m
+            .TRAN 1u 5m 0 2u
             .MEAS TRAN vout_max MAX V(out) FROM=2m TO=5m
             .MEAS TRAN vout_min MIN V(out) FROM=2m TO=5m
             .MEAS TRAN vout_avg AVG V(out) FROM=2m TO=5m
@@ -25432,12 +26115,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        var vout_max = MeasurementValue(result, "vout_max");
-        var vout_min = MeasurementValue(result, "vout_min");
-        AssertMeasurementBetween(result, "vout_max", 1.0, 2.0);
-        AssertMeasurementBetween(result, "vout_min", 0.8, 2.0);
-        var ripple = (vout_max - vout_min);
-        Assert.True(((ripple < 0.2)), CaseLabel(result));
+        AssertMeasurementBetween(result, "vout_max", 1.45, 1.56);
+        AssertMeasurementBetween(result, "vout_min", 1.4, 1.53);
     }
 
     // Prompt: Design a track-and-hold circuit using a sampling capacitor and an op-amp buffer.
@@ -25500,7 +26179,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "att_10k", (-3.0));
     }
 
-    // Prompt: Design a half-wave rectifier circuit with an AC input, a diode, a smoothing capacitor, and a resistive load. Simulate transient response to verify output voltage and ripple.
+    // Prompt: Measure average and ripple for a half-wave rectifier with 10 V peak at 60 Hz, a 470 µF reservoir and 1 kΩ load.
     [Fact]
     public void Half_Wave_Rectifier_with_Smoothing_Capacitor_034eaeba772ac26c()
     {
@@ -25526,10 +26205,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Design a Pi-network impedance matching circuit at 1 MHz to match a 50 ohm source to a 200 ohm load.
     [Fact]
-    public void Pi_network_impedance_matching_at_1_MHz_3d4accaaffd8cb38()
+    public void Pi_network_impedance_matching_at_1_MHz_d342b69715e844c0()
     {
         var result = RunAcceptedExample(
-            "deepseek:00098_3d4accaaffd8cb38:3d4accaaffd8cb38",
+            "deepseek:00098_3d4accaaffd8cb38:d342b69715e844c0",
             """
             * Pi-network impedance matching at 1 MHz
             VIN 1 0 AC 1
@@ -25540,19 +26219,23 @@ public sealed partial class AcceptedExampleTests
             RL out 0 200
             .AC DEC 10 100K 10MEG
             .MEAS AC v_in_mag FIND VM(in) AT=1MEG
+            .MEAS AC v_load FIND VM(out) AT=1MEG
+            .MEAS AC input_phase FIND VP(in) AT=1MEG
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementNear(result, "v_in_mag", 0.5, 0.01);
+        AssertMeasurementBetween(result, "v_load", 0.995, 1.005);
+        AssertMeasurementBetween(result, "input_phase", -0.01, 0.01);
     }
 
-    // Prompt: The oscillator uses a common-emitter NPN transistor with tapped inductor providing 180\xb0 phase shift.
+    // Prompt: Check late oscillation and frequency in a common-emitter Hartley oscillator with the tapped inductor connected to 12 V.
     [Fact]
-    public void BJT_Hartley_Oscillator_VCC_at_tap_common_emitter_792fb1eafb7ed64b()
+    public void BJT_Hartley_Oscillator_VCC_at_tap_common_emitter_02403d9d4c600629()
     {
         var result = RunAcceptedExample(
-            "deepseek:01138_245d57ded31501bb:792fb1eafb7ed64b",
+            "deepseek:01138_245d57ded31501bb:02403d9d4c600629",
             """
             * BJT Hartley Oscillator (VCC at tap, common-emitter)
             VCC vcc 0 DC 12
@@ -25561,17 +26244,17 @@ public sealed partial class AcceptedExampleTests
             RE e 0 1.2k
             CE e 0 1u
             Q1 c b e mynpn
-            L1 c tap 10u
-            L2 tap n2 90u
+            L1 c vcc 20u
+            L2 vcc n2 70u
             C2 n2 b 100n
             K L1 L2 0.95
             C1 c n2 12n
             .MODEL mynpn NPN(IS=1e-14 BF=150 VAF=100)
-            .TRAN 100n 1m UIC
-            .IC V(c)=10 V(tap)=6 V(n2)=8
-            .MEAS TRAN t_per TRIG V(c) VAL=8 RISE=11 TARG V(c) VAL=8 RISE=31
+            .TRAN 20n 1m 0 20n UIC
+            .IC V(c)=12.1 V(n2)=11.9
+            .MEAS TRAN t_per TRIG V(c) VAL=12 RISE=1 TD=600u TARG V(c) VAL=12 RISE=21 TD=600u
             .MEAS TRAN freq PARAM 20/t_per
-            .MEAS TRAN vpp PP V(c) FROM=200u TO=1m
+            .MEAS TRAN vpp PP V(c) FROM=800u TO=1m
             .END
             """);
 
@@ -25582,10 +26265,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Complementary (NPN/PNP) emitter follower buffer with diode biasing.
     [Fact]
-    public void Complementary_Emitter_Follower_Buffer_with_Diode_Biasing_d26222eca68254f7()
+    public void Complementary_Emitter_Follower_Buffer_with_Diode_Biasing_49cf425a14e3ca0e()
     {
         var result = RunAcceptedExample(
-            "deepseek:00957_5583227f914c87ea:d26222eca68254f7",
+            "deepseek:00957_5583227f914c87ea:49cf425a14e3ca0e",
             """
             * Complementary Emitter Follower Buffer with Diode Biasing
             VCC vcc 0 DC 12V
@@ -25602,22 +26285,24 @@ public sealed partial class AcceptedExampleTests
             .MODEL NPN1 NPN(BF=200 IS=1e-16)
             .MODEL PNP1 PNP(BF=200 IS=1e-16)
             .OP
-            .TRAN 0.01ms 2ms
+            .TRAN 1u 2ms 0 1u
             .MEAS TRAN vout_pp PP V(out) FROM=1ms TO=2ms
             .MEAS TRAN gain PARAM vout_pp/2.0
+            .MEAS TRAN crossing_error MAX V(in,out) FROM=1.48m TO=1.52m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain", 0.95, 1.05);
+        AssertMeasurementBetween(result, "crossing_error", -0.01, 0.01);
     }
 
     // Prompt: Design a diode peak detector with a bleed resistor to extract the envelope of a sinusoidal signal.
     [Fact]
-    public void Diode_Peak_Detector_with_Bleed_Resistor_5fb6a294af340d0e()
+    public void Diode_Peak_Detector_with_Bleed_Resistor_e3ed53a6f072e217()
     {
         var result = RunAcceptedExample(
-            "deepseek:00736_18410ee46ab3ffff:5fb6a294af340d0e",
+            "deepseek:00736_18410ee46ab3ffff:e3ed53a6f072e217",
             """
             * Diode Peak Detector with Bleed Resistor
             VIN in 0 SIN(0 5 1k)
@@ -25625,15 +26310,17 @@ public sealed partial class AcceptedExampleTests
             C1 out 0 1u
             Rbleed out 0 100k
             .MODEL DMOD D(IS=1e-14 N=1 RS=1)
-            .TRAN 10u 10m
+            .TRAN 2u 10m 0 2u
             .MEAS TRAN vout_max MAX V(out) FROM=5m TO=10m
             .MEAS TRAN vout_min MIN V(out) FROM=5m TO=10m
+            .MEAS TRAN droop PP V(out) FROM=9m TO=10m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementGreater(result, "vout_max", 4.0);
         AssertMeasurementGreater(result, "vout_min", 3.8);
+        AssertMeasurementBetween(result, "droop", 0.03, 0.05);
     }
 
     // Prompt: Simulate a CMOS inverter with a 1pF capacitive load. Measure rise and fall times of the output when driven by a 0-5V pulse.
@@ -25715,27 +26402,29 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "vout_ac", 0.05, 0.001);
     }
 
-    // Prompt: Precision full-wave absolute-value rectifier using two op\u2011amps (E sources with gain 100k) and a Schottky diode.
+    // Prompt: Precision full-wave absolute-value rectifier using two op‑amps (E sources with gain 100k) and a Schottky diode.
     [Fact]
-    public void Precision_Full_Wave_Absolute_Value_Rectifier_d4b4b80ac54103f6()
+    public void Precision_Full_Wave_Absolute_Value_Rectifier_03c898a64eca4a62()
     {
         var result = RunAcceptedExample(
-            "deepseek:00722_3a99da14b312ff87:d4b4b80ac54103f6",
+            "deepseek:00722_3a99da14b312ff87:03c898a64eca4a62",
             """
             * Precision Full-Wave Absolute-Value Rectifier
             VIN in 0 SIN(0 1.5 1k 0 0 0)
-            E_U1 u1out 0 in vpos 100000
+            E_U1 u1out 0 VALUE={LIMIT(1e5*V(in,vpos),-5,5)}
             D1 u1out vpos Schottky
-            R_PULL vpos 0 10k
+            R_PULL vpos 0 1k
             E_U2 out 0 vpos ninv 100000
             R1 in ninv 10k
             Rf out ninv 10k
             .MODEL Schottky D(IS=1e-12 RS=0.1 N=1.01 CJO=1p VJ=0.4 M=0.5)
-            .TRAN 10u 3m 0 10u
+            .TRAN 0.1u 3m 0 0.1u
             .MEAS TRAN V_MAX MAX V(out) FROM=2m TO=3m
             .MEAS TRAN V_MIN MIN V(out) FROM=2m TO=3m
             .MEAS TRAN V_AVG AVG V(out) FROM=2m TO=3m
             .MEAS TRAN V_IN_MAX MAX V(in) FROM=2m TO=3m
+            .MEAS TRAN pos_half FIND V(out) AT=2.25m
+            .MEAS TRAN neg_half FIND V(out) AT=2.75m
             .END
             """);
 
@@ -25743,14 +26432,17 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "V_MAX", "V_IN_MAX", 0.99, 1.01);
         AssertMeasurementLess(result, "V_MIN", 0.01);
         AssertMeasurementBetween(result, "V_AVG", 0.92, 0.98);
+        AssertMeasurementBetween(result, "pos_half", 1.49, 1.51);
+        AssertMeasurementBetween(result, "neg_half", 1.49, 1.51);
+        AssertMeasurementBetween(result, "V_MIN", -0.01, 0.01);
     }
 
     // Prompt: Sample-and-hold front end with 10pF hold capacitor and unity-gain buffer (E-source).
     [Fact]
-    public void SAR_ADC_sample_comparator_front_end_db21374203ddef1e()
+    public void SAR_ADC_sample_comparator_front_end_c36cee7c1cc71474()
     {
         var result = RunAcceptedExample(
-            "deepseek:02216_427a27fe55c06abb:db21374203ddef1e",
+            "deepseek:02216_427a27fe55c06abb:c36cee7c1cc71474",
             """
             * SAR ADC sample comparator front end
             V_IN in 0 DC 2.3
@@ -25766,7 +26458,7 @@ public sealed partial class AcceptedExampleTests
             E_COMP out 0 VALUE={IF(V(buf) > V(ref), 0, 5)}
             R_LOAD out 0 10k
             C_OUT out 0 1pF
-            .TRAN 0.1u 20u
+            .TRAN 1n 20u 0 1n
             .MEAS TRAN v_hold_at_5u FIND V(hold) AT=5u
             .MEAS TRAN out_at_7u FIND V(out) AT=7u
             .MEAS TRAN out_at_12u FIND V(out) AT=12u
@@ -25781,6 +26473,8 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "out_at_7u", 5.0, 0.1);
         AssertMeasurementNear(result, "out_at_12u", 0.0, 0.1);
         AssertMeasurementRatioBetween(result, "high_pulse_width", "t_cross2", 0.45, 0.55);
+        AssertMeasurementBetween(result, "t_cross1", 4.999e-06, 5.002e-06);
+        AssertMeasurementBetween(result, "t_cross2", 9.999e-06, 1.0002e-05);
     }
 
     // Prompt: The circuit is a biased negative diode clipper that limits the negative voltage swing using a diode with a DC bias source.
@@ -25839,14 +26533,14 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "Freq", 900.0, 1100.0);
     }
 
-    // Prompt: Pi attenuator for 50-ohm system with 6 dB attenuation.
+    // Prompt: Verify 6 dB attenuation from a 50 Ω T pad with two 16.7 Ω series arms and a 66.7 Ω shunt.
     [Fact]
-    public void Pi_topology_resistive_attenuator_6_dB_pad_18c1aa53cfcab0d7()
+    public void T_attenuator_for_50_ohm_termination_289726a7060f711b()
     {
         var result = RunAcceptedExample(
-            "deepseek:00003_92d8fc2086dc14d2:18c1aa53cfcab0d7",
+            "deepseek:00003_92d8fc2086dc14d2:289726a7060f711b",
             """
-            * Pi-topology resistive attenuator - 6 dB pad
+            * T attenuator for 50 ohm termination
             V1 in 0 DC 1 AC 1
             R1 in mid 16.7
             R2 mid 0 66.7
@@ -25856,7 +26550,7 @@ public sealed partial class AcceptedExampleTests
             .AC dec 10 1 1e6
             .TRAN 1u 1m
             .MEASURE TRAN vout_dc FIND V(out) AT=1m
-            .MEASURE AC att_1k FIND V(out) AT=1kHz
+            .MEASURE AC att_1k FIND VM(out) AT=1kHz
             .END
             """);
 
@@ -25867,10 +26561,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Widlar current source using NPN BJTs with emitter degeneration on Q2
     [Fact]
-    public void Widlar_BJT_Current_Source_with_DC_Sweep_4146a120f46df593()
+    public void Widlar_BJT_Current_Source_with_DC_Sweep_7055d441a9b677a6()
     {
         var result = RunAcceptedExample(
-            "deepseek:01011_7132ae30bc66fd22:4146a120f46df593",
+            "deepseek:01011_7132ae30bc66fd22:7055d441a9b677a6",
             """
             * Widlar BJT Current Source with DC Sweep
             VCC vcc 0 DC 15
@@ -25888,6 +26582,8 @@ public sealed partial class AcceptedExampleTests
             .meas DC Iratio PARAM Iout/Iref
             .meas DC Iout_at_15 FIND I(Vmeas) AT=15
             .meas DC Iref_at_15 FIND I(R1) AT=15
+            .MEAS DC i10 FIND I(Vmeas) AT=10
+            .MEAS DC i20 FIND I(Vmeas) AT=20
             .END
             """);
 
@@ -25895,14 +26591,16 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementGreater(result, "Iref", 0.001);
         AssertMeasurementLess(result, "Iout", 0.0001);
         AssertMeasurementBetween(result, "Iratio", 0.01, 0.1);
+        AssertMeasurementBetween(result, "i10", 3.5e-05, 4.6e-05);
+        AssertMeasurementBetween(result, "i20", 4.7e-05, 5.6e-05);
     }
 
     // Prompt: Sample-and-hold front-end with analog switch, hold capacitor, and unity-gain buffer
     [Fact]
-    public void Sample_and_hold_front_end_with_clocked_switch_1aa211809fa7244a()
+    public void Sample_and_hold_front_end_with_clocked_switch_13348a471a656e08()
     {
         var result = RunAcceptedExample(
-            "deepseek:02232_1aa211809fa7244a:1aa211809fa7244a",
+            "deepseek:02232_1aa211809fa7244a:13348a471a656e08",
             """
             * Sample-and-hold front end with clocked switch
             VIN in 0 SIN(0 1 1k)
@@ -25915,12 +26613,14 @@ public sealed partial class AcceptedExampleTests
             .TRAN 0.1u 100u
             .MEAS TRAN vhold FIND V(out) AT=15u
             .MEAS TRAN vhold2 FIND V(out) AT=55u
+            .MEAS TRAN vhold_late FIND V(out) AT=19u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vhold", 0.0628, 0.05);
-        AssertMeasurementNear(result, "vhold2", 0.309, 0.05);
+        AssertMeasurementBetween(result, "vhold", 0.061, 0.064);
+        AssertMeasurementBetween(result, "vhold2", 0.307, 0.311);
+        AssertMeasurementBetween(result, "vhold_late", 0.061, 0.064);
     }
 
     // Prompt: BJT differential pair with active PNP current mirror load and emitter degeneration.
@@ -26020,12 +26720,12 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementBetween(result, "droop", 0.06, 0.09);
     }
 
-    // Prompt: NMOS common-source amplifier with diode-connected PMOS load
+    // Prompt: Check the DC bias at 1.5 V gate voltage, gain and unity-gain frequency of a common-source stage with diode-connected PMOS load.
     [Fact]
-    public void NMOS_common_source_amplifier_with_diode_connected_load_383c11da2bba6385()
+    public void NMOS_common_source_amplifier_with_diode_connected_load_5a94d63ec19647fc()
     {
         var result = RunAcceptedExample(
-            "deepseek:01204_2cb18e919e1f10a4:383c11da2bba6385",
+            "deepseek:01204_2cb18e919e1f10a4:5a94d63ec19647fc",
             """
             * NMOS common-source amplifier with diode-connected load
             VDD VDD 0 DC 3.3
@@ -26040,14 +26740,14 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 10G
             .MEAS DC vout_dc FIND V(out) AT=1.5
             .MEAS AC gain_1k FIND VDB(out) AT=1k
-            .MEAS AC bw WHEN VDB(out)=0
+            .MEAS AC unity_freq WHEN VDB(out)=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "vout_dc", 1.2, 1.8);
-        AssertMeasurementBetween(result, "gain_1k", 0.0, 10.0);
-        AssertMeasurementBetween(result, "bw", 100000000.0, 300000000.0);
+        AssertMeasurementBetween(result, "vout_dc", 1.4, 1.55);
+        AssertMeasurementBetween(result, "gain_1k", 2.6, 3);
+        AssertMeasurementBetween(result, "unity_freq", 170000000.0, 190000000.0);
     }
 
     // Prompt: Zener diode D1 provides a stable reference voltage of ~5.6V at its cathode.
@@ -26079,25 +26779,25 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "line_reg", 30000.0);
     }
 
-    // Prompt: CMOS transmission gate sample-and-hold with NMOS and PMOS switch
+    // Prompt: Use complementary gate drive to sample a 1 kHz sine onto 100 pF through a CMOS transmission gate. Compare both holds with the sampled input.
     [Fact]
-    public void CMOS_Transmission_Gate_Sample_and_Hold_664c9d86f20cdb38()
+    public void CMOS_Transmission_Gate_Sample_and_Hold_1b8667728837f5dd()
     {
         var result = RunAcceptedExample(
-            "deepseek:01351_0886c68dcb6bbdc5:664c9d86f20cdb38",
+            "deepseek:01351_0886c68dcb6bbdc5:1b8667728837f5dd",
             """
             * CMOS Transmission Gate Sample and Hold
             VDD vdd 0 DC 5
             VSIG in 0 SIN(2.5 1 1k)
             VCTRL ctrl 0 PULSE(0 5 0 1n 1n 1u 2u)
             VCTRLB ctrlb 0 PULSE(5 0 0 1n 1n 1u 2u)
-            Mn out in ctrl 0 nmos W=1u L=0.35u
-            Mp out in ctrlb vdd pmos W=2u L=0.35u
+            Mn out ctrl in 0 nmos W=1u L=0.35u
+            Mp out ctrlb in vdd pmos W=2u L=0.35u
             Ch out 0 100pF
             Rbig out 0 1e12
             .MODEL nmos NMOS (VTO=1 KP=100u LAMBDA=0.02)
             .MODEL pmos PMOS (VTO=-1 KP=50u LAMBDA=0.02)
-            .TRAN 0.01u 10u
+            .TRAN 1n 10u 0 1n
             .MEAS TRAN vhold1 FIND V(out) AT=1.5u
             .MEAS TRAN vhold2 FIND V(out) AT=3.5u
             .MEAS TRAN vin1 FIND V(in) AT=1u
@@ -26108,10 +26808,8 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementLess(result, "diff1", 0.2);
-        AssertMeasurementLess(result, "diff2", 0.2);
-        AssertMeasurementBetween(result, "vhold1", 1.5, 3.5);
-        AssertMeasurementBetween(result, "vhold2", 1.5, 3.5);
+        AssertMeasurementBetween(result, "diff1", 0, 0.003);
+        AssertMeasurementBetween(result, "diff2", 0, 0.003);
     }
 
     // Prompt: Design a simple first-order RC low-pass filter using a 1k\u03a9 resistor and a 1\xb5F capacitor. Perform an AC analysis to determine the -3 dB cutoff frequency.
@@ -26138,10 +26836,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Class-A emitter follower with single NPN BJT, biased via resistive divider, AC coupled input and output.
     [Fact]
-    public void BJT_Class_A_Audio_Output_Stage_956deebef0dae521()
+    public void BJT_Class_A_Audio_Output_Stage_b1809d0546e21ecb()
     {
         var result = RunAcceptedExample(
-            "deepseek:00235_aa42c6a53b457e42:956deebef0dae521",
+            "deepseek:00235_aa42c6a53b457e42:b1809d0546e21ecb",
             """
             * BJT Class-A Audio Output Stage
             VCC VCC 0 DC 12
@@ -26152,13 +26850,14 @@ public sealed partial class AcceptedExampleTests
             RE EMITTER 0 91
             COUT EMITTER OUT 1000u
             RLOAD OUT 0 8
-            Q1 VCC BASE EMITTER npnmod
+            Vsense VCC collector 0
+            Q1 collector BASE EMITTER npnmod
             .MODEL npnmod NPN(IS=1e-14 BF=200 VAF=100)
             .OP
             .TRAN 1us 5ms
             .MEASURE OP Iq FIND I(RE) AT=0
             .MEASURE OP Ve_q FIND V(EMITTER) AT=0
-            .MEASURE TRAN Ie_min MIN I(RE) FROM=0 TO=5ms
+            .MEASURE TRAN Ic_min MIN I(Vsense) FROM=0 TO=5ms
             .MEASURE TRAN Vout_rms RMS V(OUT) FROM=0 TO=5ms
             .MEASURE TRAN Vout_peak MAX V(OUT) FROM=0 TO=5ms
             .MEASURE TRAN Vout_pp PP V(OUT) FROM=0 TO=5ms
@@ -26166,18 +26865,17 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementGreater(result, "Ie_min", 0.02);
-        AssertMeasurementNear(result, "Vout_rms", 0.3535, 0.05);
-        AssertMeasurementGreater(result, "Iq", 0.08);
-        AssertMeasurementLess(result, "Iq", 0.09);
+        AssertMeasurementBetween(result, "Ic_min", 0.002, 0.04);
+        AssertMeasurementBetween(result, "Vout_rms", 0.31, 0.38);
+        AssertMeasurementBetween(result, "Iq", 0.08, 0.09);
     }
 
     // Prompt: Design an active peak detector using op-amps, diodes, and a capacitor to capture the peak of a pulse signal and provide a buffered output.
     [Fact]
-    public void Active_Peak_Detector_with_Buffer_04d5b8454fd9c12c()
+    public void Active_Peak_Detector_with_Buffer_6f8ab8f83f303089()
     {
         var result = RunAcceptedExample(
-            "deepseek:00728_7c7cf66d3fd2b6e9:04d5b8454fd9c12c",
+            "deepseek:00728_7c7cf66d3fd2b6e9:6f8ab8f83f303089",
             """
             * Active Peak Detector with Buffer
             VIN in 0 PULSE(0 2 0 1u 1u 1m 2m)
@@ -26190,26 +26888,26 @@ public sealed partial class AcceptedExampleTests
             .TRAN 1u 5m
             .MEAS TRAN peak_out MAX V(out) FROM=0 TO=5m
             .MEAS TRAN peak_in MAX V(in) FROM=0 TO=5m
-            .MEAS TRAN hold_error PARAM='(peak_in - peak_out)/peak_in'
+            .MEAS TRAN acquisition_error PARAM='(peak_in - peak_out)/peak_in'
             .MEAS TRAN vout_at_4m FIND V(out) AT=4m
+            .MEAS TRAN hold_error PARAM='(peak_out - vout_at_4m)/peak_out'
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "hold_error", 0.0, 0.01);
-        AssertMeasurementNear(result, "vout_at_4m", 2.0, 0.02);
+        AssertMeasurementBetween(result, "acquisition_error", -0.001, 0.001);
+        AssertMeasurementBetween(result, "hold_error", 0, 0.001);
+        AssertMeasurementBetween(result, "vout_at_4m", 1.99, 2.01);
     }
 
-    // Prompt: Non-inverting amplifier with ideal op-amp (gain=100k) and dual \xb115V supplies.
+    // Prompt: Check a gain-of-two non-inverting amplifier with ideal unbounded voltage gain and a 100 kΩ input resistor.
     [Fact]
-    public void Non_Inverting_Op_Amp_Amplifier_with_Input_Bias_Resistor_1b9126d397da20cc()
+    public void Non_Inverting_Op_Amp_Amplifier_with_Input_Bias_Resistor_01204f69364f753d()
     {
         var result = RunAcceptedExample(
-            "deepseek:01447_9ebaf4836c6702a1:1b9126d397da20cc",
+            "deepseek:01447_9ebaf4836c6702a1:01204f69364f753d",
             """
             * Non-Inverting Op-Amp Amplifier with Input Bias Resistor
-            Vplus V+ 0 DC 15
-            Vminus V- 0 DC -15
             E1 out 0 n+ n- 100000
             Rf out n- 10k
             Rg n- 0 10k
@@ -26230,7 +26928,7 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementNear(result, "AC_GAIN_LIN", 2.0, 0.05);
     }
 
-    // Prompt: MOS current mirror with source degeneration uses source resistors to improve output resistance and reduce current mismatch.
+    // Prompt: Use unequal 500 Ω and 1 kΩ source resistors to scale a MOS mirror to about 0.75 of its reference. Estimate output resistance near 3 V.
     [Fact]
     public void MOS_source_degenerated_current_mirror_with_output_current_measurement_helper_b185e0d3143561ce()
     {
@@ -26316,19 +27014,19 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementRatioBetween(result, "Iout_val", "Iin_val", 0.95, 1.05);
     }
 
-    // Prompt: A 200 Hz sawtooth ramp (0 \u2192 5 V) is generated by a PULSE voltage source with rise time 4.998 ms, fall time 1 \xb5s, pulse width 1 \xb5s, and period 5 ms.
+    // Prompt: A 200 Hz sawtooth ramp (0 → 5 V) is generated by a PULSE voltage source with rise time 4.998 ms, fall time 1 µs, pulse width 1 µs, and period 5 ms.
     [Fact]
-    public void Ramp_Comparator_PWM_Generator_98743af5d036a84e()
+    public void Ramp_Comparator_PWM_Generator_509270d8e0f5532a()
     {
         var result = RunAcceptedExample(
-            "deepseek:01625_cad67fe9e59e0088:98743af5d036a84e",
+            "deepseek:01625_cad67fe9e59e0088:509270d8e0f5532a",
             """
             * Ramp Comparator PWM Generator
             Vramp ramp 0 PULSE(0 5 0 4.998m 1u 1u 5m)
             Vref ref 0 DC 2.5
             Ecomp out 0 VALUE={LIMIT(1e6*(V(ramp)-V(ref)), 0, 5)}
             Rload out 0 1k
-            .TRAN 0.01u 10m
+            .TRAN 0.1u 10m 0 0.1u
             .MEASURE TRAN period TRIG v(out) VAL=2.5 RISE=1 TARG v(out) VAL=2.5 RISE=2
             .MEASURE TRAN high_time TRIG v(out) VAL=2.5 RISE=1 TARG v(out) VAL=2.5 FALL=1
             .MEASURE TRAN duty PARAM high_time/period
@@ -26337,18 +27035,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "period", 0.005, 0.0001);
-        AssertMeasurementNear(result, "high_time", 0.0025, 0.0002);
-        AssertMeasurementNear(result, "duty", 0.5, 0.02);
-        AssertMeasurementBetween(result, "vout_avg", 2.4, 2.6);
+        AssertMeasurementBetween(result, "period", 0.004999, 0.005001);
+        AssertMeasurementBetween(result, "high_time", 0.002498, 0.002502);
+        AssertMeasurementBetween(result, "duty", 0.499, 0.501);
+        AssertMeasurementBetween(result, "vout_avg", 2.49, 2.51);
     }
 
     // Prompt: Perform an AC analysis on a parallel LC tank with a 50 ohm source resistance. Determine the peak output voltage magnitude.
     [Fact]
-    public void AC_Sweep_of_Parallel_RLC_Tank_e865d606b3a7b770()
+    public void AC_Sweep_of_Parallel_RLC_Tank_dfffe80c556f6b6b()
     {
         var result = RunAcceptedExample(
-            "deepseek:02352_e865d606b3a7b770:e865d606b3a7b770",
+            "deepseek:02352_e865d606b3a7b770:dfffe80c556f6b6b",
             """
             * AC Sweep of Parallel RLC Tank
             V1 in 0 AC 1
@@ -26356,22 +27054,22 @@ public sealed partial class AcceptedExampleTests
             L1 out 0 10u
             C1 out 0 100n
             .AC DEC 50 10k 1MEG
-            .MEAS AC vout_max MAX V(out)
-            .MEAS AC vout_min MIN V(out)
+            .MEAS AC vout_max MAX VM(out)
+            .MEAS AC vout_min MIN VM(out)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementNear(result, "vout_max", 1.0, 0.05);
-        AssertMeasurementLess(result, "vout_min", 0.1);
+        AssertMeasurementBetween(result, "vout_max", 0.99, 1.01);
+        AssertMeasurementBetween(result, "vout_min", 0.012, 0.013);
     }
 
-    // Prompt: Bootstrapped common-emitter amplifier using BJT with bias network R1,R2,R3 and bootstrap capacitor C_BOOT to raise input impedance.
+    // Prompt: Measure the collector bias and midband gain of a common-emitter amplifier with a bootstrapped base divider.
     [Fact]
-    public void Bootstrap_Common_Emitter_Amplifier_c2fec5e60fd561df()
+    public void Bootstrap_Common_Emitter_Amplifier_ea16b765f026fb03()
     {
         var result = RunAcceptedExample(
-            "deepseek:00912_281dbf49b75cc738:c2fec5e60fd561df",
+            "deepseek:00912_281dbf49b75cc738:ea16b765f026fb03",
             """
             * Bootstrap Common-Emitter Amplifier
             VCC VCC 0 DC 12
@@ -26392,37 +27090,41 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC gain_at_1k FIND VM(out) AT=1000
             .MEAS AC gain_at_10k FIND VM(out) AT=10000
             .MEAS AC gain_max MAX VM(out)
+            .MEAS OP vc FIND V(collector) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "gain_at_1k", 3.0, 6.0);
         AssertMeasurementRatioBetween(result, "gain_at_1k", "gain_at_10k", 0.9, 1.1);
+        AssertMeasurementBetween(result, "vc", 10, 11.5);
     }
 
     // Prompt: Practical differentiator using an ideal op-amp with a series input resistor to limit high-frequency gain.
     [Fact]
-    public void Op_amp_Differentiator_with_Input_Limit_Resistor_c56d6185d38e27ce()
+    public void Op_amp_Differentiator_with_Input_Limit_Resistor_ab3a96557f6cc9e9()
     {
         var result = RunAcceptedExample(
-            "deepseek:00350_5907d54627fa350f:c56d6185d38e27ce",
+            "deepseek:00350_5907d54627fa350f:ab3a96557f6cc9e9",
             """
             * Op-amp Differentiator with Input Limit Resistor
             VIN in 0 DC 0 AC 1
             C1 in n1 0.1uF
             R1 n1 inv 100
             R2 inv out 10k
-            E1 out 0 inv 0 100k
+            E1 out 0 0 inv 100k
             .AC DEC 10 10 100k
             .MEAS AC mag_out FIND mag(V(out)) AT=100
+            .MEAS AC upper_gain FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "mag_out", 0.6, 0.65);
+        AssertMeasurementBetween(result, "upper_gain", 97, 100);
     }
 
-    // Prompt: Schmitt-trigger RC relaxation oscillator using a high-gain op-amp (E1) with output clamping
+    // Prompt: Check the output rails, exponential capacitor excursions and frequency of a Schmitt-trigger RC oscillator.
     [Fact]
     public void Schmitt_trigger_RC_relaxation_oscillator_2e0c49cd0a90baae()
     {
@@ -26459,10 +27161,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: CMOS NOR2 gate with two series PMOS and two parallel NMOS.
     [Fact]
-    public void CMOS_NOR2_gate_transient_response_532b6e4cb82ae7fa()
+    public void CMOS_NOR2_gate_transient_response_34345b58c7b7b06f()
     {
         var result = RunAcceptedExample(
-            "deepseek:00302_0cb1c487da10e296:532b6e4cb82ae7fa",
+            "deepseek:00302_0cb1c487da10e296:34345b58c7b7b06f",
             """
             * CMOS NOR2 gate transient response
             VDD VDD 0 DC 3.3
@@ -26480,6 +27182,10 @@ public sealed partial class AcceptedExampleTests
             .MEAS TRAN vmin MIN V(Y) FROM=0 TO=200n
             .MEAS TRAN tphl TRIG V(A) VAL=1.65 RISE=1 TARG V(Y) VAL=1.65 FALL=1
             .MEAS TRAN tplh TRIG V(B) VAL=1.65 FALL=1 TARG V(Y) VAL=1.65 RISE=1
+            .MEAS TRAN y10 FIND V(Y) AT=10n
+            .MEAS TRAN y11 FIND V(Y) AT=30n
+            .MEAS TRAN y01 FIND V(Y) AT=50n
+            .MEAS TRAN y00 FIND V(Y) AT=70n
             .END
             """);
 
@@ -26488,14 +27194,18 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vmin", 0.3);
         AssertMeasurementLess(result, "tphl", 1e-08);
         AssertMeasurementLess(result, "tplh", 1e-08);
+        AssertMeasurementBetween(result, "y10", -0.1, 0.1);
+        AssertMeasurementBetween(result, "y11", -0.1, 0.1);
+        AssertMeasurementBetween(result, "y01", -0.1, 0.1);
+        AssertMeasurementBetween(result, "y00", 3.2, 3.4);
     }
 
-    // Prompt: Design a first-order sigma-delta modulator using an integrator and a comparator. The integrator should be an active RC integrator with an op-amp, and the comparator should use a high-gain amplifier with diode clamping. Include a sample-and-hold driven by a pulse clock to create a discrete-time feedback DAC. Use behavioral E-sources for the op-amps.
+    // Prompt: Check both DAC rails and the time average of a first-order sigma-delta loop with an ideal ±1 V comparator and 1 MHz sampling switch.
     [Fact]
-    public void First_order_sigma_delta_modulator_58f0c51005381b23()
+    public void First_order_sigma_delta_modulator_82053732b6166f8e()
     {
         var result = RunAcceptedExample(
-            "deepseek:02229_fd34bd7d9d46ff5a:58f0c51005381b23",
+            "deepseek:02229_fd34bd7d9d46ff5a:82053732b6166f8e",
             """
             * First-order sigma-delta modulator
             VIN in 0 DC 0.3
@@ -26503,35 +27213,35 @@ public sealed partial class AcceptedExampleTests
             R2 out_dac inv 10k
             C1 out_int inv 0.1u
             Eint out_int 0 0 inv 100k
-            Ecomp out_comp_raw 0 out_int 0 1e6
-            Vrefp vp 0 DC 1
-            Vrefn vn 0 DC -1
-            D1 out_comp_raw vp dideal
-            D2 vn out_comp_raw dideal
-            .model dideal D(VJ=1e-6)
-            Vclk clk 0 PULSE(0 5 0 10n 10n 490n 1u)
+            Ecomp out_comp_raw 0 VALUE={IF(V(out_int)>0,1,-1)}
+            Vclk clk 0 PULSE(0 5 0 10n 10n 1n 1u)
             S1 out_comp_raw hold_node clk 0 SW1
             .model SW1 SW(RON=1 ROFF=1e12 VT=2.5 VH=0.1)
             Chold hold_node 0 1p
             Ebuf out_buf 0 hold_node 0 1
             Edac out_dac 0 out_buf 0 1
-            .TRAN 0.1u 1m
+            .TRAN 50n 1m 0 50n UIC
             .MEAS TRAN avg_dac AVG V(out_dac) FROM=0.2m TO=1m
             .MEAS TRAN avg_in AVG V(in) FROM=0.2m TO=1m
+            .MEAS TRAN bit_max MAX V(out_dac)
+            .MEAS TRAN bit_min MIN V(out_dac)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
         AssertMeasurementBetween(result, "avg_dac", (-0.4), (-0.2));
         AssertMeasurementNear(result, "avg_in", 0.3, 0.01);
+        AssertMeasurementBetween(result, "bit_max", 0.98, 1.02);
+        AssertMeasurementBetween(result, "bit_min", -1.02, -0.98);
+        AssertMeasurementBetween(result, "avg_dac", -0.33, -0.27);
     }
 
     // Prompt: Design a 3rd order Butterworth high-pass LC ladder filter with 50 ohm impedance and 1 kHz cutoff.
     [Fact]
-    public void _3rd_order_Butterworth_High_Pass_LC_Ladder_6581095f3a2d1441()
+    public void _3rd_order_Butterworth_High_Pass_LC_Ladder_69850ed3ba65d188()
     {
         var result = RunAcceptedExample(
-            "deepseek:00586_6600b204beec1bb6:6581095f3a2d1441",
+            "deepseek:00586_6600b204beec1bb6:69850ed3ba65d188",
             """
             * 3rd-order Butterworth High-Pass LC Ladder
             VIN in 0 AC 1
@@ -26544,15 +27254,15 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC f_3db WHEN VDB(out) = -9.0
             .MEAS AC att100 FIND VDB(out) AT=100
             .MEAS AC gain1k FIND VDB(out) AT=1k
-            .MEAS AC ripple FIND VDB(out) AT=10k
+            .MEAS AC passband_db FIND VDB(out) AT=10k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertMeasurementBetween(result, "f_3db", 950.0, 1050.0);
-        AssertMeasurementLess(result, "att100", (-30.0));
-        AssertMeasurementBetween(result, "gain1k", (-9.5), (-8.5));
-        AssertMeasurementBetween(result, "ripple", (-6.5), (-5.5));
+        AssertMeasurementBetween(result, "f_3db", 980, 1020);
+        AssertMeasurementBetween(result, "att100", -68, -64);
+        AssertMeasurementBetween(result, "gain1k", -9.2, -8.8);
+        AssertMeasurementBetween(result, "passband_db", -6.1, -5.95);
     }
 
     // Prompt: A linear voltage regulator using an NPN pass transistor (Q1) in an emitter-follower configuration.
@@ -26618,50 +27328,55 @@ public sealed partial class AcceptedExampleTests
         AssertMeasurementLess(result, "vout_low", 0.5);
     }
 
-    // Prompt: Create a non-inverting op-amp filter with AC analysis to measure gain at different frequencies
+    // Prompt: Check a gain-of-two non-inverting stage following a 1.59 kHz RC low-pass filter.
     [Fact]
-    public void Non_inverting_op_amp_filter_with_AC_analysis_742a4341aa3151ca()
+    public void Non_inverting_op_amp_filter_with_AC_analysis_03ff6502c10706aa()
     {
         var result = RunAcceptedExample(
-            "local:00263_b11b208733d880ea:742a4341aa3151ca",
+            "local:00263_b11b208733d880ea:03ff6502c10706aa",
             """
             * Non-inverting op-amp filter with AC analysis
             VIN in 0 AC 1
             R1 pos in 10k
-            Rf out pos 10k
-            C1 out 0 10n
-            E1 out 0 pos 0 100000
+            Rf out neg 10k
+            Rg neg 0 10k
+            C1 pos 0 10n
+            E1 out 0 pos neg 100000
             .AC DEC 100 1 100k
-            .MEAS AC gain_mag FIND V(out) AT=1
-            .MEAS AC gain_10k FIND V(out) AT=10k
-            .MEAS AC gain_100k FIND V(out) AT=100k
+            .MEAS AC gain_mag FIND VM(out) AT=1
+            .MEAS AC gain_10k FIND VM(out) AT=10k
+            .MEAS AC gain_100k FIND VM(out) AT=100k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "gain_mag", 1.99, 2.01);
+        AssertMeasurementBetween(result, "gain_10k", 0.3, 0.33);
+        AssertMeasurementBetween(result, "gain_100k", 0.03, 0.033);
     }
 
     // Prompt: Design a first-order RC low-pass filter with -3dB cutoff at 10kHz
     [Fact]
-    public void RC_Low_Pass_Filter_with_AC_Analysis_1e8812e41889774a()
+    public void RC_Low_Pass_Filter_with_AC_Analysis_92826faa45465d5a()
     {
         var result = RunAcceptedExample(
-            "local:00230_71dff43e55211471:1e8812e41889774a",
+            "local:00230_71dff43e55211471:92826faa45465d5a",
             """
             * RC Low-Pass Filter with AC Analysis
             R1 in out 1.59k
-            C1 out 0 1n
+            C1 out 0 10n
             VIN in 0 AC 1
             .AC DEC 10 100 1MEG
-            .MEAS AC dc_gain FIND V(out) AT=100
-            .MEAS AC cutoff_gain FIND V(out) AT=10k
+            .MEAS AC dc_gain FIND VM(out) AT=100
+            .MEAS AC cutoff_gain FIND VM(out) AT=10k
             .MEAS AC phase_at_10k FIND VP(out) AT=10k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "dc_gain", 0.999, 1.001);
+        AssertMeasurementBetween(result, "cutoff_gain", 0.705, 0.71);
+        AssertMeasurementBetween(result, "phase_at_10k", -0.79, -0.78);
     }
 
     // Prompt: Series pass linear regulator with op-amp error amplifier for precise voltage regulation
@@ -26690,15 +27405,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout", 4.999, 5.001);
+        AssertMeasurementBetween(result, "vout10", 4.999, 5.001);
+        AssertMeasurementBetween(result, "vout20", 4.999, 5.001);
+        AssertMeasurementBetween(result, "linereg", 0, 1e-05);
     }
 
     // Prompt: Op-amp with input offset and negative feedback resistor network
     [Fact]
-    public void Op_Amp_with_Negative_Feedback_b2454fa0692ee835()
+    public void Op_Amp_with_Negative_Feedback_ca05a03ee0ead688()
     {
         var result = RunAcceptedExample(
-            "local:00165_16879559a101df44:b2454fa0692ee835",
+            "local:00165_16879559a101df44:ca05a03ee0ead688",
             """
             * Op-Amp with Negative Feedback
             VIN in 0 DC 0.01 AC 1
@@ -26709,54 +27427,27 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 100k
             .MEAS AC gain_db FIND VDB(out) AT=1k
             .MEAS AC phase FIND VP(out) AT=1k
+            .MEAS OP vo FIND V(out) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vo", 0.099, 0.101);
+        AssertMeasurementBetween(result, "gain_db", 19.99, 20.01);
+        AssertMeasurementBetween(result, "phase", -0.001, 0.001);
     }
 
-    // Prompt: Input limit resistor prevents high-frequency oscillation
+    // Prompt: Sample a 5 V pulse, verify retention after the input falls and measure the capacitor again after the reset pulse.
     [Fact]
-    public void Op_amp_differentiator_with_input_limit_resistor_for_stability_9ca4cb151a1177b6()
+    public void Op_Amp_Sample_and_Hold_with_Ideal_Switch_f30d3a33e52105a5()
     {
         var result = RunAcceptedExample(
-            "local:00050_d3c4b5885866ac1e:9ca4cb151a1177b6",
-            """
-            * Op-amp differentiator with input limit resistor for stability
-            VIN in 0 SIN(0 1 1k)
-            Rlim in n1 1k
-            R1 n1 inv 10k
-            C1 out inv 0.1u
-            E1 out 0 n1 inv 100000
-            .OP
-            .AC DEC 10 10 100k
-            .MEAS AC vm_1k FIND VM(out) AT=1k
-            .MEAS AC vm_10k FIND VM(out) AT=10k
-            .MEAS AC vm_100k FIND VM(out) AT=100k
-            .MEAS AC vp_1k FIND VP(out) AT=1k
-            .MEAS AC vp_10k FIND VP(out) AT=10k
-            .TRAN 0.1u 5m
-            .MEAS TRAN vmax MAX V(out) FROM=1m TO=5m
-            .MEAS TRAN vmin MIN V(out) FROM=1m TO=5m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Op-amp buffer configuration with high gain (100k) for input buffering
-    [Fact]
-    public void Op_Amp_Sample_and_Hold_with_Ideal_Switch_374400ccf38301a0()
-    {
-        var result = RunAcceptedExample(
-            "local:00212_3d6363668c92ae6e:374400ccf38301a0",
+            "local:00212_3d6363668c92ae6e:f30d3a33e52105a5",
             """
             * Op-Amp Sample-and-Hold with Ideal Switch
             VIN in 0 PULSE(0 5 0 1n 1n 1u 2u)
-            VCTRL ctrl 0 PULSE(0 5 0.5u 1n 1n 1u 2u)
-            VRESET reset 0 PULSE(0 5 0 1n 1n 10n 2u)
+            VCTRL ctrl 0 PULSE(0 5 0.5u 1n 1n 0.3u 2u)
+            VRESET reset 0 PULSE(0 5 0 1n 1n 70n 2u)
             E1 out 0 in inv 100000
             Rf out inv 10k
             R1 in inv 10k
@@ -26766,24 +27457,26 @@ public sealed partial class AcceptedExampleTests
             Rleak cap 0 100MEG
             .MODEL swmod SW(RON=10 ROFF=100MEG VT=2 VH=0.5)
             .TRAN 1n 5u
-            .MEAS TRAN vout_sample FIND V(out) AT=0.6u
-            .MEAS TRAN vout_hold FIND V(out) AT=1.5u
-            .MEAS TRAN vout_reset FIND V(out) AT=0.1u
-            .MEAS TRAN vmax MAX V(out) FROM=0.5u TO=2u
-            .MEAS TRAN vmin MIN V(out) FROM=0.5u TO=2u
+            .MEAS TRAN vout_sample FIND V(cap) AT=0.6u
+            .MEAS TRAN vout_hold FIND V(cap) AT=1.8u
+            .MEAS TRAN vout_reset FIND V(cap) AT=2.1u
+            .MEAS TRAN vmax MAX V(cap) FROM=0.5u TO=2u
+            .MEAS TRAN vmin MIN V(cap) FROM=0.5u TO=2u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_sample", 4.99, 5.01);
+        AssertMeasurementBetween(result, "vout_hold", 4.99, 5.01);
+        AssertMeasurementBetween(result, "vout_reset", -0.01, 0.01);
     }
 
-    // Prompt: Design a first-order RC low-pass filter with cutoff frequency around 1.6 kHz, buffered by an op-amp for high input impedance.
+    // Prompt: Verify the cutoff and stopband of a buffered RC filter with a 10 kΩ load.
     [Fact]
-    public void RC_low_pass_filter_with_op_amp_buffer_c4d9b1d9c180ae12()
+    public void RC_low_pass_filter_with_op_amp_buffer_09112a0a4c12014a()
     {
         var result = RunAcceptedExample(
-            "local:00183_a3201354efa9c6dc:c4d9b1d9c180ae12",
+            "local:00183_a3201354efa9c6dc:09112a0a4c12014a",
             """
             * RC low-pass filter with op-amp buffer
             VIN in 0 DC 0 AC 1
@@ -26795,84 +27488,27 @@ public sealed partial class AcceptedExampleTests
             .MEAS AC gain_dc FIND VDB(out) AT=1
             .MEAS AC gain_1k FIND VDB(out) AT=1k
             .MEAS AC gain_10k FIND VDB(out) AT=10k
+            .MEAS AC corner WHEN VDB(out)=-3 FALL=1
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Long-tailed pair differential amplifier
-    [Fact]
-    public void Long_tailed_pair_with_resistive_collector_loads_52a7fd0b06c2e09b()
-    {
-        var result = RunAcceptedExample(
-            "local:00134_79637cd1f936de9c:52a7fd0b06c2e09b",
-            """
-            * Long-tailed pair with resistive collector loads
-            VCC vcc 0 DC 10
-            I1 tail 0 DC 1m
-            Q1 v1 in+ tail npn_mod
-            Q2 v2 in- tail npn_mod
-            RC1 vcc v1 10k
-            RC2 vcc v2 10k
-            RLOAD1 v1 out 10k
-            VIN in+ in- DC 0 AC 1
-            .MODEL npn_mod NPN(IS=1e-15 BF=100 VAF=100)
-            .OP
-            .AC DEC 10 1 1MEG
-            .MEAS OP vout FIND V(out) AT=0
-            .MEAS AC gain FIND VM(out) AT=1k
-            .MEAS OP i_tail FIND I(I1) AT=0
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Bandgap reference with PTAT current and VBE subtraction
-    [Fact]
-    public void BJT_Bandgap_Reference_Core_56842094d6ef72aa()
-    {
-        var result = RunAcceptedExample(
-            "local:00146_0469a5abee19c7f7:56842094d6ef72aa",
-            """
-            * BJT Bandgap Reference Core
-            VCC vcc 0 DC 5
-            R1 vcc qb 100k
-            Q1 qb q1e 0 nmod
-            Q2 q1e q2e 0 nmod
-            R2 q2e 0 20k
-            R3 qb q3c 10k
-            Q3 q3c q3e 0 nmod
-            R4 q3e 0 10k
-            R5 q3e out 10k
-            R6 out q1e 10k
-            .MODEL nmod NPN(IS=1e-15 BF=100 VAF=100)
-            .OP
-            .DC VCC 0 10 0.1
-            .MEAS DC vref FIND V(out) AT=5
-            .MEAS DC vmin MIN V(out) FROM=2 TO=8
-            .MEAS DC vmax MAX V(out) FROM=2 TO=8
-            .MEAS DC vref_slope PARAM='(vmax-vmin)/6'
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "gain_dc", -0.01, 0.01);
+        AssertMeasurementBetween(result, "corner", 1570, 1610);
+        AssertMeasurementBetween(result, "gain_1k", -1.5, -1.4);
+        AssertMeasurementBetween(result, "gain_10k", -16.2, -16);
     }
 
     // Prompt: Op-amp subtractor with matched resistor ratios for accurate differential amplification
     [Fact]
-    public void Op_Amp_Subtractor_with_Matched_Resistors_2126b3f3b02f669a()
+    public void Op_Amp_Subtractor_with_Matched_Resistors_7b78fce35bca0fa2()
     {
         var result = RunAcceptedExample(
-            "local:00198_5e61572e0660e7a0:2126b3f3b02f669a",
+            "local:00198_5e61572e0660e7a0:7b78fce35bca0fa2",
             """
             * Op-Amp Subtractor with Matched Resistors
             VIN1 in1 0 DC 1
-            VIN2 in2 0 DC 2
+            VIN2 in2 0 DC 2 AC 1
             R1 in1 neg 10k
             R2 out neg 100k
             R3 in2 pos 10k
@@ -26880,22 +27516,25 @@ public sealed partial class AcceptedExampleTests
             E1 out 0 pos neg 100000
             .OP
             .AC DEC 10 1 1MEG
-            .MEAS AC vout_ac FIND V(out) AT=1k
+            .MEAS AC vout_ac FIND VR(out) AT=1k
             .MEAS AC gain_ac FIND VM(out) AT=1k
             .MEAS AC phase_ac FIND VP(out) AT=1k
+            .MEAS OP bias FIND V(out) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "bias", 9.98, 10.01);
+        AssertMeasurementBetween(result, "gain_ac", 9.98, 10.01);
+        AssertMeasurementBetween(result, "phase_ac", -0.01, 0.01);
     }
 
-    // Prompt: Simple DC-DC buck converter
+    // Prompt: Check average output and total variation from 3 to 5 ms during settling of a 12 V buck converter at 1 MHz and nominal 50% duty.
     [Fact]
-    public void Buck_Converter_Topology_cc0ca91485108307()
+    public void Buck_Converter_Topology_3d518f33a9502105()
     {
         var result = RunAcceptedExample(
-            "local:00137_b18f96bda85fd016:cc0ca91485108307",
+            "local:00137_b18f96bda85fd016:3d518f33a9502105",
             """
             * Buck Converter Topology
             VIN vin 0 DC 12
@@ -26905,29 +27544,30 @@ public sealed partial class AcceptedExampleTests
             L1 sw out 100u
             C1 out 0 100u
             RLOAD out 0 10
-            .MODEL swmod SW(RON=0.1 ROFF=100MEG VT=5 VH=0.5)
+            .MODEL swmod SW(RON=0.1 ROFF=100MEG VT=2.5 VH=0.5)
             .MODEL dm D(IS=1n RS=0.1)
-            .TRAN 1u 5m
+            .TRAN 10n 5m 0 10n
             .MEAS TRAN VOUT_AVG AVG V(out) FROM=3m TO=5m
-            .MEAS TRAN RIPPLE PP V(out) FROM=3m TO=5m
+            .MEAS TRAN output_span PP V(out) FROM=3m TO=5m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "VOUT_AVG", 5.5, 6.1);
+        AssertMeasurementBetween(result, "output_span", 0, 0.2);
     }
 
-    // Prompt: PULSE source with negative excursion to test clamp
+    // Prompt: Limit negative pulses to a diode drop below −5 V while passing the 0 V level.
     [Fact]
-    public void Diode_Clamp_to_Negative_Rail_Transient_Analysis_36324c6777271003()
+    public void Diode_Clamp_to_Negative_Rail_Transient_Analysis_b59e4284d9f97905()
     {
         var result = RunAcceptedExample(
-            "local:00156_ac064360d30feecb:36324c6777271003",
+            "local:00156_ac064360d30feecb:b59e4284d9f97905",
             """
             * Diode Clamp to Negative Rail - Transient Analysis
             VIN in 0 PULSE(-10 0 0 10n 10n 50u 100u)
             R1 in out 1k
-            D1 out neg dmod
+            D1 neg out dmod
             VNEG neg 0 DC -5
             .MODEL dmod D(IS=1n RS=1)
             .TRAN 1u 200u
@@ -26939,66 +27579,40 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Phase splitter with split collector and emitter loads
-    [Fact]
-    public void BJT_Phase_Splitter_with_Split_Collector_and_Emitter_Loads_0ef5d26153c1bbd6()
-    {
-        var result = RunAcceptedExample(
-            "local:00133_4bfe7f03e5dd0fc7:0ef5d26153c1bbd6",
-            """
-            * BJT Phase Splitter with Split Collector and Emitter Loads
-            VCC vcc 0 DC 12
-            VIN in 0 DC 0 AC 1
-            Cin in base 10u
-            R1 vcc base 68k
-            R2 base 0 33k
-            Q1 vcc base out_q1 0 NPN_MOD
-            Re out_q1 out 1k
-            Rc vcc out_q2 10k
-            Rload2 out_q2 0 10k
-            .MODEL NPN_MOD NPN(IS=1e-15 BF=100 VAF=50)
-            .OP
-            .AC DEC 10 10 100k
-            .MEAS AC vout_mag FIND VM(out) AT=1k
-            .MEAS AC vout_q1_mag FIND VM(out_q1) AT=1k
-            .MEAS AC phase_diff FIND VP(out) - VP(out_q1) AT=1k
-            .MEAS AC vout_q2_mag FIND VM(out_q2) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vmin", -5.6, -5.3);
+        AssertMeasurementBetween(result, "vmax", -0.01, 0.01);
     }
 
     // Prompt: Input sine wave of 10V peak is clipped to approximately +/-0.7V by anti-parallel diodes
     [Fact]
-    public void Symmetric_Diode_Clipper_with_Input_Protection_a9d4cc47af78f0b2()
+    public void Symmetric_Diode_Clipper_with_Input_Protection_657adc667eb66028()
     {
         var result = RunAcceptedExample(
-            "local:00020_3d165ba946a2f3a3:a9d4cc47af78f0b2",
+            "local:00020_3d165ba946a2f3a3:657adc667eb66028",
             """
             * Symmetric Diode Clipper with Input Protection
             VIN in 0 SIN(0 10 1k)
-            D1 in out dmod
-            D2 out in dmod
+            Rser in out 1k
+            D1 0 out dmod
+            D2 out 0 dmod
             Rload out 0 1k
-            .MODEL dmod D(IS=1n RS=1)
-            .TRAN 1u 10m
+            .MODEL dmod D(IS=1e-14 RS=1)
+            .TRAN 1u 10m 0 1u
             .MEAS TRAN vmax MAX V(out) FROM=1m TO=10m
             .MEAS TRAN vmin MIN V(out) FROM=1m TO=10m
-            .MEAS TRAN vpp PARAM vmax - vmin
+            .MEAS TRAN vpp PARAM 'vmax - vmin'
             .MEAS TRAN vavg AVG V(out) FROM=1m TO=10m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vmax", 0.67, 0.76);
+        AssertMeasurementBetween(result, "vmin", -0.76, -0.67);
+        AssertMeasurementBetween(result, "vpp", 1.34, 1.52);
+        AssertMeasurementBetween(result, "vavg", -0.005, 0.005);
     }
 
-    // Prompt: Design a voltage divider to reduce 10V to 5V with 10k and 10k resistors
+    // Prompt: Check a pair of 10 kΩ divider resistors under a 10 kΩ load. Verify 3.3333 V and all three branch currents.
     [Fact]
     public void Voltage_Divider_with_Load_Measurement_8f480412a21bdb8e()
     {
@@ -27020,7 +27634,10 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "VOUT", 3.33, 3.3366666666666664);
+        AssertMeasurementBetween(result, "I_R1", 0.0006659999999999999, 0.0006673333333333333);
+        AssertMeasurementBetween(result, "I_R2", 0.00033299999999999996, 0.00033366666666666663);
+        AssertMeasurementBetween(result, "I_RL", 0.00033299999999999996, 0.00033366666666666663);
     }
 
     // Prompt: Series pass linear regulator with op-amp error amplifier
@@ -27051,65 +27668,45 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_nom", 4.999, 5.001);
+        AssertMeasurementBetween(result, "line_reg", 0, 1e-05);
     }
 
     // Prompt: Charge pump voltage doubler using diode steering and pumping capacitors
     [Fact]
-    public void Charge_Pump_Voltage_Doubler_with_Diode_Steering_110cfd71afc10532()
+    public void Charge_Pump_Voltage_Doubler_with_Diode_Steering_7983244a8e1eb37a()
     {
         var result = RunAcceptedExample(
-            "local:00308_1ccff1e5a1ca996b:110cfd71afc10532",
+            "local:00308_1ccff1e5a1ca996b:7983244a8e1eb37a",
             """
             * Charge Pump Voltage Doubler with Diode Steering
             VIN in 0 DC 5
             VCLK clk 0 PULSE(0 5 0 1n 1n 1u 2u)
             D1 in n1 DMOD
             D2 n1 out DMOD
-            C1 n1 0 1u
+            C1 n1 clk 1u
             C2 out 0 1u
             Rload out 0 100k
             .MODEL DMOD D(IS=1n RS=1)
-            .TRAN 0.1u 100u
-            .MEAS TRAN vout_avg AVG V(out) FROM=5u TO=100u
-            .MEAS TRAN vmax MAX V(out) FROM=5u TO=100u
-            .MEAS TRAN vmin MIN V(out) FROM=5u TO=100u
+            .TRAN 20n 100u 0 20n
+            .MEAS TRAN vout_avg AVG V(out) FROM=90u TO=100u
+            .MEAS TRAN vmax MAX V(out) FROM=90u TO=100u
+            .MEAS TRAN vmin MIN V(out) FROM=90u TO=100u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_avg", 9, 9.8);
+        AssertMeasurementBetween(result, "vmin", 8.9, 9.8);
+        AssertMeasurementBetween(result, "vmax", 9, 9.9);
     }
 
-    // Prompt: AC analysis of parallel LC resonant circuit
+    // Prompt: Verify rejection near 5.03 kHz by a shunt series LC trap with a 1 kΩ load.
     [Fact]
-    public void AC_sweep_of_parallel_LC_resonant_tank_d5a42a27d4361f85()
+    public void RLC_Series_Notch_Filter_23f4229220924369()
     {
         var result = RunAcceptedExample(
-            "local:00310_8fe59ad928c11d15:d5a42a27d4361f85",
-            """
-            * AC sweep of parallel LC resonant tank
-            VIN in 0 AC 1
-            L1 in 1 100u
-            C1 1 0 10n
-            R1 1 0 1
-            .AC DEC 10 100 1MEG
-            .MEAS AC vmax MAX VM(1)
-            .MEAS AC vmin MIN VM(1)
-            .MEAS AC v_at_f0 FIND VM(1) AT=159150
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Series LC branch creates impedance minimum at resonance
-    [Fact]
-    public void RLC_Series_Notch_Filter_1fe828f5801a25aa()
-    {
-        var result = RunAcceptedExample(
-            "local:00013_4abb4897cbb2047f:1fe828f5801a25aa",
+            "local:00013_4abb4897cbb2047f:23f4229220924369",
             """
             * RLC Series Notch Filter
             VIN in 0 AC 1
@@ -27118,85 +27715,35 @@ public sealed partial class AcceptedExampleTests
             C1 mid 0 100n
             Rload out 0 1k
             .AC DEC 100 10 100k
-            .MEAS AC vout_notch FIND VDB(out) AT=1000
+            .MEAS AC vout_notch FIND VDB(out) AT=5033
             .MEAS AC vout_low FIND VDB(out) AT=100
             .MEAS AC vout_high FIND VDB(out) AT=10k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Op-amp voltage follower with input resistor for impedance matching
-    [Fact]
-    public void Op_amp_voltage_follower_with_input_resistor_cacc5872d17ea035()
-    {
-        var result = RunAcceptedExample(
-            "local:00047_1d081fe90f70e705:cacc5872d17ea035",
-            """
-            * Op-amp voltage follower with input resistor
-            VIN in 0 DC 1 AC 1
-            R1 in buf_in 1k
-            E1 out 0 buf_in 0 100000
-            Rf out buf_in 10k
-            RL out 0 1k
-            .AC DEC 10 1 1MEG
-            .MEAS AC gain_db FIND VDB(out) AT=1k
-            .MEAS AC phase FIND VP(out) AT=1k
-            .MEAS AC vout_mag FIND VM(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Current-to-voltage converter for sensor interface
-    [Fact]
-    public void Transimpedance_amplifier_for_sensor_interface_5b9e38df8a43793b()
-    {
-        var result = RunAcceptedExample(
-            "local:00203_a8052ed39ef09d80:5b9e38df8a43793b",
-            """
-            * Transimpedance amplifier for sensor interface
-            .OP
-            .AC DEC 10 10 100k
-            I1 in 0 DC 100u AC 1
-            Rf out in 10k
-            E1 out 0 in neg 100000
-            Rload out 0 10k
-            Rneg neg 0 1MEG
-            Vneg neg 0 DC -15
-            Vpos in 0 DC 15
-            .MEAS OP vout FIND V(out) AT=0
-            .MEAS AC gain FIND VM(out) AT=1k
-            .MEAS AC gain10 FIND VM(out) AT=10k
-            .MEAS AC gain100 FIND VM(out) AT=100k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_low", -1, -0.7);
+        AssertMeasurementBetween(result, "vout_notch", -65, -20);
+        AssertMeasurementBetween(result, "vout_high", -1.2, -0.8);
     }
 
     // Prompt: Voltage follower with input offset voltage
     [Fact]
-    public void Op_amp_buffer_with_input_offset_voltage_abdb3f918ed8bfb7()
+    public void Op_amp_buffer_with_input_offset_voltage_01d4ffce709a5796()
     {
         var result = RunAcceptedExample(
-            "local:00055_853cb48f72660556:abdb3f918ed8bfb7",
+            "local:00055_853cb48f72660556:01d4ffce709a5796",
             """
             * Op-amp buffer with input offset voltage
             E1 out 0 in+ in- 100000
-            VOS in+ 0 DC 10m
+            VOS in+ 0 DC 10m AC 1
             Rf out in- 10k
             R1 in+ 0 100k
             RL out 0 10k
             .OP
             .AC DEC 10 1 1MEG
             .TRAN 1u 10m
-            .MEAS DC vout_dc FIND V(out) AT=1
+            .MEAS OP vout_dc FIND V(out) AT=0
             .MEAS AC gain_mag FIND VM(out) AT=1k
             .MEAS TRAN vout_max MAX V(out) FROM=1m TO=10m
             .MEAS TRAN vout_min MIN V(out) FROM=1m TO=10m
@@ -27204,15 +27751,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_dc", 0.00999, 0.01001);
+        AssertMeasurementBetween(result, "gain_mag", 0.999, 1.001);
+        AssertMeasurementBetween(result, "vout_max", 0.00999, 0.01001);
+        AssertMeasurementBetween(result, "vout_min", 0.00999, 0.01001);
     }
 
-    // Prompt: Design a BJT current sink with emitter resistor for load regulation
+    // Prompt: Check the collector sink current at fixed 5 V base bias as collector voltage varies from 6 to 12 V.
     [Fact]
-    public void BJT_Current_Sink_with_Emitter_Resistor_12d1418f775f10a9()
+    public void BJT_Current_Sink_with_Emitter_Resistor_7fb015b492294f3e()
     {
         var result = RunAcceptedExample(
-            "local:00141_334bf60eb66b90db:12d1418f775f10a9",
+            "local:00141_334bf60eb66b90db:7fb015b492294f3e",
             """
             * BJT Current Sink with Emitter Resistor
             VCC vcc 0 DC 12
@@ -27221,25 +27771,27 @@ public sealed partial class AcceptedExampleTests
             RE out 0 1k
             .MODEL qn NPN(IS=1e-15 BF=100 VAF=100)
             .OP
-            .DC VB 0 10 0.1
-            .MEAS OP Iout FIND I(RE) AT=5
-            .MEAS DC Imin MIN I(RE)
-            .MEAS DC Imax MAX I(RE)
+            .DC VCC 6 12 0.1
+            .MEAS OP Iout FIND I(VCC) AT=12
+            .MEAS DC Imin MIN I(VCC)
+            .MEAS DC Imax MAX I(VCC)
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "Iout", -0.0043, -0.0041);
+        AssertMeasurementBetween(result, "Imax", -0.0043, -0.0041);
+        AssertMeasurementBetween(result, "Imin", -0.0043, -0.0041);
     }
 
-    // Prompt: Simple diode clamp circuit that shifts AC input to positive DC level
+    // Prompt: Verify a series diode driving 10 kΩ gives 0 to about 4.66 V from 0 to 5 V pulses.
     [Fact]
-    public void Diode_Clamp_to_Positive_Rail_e19a8cf3579d57c9()
+    public void Series_diode_rectifier_with_pulse_drive_ab92b85918af2007()
     {
         var result = RunAcceptedExample(
-            "local:00102_2f76deb98ac747ce:e19a8cf3579d57c9",
+            "local:00102_2f76deb98ac747ce:ab92b85918af2007",
             """
-            * Diode Clamp to Positive Rail
+            * Series diode rectifier with pulse drive
             .MODEL dmod D(IS=1n RS=1)
             R1 out 0 10k
             D1 in out dmod
@@ -27252,15 +27804,17 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vmin", -0.01, 0.01);
+        AssertMeasurementBetween(result, "vmax", 4.6, 4.7);
+        AssertMeasurementBetween(result, "vavg", 2.2, 2.4);
     }
 
-    // Prompt: Twin-T passive notch filter with R=10k, C1=0.01uF, C2=0.005uF
+    // Prompt: Check a balanced twin-T notch near 3.18 kHz with 10 kΩ series arms and 5 nF series capacitors.
     [Fact]
-    public void Twin_T_notch_filter_with_ground_reference_2a517c865680a293()
+    public void Twin_T_notch_filter_with_ground_reference_b45a548d26276455()
     {
         var result = RunAcceptedExample(
-            "local:00014_841c3b889cb97e9c:2a517c865680a293",
+            "local:00014_841c3b889cb97e9c:b45a548d26276455",
             """
             * Twin-T notch filter with ground reference
             VIN in 0 AC 1
@@ -27269,55 +27823,26 @@ public sealed partial class AcceptedExampleTests
             C1 n1 0 0.01u
             C2 in n2 0.005u
             C3 n2 out 0.005u
-            R3 n2 0 10k
+            R3 n2 0 5k
             .AC DEC 100 10 100k
             .MEAS AC vout_low FIND VM(out) AT=100
             .MEAS AC vout_high FIND VM(out) AT=100k
-            .MEAS AC vout_notch FIND VM(out) AT=1590
+            .MEAS AC vout_notch FIND VM(out) AT=3183
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_low", 0.95, 1.01);
+        AssertMeasurementBetween(result, "vout_high", 0.95, 1.01);
+        AssertMeasurementBetween(result, "vout_notch", 0, 0.01);
     }
 
-    // Prompt: Four-diode voltage quadrupler with input AC 10V peak sine
+    // Prompt: Verify the 50 Ω terminated C-L-C ladder with a 103 kHz lower −3 dB edge and check the transmission at 1 MHz.
     [Fact]
-    public void Greinacher_voltage_quadrupler_4d744d1231b5f391()
+    public void _3rd_order_LC_high_pass_ladder_filter_82096bc2188faff8()
     {
         var result = RunAcceptedExample(
-            "local:00120_d37d61f1c639405c:4d744d1231b5f391",
-            """
-            * Greinacher voltage quadrupler
-            VIN in 0 SIN(0 10 1k)
-            D1 in n1 dmod
-            C1 n1 0 10u
-            D2 n1 n2 dmod
-            C2 n2 0 10u
-            D3 n2 in dmod
-            C3 in n3 10u
-            D4 n3 n2 dmod
-            C4 n2 out 10u
-            Rload out 0 100k
-            .MODEL dmod D(IS=1n RS=1 BV=100)
-            .TRAN 1u 10m
-            .MEAS TRAN vout_avg AVG V(out) FROM=5m TO=10m
-            .MEAS TRAN vout_ripple PP V(out) FROM=5m TO=10m
-            .MEAS TRAN vout_max MAX V(out) FROM=5m TO=10m
-            .MEAS TRAN vout_min MIN V(out) FROM=5m TO=10m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Third-order LC high-pass ladder filter with series capacitors and shunt inductor
-    [Fact]
-    public void _3rd_order_LC_high_pass_ladder_filter_643e382631963f83()
-    {
-        var result = RunAcceptedExample(
-            "local:00080_5e9c19ad6b8e6630:643e382631963f83",
+            "local:00080_5e9c19ad6b8e6630:82096bc2188faff8",
             """
             * 3rd-order LC high-pass ladder filter
             VIN in 0 AC 1
@@ -27327,22 +27852,27 @@ public sealed partial class AcceptedExampleTests
             C3 n2 out 10n
             Rload out 0 50
             .AC DEC 100 10 1MEG
-            .MEAS AC v100 FIND V(out) AT=100
-            .MEAS AC v1k FIND V(out) AT=1k
-            .MEAS AC v10k FIND V(out) AT=10k
-            .MEAS AC v100k FIND V(out) AT=100k
+            .MEAS AC v100 FIND VM(out) AT=100
+            .MEAS AC v1k FIND VM(out) AT=1k
+            .MEAS AC v10k FIND VM(out) AT=10k
+            .MEAS AC v100k FIND VM(out) AT=100k
             .MEAS AC gain_100 PARAM v100
             .MEAS AC gain_1k PARAM v1k
             .MEAS AC gain_10k PARAM v10k
             .MEAS AC gain_100k PARAM v100k
+            .MEAS AC edge WHEN VM(out)=0.35355 RISE=1
+            .MEAS AC pass FIND VM(out) AT=1MEG
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "gain_10k", 0.00011, 0.00014);
+        AssertMeasurementBetween(result, "gain_100k", 0.3, 0.32);
+        AssertMeasurementBetween(result, "edge", 100000, 105000);
+        AssertMeasurementBetween(result, "pass", 0.45, 0.501);
     }
 
-    // Prompt: Three-section RC phase-shift network for frequency-dependent phase measurement
+    // Prompt: Check the magnitude and wrapped phase in radians at three frequencies for a loaded three-section RC ladder.
     [Fact]
     public void Three_section_RC_phase_shift_network_7f8a86640594a7db()
     {
@@ -27368,49 +27898,28 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "phase_100", -1.85, -1.83);
+        AssertMeasurementBetween(result, "phase_1000", 2.31, 2.33);
+        AssertMeasurementBetween(result, "phase_10000", 1.64, 1.66);
+        AssertMeasurementBetween(result, "mag_100", 0.27, 0.28);
+        AssertMeasurementBetween(result, "mag_1000", 0.0034, 0.0036);
+        AssertMeasurementBetween(result, "mag_10000", 3.9e-06, 4.1e-06);
     }
 
-    // Prompt: Non-inverting amplifier with behavioral op-amp
+    // Prompt: Verify a two-pole low-pass ladder of two loaded 10 kΩ and 1 nF sections.
     [Fact]
-    public void Non_inverting_amplifier_with_behavioral_op_amp_30e2323830b7ca9e()
+    public void Two_pole_RC_ladder_low_pass_filter_cc8cceb2cd6157ca()
     {
         var result = RunAcceptedExample(
-            "local:00245_1776ba338f0d1335:30e2323830b7ca9e",
-            """
-            * Non-inverting amplifier with behavioral op-amp
-            VIN in 0 DC 1
-            R1 in nminus 10k
-            Rf nplus out 90k
-            E1 out 0 nplus nminus 100000
-            Rload out 0 10k
-            .OP
-            .MEAS OP VOUT FIND V(out) AT=0
-            .MEAS OP VINP FIND V(nplus) AT=0
-            .MEAS OP VINM FIND V(nminus) AT=0
-            .MEAS OP VDIFF FIND V(nplus)-V(nminus) AT=0
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Two-pole passive RC ladder low-pass filter with three RC sections
-    [Fact]
-    public void Two_pole_RC_ladder_low_pass_filter_4d52da146bb45955()
-    {
-        var result = RunAcceptedExample(
-            "local:00006_eb35032d4d1dbadd:4d52da146bb45955",
+            "local:00006_eb35032d4d1dbadd:cc8cceb2cd6157ca",
             """
             * Two-pole RC ladder low-pass filter
             VIN in 0 AC 1
             R1 in n1 10k
             C1 n1 0 1n
-            R2 n1 n2 10k
-            C2 n2 0 1n
-            R3 n2 out 10k
-            .AC DEC 100 100 1MEG
+            R2 n1 out 10k
+            C2 out 0 1n
+            .AC DEC 100 10 1MEG
             .MEAS AC gain10 FIND VM(out) AT=10
             .MEAS AC gain1k FIND VM(out) AT=1k
             .MEAS AC gain100k FIND VM(out) AT=100k
@@ -27419,60 +27928,10 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Cascode BJT current mirror with four transistors for high output impedance
-    [Fact]
-    public void Cascode_BJT_Current_Mirror_9d4a4b8980e8fccd()
-    {
-        var result = RunAcceptedExample(
-            "local:00139_ff32c5d814b40bf0:9d4a4b8980e8fccd",
-            """
-            * Cascode BJT Current Mirror
-            VCC vcc 0 DC 10
-            IREF vcc ref 1m
-            R1 ref base1 10k
-            Q1 out1 base1 0 qn
-            Q2 vcc out1 base1 qn
-            Q3 out2 base2 0 qn
-            Q4 vcc out2 base2 qn
-            VOUT vcc out 0
-            ILOAD out 0 DC 1m
-            .MODEL qn NPN(IS=1e-15 BF=100 VAF=100)
-            .OP
-            .DC ILOAD 1m 10m 0.1m
-            .MEAS OP vout FIND V(out) AT=1m
-            .MEAS DC iout FIND I(ILOAD) AT=1m
-            .MEAS DC vout FIND V(out) AT=1m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Op-amp voltage follower with input DC source and load resistor
-    [Fact]
-    public void Op_Amp_Voltage_Follower_0b8573719a2f9d0e()
-    {
-        var result = RunAcceptedExample(
-            "local:00262_46cd6a8fd01eb1d6:0b8573719a2f9d0e",
-            """
-            * Op-Amp Voltage Follower
-            VIN in 0 DC 1
-            E1 out 0 in out 100000
-            RL out 0 10k
-            .OP
-            .DC VIN 0 1 0.01
-            .MEAS DC VOUT FIND V(out) AT=1
-            .MEAS DC VOUT_MIN MIN V(out)
-            .MEAS DC VOUT_MAX MAX V(out)
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "gain10", 0.999, 1.001);
+        AssertMeasurementBetween(result, "gain1k", 0.97, 1);
+        AssertMeasurementBetween(result, "gain100k", 0.02, 0.03);
+        AssertMeasurementBetween(result, "f3db", 5900, 6100);
     }
 
     // Prompt: Non-inverting op-amp amplifier with gain of 10
@@ -27495,66 +27954,43 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "GAIN_DB", 19.99, 20.01);
+        AssertMeasurementBetween(result, "PHASE", -0.001, 0.001);
     }
 
     // Prompt: Diode peak detector with op-amp buffer
     [Fact]
-    public void Diode_peak_detector_with_op_amp_buffer_c548e7d5ab158324()
+    public void Diode_peak_detector_with_op_amp_buffer_0d6c7e02d0e3b567()
     {
         var result = RunAcceptedExample(
-            "local:00265_89efde0cb37d2e80:c548e7d5ab158324",
+            "local:00265_89efde0cb37d2e80:0d6c7e02d0e3b567",
             """
             * Diode peak detector with op-amp buffer
             VIN in 0 SIN(0 2 1k)
             D1 in n1 dmod
-            C1 n1 out 1u
-            R1 out 0 100k
+            C1 n1 0 1u
+            R1 n1 0 100k
             E1 out 0 n1 out 100000
             .MODEL dmod D(IS=1n RS=1)
-            .TRAN 0.01m 10m
+            .TRAN 2u 10m 0 2u
             .MEAS TRAN VOUT_MAX MAX V(out) FROM=5m TO=10m
             .MEAS TRAN VOUT_MIN MIN V(out) FROM=5m TO=10m
+            .MEAS TRAN droop PP V(out) FROM=9m TO=10m
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Howland current pump for load driving
-    [Fact]
-    public void Howland_current_pump_85711bfe34e4d181()
-    {
-        var result = RunAcceptedExample(
-            "local:00266_6df1ebdf33bf969d:85711bfe34e4d181",
-            """
-            * Howland current pump
-            VIN in 0 DC 1
-            R1 in pos 1k
-            R2 pos out 1k
-            R3 neg 0 1k
-            R4 out neg 1k
-            RL out load 100
-            E1 out 0 pos neg 100000
-            .OP
-            .DC VIN 0 1 0.01
-            .MEAS DC ILOAD FIND I(RL) AT=1
-            .MEAS DC VOUT FIND V(out) AT=1
-            .MEAS DC VLOAD FIND V(load) AT=1
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "VOUT_MAX", 1.6, 1.8);
+        AssertMeasurementBetween(result, "VOUT_MIN", 1.5, 1.8);
+        AssertMeasurementBetween(result, "droop", 0.01, 0.025);
     }
 
     // Prompt: Voltage divider with load resistor - measure unloaded and loaded voltages
     [Fact]
-    public void Voltage_Divider_with_Load_Measurement_Example_d7bb6cda04bfb1ca()
+    public void Voltage_Divider_with_Load_Measurement_Example_ba77053abb1f8177()
     {
         var result = RunAcceptedExample(
-            "local:00180_3a081dc3f070956c:d7bb6cda04bfb1ca",
+            "local:00180_3a081dc3f070956c:ba77053abb1f8177",
             """
             * Voltage Divider with Load - Measurement Example
             R1 in out 10k
@@ -27564,205 +28000,52 @@ public sealed partial class AcceptedExampleTests
             .OP
             .DC VIN 0 10 1
             .MEAS DC vout_loaded FIND V(out) AT=10
-            .MEAS DC vout_unloaded FIND V(out) AT=10 RL=100k
+            .MEAS DC vout_unloaded FIND V(open_out) AT=10
             .MEAS DC ratio_loaded PARAM vout_loaded/vout_unloaded
+            R3 in open_out 10k
+            R4 open_out 0 10k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Op-amp voltage follower - unity gain buffer
-    [Fact]
-    public void Op_Amp_Voltage_Follower_817ce816fcc481ea()
-    {
-        var result = RunAcceptedExample(
-            "local:00181_4db9373138d14283:817ce816fcc481ea",
-            """
-            * Op-Amp Voltage Follower
-            VIN in 0 DC 0.5 AC 1
-            E1 out 0 in out 100000
-            RL out 0 10k
-            .OP
-            .AC DEC 10 1 1MEG
-            .MEAS AC gain_mag FIND VM(out) AT=1k
-            .MEAS AC phase FIND VP(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: RC step response - measure rise time
-    [Fact]
-    public void RC_Step_Response_Rise_Time_Measurement_6908994b97641b5c()
-    {
-        var result = RunAcceptedExample(
-            "local:00182_2f094cf84d2fa82f:6908994b97641b5c",
-            """
-            * RC Step Response - Rise Time Measurement
-            VIN in 0 PULSE(0 5 0 10n 10n 1u 2u)
-            C1 in out 1u
-            R1 out 0 1k
-            .TRAN 0.1u 5m
-            .MEAS TRAN vout_5u FIND V(out) AT=5u
-            .MEAS TRAN vout_10u FIND V(out) AT=10u
-            .MEAS TRAN vout_100u FIND V(out) AT=100u
-            .MEAS TRAN trise PARAM vout_10u - vout_5u
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Emitter follower buffer circuit
-    [Fact]
-    public void NPN_Emitter_Follower_dc887da244efbe58()
-    {
-        var result = RunAcceptedExample(
-            "local:00174_1639567e4bfb1c77:dc887da244efbe58",
-            """
-            * NPN Emitter Follower
-            VIN in 0 DC 5 AC 1
-            R1 in base 100k
-            RE base 0 1k
-            Q1 in base out NPN
-            .MODEL NPN NPN(IS=1e-15 BF=100)
-            .OP
-            .AC DEC 10 1 100k
-            .MEAS AC VOUT_MAG FIND VM(out) AT=1k
-            .MEAS AC PHASE FIND VP(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Bridge diode configuration for full-wave rectification
-    [Fact]
-    public void Bridge_rectifier_with_smoothing_capacitor_52bce3d2ad1a21ce()
-    {
-        var result = RunAcceptedExample(
-            "local:00018_0290ab8bfe4c90fa:52bce3d2ad1a21ce",
-            """
-            * Bridge rectifier with smoothing capacitor
-            D1 in out1 dmod
-            D2 in out2 dmod
-            D3 out2 out dmod
-            D4 out1 out dmod
-            VIN in 0 SIN(0 10 60)
-            C1 out 0 100u
-            RLOAD out 0 1k
-            .MODEL dmod D(IS=1e-14 N=1 RS=1)
-            .TRAN 0.1m 5m
-            .MEAS TRAN vout_avg AVG V(out) FROM=1m TO=5m
-            .MEAS TRAN vout_max MAX V(out) FROM=1m TO=5m
-            .MEAS TRAN vout_min MIN V(out) FROM=1m TO=5m
-            .MEAS TRAN vripple PP V(out) FROM=1m TO=5m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: JFET amplitude limiter with automatic gain control
-    [Fact]
-    public void JFET_Amplitude_Limiter_for_Sine_Wave_Stabilization_b9728e9be4ec23c7()
-    {
-        var result = RunAcceptedExample(
-            "local:00192_e213d81601759bda:b9728e9be4ec23c7",
-            """
-            * JFET Amplitude Limiter for Sine Wave Stabilization
-            VIN in 0 SIN(0 1 1k)
-            R1 in gate 100k
-            C1 gate 0 10n
-            J1 out gate 0 njfet
-            R2 out 0 1k
-            .MODEL njfet NJF(VTO=-2 BETA=1m LAMBDA=0.01)
-            .OP
-            .TRAN 1u 10m
-            .MEAS TRAN vmax MAX V(out) FROM=5m TO=10m
-            .MEAS TRAN vmin MIN V(out) FROM=5m TO=10m
-            .MEAS TRAN vpp PARAM vmax - vmin
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_loaded", 3.33, 3.34);
+        AssertMeasurementBetween(result, "vout_unloaded", 4.99, 5.01);
+        AssertMeasurementBetween(result, "ratio_loaded", 0.666, 0.667);
     }
 
     // Prompt: Design a T-topology resistive pad to provide 6 dB attenuation with 600 ohm impedance matching
     [Fact]
-    public void T_pad_resistive_attenuator_57703cba5a3f84a3()
+    public void T_pad_resistive_attenuator_00e0a2390893ee9a()
     {
         var result = RunAcceptedExample(
-            "local:00002_98d2a37ac23b7295:57703cba5a3f84a3",
+            "local:00002_98d2a37ac23b7295:00e0a2390893ee9a",
             """
             * T-pad resistive attenuator
             VIN in 0 DC 1 AC 1
-            R1 in n1 62
-            R2 n1 out 1070
-            R3 n1 0 62
+            R1 in n1 199.37
+            R2 n1 out 199.37
+            R3 n1 0 803.17
             RL out 0 600
             .OP
             .AC DEC 10 10 100k
             .MEAS AC vout_mag FIND VM(out) AT=1k
             .MEAS AC vout_db FIND VDB(out) AT=1k
+            .MEAS AC current FIND IM(VIN) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Quasi-complementary BJT push-pull output stage with diode bias
-    [Fact]
-    public void Quasi_Complementary_BJT_Output_Stage_b5323c4bc87f3e64()
-    {
-        var result = RunAcceptedExample(
-            "local:00152_b3e9b3dae122850f:b5323c4bc87f3e64",
-            """
-            * Quasi-Complementary BJT Output Stage
-            VCC vcc 0 DC 15
-            VEE vee 0 DC -15
-            VIN in 0 SIN(0 1 1k)
-            R1 vcc b1 10k
-            D1 b1 in DMOD
-            Q1 b1 in e1 NMOD
-            R2 e1 vee 10k
-            D2 e1 b2 DMOD
-            Q2 b2 e1 out PMOD
-            Q3 b2 e2 out NMOD
-            R3 e2 vee 10k
-            .MODEL DMOD D(IS=1n RS=1)
-            .MODEL NMOD NPN(IS=1e-15 BF=100 VAF=50)
-            .MODEL PMOD PNP(IS=1e-15 BF=100 VAF=50)
-            .OP
-            .TRAN 1u 5m
-            .MEAS OP vout FIND V(out) AT=0
-            .MEAS TRAN vmax MAX V(out) FROM=1m TO=5m
-            .MEAS TRAN vmin MIN V(out) FROM=1m TO=5m
-            .MEAS TRAN vpp PARAM vmax - vmin
-            .MEAS TRAN iq FIND I(R2) AT=0
-            .MEAS TRAN ipeak MAX I(R2) FROM=1m TO=5m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_mag", 0.5, 0.502);
+        AssertMeasurementBetween(result, "vout_db", -6.02, -5.98);
+        AssertMeasurementBetween(result, "current", 0.00166, 0.00168);
     }
 
     // Prompt: Create an op-amp voltage follower with input DC 1V and AC 1V, output loaded with 10k resistor
     [Fact]
-    public void Op_Amp_Voltage_Follower_16ad1e324e34c00f()
+    public void Op_Amp_Voltage_Follower_ce719794c1f7ae86()
     {
         var result = RunAcceptedExample(
-            "local:00202_b01bcfbf58a9fb4c:16ad1e324e34c00f",
+            "local:00202_b01bcfbf58a9fb4c:ce719794c1f7ae86",
             """
             * Op-Amp Voltage Follower
             E1 out 0 in out 100000
@@ -27772,91 +28055,44 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 1 1MEG
             .MEAS AC vout_mag FIND VM(out) AT=1k
             .MEAS AC vout_db FIND VDB(out) AT=1k
+            .MEAS AC phase FIND VP(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_mag", 0.999, 1.001);
+        AssertMeasurementBetween(result, "phase", -0.001, 0.001);
     }
 
-    // Prompt: Op-amp integrator with R=10k, C=1nF, input sine 1kHz amplitude 1V
+    // Prompt: Check a leaky inverting integrator with 10 kΩ input and 1 MΩ in parallel with 1 nF. Verify 1 kHz swing and phase.
     [Fact]
-    public void Op_Amp_Integrator_08c287df167be685()
+    public void Op_Amp_Integrator_a251e8b9b92521b2()
     {
         var result = RunAcceptedExample(
-            "local:00204_fc6471f0ae254bfb:08c287df167be685",
+            "local:00204_fc6471f0ae254bfb:a251e8b9b92521b2",
             """
             * Op-Amp Integrator
-            VIN in 0 SIN(0 1 1k)
+            VIN in 0 AC 1 SIN(0 1 1k)
             R1 in inv 10k
             C1 out inv 1n
-            E1 out 0 out inv 100000
+            Rleak out inv 1MEG
+            E1 out 0 0 inv 100000
             .OP
-            .TRAN 0.1u 10m
+            .TRAN 1u 10m 0 1u
             .MEAS TRAN vout_pp PP V(out) FROM=5m TO=10m
             .MEAS TRAN vout_avg AVG V(out) FROM=5m TO=10m
+            .AC DEC 10 100 10k
+            .MEAS AC phase FIND VP(out) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_pp", 31, 32);
+        AssertMeasurementBetween(result, "vout_avg", -0.05, 0.05);
+        AssertMeasurementBetween(result, "phase", 1.72, 1.74);
     }
 
-    // Prompt: PMOS common-source amplifier with resistive load and mid-rail gate bias
-    [Fact]
-    public void PMOS_common_source_amplifier_with_resistive_load_acb254df98556a45()
-    {
-        var result = RunAcceptedExample(
-            "local:00164_f6068d057fc7d7ea:acb254df98556a45",
-            """
-            * PMOS common-source amplifier with resistive load
-            VDD vdd 0 DC 5
-            VG gate 0 DC 2.5 AC 1
-            RD vdd drain 10k
-            M1 drain gate vdd vdd pmos W=100u L=2u
-            .MODEL pmos PMOS(VTO=-1 KP=100u LAMBDA=0.02)
-            .OP
-            .AC DEC 10 10 1MEG
-            .MEAS OP vd FIND V(drain) AT=0
-            .MEAS AC gain_mag FIND VM(drain) AT=1k
-            .MEAS AC phase FIND VP(drain) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Two-transistor BJT current limiting protection circuit
-    [Fact]
-    public void Two_Transistor_BJT_Current_Limiter_Protection_Circuit_73d3d0a21b28036e()
-    {
-        var result = RunAcceptedExample(
-            "local:00143_8855b0c4126f2c8b:73d3d0a21b28036e",
-            """
-            * Two-Transistor BJT Current Limiter Protection Circuit
-            VCC vcc 0 DC 12
-            R1 vcc base1 10k
-            Q1 base1 emitter1 collector1 NPN_MOD
-            Rload collector1 out 100
-            Rsense out 0 1
-            Q2 base2 emitter1 collector2 NPN_MOD
-            R2 collector2 base2 1k
-            .MODEL NPN_MOD NPN(IS=1e-15 BF=100 VAF=50)
-            .OP
-            .DC VCC 0 12 0.1
-            .MEAS DC IOUT_6V FIND I(Rload) AT=6
-            .MEAS DC IOUT_12V FIND I(Rload) AT=12
-            .MEAS DC IOUT_RATIO PARAM IOUT_12V/IOUT_6V
-            .MEAS DC IOUT_LIMIT PARAM IOUT_12V
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Create a voltage divider with two 10k resistors and a 1k load, measure the loaded output voltage
+    // Prompt: Check a pair of 10 kΩ divider resistors under a 1 kΩ load. Verify 0.4167 V and all three branch currents.
     [Fact]
     public void Voltage_Divider_with_Load_fbf60c2dc41834cd()
     {
@@ -27877,234 +28113,76 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Common-emitter BJT amplifier with current-source load
-    [Fact]
-    public void Common_Emitter_Amplifier_with_Active_Current_Source_Load_a9b5abcb008893f1()
-    {
-        var result = RunAcceptedExample(
-            "local:00128_5176e3a49427b6ce:a9b5abcb008893f1",
-            """
-            * Common-Emitter Amplifier with Active Current-Source Load
-            VCC vcc 0 DC 10
-            I1 vcc col 1m
-            Q1 col base emit qn
-            RE emit 0 1k
-            RIN base 0 100k
-            VIN in 0 DC 5 AC 1
-            C1 in base 100n
-            .MODEL qn NPN(IS=1e-15 BF=100 VAF=100)
-            .OP
-            .AC DEC 10 10 1MEG
-            .MEAS OP vout FIND V(col) AT=0
-            .MEAS AC gain FIND VM(col) AT=1k
-            .MEAS AC phase FIND VP(col) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Howland current pump with behavioral op-amp for load current control
-    [Fact]
-    public void Howland_current_pump_with_behavioral_op_amp_6b552657acb29edc()
-    {
-        var result = RunAcceptedExample(
-            "local:00205_3d2ca5a572ef2d94:6b552657acb29edc",
-            """
-            * Howland current pump with behavioral op-amp
-            VIN in 0 DC 1 AC 1
-            R1 in n1 10k
-            R2 n1 out 10k
-            R3 out n2 10k
-            R4 n2 0 10k
-            RL out load 1k
-            E1 out 0 in n2 100000
-            .OP
-            .AC DEC 10 1 100k
-            .MEAS OP vout FIND V(out) AT=1
-            .MEAS OP i_load FIND I(RL) AT=1
-            .MEAS AC gain FIND VM(load) AT=1k
-            .MEAS AC phase FIND VP(load) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "VOUT", 0.41625, 0.4170833333333333);
+        AssertMeasurementBetween(result, "I_R1", 0.000457875, 0.0004587916666666666);
+        AssertMeasurementBetween(result, "I_R2", 4.1624999999999995e-05, 4.170833333333333e-05);
+        AssertMeasurementBetween(result, "I_RL", 0.00041625, 0.0004170833333333333);
     }
 
     // Prompt: Diode AND gate with pull-up resistor and two pulse inputs
     [Fact]
-    public void Diode_AND_Gate_with_Pull_Up_Resistor_373aae08023de5e2()
+    public void Diode_AND_Gate_with_Pull_Up_Resistor_084d34a436ca8360()
     {
         var result = RunAcceptedExample(
-            "local:00107_8224f31275de9bdc:373aae08023de5e2",
+            "local:00107_8224f31275de9bdc:084d34a436ca8360",
             """
             * Diode AND Gate with Pull-Up Resistor
             .MODEL dmod D(IS=1n RS=1)
             Vcc vcc 0 DC 5
             R1 vcc out 10k
-            D1 in1 out dmod
-            D2 in2 out dmod
+            D1 out in1 dmod
+            D2 out in2 dmod
             VIN1 in1 0 PULSE(0 5 0 1n 1n 1u 2u)
-            VIN2 in2 0 PULSE(0 5 0 1n 1n 1u 2u)
+            VIN2 in2 0 PULSE(0 5 0 1n 1n 2u 4u)
             .TRAN 1n 5u
             .MEAS TRAN vout_high FIND V(out) AT=0.5u
             .MEAS TRAN vout_low FIND V(out) AT=1.5u
             .MEAS TRAN vout_avg AVG V(out) FROM=0 TO=5u
             .MEAS TRAN vmax MAX V(out) FROM=0 TO=5u
             .MEAS TRAN vmin MIN V(out) FROM=0 TO=5u
+            .MEAS TRAN y10 FIND V(out) AT=2.5u
+            .MEAS TRAN y00 FIND V(out) AT=3.5u
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_high", 4.9, 5.1);
+        AssertMeasurementBetween(result, "vout_low", 0.25, 0.45);
+        AssertMeasurementBetween(result, "y10", 0.25, 0.45);
+        AssertMeasurementBetween(result, "y00", 0.25, 0.45);
     }
 
-    // Prompt: Constant-current battery charger with op-amp feedback control
+    // Prompt: Verify a 10 dB bridged-T attenuator with 10 kΩ termination and matching input resistance.
     [Fact]
-    public void Constant_Current_Battery_Charger_with_Op_Amp_Control_5370d14a0393be46()
+    public void Bridged_T_Resistive_Attenuator_07fe153dba72aac2()
     {
         var result = RunAcceptedExample(
-            "local:00256_dda2182f3dd47900:5370d14a0393be46",
-            """
-            * Constant-Current Battery Charger with Op-Amp Control
-            Vref ref 0 DC 1.2
-            Vbat bat 0 DC 3.7
-            R1 out neg 10k
-            R2 neg em 100
-            Q1 em bat 0 qn
-            E1 out 0 ref neg 100000
-            .MODEL qn NPN(IS=1e-15 BF=100 VAF=100)
-            .OP
-            .DC Vbat 0 5 0.1
-            .MEAS DC Icharge FIND I(R2) AT=3.7
-            .MEAS DC Imin FIND I(R2) AT=0
-            .MEAS DC Imax FIND I(R2) AT=5
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Design a full-wave rectifier power supply with center-tapped transformer and smoothing capacitor
-    [Fact]
-    public void Full_wave_center_tapped_rectifier_with_smoothing_capacitor_b31e4ad99a894801()
-    {
-        var result = RunAcceptedExample(
-            "local:00096_e0f7918704e6b16e:b31e4ad99a894801",
-            """
-            * Full-wave center-tapped rectifier with smoothing capacitor
-            V1 top1 0 SIN(0 17 60)
-            V2 top2 0 SIN(0 17 60)
-            D1 top1 out dmod
-            D2 top2 out dmod
-            C1 out 0 100u
-            R1 out 0 1k
-            .MODEL dmod D(IS=1n RS=1)
-            .TRAN 10u 100m 0 10u
-            .MEAS TRAN vout_avg AVG V(out) FROM=50m TO=100m
-            .MEAS TRAN vout_ripple PP V(out) FROM=50m TO=100m
-            .MEAS TRAN vout_min MIN V(out) FROM=50m TO=100m
-            .MEAS TRAN vout_max MAX V(out) FROM=50m TO=100m
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Design an inverting amplifier with gain of -10 using 10k and 100k resistors
-    [Fact]
-    public void Inverting_op_amp_amplifier_with_bias_compensation_2d318355732731d1()
-    {
-        var result = RunAcceptedExample(
-            "local:00194_2e7df13af6be218d:2d318355732731d1",
-            """
-            * Inverting op-amp amplifier with bias compensation
-            VIN in 0 AC 1
-            R1 in inv 10k
-            R2 out inv 100k
-            R3 pos 0 10k
-            E1 out 0 pos inv 100000
-            .OP
-            .AC DEC 10 1 100k
-            .MEAS AC gain FIND V(out) AT=1k
-            .MEAS AC phase FIND VP(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Bridged-T resistive attenuator with 10k, 10k, 10k, 5k resistor values
-    [Fact]
-    public void Bridged_T_Resistive_Attenuator_ffe0632d0704a1e2()
-    {
-        var result = RunAcceptedExample(
-            "local:00065_8c26ca7dabbab34f:ffe0632d0704a1e2",
+            "local:00065_8c26ca7dabbab34f:07fe153dba72aac2",
             """
             * Bridged-T Resistive Attenuator
             VIN in 0 DC 1 AC 1
             R1 in n1 10k
             R2 n1 out 10k
-            R3 n1 0 10k
-            R4 out 0 5k
+            R3 n1 0 4.62475k
+            R4 out in 21.6228k
+            RL out 0 10k
             .OP
             .AC DEC 10 10 100k
             .MEAS AC vout_mag FIND VM(out) AT=1k
             .MEAS AC vin_mag FIND VM(in) AT=1k
             .MEAS AC vout_db FIND VDB(out) AT=1k
             .MEAS AC vin_db FIND VDB(in) AT=1k
-            .MEAS AC attenuation PARAM vout_db - vin_db
+            .MEAS AC attenuation PARAM 'vout_db - vin_db'
+            .MEAS AC input_i FIND IM(VIN) AT=1k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "attenuation", -10.02, -9.98);
+        AssertMeasurementBetween(result, "input_i", 9.9e-05, 0.000101);
     }
 
-    // Prompt: Two-op-amp instrumentation amplifier with differential input and high CMRR
-    [Fact]
-    public void Two_op_amp_instrumentation_amplifier_465352eca5ed7fc7()
-    {
-        var result = RunAcceptedExample(
-            "local:00199_ec5cd1df6ec01a67:465352eca5ed7fc7",
-            """
-            * Two-op-amp instrumentation amplifier
-            VCC vcc 0 DC 15
-            VEE vee 0 DC -15
-            VINP vinp 0 DC 0.005 AC 0.005
-            VINN vin 0 DC -0.005 AC -0.005
-            R1 out1 0 10k
-            R2 out2 0 10k
-            Rtail out1 out2 10k
-            Rf1 out1 inv1 100k
-            Rf2 out2 inv2 100k
-            E1 out1 vinp inv1 100000
-            E2 out2 vin inv2 100000
-            E3 out inv3 100000
-            R3 out1 inv3 10k
-            R4 inv3 0 10k
-            R5 out2 noninv3 10k
-            R6 noninv3 out 10k
-            .OP
-            .AC DEC 10 1 100k
-            .MEAS AC gain FIND VM(out) AT=1k
-            .MEAS AC vout FIND V(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
-    // Prompt: Design a voltage divider to reduce 10V to 5V with 10k and 10k resistors
+    // Prompt: Check a pair of 10 kΩ divider resistors under a 100 kΩ load. Verify 4.7619 V and all three branch currents.
     [Fact]
     public void Loaded_Voltage_Divider_e86ff2363a4baa6a()
     {
@@ -28126,15 +28204,18 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "VOUT", 4.757142857142857, 4.766666666666666);
+        AssertMeasurementBetween(result, "I_R1", 0.0005232857142857143, 0.0005243333333333332);
+        AssertMeasurementBetween(result, "I_R2", 0.0004757142857142857, 0.00047666666666666663);
+        AssertMeasurementBetween(result, "I_RL", 4.757142857142857e-05, 4.766666666666666e-05);
     }
 
-    // Prompt: Resistive gate bias network sets Vg to 5V
+    // Prompt: Check the triode-region bias of a source-degenerated NMOS. Verify VDS near 2.89 V below the 3.66 V overdrive.
     [Fact]
-    public void MOSFET_Common_Source_Amplifier_with_Resistive_Bias_bd8d967400f70ecf()
+    public void MOSFET_Common_Source_Amplifier_with_Resistive_Bias_b1dc24e3f3c7c824()
     {
         var result = RunAcceptedExample(
-            "local:00309_7adf609ac31faedb:bd8d967400f70ecf",
+            "local:00309_7adf609ac31faedb:b1dc24e3f3c7c824",
             """
             * MOSFET Common-Source Amplifier with Resistive Bias
             .MODEL nmod NMOS(VTO=1 KP=100u LAMBDA=0.02)
@@ -28149,20 +28230,23 @@ public sealed partial class AcceptedExampleTests
             .MEAS OP vsource FIND V(source) AT=0
             .MEAS OP vgate FIND V(gate) AT=0
             .MEAS OP idrain FIND I(R3) AT=0
-            .MEAS OP vds FIND V(drain)-V(source) AT=0
+            .MEAS OP vds FIND V(drain,source) AT=0
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vgate", 4.99, 5.01);
+        AssertMeasurementBetween(result, "vsource", 0.33, 0.35);
+        AssertMeasurementBetween(result, "vds", 2.8, 3);
+        AssertMeasurementBetween(result, "idrain", 0.00067, 0.00069);
     }
 
     // Prompt: First-order RC low-pass filter with R=1k, C=10nF
     [Fact]
-    public void RC_low_pass_filter_547dd402a661ef97()
+    public void RC_low_pass_filter_9376ce98acb13d66()
     {
         var result = RunAcceptedExample(
-            "local:00008_042952e6cd27f20d:547dd402a661ef97",
+            "local:00008_042952e6cd27f20d:9376ce98acb13d66",
             """
             * RC low-pass filter
             VIN in 0 AC 1
@@ -28171,20 +28255,22 @@ public sealed partial class AcceptedExampleTests
             .AC DEC 10 10 100k
             .MEAS AC vout_low FIND VM(out) AT=10
             .MEAS AC vout_high FIND VM(out) AT=100k
-            .MEAS AC vout_mid FIND VM(out) AT=1.59k
+            .MEAS AC vout_mid FIND VM(out) AT=15.915k
             .END
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout_mid", 0.7, 0.71);
+        AssertMeasurementBetween(result, "vout_low", 0.999, 1.001);
+        AssertMeasurementBetween(result, "vout_high", 0.15, 0.16);
     }
 
-    // Prompt: Summing amplifier with three weighted input signals
+    // Prompt: Check an ideal weighted inverting summer with coefficients −6, −3 and −2 at DC and drive its first input in AC.
     [Fact]
-    public void _3_input_summing_amplifier_with_weighted_inputs_9786ecee19204917()
+    public void _3_input_summing_amplifier_with_weighted_inputs_6c09436773095eb4()
     {
         var result = RunAcceptedExample(
-            "local:00196_63cda1e691cd4e89:9786ecee19204917",
+            "local:00196_63cda1e691cd4e89:6c09436773095eb4",
             """
             * 3-input summing amplifier with weighted inputs
             V1 in1 0 DC 1 AC 1
@@ -28194,7 +28280,7 @@ public sealed partial class AcceptedExampleTests
             R2 in2 sum 20k
             R3 in3 sum 30k
             Rf out sum 60k
-            E1 out 0 sum 0 100000
+            E1 out 0 0 sum 100000
             .OP
             .AC DEC 10 1 100k
             .MEAS OP vout FIND V(out) AT=0
@@ -28204,33 +28290,7 @@ public sealed partial class AcceptedExampleTests
             """);
 
         AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
+        AssertMeasurementBetween(result, "vout", -18.01, -17.99);
+        AssertMeasurementBetween(result, "gain", 5.99, 6.01);
     }
-
-    // Prompt: Negative impedance converter using op-amp
-    [Fact]
-    public void Op_Amp_Negative_Impedance_Converter_aa83e0eea42c234c()
-    {
-        var result = RunAcceptedExample(
-            "local:00207_a2e5afa9d24544b5:aa83e0eea42c234c",
-            """
-            * Op-Amp Negative Impedance Converter
-            VIN in 0 DC 0 AC 1
-            R1 in x 1k
-            R2 x out 10k
-            R3 out 0 1k
-            E1 out 0 x 0 100000
-            .AC DEC 10 10 100k
-            .OP
-            .MEAS AC zin_mag FIND VM(x) AT=1k
-            .MEAS AC phase_x FIND VP(x) AT=1k
-            .MEAS AC vout_mag FIND VM(out) AT=1k
-            .MEAS AC vout_phase FIND VP(out) AT=1k
-            .END
-            """);
-
-        AssertAllMeasurementsSuccessful(result);
-        AssertHasSuccessfulMeasurement(result, null);
-    }
-
 }

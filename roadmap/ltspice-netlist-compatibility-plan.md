@@ -302,7 +302,7 @@ Goal: keep package references, generated C# writer behavior, docs, and README cl
 
 Recent evidence refresh:
 
-- `SpiceSharpParser.AIExamples` adds 948 unique manifest-backed gold/ok accepted examples from DeepSeek/local sources using `accepted_examples_manifest.json` and `accepted_examples_fixture.jsonl`. Treat this as supplemental regression and evidence metadata, not an LTspice compatibility claim unless individual cases are later classified into the compatibility matrix.
+- [SpiceSharpParser.AIExamples](../src/SpiceSharpParser.AIExamples/README.md) adds 914 tested netlists from DeepSeek and local sources. The manifest and fixture track these supplemental parser regressions. Count a case toward LTspice compatibility only after it has been classified in the compatibility matrix.
 
 Implementation backlog:
 
