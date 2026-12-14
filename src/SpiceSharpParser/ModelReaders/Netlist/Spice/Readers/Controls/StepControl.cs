@@ -64,6 +64,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
         private void ReadParam(ParameterCollection parameters, IReadingContext context)
         {
             var variableParameter = parameters[0];
+            if (variableParameter is WordParameter or IdentifierParameter)
+            {
+                variableParameter = new ExplicitParameterTarget(variableParameter.Value, variableParameter.LineInfo);
+            }
+
             string type = parameters[1].Value;
 
             switch (type.ToLower())

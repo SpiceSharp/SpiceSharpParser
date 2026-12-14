@@ -43,7 +43,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Context.Sweeps
         {
             foreach (var paramToSet in parameterValues)
             {
-                if (paramToSet.Key is WordParameter || paramToSet.Key is IdentifierParameter)
+                // ExplicitParameterTarget goes straight to the simulation parameter binding below.
+                if (paramToSet.Key is WordParameter or IdentifierParameter)
                 {
                     if (context.FindObject(paramToSet.Key.Value, out IEntity @object))
                     {

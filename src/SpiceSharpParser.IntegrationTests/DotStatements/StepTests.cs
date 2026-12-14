@@ -4,6 +4,55 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 {
     public class StepTests : BaseTests
     {
+        [Theory]
+        [InlineData("LIST 1 2", 2)]
+        [InlineData("1 2 1", 2)]
+        [InlineData("LIN 1 2 1", 2)]
+        [InlineData("DEC 1 10 1", 10)]
+        [InlineData("OCT 1 2 1", 2)]
+        public void StepParamLeavesSameNamedVoltageSourceUnchanged(string sweep, double lastValue)
+        {
+            var model = GetSpiceSharpModel(
+                "Parameter and voltage source named V1",
+                "V1 in 0 5",
+                "R1 in 0 {V1*1k}",
+                ".STEP PARAM V1 " + sweep,
+                ".OP",
+                ".PRINT OP V(in) I(V1)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            var first = Assert.Single(model.Prints[0].Rows);
+            var last = Assert.Single(model.Prints[1].Rows);
+            Assert.Equal(5, first.Columns[0], 12);
+            Assert.Equal(5, last.Columns[0], 12);
+            Assert.Equal(-0.005, first.Columns[1], 12);
+            Assert.Equal(-0.005 / lastValue, last.Columns[1], 12);
+        }
+
+        [Fact]
+        public void StepParamLeavesSameNamedCurrentSourceUnchanged()
+        {
+            var model = GetSpiceSharpModel(
+                "Parameter and current source named I1",
+                "I1 0 in 5m",
+                "R1 in 0 {I1*1k}",
+                ".step param I1 list 1 2",
+                ".OP",
+                ".SAVE V(in)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var voltages = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(2, voltages.Count);
+            Assert.Equal(5, (double)voltages[0], 12);
+            Assert.Equal(10, (double)voltages[1], 12);
+        }
+
         [Fact]
         public void StepWithoutDeclaration()
         {
