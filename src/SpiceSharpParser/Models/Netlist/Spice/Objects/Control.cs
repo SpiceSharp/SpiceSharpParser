@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using SpiceSharpParser.Common.Processors;
 
 namespace SpiceSharpParser.Models.Netlist.Spice.Objects
 {
@@ -29,8 +30,8 @@ namespace SpiceSharpParser.Models.Netlist.Spice.Objects
         /// </summary>
         public ParameterCollection Parameters { get; set; }
 
-        // Relative file references in an included directive retain their original base directory.
-        internal string SourceDirectory { get; set; }
+        // Preserve the original base directory and ancestry across preprocessing passes.
+        internal DependencyChain SourceChain { get; set; }
 
         /// <summary>
         /// Gets the end line number.
@@ -43,7 +44,7 @@ namespace SpiceSharpParser.Models.Netlist.Spice.Objects
         /// <returns>A clone of the object.</returns>
         public override SpiceObject Clone()
         {
-            return new Control(Name, (ParameterCollection)Parameters.Clone(), LineInfo) { SourceDirectory = SourceDirectory };
+            return new Control(Name, (ParameterCollection)Parameters.Clone(), LineInfo) { SourceChain = SourceChain };
         }
 
         /// <summary>

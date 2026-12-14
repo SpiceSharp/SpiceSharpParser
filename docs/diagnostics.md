@@ -36,6 +36,11 @@ reported span.
 Preprocessing error. An include, library section, macro, or other preprocessing
 operation failed. Inspect the message, dependency record, and include stack.
 
+For a circular `.INCLUDE`, `.INC`, or file-backed `.LIB`, the message shows the
+dependency chain. The directive that closes the cycle has dependency status
+`Circular` and is skipped. Separate branches can load the same file, and a
+library section can load another section of the same file.
+
 ## SSP2001
 
 Root source file not found. Verify the path passed to

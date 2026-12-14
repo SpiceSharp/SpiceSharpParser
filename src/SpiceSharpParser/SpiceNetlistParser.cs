@@ -114,6 +114,11 @@ namespace SpiceSharpParser
         /// </returns>
         public SpiceNetlistParseResult ParseNetlist(string spiceNetlist, string sourceName)
         {
+            return ParseNetlist(spiceNetlist, sourceName, isFile: false);
+        }
+
+        internal SpiceNetlistParseResult ParseNetlist(string spiceNetlist, string sourceName, bool isFile)
+        {
             if (spiceNetlist == null)
             {
                 throw new ArgumentNullException(nameof(spiceNetlist));
@@ -140,7 +145,7 @@ namespace SpiceSharpParser
                     if (originalNetlistModel != null)
                     {
                         result.InputModel = originalNetlistModel;
-                        result.FinalModel = GetFinalModel(originalNetlistModel, result.ValidationResult);
+                        result.FinalModel = GetFinalModel(originalNetlistModel, result.ValidationResult, isFile ? sourceName : null);
                     }
                 }
             }
@@ -499,9 +504,15 @@ namespace SpiceSharpParser
             }
         }
 
-        private SpiceNetlist GetFinalModel(SpiceNetlist originalNetlistModel, ValidationEntryCollection validationResult)
+        private SpiceNetlist GetFinalModel(SpiceNetlist originalNetlistModel, ValidationEntryCollection validationResult, string rootFile)
         {
             SpiceNetlist finalModel = (SpiceNetlist)originalNetlistModel.Clone();
+            // Text sources may use the name of a file they include as a display label.
+            if (rootFile != null)
+            {
+                new DependencyChain(rootFile).AttachTo(finalModel.Statements);
+            }
+
             var preprocessorContext = GetEvaluationContext();
 
             foreach (var preprocessor in Processors)

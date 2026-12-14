@@ -104,20 +104,21 @@ namespace SpiceSharpParser
                 ?? Path.GetDirectoryName(fullPath)
                 ?? Environment.CurrentDirectory;
 
-            return CompileCore(source, fullPath, workingDirectory, options);
+            return CompileCore(source, fullPath, workingDirectory, options, isFile: true);
         }
 
         private static SpiceCompilationResult CompileCore(
             string source,
             string sourceName,
             string workingDirectory,
-            SpiceCompileOptions options)
+            SpiceCompileOptions options,
+            bool isFile = false)
         {
             var diagnostics = new List<SpiceDiagnostic>();
             CompatibilityOptions compatibility = GetCompatibility(options.Dialect);
 
             SpiceNetlistParser parser = CreateParser(options, compatibility, workingDirectory);
-            SpiceNetlistParseResult parseResult = parser.ParseNetlist(source, sourceName);
+            SpiceNetlistParseResult parseResult = parser.ParseNetlist(source, sourceName, isFile);
             AddDiagnostics(diagnostics, parseResult.ValidationResult.ToDiagnostics(), parseResult.Dependencies);
 
             if (parseResult.FinalModel == null || (HasErrors(diagnostics) && !options.ContinueAfterErrors))

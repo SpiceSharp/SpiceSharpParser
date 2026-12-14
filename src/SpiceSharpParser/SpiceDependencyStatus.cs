@@ -19,5 +19,10 @@ namespace SpiceSharpParser
         /// The dependency existed but could not be read.
         /// </summary>
         Unreadable,
+
+        /// <summary>
+        /// The file or selected library section is already being expanded on this dependency chain.
+        /// </summary>
+        Circular,
     }
 }

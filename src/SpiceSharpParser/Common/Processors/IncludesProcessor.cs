@@ -148,6 +148,15 @@ namespace SpiceSharpParser.Common.Processors
                 return;
             }
 
+            var chain = new DependencyChain(include, includeFullPath);
+            if (chain.IsCircular)
+            {
+                RecordDependency(include, requestedPath, includeFullPath, SpiceDependencyStatus.Circular);
+                Validation.AddError(ValidationEntrySource.Processor, $"Circular dependency: {chain}", include.LineInfo);
+                statements.Replace(include, Enumerable.Empty<Statement>());
+                return;
+            }
+
             // get include content
             string includeContent;
             try
@@ -243,10 +252,8 @@ namespace SpiceSharpParser.Common.Processors
                     }
                 }
 
-                // Libraries are expanded in a later pass, after these statements have been spliced.
-                var includeDirectory = Path.GetDirectoryName(includeFullPath);
-                SetLibrarySourceDirectory(includeModel.Statements, includeDirectory);
-                includeModel.Statements = Process(includeModel.Statements, includeDirectory);
+                chain.AttachTo(includeModel.Statements);
+                includeModel.Statements = Process(includeModel.Statements, chain.Directory);
 
                 // replace statement by the content of the include
                 statements.Replace(include, includeModel.Statements);
@@ -259,21 +266,6 @@ namespace SpiceSharpParser.Common.Processors
                     $"Netlist include at {includeFullPath} could not be read",
                     include.LineInfo);
                 statements.Replace(include, Enumerable.Empty<Statement>());
-            }
-        }
-
-        private static void SetLibrarySourceDirectory(Statements statements, string directory)
-        {
-            foreach (var statement in statements)
-            {
-                if (statement is Control control && control.Name.Equals("lib", StringComparison.OrdinalIgnoreCase))
-                {
-                    control.SourceDirectory = directory;
-                }
-                else if (statement is SubCircuit subCircuit)
-                {
-                    SetLibrarySourceDirectory(subCircuit.Statements, directory);
-                }
             }
         }
 

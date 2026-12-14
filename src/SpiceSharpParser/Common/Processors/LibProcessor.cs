@@ -219,7 +219,7 @@ namespace SpiceSharpParser.Common.Processors
             string requestedPath = lib.Parameters.Get(0).Value;
             string libPath = PathConverter.Convert(requestedPath);
             bool isAbsolutePath = Path.IsPathRooted(libPath);
-            string libFullPath = isAbsolutePath ? libPath : Path.Combine(lib.SourceDirectory ?? currentDirectoryPath, libPath);
+            string libFullPath = isAbsolutePath ? libPath : Path.Combine(lib.SourceChain?.Directory ?? currentDirectoryPath, libPath);
 
             // check if file exists
             if (!File.Exists(libFullPath))
@@ -229,6 +229,16 @@ namespace SpiceSharpParser.Common.Processors
                     ValidationEntrySource.Processor,
                     $"Netlist include at {libFullPath} could not be found",
                     lib.LineInfo);
+                statements.Replace(lib, Enumerable.Empty<Statement>());
+                return;
+            }
+
+            string section = lib.Parameters.Count > 1 ? lib.Parameters.Get(1).Value : null;
+            var chain = new DependencyChain(lib, libFullPath, section);
+            if (chain.IsCircular)
+            {
+                RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Circular);
+                Validation.AddError(ValidationEntrySource.Processor, $"Circular dependency: {chain}", lib.LineInfo);
                 statements.Replace(lib, Enumerable.Empty<Statement>());
                 return;
             }
@@ -349,14 +359,13 @@ namespace SpiceSharpParser.Common.Processors
 
                 if (libStatements != null)
                 {
-                    var libDirectory = Path.GetDirectoryName(libFullPath);
-                    ProcessIncludes(libStatements, libDirectory);
-                    Process(libStatements, libDirectory);
+                    chain.AttachTo(libStatements);
+                    ProcessIncludes(libStatements, chain.Directory);
+                    Process(libStatements, chain.Directory);
                     statements.Replace(lib, libStatements);
                 }
                 else
                 {
-                    string section = lib.Parameters.Count > 1 ? lib.Parameters.Get(1).Value : null;
                     Validation.AddError(
                         ValidationEntrySource.Processor,
                         $"Library section '{section}' was not found in {libFullPath}",
