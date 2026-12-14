@@ -127,9 +127,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                     var mParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "m");
                     var nParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "n");
 
-                    // the reverse order is intended. Expression defines the capacitance.
-                    string scaledCapacitance = MultiplyIfNeeded($"({capacitance})", ((AssignmentParameter)nParameter)?.Value, ((AssignmentParameter)mParameter)?.Value);
-                    string chargeExpression = $"{scaledCapacitance} * x";
+                    // Parallel capacitors multiply capacitance, series capacitors divide it.
+                    string scaledCapacitance = BehavioralMultiplicity.Apply(capacitance, nParameter?.Value, mParameter?.Value);
+                    string chargeExpression = $"({scaledCapacitance}) * x";
 
                     void SetChargeParser(ISimulationWithEvents simulation)
                     {
@@ -695,7 +695,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                     var mParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "m");
                     var nParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "n");
 
-                    expression = MultiplyIfNeeded(expression, ((AssignmentParameter)mParameter)?.Value, ((AssignmentParameter)nParameter)?.Value);
+                    expression = BehavioralMultiplicity.Apply(expression, mParameter?.Value, nParameter?.Value);
 
                     behavioralResistor.Parameters.Expression = expression;
                     behavioralResistor.Parameters.ParseAction = (expression) =>
@@ -1067,26 +1067,5 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
 
             public bool HasAny => HasSeriesResistance || HasParallelResistance || HasParallelCapacitance;
         }
-
-        private string MultiplyIfNeeded(string expression, string mExpression, string nExpression)
-        {
-            if (!string.IsNullOrEmpty(mExpression) && !string.IsNullOrEmpty(nExpression))
-            {
-                return $"({expression} / {mExpression}) * {nExpression}";
-            }
-
-            if (!string.IsNullOrEmpty(mExpression))
-            {
-                return $"({expression} / {mExpression})";
-            }
-
-            if (!string.IsNullOrEmpty(nExpression))
-            {
-                return $"({expression} * {nExpression})";
-            }
-
-            return expression;
-        }
-
     }
 }

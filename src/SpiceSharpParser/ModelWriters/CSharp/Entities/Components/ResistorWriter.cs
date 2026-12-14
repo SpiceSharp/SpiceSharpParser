@@ -1,4 +1,5 @@
 ﻿using SpiceSharp.Components;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.Models.Netlist.Spice.Objects.Parameters;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,7 +45,7 @@ namespace SpiceSharpParser.ModelWriters.CSharp.Entities.Components
                     var mParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "m");
                     var nParameter = parameters.FirstOrDefault(p => p is AssignmentParameter p1 && p1.Name.ToLower() == "n");
 
-                    expression = MultiplyIfNeeded(expression, ((AssignmentParameter)mParameter)?.Value, ((AssignmentParameter)nParameter)?.Value);
+                    expression = BehavioralMultiplicity.Apply(expression, mParameter?.Value, nParameter?.Value);
                     result.Add(new CSharpNewStatement(resistorId, $@"new BehavioralResistor(""{name}"", ""{pins[0].Value}"", ""{pins[1].Value}"",""{expression}"")"));
                     return result;
                 }
@@ -84,26 +85,6 @@ namespace SpiceSharpParser.ModelWriters.CSharp.Entities.Components
             }
 
             return result;
-        }
-
-        private string MultiplyIfNeeded(string expression, string mExpression, string nExpression)
-        {
-            if (!string.IsNullOrEmpty(mExpression) && !string.IsNullOrEmpty(nExpression))
-            {
-                return $"({expression} / {mExpression}) * {nExpression}";
-            }
-
-            if (!string.IsNullOrEmpty(mExpression))
-            {
-                return $"({expression} / {mExpression})";
-            }
-
-            if (!string.IsNullOrEmpty(nExpression))
-            {
-                return $"({expression} * {nExpression})";
-            }
-
-            return expression;
         }
     }
 }

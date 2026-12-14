@@ -37,12 +37,25 @@ jobs:
         run: |
           New-Item -Path ${{ runner.temp }}\scanner -ItemType Directory
           dotnet tool update dotnet-sonarscanner --tool-path ${{ runner.temp }}\scanner
-      - name: Build and analyze
+      - name: Begin SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         shell: powershell
         run: |
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner begin /k:"SpiceSharp_SpiceSharpParser" /o:"spicesharp" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
-          dotnet build src/SpiceSharp-Parser.sln
-          dotnet test src/SpiceSharp-Parser.sln --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
+            throw 'The SONAR_TOKEN Actions secret is missing or unavailable to this run.'
+          }
+          & "$env:RUNNER_TEMP\scanner\dotnet-sonarscanner" begin `
+            /k:"SpiceSharp_SpiceSharpParser" /o:"spicesharp" `
+            /d:sonar.token="$env:SONAR_TOKEN" `
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
+      - name: Build solution
+        run: dotnet build src/SpiceSharp-Parser.sln
+      - name: Run tests with coverage
+        run: dotnet test src/SpiceSharp-Parser.sln --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
+      - name: End SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        shell: powershell
+        run: |
+          & "$env:RUNNER_TEMP\scanner\dotnet-sonarscanner" end /d:sonar.token="$env:SONAR_TOKEN"

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.Common.Validation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context.Models;
@@ -166,7 +167,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 resExpression = $"{ic.ToString(CultureInfo.InvariantCulture)} < {iOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({ic.ToString(CultureInfo.InvariantCulture)} > {iOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} - 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)})/(2*{id.ToString(CultureInfo.InvariantCulture)}) + 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({ic.ToString(CultureInfo.InvariantCulture)}-{im.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({id.ToString(CultureInfo.InvariantCulture)},3)))))";
             }
 
-            return MultiplyIfNeeded(resExpression, m);
+            return BehavioralMultiplicity.Apply(resExpression, m);
         }
 
         private static string GetVSwitchExpression(double vOff, double rOff, double vOn, double rOn, string vc, double lm, double lr, double vm, double vd, string m)
@@ -181,7 +182,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 resExpression = $"{vc.ToString(CultureInfo.InvariantCulture)} < {vOn.ToString(CultureInfo.InvariantCulture)} ? {rOn.ToString(CultureInfo.InvariantCulture)} : ({vc.ToString(CultureInfo.InvariantCulture)} > {vOff.ToString(CultureInfo.InvariantCulture)} ? {rOff.ToString(CultureInfo.InvariantCulture)} : (exp({lm.ToString(CultureInfo.InvariantCulture)} - 3 * {lr.ToString(CultureInfo.InvariantCulture)} * ({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)})/(2*{vd.ToString(CultureInfo.InvariantCulture)}) + 2 * {lr.ToString(CultureInfo.InvariantCulture)} * pow({vc.ToString(CultureInfo.InvariantCulture)}-{vm.ToString(CultureInfo.InvariantCulture)}, 3)/(pow({vd.ToString(CultureInfo.InvariantCulture)},3)))))";
             }
 
-            return MultiplyIfNeeded(resExpression, m);
+            return BehavioralMultiplicity.Apply(resExpression, m);
         }
 
         /// <summary>
@@ -439,16 +440,6 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             public bool HasSeriesInductance => SeriesInductance != null;
 
             public bool HasAny => HasSeriesVoltage || HasSeriesInductance;
-        }
-
-        private static string MultiplyIfNeeded(string expression, string mExpression)
-        {
-            if (!string.IsNullOrEmpty(mExpression))
-            {
-                return $"({expression} / {mExpression})";
-            }
-
-            return expression;
         }
     }
 }

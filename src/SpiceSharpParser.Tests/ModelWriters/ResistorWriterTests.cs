@@ -63,6 +63,24 @@ namespace SpiceSharpParser.Tests.ModelWriters
         }
 
         [Fact]
+        public void BehavioralResistorGroupsResistanceAndBothMultiplicityExpressions()
+        {
+            var component = new Component("R1", new ParameterCollection
+            {
+                new WordParameter("in"),
+                new WordParameter("0"),
+                new ExpressionParameter("100+V(in)", null),
+                new AssignmentParameter { Name = "M", Value = "1+1" },
+                new AssignmentParameter { Name = "N", Value = "1+2" },
+            }, lineInfo: null);
+            var writer = new SpiceSharpParser.ModelWriters.CSharp.Entities.Components.ResistorWriter();
+
+            var statement = Assert.Single(writer.Write(component, CreateContext()).OfType<CSharpNewStatement>());
+
+            Assert.Contains("((100+V(in)) / (1+1)) * (1+2)", statement.NewExpression);
+        }
+
+        [Fact]
         public void When_ResistorUsesModel_Expect_ModelNameWithoutExtraParenthesis()
         {
             var component = new Component(
