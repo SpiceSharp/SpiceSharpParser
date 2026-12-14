@@ -241,7 +241,7 @@ namespace SpiceSharpParser.ModelWriters.CSharp.Entities.Components
             var caseSettings = context.CaseSettings ?? new SpiceNetlistCaseSensitivitySettings();
             var nodeNameGenerator = new MainCircuitNodeNameGenerator(
                 new[] { "0" },
-                caseSettings.IsEntityNamesCaseSensitive,
+                caseSettings.IsNodeNameCaseSensitive,
                 ".");
             var objectNameGenerator = new ObjectNameGenerator(string.Empty, ".");
             INameGenerator nameGenerator = new NameGenerator(nodeNameGenerator, objectNameGenerator);

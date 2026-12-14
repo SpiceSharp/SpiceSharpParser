@@ -167,21 +167,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Context.Names
 
             if (parts.Length == 1)
             {
-                string pinName = parts[0];
-
-                if (_globals.Contains(pinName))
-                {
-                    return pinName;
-                }
-
-                if (_pinMap.ContainsKey(pinName))
-                {
-                    return _pinMap[pinName];
-                }
-                else
-                {
-                    return $"{SubCircuitFullName}{Separator}{pinName}";
-                }
+                return Generate(parts[0]);
             }
             else
             {

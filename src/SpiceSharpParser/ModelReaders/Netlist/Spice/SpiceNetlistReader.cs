@@ -82,7 +82,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice
                 // Get reading context
                 var nodeNameGenerator = new MainCircuitNodeNameGenerator(
                     new[] { "0" },
-                    Settings.CaseSensitivity.IsEntityNamesCaseSensitive,
+                    Settings.CaseSensitivity.IsNodeNameCaseSensitive,
                     Settings.Separator);
                 var objectNameGenerator = new ObjectNameGenerator(string.Empty, Settings.Separator);
                 INameGenerator nameGenerator = new NameGenerator(nodeNameGenerator, objectNameGenerator);

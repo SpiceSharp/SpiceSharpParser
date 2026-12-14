@@ -584,6 +584,83 @@ namespace SpiceSharpParser.IntegrationTests.Common
             Assert.True(EqualsWithTol(export, references));
         }
 
+        [Theory]
+        [InlineData(true, false, "A a", "A a")]
+        [InlineData(false, true, "A B", "a b")]
+        public void ExpandedSubcircuitPinsFollowNodeCaseSensitivity(
+            bool nodeCaseSensitive, bool entityCaseSensitive, string pins, string terminals)
+        {
+            var options = new SpiceCompileOptions();
+            options.CaseSensitivity.IsNodeNameCaseSensitive = nodeCaseSensitive;
+            options.CaseSensitivity.IsEntityNamesCaseSensitive = entityCaseSensitive;
+            var text = string.Join(Environment.NewLine,
+                "Subcircuit pin mapping",
+                "V1 in 0 1",
+                "X1 in 0 load",
+                $".SUBCKT load {pins}",
+                $"R1 {terminals} 1k",
+                ".ENDS load",
+                ".OP",
+                ".SAVE I(V1)",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(text, options);
+
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            var resistor = Assert.IsType<SpiceSharp.Components.Resistor>(result.Model.Circuit["X1.R1"]);
+            Assert.Equal(new[] { "in", "0" }, resistor.Nodes);
+            Assert.Equal(-0.001, RunOpSimulation(result.Model, "I(V1)"), 9);
+        }
+
+        [Fact]
+        public void ExpandedSubcircuitPreservesCaseDistinctGlobalNodes()
+        {
+            var options = new SpiceCompileOptions();
+            options.CaseSensitivity.IsNodeNameCaseSensitive = true;
+            var text = string.Join(Environment.NewLine,
+                "Case-sensitive global nodes",
+                ".GLOBAL VDD vdd",
+                "X1 0 load",
+                ".SUBCKT load ref",
+                "R1 VDD ref 1k",
+                "R2 vdd ref 1k",
+                ".ENDS load",
+                ".OP",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(text, options);
+
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            var first = Assert.IsType<SpiceSharp.Components.Resistor>(result.Model.Circuit["X1.R1"]);
+            var second = Assert.IsType<SpiceSharp.Components.Resistor>(result.Model.Circuit["X1.R2"]);
+            Assert.Equal(new[] { "VDD", "0" }, first.Nodes);
+            Assert.Equal(new[] { "vdd", "0" }, second.Nodes);
+        }
+
+        [Fact]
+        public void ExpandedSubcircuitProbeUsesMappedPinBeforeMatchingGlobal()
+        {
+            var options = new SpiceCompileOptions();
+            options.CaseSensitivity.IsEntityNamesCaseSensitive = true;
+            var text = string.Join(Environment.NewLine,
+                "Case-insensitive pin matching a global node",
+                ".GLOBAL a",
+                "V1 in 0 1",
+                "V2 a 0 2",
+                "X1 in 0 load",
+                ".SUBCKT load A B",
+                "R1 a b 1k",
+                ".ENDS load",
+                ".OP",
+                ".SAVE V(X1.a)",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(text, options);
+
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            Assert.Equal(1.0, RunOpSimulation(result.Model, "V(X1.a)"), 9);
+        }
+
         [Fact]
         public void SubcircuitPositive()
         {

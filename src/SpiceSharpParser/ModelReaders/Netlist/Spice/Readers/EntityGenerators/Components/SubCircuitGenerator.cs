@@ -338,7 +338,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 subCircuitDefinition,
                 pinInstanceIdentifiers,
                 context.NameGenerator.Globals,
-                context.ReaderSettings.CaseSensitivity.IsEntityNamesCaseSensitive,
+                context.ReaderSettings.CaseSensitivity.IsNodeNameCaseSensitive,
                 context.NameGenerator.Separator);
 
             var subcircuitObjectNameGenerator = context.NameGenerator.CreateChildNameGenerator(subcircuitName);

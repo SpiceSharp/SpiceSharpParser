@@ -535,7 +535,7 @@ namespace SpiceSharpParser
         {
             var nodeNameGenerator = new MainCircuitNodeNameGenerator(
                 new[] { "0" },
-                Settings.CaseSensitivity.IsEntityNamesCaseSensitive,
+                Settings.CaseSensitivity.IsNodeNameCaseSensitive,
                 ".");
 
             var objectNameGenerator = new ObjectNameGenerator(string.Empty, ".");
