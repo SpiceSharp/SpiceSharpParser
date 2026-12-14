@@ -645,6 +645,10 @@ $$
 
 > **Important:** PARAM measurements must appear **after** the measurements they reference, because results are computed in order.
 
+Each execution and each `.STEP` point starts with its own measurement results. If a
+measurement fails, a `PARAM` expression that uses it also fails, even when a circuit
+parameter has the same name. Independent measurements continue to run.
+
 #### Example 1 — Ratio of max to min
 
 ```spice
@@ -816,3 +820,4 @@ C1 OUT 0 1u
 
 - PARAM measurements must be declared **after** the measurements they reference (results are computed in declaration order, not via dependency resolution)
 - When a threshold crossing is not found in the data, the measurement returns `Success = false` and `Value = NaN` rather than raising an error
+- Missing signals and nonfinite measurement results also produce `Success = false` and `Value = NaN`. Check `ValidationResult` for details about invalid exports.

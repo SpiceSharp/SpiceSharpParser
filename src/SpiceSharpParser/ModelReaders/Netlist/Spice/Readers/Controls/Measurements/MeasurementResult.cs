@@ -16,8 +16,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
         public MeasurementResult(string name, double value, bool success, string measurementType, string simulationName)
         {
             Name = name;
-            Value = value;
-            Success = success;
+            Success = success && !double.IsNaN(value) && !double.IsInfinity(value);
+            Value = Success ? value : double.NaN;
             MeasurementType = measurementType;
             SimulationName = simulationName;
         }
@@ -28,7 +28,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
         public string Name { get; }
 
         /// <summary>
-        /// Gets the computed measurement value.
+        /// Gets the computed measurement value, or NaN on failure.
         /// </summary>
         public double Value { get; }
 

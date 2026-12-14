@@ -52,6 +52,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// </returns>
         public override double Extract()
         {
+            if (!ExportRealImpl.IsValid)
+            {
+                if (ExceptionsEnabled)
+                {
+                    throw new SpiceSharpParserException($"Property export {Name} is invalid");
+                }
+
+                return double.NaN;
+            }
+
             return ExportRealImpl.Value;
         }
     }

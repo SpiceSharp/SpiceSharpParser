@@ -18,6 +18,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice
     /// </summary>
     public class SpiceSharpModel : ISpiceSharpModel
     {
+        private readonly Dictionary<ISimulationWithEvents, List<MeasurementResult>> _currentMeasurements = new();
+
         public SpiceSharpModel(Circuit circuit, string title)
         {
             Circuit = circuit ?? throw new System.ArgumentNullException(nameof(circuit));
@@ -74,6 +76,20 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice
         /// Each key is the measurement name, and the list contains one result per simulation (sweep point).
         /// </summary>
         public ConcurrentDictionary<string, List<MeasurementResult>> Measurements { get; } = new ConcurrentDictionary<string, List<MeasurementResult>>();
+
+        // Both .MEAS and .MEASURE register against the same simulation while reading the netlist.
+        // Keep their ordered dependencies separate from the published history of all runs.
+        internal List<MeasurementResult> GetCurrentMeasurements(ISimulationWithEvents simulation)
+        {
+            if (!_currentMeasurements.TryGetValue(simulation, out var results))
+            {
+                results = new List<MeasurementResult>();
+                _currentMeasurements.Add(simulation, results);
+                simulation.EventBeforeExecute += (_, _) => results.Clear();
+            }
+
+            return results;
+        }
 
         /// <summary>
         /// Gets the Fourier analysis results from .FOUR statements.

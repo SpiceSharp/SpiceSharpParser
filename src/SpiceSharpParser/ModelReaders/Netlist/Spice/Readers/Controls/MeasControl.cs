@@ -102,137 +102,90 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
 
         private void SetupMeasurement(MeasurementTemplate definition, ISimulationWithEvents simulation, IReadingContext context, bool stepped)
         {
-            // Create exports for the signal(s) being measured
-            Export primaryExport = null;
-            Export findExport = null;
-
+            var current = context.Result.GetCurrentMeasurements(simulation);
+            Func<MeasurementResult> compute;
             if (definition.Type == MeasType.Param)
             {
-                // PARAM measurements don't need exports - computed from other measurements
-                simulation.EventAfterExecute += (_, __) =>
+                compute = () => ComputeParamMeasurement(definition, simulation, context, current);
+            }
+            else
+            {
+                var primarySignal = GetPrimarySignalParameter(definition);
+                var secondarySignal = definition.Type switch
                 {
-                    ComputeParamMeasurement(definition, simulation, context);
+                    MeasType.FindWhen => definition.FindSignal,
+                    MeasType.Deriv when definition.WhenSignal != null => definition.Signal,
+                    MeasType.TrigTarg => definition.TargSignal,
+                    _ => null,
                 };
-                return;
-            }
 
-            // Determine which signal parameter to use for the primary data collection
-            Parameter signalParam = GetPrimarySignalParameter(definition);
-
-            if (signalParam != null)
-            {
-                primaryExport = GenerateExport(signalParam, context, simulation);
-            }
-
-            if (definition.Type == MeasType.FindWhen && definition.FindSignal != null)
-            {
-                findExport = GenerateExport(definition.FindSignal, context, simulation);
-            }
-
-            // For DERIV with WHEN, collect the derivative signal separately
-            if (definition.Type == MeasType.Deriv && definition.WhenSignal != null && definition.Signal != null)
-            {
-                findExport = GenerateExport(definition.Signal, context, simulation);
-            }
-
-            // For TRIG/TARG, we might need separate exports for trigger and target signals
-            Export trigExport = null;
-            Export targExport = null;
-
-            if (definition.Type == MeasType.TrigTarg)
-            {
-                if (definition.TrigSignal != null)
+                var primary = primarySignal == null ? null : GenerateExport(primarySignal, context, simulation);
+                var secondary = secondarySignal == null ? null : GenerateExport(secondarySignal, context, simulation);
+                var evaluator = new MeasurementEvaluator(definition);
+                Exception exportError = null;
+                simulation.EventBeforeExecute += (_, _) =>
                 {
-                    trigExport = GenerateExport(definition.TrigSignal, context, simulation);
-                }
+                    evaluator.Clear();
+                    exportError = null;
+                };
 
-                if (definition.TargSignal != null && definition.TargSignal != definition.TrigSignal)
+                simulation.EventExportData += (_, _) =>
                 {
-                    targExport = GenerateExport(definition.TargSignal, context, simulation);
-                }
-                else
-                {
-                    targExport = trigExport;
-                }
-            }
-
-            Func<MeasurementResult> compute;
-            if (definition.Type == MeasType.TrigTarg)
-            {
-                var trigData = new List<(double X, double Y)>();
-                var targData = new List<(double X, double Y)>();
-
-                simulation.EventExportData += (_, __) =>
-                {
-                    double x = GetIndependentVariable(simulation);
-                    if (trigExport != null)
+                    if (exportError != null || primary == null || (secondarySignal != null && secondary == null))
                     {
-                        try { trigData.Add((x, trigExport.Extract())); }
-                        catch { trigData.Add((x, double.NaN)); }
+                        return;
                     }
 
-                    if (targExport != null && targExport != trigExport)
+                    double x = GetIndependentVariable(simulation);
+                    try
                     {
-                        try { targData.Add((x, targExport.Extract())); }
-                        catch { targData.Add((x, double.NaN)); }
+                        evaluator.CollectDataPoint(x, primary.Extract());
+                        if (secondary != null)
+                        {
+                            evaluator.CollectFindDataPoint(x, secondary.Extract());
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        // Remember the first failure instead of retrying an invalid export at every sample.
+                        exportError = ex;
                     }
                 };
 
                 compute = () =>
                 {
-                    var data = trigExport == targExport ? trigData : targData;
-
-                    double? trigX = MeasurementEvaluator.FindCrossing(
-                        trigData, definition.TrigVal, definition.TrigEdge, definition.TrigEdgeNumber, definition.TrigTd, null, null);
-                    double? targX = MeasurementEvaluator.FindCrossing(
-                        data, definition.TargVal, definition.TargEdge, definition.TargEdgeNumber, definition.TargTd, null, null);
-
-                    bool found = trigX.HasValue && targX.HasValue;
-                    double delay = found ? targX.Value - trigX.Value : double.NaN;
-                    return new MeasurementResult(definition.Name, delay, found, "TRIG_TARG", simulation.Name);
-                };
-            }
-            else
-            {
-                var evaluator = new MeasurementEvaluator(definition);
-                simulation.EventExportData += (_, __) =>
-                {
-                    double x = GetIndependentVariable(simulation);
-
-                    if (primaryExport != null)
+                    if (exportError != null)
                     {
-                        try { evaluator.CollectDataPoint(x, primaryExport.Extract()); }
-                        catch { evaluator.CollectDataPoint(x, double.NaN); }
+                        return EvaluationFailure(context, definition, simulation.Name, exportError);
                     }
 
-                    if (findExport != null)
+                    if (stepped)
                     {
-                        try { evaluator.CollectFindDataPoint(x, findExport.Extract()); }
-                        catch { evaluator.CollectFindDataPoint(x, double.NaN); }
+                        definition.EvaluateQualifiers(context.EvaluationContext.GetSimulationContext(simulation).Evaluator);
                     }
-                };
 
-                compute = () => evaluator.ComputeResult(simulation.Name);
+                    return evaluator.ComputeResult(simulation.Name);
+                };
             }
 
             simulation.EventAfterExecute += (_, _) =>
             {
-                // Collection uses only the signals. Resolve qualifiers when consuming this run's samples.
-                if (stepped)
+                MeasurementResult result;
+                try
                 {
-                    try
-                    {
-                        var evaluator = context.EvaluationContext.GetSimulationContext(simulation).Evaluator;
-                        definition.EvaluateQualifiers(evaluator);
-                    }
-                    catch (SpiceSharpParserException ex)
-                    {
-                        ReportEvaluationFailure(context, definition, simulation.Name, ex);
-                        return;
-                    }
+                    result = compute();
+                }
+                catch (SpiceSharpParserException ex)
+                {
+                    result = EvaluationFailure(context, definition, simulation.Name, ex);
                 }
 
-                AddMeasurementResult(context, compute());
+                current.Add(result);
+                var history = context.Result.Measurements.GetOrAdd(result.Name, _ => new List<MeasurementResult>());
+                lock (history)
+                {
+                    history.Add(result);
+                }
             };
         }
 
@@ -240,6 +193,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
         {
             switch (definition.Type)
             {
+                case MeasType.TrigTarg:
+                    return definition.TrigSignal;
                 case MeasType.When:
                     return definition.WhenSignal;
                 case MeasType.FindWhen:
@@ -293,59 +248,35 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             return 0;
         }
 
-        private static void AddMeasurementResult(IReadingContext context, MeasurementResult result)
+        private static MeasurementResult ComputeParamMeasurement(
+            MeasurementDefinition definition,
+            ISimulationWithEvents simulation,
+            IReadingContext context,
+            IEnumerable<MeasurementResult> current)
         {
-            context.Result.Measurements.AddOrUpdate(
-                result.Name,
-                _ => new List<MeasurementResult> { result },
-                (_, list) =>
-                {
-                    lock (list)
-                    {
-                        list.Add(result);
-                    }
-
-                    return list;
-                });
-        }
-
-        private static void ComputeParamMeasurement(MeasurementDefinition definition, ISimulationWithEvents simulation, IReadingContext context)
-        {
-            string simulationName = simulation.Name;
-            try
+            var simContext = context.EvaluationContext.GetSimulationContext(simulation);
+            var local = simContext.CreateChildContext(string.Empty, false);
+            local.CircuitContext = simContext.CircuitContext;
+            foreach (var result in current)
             {
-                // Earlier results are local to this PARAM expression and must not overwrite circuit parameters.
-                var simContext = context.EvaluationContext.GetSimulationContext(simulation);
-                var local = simContext.CreateChildContext(string.Empty, false);
-                local.CircuitContext = simContext.CircuitContext;
-                foreach (var kvp in context.Result.Measurements)
+                // A failed measurement still shadows a circuit parameter of the same name.
+                // Leave it undefined so only expressions that reference it fail.
+                local.Arguments.Remove(result.Name);
+                if (result.Success)
                 {
-                    var results = kvp.Value;
-
-                    // Find the latest result for this simulation name
-                    MeasurementResult matchingResult = null;
-                    lock (results)
-                    {
-                        matchingResult = results.LastOrDefault(r => r.SimulationName == simulationName);
-                    }
-
-                    if (matchingResult != null && matchingResult.Success)
-                    {
-                        local.SetParameter(kvp.Key, matchingResult.Value);
-                    }
+                    local.SetParameter(result.Name, result.Value);
                 }
+                else
+                {
+                    local.Parameters.Remove(result.Name);
+                }
+            }
 
-                double value = local.Evaluator.EvaluateDouble(definition.ParamExpression);
-                var result = new MeasurementResult(definition.Name, value, true, "PARAM", simulationName);
-                AddMeasurementResult(context, result);
-            }
-            catch (Exception ex)
-            {
-                ReportEvaluationFailure(context, definition, simulationName, ex);
-            }
+            double value = local.Evaluator.EvaluateDouble(definition.ParamExpression);
+            return new MeasurementResult(definition.Name, value, true, "PARAM", simulation.Name);
         }
 
-        private static void ReportEvaluationFailure(IReadingContext context, MeasurementDefinition definition, string simulationName, Exception error)
+        private static MeasurementResult EvaluationFailure(IReadingContext context, MeasurementDefinition definition, string simulationName, Exception error)
         {
             string type = definition.Type switch
             {
@@ -359,10 +290,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
             {
                 context.Result.ValidationResult.AddError(
                     ValidationEntrySource.Reader,
-                    $".MEAS {type} '{definition.Name}': Expression evaluation failed in {simulationName} — {error.Message}");
+                    $".MEAS {type} '{definition.Name}' failed in {simulationName} — {error.Message}");
             }
 
-            AddMeasurementResult(context, new MeasurementResult(definition.Name, double.NaN, false, type, simulationName));
+            return new MeasurementResult(definition.Name, double.NaN, false, type, simulationName);
         }
 
         // Signals are needed to create exports at read time. Keep the numeric expressions

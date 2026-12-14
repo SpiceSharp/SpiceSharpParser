@@ -1148,6 +1148,150 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         // Group N: Error Handling & Edge Cases
         // =====================================================================
 
+        [Theory]
+        [InlineData("1k 4k", 0)]
+        [InlineData("4k 1k", 1)]
+        public void FailedMeasurementShadowsCircuitParameterInDependentExpressions(string steps, int successfulStep)
+        {
+            var model = GetSpiceSharpModel(
+                "A failed crossing must not fall back to a circuit parameter",
+                ".PARAM hit=123",
+                "V1 in 0 1",
+                "R1 in out {r}",
+                "R2 out 0 1k",
+                $".STEP PARAM r LIST {steps}",
+                ".DC V1 0 3 1",
+                ".MEASURE DC hit WHEN V(out)=1 RISE=1",
+                ".MEAS DC doubled PARAM='hit*2'",
+                ".MEASURE DC chained PARAM='doubled+1'",
+                ".MEAS DC independent PARAM='r/1000'",
+                ".END");
+
+            RunSimulations(model);
+
+            int failedStep = 1 - successfulStep;
+            Assert.Equal(4, model.Measurements["doubled"][successfulStep].Value, 10);
+            Assert.Equal(5, model.Measurements["chained"][successfulStep].Value, 10);
+            foreach (string name in new[] { "hit", "doubled", "chained" })
+            {
+                var failed = model.Measurements[name][failedStep];
+                Assert.False(failed.Success);
+                Assert.True(double.IsNaN(failed.Value));
+            }
+
+            Assert.Equal(4, model.Measurements["independent"][failedStep].Value, 10);
+        }
+
+        [Fact]
+        public void RepeatedExecutionDoesNotResolveForwardReferencesFromHistory()
+        {
+            var model = GetSpiceSharpModel(
+                "A later measurement is unavailable at the start of every execution",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".DC V1 0 2 1",
+                ".MEAS DC early PARAM='later*2'",
+                ".MEAS DC later MAX V(in)",
+                ".MEAS DC correct PARAM='later*2'",
+                ".MEAS DC second WHEN V(in)=1 RISE=2",
+                ".MEAS DC dependent PARAM='second+1'",
+                ".END");
+
+            RunSimulations(model);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Measurements["early"].Count);
+            Assert.All(model.Measurements["early"], r => Assert.False(r.Success));
+            Assert.Equal(new[] { 4.0, 4.0 }, model.Measurements["correct"].Select(r => r.Value));
+            Assert.All(model.Measurements["second"], r => Assert.False(r.Success));
+            Assert.All(model.Measurements["dependent"], r => Assert.False(r.Success));
+        }
+
+        [Theory]
+        [InlineData("MAX V(missing)", "MAX")]
+        [InlineData("MIN V(missing)", "MIN")]
+        [InlineData("PP V(missing)", "PP")]
+        [InlineData("AVG V(missing)", "AVG")]
+        [InlineData("RMS I(Vmissing)", "RMS")]
+        [InlineData("INTEG V(missing) FROM=1 TO=1", "INTEG")]
+        [InlineData("FIND V(missing) AT=1", "FIND_AT")]
+        [InlineData("FIND V(missing) WHEN V(in)=1", "FIND_WHEN")]
+        [InlineData("DERIV V(missing) WHEN V(in)=1", "DERIV")]
+        [InlineData("WHEN V(missing)=1", "WHEN")]
+        [InlineData("TRIG V(in) VAL=1 TARG V(missing) VAL=2", "TRIG_TARG")]
+        [InlineData("MAX @missing[i]", "MAX")]
+        public void MissingSignalFailsMeasurementAndItsDependents(string specification, string type)
+        {
+            var model = GetSpiceSharpModel(
+                "Missing signals cannot produce measurements",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".DC V1 0 2 1",
+                $".MEAS DC missingvalue {specification}",
+                ".MEAS DC doubled PARAM='missingvalue*2'",
+                ".MEAS DC valid MAX V(in)",
+                ".END");
+
+            RunSimulations(model);
+
+            var missing = Assert.Single(model.Measurements["missingvalue"]);
+            Assert.Equal(type, missing.MeasurementType);
+            Assert.False(missing.Success);
+            Assert.True(double.IsNaN(missing.Value));
+            var doubled = Assert.Single(model.Measurements["doubled"]);
+            Assert.False(doubled.Success);
+            Assert.True(double.IsNaN(doubled.Value));
+            AssertMeasurement(model, "valid", 2);
+        }
+
+        [Fact]
+        public void NonFiniteSamplesCannotProduceExtremaOrASinglePointIntegral()
+        {
+            var model = GetSpiceSharpModel(
+                "Zero differential voltage has negative infinite dB magnitude",
+                "V1 in 0 AC 1",
+                "R1 in 0 1k",
+                ".AC LIN 3 1 3",
+                ".MEAS AC high MAX VDB(in,in)",
+                ".MEAS AC low MIN VDB(in,in)",
+                ".MEAS AC area INTEG VDB(in,in) FROM=2 TO=2",
+                ".MEAS AC valid MAX VDB(in)",
+                ".END");
+
+            RunSimulations(model);
+
+            foreach (string name in new[] { "high", "low", "area" })
+            {
+                var result = Assert.Single(model.Measurements[name]);
+                Assert.False(result.Success);
+                Assert.True(double.IsNaN(result.Value));
+            }
+
+            AssertMeasurement(model, "valid", 0);
+        }
+
+        [Fact]
+        public void NonFiniteParamResultFailsAndCannotBeUsedInAComparison()
+        {
+            var model = GetSpiceSharpModel(
+                "Overflow in a measurement expression",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".OP",
+                ".MEAS OP overflow PARAM='1e200*1e200'",
+                ".MEAS OP comparison PARAM='overflow>1'",
+                ".END");
+
+            RunSimulations(model);
+
+            foreach (string name in new[] { "overflow", "comparison" })
+            {
+                var result = Assert.Single(model.Measurements[name]);
+                Assert.False(result.Success);
+                Assert.True(double.IsNaN(result.Value));
+            }
+        }
+
         [Fact]
         public void MeasNoCrossingReturnsFailure()
         {

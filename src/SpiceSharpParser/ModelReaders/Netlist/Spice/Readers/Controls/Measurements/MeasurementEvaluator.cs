@@ -26,6 +26,12 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             Definition = definition ?? throw new ArgumentNullException(nameof(definition));
         }
 
+        internal void Clear()
+        {
+            _data.Clear();
+            _findData.Clear();
+        }
+
         /// <summary>
         /// Collects a data point for the primary signal.
         /// </summary>
@@ -37,10 +43,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
         }
 
         /// <summary>
-        /// Collects a data point for the FIND signal (used in FIND/WHEN measurements).
+        /// Collects a data point for the secondary signal in FIND, DERIV or TRIG/TARG.
         /// </summary>
         /// <param name="x">The independent variable.</param>
-        /// <param name="y">The FIND signal value at x.</param>
+        /// <param name="y">The secondary signal value at x.</param>
         public void CollectFindDataPoint(double x, double y)
         {
             _findData.Add((x, y));
@@ -56,8 +62,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             switch (Definition.Type)
             {
                 case MeasType.TrigTarg:
-                    // TrigTarg is handled inline in MeasControl — should not reach here
-                    return new MeasurementResult(Definition.Name, double.NaN, false, "TRIG_TARG", simulationName);
+                    return ComputeTrigTarg(simulationName);
                 case MeasType.When:
                     return ComputeWhen(simulationName);
                 case MeasType.FindWhen:
@@ -109,6 +114,10 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 double y0 = data[i - 1].Y;
                 double y1 = data[i].Y;
                 onInitialThreshold = onInitialThreshold && y0 == threshold;
+                if (!IsFinite(y0) || !IsFinite(y1))
+                {
+                    continue;
+                }
 
                 // Count arrivals at the threshold. A trace starting there has only a departure.
                 bool rising = (y0 < threshold && y1 >= threshold) || (onInitialThreshold && y1 > threshold);
@@ -211,7 +220,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             return previous.Y + fraction * (current.Y - previous.Y);
         }
 
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+
         private List<(double X, double Y)> GetWindowedData(List<(double X, double Y)> data)
+        {
+            var window = ClipToWindow(data);
+            // Do not ignore holes in a measurement or interpolate across a missing sample.
+            return window.Exists(point => !IsFinite(point.Y)) ? new List<(double X, double Y)>() : window;
+        }
+
+        private List<(double X, double Y)> ClipToWindow(List<(double X, double Y)> data)
         {
             if (data.Count == 0 || (!Definition.From.HasValue && !Definition.To.HasValue))
             {
@@ -254,8 +272,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             return result;
         }
 
-        // Note: TrigTarg measurements are handled inline in MeasControl.SetupMeasurement()
-        // because they may require separate data collection for trigger and target signals.
+        private MeasurementResult ComputeTrigTarg(string simulationName)
+        {
+            var target = Definition.TargSignal == null ? _data : _findData;
+            double? trigX = FindCrossing(_data, Definition.TrigVal, Definition.TrigEdge, Definition.TrigEdgeNumber, Definition.TrigTd, null, null);
+            double? targX = FindCrossing(target, Definition.TargVal, Definition.TargEdge, Definition.TargEdgeNumber, Definition.TargTd, null, null);
+            bool found = trigX.HasValue && targX.HasValue;
+            double delay = found ? targX.Value - trigX.Value : double.NaN;
+            return new MeasurementResult(Definition.Name, delay, found, "TRIG_TARG", simulationName);
+        }
 
         private MeasurementResult ComputeWhen(string simulationName)
         {
@@ -278,8 +303,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             }
 
             // Interpolate the FIND signal at the crossing x-value
-            var findSource = _findData.Count > 0 ? _findData : _data;
-            double value = InterpolateY(findSource, crossX.Value);
+            double value = InterpolateY(_findData, crossX.Value);
             return new MeasurementResult(Definition.Name, value, true, "FIND_WHEN", simulationName);
         }
 
@@ -307,7 +331,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 return new MeasurementResult(Definition.Name, double.NaN, false, "MIN", simulationName);
             }
 
-            double min = double.MaxValue;
+            double min = windowed[0].Y;
             foreach (var point in windowed)
             {
                 if (point.Y < min)
@@ -327,7 +351,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 return new MeasurementResult(Definition.Name, double.NaN, false, "MAX", simulationName);
             }
 
-            double max = double.MinValue;
+            double max = windowed[0].Y;
             foreach (var point in windowed)
             {
                 if (point.Y > max)
@@ -409,8 +433,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
                 return new MeasurementResult(Definition.Name, double.NaN, false, "PP", simulationName);
             }
 
-            double min = double.MaxValue;
-            double max = double.MinValue;
+            double min = windowed[0].Y;
+            double max = windowed[0].Y;
             foreach (var point in windowed)
             {
                 if (point.Y < min) min = point.Y;
@@ -463,7 +487,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measureme
             }
 
             // Use _findData for the derivative signal when WHEN is used, otherwise _data
-            var derivData = _findData.Count > 0 ? _findData : _data;
+            var derivData = Definition.WhenSignal != null ? _findData : _data;
             var windowed = GetWindowedData(derivData);
 
             if (windowed.Count < 2)
