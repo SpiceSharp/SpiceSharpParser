@@ -261,11 +261,31 @@ namespace SpiceSharpParser.Tests.Parsers
         [Theory]
         [InlineData("1&0")]
         [InlineData("1&&0")]
+        [InlineData("a&&b")]
+        [InlineData("a&& b")]
+        [InlineData("a &&b")]
+        [InlineData("a && b")]
+        [InlineData("a & b")]
+        [InlineData("flag_1&&0")]
         public void When_AndOperatorIsParsed_Expect_AndNode(string expression)
         {
             var node = Parser.Parse(Lexer.FromString(expression), true);
 
             Assert.Equal(NodeTypes.And, node.NodeType);
+        }
+
+        [Fact]
+        public void CompactAndPreservesAmpersandsInIdentifiersAndProbeNames()
+        {
+            var node = Parser.Parse(Lexer.FromString("a&b&&V(out&&sense)"));
+
+            Assert.Equal(Node.And(Node.Variable("a&b"), Node.Voltage("out&&sense")), node);
+        }
+
+        [Fact]
+        public void CompactAndRequiresARightOperand()
+        {
+            Assert.Throws<ParserException>(() => Parser.Parse(Lexer.FromString("a&&")));
         }
 
         [Theory]

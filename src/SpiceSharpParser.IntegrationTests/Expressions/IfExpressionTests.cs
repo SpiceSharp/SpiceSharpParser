@@ -4,6 +4,30 @@ namespace SpiceSharpParser.IntegrationTests.Expressions
 {
     public class IfExpressionTests : BaseTests
     {
+        [Theory]
+        [InlineData(0, 0, 300)]
+        [InlineData(0, 1, 300)]
+        [InlineData(1, 0, 300)]
+        [InlineData(1, 1, 200)]
+        public void CompactLogicalAndSelectsResistance(int a, int b, double resistance)
+        {
+            var model = GetSpiceSharpModel(
+                "Compact logical AND in a resistor expression",
+                "V1 in 0 1",
+                $".PARAM a={a} b={b}",
+                "R1 in 0 {a&&b ? 200 : 300}",
+                ".OP",
+                ".PRINT OP I(V1)",
+                ".END");
+
+            Assert.False(model.ValidationResult.HasError);
+            RunSimulations(model);
+
+            var print = Assert.Single(model.Prints);
+            var row = Assert.Single(print.Rows);
+            Assert.Equal(-1.0 / resistance, Assert.Single(row.Columns), 12);
+        }
+
         [Fact]
         public void WhenIfUsedInExpression()
         {

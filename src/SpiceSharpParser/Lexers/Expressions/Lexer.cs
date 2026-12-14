@@ -213,7 +213,8 @@ namespace SpiceSharpParser.Lexers.Expressions
                         letter >= 'A' && letter <= 'Z' ||
                         letter >= '0' && letter <= '9' ||
                         letter == '_' ||
-                        letter == '&'))
+                        // A single '&' can be part of a name. Leave '&&' for the next token.
+                        letter == '&' && (Index + 1 == _expression.Length || _expression[Index + 1] != '&')))
                         Continue();
                     break;
 
