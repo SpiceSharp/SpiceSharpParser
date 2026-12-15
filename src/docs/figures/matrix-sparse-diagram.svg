@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="354" viewBox="0 0 800 354" role="img" aria-labelledby="title description">
+<title id="title">Two ways to reach the same sparse entry</title>
+<desc id="description">Row 2 visits columns 1, 2 and 5. Column 2 visits rows 1, 2 and 4. Both paths visit the same stored entry at row 2, column 2.</desc>
+<rect width="800" height="354" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two ways to reach the same sparse entry</text>
+<text x="93.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">1</text>
+<text x="48.00" y="111.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">1</text>
+<rect x="74" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="81" y="94" width="24" height="24" rx="4" fill="#17324d" stroke="none"/>
+<rect x="116" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="123" y="94" width="24" height="24" rx="4" fill="#087e83" stroke="none"/>
+<rect x="158" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="200" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="242" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="135.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">2</text>
+<text x="48.00" y="153.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">2</text>
+<rect x="74" y="129" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="81" y="136" width="24" height="24" rx="4" fill="#087e83" stroke="none"/>
+<rect x="116" y="129" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="123" y="136" width="24" height="24" rx="4" fill="#b65324" stroke="none"/>
+<rect x="158" y="129" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="200" y="129" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="242" y="129" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="249" y="136" width="24" height="24" rx="4" fill="#087e83" stroke="none"/>
+<text x="177.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">3</text>
+<text x="48.00" y="195.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">3</text>
+<rect x="74" y="171" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="116" y="171" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="158" y="171" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="200" y="171" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="242" y="171" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="249" y="178" width="24" height="24" rx="4" fill="#17324d" stroke="none"/>
+<text x="219.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">4</text>
+<text x="48.00" y="237.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">4</text>
+<rect x="74" y="213" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="116" y="213" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="123" y="220" width="24" height="24" rx="4" fill="#087e83" stroke="none"/>
+<rect x="158" y="213" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="200" y="213" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="242" y="213" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="261.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">5</text>
+<text x="48.00" y="279.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">5</text>
+<rect x="74" y="255" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="116" y="255" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="158" y="255" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="165" y="262" width="24" height="24" rx="4" fill="#17324d" stroke="none"/>
+<rect x="200" y="255" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<rect x="242" y="255" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="169.00" y="328.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">8 of 25 entries allocated</text>
+<path d="M317.00,63.00 L317.00,321.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="387.00" y="181.00" text-anchor="end" font-size="15" font-weight="700" fill="#17324d">Row 2</text>
+<text x="566.00" y="72.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Column 2</text>
+<path d="M489.00,176.00 L508.00,176.00" stroke="#425d72" stroke-width="2"/>
+<polygon points="517,176 508.00,181.00 508.00,171.00" fill="#425d72"/>
+<path d="M615.00,176.00 L634.00,176.00" stroke="#425d72" stroke-width="2"/>
+<polygon points="643,176 634.00,181.00 634.00,171.00" fill="#425d72"/>
+<path d="M566.00,130.00 L566.00,142.00" stroke="#425d72" stroke-width="2"/>
+<polygon points="566,151 561.00,142.00 571.00,142.00" fill="#425d72"/>
+<path d="M566.00,201.00 L566.00,213.00" stroke="#425d72" stroke-width="2"/>
+<polygon points="566,222 561.00,213.00 571.00,213.00" fill="#425d72"/>
+<rect x="522" y="85" width="88" height="42" rx="6" fill="#087e83" stroke="none"/>
+<text x="566.00" y="112.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">(1, 2)</text>
+<rect x="397" y="155" width="88" height="42" rx="6" fill="#087e83" stroke="none"/>
+<text x="441.00" y="182.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">(2, 1)</text>
+<rect x="522" y="155" width="88" height="42" rx="6" fill="#b65324" stroke="none"/>
+<text x="566.00" y="182.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">(2, 2)</text>
+<rect x="647" y="155" width="88" height="42" rx="6" fill="#087e83" stroke="none"/>
+<text x="691.00" y="182.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">(2, 5)</text>
+<rect x="522" y="225" width="88" height="42" rx="6" fill="#087e83" stroke="none"/>
+<text x="566.00" y="252.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">(4, 2)</text>
+<text x="566.00" y="317.00" text-anchor="middle" font-size="16" font-weight="700" fill="#b65324">One entry shared by both paths</text>
+</g>
+</svg>

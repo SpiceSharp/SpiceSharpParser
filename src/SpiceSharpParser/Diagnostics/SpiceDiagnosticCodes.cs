@@ -9,7 +9,7 @@ namespace SpiceSharpParser.Diagnostics
     public static class SpiceDiagnosticCodes
     {
         private const string DocumentationUrl =
-            "https://github.com/SpiceSharp/SpiceSharpParser/blob/main/docs/diagnostics.md#";
+            "https://github.com/SpiceSharp/SpiceSharpParser/blob/main/src/docs/diagnostics.md#";
 
         public const string LexerError = "SSP1000";
         public const string ParserError = "SSP1100";

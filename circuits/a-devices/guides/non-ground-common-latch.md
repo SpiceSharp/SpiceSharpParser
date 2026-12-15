@@ -1,6 +1,6 @@
 # SRFLOP Non-ground-common Guide
 
-Circuit: [`../non-ground-common-latch.cir`](../non-ground-common-latch.cir)
+[`non-ground-common-latch.cir`](../non-ground-common-latch.cir) · [Run the example](README.md#running-an-example) · [Latch state](../../../src/docs/articles/a-devices.md#sr-flip-flop-state)
 
 ## What Is an SR Latch?
 
@@ -48,7 +48,8 @@ create active global-ground connections, not unused terminals.
 - `absolute_q_after_set = V(q)` is approximately 6 V because common itself is
   at 1 V.
 
-This distinction is the key lesson: A-device levels are common-relative.
+Use a [differential voltage export](../../../src/docs/articles/save.md#signal-expressions)
+such as `V(q,common)` to compare the output with its local logic levels.
 
 ## Useful Changes
 

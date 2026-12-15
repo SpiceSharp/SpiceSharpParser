@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476" role="img" aria-labelledby="title description">
+<title id="title">An AC sweep in the complex plane</title>
+<desc id="description">As frequency increases, the output moves from 1 + j0 through 0.5 − j0.5 towards zero. The radius from the origin gives the magnitude.</desc>
+<rect width="800" height="476" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">An AC sweep in the complex plane</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Imaginary part of V(OUT) in volts</text>
+<path d="M90.00,412.00 L758.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="417.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−0.5</text>
+<path d="M90.00,328.50 L758.00,328.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="333.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−0.375</text>
+<path d="M90.00,245.00 L758.00,245.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="250.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−0.25</text>
+<path d="M90.00,161.50 L758.00,161.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="166.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−0.125</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,78.00 L90.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="436.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M257.00,78.00 L257.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="257.00" y="436.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.25</text>
+<path d="M424.00,78.00 L424.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="436.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M591.00,78.00 L591.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="591.00" y="436.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.75</text>
+<path d="M758.00,78.00 L758.00,412.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="436.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1</text>
+<polyline points="757.97,82.20 757.96,83.28 757.93,84.65 757.90,86.37 757.83,88.54 757.74,91.27 757.58,94.70 757.34,99.01 756.95,104.44 756.34,111.26 755.37,119.81 753.85,130.51 751.44,143.87 747.66,160.45 741.77,180.87 732.63,205.69 718.67,235.25 697.73,269.38 667.27,306.86 624.79,344.91 568.93,378.92 500.90,403.03 425.40,412.00 349.75,403.64 281.35,380.01 225.01,346.25 182.05,308.25 151.19,270.70 129.96,236.42 115.78,206.68 106.50,181.69 100.51,161.12 96.67,144.41 94.22,130.95 92.67,120.16 91.69,111.53 91.07,104.66 90.67,99.19 90.42,94.84 90.27,91.38 90.17,88.63 90.11,86.44 90.07,84.71 90.04,83.33 90.03,82.23 90.01,80.67 90.00,79.34 90.00,78.34 90.00,78.11" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="757.97" cy="82.20" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.96" cy="83.28" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.93" cy="84.65" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.90" cy="86.37" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.83" cy="88.54" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.74" cy="91.27" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.58" cy="94.70" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="757.34" cy="99.01" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="756.95" cy="104.44" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="756.34" cy="111.26" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="755.37" cy="119.81" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="753.85" cy="130.51" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="751.44" cy="143.87" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="747.66" cy="160.45" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="741.77" cy="180.87" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="732.63" cy="205.69" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="718.67" cy="235.25" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="697.73" cy="269.38" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="667.27" cy="306.86" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="624.79" cy="344.91" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="568.93" cy="378.92" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="500.90" cy="403.03" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="425.40" cy="412.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="349.75" cy="403.64" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="281.35" cy="380.01" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="225.01" cy="346.25" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="182.05" cy="308.25" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="151.19" cy="270.70" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="129.96" cy="236.42" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="115.78" cy="206.68" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="106.50" cy="181.69" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="100.51" cy="161.12" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="96.67" cy="144.41" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="94.22" cy="130.95" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="92.67" cy="120.16" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="91.69" cy="111.53" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="91.07" cy="104.66" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.67" cy="99.19" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.42" cy="94.84" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.27" cy="91.38" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.17" cy="88.63" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.11" cy="86.44" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.07" cy="84.71" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.04" cy="83.33" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.03" cy="82.23" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.02" cy="81.36" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.01" cy="80.67" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.01" cy="80.12" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="79.68" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="79.34" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="79.06" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.84" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.67" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.53" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.42" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.34" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.27" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.21" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.17" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.13" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="78.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<path d="M90.00,78.00 L424.00,412.00" stroke="#b65324" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="424.00" cy="412.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="436.00" y="387.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">159 Hz cutoff</text>
+<text x="424.00" y="224.96" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">0.707 V at −45°</text>
+<text x="156.80" y="108.06" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">1 MHz</text>
+<text x="731.28" y="108.06" text-anchor="end" font-size="15" font-weight="700" fill="#17324d">1 Hz</text>
+<path d="M530.88,138.12 L326.12,138.12" stroke="#425d72" stroke-width="2"/>
+<polygon points="317.12,138.12 326.12,133.12 326.12,143.12" fill="#425d72"/>
+<text x="424.00" y="126.12" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">Increasing frequency</text>
+<text x="424.00" y="461.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Real part of V(OUT) in volts</text>
+</g>
+</svg>

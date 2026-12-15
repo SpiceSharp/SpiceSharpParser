@@ -147,14 +147,15 @@ base-emitter rating before raising the supply or changing the timing network.
 
 ## Running and Testing
 
-Compile with `SpiceCompiler.CompileFile(...)`, run the transient simulation,
-and inspect both collector voltages and LED currents. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/astable-led-flasher/astable-led-flasher.cir"
 ```
 
+Compare `period_q1` and `period_q2` after startup. The
+[crossing measurements](../../../../src/docs/articles/meas-timing.md#trigtarg--timing-measurements)
+use later edges to avoid the initial transient.
 
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

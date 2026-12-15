@@ -143,12 +143,15 @@ coil tolerance, transistor current and power ratings, and logic compatibility.
 
 ## Running and Testing
 
-Compile the netlist with `SpiceCompiler.CompileFile(...)`, execute the returned
-transient simulation, and inspect the measurements and saved waveforms. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/bjt-relay-driver/bjt-relay-driver.cir"
 ```
+
+Compare `coil_on_current` with `flyback_peak_current` as the transistor
+switches off. The [inductor model](../../../../src/docs/articles/inductor.md)
+explains why that current continues through the diode.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

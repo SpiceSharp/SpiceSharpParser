@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="356" viewBox="0 0 800 356" role="img" aria-labelledby="title description">
+<title id="title">Two checks before time advances</title>
+<desc id="description">Propose a step. Solve at the candidate time and check the estimated integration error. Failure at either check leads to a shorter retry from the same accepted state.</desc>
+<rect width="800" height="356" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two checks before time advances</text>
+<rect x="30.0" y="72" width="222" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="141.00" y="97.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Propose a time</text>
+<text x="141.00" y="120.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Last accepted time + h</text>
+<rect x="289.0" y="72" width="222" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="400.00" y="97.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Newton solve</text>
+<text x="400.00" y="120.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Did it converge?</text>
+<rect x="548.0" y="72" width="222" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="659.00" y="97.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Error estimate</text>
+<text x="659.00" y="120.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Is the step accurate?</text>
+<path d="M252.00,104.00 L280.00,104.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="289,104 280.00,109.00 280.00,99.00" fill="#17324d"/>
+<path d="M511.00,104.00 L539.00,104.00" stroke="#087e83" stroke-width="2"/>
+<polygon points="548,104 539.00,109.00 539.00,99.00" fill="#087e83"/>
+<text x="529.00" y="93.00" text-anchor="middle" font-size="14" font-weight="700" fill="#087e83">Yes</text>
+<rect x="548.0" y="233" width="222" height="64" rx="8" fill="#e3f5f2" stroke="#087e83"/>
+<text x="659.00" y="258.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">Accept</text>
+<text x="659.00" y="281.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Commit device history</text>
+<path d="M704.00,136.00 L704.00,224.00" stroke="#087e83" stroke-width="2"/>
+<polygon points="704,233 699.00,224.00 709.00,224.00" fill="#087e83"/>
+<text x="716.00" y="199.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Yes</text>
+<rect x="101.0" y="233" width="326" height="64" rx="8" fill="#fff1e5" stroke="#b65324"/>
+<text x="264.00" y="258.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">Retry with a shorter step</text>
+<text x="264.00" y="281.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Keep the last accepted history</text>
+<path d="M595.00,136.00 L595.00,187.00" stroke="#b65324" stroke-width="2"/>
+<text x="606.00" y="168.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">No</text>
+<path d="M595.00,187.00 L400.00,187.00" stroke="#b65324" stroke-width="2"/>
+<path d="M400.00,136.00 L400.00,224.00" stroke="#b65324" stroke-width="2"/>
+<polygon points="400,233 395.00,224.00 405.00,224.00" fill="#b65324"/>
+<text x="388.00" y="168.00" text-anchor="end" font-size="15" font-weight="700" fill="#b65324">No</text>
+<path d="M101.00,265.00 L55.00,265.00" stroke="#b65324" stroke-width="2"/>
+<path d="M55.00,265.00 L55.00,145.00" stroke="#b65324" stroke-width="2"/>
+<polygon points="55,136 60.00,145.00 50.00,145.00" fill="#b65324"/>
+<text x="69.00" y="179.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">Smaller h</text>
+<text x="659.00" y="330.00" text-anchor="middle" font-size="15" font-weight="700" fill="#087e83">Export if in the time window</text>
+</g>
+</svg>

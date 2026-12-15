@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">Voltage divider with three loads</title>
+<desc id="description">Increasing the lower resistor raises the output from 3 to 5 volts.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Voltage divider with three loads</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(OUT) in volts</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,238.00 L758.00,238.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="243.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,206.00 L758.00,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,174.00 L758.00,174.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="179.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,142.00 L758.00,142.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="147.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">4</text>
+<path d="M90.00,110.00 L758.00,110.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="115.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">6</text>
+<path d="M221.58,78.00 L221.58,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="221.58" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1 kΩ</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2 kΩ</text>
+<path d="M626.42,78.00 L626.42,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="626.42" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">5 kΩ</text>
+<path d="M221.58,270.00 L221.58,174.00" stroke="#087e83" stroke-width="88"/>
+<text x="221.58" y="164.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">3 V</text>
+<path d="M424.00,270.00 L424.00,142.00" stroke="#087e83" stroke-width="88"/>
+<text x="424.00" y="132.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">4 V</text>
+<path d="M626.42,270.00 L626.42,110.00" stroke="#087e83" stroke-width="88"/>
+<text x="626.42" y="100.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">5 V</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Lower resistance R2</text>
+</g>
+</svg>

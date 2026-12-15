@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="363" viewBox="0 0 800 363" role="img" aria-labelledby="title description">
+<title id="title">Where the resistor and capacitor currents balance</title>
+<desc id="description">One 1 ms backward Euler step from 2 V. Both currents equal 1.5 mA at 3.5 V.</desc>
+<rect width="800" height="363" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Where the resistor and capacitor currents balance</text>
+<path d="M394.00,58.00 L425.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="432.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">R1 into the node</text>
+<path d="M598.00,58.00 L629.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="636.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">C1 to ground</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Current (mA)</text>
+<path d="M90.00,295.00 L758.00,295.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="300.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,258.83 L758.00,258.83" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="263.83" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M90.00,222.67 L758.00,222.67" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="227.67" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,186.50 L758.00,186.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="191.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1.5</text>
+<path d="M90.00,150.33 L758.00,150.33" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="155.33" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,114.17 L758.00,114.17" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="119.17" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,78.00 L90.00,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.0</text>
+<path d="M201.33,78.00 L201.33,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M312.67,78.00 L312.67,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.0</text>
+<path d="M424.00,78.00 L424.00,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.5</text>
+<path d="M535.33,78.00 L535.33,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">4.0</text>
+<path d="M646.67,78.00 L646.67,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">4.5</text>
+<path d="M758.00,78.00 L758.00,295.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="319.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">5.0</text>
+<polyline points="90.00,78.00 201.33,114.17 312.67,150.33 424.00,186.50 535.33,222.67 646.67,258.83 758.00,295.00 758.00,295.00" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<polyline points="90.00,295.00 201.33,258.83 312.67,222.67 424.00,186.50 535.33,150.33 646.67,114.17 758.00,78.00 758.00,78.00" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<path d="M90.00,186.50 L424.00,186.50" stroke="#b65324" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M424.00,186.50 L424.00,295.00" stroke="#b65324" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M424.00,186.50 L424.00,146.50" stroke="#b65324" stroke-width="1.5"/>
+<circle cx="424.00" cy="186.50" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="424.00" y="137.50" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">3.5 V  ·  1.5 mA</text>
+<text x="424.00" y="348.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Candidate voltage at out (V)</text>
+</g>
+</svg>

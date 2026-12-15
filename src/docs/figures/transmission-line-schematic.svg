@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="255.84pt" width="424.05799999999994pt" viewBox="-55.62999999999999 -217.4 424.05799999999994 255.84" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Matched transmission line</title>
+  <desc id="desc">V1 drives LINE_IN through a 50 Ω source resistance. T1 carries the pulse to LINE_OUT after 1 ns. Both ports use ground as the reference. A 50 Ω load terminates the line.</desc>
+  <circle cx="0" cy="-54" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 0.0,-0.0 L 77.4,-0 L 154.8,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 154.79999999999998,-0.0 L 232.2,-0 L 309.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-108.0 L 0,-72 L 0,-72 M 0,-36 L 0,-36 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -10.799999999999995,-50.4 L -5.4,-50.4 L -5.4,-55.8 L 5.4,-55.8 L 5.4,-50.4 L 10.8,-50.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-108.0 L 54,-108 L 57,-117 L 63,-99 L 69,-117 L 75,-99 L 81,-117 L 87,-99 L 90,-108 L 144,-108" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 144.0,-108.0 L 201.6,-108 L 201.6,-127.8 L 252,-127.8 L 252,-88.2 L 201.6,-88.2 L 201.6,-108 M 252,-108 L 309.6,-108" style="stroke:#17324d;fill:#f4f8fd;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 309.59999999999997,-108.0 L 309.6,-72 L 318.6,-69 L 300.6,-63 L 318.6,-57 L 300.6,-51 L 318.6,-45 L 300.6,-39 L 309.6,-36 L 309.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 154.79999999999998,-0.0 L 154.8,14.4 L 145.8,14.4 L 163.8,14.4 M 148.5,18.72 L 161.1,18.72 M 153,23.04 L 156.6,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">0–1 V</tspan>
+  </text>
+  <text x="72.0" y="-135.60000000000002" dominant-baseline="ideographic" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="72.0" dy="15.0">RS</tspan>
+  </text>
+  <text x="230.4" y="-126.60000000000001" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="230.4" dy="15.0">T1</tspan>
+  </text>
+  <text x="297.0" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="297.0" dy="15.0">RL</tspan>
+  </text>
+  <text x="322.2" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="322.2" dy="14.0">50 Ω</tspan>
+  </text>
+  <text x="0.0" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="0.0" dy="14.0">IN</tspan>
+  </text>
+  <text x="144.0" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="144.0" dy="14.0">LINE_IN</tspan>
+  </text>
+  <text x="309.59999999999997" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="309.59999999999997" dy="14.0">LINE_OUT</tspan>
+  </text>
+  <text x="72.0" y="-94.63999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="72.0" dy="14.0">50 Ω</tspan>
+  </text>
+  <text x="226.79999999999998" y="-83.47999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="226.79999999999998" dy="14.0">50 Ω, 1 ns</tspan>
+  </text>
+  <text x="0.0" y="-202.0" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="22.0">Matched transmission line</tspan>
+  </text>
+  <text x="0.0" y="-168.79999999999998" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="14.0">Both ports of T1 use ground as their reference</tspan>
+  </text>
+  <circle cx="154.8" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

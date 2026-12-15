@@ -149,13 +149,15 @@ component tolerances, temperature, and ADC sampling kickback.
 
 ## Running and Testing
 
-Compile the netlist with `SpiceCompiler.CompileFile(...)`, execute every
-simulation in the returned model, and inspect its measurements and saved
-exports. Run the cookbook gates from the repository root:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/rc-sensor-input-filter/rc-sensor-input-filter.cir"
 ```
+
+Check `cutoff_frequency` from the [AC sweep](../../../../src/docs/articles/ac.md)
+and both clamp currents from the
+[transient run](../../../../src/docs/articles/tran.md).
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

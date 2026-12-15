@@ -1,6 +1,9 @@
 # .NODESET Statement
 
-The `.NODESET` statement provides initial guesses for node voltages to help the DC operating point solver converge. Unlike `.IC`, these are suggestions rather than forced values.
+Use `.NODESET` to suggest a starting voltage when the solver has trouble
+finding a [DC operating point](op.md). The suggestion is a **guess**.
+Always check the final voltage. To start a transient at a specific
+voltage, use [`.IC`](ic.md).
 
 ## Syntax
 
@@ -19,38 +22,13 @@ The `.NODESET` statement provides initial guesses for node voltages to help the 
 .NODESET V(OUT)=5 V(MID)=2.5
 ```
 
-## MNA View
-
-`.NODESET` is a Newton starting hint, not a permanent matrix stamp. It gives the
-operating-point solver an initial voltage guess for one or more nodes. After
-Newton starts, the normal MNA equations still decide the final voltages.
-
-That distinction matters:
-
-| Statement | MNA effect |
-|-----------|------------|
-| `.NODESET` | Initial guess for Newton, solver may move away from it. |
-| `.IC` with `UIC` | Initial transient state/history seed. |
-| Voltage source | Actual branch equation that forces a voltage. |
-
-Use `.NODESET` for convergence help in circuits with multiple possible
-operating points, such as latches and bistable transistor circuits.
-
-For the Newton loop, see
-[How SpiceSharp Solves Circuits](spicesharp-architecture.md#example-diode-linearization).
-
-## Difference from .IC
-
-| Feature | .IC | .NODESET |
-|---------|-----|----------|
-| Effect | Forces initial voltage (with `UIC`) | Suggests starting guess for solver |
-| Requires `UIC` | Yes | No |
-| Use case | Transient initial conditions | DC convergence help |
-| Overridden by solver | No | Yes — solver refines from guess |
+Here the solver starts with suggestions of 5 V at OUT and 2.5 V at MID.
+It can move both values as it solves the circuit.
 
 ## Typical Usage
 
-Use `.NODESET` when the DC operating point solver has difficulty converging:
+In a symmetric circuit, a starting guess alone cannot guarantee a particular
+state. Inspect both outputs after the solve.
 
 ```spice
 Bistable circuit
@@ -65,3 +43,26 @@ V1 VCC 0 5
 .SAVE V(OUT1) V(OUT2)
 .END
 ```
+
+With the default settings, this example can converge to about 0.633 V at
+both outputs despite the asymmetric guesses. To study startup from a specific
+pair of voltages, use [`.IC`](ic.md) with a [transient analysis](tran.md).
+
+## MNA View
+
+In modified nodal analysis (MNA), Newton iteration refines the voltage
+guesses until the circuit equations are satisfied within the solver's
+tolerances. Choose the statement based on when the voltage should apply.
+
+| Statement | MNA effect |
+|-----------|------------|
+| `.NODESET` | Initial guess for Newton, solver may move away from it. |
+| [`.IC`](ic.md) without `UIC` | Constrains the initial operating-point solve for `.TRAN`. |
+| `.IC` with `UIC` | Seeds the transient state directly, skipping the initial operating-point solve. |
+| Voltage source | Actual branch equation that forces a voltage. |
+
+Use `.NODESET` for convergence help in circuits with multiple possible
+operating points, such as latches and bistable transistor circuits.
+
+For the Newton loop, see
+[How SpiceSharp Solves Circuits](solver/linearization.md#example-diode-linearization).

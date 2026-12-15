@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="364" viewBox="0 0 800 364" role="img" aria-labelledby="title description">
+<title id="title">How an operating point reaches the output</title>
+<desc id="description">Set up the divider once. Load its equations, solve them and check the result. Repeat the load and solve if needed. Export the converged output voltage.</desc>
+<rect width="800" height="364" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How an operating point reaches the output</text>
+<rect x="27.0" y="62" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="140.00" y="87.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Read the divider</text>
+<text x="140.00" y="110.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">V1, R1 and R2</text>
+<rect x="287.0" y="62" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="400.00" y="87.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Choose unknowns</text>
+<text x="400.00" y="110.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">V(IN), V(OUT), I(V1)</text>
+<rect x="547.0" y="62" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="660.00" y="87.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Bind devices</text>
+<text x="660.00" y="110.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Cache matrix locations</text>
+<path d="M253.00,94.00 L278.00,94.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="287,94 278.00,99.00 278.00,89.00" fill="#17324d"/>
+<path d="M513.00,94.00 L538.00,94.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="547,94 538.00,99.00 538.00,89.00" fill="#17324d"/>
+<path d="M660.00,126.00 L660.00,158.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="660,167 655.00,158.00 665.00,158.00" fill="#17324d"/>
+<rect x="547.0" y="167" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="660.00" y="192.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Load</text>
+<text x="660.00" y="215.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Add device stamps</text>
+<rect x="287.0" y="167" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="400.00" y="192.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Solve</text>
+<text x="400.00" y="215.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Factor the matrix</text>
+<rect x="27.0" y="167" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="140.00" y="192.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Check</text>
+<text x="140.00" y="215.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Converged?</text>
+<path d="M547.00,199.00 L522.00,199.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="513,199 522.00,194.00 522.00,204.00" fill="#17324d"/>
+<path d="M287.00,199.00 L262.00,199.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="253,199 262.00,194.00 262.00,204.00" fill="#17324d"/>
+<path d="M140.00,231.00 L140.00,272.00" stroke="#087e83" stroke-width="2"/>
+<polygon points="140,281 135.00,272.00 145.00,272.00" fill="#087e83"/>
+<text x="151.00" y="261.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Yes</text>
+<rect x="27.0" y="281" width="226" height="64" rx="8" fill="#e3f5f2" stroke="#087e83"/>
+<text x="140.00" y="306.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">Export</text>
+<text x="140.00" y="329.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">V(OUT) = 4 V</text>
+<path d="M222.00,231.00 L222.00,257.00" stroke="#b65324" stroke-width="2"/>
+<path d="M222.00,257.00 L660.00,257.00" stroke="#b65324" stroke-width="2"/>
+<path d="M660.00,257.00 L660.00,240.00" stroke="#b65324" stroke-width="2"/>
+<polygon points="660,231 665.00,240.00 655.00,240.00" fill="#b65324"/>
+<text x="235.00" y="250.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">No</text>
+<text x="441.00" y="280.00" text-anchor="middle" font-size="15" font-weight="700" fill="#b65324">Reload using the new guess</text>
+<text x="287.00" y="326.00" text-anchor="start" font-size="16" font-weight="400" fill="#425d72">6 V supply   ·   R1 = 1 kΩ   ·   R2 = 2 kΩ</text>
+</g>
+</svg>

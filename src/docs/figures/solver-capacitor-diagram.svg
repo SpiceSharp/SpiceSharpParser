@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="372" viewBox="0 0 800 372" role="img" aria-labelledby="title description">
+<title id="title">One capacitor, three ways to load the circuit</title>
+<desc id="description">The same ideal capacitor is open at DC, contributes a complex admittance in AC and uses stored charge in a transient solve.</desc>
+<rect width="800" height="372" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One capacitor, three ways to load the circuit</text>
+<rect x="29.0" y="160" width="218" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
+<text x="138.00" y="185.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">C1 out 0 1u</text>
+<text x="138.00" y="208.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">One capacitor entity</text>
+<path d="M247.00,192.00 L283.00,192.00" stroke="#17324d" stroke-width="2"/>
+<path d="M283.00,93.00 L283.00,291.00" stroke="#17324d" stroke-width="2"/>
+<path d="M283.00,93.00 L308.00,93.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="317,93 308.00,98.00 308.00,88.00" fill="#17324d"/>
+<rect x="317" y="57" width="449" height="72" rx="6" fill="#eff4f9" stroke="#dce6ec"/>
+<text x="378.00" y="99.00" text-anchor="middle" font-size="18" font-weight="700" fill="#087e83">.OP</text>
+<path d="M442.00,70.00 L442.00,116.00" stroke="#dce6ec" stroke-width="2"/>
+<text x="465.00" y="88.00" text-anchor="start" font-size="17" font-weight="700" fill="#17324d">Find the steady state</text>
+<text x="465.00" y="111.00" text-anchor="start" font-size="16" font-weight="400" fill="#425d72">No current through C1</text>
+<path d="M283.00,192.00 L308.00,192.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="317,192 308.00,197.00 308.00,187.00" fill="#17324d"/>
+<rect x="317" y="156" width="449" height="72" rx="6" fill="#eff4f9" stroke="#dce6ec"/>
+<text x="378.00" y="198.00" text-anchor="middle" font-size="18" font-weight="700" fill="#087e83">.AC</text>
+<path d="M442.00,169.00 L442.00,215.00" stroke="#dce6ec" stroke-width="2"/>
+<text x="465.00" y="187.00" text-anchor="start" font-size="17" font-weight="700" fill="#17324d">Load at frequency f</text>
+<text x="465.00" y="210.00" text-anchor="start" font-size="16" font-weight="400" fill="#425d72">Admittance = j 2πf C</text>
+<path d="M283.00,291.00 L308.00,291.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="317,291 308.00,296.00 308.00,286.00" fill="#17324d"/>
+<rect x="317" y="255" width="449" height="72" rx="6" fill="#eff4f9" stroke="#dce6ec"/>
+<text x="378.00" y="297.00" text-anchor="middle" font-size="18" font-weight="700" fill="#087e83">.TRAN</text>
+<path d="M442.00,268.00 L442.00,314.00" stroke="#dce6ec" stroke-width="2"/>
+<text x="465.00" y="286.00" text-anchor="start" font-size="17" font-weight="700" fill="#17324d">Load at a candidate time</text>
+<text x="465.00" y="309.00" text-anchor="start" font-size="16" font-weight="400" fill="#425d72">Use C, step size and history</text>
+</g>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-labelledby="title description">
+<title id="title">RC low-pass response</title>
+<desc id="description">At the 159 Hz cutoff the gain is −3 dB and phase lag is 45 degrees.</desc>
+<rect width="800" height="460" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">RC low-pass response</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Gain (dB)</text>
+<path d="M90.00,212.00 L758.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="217.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−80</text>
+<path d="M90.00,178.50 L758.00,178.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="183.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−60</text>
+<path d="M90.00,145.00 L758.00,145.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="150.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−40</text>
+<path d="M90.00,111.50 L758.00,111.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="116.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−20</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,78.00 L90.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M201.33,78.00 L201.33,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M312.67,78.00 L312.67,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M424.00,78.00 L424.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M535.33,78.00 L535.33,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M646.67,78.00 L646.67,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M758.00,78.00 L758.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M335.14,205.24 L335.14,78.00" stroke="#b65324" stroke-width="1.6" stroke-dasharray="5 5"/>
+<polyline points="90.00,78.00 101.13,78.00 112.27,78.00 123.40,78.00 134.53,78.00 145.67,78.00 156.80,78.00 167.93,78.01 179.07,78.01 190.20,78.02 201.33,78.03 212.47,78.05 223.60,78.07 234.73,78.11 245.87,78.18 257.00,78.28 268.13,78.44 279.27,78.69 290.40,79.06 301.53,79.62 312.67,80.42 323.80,81.53 334.93,83.01 346.07,84.87 357.20,87.09 368.33,89.63 379.47,92.42 390.60,95.39 401.73,98.49 412.87,101.68 424.00,104.92 435.13,108.20 446.27,111.51 457.40,114.84 468.53,118.17 479.67,121.51 490.80,124.85 501.93,128.20 513.07,131.54 524.20,134.89 535.33,138.24 546.47,141.59 557.60,144.94 568.73,148.29 579.87,151.64 591.00,154.99 602.13,158.34 613.27,161.69 624.40,165.04 635.53,168.39 646.67,171.74 657.80,175.09 668.93,178.44 680.07,181.79 691.20,185.14 702.33,188.49 713.47,191.84 724.60,195.19 735.73,198.54 746.87,201.89 758.00,205.24 758.00,205.24" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="335.14" cy="83.04" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="355.14" y="64.04" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">159 Hz  ·  −3.01 dB</text>
+<text x="90.00" y="245.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Phase (degrees)</text>
+<path d="M90.00,392.00 L758.00,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="397.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−90</text>
+<path d="M90.00,347.33 L758.00,347.33" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="352.33" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−60</text>
+<path d="M90.00,302.67 L758.00,302.67" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="307.67" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−30</text>
+<path d="M90.00,258.00 L758.00,258.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="263.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,258.00 L90.00,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M201.33,258.00 L201.33,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M312.67,258.00 L312.67,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M424.00,258.00 L424.00,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1k</text>
+<path d="M535.33,258.00 L535.33,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10k</text>
+<path d="M646.67,258.00 L646.67,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100k</text>
+<path d="M758.00,258.00 L758.00,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="416.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1M</text>
+<path d="M335.14,391.99 L335.14,258.00" stroke="#b65324" stroke-width="1.6" stroke-dasharray="5 5"/>
+<polyline points="90.00,258.54 101.13,258.67 112.27,258.85 123.40,259.07 134.53,259.35 145.67,259.69 156.80,260.13 167.93,260.69 179.07,261.38 190.20,262.25 201.33,263.35 212.47,264.73 223.60,266.47 234.73,268.64 245.87,271.35 257.00,274.73 268.13,278.91 279.27,284.03 290.40,290.20 301.53,297.49 312.67,305.86 323.80,315.09 334.93,324.82 346.07,334.56 357.20,343.82 368.33,352.22 379.47,359.56 390.60,365.77 401.73,370.92 412.87,375.13 424.00,378.54 435.13,381.27 446.27,383.46 457.40,385.21 468.53,386.60 479.67,387.71 490.80,388.59 501.93,389.29 513.07,389.85 524.20,390.29 535.33,390.64 546.47,390.92 557.60,391.14 568.73,391.32 579.87,391.46 591.00,391.57 602.13,391.66 613.27,391.73 624.40,391.78 635.53,391.83 646.67,391.86 657.80,391.89 668.93,391.91 680.07,391.93 691.20,391.95 702.33,391.96 713.47,391.97 724.60,391.97 735.73,391.98 746.87,391.98 758.00,391.99 758.00,391.99" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="335.14" cy="325.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="355.14" y="315.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">−45°</text>
+<text x="424.00" y="445.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Frequency (Hz, logarithmic scale)</text>
+</g>
+</svg>

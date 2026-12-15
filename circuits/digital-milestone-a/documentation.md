@@ -1,9 +1,24 @@
 # Digital Library Milestone A Design Notes
 
+Run [`milestone-a-routing.cir`](milestone-a-routing.cir) with the
+[cookbook console program](../README.md#run-a-circuit) from the repository root.
+
+```powershell
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/digital-milestone-a/milestone-a-routing.cir"
+```
+
+Keep the file in place so [`.INCLUDE`](../../src/docs/articles/include.md)
+can resolve the digital library. Compare `disabled_bus` at 25 ns with
+`enabled_bus` at 60 ns. The pull-down holds the released bus near 0 V.
+The enabled buffer drives it near 5 V. See the
+[routing API example](../../src/docs/articles/digital-examples.md#milestone-a-routing-example)
+to construct the same signal path in C#.
+
 ## Architecture
 
-Milestone A adds eight public subcircuits to `standard-digital.lib` and raises
-the built-in library from 12 to 20 definitions. Every model expands through
+Milestone A added eight public subcircuits to `standard-digital.lib`. For
+the current list, see the [digital library reference](../../src/docs/articles/digital-subcircuits.md#included-components).
+Every model expands through
 `SpiceSubcircuitLibrary`, so the same implementation works in a pure
 SpiceSharp `Circuit`, a parser-created circuit, and a text netlist using
 `.include`.

@@ -1,6 +1,6 @@
 # SAMPLEHOLD Sensor-capture Guide
 
-Circuit: [`../sample-and-hold-sensor.cir`](../sample-and-hold-sensor.cir)
+[`sample-and-hold-sensor.cir`](../sample-and-hold-sensor.cir) · [Run the example](README.md#running-an-example) · [Sample and hold](../../../src/docs/articles/a-devices.md#sample-and-hold)
 
 ## What Is a Sample-and-hold?
 
@@ -20,10 +20,11 @@ error matters.
 
 ## What the Circuit Does
 
-`VSENSOR` ramps linearly from 0 V to 4 V during the first second. At 250 ms,
-the sensor is therefore at 1 V. `VSAMPLE` rises at that instant and captures
-the differential input. The sensor later reaches 4 V, but `held` remains near
-the captured 1 V through the end of the three-second simulation.
+`VSENSOR` ramps linearly from 0 V to 4 V during the first second. The
+1 ms rising edge of `VSAMPLE` begins at 250 ms, when the sensor is at
+1 V. Crossing the clock threshold captures the differential input. The
+sensor later reaches 4 V, while `held` remains near 1 V through the end of
+the three-second simulation.
 
 ## Reading the A-device Line
 
@@ -56,10 +57,11 @@ negligible loading error.
 
 ## Useful Changes
 
-- Move the sample pulse to 500 ms to capture approximately 2 V.
+- Move the sample pulse to 500 ms to capture approximately 2 V. Move
+  `held_early` to `AT=600m` so it follows the new sample edge.
 - Drive terminal 4 high to build a track-and-hold example.
 - Change input 2 to a nonzero reference to sample a differential signal.
 - Add output capacitance or a lower load resistance to explore settling.
 
-`SAMPLEHOLD Td` is rejected because native delay semantics are not yet
-implemented; do not add it to this circuit.
+The parser rejects `SAMPLEHOLD Td` because the native delay behavior is
+unsupported.

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="285" viewBox="0 0 800 285" role="img" aria-labelledby="title description">
+<title id="title">Building the 10 V divider one device at a time</title>
+<desc id="description">R1 fills four cells. R2 raises the output conductance from 1 to 1.5 mS. V1 adds two unit coefficients and sets the last right-hand entry to 10 V.</desc>
+<rect width="800" height="285" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Building the 10 V divider one device at a time</text>
+<text x="151.00" y="74.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1. Connect R1</text>
+<text x="81.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(in)</text>
+<text x="132.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(out)</text>
+<text x="183.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">I(V1)</text>
+<text x="234.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">rhs</text>
+<text x="47.00" y="135.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">in</text>
+<rect x="58" y="113" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="81.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<rect x="109" y="113" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="132.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">−1</text>
+<rect x="160" y="113" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="183.50" y="136.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="211" y="113" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="234.50" y="136.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="47.00" y="173.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">out</text>
+<rect x="58" y="151" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="81.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">−1</text>
+<rect x="109" y="151" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="132.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<rect x="160" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="183.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="211" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="234.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="47.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">V1</text>
+<rect x="58" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="81.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="109" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="132.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="160" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="183.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="211" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="234.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<path d="M209.00,87.00 L209.00,225.00" stroke="#425d72" stroke-width="1.4"/>
+<text x="410.00" y="74.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2. Add R2 to ground</text>
+<text x="340.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(in)</text>
+<text x="391.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(out)</text>
+<text x="442.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">I(V1)</text>
+<text x="493.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">rhs</text>
+<text x="306.00" y="135.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">in</text>
+<rect x="317" y="113" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="340.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1</text>
+<rect x="368" y="113" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="391.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="419" y="113" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="442.50" y="136.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="470" y="113" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="493.50" y="136.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="306.00" y="173.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">out</text>
+<rect x="317" y="151" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="340.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="368" y="151" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="391.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1.5</text>
+<rect x="419" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="442.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="470" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="493.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="306.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">V1</text>
+<rect x="317" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="340.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="368" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="391.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="419" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="442.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="470" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="493.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<path d="M468.00,87.00 L468.00,225.00" stroke="#425d72" stroke-width="1.4"/>
+<text x="669.00" y="74.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">3. Apply V1</text>
+<text x="599.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(in)</text>
+<text x="650.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">V(out)</text>
+<text x="701.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">I(V1)</text>
+<text x="752.50" y="101.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">rhs</text>
+<text x="565.00" y="135.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">in</text>
+<rect x="576" y="113" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="599.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1</text>
+<rect x="627" y="113" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="650.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="678" y="113" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="701.50" y="136.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<rect x="729" y="113" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="752.50" y="136.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="565.00" y="173.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">out</text>
+<rect x="576" y="151" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="599.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="627" y="151" width="47" height="34" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="650.50" y="174.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1.5</text>
+<rect x="678" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="701.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="729" y="151" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="752.50" y="174.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="565.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">V1</text>
+<rect x="576" y="189" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="599.50" y="212.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<rect x="627" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="650.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="678" y="189" width="47" height="34" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="701.50" y="212.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="729" y="189" width="47" height="34" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="752.50" y="212.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">10</text>
+<path d="M727.00,87.00 L727.00,225.00" stroke="#425d72" stroke-width="1.4"/>
+<rect x="28" y="246" width="17" height="17" rx="3" fill="#e2f5f3" stroke="#087e83"/>
+<text x="54.00" y="260.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Changed in this step</text>
+<text x="772.00" y="260.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">Voltages in V   ·   Currents in mA   ·   Conductances in mS</text>
+</g>
+</svg>

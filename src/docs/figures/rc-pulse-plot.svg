@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">The first nanosecond of a pulse</title>
+<desc id="description">The source reaches 5 V at 101 ns while the capacitor is still below 2 V.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The first nanosecond of a pulse</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Voltage (V)</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,231.60 L758.00,231.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="236.60" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,193.20 L758.00,193.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="198.20" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,154.80 L758.00,154.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="159.80" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,116.40 L758.00,116.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="121.40" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">4</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">99</text>
+<path d="M173.50,78.00 L173.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="173.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M257.00,78.00 L257.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="257.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">101</text>
+<path d="M340.50,78.00 L340.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="340.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">102</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">103</text>
+<path d="M507.50,78.00 L507.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="507.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">104</text>
+<path d="M591.00,78.00 L591.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="591.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">105</text>
+<path d="M674.50,78.00 L674.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="674.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">106</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">107</text>
+<path d="M500.00,58.00 L531.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="538.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(in)</text>
+<path d="M640.00,58.00 L671.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="678.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">V(out)</text>
+<polyline points="90.00,270.00 101.69,270.00 143.44,270.00 173.50,270.00 173.98,268.90 174.94,266.69 176.86,262.29 179.27,256.74 184.09,245.64 193.74,223.45 213.04,179.07 251.65,90.31 257.00,78.00 261.17,78.00 269.52,78.00 286.22,78.00 319.62,78.00 361.37,78.00 403.12,78.00 444.87,78.00 486.62,78.00 528.37,78.00 570.12,78.00 611.87,78.00 653.62,78.00 695.37,78.00 737.12,78.00 758.00,78.00 758.00,78.00" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<polyline points="90.00,270.00 101.69,270.00 143.44,270.00 173.50,270.00 174.94,269.97 176.86,269.84 179.27,269.55 184.09,268.52 193.74,264.81 213.04,251.64 251.65,207.73 257.00,200.05 261.17,194.24 269.52,183.17 286.22,164.05 319.62,135.36 361.37,112.42 403.12,98.65 444.87,90.39 486.62,85.43 528.37,82.46 570.12,80.68 611.87,79.61 653.62,78.96 695.37,78.58 737.12,78.35 758.00,78.28 758.00,78.28" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="257.00" cy="200.05" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="277.00" y="206.05" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">101 ns   ·   1.82 V</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Time (ns)</text>
+</g>
+</svg>

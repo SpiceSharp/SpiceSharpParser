@@ -139,12 +139,15 @@ sized from the converter sample rate and required stopband attenuation.
 
 ## Running and Testing
 
-Compile with `SpiceCompiler.CompileFile(...)`, execute the AC and transient
-simulations, and inspect the measurements and saved exports. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/active-anti-alias-filter/active-anti-alias-filter.cir"
 ```
+
+Compare `first_stage_10khz` with `gain_10khz` to see the second stage's
+attenuation. The [AC reference](../../../../src/docs/articles/ac.md)
+explains why this circuit uses `VM` to measure magnitude.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

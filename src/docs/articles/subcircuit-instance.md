@@ -1,54 +1,28 @@
 # X — Subcircuit Instance
 
-The `X` device statement instantiates a subcircuit defined by `.SUBCKT`. It maps external nodes to the subcircuit's interface nodes and optionally overrides default parameters.
+An `X` line places a copy of a [.SUBCKT](subckt.md) in your circuit.
+Read it from left to right. The instance name comes first, then the
+nodes to connect, then the definition name and any parameter overrides.
 
 ## Syntax
 
-```
-X<name> <node1> [<node2> ...] <subcircuit_name> [<param1>=<val1> ...]
-```
-
-| Parameter | Description |
-|-----------|-------------|
-| `node1, node2, ...` | External nodes connected to the subcircuit's interface |
-| `subcircuit_name` | Name of the `.SUBCKT` definition to instantiate |
-| `param=val` | Parameter overrides |
-
-## Examples
-
-```spice
-* Basic instantiation
-X1 IN OUT VCC 0 my_amp
-
-* With parameter overrides
-X2 SIG FILT rc_filter R=10k C=100p
-
-* Multiple instances
-X1 A B VCC 0 buffer
-X2 C D VCC 0 buffer
-```
-
-## MNA View
-
-An `X` instance does not add one special "subcircuit row" to MNA. Instead, the
-reader expands the subcircuit's internal devices into the parent circuit with
-scoped internal node names.
-
-After expansion, MNA sees ordinary devices:
-
 ```text
-X1 rc_filter
-  -> R inside X1 stamps a conductance
-  -> C inside X1 stamps AC or transient dynamic terms
-  -> internal node names are scoped to X1
+X<name> <node1> [<node2> ...] <subcircuit_name> [PARAMS: <param1>=<value1> ...]
 ```
 
-So subcircuits are a hierarchy and naming feature before matrix assembly. The
-matrix is still assembled from the devices inside each instance.
+- Give each instance a unique name in its scope.
+- Supply one node per pin in the order used by the definition.
+- Place the subcircuit name after the last node. Put any overrides last.
+  The `PARAMS:` keyword is optional before the assignments.
 
-See [.SUBCKT](subckt.md#mna-view) for the definition-side view.
+For example, the [divider definition](subckt.md#example) declares pins
+`P TAP N`. The instance `X2 IN B 0 divider bottom=2k` maps them to `IN`,
+`B`, and `0` respectively. It inherits the default value of `top`.
 
-## Typical Usage
+## Example
+
+The [MOSFETs](mosfet.md) below form an inverter. A low input gives
+a high output and a high input gives a low output.
 
 ```spice
 Subcircuit usage
@@ -70,8 +44,23 @@ X1 IN OUT VDD 0 inverter
 .END
 ```
 
-## Notes
+Compare `X1 IN OUT VDD 0 inverter` with `.SUBCKT inverter IN OUT VDD VSS`.
+The first three pin names happen to match their external nodes. The fourth
+pin, `VSS`, connects to ground because the fourth node is `0`.
 
-- The number of nodes must match the `.SUBCKT` definition's interface node count.
-- Internal nodes are automatically scoped — no naming conflicts with other instances.
-- See the [.SUBCKT](subckt.md) article for defining subcircuits.
+Check [the transient traces](tran.md) midway through each half-cycle.
+At 5 ns, `V(IN)` is near 3.3 V and `V(OUT)` is near 0 V. At 15 ns the
+input is low and the output is near 3.3 V. If the output stays fixed,
+check the supply and return pin positions.
+
+## MNA View
+
+By default, the reader expands an instance and scopes its internal devices
+and nodes. The two MOSFETs contribute their own equations to the
+modified nodal analysis (MNA) system. This lets you
+use the same internal names in another instance without connecting the two
+copies accidentally.
+
+If `SpiceNetlistReaderSettings.ExpandSubcircuits` is `false`, the reader can
+keep a SpiceSharp subcircuit for an instance without parameter overrides.
+An instance with overrides is still expanded.

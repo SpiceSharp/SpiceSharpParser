@@ -1,0 +1,69 @@
+version = 1
+
+[schematic]
+netlist = "../../../artifacts/docs-figures/four.cir"
+output = "../../../src/docs/figures/four-schematic.svg"
+title = "Second harmonic"
+description = "V1 drives A relative to ground with a 1 V peak sine at 1 kHz. V2 adds a 0.1 V peak sine at 2 kHz between A and OUT. R1 connects OUT to ground."
+subtitle = "Add two sine waves in series"
+
+[theme]
+line_color = "#17324d"
+text_color = "#17324d"
+signal_color = "#087e83"
+secondary_text_color = "#b65324"
+font_size = 15
+padding = 0.4
+
+[[elements]]
+id = "V1"
+kind = "source-v"
+start = [0, 2.3]
+end = [0, 0]
+reverse = true
+value = "1 V peak · 1 kHz"
+
+[[elements]]
+id = "V2"
+kind = "source-v"
+start = [0, 4.6]
+end = [0, 2.3]
+reverse = true
+value = "0.1 V peak · 2 kHz"
+
+[[junctions]]
+node = "A"
+at = [0, 2.3]
+
+[[node_labels]]
+node = "A"
+at = [0.35, 2.4]
+location = "center"
+
+[[wires]]
+node = "OUT"
+points = [[0, 4.6], [6.2, 4.6]]
+
+[[node_labels]]
+node = "OUT"
+at = [3, 5.15]
+location = "center"
+
+[[elements]]
+id = "R1"
+start = [6.2, 4.6]
+end = [6.2, 0]
+value = "1 kΩ"
+
+[[wires]]
+node = "0"
+points = [[0, 0], [3.1, 0], [6.2, 0]]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [3.1, 0]
+
+[[junctions]]
+node = "0"
+at = [3.1, 0]

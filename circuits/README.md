@@ -1,64 +1,153 @@
 # SpiceSharpParser Circuit Cookbook
 
-This cookbook contains complete circuits that solve recognizable design
-problems using the existing SpiceSharpParser feature set. Every cookbook entry
-includes a runnable netlist, named measurements, plot requests, a schematic,
-documented design calculations, and automated regression coverage.
+Each recipe includes a complete SPICE netlist, a schematic, design calculations,
+a response plot and measurements checked by regression tests. Start with the
+[PWM converter](cookbook/pure-spice/pwm-dac/README.md) to turn a pulse train
+into a steady voltage, or use the [RC sensor filter](cookbook/pure-spice/rc-sensor-input-filter/README.md)
+to compare a frequency sweep with a transient response.
+
+- [Run a circuit](#run-a-circuit) and compare the results with its guide.
+- [Browse device examples](#other-runnable-examples) for a single model or a digital library feature.
+- [Verify the cookbook](#verify-the-cookbook) after editing a recipe.
+- [Look up SPICE statements and devices](../src/docs/index.md).
 
 ## Cookbook Circuits
 
 | Circuit | Track | Analyses | Difficulty | Main lesson |
 | --- | --- | --- | --- | --- |
-| [PWM digital-to-analog converter](cookbook/pure-spice/pwm-dac/README.md) | Pure SPICE | TRAN | Simple | Duty-cycle averaging, ripple attenuation, and settling |
+| [PWM digital-to-analog converter](cookbook/pure-spice/pwm-dac/README.md) | Pure SPICE | TRAN | Beginner | Duty-cycle averaging, ripple attenuation, and settling |
 | [RC sensor filter and input protector](cookbook/pure-spice/rc-sensor-input-filter/README.md) | Pure SPICE | AC, TRAN | Simple | Noise filtering, bandwidth, rail clamps, and fault current |
 | [BJT relay driver with flyback diode](cookbook/pure-spice/bjt-relay-driver/README.md) | Pure SPICE | TRAN | Simple | Inductive-load switching, saturation, flyback clamping, and release decay |
 | [Loaded voltage divider and emitter-follower buffer](cookbook/pure-spice/loaded-voltage-divider/README.md) | Pure SPICE | OP, TRAN | Simple | Source loading, Thevenin resistance, transistor buffering, and output impedance |
 | [Diode peak detector and AM envelope follower](cookbook/pure-spice/diode-envelope-detector/README.md) | Pure SPICE | TRAN | Simple | Diode-drop error, RC attack/release, carrier ripple, and envelope recovery |
 | [Two-transistor astable LED flasher](cookbook/pure-spice/astable-led-flasher/README.md) | Pure SPICE | TRAN | Simple | Cross-coupled feedback, RC timing, transistor switching, and free-running oscillation |
-| [Rectifier power supply](cookbook/pure-spice/rectifier-power-supply/README.md) | Pure SPICE | TRAN | Medium | Rectification, reservoir ripple, Zener regulation, and a load step |
+| [Rectifier power supply](cookbook/pure-spice/rectifier-power-supply/README.md) | Pure SPICE | TRAN | Intermediate | Rectification, reservoir ripple, Zener regulation, and a load step |
 | [BJT audio preamplifier](cookbook/pure-spice/bjt-audio-preamplifier/README.md) | Pure SPICE | OP, AC, TRAN, FOUR | Medium | Biasing, gain, bandwidth, coupling, loading, and harmonic distortion |
 | [Active anti-alias filter and ADC buffer](cookbook/pure-spice/active-anti-alias-filter/README.md) | Pure SPICE | AC, TRAN | Medium | Buffered filter poles, stopband attenuation, settling, and ADC loading |
-| [Ideal-diode redundant power input](cookbook/custom-components/ideal-diode-power-or/README.md) | CustomComponents | TRAN | Medium | Supply OR-ing, automatic failover, handback, and reverse-current blocking |
-| [Simple phase-locked loop](cookbook/custom-components/simple-pll/README.md) | CustomComponents | TRAN | Difficult | Phase detection, loop filtering, and voltage-controlled oscillation |
+| [Ideal-diode redundant power input](cookbook/custom-components/ideal-diode-power-or/README.md) | CustomComponents | TRAN | Intermediate | Supply OR-ing, automatic failover, handback, and reverse-current blocking |
+| [Simple phase-locked loop](cookbook/custom-components/simple-pll/README.md) | CustomComponents | TRAN | Advanced | Phase detection, loop filtering, and voltage-controlled oscillation |
 | [Transmission-line termination](cookbook/pure-spice/transmission-line-termination/README.md) | Pure SPICE | TRAN | Difficult | Propagation delay, reflections, ringing, and impedance matching |
+
+## Run a circuit
+
+Use the complete `.cir` file linked in a recipe. Some guides show only part
+of the netlist to explain a particular stage. Keep the title line and `.END`.
+
+The pure-SPICE recipes need only [`SpiceSharp-Parser`](../src/docs/articles/intro.md).
+The other track also uses [`SpiceSharpParser.CustomComponents`](../src/SpiceSharpParser.CustomComponents/README.md)
+with LTspice parsing and custom reader mappings enabled. This example
+references both projects from the checkout so one program can run either track.
+
+With the .NET 8 SDK or later, run these commands once from the repository root.
+
+```powershell
+dotnet new console -o artifacts/CookbookDemo
+dotnet add artifacts/CookbookDemo reference src/SpiceSharpParser/SpiceSharpParser.csproj
+dotnet add artifacts/CookbookDemo reference src/SpiceSharpParser.CustomComponents/SpiceSharpParser.CustomComponents.csproj
+```
+
+Replace `artifacts/CookbookDemo/Program.cs` with the following code.
+
+```csharp
+using System;
+using SpiceSharpParser;
+using SpiceSharpParser.Common;
+using SpiceSharpParser.CustomComponents;
+
+if (args.Length == 0)
+{
+    Console.Error.WriteLine("Supply a .cir path and optionally --custom");
+    return 1;
+}
+
+var options = new SpiceCompileOptions();
+if (args.Length > 1 && args[1] == "--custom")
+{
+    options.Dialect = SpiceDialect.LTspice;
+    options.ConfigureReader = settings => settings.UseCustomComponents();
+}
+
+var result = SpiceCompiler.CompileFile(args[0], options);
+foreach (var diagnostic in result.Diagnostics)
+    Console.Error.WriteLine(diagnostic);
+if (!result.Success)
+    return 1;
+
+var model = result.Model;
+foreach (var simulation in model.Simulations)
+    simulation.Execute(model.Circuit);
+
+var success = true;
+foreach (var group in model.Measurements.Values)
+{
+    foreach (var measurement in group)
+    {
+        success &= measurement.Success;
+        Console.WriteLine(measurement.Success
+            ? $"{measurement.SimulationName}  {measurement.Name} = {measurement.Value:G6}"
+            : $"{measurement.SimulationName}  {measurement.Name} failed");
+    }
+}
+foreach (var analysis in model.FourierAnalyses)
+{
+    success &= analysis.Success;
+    Console.WriteLine(analysis.Success
+        ? $"{analysis.SignalName} THD = {analysis.TotalHarmonicDistortionPercent:G6}%"
+        : analysis.ErrorMessage);
+}
+return success ? 0 : 1;
+```
+
+From the repository root, try one file from each track. The `--` separator
+passes the remaining arguments to the example program. Use `--custom` for the
+two CustomComponents recipes and the A-device examples.
+
+```powershell
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/pwm-dac/pwm-dac.cir"
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/custom-components/simple-pll/simple-pll.cir" --custom
+```
+
+For the PWM converter, look for `output_average` near 2.01 V, `output_ripple`
+near 0.000385 V and `settling_time` near 0.00557 s. Compare the numbers with
+the [verified measurements](cookbook/pure-spice/pwm-dac/README.md#verified-measurements).
+The guides often use mV, µA or ms where the program prints V, A or s.
+
+The program reports [`.MEAS`](../src/docs/articles/meas.md) values and
+[`.FOUR`](../src/docs/articles/four.md) distortion. To inspect individual
+samples, read [`.PLOT`](../src/docs/articles/plot.md) series from
+`model.XyPlots` after the run or read [`.SAVE`](../src/docs/articles/save.md)
+exports during the simulation. See [diagnostics](../src/docs/diagnostics.md)
+if compilation fails.
 
 ## Other Runnable Examples
 
-The following directories remain valuable device demonstrations and
-implementation-validation fixtures:
+| Example | What to inspect |
+| --- | --- |
+| [LTspice A-devices](a-devices/README.md) | Clock division, sampling, phase detection and five more eight-terminal device examples |
+| [Digital routing](digital-milestone-a/documentation.md) | Conditioning, multiplexing and bus release |
+| [Clocked digital state](digital-milestone-b/documentation.md) | Latches, flip-flops, a register and a counter |
 
-- [LTspice A-device examples](a-devices/README.md)
-- [Digital routing milestone](digital-milestone-a/documentation.md)
-- [Digital clocked-state milestone](digital-milestone-b/documentation.md)
+## Verify the cookbook
 
-Cookbook circuits are organized by application. Milestone and A-device
-examples are organized by the library feature they validate.
-
-## Common Contract
-
-A cookbook circuit must:
-
-- use existing public APIs and supported syntax;
-- compile without errors and complete every simulation;
-- expose important behavior through `.MEAS` statements;
-- request the waveforms discussed in its guide with `.SAVE` and `.PLOT`;
-- document its calculations, assumptions, experiments, and model boundary;
-- pass the data-driven `CircuitCookbookTests` regression suite.
-
-Run the fast documentation, layout, and generated-asset audit from the
-repository root:
+Run the following checks from the repository root. After
+[installing the Python tools](../tools/cookbook-report/README.md#setup),
+check the recipe structure, schematic layouts and SVG files.
 
 ```powershell
 .\tools\cookbook-schematic\.venv\Scripts\cookbook-report
 ```
 
-Then run the simulation regression suite:
+Run the [simulation regression suite](../src/SpiceSharpParser.Tests/CustomComponents/CircuitCookbookTests.cs)
+to check that the circuits compile, run and produce the expected plots,
+measurement ranges and harmonic distortion. This command works independently
+of the Python tools.
 
 ```powershell
 dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
   --filter 'FullyQualifiedName~CircuitCookbookTests'
 ```
 
-The pure-SPICE track needs only `SpiceSharp-Parser`. The custom-components
-track also requires `SpiceSharpParser.CustomComponents` and explicitly enables
-its reader mappings.
+When editing a recipe, keep the calculations, experiments and model limitations
+in its README consistent with the netlist. If the schematic changes, update
+`schematic.toml`, [preview the SVG](../tools/cookbook-schematic/README.md#commands)
+and regenerate it before rerunning the checks.

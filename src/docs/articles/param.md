@@ -1,60 +1,13 @@
 # .PARAM Statement
 
-The `.PARAM` statement defines named parameters (variables) that can be used in expressions throughout the netlist.
+Give a circuit value a name with `.PARAM`, then use it in braces wherever
+you need it. For example, `.PARAM res=10k` makes `{res}` equal to 10 kΩ
+on a resistor line and `{2*res}` equal to 20 kΩ.
 
-## Syntax
+## Example
 
-```
-.PARAM <name>=<expression> [<name2>=<expression2> ...]
-```
-
-Parameters can reference other previously defined parameters, numeric literals, and built-in math functions.
-
-## Examples
-
-```spice
-* Simple value
-.PARAM vdd=3.3
-
-* Expression referencing other params
-.PARAM r_val=1k
-.PARAM c_val=1/(2*3.14159*1k*r_val)
-
-* Multiple parameters on one line
-.PARAM gain=100 bandwidth=1MEG
-
-* User-defined function syntax
-.PARAM divider(a,b)=a/(a+b)
-```
-
-## Using Parameters
-
-Parameters can be used in component values, source values, and other expressions by enclosing them in curly braces:
-
-```spice
-.PARAM res=10k
-R1 IN OUT {res}
-R2 OUT 0 {2*res}
-V1 IN 0 {vdd}
-```
-
-## MNA View
-
-`.PARAM` does not stamp the matrix directly. It supplies values that other
-statements use when they load their stamps.
-
-Examples:
-
-| Parameter use | MNA effect |
-|---------------|------------|
-| `R1 IN OUT {res}` | Changes resistor conductance `1/res`. |
-| `C1 OUT 0 {cap}` | Changes AC admittance and transient companion coefficient. |
-| `V1 IN 0 {vdd}` | Changes the RHS or branch equation source value. |
-| `.MODEL ... (Is={is})` | Changes nonlinear derivatives during Newton iteration. |
-
-So parameters are upstream of MNA: they change numbers that devices later stamp.
-
-## Typical Usage
+Choose the cutoff frequency of a low-pass filter and let the parser
+calculate the capacitor value. Change just `fc` to retune the filter.
 
 ```spice
 Parameterized filter
@@ -66,12 +19,64 @@ V1 IN 0 AC 1
 R1 IN OUT {r_val}
 C1 OUT 0 {c_val}
 .AC DEC 10 1 1MEG
-.SAVE V(OUT)
+.SAVE VM(OUT)
 .END
 ```
+
+`fc` is the frequency in hertz and `r_val` is the resistance in ohms.
+The expression for `c_val` computes $C = 1/(2\pi f_c R)$, about 159 nF.
+With a 1 V AC input, [`VM(OUT)`](save.md) gives the output magnitude.
+Look for **0.707 V at 1 kHz**.
+
+To compare cutoff frequencies, add
+`.STEP PARAM fc LIST 100 1k 10k` before `.END`. Each [.STEP](step.md)
+value changes `c_val` through its dependency on `fc`.
+
+## Syntax
+
+```text
+.PARAM <name>=<expression> [<name2>=<expression2> ...]
+```
+
+Enclose calculations and references in braces. You can define several
+parameters on one line and use them in other definitions.
+
+```spice
+.PARAM vdd=3.3 res=10k
+.PARAM load={2*res}
+V1 IN 0 {vdd}
+R1 IN OUT {res}
+R2 OUT 0 {load}
+```
+
+A function definition such as `.PARAM divider(a,b)={b/(a+b)}` also works.
+See [.FUNC](func.md) for function arguments and built-in math functions.
+
+Use [.SPARAM](sparam.md) when every reference must share a single
+evaluation, such as a random draw. Use [.LET](let.md) for a quantity
+calculated from simulation results.
 
 ## Scope
 
 - Parameters defined at the top level are visible in the entire netlist.
-- Parameters defined inside a `.SUBCKT` are local to that subcircuit.
-- Subcircuit parameters can be overridden during instantiation.
+- A `.PARAM` inside a [.SUBCKT](subckt.md) is local to the subcircuit.
+- To allow each [instance](subcircuit-instance.md) to set a different
+  value, declare a default on the `.SUBCKT` line and override it on the
+  `X` line.
+
+## MNA View
+
+In modified nodal analysis (MNA), the solver builds equations from
+components. A parameter changes those equations through the component
+that uses it.
+
+| Parameter use | MNA effect |
+|---------------|------------|
+| `R1 IN OUT {res}` | Changes resistor conductance `1/res`. |
+| `C1 OUT 0 {cap}` | Changes how capacitor current depends on frequency or the rate of voltage change. |
+| `V1 IN 0 {vdd}` | Sets the voltage difference in the source equation. |
+| `.MODEL ... (Is={is})` | Changes the diode current and its slope during the iterative operating-point solve. |
+
+---
+
+**[Intermediate path · 1 of 6](../learning-paths.md#intermediate)** · [Compare loads →](step.md)

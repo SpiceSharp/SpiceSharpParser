@@ -244,38 +244,15 @@ feedback direction, tuning range, and system topology.
 
 ## Running and Testing
 
-Enable custom mappings before compilation:
-
-```csharp
-using System;
-using SpiceSharpParser;
-using SpiceSharpParser.Common;
-using SpiceSharpParser.CustomComponents;
-
-var options = new SpiceCompileOptions
-{
-    Dialect = SpiceDialect.LTspice,
-    ConfigureReader = settings => settings.UseCustomComponents(),
-};
-
-SpiceCompilationResult result =
-    SpiceCompiler.CompileFile("simple-pll.cir", options);
-
-if (!result.Success)
-{
-    throw new InvalidOperationException(
-        string.Join(Environment.NewLine, result.Diagnostics));
-}
-
-foreach (var simulation in result.Model.Simulations)
-{
-    simulation.Execute(result.Model.Circuit);
-}
-```
-
-Run its repository regression test:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/custom-components/simple-pll/simple-pll.cir" --custom
 ```
+
+Compare `reference_period` and `vco_period` after 60 ms. If they differ,
+check the [phase detector](../../../a-devices/guides/phase-detector.md)
+and [modulator](../../../a-devices/guides/fm-modulator.md) separately.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

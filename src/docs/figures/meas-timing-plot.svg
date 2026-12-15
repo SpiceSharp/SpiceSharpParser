@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">Propagation delay through an RC filter</title>
+<desc id="description">At 2.5 V the rising edges of V(IN) and V(MID) are 6.94 µs apart.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Propagation delay through an RC filter</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Voltage (V)</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,231.60 L758.00,231.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="236.60" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,193.20 L758.00,193.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="198.20" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,154.80 L758.00,154.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="159.80" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,116.40 L758.00,116.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="121.40" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">4</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M201.33,78.00 L201.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M312.67,78.00 L312.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">15</text>
+<path d="M535.33,78.00 L535.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">20</text>
+<path d="M646.67,78.00 L646.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">25</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">30</text>
+<path d="M398.00,58.00 L429.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="436.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(IN)</text>
+<path d="M576.00,58.00 L607.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="614.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">V(MID)</text>
+<polyline points="90.00,270.00 90.00,268.08 90.00,266.16 90.00,262.32 90.00,254.64 90.00,244.28 90.01,223.56 90.01,182.13 90.02,99.26 90.02,78.00 91.99,78.00 93.96,78.00 97.89,78.00 105.77,78.00 121.51,78.00 143.78,78.00 166.04,78.00 188.31,78.00 210.58,78.00 232.84,78.00 255.11,78.00 277.38,78.00 299.64,78.00 321.91,78.00 344.18,78.00 366.44,78.00 388.71,78.00 410.98,78.00 433.24,78.00 455.51,78.00 477.78,78.00 500.04,78.00 522.31,78.00 544.58,78.00 566.84,78.00 589.11,78.00 611.38,78.00 633.64,78.00 655.91,78.00 678.18,78.00 700.44,78.00 722.71,78.00 744.98,78.00 758.00,78.00 758.00,78.00" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<polyline points="90.00,270.00 91.00,269.15 93.96,266.63 97.89,263.32 105.77,256.88 121.51,244.67 143.78,228.79 166.04,214.43 188.31,201.44 210.58,189.68 232.84,179.05 255.11,169.42 277.38,160.72 299.64,152.84 321.91,145.71 344.18,139.26 366.44,133.43 388.71,128.15 410.98,123.37 433.24,119.05 455.51,115.14 477.78,111.60 500.04,108.40 522.31,105.51 544.58,102.89 566.84,100.52 589.11,98.37 611.38,96.43 633.64,94.68 655.91,93.09 678.18,91.65 700.44,90.35 722.71,89.18 744.98,88.11 758.00,87.55 758.00,87.55" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<path d="M90.01,174.00 L244.52,174.00" stroke="#b65324" stroke-width="2"/>
+<circle cx="90.01" cy="174.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<circle cx="244.52" cy="174.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="268.52" y="194.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">6.94 µs delay at 2.5 V</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Time (µs)</text>
+</g>
+</svg>

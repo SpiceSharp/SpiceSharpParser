@@ -1,40 +1,67 @@
 # Cookbook schematic renderer
 
-This repository-local command renders deterministic, accessible SVG circuit
-schematics from a SPICE netlist plus a compact TOML layout file. The netlist is
-the source of truth for component IDs, nodes, and default values; TOML only
-describes presentation.
+Use `cookbook-schematic` to render an accessible SVG for a
+[cookbook circuit](../../circuits/README.md). The SPICE netlist provides the
+component IDs, nodes and default values. The TOML layout specifies placement,
+wiring and labels.
 
 ## Setup
+
+Use Python 3.11 or later. Run the PowerShell commands from the repository
+root. Skip this setup if you already installed both tools using the
+[cookbook report instructions](../cookbook-report/README.md#setup).
 
 ```powershell
 python -m venv tools\cookbook-schematic\.venv
 .\tools\cookbook-schematic\.venv\Scripts\python -m pip install -e tools\cookbook-schematic
 ```
 
-SchemDraw is the only runtime dependency. It renders SVG headlessly, so the
-normal command does not need a browser, GUI, LaTeX, or native Cairo library.
+The package pins SchemDraw to the version used to generate the committed
+schematics. Rendering is headless.
 
 ## Commands
 
+Try the [PWM converter layout](../../circuits/cookbook/pure-spice/pwm-dac/schematic.toml)
+first. Run `check`, then write a preview outside the recipe directory.
+
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic check path\to\schematic.toml
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic render path\to\schematic.toml
+$layout = 'circuits\cookbook\pure-spice\pwm-dac\schematic.toml'
+.\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic check $layout
+.\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic render $layout --output artifacts\pwm-preview.svg
+```
+
+The PWM layout displays eight components and should report zero warnings.
+`check` validates the layout without importing SchemDraw. Both commands
+report omitted components as warnings. Check the preview for crowded labels
+and ambiguous crossings.
+
+When the preview is ready, run `render` without `--output` to replace the
+configured SVG. The layout resolves its netlist and output paths relative
+to the TOML file. A command-line `--output` path is relative to the current
+working directory.
+
+```powershell
+.\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic render $layout
+```
+
+Run the [cookbook report](../cookbook-report/README.md#commands) to check
+that the generated schematic matches the layout. The renderer writes only
+the schematic. Update `response.svg` separately if the simulated behavior changes.
+
+## Editing a layout
+
+See the [layout format](../../.agents/skills/cookbook-schematic/references/layout-format.md)
+for supported fields. Use component IDs and node names from the netlist,
+route wires horizontally or vertically, and connect repeated node endpoints.
+List the available element kinds with the following command. Append
+`--json` for machine-readable output.
+
+```powershell
 .\tools\cookbook-schematic\.venv\Scripts\cookbook-schematic symbols
 ```
 
-Use `render --output artifacts\preview.svg` to review a draft without
-replacing the configured SVG. `check` parses and validates without importing
-SchemDraw, which makes it suitable for a lightweight CI check.
-
-The renderer verifies that layout component IDs and node names exist in the
-netlist, detects disconnected geometry for repeated nodes, requires
-orthogonal wiring, reports omitted components, and writes the final SVG with
-accessible title and description elements.
-
-See
-`.agents/skills/cookbook-schematic/references/layout-format.md` for the layout
-schema and `.agents/skills/cookbook-schematic/SKILL.md` for the chat workflow.
+The [schematic workflow](../../.agents/skills/cookbook-schematic/SKILL.md)
+describes the review steps for generated schematics.
 
 ## Tests
 

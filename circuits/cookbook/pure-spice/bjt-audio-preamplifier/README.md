@@ -191,33 +191,16 @@ model's capacitance and transit-time parameters.
 
 ## Running and Testing
 
-Compile and simulate it from C#:
-
-```csharp
-using System;
-using SpiceSharpParser;
-using SpiceSharpParser.Common;
-
-SpiceCompilationResult result =
-    SpiceCompiler.CompileFile("bjt-audio-preamplifier.cir");
-
-if (!result.Success)
-{
-    throw new InvalidOperationException(
-        string.Join(Environment.NewLine, result.Diagnostics));
-}
-
-foreach (var simulation in result.Model.Simulations)
-{
-    simulation.Execute(result.Model.Circuit);
-}
-```
-
-Run the cookbook quality gate and regression test:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/bjt-audio-preamplifier/bjt-audio-preamplifier.cir"
 ```
+
+Check the [operating point](../../../../src/docs/articles/op.md) first,
+then compare `gain_1khz` with the transient swing. The
+[Fourier result](../../../../src/docs/articles/four.md) gives distortion
+as a percentage of the fundamental.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

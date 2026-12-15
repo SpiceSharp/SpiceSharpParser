@@ -1,0 +1,166 @@
+version = 1
+
+[schematic]
+netlist = "../../../artifacts/docs-figures/bjt.cir"
+output = "../../../src/docs/figures/bjt-schematic.svg"
+title = "Common-emitter amplifier"
+description = "CIN couples a 1 mV AC input to the base of NPN transistor Q1. R2 and R3 bias the base from a 12 V supply. R1 connects the collector to the supply, and RE connects the emitter to ground. Measure the output at the collector."
+subtitle = "R2 and R3 set the base bias. Read the inverted signal at OUT."
+
+[theme]
+line_color = "#17324d"
+text_color = "#17324d"
+signal_color = "#087e83"
+secondary_text_color = "#b65324"
+font_size = 15
+padding = 0.4
+
+[[elements]]
+id = "V1"
+kind = "source-sin"
+start = [0, 4]
+end = [0, 0]
+reverse = true
+value = "1 mV AC"
+
+[[elements]]
+id = "CIN"
+start = [0, 4]
+end = [4.2, 4]
+value = ""
+
+[[texts]]
+text = "1 µF"
+at = [2, 3.28]
+size = 14
+
+[[elements]]
+id = "R2"
+start = [4.2, 8]
+end = [4.2, 4]
+value = "82 kΩ"
+
+[[elements]]
+id = "R3"
+start = [4.2, 4]
+end = [4.2, 0]
+value = "18 kΩ"
+
+[[elements]]
+id = "Q1"
+# Q1 is an NPN. SchemDraw 0.23 draws BjtNpn2's arrow toward the base.
+# This symbol override points the arrow out at EMIT and keeps OUT above.
+kind = "bjt-pnp"
+reverse = true
+start = [8, 2.8]
+end = [8, 5.2]
+terminals = ["EMIT", "OUT"]
+label = ""
+value = ""
+
+[[texts]]
+text = "Q1"
+at = [8.35, 4.2]
+location = "right"
+color = "#17324d"
+
+[[texts]]
+text = "QN3904"
+at = [8.35, 3.64]
+location = "right"
+size = 14
+
+[[elements]]
+id = "R1"
+start = [8, 8]
+end = [8, 5.2]
+value = "4.7 kΩ"
+
+[[elements]]
+id = "RE"
+start = [8, 2.8]
+end = [8, 0]
+value = "1 kΩ"
+
+[[elements]]
+id = "VCC"
+start = [12.4, 8]
+end = [12.4, 0]
+reverse = true
+value = "12 V"
+
+[[wires]]
+node = "VCC"
+points = [[4.2, 8], [8, 8], [12.4, 8]]
+
+# Q1's base anchor sits 0.795 units left of the collector and emitter.
+[[wires]]
+node = "BASE"
+points = [[4.2, 4], [7.205, 4]]
+
+[[wires]]
+node = "OUT"
+points = [[8, 5.2], [9.9, 5.2]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [4.2, 0], [6.1, 0], [8, 0], [12.4, 0]]
+
+[[junctions]]
+node = "BASE"
+at = [4.2, 4]
+
+[[junctions]]
+node = "OUT"
+at = [8, 5.2]
+
+[[junctions]]
+node = "VCC"
+at = [8, 8]
+
+[[junctions]]
+node = "0"
+at = [4.2, 0]
+
+[[junctions]]
+node = "0"
+at = [6.1, 0]
+
+[[junctions]]
+node = "0"
+at = [8, 0]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [6.1, 0]
+
+[[symbols]]
+kind = "test-point"
+node = "OUT"
+at = [9.9, 5.2]
+
+[[node_labels]]
+node = "IN"
+at = [-0.1, 4.55]
+location = "center"
+
+[[node_labels]]
+node = "BASE"
+at = [5.7, 4.55]
+location = "center"
+
+[[node_labels]]
+node = "VCC"
+at = [7.9, 8.55]
+location = "center"
+
+[[node_labels]]
+node = "OUT"
+at = [10.1, 5.2]
+location = "right"
+
+[[node_labels]]
+node = "EMIT"
+at = [6.86, 2.8]
+location = "center"

@@ -1,6 +1,6 @@
 # PHASEDET Charge-pump Guide
 
-Circuit: [`../phase-detector.cir`](../phase-detector.cir)
+[`phase-detector.cir`](../phase-detector.cir) · [Run the example](README.md#running-an-example) · [Detector timing](../../../src/docs/articles/a-devices.md#phase-detector)
 
 ## What Is a Phase Detector?
 
@@ -56,5 +56,7 @@ Thus `reference_leads` is approximately +1 V at 2.5 us, while
   voltage for a simple PLL experiment.
 - Change `Iout` to adjust loop gain without changing input timing.
 
-The output is a current source with compliance limits, not a logic voltage
-driver. Its observed voltage depends on the attached load or loop filter.
+The output current has compliance limits. Its observed voltage depends on
+the attached load or loop filter. The [PLL recipe](../../cookbook/custom-components/simple-pll/README.md)
+connects this detector to a capacitor and a [modulator](fm-modulator.md)
+to close the feedback loop.

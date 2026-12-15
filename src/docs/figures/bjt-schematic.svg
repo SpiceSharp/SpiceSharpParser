@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="435.84000000000003pt" width="567.506pt" viewBox="-55.62999999999999 -397.40000000000003 567.506 435.84000000000003" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Common-emitter amplifier</title>
+  <desc id="desc">CIN couples a 1 mV AC input to the base of NPN transistor Q1. R2 and R3 bias the base from a 12 V supply. R1 connects the collector to the supply, and RE connects the emitter to ground. Measure the output at the collector.</desc>
+  <circle cx="0" cy="-72" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="446.4" cy="-144" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 151.20000000000002,-288.0 L 219.6,-288 L 288,-288" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 288.0,-288.0 L 367.2,-288 L 446.4,-288" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 151.20000000000002,-144.0 L 205.29,-144 L 259.38,-144" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 288.0,-187.20000000000002 L 322.2,-187.2 L 356.4,-187.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 75.6,-0 L 151.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 151.20000000000002,-0.0 L 185.4,-0 L 219.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 219.6,-0.0 L 253.8,-0 L 288,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 288.0,-0.0 L 367.2,-0 L 446.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-144.0 L 0,-90 L 0,-90 M 0,-54 L 0,-54 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 9.000000000000004,-72.0 L 8.25,-70.137 L 7.5,-68.4 L 6.75,-66.909 L 6,-65.765 L 5.25,-65.045 L 4.5,-64.8 L 3.75,-65.045 L 3,-65.765 L 2.25,-66.909 L 1.5,-68.4 L 0.75,-70.137 L 0,-72 L -0.75,-73.863 L -1.5,-75.6 L -2.25,-77.091 L -3,-78.235 L -3.75,-78.955 L -4.5,-79.2 L -5.25,-78.955 L -6,-78.235 L -6.75,-77.091 L -7.5,-75.6 L -8.25,-73.863 L -9,-72" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-144.0 L 72.36,-144 M 72.36,-153 L 72.36,-135 M 78.84,-153 L 78.84,-135 M 78.84,-144 L 151.2,-144" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 151.20000000000002,-288.0 L 151.2,-234 L 160.2,-231 L 142.2,-225 L 160.2,-219 L 142.2,-213 L 160.2,-207 L 142.2,-201 L 151.2,-198 L 151.2,-144" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 151.20000000000002,-144.0 L 151.2,-90 L 160.2,-87 L 142.2,-81 L 160.2,-75 L 142.2,-69 L 160.2,-63 L 142.2,-57 L 151.2,-54 L 151.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 288.0,-100.8 L 288,-124.2 L 272.88,-136.8 L 272.88,-151.2 L 288,-163.8 L 288,-187.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 272.88,-130.5 L 272.88,-157.5" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 259.38,-144.0 L 272.88,-144" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 281.08600848362363,-129.96165959698033 L 272.88,-136.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 286.464 -125.48 L 278.781 -127.196 L 283.391 -132.727 Z" style="stroke:#17324d;fill:#17324d;stroke-linecap:butt;stroke-linejoin:miter;" />
+  <path d="M 288.0,-288.0 L 288,-255.6 L 297,-252.6 L 279,-246.6 L 297,-240.6 L 279,-234.6 L 297,-228.6 L 279,-222.6 L 288,-219.6 L 288,-187.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 288.0,-100.8 L 288,-68.4 L 297,-65.4 L 279,-59.4 L 297,-53.4 L 279,-47.4 L 297,-41.4 L 279,-35.4 L 288,-32.4 L 288,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 446.40000000000003,-288.0 L 446.4,-162 L 446.4,-162 M 446.4,-126 L 446.4,-126 L 446.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 450.0,-135.0 L 442.8,-135" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 446.40000000000003,-156.6 L 446.4,-149.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 450.0,-153.0 L 442.8,-153" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 219.6,-0.0 L 219.6,14.4 L 210.6,14.4 L 228.6,14.4 M 213.3,18.72 L 225.9,18.72 M 217.8,23.04 L 221.4,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-87.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-86.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">1 mV AC</tspan>
+  </text>
+  <text x="75.60000000000002" y="-171.6" dominant-baseline="ideographic" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="75.60000000000002" dy="15.0">CIN</tspan>
+  </text>
+  <text x="138.60000000000002" y="-231.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="138.60000000000002" dy="15.0">R2</tspan>
+  </text>
+  <text x="163.8" y="-230.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="163.8" dy="14.0">82 kΩ</tspan>
+  </text>
+  <text x="138.60000000000002" y="-87.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="138.60000000000002" dy="15.0">R3</tspan>
+  </text>
+  <text x="163.8" y="-86.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="163.8" dy="14.0">18 kΩ</tspan>
+  </text>
+  <text x="275.40000000000003" y="-252.6" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="275.40000000000003" dy="15.0">R1</tspan>
+  </text>
+  <text x="300.59999999999997" y="-251.6" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="300.59999999999997" dy="14.0">4.7 kΩ</tspan>
+  </text>
+  <text x="275.40000000000003" y="-65.4" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="275.40000000000003" dy="15.0">RE</tspan>
+  </text>
+  <text x="300.59999999999997" y="-64.4" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="300.59999999999997" dy="14.0">1 kΩ</tspan>
+  </text>
+  <text x="424.8" y="-159.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="424.8" dy="15.0">VCC</tspan>
+  </text>
+  <text x="468.0" y="-158.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="468.0" dy="14.0">12 V</tspan>
+  </text>
+  <text x="0.0" y="-174.20000000000002" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="0.0" dy="14.0">IN</tspan>
+  </text>
+  <text x="208.79999999999998" y="-174.20000000000002" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="208.79999999999998" dy="14.0">BASE</tspan>
+  </text>
+  <text x="288.0" y="-318.20000000000005" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="288.0" dy="14.0">VCC</tspan>
+  </text>
+  <text x="367.2" y="-197.60000000000002" dominant-baseline="ideographic" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="367.2" dy="14.0">OUT</tspan>
+  </text>
+  <text x="250.56" y="-111.19999999999999" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="250.56" dy="14.0">EMIT</tspan>
+  </text>
+  <text x="75.60000000000001" y="-128.48" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="75.60000000000001" dy="14.0">1 µF</tspan>
+  </text>
+  <text x="304.2" y="-162.60000000000002" dominant-baseline="ideographic" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="304.2" dy="15.0">Q1</tspan>
+  </text>
+  <text x="304.2" y="-141.44" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="304.2" dy="14.0">QN3904</tspan>
+  </text>
+  <text x="0.0" y="-382.00000000000006" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="22.0">Common-emitter amplifier</tspan>
+  </text>
+  <text x="0.0" y="-348.8" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="14.0">R2 and R3 set the base bias. Read the inverted signal at OUT.</tspan>
+  </text>
+  <circle cx="151.2" cy="-144" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="288" cy="-187.2" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="288" cy="-288" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="151.2" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="219.6" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="288" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="356.4" cy="-187.2" r="2.7" style="stroke:#17324d;fill:#ffffff;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

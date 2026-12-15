@@ -1,6 +1,7 @@
 # V — Independent Voltage Source
 
-An independent voltage source provides a specified voltage between two nodes. It supports DC, AC, and various time-domain waveforms.
+`V1 VCC 0 5` holds `VCC` at 5 V above ground (`0`). The voltage is the
+first node's potential minus the second's. Swap them to get −5 V at `VCC`.
 
 ## Syntax
 
@@ -11,8 +12,8 @@ V<name> <node+> <node-> [DC <dc_value>] [AC <mag> [<phase>]] [<waveform>]
 | Parameter | Description |
 |-----------|-------------|
 | `node+`, `node-` | Positive and negative terminal nodes |
-| `DC <value>` | DC voltage (used for `.OP` and `.DC`) |
-| `AC <mag> [phase]` | AC magnitude and phase in degrees (used for `.AC`) |
+| `DC <value>` | Bias voltage in volts (used for `.OP` and `.DC`) |
+| `AC <mag> [phase]` | Small-signal magnitude in volts and phase in degrees (used for `.AC`) |
 | `waveform` | Time-domain waveform (used for `.TRAN`) |
 
 ## DC Source
@@ -24,16 +25,54 @@ V2 IN 0 DC 3.3
 
 ## AC Source
 
+These are alternative definitions of a 1 V small-signal input at 0°.
+The `AC` specification drives an [AC sweep](ac.md). Use a `SIN` waveform
+for a sinusoid in a [transient analysis](tran.md).
+
 ```spice
 V1 IN 0 DC 0 AC 1 0
 V1 IN 0 AC 1
+```
+
+## Typical Usage
+
+The pulse starts at 0 V, waits 1 µs, then rises to 5 V in 10 ns.
+It stays high for 5 µs and falls in 10 ns. The pattern repeats every
+10 µs. Compare the sharp edges at `IN` with the slower charging and
+discharging of the capacitor at `OUT`.
+
+```spice
+Pulse response
+V1 IN 0 PULSE(0 5 1u 10n 10n 5u 10u)
+R1 IN OUT 1k
+C1 OUT 0 1n
+.TRAN 1n 20u 10n
+.SAVE V(OUT) V(IN) I(V1)
+.END
+```
+
+The rising edge starts at 1 µs. One RC time constant later, at 2 µs,
+`V(OUT)` reaches roughly 63% of 5 V, or 3.15 V.
+
+## Current Measurement
+
+Use `I(Vname)` to measure current through a voltage source. Positive
+current enters `node+` and exits `node-`, so a supply delivering power
+at a positive voltage has a negative current reading.
+
+```spice
+.SAVE I(V1)
 ```
 
 ## Waveform Types
 
 Waveforms can be written in function form, for example `PULSE(...)`, or as a
 waveform name followed by parameters, for example `PULSE 0 5 0 1n 1n 5u 10u`.
-The same waveform syntax is available on independent current sources.
+The same waveform syntax is available on [independent current sources](current-source.md).
+The following examples show separate source definitions. Choose one
+voltage source per node pair to avoid conflicting voltage constraints.
+For LTspice-only forms, set [`SpiceCompileOptions.Dialect`](intro.md#supported-features)
+to `SpiceDialect.LTspice` when calling `SpiceCompiler`.
 
 ### PULSE — Rectangular Pulse Train
 
@@ -87,6 +126,11 @@ V1 IN 0 EXP(0 5 1u 100n 10u 200n)
 
 ### PWL — Piecewise Linear
 
+The source interpolates linearly between successive time and voltage
+pairs. The file example uses [pwl_reference.txt](../../SpiceSharpParser.IntegrationTests/Resources/pwl_reference.txt)
+with `src/SpiceSharpParser.IntegrationTests` as the working directory.
+The repeat and scaling examples require LTspice mode.
+
 ```
 PWL(<t1> <v1> <t2> <v2> ...)
 PWL file = "<path>"
@@ -97,7 +141,7 @@ PWL REPEAT FOREVER (<t1>,<v1>,...) ENDREPEAT
 
 ```spice
 V1 IN 0 PWL(0 0 1m 5 2m 5 3m 0)
-V2 IN 0 PWL file = "Resources\pwl_reference.txt"
+V2 IN 0 PWL file = "Resources/pwl_reference.txt"
 V3 IN 0 PWL REPEAT FOR 3 (1m,1,3m,3) ENDREPEAT
 V4 IN 0 PWL REPEAT FOREVER (0,0,+1m,1,+1m,0) ENDREPEAT
 V5 IN 0 PWL TIME_SCALE_FACTOR=2 VALUE_SCALE_FACTOR=-3 (0,0,1m,1,2m,0)
@@ -110,16 +154,15 @@ In LTspice mode, `TIME_SCALE_FACTOR` multiplies every PWL time and
 precede all inline, file, or repeat PWL specifications. They may appear in
 either order, and repeated assignments follow LTspice's last-value-wins rule.
 
-The time factor must be positive and finite. The value factor must be finite;
-zero and negative value factors are valid. Expressions and parameters are
+The time factor must be positive and finite. The value factor must be finite.
+Zero and negative value factors are valid. Expressions and parameters are
 evaluated before scaling. Scaling also changes repeat periods because every
 local repeat time is multiplied by the time factor.
 
 #### Relative `+time` points
 
-Prefixing a time with `+` makes it relative to the preceding point in the
-repeat block. The values are still ordinary values; only the time field in
-each time/value pair is accumulated.
+Prefixing a time with `+` adds it to the preceding time in the repeat
+block. The voltages remain absolute.
 
 For example, this source rises from 0 V to 5 V in 1 ms, stays at 5 V for
 2 ms, and falls back to 0 V over the next 1 ms:
@@ -143,32 +186,23 @@ It is therefore equivalent to this absolute-time block:
 V1 OUT 0 PWL REPEAT FOREVER (0,0,1m,5,3m,5,4m,0) ENDREPEAT
 ```
 
-`REPEAT FOREVER` starts the same local 4 ms block again after `ENDREPEAT`.
-The `+time` accumulation restarts at local time zero for every cycle:
-
-```text
-Local time:  0 ms   1 ms       3 ms   4 ms
-Voltage:     0 V    5 V        5 V    0 V
-Cycle:       |----------- first ---------|
-Global time: 0 ms   1 ms       3 ms   4 ms   5 ms       7 ms   8 ms
-Voltage:     0 V    5 V        5 V    0 V    5 V        5 V    0 V
-			  |------ cycle 1 ------|     |------ cycle 2 ------|
-```
+`REPEAT FOREVER` restarts local time at zero every 4 ms. In the second
+cycle the source reaches 5 V at 5 ms, stays there until 7 ms and returns
+to 0 V at 8 ms.
 
 With `REPEAT FOR 3`, the same 4 ms block is emitted three times. After the
-third copy, the source holds the final value. Times must remain increasing
-after expansion; invalid or non-finite relative times produce a targeted
-`PWL` validation error.
+third copy, the source holds the final value. Times must increase after
+expansion. Invalid or non-finite relative times produce a `PWL` validation
+error.
+
+#### File format and limitations
 
 Inline PWL data uses time/value pairs. File-backed PWL data reads a local text
 file with two numeric columns and an optional header row. Leading blank lines
 and full-line comments beginning with `;`, `#`, `*`, or `//` are skipped.
 Spaces, commas, semicolons, and tabs are recognized from the first meaningful
-line. In LTspice mode, simple non-nested `REPEAT FOR <n>` and `REPEAT FOREVER`
-blocks are supported with local repeat times. A time prefixed by `+` is added
-to the preceding time in the repeat block. Time/value scale factors apply to
-inline, file-backed, and supported repeat forms. Nested repeats, trigger-based
-PWL restarts, and `SCOPEDATA` are not claimed yet.
+line. The reader does not support nested repeats, trigger-based PWL
+restarts or `SCOPEDATA`.
 Missing files, empty files, missing data rows, malformed rows, and unsupported
 LTspice PWL variants produce targeted `PWL` validation diagnostics.
 
@@ -194,19 +228,23 @@ V1 IN 0 AM(1 0 100 10k 0 0 0)
 
 ### Wave-File Input
 
+To record a simulated signal to a file, use [`.WAVE`](wave.md).
+
 ```
 wavefile=<path> [chan=<n>] [amplitude=<scale>]
 WAVE wavefile=<path> [chan=<n>] [amplitude=<scale>]
 ```
 
 ```spice
-V1 IN 0 wavefile="input.wav" amplitude=0.5
-V2 IN 0 WAVE wavefile="input.wav" chan=1
+V1 LEFT 0 wavefile="input.wav" chan=0 amplitude=0.5
+V2 RIGHT 0 WAVE wavefile="input.wav" chan=1
 ```
 
-Wave-file input converts the selected audio channel to a PWL waveform. The
-first channel is channel 0. In LTspice mode, omitting `chan=<n>` selects
-channel 0; default mode still requires an explicit channel. Missing
+These lines read separate channels of a stereo WAV file. The first scales
+the left channel by 0.5. The second uses the right channel at its original
+amplitude. The reader converts each channel to a PWL waveform.
+In LTspice mode, omitting `chan=<n>` selects channel 0. In the default
+dialect, supply an explicit channel. Missing
 `wavefile=`, missing files, and invalid explicit channel expressions produce
 targeted validation diagnostics.
 
@@ -235,29 +273,25 @@ resistance on current sources.
 
 ## Behavioral Voltage Source
 
+Use `VALUE` for a calculated output. The second example interpolates
+between three input/output pairs. At `V(CTRL) = 1 V`, `V(OUT2) = 3.3 V`.
+
 ```spice
 V1 OUT 0 VALUE={V(IN)*0.5}
-V2 OUT 0 TABLE={V(CTRL)} = (0,0) (1,3.3) (2,5)
-```
-
-## Current Measurement
-
-The current through a voltage source can be measured with `I(Vname)`:
-
-```spice
-.SAVE I(V1)
+V2 OUT2 0 VALUE={table(V(CTRL),0,0,1,3.3,2,5)}
 ```
 
 ## MNA View
 
-An ideal voltage source imposes a voltage equation:
+In modified nodal analysis (MNA), an ideal voltage source sets the
+voltage difference between its terminals.
 
 $$
 V(p) - V(n) = V_{\text{source}}
 $$
 
-The current through that source is not known in advance, so modified nodal
-analysis adds a branch-current unknown, for example `I(V1)`.
+The solver also has to find the current through the source, so it adds
+one unknown, `I(V1)` in this example.
 
 The source contributes:
 
@@ -268,19 +302,7 @@ branch row I(V1):    V(p) - V(n) = source value
 ```
 
 That branch-current unknown is also why `I(V1)` can be saved or used as the
-control current for `F` and `H` sources.
+control current for [`F`](cccs.md) and [`H`](ccvs.md) sources.
 
-See [How SpiceSharp Solves Circuits](spicesharp-architecture.md#modified-matrix-algorithm-step-by-step)
+See [How SpiceSharp Solves Circuits](solver/mna.md#modified-matrix-algorithm-step-by-step)
 for a worked voltage-source matrix example.
-
-## Typical Usage
-
-```spice
-Pulse response
-V1 IN 0 PULSE(0 5 1u 10n 10n 5u 10u)
-R1 IN OUT 1k
-C1 OUT 0 1n
-.TRAN 1n 20u
-.SAVE V(OUT) V(IN) I(V1)
-.END
-```

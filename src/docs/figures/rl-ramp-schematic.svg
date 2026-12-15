@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="255.84pt" width="313.7659777043149pt" viewBox="-55.62999999999999 -217.4 313.7659777043149 255.84" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">RL current ramp</title>
+  <desc id="desc">V1 steps from 0 to 5 V. R1 and L1 are in series, with out at their junction. Current through L1 rises toward 0.5 A.</desc>
+  <circle cx="0" cy="-54" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 194.4 -72 a 4.5 4.5 90 1 1 0 9" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 194.4 -63 a 4.5 4.5 90 1 1 0 9" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 194.4 -54 a 4.5 4.5 90 1 1 0 9" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 194.4 -45 a 4.5 4.5 90 1 1 0 9" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 0.0,-0.0 L 48.6,-0 L 97.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 97.2,-0.0 L 145.8,-0 L 194.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-108.0 L 0,-72 L 0,-72 M 0,-36 L 0,-36 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -10.799999999999995,-50.4 L -5.4,-50.4 L -5.4,-55.8 L 5.4,-55.8 L 5.4,-50.4 L 10.8,-50.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-108.0 L 79.2,-108 L 82.2,-117 L 88.2,-99 L 94.2,-117 L 100.2,-99 L 106.2,-117 L 112.2,-99 L 115.2,-108 L 194.4,-108" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 194.4,-108.0 L 194.4,-72 M 194.4,-36 L 194.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 97.2,-0.0 L 97.2,14.4 L 88.2,14.4 L 106.2,14.4 M 90.9,18.72 L 103.5,18.72 M 95.4,23.04 L 99,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">0–5 V</tspan>
+  </text>
+  <text x="97.2" y="-135.60000000000002" dominant-baseline="ideographic" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="97.2" dy="15.0">R1</tspan>
+  </text>
+  <text x="190.8" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="190.8" dy="15.0">L1</tspan>
+  </text>
+  <text x="202.4999777043149" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="202.4999777043149" dy="14.0">10 mH</tspan>
+  </text>
+  <text x="0.0" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="0.0" dy="14.0">in</tspan>
+  </text>
+  <text x="194.39999999999998" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="194.39999999999998" dy="14.0">out</tspan>
+  </text>
+  <text x="97.2" y="-94.63999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="97.2" dy="14.0">10 Ω</tspan>
+  </text>
+  <text x="0.0" y="-202.0" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="22.0">RL current ramp</tspan>
+  </text>
+  <text x="0.0" y="-168.79999999999998" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="14.0">Time constant of 1 ms</tspan>
+  </text>
+  <circle cx="97.2" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

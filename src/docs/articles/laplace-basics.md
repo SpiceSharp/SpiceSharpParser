@@ -1,74 +1,37 @@
 # Laplace Transform Basics for Circuit Simulation
 
-Laplace transforms can look intimidating because they come from higher math, but you do not need to become a mathematician before using `LAPLACE` sources in SPICE.
-
-For circuit simulation, the practical idea is simple:
-
-$$
-\text{output} = H(s)\cdot\text{input}
-$$
-
-The transfer function describes how a linear block changes a signal. It can say "amplify by 10", "roll off after 1 kHz", "remove DC", "lag the phase", or "ring like a damped resonator".
-
-If you want the exact syntax supported by SpiceSharpParser, see [LAPLACE Transfer Sources](laplace.md). This page focuses on the intuition.
-
-Keep one practical boundary in mind as you read: SpiceSharpParser supports a focused `LAPLACE` subset. The transfer must be used on an `E`, `G`, `F`, or `H` source; `E` and `G` use `V(node)` or `V(node1,node2)` input, while `F` and `H` use `I(source)` input. The transfer must be a proper rational polynomial in `s` with finite DC gain. Constant `M=`, `TD=`, and `DELAY=` options are supported for those source-level forms. The examples below stay inside that subset.
-
-## MNA View
-
-A Laplace source is still loaded into the same modified nodal analysis system as
-other sources. The transfer function changes the source value or dynamic state,
-but the output type controls the matrix shape:
-
-| Source form | Output type | MNA shape |
-|-------------|-------------|-----------|
-| `E ... LAPLACE` | Voltage output | Adds a branch-current unknown and a voltage constraint row. |
-| `G ... LAPLACE` | Current output | Stamps current into the output node KCL rows. |
-| `F ... LAPLACE` | Current output controlled by current | Reads `I(source)` and stamps output current into node rows. |
-| `H ... LAPLACE` | Voltage output controlled by current | Reads `I(source)` and adds a voltage-output branch equation. |
-
-For `.AC`, the transfer is evaluated with $s = j\omega$ and loaded into the
-complex MNA matrix. For `.TRAN`, the transfer becomes equivalent dynamic state
-that is solved together with the rest of the circuit.
-
-For the general matrix algorithm, see
-[How SpiceSharp Solves Circuits](spicesharp-architecture.md#modified-nodal-analysis).
+Suppose a sensor produces a small, slowly changing voltage mixed with
+high-frequency noise. You want to double the useful signal and reduce
+the noise before an analog-to-digital converter (ADC) samples it.
+What should you expect to measure?
 
 ## Running Example: Sensor To ADC
 
-Imagine a sensor connected to an ADC input:
-
 ```text
-sensor voltage -> amplifier and filter -> ADC input
+sensor ───► amplifier and low-pass filter ───► ADC input
+ IN                  gain of 2                    OUT
 ```
 
-The real circuit might include an op-amp, resistors, capacitors, sensor capacitance, board parasitics, and an ADC input network. Early in a design, you may not want every detail. You may only need answers like:
+A **transfer function** describes how the middle block changes a signal.
+Here is what this particular block does to a 1 V sine wave.
 
-| Question | Why it matters |
-|----------|----------------|
-| What is the low-frequency gain? | The ADC code must match the sensor value. |
-| Where does high-frequency noise get reduced? | Noise above the useful signal band should not dominate the ADC input. |
-| How fast does the ADC input settle? | The ADC should sample after the signal has settled enough. |
-| Does the front end ring or overshoot? | Overshoot can create false readings or clipping. |
-| How much phase shift is added? | Phase matters in control loops and sampled systems. |
+| Input frequency | Output magnitude | What the ADC sees |
+| --- | ---: | --- |
+| 10 Hz | About 2 V | The slowly changing signal is almost doubled. |
+| 10 kHz | About 1.414 V | The output is about 71% of its low-frequency level. |
+| 100 kHz | About 0.199 V | Only about one tenth of the low-frequency output remains. |
 
-A simple first model might be:
+![The filter delivers nearly 2 V at low frequencies. The curve passes through 1.414 V at 10 kHz and approaches zero at high frequencies.](../figures/laplace-examples-plot.svg)
 
-$$
-H(s) = \frac{\text{gain}\cdot\omega_c}{s+\omega_c}
-$$
+The **gain** is output magnitude divided by input magnitude. A gain of
+2 means a 100 mV signal becomes 200 mV. We chose **10 kHz** as the
+cutoff, where the gain falls to about 71% of its low-frequency value.
 
-For example, use $\text{gain} = 2$ and $f_c = 10\,\text{kHz}$, where
-$\omega_c = 2\pi f_c$.
+### Try it in SPICE
 
-That one expression says:
-
-- At DC and low frequency, the ADC input is about twice the sensor voltage.
-- Around `10 kHz`, the gain starts rolling off.
-- High-frequency noise is reduced.
-- In the time domain, sudden changes become smoother and slower.
-
-Written as a small supported netlist, that first model can look like this:
+Use this netlist with the [AC sweep program](intro.md#quick-example).
+Replace the text between the triple quotes, keeping the indentation.
+The program already reads `VM(OUT)`.
 
 ```spice
 * Gain of 2 with one low-pass pole at 10 kHz
@@ -79,13 +42,36 @@ VIN IN 0 AC 1
 EAAF OUT 0 LAPLACE {V(IN)} = {gain*wc/(s+wc)}
 RLOAD OUT 0 10k
 .AC DEC 40 10 1MEG
-.SAVE V(OUT)
+.SAVE VM(OUT) VP(OUT)
 .END
 ```
 
-Because `VIN` uses `AC 1`, the `.AC` magnitude of `V(OUT)` reads directly as the gain from the sensor voltage to the ADC input.
+- `VIN IN 0 AC 1` supplies 1 V, so the output magnitude in volts has
+  the same numerical value as the gain.
+- `EAAF` reads `V(IN)` and drives `OUT`. The expression after `=`
+  sets the gain at every frequency. `RLOAD` represents a 10 kΩ load.
+- `VM(OUT)` gives magnitude. `VP(OUT)` gives phase in radians. To
+  print phase with the same program, select the `VP(OUT)` export and
+  change the printed unit to radians. At 10 kHz the output lags by
+  45° (about −0.785 radians). The real part, `V(OUT)`, is 1 V there.
 
-This is the main trick: the same transfer function explains the frequency response and the time response of the same linear block.
+### Connect the numbers to the formula
+
+The name $H(s)$ stands for the transfer function. For zero initial
+conditions, output equals input multiplied by $H(s)$. This filter uses
+
+$$
+H(s) = \frac{\text{gain}\cdot\omega_c}{s+\omega_c},
+\qquad \omega_c = 2\pi f_c
+$$
+
+`gain` is 2. `fc` is the cutoff in hertz. `wc` is the same cutoff in
+radians per second, which is why the netlist multiplies by $2\pi$.
+The simulator supplies [the value of `s`](#what-s-means).
+
+Try setting `gain=1`. All three output magnitudes halve, while the
+cutoff stays at 10 kHz. Changing `fc` instead moves the cutoff.
+For the exact netlist forms, see [LAPLACE transfer sources](laplace.md).
 
 ## What You Can Use This For
 
@@ -105,43 +91,22 @@ Use this style for linear, small-signal behavior. If the important behavior is c
 
 ## Time Domain And Frequency Domain
 
-The time domain is the waveform you would see on an oscilloscope:
+A voltage trace and a frequency sweep show the same filter from two
+angles. Choose the one that matches your question.
 
-```text
-voltage versus time
-```
+| If you want to know… | Run | Read |
+| --- | --- | --- |
+| How quickly can I sample after the sensor changes? | [`.TRAN`](tran.md) with a step input | The time for `V(OUT)` to settle near its final value. |
+| How much noise at 100 kHz reaches the ADC? | [`.AC`](ac.md) with a unit input | The magnitude `VM(OUT)` at 100 kHz. |
+| How far does the output lag the input? | `.AC` with zero input phase | The phase `VP(OUT)` at the frequency of interest. |
 
-In SPICE, transient analysis (`.TRAN`) is the usual time-domain view. It answers questions like:
+A low-pass filter reduces rapid changes, so it also rounds off a sharp
+step. For the 10 kHz example the time constant is about 16 µs. A step
+from 0 V to 1 V brings the output to about 1.26 V after one time
+constant, on its way to 2 V.
 
-| Time-domain question | Example in the sensor-to-ADC story |
-|----------------------|-------------------------------------|
-| How fast does the output rise? | The sensor voltage steps and the ADC input follows with a rounded edge. |
-| How long does it take to settle? | The ADC input must be close enough before sampling. |
-| Does it overshoot? | A resonant input network may go above the final value. |
-| Does it ring? | A lightly damped system may oscillate before settling. |
-| Is the signal smoothed? | A low-pass filter removes fast changes and noise. |
-
-A low-pass transfer function makes sharp changes slower. That is not a bug. It is the time-domain price paid for reducing high-frequency content.
-
-A second-order transfer function can ring. In the frequency domain that same behavior appears as a gain bump near the natural frequency.
-
-The frequency domain is the same circuit viewed by sine waves at different frequencies:
-
-```text
-gain and phase versus frequency
-```
-
-In SPICE, AC analysis (`.AC`) is the usual frequency-domain view. It answers questions like:
-
-| Frequency-domain question | Example in the sensor-to-ADC story |
-|---------------------------|-------------------------------------|
-| Which frequencies pass through? | Low-frequency sensor changes pass to the ADC. |
-| Which frequencies are reduced? | High-frequency noise is attenuated. |
-| What is the bandwidth? | The useful flat region ends near the cutoff frequency. |
-| How much phase shift is added? | The ADC input lags the sensor signal near the cutoff. |
-| Is there resonance? | A gain peak warns that the time response may overshoot or ring. |
-
-These two views are not separate realities. They are two ways to inspect the same linear system.
+Some second-order filters overshoot and ring after a step. In a
+frequency sweep the same filter may have a peak near its natural frequency.
 
 ## Three SPICE Views
 
@@ -182,33 +147,24 @@ In `.TRAN`, a sudden input step does not appear instantly at the output. The out
 
 ## What `s` Means
 
-A Laplace transfer function is written with a variable named `s`:
+The simulator supplies `s` when evaluating a transfer function. Leave
+`s` in the formula and use `.PARAM` for quantities you choose, such
+as the gain or cutoff frequency.
+
+- For the operating point, substitute $s=0$.
+- For an AC sweep, substitute $s=j2\pi f$ at each frequency $f$ in
+  hertz. The imaginary unit $j$ satisfies $j^2=-1$.
+
+At the cutoff, $s=j\omega_c$. The example simplifies to
 
 $$
-H(s)
+H(j\omega_c)=\frac{2\omega_c}{j\omega_c+\omega_c}
+=\frac{2}{1+j}=1-j
 $$
 
-Think of `s` as a special placeholder for dynamic behavior. It is not a node, not a parameter you define with `.PARAM`, and not a voltage.
-
-For operating point analysis:
-
-$$
-s = 0
-$$
-
-For AC analysis at frequency `f`:
-
-$$
-\begin{aligned}
-s &= j\omega \\
-\omega &= 2\pi f
-\end{aligned}
-$$
-
-`j` means a 90 degree phase rotation. You do not need to calculate complex numbers by hand every time. The useful rule is:
-
-- The magnitude of $H(j\omega)$ is the gain at that frequency.
-- The angle of $H(j\omega)$ is the phase shift at that frequency.
+The real part is 1 and the imaginary part is −1. Together they give a
+magnitude of $\sqrt{1^2+(-1)^2}=\sqrt{2}$ and a phase of −45°.
+That explains why `V(OUT)` and `VM(OUT)` give different answers.
 
 ## Units Sanity Check
 
@@ -539,7 +495,12 @@ phase lag appears near the cutoff, and time-domain edges become smoother.
 
 ## SpiceSharpParser Subset
 
-SpiceSharpParser intentionally supports the practical subset introduced near the start:
+To check an expression before using it, compare the highest power of
+`s` above and below the fraction bar. The top power must be at most
+the bottom power. The denominator must also be nonzero at `s=0`.
+See the [polynomial examples](laplace.md#transfer-polynomials).
+
+The parser supports these forms.
 
 - `E`, `G`, `F`, and `H` LAPLACE sources.
 - Voltage input expressions for `E` / `G`: `V(node)` and `V(node1,node2)`.
@@ -550,7 +511,21 @@ SpiceSharpParser intentionally supports the practical subset introduced near the
 - Function-style `LAPLACE(input, transfer, ...)` in behavioral expressions, including inline `M=`, `TD=`, and `DELAY=` options.
 - Arbitrary function-style input expressions, lowered through internal helpers when they are not direct probes.
 
-That means many web examples need adaptation before they are valid here. Avoid
-unsupported forms such as `exp()`, `sqrt()`, pure $1/s$, nested `LAPLACE(...)`
-calls inside function inputs, ideal delay forms outside the supported `TD=` /
-`DELAY=` options, and explicit internal-state options.
+Inside the transfer expression, avoid functions such as `exp()` and
+`sqrt()` and a pure integrator such as `1/s`. Use `TD=` or `DELAY=`
+for a constant delay. Nested `LAPLACE(...)` calls and explicit
+internal-state options are unsupported.
+
+## MNA View
+
+For readers working on the solver, **modified nodal analysis** (MNA)
+is the set of equations SpiceSharp solves for voltages and currents.
+A voltage-output source adds an equation that fixes its voltage.
+A current-output source contributes to the current balance at its
+terminals. See the [four source types](laplace.md#mna-view) and the
+[solver walkthrough](solver/mna.md#modified-nodal-analysis)
+for the details.
+
+---
+
+**[Advanced path · 2 of 5](../learning-paths.md#advanced)** · [← Behavioral sources](behavioral-source.md) · [LAPLACE filters →](laplace.md)

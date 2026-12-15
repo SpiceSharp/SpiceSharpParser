@@ -1,16 +1,12 @@
-# SpiceSharpParser.CustomComponents: A Tutorial
+# Simulating Custom Components with SpiceSharpParser
 
-This tutorial explains what the project does, why the circuit equations look
-the way they do, and where to start reading the code. You need basic C# skills,
-but you do not need prior simulator experience.
+Run a nonlinear capacitor simulation, check its voltage at 1 ms, then trace
+the calculation from the netlist to the solver. Basic C# knowledge is
+enough to follow the examples.
 
-The shortest useful description is:
-
-> `SpiceSharpParser.CustomComponents` is an optional translation and simulation
-> layer for useful SPICE forms that the standard SpiceSharp components do not
-> directly represent.
-
-It does **not** replace the parser, the circuit, or the simulator.
+For a complete clock-divider example or a NAND gate built directly in C#,
+see the [package README](README.md). For a guide to the implementation,
+see [Custom Components Architecture](ARCHITECTURE.md).
 
 ## 1. The mental model
 
@@ -36,20 +32,14 @@ solver equations
 voltages, currents, measurements, and plots
 ```
 
-This package participates in the middle two steps:
+`UseCustomComponents()` installs reader generators for `A`, `C`, `D`, and `L`
+components and for `D` model definitions. They create custom SpiceSharp
+components or expand portable subcircuits.
 
-1. It installs custom-aware reader generators for `A`, `C`, `D`, and `L`
-   netlist lines.
-2. It either creates a custom SpiceSharp component or expands a portable
-   subcircuit.
-
-There are three implementation routes. Learning this table removes most of the
-apparent complexity:
-
-| Netlist form | What the package creates | Where its science lives |
+| Netlist form | What the package creates | Where the equations live |
 | --- | --- | --- |
 | `C ... Q=<expression>` or `L ... Flux=<expression>` | A native custom component | C# `Biasing`, `Time`, and `Frequency` behaviors |
-| Ideal-diode `.MODEL D(...)` | A native custom diode and model | `IdealDiodeEquation` plus C# behaviors |
+| `D1 in out DS` and `.MODEL DS D(Ron=1 Vfwd=0.3)` | A native custom diode and model | `IdealDiodeEquation` plus C# behaviors |
 | LTspice A-device or public digital/analog helper | Ordinary entities from a `.lib` subcircuit | The embedded SPICE macromodel |
 
 An ordinary line such as `C1 out 0 1u` still takes the standard SpiceSharp
@@ -58,11 +48,22 @@ inductor into a custom one.
 
 ## 2. A minimal program
 
-The opt-in point is `UseCustomComponents()`:
+Create a .NET 8 console project and install the package.
+
+```shell
+dotnet new console -n CustomDemo -f net8.0
+cd CustomDemo
+dotnet add package SpiceSharpParser.CustomComponents
+```
+
+Replace `Program.cs` with this example. Here the parser and reader are
+called separately so you can inspect the parsed netlist before translation.
 
 ```csharp
 using System;
+using System.Linq;
 using SpiceSharpParser;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.CustomComponents;
 
 string netlist = string.Join(
@@ -71,31 +72,49 @@ string netlist = string.Join(
     "V1 in 0 1",
     "R1 in out 1k",
     "C1 out 0 Q={1u*x + 100n*x*x*x}",
-    ".tran 10u 5m",
-    ".end");
+    ".IC V(out)=0",
+    ".TRAN 10u 5m 10u UIC",
+    ".SAVE V(out)",
+    ".MEAS TRAN v_at_1ms FIND V(out) AT=1m",
+    ".END");
 
 var parser = new SpiceNetlistParser();
+parser.Settings.Compatibility = CompatibilityOptions.LTspice;
 var parseResult = parser.ParseNetlist(netlist);
+if (parseResult.ValidationResult.HasError)
+    throw new InvalidOperationException(string.Join(Environment.NewLine, parseResult.ValidationResult.Errors));
 
 var reader = new SpiceSharpReader();
+reader.Settings.Compatibility = parser.Settings.Compatibility;
 reader.Settings.UseCustomComponents();
 var model = reader.Read(parseResult.FinalModel);
+if (model.ValidationResult.HasError)
+    throw new InvalidOperationException(string.Join(Environment.NewLine, model.ValidationResult.Errors));
 
-foreach (var simulation in model.Simulations)
-{
-    simulation.Execute(model.Circuit);
-}
+model.Simulations.Single().Execute(model.Circuit);
+var sample = model.Measurements.Values.Single().Single();
+Console.WriteLine(sample.Success ? $"{sample.Name} = {sample.Value:F4} V" : "Measurement failed");
 ```
 
-Keep the two jobs separate in your head:
+Run `dotnet run`. The output should be about **0.6155 V**. The initial
+condition and `UIC` start the capacitor at 0 V. With the usual DC operating
+point instead, the capacitor would already be charged to 1 V and there
+would be no charging curve to measure.
+
+Try replacing the capacitor line with `C1 out 0 1u`. At 1 ms, a linear
+1 µF capacitor has charged to about **0.6321 V** through 1 kΩ. The cubic
+term in the original example increases the incremental capacitance as
+voltage rises, slowing the response.
 
 - `SpiceNetlistParser` understands the text.
 - `SpiceSharpReader` turns the parsed description into executable objects.
 
-`UseCustomComponents()` changes reader mappings, so it must be called before
-`Read`.
+`UseCustomComponents()` changes reader mappings, so call it before
+`Read`. With `SpiceCompiler.CompileText` or `CompileFile`, set
+`SpiceCompileOptions.Dialect` to `SpiceDialect.LTspice` and
+`ConfigureReader` to `settings => settings.UseCustomComponents()`.
 
-## 3. The small amount of circuit science you need
+## 3. How the solver uses circuit equations
 
 ### 3.1 Voltage belongs between two nodes
 
@@ -133,9 +152,9 @@ A resistor with conductance `G = 1/R` obeys:
 I = G * (Vpositive - Vnegative)
 ```
 
-That relation contributes four signed values to the node matrix. The custom
-components eventually do the same thing, even when their equations start as
-charge, flux, or a smoothed diode curve.
+Between two non-ground nodes, that relation contributes four signed values
+to the matrix. The custom components also contribute equations. The
+inductor needs an extra row and column for the branch current.
 
 ### 3.3 Why derivatives appear
 
@@ -167,7 +186,7 @@ seen by the solver.
 The same entity can therefore create different behavior objects for different
 analyses.
 
-## 4. Nonlinear capacitors: charge first, capacitance second
+## 4. From charge to incremental capacitance
 
 A normal capacitor is often introduced as:
 
@@ -204,8 +223,14 @@ Cinc(V) = dQ/dV
         = 1e-6 + 300e-9*V^2 farads
 ```
 
-At `V = 0`, the local capacitance is `1 uF`. At `V = 2 V`, it is
-`2.2 uF`. The component gets "larger" as the magnitude of voltage rises.
+At `V = 0`, the local capacitance is 1 µF. At 2 V it is 2.2 µF.
+To inspect both charge and capacitance in the simulation, add
+`@C1[q]` and `@C1[cap]` to the `.SAVE` line and read those exports during
+`EventExportData`.
+
+The expression describes one cell. With `M` parallel branches and `N` cells
+in series per branch, each cell sees `V/N`. The total charge is
+`M * Q(V/N)` and the incremental capacitance is `(M/N) * Q'(V/N)`.
 
 The code follows the same steps:
 
@@ -221,7 +246,7 @@ At DC, an ideal capacitor is an open circuit. Its biasing behavior still
 evaluates the derivative so exports and later AC setup know the operating-point
 capacitance.
 
-## 5. Nonlinear inductors: the dual idea
+## 5. From flux linkage to incremental inductance
 
 For an inductor, the stored quantity is flux linkage:
 
@@ -243,6 +268,10 @@ Its incremental inductance is:
 Linc(I) = dPhi/dI
 ```
 
+With `M` parallel branches, each branch carries `I/M`. With `N` inductors
+in series per branch, total flux linkage is `N * Phi(I/M)` and incremental
+inductance is `(N/M) * Phi'(I/M)`.
+
 The code mirrors the capacitor implementation, with one important topology
 difference: an inductor needs a **branch-current variable**. Node voltages alone
 cannot directly express the voltage-source-like branch equation
@@ -258,13 +287,19 @@ Read these files side by side:
 The symmetry is intentional. It exposes what is common and highlights why the
 inductor has an extra solver unknown.
 
-## 6. Ideal diodes: one numerical law, several solver adapters
+## 6. How ideal diodes conduct
 
-An ideal verbal diode is simple:
+The model below starts conducting strongly above a forward drop of 0.3 V.
+The off-state resistance sets the leakage slope.
 
-- forward-biased: conduct strongly;
-- reverse-biased: block current;
-- optionally clamp reverse voltage or current.
+```spice
+D1 in out DS
+.MODEL DS D(Ron=1 Roff=1G Vfwd=0.3)
+```
+
+The reader selects the ideal diode when the model includes an ideal
+parameter such as `Ron`, `Roff` or `Vfwd`. A model with only `Rs` uses the
+standard diode generator.
 
 A perfectly abrupt switch is difficult for Newton iteration because its slope
 changes discontinuously. The custom diode supports resistances, thresholds,
@@ -286,7 +321,7 @@ IdealDiodeParameterResolver
 effective IdealDiodeParameters
       |
       v
-IdealDiodeEquation.Evaluate(voltage)
+IdealDiodeEquation.Evaluate
       |
       +--> current
       `--> conductance = dI/dV
@@ -306,50 +341,53 @@ When debugging a numerical diode result, first inspect
 `IdealDiodeEquation`. When debugging why a `.MODEL` value was not selected,
 start in `IdealDiodeGenerator` and `IdealDiodeParameterResolver`.
 
-## 7. Subcircuit libraries: reusable circuits, not new solver physics
+## 7. Reusing the embedded subcircuits
 
 The digital and analog helpers use embedded `.lib` files. A subcircuit is a
 named circuit template with ordered external nodes and optional parameters.
 
-For example:
+The two libraries expose 27 digital models and 4 analog models.
+You can inspect their pin order and default parameters before wiring
+an instance. Run this as a separate `Program.cs` in the same project.
 
 ```csharp
+using System;
+using SpiceSharpParser.CustomComponents.Analog;
+using SpiceSharpParser.CustomComponents.Digital;
+
 var digital = DigitalSubcircuitLibrary.LoadBuiltIn();
-digital.AddBinaryGate(
-    circuit,
-    DigitalGateKind.Nand2,
-    instanceName: "XU1",
-    firstInputNode: "a",
-    secondInputNode: "b",
-    outputNode: "y",
-    positiveSupplyNode: "vdd",
-    negativeSupplyNode: "0");
+var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+var nand = digital.Library["DIG_NAND2"];
+Console.WriteLine(string.Join(" ", nand.Pins));
+Console.WriteLine(nand.DefaultParameters["ROUT"]);
+Console.WriteLine(string.Join(" ", analog.Library.Subcircuits.Keys));
 ```
 
-The C# facade contributes:
-
-- discoverable method and parameter names;
-- argument validation;
-- a stable API;
-- the ordered node list expected by the subcircuit.
+The first two lines print `A B Y VDD VSS` and `50`. The third lists the
+sample-and-hold, OTA, varistor and modulator definitions. The
+[NAND example](README.md#programmatic-subcircuit-use) uses
+`digital.AddBinaryGate` to connect those five pins by name.
+Use a distinct instance name starting with `X` for each call.
 
 The `.lib` file contributes the functional electrical model. After expansion,
 SpiceSharp sees ordinary resistors, capacitors, behavioral sources, and other
-normal entities. There is no special "NAND solver".
+normal entities. The resulting circuit models the input/output behavior
+and loading of the device.
 
-These are functional macromodels. They aim to reproduce useful input/output
-behavior, not every transistor inside a physical chip.
-
-## 8. LTspice A-devices: a translation pipeline
+## 8. Translating LTspice A-devices
 
 Every supported native A-device has eight terminal positions, a model name, and
 parameters:
 
-```spice
-A<name> T1 T2 T3 T4 T5 T6 T7 T8 <model> [name=value ...]
+```text
+A<name> T1 T2 T3 T4 T5 T6 T7 T8 <model> [name=value ...] [flag ...]
 ```
 
-The refactored code makes the translation stages explicit.
+For example, the clock divider in the README uses this line.
+
+```spice
+ACOUNT clock reset 0 0 0 qb q 0 COUNTER Cycles=4 Duty=0.5 Vhigh=5 Vlow=0
+```
 
 ### Stage 1: read syntax
 
@@ -361,18 +399,10 @@ No circuit entities are added at this stage.
 
 ### Stage 2: look up the translation
 
-`LTspiceADeviceCatalog` is the central translation table. One definition keeps
-together:
-
-- portable subcircuit name;
-- native-terminal-to-subcircuit-node order;
-- output terminals;
-- native-to-portable parameter names;
-- whether digital power rails must be generated;
-- zero-delay and compatibility policies;
-- small model-specific parameter adjustments.
-
-For a counter, the important part reads conceptually as:
+`LTspiceADeviceCatalog` maps each native model to a portable subcircuit.
+Each definition specifies terminal order, outputs, parameter names,
+generated rails and timing defaults. The counter mapping illustrates why
+the order of the last two outputs matters.
 
 ```text
 native model:       COUNTER
@@ -383,18 +413,17 @@ native parameters:  cycles -> CYCLES
                     rout   -> ROUT
 ```
 
-The definition is the first file to edit or review when terminal wiring looks
-wrong.
+Check `Parser/LTspiceADeviceDefinition.cs` when the wiring looks wrong.
 
 ### Stage 3: validate values
 
-`LTspiceADeviceValidator` checks facts such as:
+`LTspiceADeviceValidator` checks model-specific requirements.
 
-- `COUNTER Cycles` is an integer of at least two;
-- `Duty` is between zero and one;
-- resistances are positive;
-- OTA source and sink current limits have the correct signs;
-- required modulator frequencies exist.
+- `COUNTER` requires an integer `Cycles` of at least two.
+- `Duty` is strictly greater than zero and less than one.
+- Resistances are positive.
+- OTA source current limits are positive and sink limits are negative.
+- The modulator requires nonnegative `Mark` and `Space` frequencies.
 
 Validation happens before circuit expansion so bad input does not leave a
 half-created macromodel.
@@ -404,8 +433,8 @@ half-created macromodel.
 LTspice uses terminal 8 as common. Repeating that same node in another terminal
 position means "unused".
 
-There is an important trap: if terminal 8 is not global ground, literal node
-`0` is a real connection to global ground. It is not unused.
+If terminal 8 is a node called `com`, use `com` for each unused terminal.
+A literal `0` in another position then connects to global ground.
 
 `LTspiceADeviceConnections` records which terminals were unused. Unused inputs
 may remain at common. Unused outputs are moved to private nodes so a portable
@@ -413,22 +442,20 @@ output stage does not accidentally drive common.
 
 ### Stage 5: expand
 
-`LTspiceADeviceExpander`:
+`LTspiceADeviceExpander` evaluates parameters and creates digital rails
+where needed. It selects a zero-delay variant for `SRFLOP` or `DFLOP`
+when `Td` is zero or omitted. It then applies the compatibility defaults,
+orders the nodes and adds the subcircuit's entities.
 
-1. evaluates and maps parameters;
-2. creates private digital high/low rails when required;
-3. applies small compatibility defaults;
-4. chooses a regular or zero-delay subcircuit;
-5. builds the ordered node list from the definition;
-6. adds the subcircuit's entities.
-
-`LTspiceADeviceGenerator` is now only the coordinator for these stages. It also
-takes a circuit snapshot and removes newly added entities if expansion throws.
-To the reader, a multi-entity expansion is therefore one operation.
+For `COUNTER`, terminal 7 precedes terminal 6 in the portable pin order,
+so `q` goes to `Q` and `qb` goes to `QB`. `LTspiceADeviceGenerator`
+records the existing entities before expansion and removes newly added
+ones if it catches an expansion error.
 
 ## 9. Suggested source-reading order
 
-Do not start by reading every file alphabetically. Use this path:
+To trace the examples above, follow the reader into the relevant behavior
+or subcircuit.
 
 1. `Parser/CustomComponentReaderExtensions.cs`
    See exactly which four netlist letters are intercepted.
@@ -465,14 +492,16 @@ order.
 
 ### Did the custom path activate?
 
-- Was `UseCustomComponents()` called before `Read`?
+- Was `UseCustomComponents()` called before `Read` or in `ConfigureReader`?
 - Is the form actually custom (`Q=`, `Flux=`, ideal-diode parameters, or `A`)?
 - Did an ordinary component correctly take the standard fallback?
 
 ### Did reading succeed?
 
-Inspect `model.ValidationResult`. A parser/reader error is usually more useful
-than a later simulation exception because it retains source line information.
+With the compiler, inspect `result.Diagnostics` and check `result.Success`
+before accessing `result.Model`. With the separate parser and reader, check
+`parseResult.ValidationResult` and `model.ValidationResult`. Inspect the
+first failing line before trying to simulate.
 
 ### Was the right entity or subcircuit created?
 

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="349" viewBox="0 0 800 349" role="img" aria-labelledby="title description">
+<title id="title">How the first pivot changes fill-in</title>
+<desc id="description">Eliminating x1 connects every pair of remaining variables, filling six new cells. Eliminating x2 first leaves the four existing zeros in place.</desc>
+<rect width="800" height="349" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How the first pivot changes fill-in</text>
+<text x="143.00" y="77.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Original matrix</text>
+<text x="79.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x1</text>
+<text x="125.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x2</text>
+<text x="171.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x3</text>
+<text x="217.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x4</text>
+<text x="47.00" y="145.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r1</text>
+<rect x="58" y="123" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="79.00" y="146.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">4</text>
+<rect x="104" y="123" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="125.00" y="146.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="150" y="123" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="171.00" y="146.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="196" y="123" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="217.00" y="146.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<text x="47.00" y="184.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r2</text>
+<rect x="58" y="162" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="79.00" y="185.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="104" y="162" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="125.00" y="185.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<rect x="150" y="162" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="171.00" y="185.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="196" y="162" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="217.00" y="185.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="47.00" y="223.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r3</text>
+<rect x="58" y="201" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="79.00" y="224.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="104" y="201" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="125.00" y="224.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="150" y="201" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="171.00" y="224.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<rect x="196" y="201" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="217.00" y="224.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="47.00" y="262.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r4</text>
+<rect x="58" y="240" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="79.00" y="263.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="104" y="240" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="125.00" y="263.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="150" y="240" width="42" height="35" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="171.00" y="263.50" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="196" y="240" width="42" height="35" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="217.00" y="263.50" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<text x="144.00" y="315.00" text-anchor="middle" font-size="16" font-weight="400" fill="#425d72">6 zero entries</text>
+<text x="397.00" y="77.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Eliminate x1</text>
+<text x="338.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x2</text>
+<text x="408.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x3</text>
+<text x="478.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x4</text>
+<text x="294.00" y="152.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r2</text>
+<rect x="305" y="123" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="338.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1.75</text>
+<rect x="375" y="123" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="408.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<rect x="445" y="123" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="478.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<text x="294.00" y="204.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r3</text>
+<rect x="305" y="175" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="338.00" y="205.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<rect x="375" y="175" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="408.00" y="205.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1.75</text>
+<rect x="445" y="175" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="478.00" y="205.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<text x="294.00" y="256.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r4</text>
+<rect x="305" y="227" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="338.00" y="257.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<rect x="375" y="227" width="66" height="48" rx="4" fill="#fff0e8" stroke="#b65324"/>
+<text x="408.00" y="257.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−0.25</text>
+<rect x="445" y="227" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="478.00" y="257.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1.75</text>
+<text x="401.00" y="315.00" text-anchor="middle" font-size="16" font-weight="700" fill="#b65324">6 new entries</text>
+<text x="656.00" y="77.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Eliminate x2</text>
+<text x="597.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x1</text>
+<text x="667.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x3</text>
+<text x="737.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x4</text>
+<text x="553.00" y="152.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r1</text>
+<rect x="564" y="123" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="597.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">3.5</text>
+<rect x="634" y="123" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="667.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="704" y="123" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="737.00" y="153.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<text x="553.00" y="204.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r3</text>
+<rect x="564" y="175" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="597.00" y="205.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="634" y="175" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="667.00" y="205.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<rect x="704" y="175" width="66" height="48" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="737.00" y="205.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<text x="553.00" y="256.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r4</text>
+<rect x="564" y="227" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="597.00" y="257.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−1</text>
+<rect x="634" y="227" width="66" height="48" rx="4" fill="white" stroke="#dce6ec"/>
+<text x="667.00" y="257.00" text-anchor="middle" font-size="17" font-weight="400" fill="#425d72">0</text>
+<rect x="704" y="227" width="66" height="48" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="737.00" y="257.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<text x="660.00" y="315.00" text-anchor="middle" font-size="16" font-weight="700" fill="#087e83">0 new entries</text>
+</g>
+</svg>

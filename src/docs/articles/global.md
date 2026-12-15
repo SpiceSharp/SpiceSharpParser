@@ -1,56 +1,53 @@
 # .GLOBAL Statement
 
-The `.GLOBAL` statement declares nodes as global, making them visible across subcircuit boundaries. Normally, nodes inside a subcircuit are local and isolated from the parent circuit.
+Use `.GLOBAL` to share a named node such as a supply rail among
+[subcircuit](subckt.md) instances without adding a pin to each one.
+Node `0` is already global. To join two differently named nodes at the
+top level, see [`.CONNECT`](connect.md).
 
 ## Syntax
 
-```
+```text
 .GLOBAL <node1> [<node2> ...]
 ```
 
-## Examples
+For example, `.GLOBAL VCC VEE` shares both supply rails. A declaration
+alone does not supply a voltage. Connect the rails to sources or other
+circuit elements.
+
+## Example
 
 ```spice
-* Make power rails global
-.GLOBAL VCC GND VDD VSS
-```
-
-## MNA View
-
-`.GLOBAL` affects node identity before MNA assembly. It does not add a stamp by
-itself.
-
-Without `.GLOBAL`, a node named `VCC` inside a subcircuit is scoped to that
-subcircuit instance. With `.GLOBAL VCC`, all references to `VCC` point to the
-same MNA node unknown. That can connect power rails, clocks, or references
-across otherwise isolated subcircuit scopes.
-
-Ground node `0` is already global and is not included as an unknown in the MNA
-solution vector.
-
-## Typical Usage
-
-```spice
-Global power rails
+Two loads sharing the same supply rail
 .GLOBAL VCC
-
-V1 VCC 0 5
-
-.SUBCKT amp IN OUT
-R1 IN BASE 10k
-Q1 VCC BASE OUT NPN_MODEL
-.ENDS amp
-
-X1 SIG OUTPUT amp
-.model NPN_MODEL NPN(Is=1e-14 Bf=100)
+V1 VCC 0 6
+.SUBCKT pullup PIN
+R1 VCC PIN 1k
+.ENDS pullup
+X1 A pullup
+X2 B pullup
+R2 A 0 1k
+R3 B 0 2k
 .OP
-.SAVE V(OUTPUT)
+.SAVE V(A) V(B)
 .END
 ```
 
-Without `.GLOBAL VCC`, the `VCC` node inside the subcircuit would be a separate local node. With `.GLOBAL`, it refers to the same node as the top-level `VCC`.
+Follow `X1 A pullup`. The external node `A` connects to `PIN`. Inside
+the subcircuit, `R1` connects that pin to `VCC`. The `.GLOBAL` declaration
+makes this the same `VCC` that `V1` drives to 6 V.
 
-## Notes
+- At `A`, the 1 kΩ pull-up and the 1 kΩ load split the voltage equally.
+  Expect **3 V**.
+- At `B`, the same pull-up feeds a 2 kΩ load. Expect **4 V**.
 
-- Ground (node `0`) is always global — it does not need to be declared.
-- Global nodes are useful for power supply rails, clocks, resets, and other signals shared across the entire design.
+Without `.GLOBAL VCC`, the two copies would each have a separate internal
+node called `VCC` with no connection to `V1`.
+
+## MNA View
+
+The two pull-ups share one voltage for `VCC` in the modified nodal
+analysis (MNA) equations.
+An explicit subcircuit pin mapping takes precedence over a global name.
+To supply different voltages to different instances, make the supply a pin
+and connect it on each [X line](subcircuit-instance.md).

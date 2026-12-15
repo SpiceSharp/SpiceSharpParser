@@ -1,8 +1,14 @@
 # B — Arbitrary Behavioral Source
 
-The behavioral source creates a voltage or current source whose value is defined by a mathematical expression. This is part of analog behavioral modeling (ABM).
+Use a `B` source to calculate an output from a formula. For example,
+`B1 HALF 0 V={V(IN)*0.5}` sets `HALF` to half the voltage at `IN`.
+Use `V=` to set the voltage across the two nodes or `I=` to drive
+current from the first node to the second.
 
 ## Syntax
+
+Names starting with `BVDelay` select the [delayed voltage source](voltage-delay.md).
+Use a different `B` name for an expression.
 
 ```
 B<name> <node+> <node-> V={<expression>}
@@ -16,6 +22,35 @@ B<name> <node+> <node-> I={<expression>}
 | `I={expr}` | Behavioral current source |
 
 ## Examples
+
+This circuit sweeps the input from −2 V to +2 V. The first source halves
+the input voltage. The second delivers 1 mA per volt of input into a
+1 kΩ load, so `V(COPY)` follows the input. Reversing the terminals of
+`B2` reverses the sign of `V(COPY)`.
+
+```spice
+Behavioral voltage and current outputs
+VIN IN 0 0
+B1 HALF 0 V={V(IN)*0.5}
+B2 0 COPY I={V(IN)*1m}
+RLOAD COPY 0 1k
+.DC VIN -2 2 1
+.SAVE V(IN) V(HALF) V(COPY)
+.END
+```
+
+Check three points in the [DC sweep](dc.md). The last column follows
+from multiplying the current delivered to `COPY` by 1 kΩ.
+
+| `V(IN)` | `V(HALF)` | Current from `0` to `COPY` | `V(COPY)` |
+| ---: | ---: | ---: | ---: |
+| −2 V | −1 V | −2 mA | −2 V |
+| 0 V | 0 V | 0 mA | 0 V |
+| 2 V | 1 V | 2 mA | 2 V |
+
+The lines below are independent examples. Choose one output source at a
+time, supply its input nodes, and define `.PARAM tau=1u` for examples
+that use `tau`. The `white` example requires LTspice mode.
 
 ```spice
 * Voltage source: half the input
@@ -76,33 +111,14 @@ exact pseudorandom sequence is not numerically identical to LTspice. The existin
 zero-argument `random()` parser extension remains available and continues to use
 the configured simulation randomizer.
 
-## MNA View
-
-Behavioral sources evaluate an expression, then load the result according to the
-output type.
-
-| Form | MNA role |
-|------|----------|
-| `B... I={expr}` | Current-output source; stamps current into node KCL rows. |
-| `B... V={expr}` | Voltage-output source; adds a branch-current unknown and branch equation. |
-| Nonlinear expression | Uses local derivatives/Jacobian terms when the expression depends on solved variables. |
-| `LAPLACE(...)` expression | May introduce helper state or helper sources before matrix loading. |
-
-This is why current-output behavioral sources are often easier numerically than
-ideal voltage-output behavioral sources. A voltage output imposes a constraint
-and needs a branch current, just like an independent voltage source.
-
-For more on rows, columns, RHS, and branch-current unknowns, see
-[How SpiceSharp Solves Circuits](spicesharp-architecture.md#modified-nodal-analysis).
-
 ## Supported ABM Forms
 
-SpiceSharpParser supports these analog behavioral modeling constructs:
+SpiceSharpParser supports these analog behavioral modeling (ABM) constructs.
 
 | Form | Description |
 |------|-------------|
-| `VALUE={expr}` | Expression-based source (equivalent to `V=` or `I=`) |
-| `TABLE={expr}` | Lookup table with piecewise-linear interpolation |
+| `E/G ... VALUE={expr}` | Expression-based [voltage](vcvs.md) or [current](vccs.md) output |
+| `E/G ... TABLE {expr} = (x1,y1) (x2,y2)` | Lookup table with piecewise-linear interpolation |
 | `POLY(n)` | Polynomial transfer function |
 | `E ... LAPLACE {V(...)} = {H(s)}` | Voltage-controlled voltage transfer function |
 | `G ... LAPLACE {V(...)} = {H(s)}` | Voltage-controlled current transfer function |
@@ -121,3 +137,26 @@ When `LAPLACE(...)` is part of a larger expression, or when its input is not a d
 For LAPLACE sources, `M=` is a finite constant multiplier and may be positive, negative, or zero. `TD=` and `DELAY=` are supported aliases for a finite constant non-negative runtime delay parameter; use only one delay option and assignment syntax. Function-style calls may also pass `M=`, `TD=`, and `DELAY=` inline, and those options apply only to that call.
 
 For the transfer-function math, DC gain, frequency response, and worked examples, see [LAPLACE Transfer Sources](laplace.md).
+
+## MNA View
+
+In modified nodal analysis (MNA), the output type determines how the
+solver uses the expression.
+
+| Form | MNA role |
+|------|----------|
+| `B... I={expr}` | Current-output source; stamps current into node KCL rows. |
+| `B... V={expr}` | Voltage-output source; adds a branch-current unknown and branch equation. |
+| Nonlinear expression | Uses local derivatives/Jacobian terms when the expression depends on solved variables. |
+| `LAPLACE(...)` expression | May introduce helper state or helper sources before matrix loading. |
+
+This is why current-output behavioral sources are often easier numerically than
+ideal voltage-output behavioral sources. A voltage output imposes a constraint
+and needs a branch current, just like an independent voltage source.
+
+For more on rows, columns, RHS, and branch-current unknowns, see
+[How SpiceSharp Solves Circuits](solver/mna.md#modified-nodal-analysis).
+
+---
+
+**[Advanced path · 1 of 5](../learning-paths.md#advanced)** · [Transfer functions →](laplace-basics.md)

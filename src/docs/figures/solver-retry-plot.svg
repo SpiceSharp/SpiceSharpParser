@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="365" viewBox="0 0 800 365" role="img" aria-labelledby="title description">
+<title id="title">A retry starts at the last accepted time</title>
+<desc id="description">A trial to 101.50 µs is rejected. The solver tries again from 64 µs and accepts 81.36 µs. Only accepted times become starting points for later steps.</desc>
+<rect width="800" height="365" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">A retry starts at the last accepted time</text>
+<path d="M170.00,73.00 L170.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="170.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">60</text>
+<path d="M286.00,73.00 L286.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="286.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">70</text>
+<path d="M402.00,73.00 L402.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="402.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">80</text>
+<path d="M518.00,73.00 L518.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="518.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">90</text>
+<path d="M634.00,73.00 L634.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="634.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M750.00,73.00 L750.00,287.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="750.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">110</text>
+<text x="26.00" y="103.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Try 8</text>
+<text x="86.00" y="103.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">Reject</text>
+<path d="M216.40,98.00 L651.44,98.00" stroke="#b65324" stroke-width="3"/>
+<circle cx="216.40" cy="98.00" r="5" fill="#17324d" stroke="white" stroke-width="2"/>
+<path d="M645.44,104.00 L657.44,92.00" stroke="#b65324" stroke-width="3"/>
+<path d="M645.44,92.00 L657.44,104.00" stroke="#b65324" stroke-width="3"/>
+<text x="664.44" y="103.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">101.50</text>
+<path d="M216.40,104.00 L216.40,145.00" stroke="#17324d" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="216.40" y="85.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">64.00</text>
+<text x="26.00" y="156.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Try 9</text>
+<text x="86.00" y="156.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Accept</text>
+<path d="M216.40,151.00 L417.83,151.00" stroke="#087e83" stroke-width="3"/>
+<circle cx="216.40" cy="151.00" r="5" fill="#17324d" stroke="white" stroke-width="2"/>
+<circle cx="417.83" cy="151.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="430.83" y="156.00" text-anchor="start" font-size="16" font-weight="700" fill="#087e83">81.36</text>
+<text x="26.00" y="209.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Try 10</text>
+<text x="86.00" y="209.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">Reject</text>
+<path d="M417.83,204.00 L606.65,204.00" stroke="#b65324" stroke-width="3"/>
+<circle cx="417.83" cy="204.00" r="5" fill="#17324d" stroke="white" stroke-width="2"/>
+<path d="M600.65,210.00 L612.65,198.00" stroke="#b65324" stroke-width="3"/>
+<path d="M600.65,198.00 L612.65,210.00" stroke="#b65324" stroke-width="3"/>
+<text x="619.65" y="209.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">97.64</text>
+<path d="M417.83,210.00 L417.83,251.00" stroke="#17324d" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="417.83" y="191.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">81.36</text>
+<text x="26.00" y="262.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Try 11</text>
+<text x="86.00" y="262.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Accept</text>
+<path d="M417.83,257.00 L548.80,257.00" stroke="#087e83" stroke-width="3"/>
+<circle cx="417.83" cy="257.00" r="5" fill="#17324d" stroke="white" stroke-width="2"/>
+<circle cx="548.80" cy="257.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="561.80" y="262.00" text-anchor="start" font-size="16" font-weight="700" fill="#087e83">92.65</text>
+<text x="424.00" y="350.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Simulation time (µs)</text>
+</g>
+</svg>

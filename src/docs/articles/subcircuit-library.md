@@ -1,20 +1,30 @@
 # Loading Subcircuits into Programmatic SpiceSharp Circuits
 
-`SpiceSubcircuitLibrary` bridges text netlists and circuits assembled directly
-with the SpiceSharp API. It parses a library once, exposes its top-level
-`.SUBCKT` definitions, and translates each requested instance into SpiceSharp
-entities before adding them to the target `Circuit`.
+Suppose a SPICE file already describes a voltage divider and you want to
+use it in a C# circuit. Load the file once with `SpiceSubcircuitLibrary`,
+then connect a copy of the divider to your own voltage source. This
+example splits 10 V into **5 V**.
+
+Three names play different roles. `parts.lib` is the file, `DIVIDER` is
+a [subcircuit definition](subckt.md) in it, and `XU1` is the particular
+[instance](subcircuit-instance.md) you add to the circuit.
 
 ## Library File
 
-Library files use the same rules as `.INCLUDE` files. They do not need a title
-or `.END` statement.
+Save these definitions as `parts.lib` in the directory where you run the
+console application. Like [`.INCLUDE`](include.md) files, libraries need
+no title or `.END` statement.
 
 ```spice
-.SUBCKT NAND2 A B Y VDD VSS
-* transistor, behavioral, or other supported implementation
-...
-.ENDS NAND2
+.SUBCKT DIVIDER IN OUT REF
+RUP IN OUT 1k
+RDOWN OUT REF 1k
+.ENDS DIVIDER
+
+.SUBCKT RC_FILTER IN OUT REF PARAMS: R=1k C=10n
+R1 IN OUT {R}
+C1 OUT REF {C}
+.ENDS RC_FILTER
 ```
 
 The file may also contain root `.MODEL`, `.PARAM`, `.FUNC`, `.GLOBAL`,
@@ -25,22 +35,45 @@ into programmatic circuits.
 
 ## Loading and Instantiating
 
+Save the program below as `Program.cs` in a [console project](intro.md#installation)
+and run `dotnet run` from the directory containing `parts.lib`. The
+order of the names in `nodes` must match the order on the `.SUBCKT` line.
+
+| Position | Pin in `DIVIDER` | Node in the C# circuit |
+| --- | --- | --- |
+| 1 | `IN` | `source`, the positive terminal of the 10 V source |
+| 2 | `OUT` | `out`, the junction between the two resistors |
+| 3 | `REF` | `0`, ground |
+
+The file also defines `RC_FILTER`. Loading the file makes it available.
+Only a call to `AddInstance` places a copy in the circuit.
+
 ```csharp
+using System;
 using SpiceSharp;
 using SpiceSharp.Components;
+using SpiceSharp.Simulations;
 using SpiceSharpParser;
-using System.Collections.Generic;
 
-var library = SpiceSubcircuitLibrary.LoadFile("digital.lib");
+var library = SpiceSubcircuitLibrary.LoadFile("parts.lib");
 var circuit = new Circuit(
-    new VoltageSource("VDD", "vdd", "0", 5.0));
+    new VoltageSource("V1", "source", "0", 10.0));
 
 library.AddInstance(
     circuit,
-    subcircuitName: "NAND2",
+    subcircuitName: "DIVIDER",
     instanceName: "XU1",
-    nodes: new[] { "a", "b", "y", "vdd", "0" });
+    nodes: new[] { "source", "out", "0" });
+
+var op = new OP("op");
+var voltage = new RealVoltageExport(op, "out");
+foreach (int _ in op.Run(circuit))
+    Console.WriteLine($"{voltage.Value} V");
 ```
+
+The two equal resistors split 10 V equally, so the program prints `5 V`.
+For an in-memory library, pass the definition text to
+`SpiceSubcircuitLibrary.LoadText` in place of the `LoadFile` call.
 
 The target remains an ordinary SpiceSharp `Circuit`, so simulations and
 exports can be created entirely in C#. `AddInstance` returns the entities
@@ -54,14 +87,16 @@ collision.
 
 ## Parameters
 
-Pass SPICE expressions as a parameter dictionary:
+To filter the divider output, add `using System.Collections.Generic;`
+and insert this call before creating `op`. It connects `RC_FILTER` between
+`out` and a new node named `filtered`.
 
 ```csharp
 library.AddInstance(
     circuit,
     "RC_FILTER",
     "XFILTER",
-    new[] { "input", "output", "0" },
+    new[] { "out", "filtered", "0" },
     new Dictionary<string, string>
     {
         ["R"] = "10k",
@@ -69,13 +104,19 @@ library.AddInstance(
     });
 ```
 
-The dictionary overrides defaults declared after `PARAMS:` on `.SUBCKT`.
-Parameterized instances are expanded when required by the existing reader.
+The dictionary changes `R` from 1 kΩ to 10 kΩ and `C` from 10 nF to
+100 pF for this instance. Other instances keep their own values.
+
+If you change the voltage export from `out` to `filtered`, the operating
+point still reads 5 V. At steady DC, the capacitor draws no current, so
+the filter resistor has no voltage drop. Use an [AC sweep](ac.md) to
+see the filter reduce high-frequency signals.
 
 ## Native Hierarchy
 
-Subcircuits are expanded by default. To retain SpiceSharp hierarchy for
-non-parameterized instances:
+Subcircuits are expanded by default. To keep the divider as a native
+SpiceSharp `Subcircuit`, replace the `LoadFile` line in the first
+example with this block. Leave the existing `AddInstance` call in place.
 
 ```csharp
 var options = new SpiceCompileOptions
@@ -83,19 +124,20 @@ var options = new SpiceCompileOptions
     ExpandSubcircuits = false,
 };
 
-var library = SpiceSubcircuitLibrary.LoadFile("digital.lib", options);
-library.AddInstance(circuit, "NAND2", "XU1", "a", "b", "y", "vdd", "0");
+var library = SpiceSubcircuitLibrary.LoadFile("parts.lib", options);
 ```
 
-This adds a native SpiceSharp `Subcircuit`. Parameter overrides may still
-require expansion.
+Parameter overrides may still require expansion.
 
 ## Custom Components
 
-Install the optional `SpiceSharpParser.CustomComponents` package and configure
-the same reader mappings at load time:
+For libraries that also contain [ideal diodes](ideal-diode.md) or
+[nonlinear passives](nonlinear-passives.md), install the optional
+`SpiceSharpParser.CustomComponents` package and configure the reader at
+load time.
 
 ```csharp
+using SpiceSharpParser;
 using SpiceSharpParser.CustomComponents;
 
 var options = new SpiceCompileOptions
@@ -104,7 +146,7 @@ var options = new SpiceCompileOptions
     ConfigureReader = settings => settings.UseCustomComponents(),
 };
 
-var library = SpiceSubcircuitLibrary.LoadFile("digital.lib", options);
+var library = SpiceSubcircuitLibrary.LoadFile("parts.lib", options);
 ```
 
 The resulting target contains normal SpiceSharp entities plus any custom

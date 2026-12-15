@@ -1,82 +1,160 @@
 ---
 title: LTspice Compatibility Matrix
-status: P3 Baseline + .FOUR Support Refresh + Custom Passives + Ideal Diodes + Golden Evidence + Include/Lib Path Evidence + Waveform Docs Refresh + PWL Text Variants + PWL Repeat Variants + Relative PWL Times + PWL Scale Factors + WAV Channel Default + Finite SINE + Boolean Aliases + Behavioral Random Functions + Source/R-C/L Parasitics
-scope: SpiceSharpParser + SpiceSharp
-last_reviewed: 2026-07-10
+status: Tested netlist features and known limitations
+scope: SpiceSharpParser, SpiceSharp and optional SpiceSharpParser.CustomComponents
+last_reviewed: 2026-12-15
 ---
 
 # LTspice Compatibility Matrix
 
-This matrix tracks LTspice-generated netlist compatibility evidence. It is intentionally conservative: a row is a support claim only when backed by a fixture or existing focused test. P3 adds parser-first model and instance parameter tolerance; it does not claim numeric parity for unsupported LTspice compact models or topology-changing instance parasitics.
+Use this reference when importing an LTspice **text netlist**. Schematic
+and symbol files (`.asc` and `.asy`) are outside its scope. The tables
+describe the code and tests in this checkout. A row covers the listed
+forms and analyses only.
 
-Compatibility classes:
+## Before importing a netlist
 
-| Class | Meaning |
-| --- | --- |
-| Supported | Parser and runtime can represent the feature with tests. |
-| Parser shim | LTspice spelling lowers to existing behavior. |
-| Recognized no-op | LTspice display, probing, annotation, or GUI metadata is ignored with a warning in LTspice mode. |
-| Targeted diagnostic | Known unsupported construct fails with a construct-specific validation error. |
-| Parse-only evidence | Parser accepts the syntax, but reader/runtime behavior is not claimed. |
-| Syntax audit gap | Fixture documents a known gap for later classification. |
-| Engine required | Runtime behavior needs SpiceSharp support before runnable compatibility can be claimed. |
+1. Set `SpiceCompileOptions.Dialect = SpiceDialect.LTspice` before calling
+   `SpiceCompiler.CompileFile` or `CompileText`. The default is
+   `SpiceDialect.Spice3`. With the separate parser and reader APIs, set
+   `CompatibilityOptions.LTspice` on both.
+2. The core rows use `SpiceSharp-Parser` with its SpiceSharp dependencies.
+   For [custom devices](#custom-devices), install
+   `SpiceSharpParser.CustomComponents` and enable `UseCustomComponents()`.
+   The [A-device example](../src/docs/articles/a-devices.md#enable-a-device-parsing)
+   shows the compiler setup.
+3. Check `result.Success` before using `result.Model`. Inspect
+   `result.Compatibility` and the [diagnostic codes](../src/docs/diagnostics.md)
+   for unsupported or ignored constructs. Verify the operating point and
+   the measurements that matter to your circuit.
 
-| Feature | Parse | Read | Run | Numeric confidence | Diagnostics | Minimum packages | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `B... V={expr}` behavioral voltage source | Accepted | Produces behavioral source | OP supported | Analytic fixture | None expected | Current parser/runtime | Covered by LTspice P0 runnable fixture. |
-| `VALUE={expr}` controlled source | Accepted | Produces behavioral source | OP supported | Analytic fixture | None expected | Current parser/runtime | Covered by LTspice P0 runnable fixture. |
-| Source-level `TABLE` controlled source | Accepted | Lowered to behavioral expression | OP supported | Analytic fixture | None expected | Current parser/runtime | Existing `TableTests` plus LTspice P0 runnable fixture. |
-| `POLY` controlled source | Accepted | Lowered to behavioral expression | OP supported | Analytic fixture | None expected | Current parser/runtime | Existing `PolyTests` plus LTspice P0 runnable fixture. |
-| Source-level `LAPLACE` | Accepted | Produces Laplace source | OP/AC/TRAN covered elsewhere | Analytic fixture | None expected | Current parser/runtime | Existing Laplace tests plus LTspice P0 runnable fixture. |
-| Function-style `LAPLACE(input, transfer)` | Accepted | Lowered through Laplace source/helper path | OP/AC/TRAN covered elsewhere | Analytic fixture | None expected | Current parser/runtime | Existing Laplace tests plus LTspice P0 runnable fixture. |
-| `.param` and `.func` baseline expressions | Accepted | Evaluation context functions/parameters | OP supported | Analytic fixture | None expected | Current parser/runtime | LTspice-specific scoping parity is not claimed. |
-| `.tran <step> <stop>` with `.save` and `.meas` | Accepted | Produces transient simulation, exports, measurements | TRAN supported | Smoke/analytic fixture | None expected | Current parser/runtime | Traditional explicit-step transient form. LTspice one-argument `.tran` is covered separately below. |
-| Quoted `.include` | Accepted | Include processor inserts file content | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only; P1 evidence includes quoted Windows-style paths. |
-| Relative `.include` under working directory | Accepted | Include processor resolves relative path | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only; P1 evidence includes slash-separated paths. |
-| Nested relative `.include` | Accepted | Include processor resolves nested paths relative to the including file | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only; P1 evidence covers an included file that includes a sibling subdirectory file. |
-| One-argument `.lib <file>` | Accepted | Lib processor inserts file content | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only. |
-| Selected-section `.lib <file> <section>` | Accepted | Lib processor selects section | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only; P1 evidence includes quoted Windows-style library paths. |
-| Nested selected `.lib` relative paths | Accepted | Lib processor resolves nested selected libraries and their includes relative to the parent library file | OP supported | Smoke fixture | None expected | Current parser/runtime | Synthetic local fixture only; P1 evidence covers `.lib "vendor\\outer.lib" selected` selecting an inner library under the outer library directory. |
-| `.backanno` | Accepted as control | Default: rejected. LTspice: warning no-op. | LTspice OP smoke supported | Smoke fixture | Default: targeted error. LTspice: warning names `.backanno`. | Current parser/runtime | Generated annotation metadata is not used by SpiceSharpParser. |
-| `.tf` | Accepted as control | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Possible future small-signal feature. |
-| `.four` | Accepted as control | Creates transient Fourier post-processing for `.TRAN` | TRAN supported | Analytic integration/unit evidence | Targeted diagnostics for missing `.TRAN`, missing signal, invalid frequency, too-short transient, and missing signal export | Current parser/runtime | Results are exposed through `model.FourierAnalyses`; one result is produced per signal and per stepped transient simulation. Evidence: `FourTests`, `FourierAnalysisCalculatorTests`, README `FourierAnalyses`. |
-| `.net` | Accepted as control | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Possible future AC post-processing feature. |
-| `.ferret` | Accepted as control | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Intentional unsupported candidate because it downloads external files. |
-| `.loadbias` | Accepted as control | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Needs portable state-format design. |
-| `.savebias` | Accepted as control | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Needs portable state-format design. |
-| `.machine` / `.endmachine` | Accepted as controls | Rejected | Not runnable | None | Targeted unsupported LTspice diagnostic | Current parser/runtime | Engine/runtime feature if ever in scope. |
-| `.tran <Tstop>` | Accepted as control | Default: rejected. LTspice: produces transient simulation with derived step. | LTspice TRAN smoke supported | Smoke fixture; no LTspice parity claim | Default: existing `.TRAN` validation error. LTspice: none expected. | Current parser/runtime | P1 compatibility policy derives `step = Tstop / 50.0` and `maxStep = step`. |
-| `.tran <Tstop> UIC` | Accepted as control | LTspice mode produces transient simulation with `UseIc` set. | LTspice TRAN smoke supported | Smoke fixture; no LTspice parity claim | None expected in LTspice mode | Current parser/runtime | Uses the same derived-step policy as `.tran <Tstop>`. |
-| `.tran <Tstop> startup` / `steady` / `nodiscard` / `step` | Accepted as control | Rejected in LTspice mode | Not runnable | None | Targeted LTspice `.TRAN` modifier diagnostic names the modifier | Current parser/runtime | Behavior-changing modifiers remain unsupported in P1. |
-| `.options plotwinsize=<n>` and LTspice output/viewer options | Accepted | Default: assignment options rejected. LTspice: warning no-op. | LTspice OP smoke supported | Smoke fixture | Default: unsupported option error. LTspice: warning names option. | Current parser/runtime | P1 no-op list: `plotwinsize`, `plotreltol`, `plotvntol`, `plotabstol`, `numdgt`, `measdgt`, `meascplxfmt`, `baudrate`, `fastaccess`. |
-| `.options cshunt=<value>` and LTspice solver-behavior options | Accepted | Rejected in LTspice mode | Not runnable | None | Targeted LTspice option error names option | Current parser/runtime | P1 behavior-changing list: `cshunt`, `gshunt`, `srcsteps`, `gminsteps`, `trtol`, `chgtol`, `pivrel`, `pivtol`, `ptrantau`. |
-| Scalar aliases `arccos`, `arcsin`, `arctan`, `fabs`, `sgn`, `round`, `pwr`, `pwrs`, `hypot` | Accepted | Resolved through SpiceSharpBehavioral/defaults or parser shims | OP supported | Analytic fixture | None expected | Current parser/runtime | P2 adds `fabs` and one-argument `round` shims; other listed functions are fixture-backed existing runtime support. |
-| Scalar `table(...)` / `tbl(...)` in expressions | Accepted | Runnable in expression and LTspice fixtures | OP supported | Analytic fixture | None expected | Current parser/runtime | Runtime support comes from SpiceSharpBehavioral defaults; `MathFunctions.CreateTable()` now returns a parser-owned interpolation helper for direct factory callers. |
-| Expression `**`, single/double `&` and `|`, unary `!` | Accepted | Parsed as power, boolean AND/OR, and NOT | OP/unit supported | Analytic fixture | None expected | Current parser/runtime | `**` is the dialect-neutral exponent syntax. Default/SPICE3f5 and LTspice modes also accept `^` for exponentiation. |
-| PSpice-mode boolean `~` and `^` | Accepted with `CompatibilityOptions.PSpice` | Lowered to boolean NOT and XOR AST nodes | OP/unit supported | NOT/XOR truth-table integration fixtures, `.param`/`.func` propagation, and parser precedence fixtures | None expected | Current parser/runtime | PSpice precedence is unary `~`, then `&`, then `^`, then `|`; default/SPICE3f5 rejects `~` and interprets `^` as exponentiation, while LTspice mode uses `~` for NOT and `^` for exponentiation. |
-| Unary `~` and `xor(a,b)` | Accepted in LTspice mode | Lowered to boolean NOT and two-argument boolean XOR AST nodes | OP supported | Analytic integration fixture plus optional LTspice-backed OP golden | Wrong `xor` arity produces a targeted parser error | Current parser/runtime | Function-style XOR avoids ambiguity with the LTspice-mode `^` exponent interpretation. |
-| `uplim(...)` / `dnlim(...)` | Accepted | Resolved as LTspice-style smooth one-sided limit functions | OP supported | Analytic fixture plus optional LTspice-backed OP golden | None expected | Current parser/runtime | Smooth upper/lower limiting uses the third argument as the transition zone. |
-| Behavioral `rand(x)`, `random(x)`, `white(x)` | Accepted in LTspice mode | Lowered to deterministic runtime math | TRAN supported | Analytic transient/timestep fixtures plus optional LTspice-backed interpolation-envelope golden; exact sequence divergent | Wrong arity produces a targeted parser error | Current parser/runtime | `rand` holds one value per integer interval, `random` uses LTspice's delayed cubic transition envelope, and `white` uses full-interval cubic smoothing centered at zero. The parser-owned hash is deterministic and timestep-independent but intentionally does not claim LTspice's proprietary pseudorandom sequence. Existing zero-argument `random()` behavior is preserved. |
-| `EXP(...)` source waveform | Accepted | Produces internal exponential waveform | TRAN supported | Analytic fixture plus optional LTspice-backed transient golden | Invalid count/tau diagnostics name `EXP` | Current parser/runtime | P2 supports the six-argument form `EXP(v1 v2 td1 tau1 td2 tau2)`. |
-| `PULSE(... Ncycles)` | Accepted in LTspice mode | Produces finite-cycle pulse waveform | TRAN supported | Analytic transient fixture plus optional LTspice-backed transient golden | Invalid period or cycle count produces targeted `PULSE` diagnostic | Current parser/runtime | The eighth LTspice argument limits the waveform to `Ncycles` periods, then returns to the initial value. |
-| `SINE(... Ncycles)` | Accepted in LTspice mode | Produces finite-cycle sine waveform | TRAN supported | Analytic transient fixture plus optional LTspice-backed transient golden | Invalid frequency or cycle count produces targeted `SINE` diagnostic | Current parser/runtime | The seventh LTspice argument limits the waveform to `Ncycles` periods after the delay, then returns to the offset value. |
-| `PWL file=<path>` source waveform | Accepted | Produces PWL waveform from a local two-column text file with optional header row | TRAN supported | Analytic transient fixture | Missing file, empty file, no data rows, and malformed rows produce targeted `PWL` diagnostics | Current parser/runtime | File data may start after leading blank lines or full-line comments beginning with `;`, `#`, `*`, or `//`; space, comma, semicolon, and tab delimiters are fixture-backed. |
-| PWL `TIME_SCALE_FACTOR` / `VALUE_SCALE_FACTOR` | Accepted in LTspice mode before PWL specifications | Scales all inline, local-file, and supported-repeat times or magnitudes | TRAN supported | Analytic inline/file/repeat fixtures, generated-C# fixture, and optional direct LTspice-backed transient golden | Non-positive/non-finite time factors, non-finite value factors, overflow, and misplaced assignments produce targeted `PWL` diagnostics | Current parser/runtime | Assignments may appear in either order and duplicates use the last value, matching LTspice. Value scaling may be zero or negative. Scaling a repeat also scales its period. |
-| `PWL REPEAT FOR <n>` / `REPEAT FOREVER` | Accepted in LTspice mode | Produces finite expanded PWL or runtime repeating PWL waveform | TRAN supported | Analytic transient fixtures plus optional LTspice-backed transient golden for `REPEAT FOR` | Bare `REPEAT`, missing `ENDREPEAT`, bad repeat count, odd point data, non-increasing local times, contradictory zero-time boundaries, nested repeats, trailing parameters after `ENDREPEAT`, non-finite relative times, and unsupported combined forms produce targeted `PWL` diagnostics | Current parser/runtime | Supports simple non-nested repeat blocks with absolute local times and relative `+time` values accumulated from the preceding point in the block. Scale factors compose with supported repeats. `SCOPEDATA`, trigger restarts, and nested/combined PWL specs remain deferred. |
-| Independent source `tbl=(expr,x1,y1,...)` | Accepted in LTspice mode | Lowered to behavioral `table(...)` source | OP supported | Analytic fixture | Invalid form names `tbl` | Current parser/runtime | Parser shim uses the existing source/table expression path. |
-| Source `wavefile=<path> [chan=<n>] [amplitude=<value>]` | Accepted | Produces wave-file waveform | Existing wave-file behavior | Read/diagnostic fixture | Missing `wavefile`, missing file, and invalid explicit `chan` produce targeted validation | Current parser/runtime | LTspice mode defaults an omitted channel to channel 0. Default mode still requires explicit `chan=<n>`. Generated C# preserves the channel-0 default. |
-| Source `Rser`, `Cpar`, `load`, `R=<value>` | Accepted | Synthesizes helper R/C entities in LTspice mode | OP supported for resistance helpers; Cpar read fixture | Analytic/parser fixture plus optional LTspice-backed OP golden | Malformed value forms produce targeted LTspice source-option diagnostics | Current parser/runtime | Parser-only topology synthesis: `Rser` adds a series resistor, `Cpar` adds a shunt capacitor, `load` adds a shunt resistor, and `R=<value>` maps to series resistance on voltage sources and load resistance on current sources. Core source models are unchanged. |
-| R/C model `tc=a[,b]` | Accepted | Lowered to `tc1` / `tc2` | Existing R/C model behavior | Read fixture | None expected in LTspice mode | Current parser/runtime | Parser shim only; coefficients beyond two are rejected. |
-| LTspice metadata/rating parameters `mfg`, `manufacturer`, `pn`, `part`, `desc`, `description`, `V`, `Irms`, `Ipk` | Accepted | Warning no-op in LTspice mode | No runtime effect | Diagnostic fixture | Default: existing parameter error. LTspice: warning names parameter. | Current parser/runtime | BOM/layout metadata is not used by SpiceSharpParser. |
-| Resistor instance parasitics `Rser`, `Rpar`, `Cpar` | Accepted in LTspice mode | Synthesizes helper R/C entities | OP/TRAN supported | Analytic fixture plus optional LTspice-backed OP golden against an explicit equivalent topology | None expected for supported forms | Current parser/runtime | Parser-only topology synthesis: `Rser` adds a series resistor through an internal node; `Rpar` and `Cpar` add shunts across the resistor terminals. LTspice rejects these options directly on a resistor line, so the external golden uses the equivalent explicit helper network. Core resistor model is unchanged. |
-| Capacitor instance parasitics `Rser`, `Lser`, `Rpar`, `Cpar` | Accepted in LTspice mode | Synthesizes helper R/L/C entities | OP/TRAN supported for R helpers and `Cpar`; `Lser` read fixture | Analytic/parser fixture plus optional LTspice-backed OP golden for `Rpar` | None expected for supported forms | Current parser/runtime | Parser-only topology synthesis: `Rser` and `Lser` add a series chain through internal nodes; `Rpar` and `Cpar` add shunts across the capacitor terminals. Core capacitor model is unchanged. |
-| Inductor instance parasitics `Rser`, `Lser`, `Rpar`, `RLshunt`, `Cpar` | Accepted in LTspice mode | Synthesizes helper R/L/C entities | OP/TRAN supported for resistance helpers; `Lser` / `Cpar` read fixtures | Analytic/parser fixture | None expected for supported forms | Current parser/runtime | Parser-only topology synthesis: `Rser` and `Lser` add a series helper chain through internal nodes; `Rpar`, `RLshunt`, and `Cpar` add shunts across the inductor terminals. Core inductor model is unchanged. |
-| Capacitor `Q=<expr>` and inductor `Flux=<expr>` | Accepted | Core LTspice mode: targeted diagnostic. With `UseCustomComponents()`: produces `NonlinearCapacitor` / `NonlinearInductor`. | Custom components: TRAN and AC supported with operating-point incremental capacitance/inductance. | Focused parser/TRAN/AC fixtures plus optional LTspice-backed AC/TRAN golden comparisons | Core LTspice mode still emits targeted charge/flux diagnostic when custom mappings are not enabled | `SpiceSharpParser.CustomComponents` | `Q` uses `x` as terminal voltage and supports `IC`, `M`, and `N`; `Flux` uses `x` as branch current. LTspice natively supports `M` but not `N` on these devices, so `N` is a parser series-cell extension and its optional goldens use equivalent native LTspice reference circuits. |
-| LTspice ideal diode parameters `Ron`, `Roff`, `Vfwd`, `Vrev`, `Rrev`, `Ilimit`, `RevIlimit`, `Epsilon`, `RevEpsilon` | Accepted | Core LTspice mode: targeted diagnostic. With `UseCustomComponents()`: produces `IdealDiodeModel` / `IdealDiode`. | Custom component: OP/DC/AC/TRAN supported as a memoryless nonlinear conductance. | Focused parser/integration/unit fixtures plus optional LTspice-backed DC sweep, AC, and rectifier-transient golden comparisons | Core LTspice mode still emits targeted ideal-diode diagnostics when custom mappings are not enabled | `SpiceSharpParser.CustomComponents` | These select LTspice's idealized diode behavior, not Berkeley diode parameters. The custom component supports model parameters, instance overrides, `M`/`N` scaling, `OFF`, and L/W model-bin selection; it does not model junction charge, capacitance, semiconductor noise, or temperature physics. |
-| Switch aliases `von`/`voff` and `ion`/`ioff` | Accepted | Lowered to `vt`/`vh` and `it`/`ih` | Existing switch model behavior | Read fixture | Missing pair or mixed native/alias forms are targeted errors | Current parser/runtime | Midpoint and half-span lowering only; no LTspice numeric parity claim. |
-| Switch `Vser`, `Lser` | Accepted in LTspice mode | Synthesizes helper voltage-source / inductor series chain | OP supported for `Vser`; `Lser` read fixture | Analytic/parser fixture | None expected for supported forms | Current parser/runtime | Parser-only topology synthesis: `Vser` adds a series voltage source from the first switch terminal toward an internal node; `Lser` adds a series inductor. Core switch models are unchanged. No LTspice numeric parity claim for switching dynamics. |
-| Switch `Ilimit` | Accepted | Rejected in LTspice mode | Not runnable | None | Targeted LTspice switch diagnostic names parameter | Future engine/runtime | Current limiting is not synthesized. |
-| MOS model levels outside 1, 2, and 3 | Accepted | Rejected in LTspice mode | Not runnable | None | Targeted LTspice MOS-level diagnostic | Current parser/runtime | Legacy MOS levels 1-3 remain the supported parser/runtime subset. |
-| Three-terminal LTspice MOS / power-MOS syntax | Accepted | Rejected in LTspice mode | Not runnable | None | Targeted LTspice three-terminal MOS diagnostic | Current parser/runtime | Treated as VDMOS/power-MOS engine-required syntax. |
-| `VDMOS` models | Accepted as model syntax | Rejected in LTspice mode | Not runnable | None | Targeted engine-required diagnostic names `VDMOS` | Future engine package | Parser recognizes the gap; no runtime support is claimed. |
-| `O` / `LTRA` and `U` / `URC` lines | Accepted as component/model syntax | Rejected in LTspice mode | Not runnable | None | Targeted engine-required diagnostics name line family | Future engine package | Parser recognizes the gap; lossy/distributed-line runtime support is not claimed. |
+## How to read the evidence
+
+| Evidence | What it establishes |
+|---|---|
+| Parse only | The syntax was recognized. Translation and simulation are unverified. |
+| Read | Tests check the translated entities, options, or parameters. |
+| Smoke | A representative circuit executes. |
+| Analytic | Tests compare selected results with expected values. |
+| External | Optional tests compare selected results against LTspice, sometimes using an equivalent circuit. |
+| Ignored | The reader recognizes the construct and warns that it has no effect. |
+| Rejected | The reader reports an unsupported construct or invalid form. Some features require additional engine support. |
+
+A **parser shim** translates a spelling or generates ordinary circuit
+elements. Some shims have no diagnostic. An **audit gap** in the
+[compatibility plan](ltspice-netlist-compatibility-plan.md) has no support
+claim. `Compatibility.IsFullyCompatible` summarizes reported issues.
+It can be true with ignored metadata and cannot establish numerical parity.
+
+## Analyses and output
+
+| Netlist form | Behavior in LTspice mode | Evidence and limits |
+|---|---|---|
+| [`.tran <step> <stop>`](../src/docs/articles/tran.md) with [`.save`](../src/docs/articles/save.md) and [`.meas`](../src/docs/articles/meas.md) | Creates a transient simulation with exports and measurements. | Analytic transient example. In the three-number form the last value is the maximum step. Use four numbers for both start time and maximum step. |
+| `.tran <Tstop>` or `.tran <Tstop> UIC` | Sets the initial and maximum steps to `Tstop / 50`. `UIC` skips the initial operating point. | Smoke. The default dialect rejects the one-number form. This rule does not reproduce LTspice's adaptive step sequence. |
+| `.tran` modifiers `startup`, `steady`, `nodiscard`, `step` | Rejected. | The diagnostic names the unsupported modifier. |
+| [`.four`](../src/docs/articles/four.md) | Analyzes transient data. Read `model.FourierAnalyses` after execution, one result per signal and stepped transient simulation. | Analytic. Check the fundamental frequency, signal availability and recording length. A transient analysis is required. |
+| [`.noise`](../src/docs/articles/noise.md) with [`.print noise`](../src/docs/articles/print.md) | With no signal list, the table contains frequency and output and input-referred noise densities. An explicit signal requests that export instead. | Analytic RC filter and sweep tests in the core parser. For a voltage reference, density is in V²/Hz. This table format is specific to SpiceSharpParser. |
+| `.backanno` | Ignored with a warning. The default dialect rejects it. | Smoke. Annotation metadata has no runtime effect. |
+| `.tf`, `.net`, `.loadbias`, `.savebias`, `.machine`, `.endmachine`, `.ferret` | Rejected after parsing as controls. | Transfer-function analysis, network post-processing, solver-state files and state machines are unsupported. The parser does not download files for `.ferret`. |
+
+A table or measurement can be present even when the linter reports
+[SSP5009](../src/docs/diagnostics.md#ssp5009). Use `.SAVE` when you also need
+sample-by-sample values in `model.Exports`.
+
+## Files and options
+
+| Netlist form | Behavior | Evidence and limits |
+|---|---|---|
+| [`.include` or `.inc`](../src/docs/articles/include.md) | Inserts a file in place. Nested relative paths start in the including file's directory. | Local file tests cover quoted Windows paths, slash-separated paths and nested files. |
+| [`.lib <file>`](../src/docs/articles/lib.md) | Reads the whole file. | Smoke with an unsectioned library. |
+| `.lib <file> <section>` | Selects a named section. Nested libraries and includes resolve relative to the parent library. | Local tests include quoted paths and nested selection. A missing section or terminator raises [SSP2000](../src/docs/diagnostics.md#ssp2000). |
+| Circular `.include`, `.inc`, or file-backed `.lib` | Rejected. The dependency that closes the cycle has status `Circular`. | Reusing a file in separate branches or loading another section of the same file is allowed. |
+| [`.options`](../src/docs/articles/options.md) viewer and formatting settings | Ignored with a warning in LTspice mode. | Tested names are `plotwinsize`, `plotreltol`, `plotvntol`, `plotabstol`, `numdgt`, `measdgt`, `meascplxfmt`, `baudrate` and `fastaccess`. The default reader rejects assignments such as `plotwinsize=0`. |
+| Solver settings `cshunt`, `gshunt`, `srcsteps`, `gminsteps`, `trtol`, `chgtol`, `pivrel`, `pivtol`, `ptrantau` | Rejected. | Removing a setting can change circuit behavior or convergence. Review the intended effect first. |
+
+## Expressions and controlled sources
+
+| Netlist form | Translation | Evidence and limits |
+|---|---|---|
+| [`B... V={expr}`](../src/docs/articles/behavioral-source.md), controlled-source `VALUE={expr}`, `TABLE`, `POLY` | Uses behavioral sources and expressions. | Analytic operating-point tests for each form. |
+| [Source-level `LAPLACE`](../src/docs/articles/laplace.md) | `E` and `G` take a voltage probe. `F` and `H` take a source-current probe. | Analytic OP and AC coverage. Transient evidence includes undelayed first-order `E` and `G` low-pass sources. |
+| `LAPLACE(input, transfer)` | Generates helpers for scalar inputs when needed. Supports `M=`, `TD=` and `DELAY=` inside the call. | Use a finite, proper rational transfer with nonsingular DC gain. See [limits on delayed and transient behavior](../src/docs/articles/laplace.md#current-limitations). |
+| [`.param`](../src/docs/articles/param.md), [`.func`](../src/docs/articles/func.md) | Defines expressions and functions. | Analytic operating-point tests cover representative expressions. LTspice scope rules may differ. |
+| `arccos`, `arcsin`, `arctan`, `fabs`, `sgn`, `round`, `pwr`, `pwrs`, `hypot`, `table`, `tbl` | Uses built-in functions and shims, including one-argument `round`. | Analytic. `pwr(-2,3)` gives 8 and `pwrs(-2,3)` gives −8. |
+| `uplim` and `dnlim` | Smooth upper and lower limits. The third argument sets the transition zone. | Analytic and optional external operating-point tests. |
+| `**`, `^`, `!`, `~`, `xor(a,b)`, single or doubled AND and OR operators | In LTspice mode both `**` and `^` mean exponentiation. `!` and `~` mean NOT. Use two-argument `xor` for XOR. | Analytic and optional external tests for LTspice aliases. Wrong `xor` arity produces a parser error. |
+| Behavioral `rand(x)`, `random(x)`, `white(x)` | Deterministic values independent of timestep. `rand` holds each integer interval, `random` uses a delayed cubic transition and `white` uses full-interval cubic smoothing centered on zero. | Analytic and optional external tests check the transition shapes. The numerical sequence differs from LTspice. Zero-argument [`random()`](../src/docs/articles/mc.md) retains its separate behavior. |
+
+**Portability tip.** Use `**` for powers across dialects. With
+`SpiceDialect.PSpice`, `^` means XOR. Boolean precedence from highest to
+lowest is `~`, `&`, `^`, `|`. The default Spice3 dialect rejects `~` and
+uses `^` for exponentiation.
+
+## Waveforms and source options
+
+See the [voltage-source](../src/docs/articles/voltage-source.md) and
+[current-source](../src/docs/articles/current-source.md) articles for syntax.
+
+| Netlist form | Behavior | Evidence and limits |
+|---|---|---|
+| `EXP(v1 v2 td1 tau1 td2 tau2)` | Generates a two-stage exponential waveform. | Analytic and optional external transient tests. Check argument count and time constants. |
+| `PULSE(... Ncycles)`, `SINE(... Ncycles)` | The eighth pulse argument or seventh sine argument limits the number of cycles. The pulse returns to its initial value and the sine to its offset. | Analytic and optional external transient tests. Check period or frequency and cycle count. |
+| `PWL file=<path>` | Reads local two-column text with an optional header. | Transient tests cover spaces, tabs, commas, semicolons and leading blank or comment lines beginning with `;`, `#`, `*` or `//`. Empty, missing and malformed files produce diagnostics. |
+| `PWL REPEAT FOR <n>` or `REPEAT FOREVER` | Expands finite repeats or repeats the waveform at runtime. End with `ENDREPEAT`. Relative `+time` values accumulate within a block. | Analytic tests and optional external evidence for finite repeats. `FOR=<n>` and `REPEAT=<n>` also work. Use increasing local times and consistent boundary values. Nested repeats, trigger restarts, `SCOPEDATA` and trailing specifications are unsupported. |
+| PWL `TIME_SCALE_FACTOR`, `VALUE_SCALE_FACTOR` | Put assignments before inline points, a file or a repeat. Last assignment wins. Time scaling includes the repeat period. | Analytic, generated-C# and optional external tests. Use finite factors and a positive time factor. Zero or negative value factors are valid. |
+| Independent source `tbl=(expr,x1,y1,...)` | Translates to behavioral `table(...)`. | Analytic operating-point test. |
+| `wavefile=<path> [chan=<n>] [amplitude=<value>]` | LTspice mode defaults to channel 0. The default dialect requires an explicit channel. | Read and generated-C# tests. Missing files and invalid channels produce diagnostics. |
+| `Rser`, `Cpar`, `load`, `R=<value>` | Generates a series resistor, shunt capacitor or shunt resistance. `R=` means series resistance for voltage sources and load resistance for current sources. | Analytic operating-point tests, current-source RC transient test and selected external comparisons. |
+
+## Device models and parasitics
+
+The reader adds ordinary helper components for the parasitics below. A
+read test confirms the resulting circuit structure. Numerical comparisons
+cover only the cases named in the final column.
+
+| Device or model | Behavior in LTspice mode | Evidence and limits |
+|---|---|---|
+| R/C model `tc=a[,b]` | Maps to `tc1` and `tc2`. | Read. More than two coefficients are rejected. |
+| Metadata and ratings | Recognized `mfg`, `manufacturer`, `pn`, `part`, `desc`, `description`, `V`, `Irms` and `Ipk` entries are ignored with warnings. | Diagnostic tests. These fields do not enforce device ratings. |
+| [Resistor](../src/docs/articles/resistor.md) | `Rser` in series, `Rpar` and `Cpar` in parallel. | Analytic OP and transient tests. LTspice rejects these options directly on a resistor, so the optional external test uses an explicit equivalent network. |
+| [Capacitor](../src/docs/articles/capacitor.md) | `Rser` and `Lser` in series, `Rpar` and `Cpar` in parallel. | OP and transient evidence for resistance and `Cpar`, read evidence for `Lser`. Optional external comparison for `Rpar`. |
+| [Inductor](../src/docs/articles/inductor.md) | `Rser` and `Lser` in series, `Rpar`, `RLshunt` and `Cpar` in parallel. | OP and transient evidence for resistance, read evidence for `Lser` and `Cpar`. |
+| [SW](../src/docs/articles/voltage-switch.md) and [CSW](../src/docs/articles/current-switch.md) threshold aliases | `von`/`voff` map to `vt`/`vh` and `ion`/`ioff` to `it`/`ih` using midpoint and half-span. | Read. Supply a complete pair and avoid mixing native and alias forms. This mapping is specific to SW and CSW. |
+| Switch `Vser`, `Lser`, `Ilimit` | Adds a series voltage source or inductor. Current limiting with `Ilimit` is rejected. | OP evidence for `Vser`, read evidence for `Lser`. |
+| [MOSFET](../src/docs/articles/mosfet.md) | Use four terminals and model levels 1, 2 or 3. | Higher levels, three-terminal power-MOS syntax and `VDMOS` models are rejected. |
+| Lossy or distributed lines | `O`/`LTRA` and `U`/`URC` require additional engine support. | Rejected. The [lossless T line](../src/docs/articles/transmission-line.md) represents different physics. |
+
+## Custom devices
+
+These forms require the
+[custom-components package](../src/SpiceSharpParser.CustomComponents/README.md)
+and its reader mappings. The core reader alone reports an unsupported
+construct.
+
+| Form | Supported behavior | Evidence and limits |
+|---|---|---|
+| [Capacitor `Q=` and inductor `Flux=`](../src/docs/articles/nonlinear-passives.md) | `x` represents terminal voltage for charge and branch current for flux. Supports `IC`, `M` and `N`. | TRAN and incremental AC tests with optional external comparisons. `N` is a series-cell extension. External comparisons for `N` use equivalent native circuits. |
+| [Ideal diode](../src/docs/articles/ideal-diode.md) | `Ron`, `Roff`, `Vfwd`, `Vrev`, `Rrev`, `Ilimit`, `RevIlimit`, `Epsilon`, `RevEpsilon` select memoryless conduction. Supports instance overrides, `M`/`N`, `OFF` and L/W model selection. | OP, DC, AC and TRAN tests with selected external comparisons. The model omits junction charge, capacitance, semiconductor noise and temperature physics. |
+| [Native A-devices](../src/docs/articles/a-devices.md) | Experimental support for `SRFLOP`, `DFLOP`, `PHASEDET`, `COUNTER`, `SAMPLEHOLD`, `OTA`, `VARISTOR` and `MODULATOR` (alias `MODULATE`). | Parser tests, [runnable circuits](../circuits/a-devices/README.md) and optional external measurement comparisons. Sweep-dependent parameters and `SAMPLEHOLD Td` are rejected. |
+
+For A-devices, supply all eight terminal positions. Terminal 8 is the
+common node. Tie unused terminals to that node. With a non-ground common,
+a literal `0` remains an active connection to ground.
+
+## Where to verify a feature
+
+- The integration fixtures cover [baseline netlists](../src/SpiceSharpParser.IntegrationTests/LTspiceCompatibility/LTspiceCompatibilityP0Tests.cs),
+  [files and directives](../src/SpiceSharpParser.IntegrationTests/LTspiceCompatibility/LTspiceCompatibilityP1Tests.cs),
+  [expressions and waveforms](../src/SpiceSharpParser.IntegrationTests/LTspiceCompatibility/LTspiceCompatibilityP2Tests.cs)
+  and [models and parasitics](../src/SpiceSharpParser.IntegrationTests/LTspiceCompatibility/LTspiceCompatibilityP3Tests.cs).
+- Focused tests cover [dependency cycles](../src/SpiceSharpParser.Tests/Compilation/DependencyCycleTests.cs),
+  [Laplace](../src/SpiceSharpParser.IntegrationTests/AnalogBehavioralModeling/LaplaceTests.cs),
+  [Fourier analysis](../src/SpiceSharpParser.IntegrationTests/DotStatements/FourTests.cs)
+  and [noise tables](../src/SpiceSharpParser.IntegrationTests/DotStatements/NoiseTests.cs).
+- Set `LTSPICE_EXE` to the path of a local LTspice executable to enable
+  the optional external comparisons for [core features](../src/SpiceSharpParser.Tests/LTspiceCompatibility/LTspiceCompatibilityGoldenTests.cs),
+  [A-devices](../src/SpiceSharpParser.Tests/CustomComponents/LTspiceADeviceCompatibilityGoldenTests.cs),
+  [ideal diodes](../src/SpiceSharpParser.Tests/CustomComponents/IdealDiodeLtspiceGoldenTests.cs)
+  and [nonlinear passives](../src/SpiceSharpParser.Tests/CustomComponents/NonlinearPassiveLtspiceGoldenTests.cs).
+  These tests skip when the variable is unset.

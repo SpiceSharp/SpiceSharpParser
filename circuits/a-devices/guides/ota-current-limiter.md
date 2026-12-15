@@ -1,6 +1,6 @@
 # OTA Current-limiter Guide
 
-Circuit: [`../ota-current-limiter.cir`](../ota-current-limiter.cir)
+[`ota-current-limiter.cir`](../ota-current-limiter.cir) · [Run the example](README.md#running-an-example) · [OTA model](../../../src/docs/articles/a-devices.md#operational-transconductance-amplifier)
 
 ## What Is an OTA?
 
@@ -49,10 +49,11 @@ VSENSE out load 0
 RLOAD load 0 10k
 ```
 
-A zero-volt source does not change the intended voltage, but its branch
-current is directly measurable. `source_current` reads about +100 uA at
-1.5 ms and `sink_current` reads about -100 uA at 2.5 ms. The 10 kOhm load
-converts those currents to approximately +/-1 V.
+The [zero-volt source](../../../src/docs/articles/voltage-source.md#current-measurement)
+keeps `out` and `load` at the same voltage. Positive `I(VSENSE)` flows from
+`out` to `load`. Expect `source_current` near +100 µA at 1.5 ms and
+`sink_current` near −100 µA at 2.5 ms. The 10 kΩ load converts those
+currents to approximately +1 V and −1 V.
 
 ## Useful Changes
 

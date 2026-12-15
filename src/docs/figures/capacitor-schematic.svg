@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="255.84pt" width="284.618pt" viewBox="-46.629999999999995 -217.4 284.618 255.84" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">RC discharge</title>
+  <desc id="desc">C1 starts at 5 V and discharges through R1. The capacitor and resistor both connect OUT to ground.</desc>
+  <path d="M 0.0,-108.0 L 90,-108 L 180,-108" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 45,-0 L 90,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 90.0,-0.0 L 135,-0 L 180,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-108.0 L 0,-57.24 M 9,-57.24 L -9,-57.24 M 9,-50.76 L -9,-50.76 M 0,-50.76 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 180.0,-108.0 L 180,-72 L 189,-69 L 171,-63 L 189,-57 L 171,-51 L 189,-45 L 171,-39 L 180,-36 L 180,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 90.0,-0.0 L 90,14.4 L 81,14.4 L 99,14.4 M 83.7,18.72 L 96.3,18.72 M 88.2,23.04 L 91.8,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-12.599999999999994" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-12.599999999999994" dy="15.0">C1</tspan>
+  </text>
+  <text x="12.600000000000003" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="12.600000000000003" dy="14.0">1 µF</tspan>
+  </text>
+  <text x="167.4" y="-69.0" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="167.4" dy="15.0">R1</tspan>
+  </text>
+  <text x="192.6" y="-68.0" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="192.6" dy="14.0">1 kΩ</tspan>
+  </text>
+  <text x="90.0" y="-138.2" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="90.0" dy="14.0">OUT</tspan>
+  </text>
+  <text x="3.6" y="-202.0" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="22.0">RC discharge</tspan>
+  </text>
+  <text x="3.6" y="-168.79999999999998" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="14.0">V(OUT) starts at 5 V</tspan>
+  </text>
+  <circle cx="90" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

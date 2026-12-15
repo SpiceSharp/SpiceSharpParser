@@ -1,35 +1,52 @@
 # .SPARAM Statement
 
-The `.SPARAM` statement defines scalar parameters, similar to `.PARAM` but with immediate (eager) evaluation. The expression is evaluated to a numeric value at parse time rather than stored as a symbolic expression.
+`.SPARAM` evaluates an expression once when the reader processes the
+statement. Every reference to the resulting parameter uses the stored
+number. For example, use it when two resistors must
+match even though their common resistance is chosen at random.
 
 ## Syntax
 
-```
+```text
 .SPARAM <name>=<value> [<name2>=<value2> ...]
 ```
 
 ## Example
 
+The four resistors below see the same 1 V. Compare their currents to
+see which pair received the same resistance.
+
 ```spice
-.SPARAM vdd=3.3
-.SPARAM r1_val=1k r2_val=2k
+Two independent samples and one shared sample
+V1 IN 0 1
+.PARAM independent={1k+100*random()}
+.SPARAM shared={1k+100*random()}
+R1 IN 0 {independent}
+R2 IN 0 {independent}
+R3 IN 0 {shared}
+R4 IN 0 {shared}
+.OP
+.SAVE @R1[i] @R2[i] @R3[i] @R4[i]
+.END
 ```
 
-## Difference from .PARAM
+Each [`@R1[i]`-style export](save.md) reads a resistor current in amperes.
+The resistances range from 1 kΩ to 1.1 kΩ, so all four currents should be
+between about 0.909 mA and 1 mA.
 
-| Feature | .PARAM | .SPARAM |
-|---------|--------|---------|
-| Evaluation | Deferred (symbolic) | Immediate (scalar) |
-| Expression support | Yes | Yes (evaluated immediately) |
-| Use in `.STEP` | Can be swept | Pre-computed before sweep |
+- `R1` and `R2` evaluate the [.PARAM](param.md) expression separately.
+  Their currents will generally differ.
+- `R3` and `R4` use the one number stored by `.SPARAM`. Their currents
+  should match even when you repeat the example with a new random draw.
+
+## Evaluation order
+
+All inputs to a scalar expression must be available when the reader
+evaluates it. For a value that should follow a changing
+[.STEP](step.md) parameter, use a `.PARAM` expression.
 
 ## MNA View
 
-`.SPARAM` also does not stamp MNA by itself. It eagerly computes a scalar value
-that may later be used by a component, source, model, or analysis setting.
-
-The MNA impact happens only through the statement that consumes the value. For
-example, if `.SPARAM r1=1k` is used by `R1 IN OUT {r1}`, the resistor stamps
-`1/1k` into the matrix.
-
-Use `.SPARAM` when you need a parameter to be fully resolved before any simulation setup occurs.
+In modified nodal analysis (MNA), each resistor contributes its own
+conductance. The two resistors that share a value both contribute
+`1/shared` between `IN` and ground.

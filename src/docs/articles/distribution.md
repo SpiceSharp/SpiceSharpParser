@@ -1,50 +1,63 @@
 # .DISTRIBUTION Statement
 
-The `.DISTRIBUTION` statement defines a custom probability density function (PDF) for use with Monte Carlo analysis.
+A tolerance gives the size of a variation. A distribution describes how
+likely different variations are. Use `.DISTRIBUTION` to give that pattern
+a name, then apply it to a [model parameter](model.md).
+
+## Example
+
+Suppose a diode’s saturation current `Is` is usually close to 2.52 nA
+but can vary by ±10%. Draw a triangle with its peak at zero deviation,
+then run 100 [Monte Carlo](mc.md) trials.
+
+```spice
+Diode saturation current with a triangular distribution
+.DISTRIBUTION triangle (-1,0) (0,1) (1,0)
+.MODEL DTEST D(Is=2.52e-9 DEV/triangle 10% Rs=0.568 N=1.752)
+V1 OUT 0 -1
+D1 OUT 0 DTEST
+.OP
+.MC 100 OP I(V1) MAX
+.SAVE I(V1)
+.END
+```
+
+The `10%` tolerance applies to the preceding `Is` assignment. For this
+curve, a sample of `-1` corresponds to a 10% decrease, `0` to the nominal
+value, and `1` to a 10% increase. Values near nominal are more likely
+than values near either limit.
+
+At −1 V the diode is reverse biased. Look for current through `V1`
+close to **2.52 nA** in most runs. The tolerance limits for `Is` are
+2.268 nA and 2.772 nA. A random sample need not reach either limit.
+
+## Choose which devices vary together
+
+| Syntax on a model parameter | Effect |
+|---|---|
+| `DEV/triangle 10%` | Draw a separate deviation for each device |
+| `LOT/triangle 10%` | Share a deviation among devices using the same model and parameter within a run |
+
+Name the distribution explicitly after `DEV/` or `LOT/`. Although
+[`.OPTIONS DISTRIBUTION=triangle`](options.md) sets the reader's default,
+the random generator created for each simulation currently loses that
+setting. A bare `DEV 10%` can still give uniform variations.
 
 ## Syntax
 
-```
+```text
 .DISTRIBUTION <name> (<x1>,<y1>) (<x2>,<y2>) [(<x3>,<y3>) ...]
 ```
 
-| Parameter | Description |
-|-----------|-------------|
-| `name` | Name of the distribution |
-| `(x, y)` | Coordinate pairs defining the PDF curve |
-
-The PDF is defined as a piecewise-linear function through the given (x, y) points.
-
-## Examples
-
-```spice
-* Uniform distribution from -1 to 1
-.DISTRIBUTION uniform (-1,1) (1,1)
-
-* Triangular distribution centered at 0
-.DISTRIBUTION triangular (-1,0) (0,1) (1,0)
-```
-
-## Usage with Monte Carlo
-
-Set the default distribution for `.MC` analysis:
-
-```spice
-.DISTRIBUTION my_dist (-1,0) (0,2) (1,0)
-.OPTIONS DISTRIBUTION=my_dist
-.MC 100 TRAN V(OUT) MAX
-```
+Each pair gives a deviation `x` and the height `y` of the probability
+density curve. List the points in increasing order of `x` and keep all
+heights nonnegative. The parser connects the points with straight lines
+and scales the heights so the area under the curve equals 1. A curve
+with zero area is invalid. The built-in distributions `uniform` and
+`gauss` are already available.
 
 ## MNA View
 
-`.DISTRIBUTION` does not stamp MNA. It defines how Monte Carlo values are chosen.
-Those chosen values can then change the device parameters that later stamp the
-matrix.
-
-For example, if a distribution varies resistor value, the MNA matrix changes
-because the resistor conductance `1/R` changes in each Monte Carlo run.
-
-## Notes
-
-- The y-values define relative probability — the simulator normalizes automatically.
-- Built-in distributions are available without explicit definition.
+In modified nodal analysis (MNA), the solver uses the sampled `Is` in the
+diode equation. The reverse current changes with `Is` even though the
+source holds the diode voltage at −1 V throughout the experiment.

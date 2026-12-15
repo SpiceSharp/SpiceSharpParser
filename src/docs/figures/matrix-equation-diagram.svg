@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="308" viewBox="0 0 800 308" role="img" aria-labelledby="title description">
+<title id="title">Reading the output equation across a row</title>
+<desc id="description">Multiplying the output row by the solution gives −10 mA plus 10 mA plus zero. Their sum equals the zero current injection at out.</desc>
+<rect width="800" height="308" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Reading the output equation across a row</text>
+<text x="202.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">V(in)</text>
+<text x="366.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">V(out)</text>
+<text x="530.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">I(V1)</text>
+<text x="706.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">rhs</text>
+<rect x="132" y="91" width="140" height="38" rx="5" fill="#e2f5f3" stroke="none"/>
+<text x="202.00" y="116.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">−1 mS</text>
+<rect x="132" y="150" width="140" height="38" rx="5" fill="#eef3f8" stroke="none"/>
+<text x="202.00" y="175.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">10 V</text>
+<rect x="132" y="209" width="140" height="38" rx="5" fill="#fff0e8" stroke="none"/>
+<text x="202.00" y="234.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">−10 mA</text>
+<text x="202.00" y="146.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">×</text>
+<text x="202.00" y="205.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">=</text>
+<rect x="296" y="91" width="140" height="38" rx="5" fill="#e2f5f3" stroke="none"/>
+<text x="366.00" y="116.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1.5 mS</text>
+<rect x="296" y="150" width="140" height="38" rx="5" fill="#eef3f8" stroke="none"/>
+<text x="366.00" y="175.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">(20/3) V</text>
+<rect x="296" y="209" width="140" height="38" rx="5" fill="#fff0e8" stroke="none"/>
+<text x="366.00" y="234.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">10 mA</text>
+<text x="366.00" y="146.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">×</text>
+<text x="366.00" y="205.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">=</text>
+<rect x="460" y="91" width="140" height="38" rx="5" fill="#e2f5f3" stroke="none"/>
+<text x="530.00" y="116.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">0</text>
+<rect x="460" y="150" width="140" height="38" rx="5" fill="#eef3f8" stroke="none"/>
+<text x="530.00" y="175.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">−(10/3) mA</text>
+<rect x="460" y="209" width="140" height="38" rx="5" fill="#fff0e8" stroke="none"/>
+<text x="530.00" y="234.00" text-anchor="middle" font-size="17" font-weight="700" fill="#b65324">0 mA</text>
+<text x="530.00" y="146.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">×</text>
+<text x="530.00" y="205.00" text-anchor="middle" font-size="18" font-weight="400" fill="#17324d">=</text>
+<text x="26.00" y="115.00" text-anchor="start" font-size="15" font-weight="400" fill="#17324d">Coefficient</text>
+<text x="26.00" y="174.00" text-anchor="start" font-size="15" font-weight="400" fill="#17324d">Solution</text>
+<text x="26.00" y="233.00" text-anchor="start" font-size="15" font-weight="400" fill="#17324d">Product</text>
+<text x="284.00" y="234.00" text-anchor="middle" font-size="19" font-weight="700" fill="#17324d">+</text>
+<text x="448.00" y="234.00" text-anchor="middle" font-size="19" font-weight="700" fill="#17324d">+</text>
+<text x="617.00" y="234.00" text-anchor="middle" font-size="19" font-weight="700" fill="#17324d">=</text>
+<rect x="642" y="209" width="128" height="38" rx="5" fill="#17324d" stroke="none"/>
+<text x="706.00" y="234.00" text-anchor="middle" font-size="17" font-weight="700" fill="white">0 mA</text>
+<path d="M706.00,94.00 L706.00,186.00" stroke="#425d72" stroke-width="1.5"/>
+<polygon points="706,195 701.00,186.00 711.00,186.00" fill="#425d72"/>
+<text x="400.00" y="286.00" text-anchor="middle" font-size="16" font-weight="400" fill="#17324d">R1 delivers 3.33 mA to out. R2 carries 3.33 mA to ground.</text>
+</g>
+</svg>

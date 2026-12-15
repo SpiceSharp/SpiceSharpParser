@@ -1,6 +1,6 @@
 # MODULATOR Frequency-switch Guide
 
-Circuit: [`../fm-modulator.cir`](../fm-modulator.cir)
+[`fm-modulator.cir`](../fm-modulator.cir) · [Run the example](README.md#running-an-example) · [FM and AM controls](../../../src/docs/articles/a-devices.md#frequency-and-amplitude-modulator)
 
 ## What Is a Modulator?
 
@@ -20,8 +20,8 @@ bandwidth limits, or demodulation at a receiver.
 
 ## What the Circuit Does
 
-`VFM` holds FM at 0 V until 3 ms and then moves it to 1 V. The MODULATOR maps
-those endpoints to `Space=1k` and `Mark=2k`:
+`VFM` holds FM at 0 V until 3 ms and ramps to 1 V by 3.01 ms. The
+MODULATOR maps those endpoints to `Space=1k` and `Mark=2k`.
 
 ```text
 FM = 0 V -> 1 kHz -> 1 ms period
@@ -47,8 +47,10 @@ native default amplitude of 1. The other unused positions also repeat common.
 - `mark_period` is approximately 0.5 ms afterward.
 - `default_amplitude` is approximately 1 V despite no driven AM source.
 
-`.OPTIONS plotwinsize=0` preserves waveform samples for reliable period and
-peak measurements.
+`.OPTIONS plotwinsize=0` is for native LTspice. In LTspice mode,
+SpiceSharpParser [warns and ignores this viewer option](../../../src/docs/articles/options.md#solver-and-output).
+The [maximum step](../../../src/docs/articles/tran.md#syntax) of 10 µs
+gives at least 50 intervals per 2 kHz cycle.
 
 ## Useful Changes
 
@@ -57,5 +59,5 @@ peak measurements.
 - Apply a ramp or sine to FM for chirp or continuous-FM experiments.
 - Use values outside 0–1 V to observe frequency extrapolation.
 
-Both `Mark` and `Space` are required. Omitting either is diagnosed rather than
-silently replaced by a hidden frequency.
+Both `Mark` and `Space` are required. See the [PLL example](../../cookbook/custom-components/simple-pll/README.md)
+for an oscillator whose frequency changes in response to feedback.

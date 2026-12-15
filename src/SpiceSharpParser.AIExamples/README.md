@@ -2,7 +2,31 @@
 
 The suite contains 914 xUnit examples. Each test includes a short description, a SPICE netlist and checks for the circuit's intended behavior. The circuits use the parser's default settings. Ideal sources and simplified semiconductor models limit how far the results can be extrapolated to hardware.
 
-Run the suite from the repository root with .NET 8 installed.
+## Run a single example
+
+Start with the [first RC high-pass filter](AcceptedExampleTests.cs#L8-L28).
+From the repository root with the .NET 8 SDK installed, run the following
+command. The filter selects the test by the last 16 characters of its name.
+
+```sh
+dotnet test src/SpiceSharpParser.AIExamples/SpiceSharpParser.AIExamples.csproj -c Release --filter "FullyQualifiedName~951f7676ae5f2db6"
+```
+
+The test drives a 1 µF capacitor in series with a 1 kΩ load. Its
+[AC sweep](../docs/articles/ac.md) uses a unit input, so `VM(out)` is the
+gain magnitude. Two [measurements](../docs/articles/meas.md) check the response.
+
+| Measurement | Frequency | Expected magnitude | Absolute tolerance |
+| --- | ---: | ---: | ---: |
+| `gain_low` | 10 Hz | 0.06271 | 0.0001 |
+| `gain_high` | 100 kHz | 1 | 0.0001 |
+
+Search [the test methods](AcceptedExampleTests.cs) for a device, directive
+or circuit description to find another example. To simulate one outside
+xUnit, save its full netlist, including the first line and `.END`, as a
+`.cir` file and pass the path to the [console example](../../circuits/README.md#run-a-circuit).
+
+## Run the full suite
 
 ```sh
 dotnet test src/SpiceSharpParser.AIExamples/SpiceSharpParser.AIExamples.csproj -c Release
@@ -18,6 +42,11 @@ dotnet test src/SpiceSharpParser.AIExamples/SpiceSharpParser.AIExamples.csproj -
 The two fifth-order Bessel ladders use the equal-termination coefficients in [Normalized Filter Design Tables, table 11-42](https://www-9.unipv.it/lde/didattica_elettronica/NormalizedFilterDesignTables.pdf#page=46). They scale each coefficient by impedance and cutoff frequency, then check both the magnitude corner and phase linearity. The power checks follow the input and output power balance in [TI’s Working with Boost Converters](https://www.ti.com/lit/an/snva731/snva731.pdf#page=4).
 
 ## Updating a case
+
+The [test helpers](AcceptedExampleTests.Helpers.cs) run the circuits and
+check their results. The [fixture loader](AcceptedExampleFixture.cs) reads
+the [case records](accepted_examples_fixture.jsonl) and
+[manifest](accepted_examples_manifest.json).
 
 1. Keep the prompt, netlist title and test name consistent. Check a physical quantity or logic state with a justified tolerance. Include the relevant operating points, polarities and timing windows.
 2. The last 16 characters of the method name and fixture ID are the first 16 lowercase hex digits of the netlist's SHA-256. Hash the UTF-8 text after converting line endings to LF, trimming outer whitespace and appending one LF. The title line participates in the hash.

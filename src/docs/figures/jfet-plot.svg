@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">JFET transfer curve at a 5 V drain bias</title>
+<desc id="description">The drain current rises from nearly zero at −3 V to 11.87 mA at zero gate voltage.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">JFET transfer curve at a 5 V drain bias</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Drain current, −I(VDS) in mA</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,222.00 L758.00,222.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="227.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,174.00 L758.00,174.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="179.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">6</text>
+<path d="M90.00,126.00 L758.00,126.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="131.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">9</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">12</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">−4</text>
+<path d="M257.00,78.00 L257.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="257.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">−3</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">−2</text>
+<path d="M591.00,78.00 L591.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="591.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">−1</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0</text>
+<polyline points="90.00,270.00 173.50,270.00 257.00,270.00 340.50,264.73 424.00,248.90 507.50,222.53 591.00,185.61 674.50,138.13 758.00,80.11 758.00,80.11" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="90.00" cy="270.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="173.50" cy="270.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="257.00" cy="270.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="340.50" cy="264.73" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="424.00" cy="248.90" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="406.00" y="235.90" text-anchor="end" font-size="16" font-weight="700" fill="#17324d">1.32 mA</text>
+<circle cx="507.50" cy="222.53" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="591.00" cy="185.61" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="674.50" cy="138.13" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="758.00" cy="80.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="740.00" y="86.11" text-anchor="end" font-size="16" font-weight="700" fill="#17324d">11.87 mA</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Gate-to-source voltage (V)</text>
+</g>
+</svg>

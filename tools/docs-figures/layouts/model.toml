@@ -1,0 +1,89 @@
+version = 1
+
+[schematic]
+netlist = "../../../artifacts/docs-figures/model.cir"
+output = "../../../src/docs/figures/model-schematic.svg"
+title = "Shared diode model"
+description = "A 5 V supply feeds two branches. R1 and D1 meet at A. R2 and D2 meet at B. Both diodes use the SmallSignal model and have grounded cathodes."
+subtitle = "Compare V(A) and V(B)"
+
+[theme]
+line_color = "#17324d"
+text_color = "#17324d"
+signal_color = "#087e83"
+secondary_text_color = "#b65324"
+font_size = 15
+padding = 0.4
+
+[[elements]]
+id = "V1"
+start = [0, 4.8]
+end = [0, 0]
+reverse = true
+value = "5 V"
+
+[[wires]]
+node = "IN"
+points = [[0, 4.8], [3.6, 4.8], [7.6, 4.8]]
+
+[[junctions]]
+node = "IN"
+at = [3.6, 4.8]
+
+[[node_labels]]
+node = "IN"
+at = [-0.1, 5.35]
+location = "center"
+
+[[elements]]
+id = "R1"
+start = [3.6, 4.8]
+end = [3.6, 2.4]
+value = "1 kΩ"
+
+[[elements]]
+id = "D1"
+start = [3.6, 2.4]
+end = [3.6, 0]
+
+[[junctions]]
+node = "A"
+at = [3.6, 2.4]
+
+[[node_labels]]
+node = "A"
+at = [3.95, 2.5]
+location = "center"
+
+[[elements]]
+id = "R2"
+start = [7.6, 4.8]
+end = [7.6, 2.4]
+value = "10 kΩ"
+
+[[elements]]
+id = "D2"
+start = [7.6, 2.4]
+end = [7.6, 0]
+
+[[junctions]]
+node = "B"
+at = [7.6, 2.4]
+
+[[node_labels]]
+node = "B"
+at = [7.95, 2.5]
+location = "center"
+
+[[wires]]
+node = "0"
+points = [[0, 0], [3.6, 0], [7.6, 0]]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [3.6, 0]
+
+[[junctions]]
+node = "0"
+at = [3.6, 0]

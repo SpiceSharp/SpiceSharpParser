@@ -231,37 +231,15 @@ designing real redundant-power hardware.
 
 ## Running and Testing
 
-Enable custom mappings before compilation:
-
-```csharp
-using System;
-using SpiceSharpParser;
-using SpiceSharpParser.CustomComponents;
-
-var options = new SpiceCompileOptions
-{
-    Dialect = SpiceDialect.LTspice,
-    ConfigureReader = settings => settings.UseCustomComponents(),
-};
-
-SpiceCompilationResult result =
-    SpiceCompiler.CompileFile("ideal-diode-power-or.cir", options);
-
-if (!result.Success)
-{
-    throw new InvalidOperationException(
-        string.Join(Environment.NewLine, result.Diagnostics));
-}
-
-foreach (var simulation in result.Model.Simulations)
-{
-    simulation.Execute(result.Model.Circuit);
-}
-```
-
-Run its repository regression test:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/custom-components/ideal-diode-power-or/ideal-diode-power-or.cir" --custom
 ```
+
+Compare `primary_reverse_current` during failover with `backup_active_current`.
+See the [ideal-diode reference](../../../../src/docs/articles/ideal-diode.md)
+for how the model sets reverse leakage.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

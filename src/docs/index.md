@@ -1,29 +1,154 @@
 # SpiceSharpParser Documentation
 
-SpiceSharpParser is a .NET library that parses SPICE netlists and simulates them using [SpiceSharp](https://github.com/SpiceSharp/SpiceSharp).
+A SPICE **netlist** is a text description of a circuit and the tests to
+run on it. SpiceSharpParser turns that text into a circuit you can simulate
+in C#. Choose a [guided learning path](learning-paths.md) or look up a
+specific circuit or statement below.
+
+| Learning path | What you will do |
+| --- | --- |
+| [Beginner · 7 lessons](learning-paths.md#beginner) | Trace a divider, run a filter and measure the time a capacitor takes to charge. |
+| [Intermediate · 6 lessons](learning-paths.md#intermediate) | Vary component values, read device curves and test tolerances. |
+| [Advanced · 5 lessons](learning-paths.md#advanced) | Model a transfer function, compare charging times and follow the solver's equations. |
+
+## Quick links
+
+| Starting point | First exercise |
+| --- | --- |
+| New to SPICE | [Trace a voltage divider](articles/netlist-basics.md) and predict why the output is 4 V. |
+| A .NET console project | [Run a filter](articles/intro.md) and see why its output drops as frequency rises. |
+| An existing `.cir` file | [Run a file and read its measurements](../../PROJECT_GUIDE.md#quick-example). |
+| A circuit you want to build | Browse the [Circuit Cookbook](../../circuits/README.md) for schematics, calculations and measured results. |
+
+Jump to [illustrated examples](#illustrated-examples), [analysis and output](#analyses-and-output),
+[parameters and circuit structure](#parameters-control-and-circuit-structure),
+[devices](#devices), [optional models](#optional-components) or
+[C# APIs](#api-reference). For longer topics, use the [chapter guides](#chapter-guides).
 
 ## Getting Started
 
-See the [Introduction](articles/intro.md) for installation instructions, a quick example, and an overview of the API.
-For a deeper explanation of matrices, sparse solving, and the simulation algorithm, see [How SpiceSharp Solves Circuits](articles/spicesharp-architecture.md).
-For complete application-oriented netlists with design calculations, schematics,
-plots, and checked measurements, browse the
-[Circuit Cookbook](../../circuits/README.md).
+| Task | Guide |
+| --- | --- |
+| Look up units such as `k`, `m` and `MEG` | [Scale factors](articles/netlist-basics.md#read-the-values) |
+| Create, inspect or generate circuits in C# | [Programming guides](#api-reference) |
+| Compile a netlist and interpret errors | [Compilation workflow](articles/intro.md#workflow-overview) and [diagnostic codes](diagnostics.md) |
+| Check a vendor netlist | [File compilation](../../PROJECT_GUIDE.md#structured-compilation) and [LTspice compatibility](../../roadmap/ltspice-compatibility-matrix.md) |
+| Find runnable examples with assertions | [Circuit test suite](../SpiceSharpParser.AIExamples/README.md) |
+| Run a simulation for several parameter values | [Parameter sweeps](articles/step.md) |
+| Understand the solver | [How SpiceSharp solves circuits](articles/spicesharp-architecture.md) and [transient integration methods](articles/transient-integration-methods.md) |
+| Model a filter with a transfer function | [Laplace transform basics](articles/laplace-basics.md) and [LAPLACE syntax](articles/laplace.md) |
 
-Math formulas in these articles use KaTeX-compatible Markdown delimiters: inline formulas use `$...$`, and display formulas use `$$...$$`.
+### Running the examples
+
+Keep the title and `.END` when copying a complete netlist into a `.cir`
+file. Shorter blocks often show just one part of a circuit. For instance,
+the syntax `R<name> <node1> <node2> <value>` becomes `R1 IN OUT 1k`.
+Replace the placeholders inside angle brackets. Square brackets around
+a field mean it is optional. Omit the brackets themselves.
+
+A circuit tells the simulator **what is connected**. An analysis tells
+it **what to calculate**. An output statement tells it **what to report**.
+
+| Question | Analysis | Output |
+| --- | --- | --- |
+| What voltage does the divider produce? | [`.OP`](articles/op.md) solves for a steady voltage. | [`.SAVE V(OUT)`](articles/save.md) makes that voltage available to C#. |
+| Which frequencies pass through a filter? | [`.AC`](articles/ac.md) tests a range of frequencies. | [`.PRINT AC VM(OUT)`](articles/print.md) collects magnitudes in a table. |
+| How long does a capacitor take to charge? | [`.TRAN`](articles/tran.md) follows the voltage over time. | [`.MEAS TRAN`](articles/meas.md) can report the time to reach a threshold. |
+
+The [results guide](articles/intro.md#collecting-results) shows when and
+where to read each output.
+
+## Illustrated examples
+
+Follow the node names from a schematic to its netlist. Then check your
+prediction against the simulated result.
+
+| What to look for | Examples |
+| --- | --- |
+| How quickly does a circuit respond? | [Capacitor discharge](articles/capacitor.md#discharging-a-capacitor), [inductor current](articles/inductor.md#rl-step-response) and [RC propagation delay](articles/meas-timing.md#example-2--propagation-delay-between-input-and-output) |
+| What happens after a pulse? | [RLC ringing](articles/transient-examples.md#worked-example-3-rlc-ringing-and-method-choice) and [a matched transmission line](articles/transmission-line.md#typical-usage) |
+| Why does a circuit produce different outputs? | [Switch hysteresis](articles/voltage-switch.md#example), [temperature changes](articles/temp.md#example) and [resistor tolerance](articles/mc.md#example) |
+| Which part of a signal gets through? | [Amplifier response](articles/bjt.md#typical-usage), [filter noise](articles/noise.md#example) and [Fourier spectra](articles/four.md#circuit-examples) |
+| When does a diode conduct? | [Diode current](articles/diode.md#typical-usage) and [rectifier charging pulses](articles/transient-examples.md#worked-example-5-rectifier-with-smoothing-capacitor) |
+| How does SPICE find a solution? | [Illustrated solver examples](articles/spicesharp-architecture.md#illustrated-solver-examples), [Newton iteration](articles/solver/newton.md#a-tiny-newton-example) and [adaptive timesteps](articles/solver/timesteps.md#how-long-is-each-step) |
+
+To reproduce the figures locally, see [Generating the figures](../../tools/docs-figures/README.md).
 
 ## Articles
 
-Browse the documentation by category:
+### Analyses and output
 
-- **Analysis**: [.AC](articles/ac.md), [.DC](articles/dc.md), [.TRAN](articles/tran.md), [.OP](articles/op.md), [.NOISE](articles/noise.md)
-- **Architecture**: [How SpiceSharp Solves Circuits](articles/spicesharp-architecture.md), [Transient Integration Methods](articles/transient-integration-methods.md)
-- **Output**: [.SAVE](articles/save.md), [.PRINT](articles/print.md), [.PLOT](articles/plot.md), [.MEAS](articles/meas.md), [.FOUR](articles/four.md)
-- **Parameters**: [.PARAM](articles/param.md), [.FUNC](articles/func.md), [.LET](articles/let.md), [.SPARAM](articles/sparam.md)
-- **Structure**: [.SUBCKT](articles/subckt.md), [X (Subcircuit Instance)](articles/subcircuit-instance.md), [Programmatic Subcircuit Libraries](articles/subcircuit-library.md), [Digital Logic and 555 Reference](articles/digital-subcircuits.md), [Analog Special-Function Reference](articles/analog-subcircuits.md), [.INCLUDE](articles/include.md), [.LIB](articles/lib.md), [.GLOBAL](articles/global.md), [.APPENDMODEL](articles/appendmodel.md)
-- **Control**: [.STEP](articles/step.md), [.MC](articles/mc.md), [.TEMP](articles/temp.md), [.OPTIONS](articles/options.md), [.IC](articles/ic.md), [.NODESET](articles/nodeset.md), [.ST](articles/st.md), [.IF](articles/if.md), [.DISTRIBUTION](articles/distribution.md)
-- **Devices**: [Easy LTspice A-device Examples](articles/a-devices.md), [R](articles/resistor.md), [C](articles/capacitor.md), [L](articles/inductor.md), [LTspice-Style Nonlinear Passives](articles/nonlinear-passives.md), [K (Mutual Inductance)](articles/mutual-inductance.md), [D](articles/diode.md), [LTspice-Style Ideal Diode](articles/ideal-diode.md), [Q](articles/bjt.md), [J](articles/jfet.md), [M](articles/mosfet.md), [V](articles/voltage-source.md), [I](articles/current-source.md), [B](articles/behavioral-source.md), [E (VCVS)](articles/vcvs.md), [F (CCCS)](articles/cccs.md), [G (VCCS)](articles/vccs.md), [H (CCVS)](articles/ccvs.md), [Laplace Transform Basics](articles/laplace-basics.md), [LAPLACE Transfer Sources](articles/laplace.md), [S (Voltage Switch)](articles/voltage-switch.md), [W (Current Switch)](articles/current-switch.md), [T (Transmission Line)](articles/transmission-line.md)
+| Task | Statements |
+| --- | --- |
+| Find a bias point or sweep a DC source | [.OP](articles/op.md), [.DC](articles/dc.md) |
+| Study frequency response or noise | [.AC](articles/ac.md), [.NOISE](articles/noise.md) |
+| Simulate a waveform and set initial conditions | [.TRAN](articles/tran.md), [.IC](articles/ic.md), [.NODESET](articles/nodeset.md) |
+| Collect signals, tables, or plots | [.SAVE](articles/save.md), [.PRINT](articles/print.md), [.PLOT](articles/plot.md) |
+| Write a mono or stereo WAV file | [.WAVE](articles/wave.md) |
+| Measure waveforms and harmonics | [.MEAS](articles/meas.md), [.FOUR](articles/four.md) |
+
+### Parameters, control, and circuit structure
+
+| Task | Statements |
+| --- | --- |
+| Define parameters and functions | [.PARAM](articles/param.md), [.FUNC](articles/func.md), [.LET](articles/let.md), [.SPARAM](articles/sparam.md) |
+| Vary parameters or temperature | [.STEP](articles/step.md), [.ST](articles/st.md), [.TEMP](articles/temp.md) |
+| Run statistical analyses | [.MC](articles/mc.md), [.DISTRIBUTION](articles/distribution.md) |
+| Choose solver settings or conditional blocks | [.OPTIONS](articles/options.md), [.IF](articles/if.md) |
+| Define and reuse circuits | [.SUBCKT](articles/subckt.md), [X instances](articles/subcircuit-instance.md) |
+| Connect nodes and share supplies | [.CONNECT](articles/connect.md), [.GLOBAL](articles/global.md) |
+| Define and extend device models | [.MODEL](articles/model.md), [.APPENDMODEL](articles/appendmodel.md) |
+| Load files and library sections | [.INCLUDE](articles/include.md), [.LIB](articles/lib.md) |
+
+### Devices
+
+| Family | Reference |
+| --- | --- |
+| Passive components | [R resistors](articles/resistor.md), [C capacitors](articles/capacitor.md), [L inductors](articles/inductor.md), [K mutual inductance](articles/mutual-inductance.md) |
+| Independent sources | [V voltage](articles/voltage-source.md), [I current](articles/current-source.md) |
+| Controlled voltage sources | [E voltage-controlled](articles/vcvs.md), [H current-controlled](articles/ccvs.md), [BVDelay delayed voltage](articles/voltage-delay.md) |
+| Controlled current sources | [G voltage-controlled](articles/vccs.md), [F current-controlled](articles/cccs.md) |
+| Behavioral modeling | [B sources](articles/behavioral-source.md), [LAPLACE transfer sources](articles/laplace.md) |
+| Semiconductors | [D diodes](articles/diode.md), [Q bipolar transistors](articles/bjt.md), [J JFETs](articles/jfet.md), [M MOSFETs](articles/mosfet.md) |
+| Switches and lines | [S voltage switches](articles/voltage-switch.md), [W current switches](articles/current-switch.md), [T transmission lines](articles/transmission-line.md) |
+
+### Optional components
+
+Install `SpiceSharpParser.CustomComponents` for these models. See the
+[package guide](../SpiceSharpParser.CustomComponents/README.md) for setup.
+
+- [LTspice A-device examples](articles/a-devices.md)
+- [Digital logic and 555 timer](articles/digital-subcircuits.md)
+- [Analog special functions](articles/analog-subcircuits.md)
+- [Ideal diodes](articles/ideal-diode.md)
+- [Charge-defined capacitors and flux-defined inductors](articles/nonlinear-passives.md)
+
+## Chapter guides
+
+Use the first link for the walkthrough or jump to the chapter you need.
+
+| Guide | Chapters |
+| --- | --- |
+| [Measurements](articles/meas.md) | [Timing and crossings](articles/meas-timing.md) · [Statistics, derivatives and expressions](articles/meas-statistics.md) |
+| [Fourier analysis](articles/four.md) | [Analyze samples in C#](articles/four-waveform-analyzer.md) · [Theory and algorithm](articles/four-theory.md) |
+| [LAPLACE sources](articles/laplace.md) | [Practical models and worked examples](articles/laplace-examples.md) |
+| [Transient integration](articles/transient-integration-methods.md) | [Circuits](articles/transient-examples.md) · [Matrix](articles/transient-matrix.md) · [History](articles/transient-history.md) · [Components](articles/transient-components.md) |
+| [Digital components](articles/digital-subcircuits.md) | [Logic and truth tables](articles/digital-logic.md) · [C# and 555 examples](articles/digital-examples.md) |
+| [Ideal diode](articles/ideal-diode.md) | [Examples and sweeps](articles/ideal-diode-examples.md) · [Equations](articles/ideal-diode-equations.md) · [Implementation](articles/ideal-diode-implementation.md) |
+| [How SpiceSharp solves circuits](articles/spicesharp-architecture.md) | [All 16 chapters](articles/spicesharp-architecture.md#chapters) · [Build a matrix](articles/solver/mna.md) · [Diagnose a failed solve](articles/solver/source-map.md#reading-solver-failures) |
 
 ## API Reference
 
-The [API documentation](api/index.html) provides detailed reference for all public classes and methods.
+| C# task | Guide |
+| --- | --- |
+| Generate a netlist and vary component values | [CircuitBuilder and standard values](articles/circuit-builder.md) |
+| Inspect a circuit and check the operating point | [CircuitInspector and SmokeTester](articles/circuit-inspection.md) |
+| Compare designs and estimate sensitivity | [DesignSpaceExplorer and SensitivityAnalyzer](articles/design-exploration.md) |
+| Analyze captured waveforms | [WaveformAnalyzer](articles/four-waveform-analyzer.md#waveformanalyzer-in-c) |
+| Use a SPICE library in a C# circuit | [Programmatic subcircuit libraries](articles/subcircuit-library.md) |
+| Generate C# from SPICE text | [SpiceSharpCSharpWriter](articles/csharp-writer.md) |
+
+The [project guide](../../PROJECT_GUIDE.md) covers the public API with C#
+examples. The source documents the [compiler](../SpiceSharpParser/SpiceCompiler.cs),
+[options](../SpiceSharpParser/SpiceCompileOptions.cs), and
+[compilation result](../SpiceSharpParser/SpiceCompilationResult.cs).

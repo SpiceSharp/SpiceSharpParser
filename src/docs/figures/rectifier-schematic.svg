@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="270.24pt" width="444.8179999999999pt" viewBox="-55.62999999999999 -231.8 444.8179999999999 270.24" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Half-wave rectifier</title>
+  <desc id="desc">The 50 Hz source drives the anode of D1. Its cathode connects to out, with C1 and Rload in parallel from out to ground.</desc>
+  <circle cx="0" cy="-61.2" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <polygon points="90.9,-131.4 103.5,-122.4 90.9,-113.4 " style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 194.4,-122.39999999999999 L 262.8,-122.4 L 331.2,-122.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 97.2,-0 L 194.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 194.4,-0.0 L 262.8,-0 L 331.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-122.39999999999999 L 0,-79.2 L 0,-79.2 M 0,-43.2 L 0,-43.2 L 0,0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 9.000000000000004,-61.199999999999996 L 8.25,-59.337 L 7.5,-57.6 L 6.75,-56.109 L 6,-54.965 L 5.25,-54.245 L 4.5,-54 L 3.75,-54.245 L 3,-54.965 L 2.25,-56.109 L 1.5,-57.6 L 0.75,-59.337 L 0,-61.2 L -0.75,-63.063 L -1.5,-64.8 L -2.25,-66.291 L -3,-67.435 L -3.75,-68.155 L -4.5,-68.4 L -5.25,-68.155 L -6,-67.435 L -6.75,-66.291 L -7.5,-64.8 L -8.25,-63.063 L -9,-61.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-122.39999999999999 L 90.9,-122.4 M 103.5,-131.4 L 103.5,-113.4 M 103.5,-122.4 L 194.4,-122.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 194.4,-122.39999999999999 L 194.4,-64.44 M 203.4,-64.44 L 185.4,-64.44 M 203.4,-57.96 L 185.4,-57.96 M 194.4,-57.96 L 194.4,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 331.2,-122.39999999999999 L 331.2,-79.2 L 340.2,-76.2 L 322.2,-70.2 L 340.2,-64.2 L 322.2,-58.2 L 340.2,-52.2 L 322.2,-46.2 L 331.2,-43.2 L 331.2,0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 194.4,-0.0 L 194.4,14.4 L 185.4,14.4 L 203.4,14.4 M 188.1,18.72 L 200.7,18.72 M 192.6,23.04 L 196.2,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-76.19999999999999" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-75.19999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">12 V peak · 50 Hz</tspan>
+  </text>
+  <text x="97.2" y="-150.0" dominant-baseline="ideographic" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="97.2" dy="15.0">D1</tspan>
+  </text>
+  <text x="181.8" y="-76.2" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="181.8" dy="15.0">C1</tspan>
+  </text>
+  <text x="207.0" y="-75.2" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="207.0" dy="14.0">100 µF</tspan>
+  </text>
+  <text x="318.59999999999997" y="-76.19999999999999" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="318.59999999999997" dy="15.0">Rload</tspan>
+  </text>
+  <text x="343.79999999999995" y="-75.19999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="343.79999999999995" dy="14.0">1 kΩ</tspan>
+  </text>
+  <text x="0.0" y="-152.6" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="0.0" dy="14.0">ac</tspan>
+  </text>
+  <text x="194.39999999999998" y="-152.6" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="194.39999999999998" dy="14.0">out</tspan>
+  </text>
+  <text x="97.2" y="-109.04" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="97.2" dy="14.0">Dmod</tspan>
+  </text>
+  <text x="0.0" y="-216.4" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="22.0">Half-wave rectifier</tspan>
+  </text>
+  <text x="0.0" y="-183.20000000000002" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="14.0">C1 supplies the load between peaks</tspan>
+  </text>
+  <circle cx="194.4" cy="-122.4" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="194.4" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

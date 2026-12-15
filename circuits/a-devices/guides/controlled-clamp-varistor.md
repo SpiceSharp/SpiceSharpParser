@@ -1,6 +1,6 @@
 # VARISTOR Controlled-clamp Guide
 
-Circuit: [`../controlled-clamp-varistor.cir`](../controlled-clamp-varistor.cir)
+[`controlled-clamp-varistor.cir`](../controlled-clamp-varistor.cir) · [Run the example](README.md#running-an-example) · [Varistor model](../../../src/docs/articles/a-devices.md#voltage-controlled-varistor)
 
 ## What Is a Varistor?
 

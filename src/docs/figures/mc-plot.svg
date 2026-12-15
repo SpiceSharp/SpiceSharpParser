@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">100 trials with a ±5% resistor</title>
+<desc id="description">Divider voltages range from 2.927 to 3.075 V. Each bar spans 20 mV.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">100 trials with a ±5% resistor</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Number of trials</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,231.60 L758.00,231.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="236.60" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,193.20 L758.00,193.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="198.20" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M90.00,154.80 L758.00,154.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="159.80" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">15</text>
+<path d="M90.00,116.40 L758.00,116.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="121.40" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">20</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">25</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.92</text>
+<path d="M173.50,78.00 L173.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="173.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.94</text>
+<path d="M257.00,78.00 L257.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="257.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.96</text>
+<path d="M340.50,78.00 L340.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="340.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.98</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.00</text>
+<path d="M507.50,78.00 L507.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="507.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.02</text>
+<path d="M591.00,78.00 L591.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="591.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.04</text>
+<path d="M674.50,78.00 L674.50,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="674.50" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.06</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.08</text>
+<path d="M131.75,270.00 L131.75,208.56" stroke="#087e83" stroke-width="79.5"/>
+<text x="131.75" y="199.56" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">8</text>
+<path d="M215.25,270.00 L215.25,147.12" stroke="#087e83" stroke-width="79.5"/>
+<text x="215.25" y="138.12" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">16</text>
+<path d="M298.75,270.00 L298.75,154.80" stroke="#087e83" stroke-width="79.5"/>
+<text x="298.75" y="145.80" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">15</text>
+<path d="M382.25,270.00 L382.25,177.84" stroke="#087e83" stroke-width="79.5"/>
+<text x="382.25" y="168.84" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">12</text>
+<path d="M465.75,270.00 L465.75,170.16" stroke="#087e83" stroke-width="79.49999999999994"/>
+<text x="465.75" y="161.16" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">13</text>
+<path d="M549.25,270.00 L549.25,162.48" stroke="#087e83" stroke-width="79.50000000000006"/>
+<text x="549.25" y="153.48" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">14</text>
+<path d="M632.75,270.00 L632.75,170.16" stroke="#087e83" stroke-width="79.5"/>
+<text x="632.75" y="161.16" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">13</text>
+<path d="M716.25,270.00 L716.25,200.88" stroke="#087e83" stroke-width="79.5"/>
+<text x="716.25" y="191.88" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">9</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Output voltage (V)</text>
+</g>
+</svg>

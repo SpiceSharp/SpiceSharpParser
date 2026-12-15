@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">Common-emitter amplifier response</title>
+<desc id="description">A 1 mV input produces about 4.61 mV at 1 kHz. The response falls at both ends of the sweep.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Common-emitter amplifier response</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Output magnitude (mV)</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,231.60 L758.00,231.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="236.60" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,193.20 L758.00,193.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="198.20" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,154.80 L758.00,154.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="159.80" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,116.40 L758.00,116.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="121.40" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">4</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M201.33,78.00 L201.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M312.67,78.00 L312.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1k</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10k</text>
+<path d="M535.33,78.00 L535.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100k</text>
+<path d="M646.67,78.00 L646.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1M</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10M</text>
+<polyline points="90.00,151.96 101.13,137.64 112.27,125.38 123.40,115.64 134.53,108.37 145.67,103.22 156.80,99.70 167.93,97.37 179.07,95.85 190.20,94.86 201.33,94.23 212.47,93.83 223.60,93.58 234.73,93.42 245.87,93.32 257.00,93.25 268.13,93.21 279.27,93.19 290.40,93.17 301.53,93.16 312.67,93.15 323.80,93.15 334.93,93.15 346.07,93.15 357.20,93.15 368.33,93.14 379.47,93.14 390.60,93.14 401.73,93.14 412.87,93.14 424.00,93.14 435.13,93.14 446.27,93.14 457.40,93.14 468.53,93.14 479.67,93.14 490.80,93.14 501.93,93.14 513.07,93.15 524.20,93.15 535.33,93.15 546.47,93.15 557.60,93.16 568.73,93.16 579.87,93.17 591.00,93.19 602.13,93.22 613.27,93.27 624.40,93.34 635.53,93.46 646.67,93.64 657.80,93.92 668.93,94.38 680.07,95.09 691.20,96.19 702.33,97.90 713.47,100.49 724.60,104.36 735.73,109.94 746.87,117.66 758.00,127.73 758.00,127.73" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<path d="M312.67,270.00 L312.67,93.15" stroke="#b65324" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="312.67" cy="93.15" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="328.67" y="116.15" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">1 kHz   ·   4.61 mV</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Frequency (Hz, logarithmic scale)</text>
+</g>
+</svg>

@@ -1,27 +1,53 @@
 # .ST Statement
 
-The `.ST` statement defines a parameter sweep, identical in function to `.STEP`. It is an alias supported for PSpice compatibility.
-
-## Syntax
-
-```
-.ST [LIN] <variable> <start> <stop> <step>
-.ST DEC <variable> <start> <stop> <points_per_decade>
-.ST OCT <variable> <start> <stop> <points_per_octave>
-.ST <variable> LIST <val1> <val2> [<val3> ...]
-```
+Use `.ST` to try several values of an existing component. For example,
+you can change a resistor directly without replacing its value with a
+named parameter.
 
 ## Example
 
 ```spice
-.ST LIN R1 100 10k 100
-.ST PARAM gain LIST 1 10 100
+Sweep the resistance of R1
+V1 IN 0 1
+R1 IN 0 100
+.ST LIST @R1[resistance] 100 200 400
+.OP
+.SAVE I(R1)
+.END
 ```
+
+`@R1[resistance]` selects the resistance of `R1`. The list gives the
+values in ohms. Each time the resistance doubles, the current halves.
+Expect **10 mA, 5 mA and 2.5 mA** through `R1`. Multiple sweeps run
+every combination of their values.
+
+## Syntax
+
+Put the sweep type **before the target**, including for `LIST`. In a
+linear sweep, the final number is the increment. For logarithmic sweeps
+it sets the number of steps per factor of ten (`DEC`) or two (`OCT`).
+
+```text
+.ST [LIN] <target> <start> <stop> <increment>
+.ST DEC <target> <start> <stop> <points_per_decade>
+.ST OCT <target> <start> <stop> <points_per_octave>
+.ST LIST <target> <value1> <value2> ...
+```
+
+| Example | Target |
+|---|---|
+| `.ST gain 1 5 1` | Named parameter used as `{gain}` |
+| `.ST LIST V1 1 2 3` | DC value of independent source `V1` |
+| `.ST LIST @R1[resistance] 100 200 400` | Resistance of device `R1` |
+| `.ST LIST DFAST(N) 1 1.5 2` | Emission coefficient of model `DFAST` |
+| `.ST TEMP 30 100 1` | [Temperature](temp.md) in degrees Celsius |
+
+For an explicit named parameter sweep, use [.STEP](step.md). For example,
+`.STEP PARAM gain LIST 1 2 3` changes only the parameter even if a source
+shares its name. The `.ST` form is `.ST LIST gain 1 2 3` and has no `PARAM`
+keyword.
 
 ## MNA View
 
-`.ST` has the same MNA meaning as `.STEP`: it repeats the selected analysis with
-different values. Each sweep point loads the normal matrix for that value.
-
-See the [.STEP](step.md#mna-view) documentation for full details and examples.
-The syntax and behavior are identical.
+For each operating point, modified nodal analysis (MNA) uses the selected
+conductance `1/R` in the equation for node `IN`.

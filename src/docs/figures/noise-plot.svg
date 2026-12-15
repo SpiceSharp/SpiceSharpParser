@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">How an RC filter shapes resistor noise</title>
+<desc id="description">The input-referred density stays flat. At 1 kHz the output density is about one fortieth as large.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How an RC filter shapes resistor noise</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Noise density (10⁻¹⁸ V²/Hz)</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,222.00 L758.00,222.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="227.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,174.00 L758.00,174.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="179.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M90.00,126.00 L758.00,126.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="131.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">15</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">20</text>
+<path d="M201.33,78.00 L201.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M646.67,78.00 L646.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1000</text>
+<path d="M456.00,58.00 L476.00,58.00" stroke="#17324d" stroke-width="12"/>
+<text x="484.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Input-referred</text>
+<path d="M169.33,270.00 L169.33,110.87" stroke="#17324d" stroke-width="56"/>
+<text x="169.33" y="102.87" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">16.58</text>
+<path d="M392.00,270.00 L392.00,110.87" stroke="#17324d" stroke-width="56"/>
+<text x="392.00" y="102.87" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">16.58</text>
+<path d="M614.67,270.00 L614.67,110.87" stroke="#17324d" stroke-width="56"/>
+<text x="614.67" y="102.87" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">16.58</text>
+<path d="M628.00,58.00 L648.00,58.00" stroke="#087e83" stroke-width="12"/>
+<text x="656.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Output</text>
+<path d="M233.33,270.00 L233.33,111.50" stroke="#087e83" stroke-width="56"/>
+<text x="233.33" y="103.50" text-anchor="middle" font-size="15" font-weight="700" fill="#087e83">16.51</text>
+<path d="M456.00,270.00 L456.00,155.91" stroke="#087e83" stroke-width="56"/>
+<text x="456.00" y="147.91" text-anchor="middle" font-size="15" font-weight="700" fill="#087e83">11.88</text>
+<path d="M678.67,270.00 L678.67,266.07" stroke="#087e83" stroke-width="56"/>
+<text x="678.67" y="258.07" text-anchor="middle" font-size="15" font-weight="700" fill="#087e83">0.41</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Frequency (Hz)</text>
+</g>
+</svg>

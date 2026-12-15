@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img" aria-labelledby="title description">
+<title id="title">Why the slope alone gives the wrong current</title>
+<desc id="description">At 2 V the square-law current is 4 A. The slope alone predicts 8 A. Shifting that line down by 4 A makes it tangent at 2 V.</desc>
+<rect width="800" height="402" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why the slope alone gives the wrong current</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Current (A)</text>
+<path d="M90.00,332.00 L758.00,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="337.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−4</text>
+<path d="M90.00,295.71 L758.00,295.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="300.71" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−2</text>
+<path d="M90.00,259.43 L758.00,259.43" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="264.43" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,223.14 L758.00,223.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="228.14" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M90.00,186.86 L758.00,186.86" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="191.86" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">4</text>
+<path d="M90.00,150.57 L758.00,150.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="155.57" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">6</text>
+<path d="M90.00,114.29 L758.00,114.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="119.29" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">8</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M90.00,78.00 L90.00,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M223.60,78.00 L223.60,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="223.60" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M357.20,78.00 L357.20,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="357.20" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M490.80,78.00 L490.80,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="490.80" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1.5</text>
+<path d="M624.40,78.00 L624.40,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="624.40" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M758.00,78.00 L758.00,332.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="356.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M425.00,58.00 L456.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="463.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">V²</text>
+<path d="M533.00,58.00 L564.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="571.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">4V</text>
+<path d="M641.00,58.00 L672.00,58.00" stroke="#b65324" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="679.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">4V − 4</text>
+<polyline points="90.00,259.43 96.68,259.42 103.36,259.38 110.04,259.33 116.72,259.25 123.40,259.15 130.08,259.02 136.76,258.87 143.44,258.70 150.12,258.51 156.80,258.29 163.48,258.06 170.16,257.80 176.84,257.51 183.52,257.21 190.20,256.88 196.88,256.53 203.56,256.15 210.24,255.75 216.92,255.34 223.60,254.89 230.28,254.43 236.96,253.94 243.64,253.43 250.32,252.90 257.00,252.34 263.68,251.76 270.36,251.16 277.04,250.54 283.72,249.89 290.40,249.22 297.08,248.53 303.76,247.82 310.44,247.08 317.12,246.32 323.80,245.54 330.48,244.73 337.16,243.91 343.84,243.05 350.52,242.18 357.20,241.29 363.88,240.37 370.56,239.43 377.24,238.46 383.92,237.48 390.60,236.47 397.28,235.43 403.96,234.38 410.64,233.30 417.32,232.20 424.00,231.08 430.68,229.94 437.36,228.77 444.04,227.58 450.72,226.36 457.40,225.13 464.08,223.87 470.76,222.59 477.44,221.28 484.12,219.96 490.80,218.61 497.48,217.24 504.16,215.84 510.84,214.42 517.52,212.98 524.20,211.52 530.88,210.03 537.56,208.53 544.24,207.00 550.92,205.44 557.60,203.87 564.28,202.27 570.96,200.65 577.64,199.00 584.32,197.33 591.00,195.65 597.68,193.93 604.36,192.20 611.04,190.44 617.72,188.66 624.40,186.86 631.08,185.03 637.76,183.18 644.44,181.31 651.12,179.42 657.80,177.50 664.48,175.56 671.16,173.60 677.84,171.62 684.52,169.61 691.20,167.58 697.88,165.53 704.56,163.45 711.24,161.36 717.92,159.23 724.60,157.09 731.28,154.93 737.96,152.74 744.64,150.53 751.32,148.29 758.00,146.04 758.00,146.04" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="90.00,259.43 758.00,78.00 758.00,78.00" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<polyline points="90.00,332.00 758.00,150.57 758.00,150.57" fill="none" stroke="#b65324" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M624.40,114.29 L624.40,186.86" stroke="#b65324" stroke-width="2"/>
+<circle cx="624.40" cy="114.29" r="5" fill="#17324d" stroke="white" stroke-width="2"/>
+<circle cx="624.40" cy="186.86" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="610.40" y="108.29" text-anchor="end" font-size="16" font-weight="700" fill="#17324d">8 A</text>
+<text x="638.40" y="149.57" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">−4 A</text>
+<text x="638.40" y="208.86" text-anchor="start" font-size="16" font-weight="700" fill="#087e83">4 A</text>
+<circle cx="90.00" cy="332.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="191.54" y="323.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">Intercept at −4 A</text>
+<text x="424.00" y="387.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Output voltage (V)</text>
+</g>
+</svg>

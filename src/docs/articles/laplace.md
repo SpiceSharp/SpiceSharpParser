@@ -1,88 +1,89 @@
 # LAPLACE Transfer Sources
 
-`LAPLACE` sources model a linear transfer function in the Laplace domain. They are useful when you know the desired gain, poles, zeros, or filter response and want to describe it directly instead of building the same behavior from resistors, capacitors, inductors, or op-amp subcircuits.
+Use `LAPLACE` when you know how a linear circuit should change a signal.
+A **transfer function** gives the ratio of output to input. For example,
+the [RC filter](intro.md#quick-example) passes low frequencies and
+reduces high frequencies. You can describe that response in one line.
 
-SpiceSharpParser supports source-level `E`, `G`, `F`, and `H` LAPLACE forms, plus function-style `LAPLACE(input, transfer)` inside `VALUE`, `B ... V=`, and `B ... I=` behavioral expressions.
+## Read a source line
 
-If you are new to Laplace transforms, start with [Laplace Transform Basics for Circuit Simulation](laplace-basics.md). This article is the syntax and reference page.
+```spice
+ELOW OUT 0 LAPLACE {V(IN)} = {1/(1+s*1m)}
+```
+
+The first three fields name the source and its output terminals.
+The two expressions in braces specify the input and the filter.
+
+| Part | Meaning |
+| --- | --- |
+| `ELOW OUT 0` | Drive the voltage from `OUT` to ground. The `E` prefix selects voltage control and voltage output. |
+| `{V(IN)}` | Use the voltage at `IN` relative to ground as the input. |
+| `{1/(1+s*1m)}` | Apply a low-pass response with a time constant of 1 ms. This matches the product of 1 kΩ and 1 µF. |
+
+The 1 ms time constant gives the same cutoff as the RC circuit,
+about 159 Hz. To try it, replace the `R1` and `C1` lines in the
+[filter program](intro.md#quick-example) with the `ELOW` line above.
+Keep the input source, the analysis and the output request. With no
+additional load, both versions give about 0.157 V at 1 kHz.
+
+To run the transfer function on its own, save this netlist as `filter.cir`
+and use the [AC analysis program](ac.md#c-api).
+
+```spice
+Low-pass transfer with a 1 ms time constant
+V1 IN 0 AC 1
+ELOW OUT 0 LAPLACE {V(IN)} = {1/(1+s*1m)}
+.AC DEC 10 1 1MEG
+.SAVE AC VM(OUT) VP(OUT)
+.END
+```
+
+Compare your results with the [RC filter's gain and phase plot](ac.md#typical-usage).
+Both models should have the same frequency response with this load.
+
+For a **different cutoff**, try the [parameterized filter](laplace-examples.md#parameterized-low-pass-ac-response).
+It sets the cutoff to 1 kHz and measures the response there. Expect
+a magnitude of about 0.707 and a phase of −0.785 radians (−45°).
+See [Laplace transform basics](laplace-basics.md) for the calculation.
 
 ## Mental Model
 
-A LAPLACE source applies a transfer function to an input signal:
+Multiply the input $X(s)$ by the transfer function $H(s)$ to find the
+output $Y(s)$. The parser accepts $H(s)$ as a fraction of two polynomials,
+a numerator $N(s)$ and a denominator $D(s)$.
 
 $$
-\begin{aligned}
-Y(s) &= H(s)X(s) \\
-H(s) &= \frac{N(s)}{D(s)}
-\end{aligned}
+Y(s) = H(s)X(s), \qquad H(s) = \frac{N(s)}{D(s)}
 $$
 
-Where:
+The simulator supplies $s$. In a DC calculation, set $s = 0$. The source
+above then has a gain of $1/(1+0)=1$, so a steady 2 V input gives 2 V out.
+In an AC sweep, $s = j2\pi f$, where $f$ is the frequency in hertz and
+$j$ is the imaginary unit. The magnitude of $H(s)$ gives the gain and its
+angle gives the phase shift.
 
-| Term | Meaning |
-|------|---------|
-| $s$ | Laplace-domain variable |
-| $X(s)$ | Input signal in the Laplace domain |
-| $Y(s)$ | Output signal in the Laplace domain |
-| $H(s)$ | Transfer function |
-| $N(s)$ | Numerator polynomial |
-| $D(s)$ | Denominator polynomial |
+## Choose a source
 
-For DC operating point analysis, the source is evaluated at:
+| What you sense | To produce a voltage | To produce a current |
+| --- | --- | --- |
+| Voltage, such as `V(IN)` | [`E` source](#e-source) | [`G` source](#g-source) |
+| Current, such as `I(Vsense)` | [`H` source](#h-source) | [`F` source](#f-source) |
 
-$$
-s = 0
-$$
-
-For AC frequency analysis at frequency `f` in hertz, the source is evaluated at:
-
-$$
-\begin{aligned}
-s &= j\omega \\
-\omega &= 2\pi f
-\end{aligned}
-$$
-
-So the frequency response is:
-
-$$
-H(j\omega)
-$$
-
-This value is complex. Its magnitude tells you the gain at that frequency, and its angle tells you the phase shift.
-
-## MNA View
-
-`LAPLACE` changes how a source value is computed, but the source still enters the
-same MNA matrix according to its output type.
-
-| Form | MNA role |
-|------|----------|
-| `E` Laplace source | Voltage-output controlled source; adds a branch-current unknown and branch equation. |
-| `G` Laplace source | Current-output controlled source; stamps controlled current into node KCL rows. |
-| `F` Laplace source | Current-output source controlled by another branch current. |
-| `H` Laplace source | Voltage-output source controlled by another branch current; adds a branch equation. |
-| Function-style voltage output | May be lowered through helper voltage sources before matrix loading. |
-| Function-style current output | May be lowered through helper sources, then stamps current into output rows. |
-
-In `.AC`, the transfer contributes complex frequency-domain coefficients. In
-`.TRAN`, the transfer contributes dynamic state and source-equivalent terms that
-are solved with the rest of the circuit at each candidate timestep.
-
-For the shared matrix algorithm, see
-[How SpiceSharp Solves Circuits](spicesharp-architecture.md#modified-matrix-algorithm-step-by-step).
+Use [function-style `LAPLACE`](#function-style-laplace) inside `VALUE` or
+a [behavioral source](behavioral-source.md) to combine several signals.
+If the parser rejects a line, check the [polynomial rules](#transfer-polynomials)
+and [common mistakes](#common-mistakes).
 
 ## Supported Syntax
 
-The supported input expression is a voltage or current probe:
+A **probe** tells the source which signal to read. A source line
+takes one of these probes.
 
-```spice
-V(node)
-V(node1,node2)
-I(source)
-```
-
-`V(node)` means `V(node,0)`. `V(node1,node2)` means the differential voltage `V(node1) - V(node2)`. Use voltage probes with `E` and `G` sources. `I(source)` means the current through a controlling voltage source, and is supported with `F` and `H` sources.
+| Probe | Value | Source types |
+| --- | --- | --- |
+| `V(node)` | Voltage relative to ground, equivalent to `V(node,0)` | `E`, `G` |
+| `V(node1,node2)` | Voltage difference `V(node1) − V(node2)` | `E`, `G` |
+| `I(source)` | Current through the named voltage source | `F`, `H` |
 
 ### E Source
 
@@ -193,7 +194,16 @@ LAPLACE(V(IN), 1/(1+s*tau), TD=1n)
 LAPLACE(V(IN), 1/(1+s*tau), DELAY=1n)
 ```
 
-Inline options are local to that call, so mixed expressions can give each `LAPLACE(...)` term its own multiplier and delay. Source-level `TD=` and `DELAY=` still require exactly one `LAPLACE(...)` call and conflict with inline delay. Source-level `M=` scales a direct whole-expression Laplace transfer; for mixed current-output expressions it applies to the final behavioral current expression, while mixed voltage-output expressions do not support source-level `M=`.
+Options inside the parentheses belong to that call. In an expression
+with two filters, for example, each filter can have its own delay.
+
+- **Delay on the source line.** Use either `TD=` or `DELAY=`. The
+  expression must contain exactly one `LAPLACE(...)` call with no
+  delay of its own.
+- **Multiplier on the source line.** For a single transfer, `M=` scales
+  its result. For a current expression that combines terms, it scales
+  the final current. A voltage expression that combines terms requires
+  the multiplier inside the individual call.
 
 ## Transfer Polynomials
 
@@ -213,7 +223,10 @@ SpiceSharpParser stores coefficients in ascending powers of $s$:
 | $s^2+1$ | `[1, 0, 1]` |
 | $\frac{\omega_c}{s+\omega_c}$ | numerator `[wc]`, denominator `[wc, 1]` |
 
-The transfer must be proper: the numerator degree cannot be greater than the denominator degree. This keeps the source physically usable by the runtime transfer-function behavior.
+A **proper** transfer has no higher power of `s` in the numerator than
+in the denominator. For example, `s/(s+wc)` has degree one on both sides
+and passes this check. `s²/(s+wc)` has degree two over degree one and
+fails it.
 
 The DC gain is found by setting $s = 0$:
 
@@ -306,269 +319,10 @@ H(j\omega_c) &= \frac{j}{1+j}
 \end{aligned}
 $$
 
-## Practical Modeling Examples
+## Example circuits
 
-Use `LAPLACE` when the real circuit block is mostly linear and you know the intended gain, bandwidth, pole, zero, or damping. It is useful for fast system-level models before replacing a block with detailed components.
-
-| Real-life block | Useful transfer |
-|-----------------|-----------------|
-| ADC input anti-alias or signal-conditioning pole | $\frac{\text{gain}\cdot\omega_c}{s+\omega_c}$ |
-| Closed-loop amplifier with finite bandwidth | $\frac{a_{\text{cl}}\omega_p}{s+\omega_p}$ |
-| Current-output sensor or transconductance stage | $\frac{g_m\omega_c}{s+\omega_c}$ on a `G` source |
-| Damped mechanical, LC, or control plant response | $\frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$ |
-| Lead/lag compensation block | $\frac{1+s/\omega_z}{1+s/\omega_p}$ |
-
-These examples stay within the SpiceSharpParser subset: `E` and `G` sources, voltage input probes, finite DC gain, and proper rational polynomials in `s`.
-
-### ADC Anti-Alias Or Signal-Conditioning Pole
-
-A front-end filter before an ADC is often modeled as a low-pass block. This example gives a gain of 2 and a 10 kHz pole:
-
-```spice
-* Signal-conditioning gain with one anti-alias pole
-.PARAM gain=2
-.PARAM fc=10k
-.PARAM wc={2*PI*fc}
-VIN IN 0 AC 1
-EAAF OUT 0 LAPLACE {V(IN)} = {gain*wc/(s+wc)}
-RLOAD OUT 0 10k
-.AC DEC 40 10 1MEG
-.SAVE V(OUT)
-.END
-```
-
-At low frequency, `V(OUT)` is about $2V(IN)$. Near $10\,\text{kHz}$, the
-magnitude is about $2/\sqrt{2}$.
-
-### Finite-Bandwidth Amplifier Approximation
-
-An op-amp circuit with closed-loop gain `acl` cannot keep that gain forever. A simple one-pole approximation places the closed-loop pole at:
-
-$$
-f_p = \frac{\text{gain bandwidth}}{a_{\text{cl}}}
-$$
-
-```spice
-* Closed-loop gain of 20 with a 10 MHz gain-bandwidth approximation
-.PARAM acl=20
-.PARAM gbw=10MEG
-.PARAM fp={gbw/acl}
-.PARAM wp={2*PI*fp}
-VIN IN 0 AC 1
-EAMP OUT 0 LAPLACE {V(IN)} = {acl*wp/(s+wp)}
-RLOAD OUT 0 10k
-.AC DEC 40 100 100MEG
-.SAVE V(OUT)
-.END
-```
-
-This is not a full op-amp macro-model. It is a compact way to include the dominant bandwidth limit in a larger signal-chain model.
-
-### Current-Output Sensor Front End
-
-A `G` LAPLACE source maps an input voltage to an output current. That makes it useful for transconductance stages or simplified current-output sensor blocks. In this example, `1 V` at `SENSE` represents one unit of measured signal:
-
-```spice
-* Low-pass transconductance block into a load resistor
-.PARAM gm=100u
-.PARAM fc=20k
-.PARAM wc={2*PI*fc}
-VSENSE SENSE 0 AC 1
-GSENSOR OUT 0 LAPLACE {V(SENSE)} = {gm*wc/(s+wc)}
-RLOAD OUT 0 10k
-.AC DEC 40 100 1MEG
-.SAVE V(OUT)
-.END
-```
-
-At low frequency, the current is approximately $g_mV(SENSE)$. With a grounded
-load from `OUT` to `0`, the output voltage is negative because the `G` source
-current direction is from `OUT` to `0`.
-
-### Damped Second-Order Block
-
-Use a second-order block for a simplified LC network, mechanical resonance, or control plant:
-
-```spice
-* Damped second-order response at 5 kHz
-.PARAM fn=5k
-.PARAM wn={2*PI*fn}
-.PARAM zeta=0.7
-VIN IN 0 AC 1
-ERES OUT 0 LAPLACE {V(IN)} = {wn*wn/(s*s + 2*zeta*wn*s + wn*wn)}
-RLOAD OUT 0 10k
-.AC DEC 50 10 1MEG
-.SAVE V(OUT)
-.END
-```
-
-Lower $\zeta$ gives more peaking near `fn`; higher $\zeta$ gives a flatter,
-more damped response.
-
-### Lead/Lag Control Block
-
-Many control examples use pure integrators such as $1/s$, but SpiceSharpParser
-rejects those because their DC gain is singular. A finite lead/lag block is
-supported:
-
-```spice
-* Lead block: zero at 1 kHz, pole at 10 kHz
-.PARAM fz=1k
-.PARAM fp=10k
-.PARAM wz={2*PI*fz}
-.PARAM wp={2*PI*fp}
-VIN ERR 0 AC 1
-ELEAD CTRL 0 LAPLACE {V(ERR)} = {(1+s/wz)/(1+s/wp)}
-RLOAD CTRL 0 10k
-.AC DEC 40 10 1MEG
-.SAVE V(CTRL)
-.END
-```
-
-With $f_z < f_p$, this block adds phase lead and increases gain between the
-zero and pole. Swap the pole and zero placement for lag-style behavior.
-
-## Worked Examples
-
-### Unity Low-Pass E Source
-
-```spice
-* Unity DC gain, one-pole low-pass
-.PARAM tau=1u
-VIN IN 0 1
-ELOW OUT 0 LAPLACE {V(IN)} = {1/(1+s*tau)}
-RLOAD OUT 0 1k
-.OP
-.SAVE V(OUT)
-.END
-```
-
-At `.OP`, $s = 0$, so:
-
-$$
-\begin{aligned}
-H(0) &= \frac{1}{1 + 0\cdot\tau} = 1 \\
-V(OUT) &= 1\cdot V(IN) = 1\,\text{V}
-\end{aligned}
-$$
-
-### Parameterized Low-Pass AC Response
-
-```spice
-* Cutoff at 1 kHz
-.PARAM fc=1k
-.PARAM wc={2*PI*fc}
-VIN IN 0 AC 1
-ELOW OUT 0 LAPLACE {V(IN)} = {wc/(s+wc)}
-RLOAD OUT 0 1k
-.AC DEC 20 10 100k
-.MEAS AC vm_fc FIND VM(OUT) AT=1k
-.MEAS AC vp_fc FIND VP(OUT) AT=1k
-.END
-```
-
-At $f = f_c$, expect:
-
-$$
-\begin{aligned}
-VM(OUT) &\approx 0.707 \\
-VP(OUT) &\approx -\frac{\pi}{4} \approx -0.785
-\end{aligned}
-$$
-
-### High-Pass AC Response
-
-```spice
-.PARAM fc=1k
-.PARAM wc={2*PI*fc}
-VIN IN 0 AC 1
-EHIGH OUT 0 LAPLACE {V(IN)} = {s/(s+wc)}
-RLOAD OUT 0 1k
-.AC DEC 20 10 100k
-.MEAS AC vm_fc FIND VM(OUT) AT=1k
-.MEAS AC vp_fc FIND VP(OUT) AT=1k
-.END
-```
-
-At $f = f_c$, expect:
-
-$$
-\begin{aligned}
-VM(OUT) &\approx 0.707 \\
-VP(OUT) &\approx \frac{\pi}{4} \approx 0.785
-\end{aligned}
-$$
-
-### Inverting Low-Pass
-
-```spice
-.PARAM gain=10
-.PARAM fc=1k
-.PARAM wc={2*PI*fc}
-VIN IN 0 AC 1
-EINV OUT 0 LAPLACE {V(IN)} = {-gain*wc/(s+wc)}
-RLOAD OUT 0 1k
-.AC DEC 20 10 100k
-.END
-```
-
-At DC:
-
-$$
-H(0) = -\text{gain}
-$$
-
-The negative sign adds 180 degrees of phase inversion to the low-pass response.
-
-### G Source Through A Load
-
-```spice
-* 1 mS low-pass transconductance into a 1 k load
-.PARAM gm=1m
-.PARAM tau=1u
-VIN IN 0 1
-GLOW OUT 0 LAPLACE {V(IN)} = {gm/(1+s*tau)}
-RLOAD OUT 0 1k
-.OP
-.SAVE V(OUT)
-.END
-```
-
-At `.OP`:
-
-$$
-\begin{aligned}
-I_{\text{out}} &= g_mV(IN) = 1\,\text{mS}\cdot 1\,\text{V}
-               = 1\,\text{mA} \\
-V(OUT) &= -I_{\text{out}}R_{\text{LOAD}}
-       = -1\,\text{mA}\cdot 1\,\text{k}\Omega
-       = -1\,\text{V}
-\end{aligned}
-$$
-
-The negative voltage comes from the current direction of the `G` source and the grounded load.
-
-### Differential Input
-
-```spice
-VINP INP 0 2
-VINN INN 0 0.5
-EDIFF OUT 0 LAPLACE {V(INP,INN)} = {1/(1+s*1u)}
-RLOAD OUT 0 1k
-.OP
-.SAVE V(OUT)
-.END
-```
-
-At `.OP`:
-
-$$
-\begin{aligned}
-V(INP,INN) &= V(INP) - V(INN) = 1.5\,\text{V} \\
-H(0) &= 1 \\
-V(OUT) &= 1.5\,\text{V}
-\end{aligned}
-$$
+- <a id="practical-modeling-examples"></a><a id="adc-anti-alias-or-signal-conditioning-pole"></a><a id="finite-bandwidth-amplifier-approximation"></a><a id="current-output-sensor-front-end"></a><a id="damped-second-order-block"></a><a id="leadlag-control-block"></a>[Practical models](laplace-examples.md#practical-modeling-examples) include an amplifier, a sensor front end and a damped second-order response.
+- <a id="worked-examples"></a><a id="unity-low-pass-e-source"></a><a id="parameterized-low-pass-ac-response"></a><a id="high-pass-ac-response"></a><a id="inverting-low-pass"></a><a id="g-source-through-a-load"></a><a id="differential-input"></a>[Worked examples](laplace-examples.md#worked-examples) show how to check gain, phase, inversion and differential inputs.
 
 ## Equivalent Supported Spellings
 
@@ -601,6 +355,25 @@ For `F` and `H`, use the same spelling variants with current input, such as `{I(
 | `LAPLACE(V(in), H(s), FOO=1)` | Unknown inline option | Use only `M=`, `TD=`, or `DELAY=` |
 | nested `LAPLACE(...)` inside a function input | Dynamic Laplace calls cannot be nested | Lower the inner transfer to a separate source |
 
+## MNA View
+
+SpiceSharp uses [modified nodal analysis](solver/mna.md#modified-nodal-analysis)
+(MNA) to solve the whole circuit. The type of output determines where
+the transfer contributes to the equations.
+
+| Source | Input | Contribution |
+| --- | --- | --- |
+| `E` | Voltage | Adds an equation for the output voltage and an unknown for the current through the source. |
+| `H` | Current | Adds the same voltage equation and branch-current unknown, controlled by a current. |
+| `G` | Voltage | Adds current to the current-balance equations at the output nodes. |
+| `F` | Current | Adds current to the same equations, controlled by another branch current. |
+
+For a `LAPLACE(...)` call inside an expression, the parser can create
+helper sources to represent intermediate signals. An [AC analysis](ac.md)
+uses complex coefficients that depend on frequency. A [transient analysis](tran.md)
+keeps track of the filter's state and solves for it with the other
+circuit variables at each attempted time.
+
 ## Further Reading
 
 These references are useful for the engineering context behind transfer-function models. Some examples use broader PSpice or LTspice syntax than SpiceSharpParser currently supports, so adapt them to the supported source-level rational-polynomial subset described above.
@@ -617,3 +390,7 @@ These references are useful for the engineering context behind transfer-function
 - Explicit internal-state options are not supported yet.
 - Transient response is verified for undelayed first-order `E` / `G` low-pass sources. Delayed transient sources and current-controlled `F` / `H` transient sources are not currently claimed beyond runtime support covered by focused tests.
 - Transfers must be finite, proper rational polynomials in `s` with non-singular DC gain.
+
+---
+
+**[Advanced path · 3 of 5](../learning-paths.md#advanced)** · [← Transfer functions](laplace-basics.md) · [Transient integration →](transient-integration-methods.md)

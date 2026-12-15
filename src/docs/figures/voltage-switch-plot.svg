@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="437" viewBox="0 0 800 437" role="img" aria-labelledby="title description">
+<title id="title">The same control voltage can give two outputs</title>
+<desc id="description">At 2.5 V the switch is open on the rising sweep and closed on the falling sweep.</desc>
+<rect width="800" height="437" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The same control voltage can give two outputs</text>
+<text x="90.00" y="71.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Rising control, 0 to 5 V    ·    V(OUT) in volts</text>
+<path d="M90.00,192.00 L758.00,192.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="197.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,138.00 L758.00,138.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="143.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M90.00,84.00 L758.00,84.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="89.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,84.00 L90.00,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M156.80,84.00 L156.80,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M223.60,84.00 L223.60,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M290.40,84.00 L290.40,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M357.20,84.00 L357.20,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M424.00,84.00 L424.00,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M490.80,84.00 L490.80,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M557.60,84.00 L557.60,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M624.40,84.00 L624.40,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M691.20,84.00 L691.20,192.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M758.00,84.00 L758.00,192.00" stroke="#dce6ec" stroke-width="1"/>
+<circle cx="90.00" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="156.80" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="223.60" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="290.40" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="357.20" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="424.00" cy="84.11" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="424.00" y="143.00" text-anchor="middle" font-size="16" font-weight="700" fill="#b65324">At 2.5 V   ·   5.00 V</text>
+<circle cx="490.80" cy="84.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="557.60" cy="191.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="624.40" cy="191.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="691.20" cy="191.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="758.00" cy="191.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="90.00" y="244.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Falling control, 5 to 0 V    ·    V(OUT) in volts</text>
+<path d="M90.00,365.00 L758.00,365.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="370.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,311.00 L758.00,311.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="316.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M90.00,257.00 L758.00,257.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="262.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">5</text>
+<path d="M90.00,257.00 L90.00,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.0</text>
+<path d="M156.80,257.00 L156.80,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="156.80" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M223.60,257.00 L223.60,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="223.60" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1.0</text>
+<path d="M290.40,257.00 L290.40,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="290.40" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1.5</text>
+<path d="M357.20,257.00 L357.20,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="357.20" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.0</text>
+<path d="M424.00,257.00 L424.00,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M490.80,257.00 L490.80,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="490.80" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.0</text>
+<path d="M557.60,257.00 L557.60,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="557.60" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.5</text>
+<path d="M624.40,257.00 L624.40,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="624.40" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">4.0</text>
+<path d="M691.20,257.00 L691.20,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="691.20" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">4.5</text>
+<path d="M758.00,257.00 L758.00,365.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="389.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">5.0</text>
+<circle cx="758.00" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="691.20" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="624.40" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="557.60" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="490.80" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="424.00" cy="364.89" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="424.00" y="316.00" text-anchor="middle" font-size="16" font-weight="700" fill="#b65324">At 2.5 V   ·   5.00 mV</text>
+<circle cx="357.20" cy="364.89" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="290.40" cy="257.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="223.60" cy="257.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="156.80" cy="257.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="90.00" cy="257.11" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="424.00" y="422.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Control voltage (V)</text>
+</g>
+</svg>

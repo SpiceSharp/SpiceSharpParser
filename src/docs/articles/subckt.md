@@ -1,100 +1,83 @@
 # .SUBCKT Statement
 
-The `.SUBCKT` statement defines a reusable subcircuit block. Subcircuits encapsulate a group of components and can be instantiated multiple times using the `X` device statement.
+Define a circuit once between `.SUBCKT` and `.ENDS`. Each
+[X line](subcircuit-instance.md) creates a copy, called an *instance*,
+and connects its pins to the surrounding circuit.
+
+## Example
+
+The divider has three pins. `P` is the top, `TAP` is the midpoint and
+`N` is the bottom. Connect two copies to the same supply and give one
+a different lower resistor.
+
+```spice
+Compare two voltage dividers
+.SUBCKT divider P TAP N PARAMS: top=1k bottom=1k
+R1 P TAP {top}
+R2 TAP N {bottom}
+.ENDS divider
+
+V1 IN 0 6
+X1 IN A 0 divider
+X2 IN B 0 divider bottom=2k
+.OP
+.SAVE V(A) V(B)
+.END
+```
+
+Read the three nodes after each `X` name in the order `P TAP N`.
+
+| Instance | `P` | `TAP` | `N` | Lower resistor | Tap voltage |
+|---|---|---|---|---|---|
+| `X1` | `IN` | `A` | `0` | 1 kΩ (default) | 3 V |
+| `X2` | `IN` | `B` | `0` | 2 kΩ (override) | 4 V |
+
+Each copy has its own `R1` and `R2`. Changing `bottom` on `X2` leaves
+`X1` unchanged. Swapping the first and last nodes of `X2` would reverse
+the divider and give 2 V at `B`. Pin **order** determines the connections.
 
 ## Syntax
 
-```
-.SUBCKT <name> <node1> [<node2> ...] [PARAMS: <p1>=<v1> ...]
-...circuit statements...
+```text
+.SUBCKT <name> <pin1> [<pin2> ...] [PARAMS: <p1>=<v1> ...]
+<circuit statements>
 .ENDS [<name>]
 ```
 
-| Parameter | Description |
-|-----------|-------------|
-| `name` | Subcircuit name |
-| `node1, node2, ...` | External interface nodes |
-| `PARAMS:` | Optional default parameter values |
+List the external pins first, followed by any parameter defaults.
+Use the same pin order on every `X` line. The `PARAMS:` keyword is
+optional when defaults are written as assignments.
 
-## Examples
+## Nested subcircuits
 
-### Basic Subcircuit
-
-```spice
-.SUBCKT inverter IN OUT VDD VSS
-M1 OUT IN VDD VDD pmos L=0.5u W=2u
-M2 OUT IN VSS VSS nmos L=0.5u W=1u
-.ENDS inverter
-```
-
-### Parameterized Subcircuit
+A subcircuit can contain both a local definition and instances of that
+definition. In this example, `element` is local to `pair`.
 
 ```spice
-.SUBCKT filter IN OUT PARAMS: R=1k C=1n
-R1 IN OUT {R}
-C1 OUT 0 {C}
-.ENDS filter
+.SUBCKT pair P N
+.SUBCKT element A B
+R1 A B 1k
+.ENDS element
+X1 P MID element
+X2 MID N element
+.ENDS pair
 ```
 
-### Instantiation
-
-```spice
-X1 A B VCC 0 inverter
-X2 SIG FILT filter R=10k C=100p
-```
-
-## Nested Subcircuits
-
-Subcircuits can contain other subcircuit definitions and instantiations:
-
-```spice
-.SUBCKT buffer IN OUT VDD VSS
-X1 IN MID VDD VSS inverter
-X2 MID OUT VDD VSS inverter
-.ENDS buffer
-```
-
-## Parameter Override
-
-Default parameters can be overridden at instantiation:
-
-```spice
-.SUBCKT rc_filter IN OUT PARAMS: R=1k C=1u
-R1 IN OUT {R}
-C1 OUT 0 {C}
-.ENDS
-
-X1 IN OUT1 rc_filter R=10k C=100n
-X2 IN OUT2 rc_filter R=1k C=10n
-```
+Each `pair` connects two 1 kΩ resistors in series. Its internal node `MID`
+is separate from every other instance's `MID`. Node `0` is shared.
+Use [.GLOBAL](global.md) for other nodes that should be common to all
+instances, such as a supply rail.
 
 ## MNA View
 
-`.SUBCKT` defines reusable circuit text. It does not stamp the matrix by itself.
-Only instantiated devices inside an `X...` subcircuit instance contribute MNA
-rows, columns, and RHS terms.
+A definition alone adds no equations to the modified nodal analysis
+(MNA) system. Each instance connects its internal devices to the specified
+pins. The two dividers share the supply and ground, and the solver
+calculates a separate voltage for each tap.
 
-Think of it in two phases:
+For definitions stored in a separate file, see [.INCLUDE](include.md)
+or [Programmatic Subcircuit Libraries](subcircuit-library.md).
 
-```text
-parse hierarchy:
-  .SUBCKT defines pins, defaults, and internal statements
+---
 
-build circuit:
-  X instance maps external nodes to subcircuit pins
-  internal nodes are scoped
-  contained devices are created
-
-solve:
-  each contained R, C, L, source, transistor, etc. stamps normal MNA terms
-```
-
-This is why a subcircuit can be reused many times: each instance contributes a
-separate set of internal devices and scoped nodes.
-
-See [X - Subcircuit Instance](subcircuit-instance.md#mna-view) for the
-instance-side view.
-
-## Node Scoping
-
-Internal nodes in a subcircuit are local — they do not conflict with nodes in the parent circuit or other subcircuit instances. Use `.GLOBAL` to make a node visible across all scopes (e.g., power rails).
+**[Intermediate path · 3 of 6](../learning-paths.md#intermediate)** · [← Compare loads](step.md) · [Diode curve →](diode.md)

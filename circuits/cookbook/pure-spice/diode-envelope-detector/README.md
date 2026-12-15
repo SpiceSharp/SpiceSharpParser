@@ -143,14 +143,15 @@ or production RF performance.
 
 ## Running and Testing
 
-Compile with `SpiceCompiler.CompileFile(...)`, run the transient simulation,
-and inspect its measurements and plot. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/diode-envelope-detector/diode-envelope-detector.cir"
 ```
 
+Compare `input_positive_peak` with `detected_high`. Their difference is
+`high_peak_error`, computed from two earlier
+[measurements](../../../../src/docs/articles/meas-statistics.md#param--computed-expression).
 
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

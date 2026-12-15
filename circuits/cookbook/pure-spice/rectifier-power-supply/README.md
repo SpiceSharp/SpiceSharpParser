@@ -167,31 +167,15 @@ surge-current, safety, or production decisions.
 
 ## Running and Testing
 
-Compile and simulate it from C#:
-
-```csharp
-using System;
-using SpiceSharpParser;
-using SpiceSharpParser.Common;
-
-SpiceCompilationResult result =
-    SpiceCompiler.CompileFile("rectifier-power-supply.cir");
-
-if (!result.Success)
-{
-    throw new InvalidOperationException(
-        string.Join(Environment.NewLine, result.Diagnostics));
-}
-
-foreach (var simulation in result.Model.Simulations)
-{
-    simulation.Execute(result.Model.Circuit);
-}
-```
-
-Run its repository regression test:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/rectifier-power-supply/rectifier-power-supply.cir"
 ```
+
+Compare `reservoir_loaded_ripple` with `output_loaded_ripple` in the
+same time window. The [differential voltage exports](../../../../src/docs/articles/save.md#signal-expressions)
+use `dc_return` as their reference.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

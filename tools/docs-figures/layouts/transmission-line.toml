@@ -1,0 +1,82 @@
+version = 1
+
+[schematic]
+netlist = "../../../artifacts/docs-figures/transmission-line.cir"
+output = "../../../src/docs/figures/transmission-line-schematic.svg"
+title = "Matched transmission line"
+description = "V1 drives LINE_IN through a 50 Ω source resistance. T1 carries the pulse to LINE_OUT after 1 ns. Both ports use ground as the reference. A 50 Ω load terminates the line."
+subtitle = "Both ports of T1 use ground as their reference"
+
+[theme]
+line_color = "#17324d"
+text_color = "#17324d"
+signal_color = "#087e83"
+secondary_text_color = "#b65324"
+font_size = 15
+padding = 0.4
+
+[[elements]]
+id = "V1"
+start = [0, 3]
+end = [0, 0]
+reverse = true
+value = "0–1 V"
+
+[[elements]]
+id = "RS"
+start = [0, 3]
+end = [4, 3]
+value = ""
+
+[[texts]]
+text = "50 Ω"
+at = [1.9, 2.34]
+size = 14
+
+[[elements]]
+id = "T1"
+kind = "block"
+terminals = ["LINE_IN", "LINE_OUT"]
+start = [4, 3]
+end = [8.6, 3]
+label_location = "center"
+value = ""
+
+[[texts]]
+text = "50 Ω, 1 ns"
+at = [6.2, 2.03]
+size = 14
+
+[[elements]]
+id = "RL"
+start = [8.6, 3]
+end = [8.6, 0]
+value = "50 Ω"
+
+[[wires]]
+node = "0"
+points = [[0, 0], [4.3, 0], [8.6, 0]]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [4.3, 0]
+
+[[junctions]]
+node = "0"
+at = [4.3, 0]
+
+[[node_labels]]
+node = "IN"
+at = [-0.1, 3.55]
+location = "center"
+
+[[node_labels]]
+node = "LINE_IN"
+at = [3.9, 3.55]
+location = "center"
+
+[[node_labels]]
+node = "LINE_OUT"
+at = [8.5, 3.55]
+location = "center"

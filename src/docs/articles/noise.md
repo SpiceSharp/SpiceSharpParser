@@ -1,6 +1,52 @@
 # .NOISE Statement
 
-The `.NOISE` statement requests a noise analysis. It computes the noise contributions from each device and the total output noise spectral density over a range of frequencies.
+Use `.NOISE` to see how much electrical noise reaches an output at
+different frequencies. **Output noise** includes the circuit's filtering.
+**Input-referred noise** is the equivalent noise at the chosen input that
+would give the same output through that circuit.
+
+## Example
+
+Use the [AC filter](ac.md#typical-usage) again. This time, measure the
+noise across `C1` and compare it with the noise referred back to `V1`.
+
+![A 1 kΩ resistor connects IN to OUT. A 1 µF capacitor filters the noise at OUT.](../figures/ac-schematic.svg)
+
+```spice
+Thermal noise of an RC low-pass filter
+V1 IN 0 AC 1
+R1 IN OUT 1k
+C1 OUT 0 1u
+.NOISE V(OUT) V1 DEC 1 10 1k
+.PRINT NOISE
+.END
+```
+
+[`.PRINT NOISE`](print.md) selects the noise sweep and produces three rows in this
+example, at 10, 100 and 1000 Hz. With the voltage source as the input reference,
+the columns are frequency in Hz, output noise density in V²/Hz and input-referred
+noise density in V²/Hz. Take the square root of each density for V/√Hz.
+
+| Frequency | Output density (V²/Hz) | Input-referred density (V²/Hz) |
+|---:|---:|---:|
+| 10 Hz | 1.65 × 10⁻¹⁷ | 1.66 × 10⁻¹⁷ |
+| 100 Hz | 1.19 × 10⁻¹⁷ | 1.66 × 10⁻¹⁷ |
+| 1 kHz | 4.09 × 10⁻¹⁹ | 1.66 × 10⁻¹⁷ |
+
+![At 10 Hz the two noise densities are nearly equal. At 1 kHz the output density is about one fortieth of the input-referred density.](../figures/noise-plot.svg)
+
+At 10 Hz the two bars are almost the same height. At 1 kHz the capacitor
+shunts much more noise to ground. The output density falls to about 2.5%
+of the input-referred density. The input-referred bars stay level because
+the calculation removes the filter's gain.
+
+The resistor contributes $4k_\mathrm{B}TR$ at the input, about
+$1.66 \times 10^{-17}$ V²/Hz at 300 K. The output density falls with
+frequency as $4k_\mathrm{B}TR/(1+(2\pi fRC)^2)$.
+
+Omit signal expressions to get the two noise densities. Adding `V(OUT)` to
+`.PRINT NOISE` requests a voltage export instead. For [`.MEAS NOISE`](meas.md),
+`AT`, `FROM` and `TO` use frequencies in hertz.
 
 ## Syntax
 
@@ -18,27 +64,35 @@ The `.NOISE` statement requests a noise analysis. It computes the noise contribu
 | `<fstart>` | Starting frequency (Hz) |
 | `<fstop>` | Ending frequency (Hz) |
 
-## Example
+## C# API
 
-```spice
-Amplifier noise
-V1 IN 0 AC 1
-R1 IN OUT 10k
-R2 OUT 0 10k
-.NOISE V(OUT) V1 DEC 10 1 1MEG
-.PRINT NOISE
-.END
+Save the example as `noise.cir` and run the console program with
+`dotnet run -- noise.cir`. Read the table after the simulation finishes.
+
+```csharp
+using System;
+using System.Linq;
+using SpiceSharpParser;
+using SpiceSharpParser.Common;
+
+var compilation = SpiceCompiler.CompileFile(args[0]);
+var model = compilation.Model
+    ?? throw new InvalidOperationException(string.Join(Environment.NewLine, compilation.Diagnostics));
+model.Simulations.Single().Execute(model.Circuit);
+
+var table = model.Prints.Single();
+foreach (var row in table.Rows)
+{
+    var columns = row.Columns;
+    Console.WriteLine($"{columns[0]} Hz, output {columns[1]:E3} V²/Hz, input {columns[2]:E3} V²/Hz");
+}
 ```
-
-`.PRINT NOISE` produces one row per frequency with columns for frequency in hertz, output noise density, and input noise density. In a netlist with multiple analyses, this filter selects only the noise sweep. For `.MEAS NOISE`, `AT`, `FROM`, and `TO` use the same frequency scale in hertz.
 
 ## MNA View
 
-Noise analysis is based on the linearized operating point, like `.AC`. The
-simulator first finds the DC bias point, then uses the small-signal MNA system
-to propagate each device's equivalent noise source to the requested output.
-
-Conceptually:
+Like [`.AC`](ac.md), noise analysis first finds the DC operating point.
+It uses **modified nodal analysis (MNA)** to calculate the output response
+to small changes around that point, including each device's noise.
 
 ```text
 solve DC operating point
@@ -55,14 +109,3 @@ behaviors to compute spectral density.
 
 For the related frequency-domain matrix view, see
 [.AC](ac.md#mna-view).
-
-## C# API
-
-```csharp
-var sim = model.Simulations.Single(); // Noise simulation
-sim.EventExportData += (s, args) =>
-{
-    // Noise data available through exports
-    Console.WriteLine(export.Extract());
-};
-```

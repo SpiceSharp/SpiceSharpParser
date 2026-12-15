@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">Diode voltage at three temperatures</title>
+<desc id="description">The same diode drops 0.770 V at −40 °C, 0.657 V at 25 °C and 0.549 V at 85 °C.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Diode voltage at three temperatures</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(OUT) in volts</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M90.00,206.00 L758.00,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.6</text>
+<path d="M90.00,142.00 L758.00,142.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="147.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.7</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.8</text>
+<path d="M185.43,78.00 L185.43,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="185.43" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">−40</text>
+<path d="M433.54,78.00 L433.54,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="433.54" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">25</text>
+<path d="M662.57,78.00 L662.57,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="662.57" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">85</text>
+<circle cx="185.43" cy="97.25" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="185.43" y="84.25" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">0.770 V</text>
+<circle cx="433.54" cy="169.68" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="433.54" y="156.68" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">0.657 V</text>
+<circle cx="662.57" cy="238.36" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="662.57" y="225.36" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">0.549 V</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Operating temperature (°C)</text>
+</g>
+</svg>

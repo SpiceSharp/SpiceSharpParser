@@ -140,12 +140,15 @@ package and connector parasitics, return-path geometry, and receiver limits.
 
 ## Running and Testing
 
-Compile with `SpiceCompiler.CompileFile(...)`, execute the transient, and
-inspect the measured and saved near-end and far-end voltages. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/transmission-line-termination/transmission-line-termination.cir"
 ```
+
+Compare `unmatched_first_peak` with `matched_peak` at the far end of each
+line. See the [transmission-line reference](../../../../src/docs/articles/transmission-line.md)
+for how `Z0` and `TD` set impedance and delay.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

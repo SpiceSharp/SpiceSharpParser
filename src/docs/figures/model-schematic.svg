@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="320.64pt" width="432.1579999999999pt" viewBox="-55.62999999999999 -282.2 432.1579999999999 320.64" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Shared diode model</title>
+  <desc id="desc">A 5 V supply feeds two branches. R1 and D1 meet at A. R2 and D2 meet at B. Both diodes use the SmallSignal model and have grounded cathodes.</desc>
+  <circle cx="0" cy="-86.4" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <polygon points="138.6,-49.5 129.6,-36.9 120.6,-49.5 " style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <polygon points="282.6,-49.5 273.6,-36.9 264.6,-49.5 " style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-172.79999999999998 L 64.8,-172.8 L 129.6,-172.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 129.6,-172.79999999999998 L 201.6,-172.8 L 273.6,-172.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 64.8,-0 L 129.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 129.6,-0.0 L 201.6,-0 L 273.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-172.79999999999998 L 0,-104.4 L 0,-104.4 M 0,-68.4 L 0,-68.4 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.6000000000000063,-77.39999999999999 L -3.6,-77.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 4.518946688853733e-15,-99.0 L 0,-91.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.6000000000000045,-95.39999999999999 L -3.6,-95.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 129.6,-172.79999999999998 L 129.6,-147.6 L 138.6,-144.6 L 120.6,-138.6 L 138.6,-132.6 L 120.6,-126.6 L 138.6,-120.6 L 120.6,-114.6 L 129.6,-111.6 L 129.6,-86.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 129.6,-86.39999999999999 L 129.6,-49.5 M 138.6,-36.9 L 120.6,-36.9 M 129.6,-36.9 L 129.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 273.59999999999997,-172.79999999999998 L 273.6,-147.6 L 282.6,-144.6 L 264.6,-138.6 L 282.6,-132.6 L 264.6,-126.6 L 282.6,-120.6 L 264.6,-114.6 L 273.6,-111.6 L 273.6,-86.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 273.59999999999997,-86.39999999999999 L 273.6,-49.5 M 282.6,-36.9 L 264.6,-36.9 M 273.6,-36.9 L 273.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 129.6,-0.0 L 129.6,14.4 L 120.6,14.4 L 138.6,14.4 M 123.3,18.72 L 135.9,18.72 M 127.8,23.04 L 131.4,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-101.39999999999999" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-100.39999999999999" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">5 V</tspan>
+  </text>
+  <text x="117.0" y="-144.6" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="117.0" dy="15.0">R1</tspan>
+  </text>
+  <text x="142.20000000000002" y="-143.6" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="142.20000000000002" dy="14.0">1 kΩ</tspan>
+  </text>
+  <text x="117.0" y="-58.199999999999996" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="117.0" dy="15.0">D1</tspan>
+  </text>
+  <text x="142.20000000000002" y="-57.199999999999996" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="142.20000000000002" dy="14.0">SmallSignal</tspan>
+  </text>
+  <text x="261.0" y="-144.6" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="261.0" dy="15.0">R2</tspan>
+  </text>
+  <text x="286.2" y="-143.6" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="286.2" dy="14.0">10 kΩ</tspan>
+  </text>
+  <text x="261.0" y="-58.199999999999996" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="261.0" dy="15.0">D2</tspan>
+  </text>
+  <text x="286.2" y="-57.199999999999996" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="286.2" dy="14.0">SmallSignal</tspan>
+  </text>
+  <text x="0.0" y="-203.0" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="0.0" dy="14.0">IN</tspan>
+  </text>
+  <text x="145.79999999999998" y="-100.39999999999999" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="145.79999999999998" dy="14.0">A</tspan>
+  </text>
+  <text x="289.8" y="-100.39999999999999" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="289.8" dy="14.0">B</tspan>
+  </text>
+  <text x="0.0" y="-266.79999999999995" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="22.0">Shared diode model</tspan>
+  </text>
+  <text x="0.0" y="-233.6" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="0.0" dy="14.0">Compare V(A) and V(B)</tspan>
+  </text>
+  <circle cx="129.6" cy="-172.8" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="129.6" cy="-86.4" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="273.6" cy="-86.4" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="129.6" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

@@ -1,6 +1,30 @@
 # E — Voltage-Controlled Voltage Source (VCVS)
 
-A voltage-controlled voltage source produces an output voltage proportional to a controlling voltage.
+An `E` source sets a voltage from another voltage. For example,
+`E1 OUT 0 IN 0 2` puts twice the input voltage at `OUT`. The first pair
+of nodes describes the output, the second pair describes the input, and
+`2` is the voltage gain. A 0.5 V input produces 1 V.
+
+## Examples
+
+Use `TABLE` when the gain changes with the input. Each pair is an
+input voltage followed by its output. The source draws a straight line
+between adjacent points.
+
+```spice
+Piecewise-linear voltage transfer
+V1 IN 0 0
+E1 OUT 0 TABLE {V(IN)} = (0,0) (1,3.3) (2,5)
+R1 OUT 0 1k
+.DC V1 0 2 0.5
+.SAVE V(OUT)
+.END
+```
+
+The [DC sweep](dc.md) includes `V(IN) = 1.5 V`, halfway between the
+last two inputs. The output is halfway between 3.3 V and 5 V, or
+**4.15 V**. To compare with a constant gain, replace the `E1` line with
+`E1 OUT 0 IN 0 2`. The same input now gives 3 V.
 
 ## Syntax
 
@@ -10,7 +34,17 @@ A voltage-controlled voltage source produces an output voltage proportional to a
 E<name> <out+> <out-> <ctrl+> <ctrl-> <gain>
 ```
 
+| Parameter | Description |
+|-----------|-------------|
+| `out+`, `out-` | Output nodes |
+| `ctrl+`, `ctrl-` | Controlling voltage nodes |
+| `gain` | Voltage gain ($V_{\text{out}} = \text{gain}\cdot V_{\text{ctrl}}$) |
+
 ### Polynomial
+
+Supply one pair of control nodes per input. For a single input,
+`POLY(1)` takes the constant, linear and quadratic coefficients in that
+order, followed by any higher powers.
 
 ```
 E<name> <out+> <out-> POLY(<dimension>) <ctrl_nodes...> <coefficients...>
@@ -20,7 +54,7 @@ E<name> <out+> <out-> POLY(<dimension>) <ctrl_nodes...> <coefficients...>
 
 ```
 E<name> <out+> <out-> VALUE={<expression>}
-E<name> <out+> <out-> TABLE={<expression>} = (<x1>,<y1>) (<x2>,<y2>) ...
+E<name> <out+> <out-> TABLE {<expression>} = (<x1>,<y1>) (<x2>,<y2>) ...
 ```
 
 ### Laplace
@@ -43,51 +77,27 @@ ELOW OUT 0 LAPLACE {V(IN)} = {1/(1+s*tau)}
 * Differential input, H(s)=wc/(s+wc)
 .PARAM fc=1k
 .PARAM wc={2*PI*fc}
-EDIFF OUT 0 LAPLACE {V(INP,INN)} = {wc/(s+wc)}
+EDIFF DIFF 0 LAPLACE {V(INP,INN)} = {wc/(s+wc)}
 ```
 
-Current limitations:
+Use these rules when writing a transfer function.
 
-- Only input expressions `V(node)` and `V(node1,node2)` are accepted.
+- The source-level `E ... LAPLACE` form takes `V(node)` or `V(node1,node2)` as its input.
 - `F` and `H` LAPLACE forms use current input and are documented separately.
-- Function-style `VALUE={LAPLACE(...)}` and `B ... V={LAPLACE(...)}` forms are supported; mixed expressions may create internal helper sources.
+- Function-style `VALUE={LAPLACE(...)}` and `B ... V={LAPLACE(...)}` forms accept scalar input expressions and may create internal helper sources.
 - Explicit internal-state options are not supported yet.
 - Transfers must be proper, finite rational polynomials in `s` with non-singular DC gain.
 
-For LAPLACE sources, `M=` is a finite constant multiplier folded into the numerator coefficients; it may be positive, negative, or zero. `TD=` and `DELAY=` are supported aliases for a finite constant non-negative runtime delay parameter; use only one delay option and assignment syntax such as `TD=1n`.
+For Laplace sources, the reader multiplies the numerator by the finite
+value of `M`, which can be positive, negative or zero. Use either `TD=` or
+`DELAY=` to specify a finite, non-negative delay in seconds.
 
 For the transfer-function math, DC gain, frequency response, and phase examples, see [LAPLACE Transfer Sources](laplace.md).
 
-| Parameter | Description |
-|-----------|-------------|
-| `out+`, `out-` | Output nodes |
-| `ctrl+`, `ctrl-` | Controlling voltage nodes |
-| `gain` | Voltage gain ($V_{\text{out}} = \text{gain}\cdot V_{\text{ctrl}}$) |
+### More source forms
 
-## MNA View
-
-An `E` source is voltage-output. Like an independent voltage source, it imposes
-a voltage equation and therefore needs a branch-current unknown.
-
-For the linear form:
-
-$$
-V(out+) - V(out-) = A(V(ctrl+) - V(ctrl-))
-$$
-
-MNA adds:
-
-- output node KCL terms for the branch current,
-- a branch row that enforces the controlled voltage equation,
-- control-voltage coefficients in that branch row.
-
-Laplace `E` sources keep the same voltage-output MNA shape, but the gain is
-frequency-shaped or time-domain dynamic.
-
-See [How SpiceSharp Solves Circuits](spicesharp-architecture.md#e-voltage-controlled-voltage-source)
-for the stamp shape.
-
-## Examples
+The lines below are alternatives. Choose one to avoid placing ideal
+voltage sources in parallel.
 
 ```spice
 * Linear VCVS with gain of 100
@@ -98,9 +108,6 @@ E2 OUT 0 VALUE={V(IN)*100 + V(BIAS)}
 
 * Polynomial
 E3 OUT 0 POLY(1) IN 0 0 1 0.5
-
-* Table lookup
-E4 OUT 0 TABLE={V(IN)} = (0,0) (1,3.3) (2,5)
 
 * Laplace low-pass
 E5 OUT 0 LAPLACE {V(IN)} = {1/(1+s*1u)}
@@ -115,3 +122,26 @@ E5INV OUTINV 0 LAPLACE {V(IN)} = {1/(1+s*1u)} M=-1
 E6 OUT 0 LAPLACE {V(IN)} {1/(1+s*1u)}
 E7 OUT 0 LAPLACE = {V(IN)} {1/(1+s*1u)}
 ```
+
+## MNA View
+
+Modified nodal analysis (MNA) treats the output as a voltage source.
+The solver determines the current needed to maintain the requested voltage.
+
+For a linear source the relationship is
+
+$$
+V(out+) - V(out-) = A(V(ctrl+) - V(ctrl-))
+$$
+
+The solver adds three contributions.
+
+- the branch current in each output node's current balance,
+- a branch row that enforces the controlled voltage equation,
+- control-voltage coefficients in that branch row.
+
+Laplace `E` sources keep the same voltage-output MNA shape, but the gain is
+frequency-shaped or time-domain dynamic.
+
+See [How SpiceSharp Solves Circuits](solver/device-stamps.md#e-voltage-controlled-voltage-source)
+for the matrix entries.

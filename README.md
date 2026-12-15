@@ -4,53 +4,25 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=SpiceSharp_SpiceSharpParser&metric=coverage)](https://sonarcloud.io/summary/new_code?id=SpiceSharp_SpiceSharpParser)
 
-SpiceSharpParser parses SPICE netlists and translates them into ordinary
+SpiceSharpParser translates SPICE netlists into
 [SpiceSharp](https://github.com/SpiceSharp/SpiceSharp) circuits and simulations.
-It supports broad SPICE, PSpice, and LTspice syntax for .NET Standard 2.0 and
-.NET 8.0.
+The core library targets .NET Standard 2.0 and .NET 8 and supports selected
+PSpice and LTspice syntax.
 
-For the complete feature and API reference, see the
-[detailed project guide](PROJECT_GUIDE.md).
-
-## Highlights
-
-- Parse `.AC`, `.DC`, `.TRAN`, `.OP`, and `.NOISE` analyses.
-- Translate netlists into normal SpiceSharp circuits and simulation objects.
-- Load recursive `.INCLUDE`/`.LIB` dependencies with source-located diagnostics.
-- Use `.SAVE`, `.PRINT`, `.PLOT`, `.MEAS`, and `.FOUR` results from the netlist.
-- Load reusable `.SUBCKT` libraries into programmatically assembled circuits.
-- Opt into LTspice A-devices, ideal diodes, nonlinear passives, digital logic,
-  analog functional models, and a functional 555 with the companion package.
-
-## Installation
-
-Install the core parser:
-
-```shell
-dotnet add package SpiceSharp-Parser
-```
-
-Install the optional models only when they are needed:
-
-```shell
-dotnet add package SpiceSharpParser.CustomComponents
-```
-
-| Requirement | Package |
-| --- | --- |
-| Parse and simulate ordinary SPICE netlists | `SpiceSharp-Parser` |
-| Load user-authored `.SUBCKT` libraries | `SpiceSharp-Parser` |
-| Parse supported LTspice A-devices and ideal/nonlinear devices | `SpiceSharpParser.CustomComponents` |
-| Use packaged digital, analog, and functional 555 models | `SpiceSharpParser.CustomComponents` |
-
-See the
-[CustomComponents README](src/SpiceSharpParser.CustomComponents/README.md) for
-setup, model explanations, examples, and compatibility limits.
+[Learning paths](src/docs/learning-paths.md) · [Documentation index](src/docs/index.md) · [Project guide](PROJECT_GUIDE.md) ·
+[Circuit cookbook](circuits/README.md) · [Diagnostic codes](src/docs/diagnostics.md)
 
 ## Quick Start
 
-The original API exposes parsing, translation, and simulation as separate
-steps:
+Create a .NET 8 console project and install the core package.
+
+```shell
+dotnet new console -n DividerDemo
+cd DividerDemo
+dotnet add package SpiceSharp-Parser
+```
+
+Replace `Program.cs` with this program and run `dotnet run`.
 
 ```csharp
 using System;
@@ -58,94 +30,95 @@ using System.Linq;
 using SpiceSharpParser;
 using SpiceSharpParser.Common;
 
-var netlist = string.Join(Environment.NewLine,
-    "Low-pass RC filter",
-    "V1 IN 0 AC 1",
-    "R1 IN OUT 1k",
-    "C1 OUT 0 1u",
-    ".AC DEC 10 1 1MEG",
-    ".SAVE V(OUT)",
-    ".END");
+var result = SpiceCompiler.CompileText("""
+    Voltage divider
+    V1 IN 0 6
+    R1 IN OUT 1k
+    R2 OUT 0 2k
+    .OP
+    .SAVE V(OUT)
+    .END
+    """);
 
-// Parse the SPICE text.
-var parser = new SpiceNetlistParser();
-var parsed = parser.ParseNetlist(netlist);
+foreach (var diagnostic in result.Diagnostics)
+    Console.Error.WriteLine($"{diagnostic.Code} {diagnostic.Message}");
 
-// Translate it into SpiceSharp objects.
-var reader = new SpiceSharpReader();
-var model = reader.Read(parsed.FinalModel);
+if (!result.Success)
+    return;
 
-// Run the analysis and read the requested export.
+var model = result.Model;
 var simulation = model.Simulations.Single();
-var output = model.Exports.Find(export => export.Name == "V(OUT)");
-simulation.EventExportData += (_, _) => Console.WriteLine(output.Extract());
+var output = model.Exports.Single(e => e.Name == "V(OUT)");
+simulation.EventExportData += (_, _) =>
+    Console.WriteLine($"V(OUT) = {output.Extract():G6} V");
 simulation.Execute(model.Circuit);
 ```
 
+Expect **`V(OUT) = 4 V`**. The 6 V source drives 2 mA through 3 kΩ in
+series. The 2 kΩ resistor drops 4 V. Try changing `R2` to `1k` to get 3 V.
+
+The first line is the title, `0` is ground and `.OP` requests one operating
+point. `.SAVE` selects the signal to read in the output event. For more,
+follow the [netlist walkthrough](src/docs/articles/netlist-basics.md) or
+[run an AC sweep](src/docs/articles/intro.md).
+
 ## Choose an API
 
-| Goal | API |
+| I want to… | Start here |
 | --- | --- |
-| Direct control over an in-memory netlist | `SpiceNetlistParser`, then `SpiceSharpReader` |
-| Compile user or vendor files with stable diagnostics | `SpiceCompiler.CompileFile(...)` |
-| Load selected `.SUBCKT` definitions into a circuit | `SpiceSubcircuitLibrary.LoadFile(...)` or `LoadText(...)` |
-| Enable optional netlist components in the original API | `reader.Settings.UseCustomComponents()` before `Read()` |
-| Enable optional components with `SpiceCompiler` | `SpiceCompileOptions.ConfigureReader` |
+| Load a file, resolve includes and report errors | [`SpiceCompiler.CompileFile`](PROJECT_GUIDE.md#structured-compilation) |
+| Generate and edit a netlist in C# | [`CircuitBuilder`](src/docs/articles/circuit-builder.md) |
+| Generate C# source from a netlist | [`SpiceSharpCSharpWriter`](src/docs/articles/csharp-writer.md) |
+| Explain an unexpected voltage | [Inspect a circuit and check its DC bias](src/docs/articles/circuit-inspection.md) |
+| Inspect parsing and translation separately | [`SpiceNetlistParser` and `SpiceSharpReader`](PROJECT_GUIDE.md#workflow) |
+| Use a `.SUBCKT` in an existing SpiceSharp circuit | [`SpiceSubcircuitLibrary`](src/docs/articles/subcircuit-library.md) |
+| Compare parameter values and measure results | [`.STEP`](src/docs/articles/step.md) and [`.MEAS`](src/docs/articles/meas.md) |
+| Find component values that meet a target | [Sensitivity and grid search](src/docs/articles/design-exploration.md) |
+| Read samples, tables, plots or harmonics | [Collecting results](src/docs/articles/intro.md#collecting-results) |
 
-`SpiceCompiler` adds recursive dependency loading, recovery, compatibility
-classification, structural linting, and JSON/SARIF diagnostic output. See the
-[detailed project guide](PROJECT_GUIDE.md#structured-compilation) and
-[diagnostic reference](docs/diagnostics.md).
+## Installation
+
+In an existing project, run `dotnet add package SpiceSharp-Parser`.
+For [ideal diodes](src/docs/articles/ideal-diode.md),
+[nonlinear passives](src/docs/articles/nonlinear-passives.md),
+[digital logic and timers](src/docs/articles/digital-subcircuits.md),
+[analog models](src/docs/articles/analog-subcircuits.md) or supported
+LTspice A-devices, add the companion package.
+
+```shell
+dotnet add package SpiceSharpParser.CustomComponents
+```
+
+Follow the [package setup](src/SpiceSharpParser.CustomComponents/README.md)
+to enable the corresponding reader mappings or load a built-in library.
 
 ## Optional LTspice A-devices
 
-`SpiceSharpParser.CustomComponents` supports these native eight-terminal
-A-device families:
-
-| Digital | Analog and mixed-signal |
-| --- | --- |
-| `SRFLOP`, `DFLOP`, `PHASEDET`, `COUNTER` | `SAMPLEHOLD`, `OTA`, `VARISTOR`, `MODULATOR`/`MODULATE` |
-
-Terminal 8 is common. A terminal is unused only when it repeats that common
-node; if common is not ground, a literal `0` remains an active global-ground
-connection. Unused outputs are detached, and an unused `MODULATOR` amplitude
-input selects the native amplitude of 1.
-
-Complete netlists, `.SAVE`/`.PLOT` waveforms, `.MEAS` checks, and guides are in
-the [runnable A-device example pack](circuits/a-devices/README.md).
-
+The [A-device guide](src/docs/articles/a-devices.md) covers eight-terminal
+devices such as `DFLOP`, `COUNTER`, `SAMPLEHOLD` and `OTA`. Use the
+[runnable examples](circuits/a-devices/README.md) to check pin order,
+timing and expected measurements.
 
 ## Documentation
 
-The former long README reference is split across these focused documents:
-
-| Topic | Document |
-| --- | --- |
-| Full project reference | [Detailed Project Guide](PROJECT_GUIDE.md) |
-| Practical, measured designs | [Circuit Cookbook](circuits/README.md) |
-| Documentation by statement and device | [Documentation Index](src/docs/index.md) |
-| Parser introduction | [Introduction](src/docs/articles/intro.md) |
-| Compiler diagnostics | [Diagnostic Reference](docs/diagnostics.md) |
-| LTspice compatibility status | [Compatibility Matrix](roadmap/ltspice-compatibility-matrix.md) |
-| Programmatic subcircuit libraries | [Subcircuit Library Guide](src/docs/articles/subcircuit-library.md) |
-| LTspice A-devices | [A-device Guide](src/docs/articles/a-devices.md) |
-| Digital logic and functional 555 | [Digital Subcircuits](src/docs/articles/digital-subcircuits.md) |
-| Analog special functions | [Analog Subcircuits](src/docs/articles/analog-subcircuits.md) |
-| LTspice-style ideal diode | [Ideal Diode](src/docs/articles/ideal-diode.md) |
-| Nonlinear capacitors and inductors | [Nonlinear Passives](src/docs/articles/nonlinear-passives.md) |
-| Measurements and output | [.MEAS](src/docs/articles/meas.md), [.PRINT](src/docs/articles/print.md), [.PLOT](src/docs/articles/plot.md) |
+- Look up syntax and examples by [statement or device](src/docs/index.md).
+- Check [dialect settings](PROJECT_GUIDE.md#dialect-compatibility) and the
+  [LTspice compatibility matrix](roadmap/ltspice-compatibility-matrix.md)
+  before importing vendor models.
+- Browse [measured circuit designs](circuits/README.md) or run the
+  [circuit examples with numerical assertions](src/SpiceSharpParser.AIExamples/README.md).
 
 ## Build from Source
 
-```shell
-git clone https://github.com/SpiceSharp/SpiceSharpParser.git
-cd SpiceSharpParser
+From a checkout with the .NET 8 SDK installed, run the following commands.
 
+```shell
 dotnet restore src/SpiceSharp-Parser.sln
 dotnet build src/SpiceSharp-Parser.sln
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj
-dotnet test src/SpiceSharpParser.IntegrationTests/SpiceSharpParser.IntegrationTests.csproj
 ```
+
+The [build and test guide](PROJECT_GUIDE.md#building-from-source) lists the
+test projects and optional package build.
 
 ## License
 

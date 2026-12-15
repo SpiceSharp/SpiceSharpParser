@@ -27,5 +27,17 @@ inspection. `.MEAS` records exact golden samples, while `.PRINT` emits the
 signals used to understand those measurements. Keep transient `tmax` below
 the modeled delay and output edge time when adapting this example.
 
-Run it with the repository CLI or compile it with `SpiceCompiler.CompileFile`.
-The relative `.include` deliberately exercises the shipped source library.
+## Run the example
+
+Set up the [cookbook console program](../README.md#run-a-circuit), then run
+this command from the repository root. Leave the file in place so its
+relative [`.INCLUDE`](../../src/docs/articles/include.md) resolves the shipped library.
+
+```powershell
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/digital-milestone-b/milestone-b-clocked-state.cir"
+```
+
+Compare `dff_first` near 5 V with `dff_second` near 0 V. At 60 ns, both
+`counter_q0_after_three` and `counter_q1_after_three` should be high.
+See the [clocked-state API example](../../src/docs/articles/digital-examples.md#milestone-b-clocked-state-example)
+for the corresponding C# methods.

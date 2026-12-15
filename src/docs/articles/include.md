@@ -1,38 +1,37 @@
 # .INCLUDE Statement
 
-The `.INCLUDE` statement includes the contents of another file into the current netlist. The included file is parsed as if its contents were inserted at the location of the `.INCLUDE` statement.
+Use `.INCLUDE` or its shorthand `.INC` to insert the contents of another
+file at the current position. For a named section of a library, use
+[.LIB](lib.md).
 
 ## Syntax
 
-```
+```text
 .INCLUDE "<filepath>"
 .INCLUDE <filepath>
+.INC "<filepath>"
 ```
 
-| Parameter | Description |
-|-----------|-------------|
-| `filepath` | Path to the file to include (absolute or relative to the current netlist) |
+Use quotes around paths containing spaces. Included files can start
+directly with a model, parameter, or other statement. They need no title
+line or final `.END`.
 
-## Examples
+## Example
+
+Create two files in the same folder. First, save just the model below
+in `standard_models.lib`. Its first line is already a [model](model.md)
+declaration, so leave out the title.
 
 ```spice
-.INCLUDE "models/diodes.lib"
-.INCLUDE transistors.mod
+.model 1N914 D(Is=2.52e-9 Rs=0.568 N=1.752)
 ```
 
-## MNA View
-
-`.INCLUDE` is a netlist expansion step, not an MNA stamp. The included file is
-parsed as if its contents appeared in the main netlist.
-
-If the included file defines only models, it changes how later devices load
-their stamps. If it includes actual components or subcircuits that are
-instantiated, those devices contribute normal MNA rows, columns, and RHS terms.
-
-## Typical Usage
+Next, save the following as `diode.cir`. Pass **`diode.cir`** to
+`SpiceCompiler.CompileFile`. The `.INCLUDE` line brings in the model
+that `D1` refers to by name.
 
 ```spice
-Main netlist
+Diode current versus voltage
 .INCLUDE "standard_models.lib"
 D1 OUT 0 1N914
 V1 OUT 0 0
@@ -41,14 +40,27 @@ V1 OUT 0 0
 .END
 ```
 
-Where `standard_models.lib` contains:
+The [.DC sweep](dc.md) runs from −1 V to +1 V in 10 mV steps, producing
+**201 points**. At +1 V, expect `I(V1)` near **−0.282 A**. The source
+delivers current to the diode, so the two branch currents have opposite
+signs.
 
-```spice
-.model 1N914 D(Is=2.52e-9 Rs=0.568 N=1.752)
-```
+## Path resolution
 
-## Notes
+- `SpiceCompiler.CompileFile` resolves relative paths from the main
+  netlist's directory unless you set `SpiceCompileOptions.WorkingDirectory`.
+- `SpiceCompiler.CompileText` defaults to the process working directory.
+  For the lower-level parser, set `parser.Settings.WorkingDirectory`.
+- Nested includes resolve relative to the file containing each directive.
+  The parser reports missing files and circular dependencies. Includes
+  are processed before [.IF](if.md) branch selection.
 
-- Included files can contain any valid SPICE statements (models, subcircuits, parameters, etc.).
-- Multiple levels of nesting are supported (an included file can itself contain `.INCLUDE`).
-- File paths are resolved relative to the current working directory or the location of the including file.
+If the file cannot be found, compare `RequestedPath` with `ResolvedPath`
+in `result.Dependencies`. See [SSP2000](../diagnostics.md#ssp2000)
+for details.
+
+## MNA View
+
+For modified nodal analysis (MNA), including the model has the same
+effect as placing its definition directly in `diode.cir`. The solver uses
+those parameters for diode current and conductance at each sweep point.

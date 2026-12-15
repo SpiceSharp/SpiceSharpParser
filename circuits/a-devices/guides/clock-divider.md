@@ -1,6 +1,6 @@
 # COUNTER Clock-divider Guide
 
-Circuit: [`../clock-divider.cir`](../clock-divider.cir)
+[`clock-divider.cir`](../clock-divider.cir) · [Run the example](README.md#running-an-example) · [Counter duty cycle](../../../src/docs/articles/a-devices.md#counter-duty-cycle)
 
 ## What Is a Counter?
 
@@ -58,7 +58,9 @@ rising crossings. `output_low` samples at 25 us and should be near 0 V.
 
 ## Useful Changes
 
-- Change `Cycles=8` to obtain 12.5 kHz.
+- Set `Cycles=8` for 12.5 kHz and extend the run to
+  `.TRAN 100n 300u 0 100n UIC`. The period measurement needs three rising
+  output edges. Move `output_low` to `AT=50u` for the longer count cycle.
 - Change `Duty=0.25` with `Cycles=4` for one high state and three low states.
 - Pulse `reset` high to restart the count sequence.
 

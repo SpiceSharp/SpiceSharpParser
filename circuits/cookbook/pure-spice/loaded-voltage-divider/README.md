@@ -158,14 +158,15 @@ full battery-voltage range.
 
 ## Running and Testing
 
-Compile with `SpiceCompiler.CompileFile(...)`, execute the operating-point and
-transient simulations, and inspect their measurements. Run:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-.\tools\cookbook-schematic\.venv\Scripts\cookbook-report
-
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/loaded-voltage-divider/loaded-voltage-divider.cir"
 ```
 
+Compare `direct_droop` with `buffered_droop` after the current step.
+Use the [BJT reference](../../../../src/docs/articles/bjt.md) to identify
+the base and emitter nodes before changing the load.
 
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

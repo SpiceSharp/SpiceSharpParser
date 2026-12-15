@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="287" viewBox="0 0 800 287" role="img" aria-labelledby="title description">
+<title id="title">Eliminating the first unknown</title>
+<desc id="description">Subtract twice the first row from the second. The coefficients 4 and 3 become 0 and 1, and the known value 11 becomes 1.</desc>
+<rect width="800" height="287" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Eliminating the first unknown</text>
+<text x="112.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x1</text>
+<text x="192.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x2</text>
+<text x="272.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">rhs</text>
+<text x="63.00" y="125.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r1</text>
+<rect x="74" y="99" width="76" height="42" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="112.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">2</text>
+<rect x="154" y="99" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="192.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1</text>
+<rect x="234" y="99" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="272.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">5</text>
+<text x="63.00" y="171.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r2</text>
+<rect x="74" y="145" width="76" height="42" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="112.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">4</text>
+<rect x="154" y="145" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="192.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">3</text>
+<rect x="234" y="145" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="272.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">11</text>
+<path d="M232.00,73.00 L232.00,189.00" stroke="#425d72" stroke-width="1.4"/>
+<text x="567.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x1</text>
+<text x="647.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x2</text>
+<text x="727.00" y="87.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">rhs</text>
+<text x="518.00" y="125.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r1</text>
+<rect x="529" y="99" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="567.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">2</text>
+<rect x="609" y="99" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="647.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">1</text>
+<rect x="689" y="99" width="76" height="42" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<text x="727.00" y="126.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">5</text>
+<text x="518.00" y="171.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">r2</text>
+<rect x="529" y="145" width="76" height="42" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="567.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">0</text>
+<rect x="609" y="145" width="76" height="42" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="647.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<rect x="689" y="145" width="76" height="42" rx="4" fill="#e2f5f3" stroke="#087e83"/>
+<text x="727.00" y="172.00" text-anchor="middle" font-size="17" font-weight="700" fill="#087e83">1</text>
+<path d="M687.00,73.00 L687.00,189.00" stroke="#425d72" stroke-width="1.4"/>
+<text x="400.00" y="121.00" text-anchor="middle" font-size="18" font-weight="700" fill="#17324d">r2 − 2 × r1</text>
+<path d="M330.00,143.00 L461.00,143.00" stroke="#17324d" stroke-width="2"/>
+<polygon points="470,143 461.00,148.00 461.00,138.00" fill="#17324d"/>
+<text x="400.00" y="173.00" text-anchor="middle" font-size="16" font-weight="400" fill="#425d72">4 ÷ 2 = 2</text>
+<text x="141.00" y="229.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">4 − 2 × 2 = 0</text>
+<text x="397.00" y="229.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">3 − 2 × 1 = 1</text>
+<text x="656.00" y="229.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">11 − 2 × 5 = 1</text>
+<text x="141.00" y="258.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">x1 coefficient</text>
+<text x="397.00" y="258.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">x2 coefficient</text>
+<text x="656.00" y="258.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">Right-hand side</text>
+</g>
+</svg>

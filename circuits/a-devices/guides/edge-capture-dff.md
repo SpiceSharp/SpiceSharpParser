@@ -1,6 +1,6 @@
 # DFLOP Edge-capture Guide
 
-Circuit: [`../edge-capture-dff.cir`](../edge-capture-dff.cir)
+[`edge-capture-dff.cir`](../edge-capture-dff.cir) · [Run the example](README.md#running-an-example) · [D flip-flop state](../../../src/docs/articles/a-devices.md#d-flip-flop-state)
 
 ## What Is a D Flip-flop?
 
@@ -41,9 +41,9 @@ ADFF data 0 clock 0 0 qb q 0 DFLOP Vhigh=5 Vlow=0 Td=1n Rout=10
 | 7 | `q` | Main output |
 | 8 | `0` | Common node |
 
-`Td=1n` delays the visible output response by 1 ns. The measurements are at
-15 ns and 35 ns, safely after that delay, and should read approximately 5 V
-and 0 V respectively.
+`Td=1n` delays the visible output response by 1 ns. Expect
+`q_after_first_edge` near 5 V at 15 ns and `q_after_second_edge` near
+0 V at 35 ns.
 
 ## What to Plot
 
@@ -58,5 +58,5 @@ is low does not immediately change Q; only the next rising edge is captured.
 - Move the D transition close to a clock edge to study the functional edge
   decision.
 
-This is a functional flip-flop model. It does not predict analog metastability
-or a physical device's setup/hold-time failure probability.
+Compare this single flip-flop with the [clocked-state example](../../digital-milestone-b/documentation.md),
+which also drives a latch, a toggle flip-flop, a register and a counter.

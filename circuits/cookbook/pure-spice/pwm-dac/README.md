@@ -165,29 +165,15 @@ component tolerance, and load variation.
 
 ## Running and Testing
 
-Compile and simulate it from C#:
-
-```csharp
-using System;
-using SpiceSharpParser;
-using SpiceSharpParser.Common;
-
-SpiceCompilationResult result = SpiceCompiler.CompileFile("pwm-dac.cir");
-if (!result.Success)
-{
-    throw new InvalidOperationException(
-        string.Join(Environment.NewLine, result.Diagnostics));
-}
-
-foreach (var simulation in result.Model.Simulations)
-{
-    simulation.Execute(result.Model.Circuit);
-}
-```
-
-Run its repository regression test:
+Set up the [cookbook console program](../../../README.md#run-a-circuit)
+once, then run this command from the repository root.
 
 ```powershell
-dotnet test src/SpiceSharpParser.Tests/SpiceSharpParser.Tests.csproj `
-  --filter 'FullyQualifiedName~CircuitCookbookTests'
+dotnet run --project artifacts/CookbookDemo -- "$PWD/circuits/cookbook/pure-spice/pwm-dac/pwm-dac.cir"
 ```
+
+Compare `first_pole_ripple` with `output_ripple` over the final 5 ms.
+The [voltage-controlled voltage sources](../../../../src/docs/articles/vcvs.md)
+isolate the two filter stages and the load.
+
+After editing this recipe, run the [cookbook checks](../../../README.md#verify-the-cookbook).

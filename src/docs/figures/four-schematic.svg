@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="313.44pt" width="336.81800000000004pt" viewBox="-55.62999999999999 -275.0 336.81800000000004 313.44" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Second harmonic</title>
+  <desc id="desc">V1 drives A relative to ground with a 1 V peak sine at 1 kHz. V2 adds a 0.1 V peak sine at 2 kHz between A and OUT. R1 connects OUT to ground.</desc>
+  <circle cx="0" cy="-41.4" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="0" cy="-124.2" r="18" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;" />
+  <path d="M 0.0,-165.6 L 111.6,-165.6 L 223.2,-165.6" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 55.8,-0 L 111.6,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 111.60000000000001,-0.0 L 167.4,-0 L 223.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-82.8 L 0,-59.4 L 0,-59.4 M 0,-23.4 L 0,-23.4 L 0,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.600000000000003,-32.4 L -3.6,-32.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1.7634913907721885e-15,-54.0 L 0,-46.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.6000000000000023,-50.4 L -3.6,-50.4" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-165.6 L 0,-142.2 L 0,-142.2 M 0,-106.2 L 0,-106.2 L 0,-82.8" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.600000000000003,-115.19999999999999 L -3.6,-115.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1.7634913907721885e-15,-136.79999999999998 L 0,-129.6" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 3.6000000000000023,-133.2 L -3.6,-133.2" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 223.20000000000002,-165.6 L 223.2,-100.8 L 232.2,-97.8 L 214.2,-91.8 L 232.2,-85.8 L 214.2,-79.8 L 232.2,-73.8 L 214.2,-67.8 L 223.2,-64.8 L 223.2,-0" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 111.60000000000001,-0.0 L 111.6,14.4 L 102.6,14.4 L 120.6,14.4 M 105.3,18.72 L 117.9,18.72 M 109.8,23.04 L 113.4,23.04" style="stroke:#17324d;fill:none;stroke-width:2.2;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="-21.599999999999994" y="-56.4" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V1</tspan>
+  </text>
+  <text x="21.6" y="-55.4" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">1 V peak · 1 kHz</tspan>
+  </text>
+  <text x="-21.599999999999994" y="-139.2" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="-21.599999999999994" dy="15.0">V2</tspan>
+  </text>
+  <text x="21.6" y="-138.2" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="21.6" dy="14.0">0.1 V peak · 2 kHz</tspan>
+  </text>
+  <text x="210.60000000000002" y="-97.8" dominant-baseline="central" fill="#17324d" font-size="15.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="210.60000000000002" dy="15.0">R1</tspan>
+  </text>
+  <text x="235.8" y="-96.8" dominant-baseline="central" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="235.8" dy="14.0">1 kΩ</tspan>
+  </text>
+  <text x="16.2" y="-96.8" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="16.2" dy="14.0">A</tspan>
+  </text>
+  <text x="111.60000000000001" y="-195.8" dominant-baseline="central" fill="#087e83" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="111.60000000000001" dy="14.0">OUT</tspan>
+  </text>
+  <text x="3.6" y="-259.6" dominant-baseline="ideographic" fill="#17324d" font-size="22.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="22.0">Second harmonic</tspan>
+  </text>
+  <text x="3.6" y="-226.4" dominant-baseline="ideographic" fill="#b65324" font-size="14.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="14.0">Add two sine waves in series</tspan>
+  </text>
+  <circle cx="0" cy="-82.8" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+  <circle cx="111.6" cy="-0" r="2.7" style="stroke:#17324d;fill:#17324d;stroke-width:2.2;stroke-dasharray:-;" />
+</svg>

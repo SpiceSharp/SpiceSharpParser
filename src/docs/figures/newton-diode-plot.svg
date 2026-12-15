@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-labelledby="title description">
+<title id="title">The diode and resistor must carry the same current</title>
+<desc id="description">The tangent at 610 mV meets the resistor line at 643.89 mV. The diode curve meets it at 632.51 mV and about 0.3675 mA.</desc>
+<rect width="800" height="420" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The diode and resistor must carry the same current</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Current (mA)</text>
+<path d="M90.00,350.00 L758.00,350.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="355.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,282.00 L758.00,282.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="287.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.2</text>
+<path d="M90.00,214.00 L758.00,214.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="219.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.4</text>
+<path d="M90.00,146.00 L758.00,146.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="151.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.6</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.8</text>
+<path d="M90.00,78.00 L90.00,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">590</text>
+<path d="M201.33,78.00 L201.33,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">600</text>
+<path d="M312.67,78.00 L312.67,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">610</text>
+<path d="M424.00,78.00 L424.00,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">620</text>
+<path d="M535.33,78.00 L535.33,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">630</text>
+<path d="M646.67,78.00 L646.67,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">640</text>
+<path d="M758.00,78.00 L758.00,350.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="374.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">650</text>
+<path d="M330.00,58.00 L361.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="368.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Diode</text>
+<path d="M476.00,58.00 L507.00,58.00" stroke="#17324d" stroke-width="3"/>
+<text x="514.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Resistor</text>
+<path d="M622.00,58.00 L653.00,58.00" stroke="#b65324" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="660.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">Tangent</text>
+<polyline points="90.00,325.64 95.57,325.17 101.13,324.69 106.70,324.20 112.27,323.70 117.83,323.18 123.40,322.66 128.97,322.13 134.53,321.59 140.10,321.04 145.67,320.48 151.23,319.91 156.80,319.32 162.37,318.73 167.93,318.12 173.50,317.50 179.07,316.87 184.63,316.22 190.20,315.57 195.77,314.90 201.33,314.22 206.90,313.52 212.47,312.82 218.03,312.09 223.60,311.36 229.17,310.61 234.73,309.84 240.30,309.06 245.87,308.27 251.43,307.46 257.00,306.63 262.57,305.79 268.13,304.93 273.70,304.06 279.27,303.16 284.83,302.25 290.40,301.33 295.97,300.38 301.53,299.42 307.10,298.44 312.67,297.44 318.23,296.41 323.80,295.37 329.37,294.31 334.93,293.23 340.50,292.13 346.07,291.01 351.63,289.86 357.20,288.69 362.77,287.50 368.33,286.29 373.90,285.05 379.47,283.79 385.03,282.51 390.60,281.19 396.17,279.86 401.73,278.50 407.30,277.11 412.87,275.69 418.43,274.25 424.00,272.78 429.57,271.28 435.13,269.75 440.70,268.19 446.27,266.61 451.83,264.99 457.40,263.34 462.97,261.65 468.53,259.94 474.10,258.19 479.67,256.41 485.23,254.59 490.80,252.74 496.37,250.85 501.93,248.92 507.50,246.96 513.07,244.96 518.63,242.92 524.20,240.84 529.77,238.72 535.33,236.56 540.90,234.36 546.47,232.11 552.03,229.82 557.60,227.49 563.17,225.11 568.73,222.69 574.30,220.21 579.87,217.69 585.43,215.12 591.00,212.51 596.57,209.84 602.13,207.11 607.70,204.34 613.27,201.51 618.83,198.63 624.40,195.69 629.97,192.69 635.53,189.64 641.10,186.52 646.67,183.35 652.23,180.11 657.80,176.82 663.37,173.45 668.93,170.03 674.50,166.53 680.07,162.97 685.63,159.34 691.20,155.63 696.77,151.86 702.33,148.01 707.90,144.09 713.47,140.09 719.03,136.02 724.60,131.86 730.17,127.63 735.73,123.31 741.30,118.91 746.87,114.42 752.43,109.85 758.00,105.18 758.00,105.18" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="90.00,210.60 758.00,231.00 758.00,231.00" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="90.00,337.87 758.00,216.57 758.00,216.57" fill="none" stroke="#b65324" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle cx="312.67" cy="297.44" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="312.67" y="327.44" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">Start at 610 mV</text>
+<path d="M424.00,156.20 L563.30,225.05" stroke="#087e83" stroke-width="1.5"/>
+<circle cx="563.30" cy="225.05" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="424.00" y="148.20" text-anchor="end" font-size="16" font-weight="700" fill="#087e83">Solution   632.51 mV</text>
+<path d="M689.96,228.92 L689.96,292.20" stroke="#b65324" stroke-width="1.5"/>
+<circle cx="689.96" cy="228.92" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="699.96" y="313.20" text-anchor="end" font-size="16" font-weight="700" fill="#b65324">Next guess   643.89 mV</text>
+<text x="424.00" y="405.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Diode voltage (mV)</text>
+</g>
+</svg>

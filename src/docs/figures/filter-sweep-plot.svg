@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340" role="img" aria-labelledby="title description">
+<title id="title">Two resistor values, one capacitor</title>
+<desc id="description">With 1 µF, doubling R from 1 kΩ to 2 kΩ halves the cutoff.</desc>
+<rect width="800" height="340" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two resistor values, one capacitor</text>
+<text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Output magnitude (V)</text>
+<path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,222.00 L758.00,222.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="227.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.25</text>
+<path d="M90.00,174.00 L758.00,174.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="179.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.5</text>
+<path d="M90.00,126.00 L758.00,126.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="131.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.75</text>
+<path d="M90.00,78.00 L758.00,78.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="83.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M90.00,78.00 L90.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1</text>
+<path d="M201.33,78.00 L201.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10</text>
+<path d="M312.67,78.00 L312.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M424.00,78.00 L424.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1k</text>
+<path d="M535.33,78.00 L535.33,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10k</text>
+<path d="M646.67,78.00 L646.67,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.67" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100k</text>
+<path d="M758.00,78.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="294.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1M</text>
+<polyline points="90.00,78.00 101.13,78.01 112.27,78.01 123.40,78.02 134.53,78.02 145.67,78.04 156.80,78.06 167.93,78.10 179.07,78.15 190.20,78.24 201.33,78.38 212.47,78.60 223.60,78.94 234.73,79.49 245.87,80.35 257.00,81.68 268.13,83.74 279.27,86.87 290.40,91.51 301.53,98.21 312.67,107.43 323.80,119.41 334.93,133.95 346.07,150.27 357.20,167.24 368.33,183.68 379.47,198.73 390.60,211.89 401.73,223.04 412.87,232.28 424.00,239.82 435.13,245.92 446.27,250.82 457.40,254.73 468.53,257.86 479.67,260.35 490.80,262.33 501.93,263.91 513.07,265.16 524.20,266.15 535.33,266.94 546.47,267.57 557.60,268.07 568.73,268.47 579.87,268.78 591.00,269.03 602.13,269.23 613.27,269.39 624.40,269.52 635.53,269.62 646.67,269.69 657.80,269.76 668.93,269.81 680.07,269.85 691.20,269.88 702.33,269.90 713.47,269.92 724.60,269.94 735.73,269.95 746.87,269.96 758.00,269.97 758.00,269.97" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<path d="M515.00,58.00 L551.00,58.00" stroke="#087e83" stroke-width="3"/>
+<text x="558.00" y="63.00" text-anchor="start" font-size="16" font-weight="700" fill="#087e83">1 kΩ</text>
+<polyline points="90.00,78.02 101.13,78.02 112.27,78.04 123.40,78.06 134.53,78.10 145.67,78.15 156.80,78.24 167.93,78.38 179.07,78.60 190.20,78.95 201.33,79.50 212.47,80.36 223.60,81.70 234.73,83.76 245.87,86.90 257.00,91.57 268.13,98.29 279.27,107.54 290.40,119.55 301.53,134.11 312.67,150.45 323.80,167.41 334.93,183.85 346.07,198.87 357.20,212.01 368.33,223.14 379.47,232.37 390.60,239.89 401.73,245.97 412.87,250.86 424.00,254.77 435.13,257.89 446.27,260.37 457.40,262.35 468.53,263.92 479.67,265.17 490.80,266.16 501.93,266.95 513.07,267.58 524.20,268.08 535.33,268.47 546.47,268.79 557.60,269.04 568.73,269.23 579.87,269.39 591.00,269.52 602.13,269.62 613.27,269.70 624.40,269.76 635.53,269.81 646.67,269.85 657.80,269.88 668.93,269.90 680.07,269.92 691.20,269.94 702.33,269.95 713.47,269.96 724.60,269.97 735.73,269.98 746.87,269.98 758.00,269.98 758.00,269.98" fill="none" stroke="#b65324" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M654.00,58.00 L690.00,58.00" stroke="#b65324" stroke-width="3" stroke-dasharray="5 5"/>
+<text x="697.00" y="63.00" text-anchor="start" font-size="16" font-weight="700" fill="#b65324">2 kΩ</text>
+<text x="424.00" y="325.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Frequency (Hz, logarithmic scale)</text>
+</g>
+</svg>

@@ -1,15 +1,31 @@
 # Easy LTspice A-device Examples
 
-SpiceSharpParser can translate supported native LTspice `A...` lines into the
-portable models supplied by `DigitalSubcircuitLibrary` and
-`AnalogSubcircuitLibrary`.
+An LTspice **A-device** puts a function such as a latch or a counter on
+one line of a netlist. The first example stores a bit, then clears it.
+The two measurements show whether the latch remembered its state.
+
+| To try… | Start with |
+| --- | --- |
+| Remembering a pulse or capturing data on a clock edge | [SR latch](#sr-flip-flop) or [D flip-flop](#d-flip-flop) |
+| Dividing a clock or comparing two clocks | [Counter](#counter) or [phase detector](#phase-detector) |
+| Holding a sensor reading or limiting a voltage | [Sample-and-hold](#sample-and-hold) or [varistor](#voltage-controlled-varistor) |
+| Controlling a current or generating a sine wave | [Transconductance amplifier](#operational-transconductance-amplifier) or [modulator](#frequency-and-amplitude-modulator) |
+
+The [circuit pack](../../../circuits/a-devices/README.md) contains complete
+files. For the equations behind the models, see [math and physical
+intuition](#math-and-physical-intuition).
 
 ## Enable A-device Parsing
 
-Install `SpiceSharpParser.CustomComponents`, select LTspice compatibility, and
-enable the custom reader mappings:
+In the [console project](intro.md#installation), run
+`dotnet add package SpiceSharpParser.CustomComponents`. Save any one of
+the examples below as `example.cir`. Use this `Program.cs` and run
+`dotnet run -- example.cir` to print its measurements.
 
 ```csharp
+using System;
+using SpiceSharpParser;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.CustomComponents;
 
 var options = new SpiceCompileOptions
@@ -17,20 +33,56 @@ var options = new SpiceCompileOptions
     Dialect = SpiceDialect.LTspice,
     ConfigureReader = settings => settings.UseCustomComponents(),
 };
+
+var result = SpiceCompiler.CompileFile(args[0], options);
+foreach (var diagnostic in result.Diagnostics)
+    Console.Error.WriteLine($"{diagnostic.Code} {diagnostic.Message}");
+if (!result.Success)
+    return;
+
+var model = result.Model;
+foreach (var simulation in model.Simulations)
+    simulation.Execute(model.Circuit);
+
+foreach (var group in model.Measurements.Values)
+    foreach (var measurement in group)
+        Console.WriteLine(measurement.Success
+            ? $"{measurement.Name} = {measurement.Value:G6}"
+            : $"{measurement.Name} failed");
 ```
 
-Every native A-device line has eight terminal positions followed by its model:
+The examples request [.MEAS](meas.md) results. A diagnostic about missing
+waveform exports (`SSP5009`) is expected for a measurements-only netlist.
+Add [.SAVE](save.md) if you also want to collect waveforms.
+
+## Read the eight terminals
+
+Count eight node names between the device name and the model name. Here
+is the latch from the first example.
+
+```text
+Name   1    2     3 4 5  6  7 8  Model
+ASR    set  reset 0 0 0  qb q 0  SRFLOP
+```
+
+- Terminals 1 and 2 receive the set and reset signals.
+- Terminals 6 and 7 carry the complementary output (`qb`) and the
+  stored bit (`q`). The order matters.
+- Terminal 8 is the common reference. Here it is ground (`0`).
+  Terminals 3, 4 and 5 repeat that node because they are unused.
+
+**Keep every position.** If the common node is `com`, write `com` for
+each unused terminal. A literal `0` then connects an active terminal
+to global ground. See the [non-ground latch example](../../../circuits/a-devices/guides/non-ground-common-latch.md).
+
+The same rule applies to all supported families, although each model
+assigns different roles to the first seven terminals. Unused outputs
+are disconnected. An unused `MODULATOR` amplitude input defaults to 1.
+Model and parameter names are case-insensitive.
 
 ```text
 A<name> n1 n2 n3 n4 n5 n6 n7 n8 <model> [parameter=value ...] [flag ...]
 ```
-
-An A-device terminal is unused when it is connected to terminal 8 (`common`).
-When `common` is ground, unused terminals are therefore written as `0`; with a
-non-ground common, use that node name instead. A literal `0` remains an active
-global-ground connection when terminal 8 is not ground. Unused output terminals
-are electrically detached, while an unused `MODULATOR` amplitude terminal uses
-LTspice's default amplitude of 1. Model and parameter names are case-insensitive.
 
 ## Digital Examples
 
@@ -56,7 +108,11 @@ RQB qb 0 10k
 .end
 ```
 
-`Q_AFTER_SET` is approximately 5 V and `Q_AFTER_RESET` is approximately 0 V.
+![The set pulse at 10 ns drives Q high. Q stays high until reset at 30 ns. Dots show the readings at 20 and 40 ns.](../figures/a-devices-plot.svg)
+
+The set pulse starts at 10 ns and lasts only 2 ns. At 20 ns the pulse
+is over, but `Q_AFTER_SET` still reads about 5 V. The reset pulse at
+30 ns clears the latch, so `Q_AFTER_RESET` reads about 0 V at 40 ns.
 
 ### D flip-flop
 
@@ -107,7 +163,9 @@ RQB qb 0 10k
 .end
 ```
 
-Plot `V(clock)`, `V(q)`, and `V(qb)` to see the divide-by-four sequence.
+Expect about 5 V at 10 ns and 0 V at 30 ns. Add
+`.PLOT TRAN V(clock) V(q) V(qb)` before `.end` to collect the
+[plot data](plot.md) for the divide-by-four sequence.
 
 ### Phase detector
 
@@ -278,15 +336,12 @@ $$
 V_{REF}=V_{LOW}+0.5(V_{HIGH}-V_{LOW}).
 $$
 
-The finite output resistance and capacitance turn an ideal logic step into a
-first-order electrical transition. With an external capacitive load, the
-10%-to-90% rise time is approximately
+For a capacitive load with negligible resistive loading, the output
+resistance and total capacitance set the approximate 10% to 90% rise time.
 
-The approximate output time constant is `tau = ROUT * (COUT + CLOAD)`, and the
-10%-to-90% rise time is approximately `tr = 2.2 * tau`.
-
-This is the physical bridge between Boolean logic and a voltage that can drive
-the rest of the circuit.
+$$
+\tau = R_{OUT}(C_{OUT}+C_{LOAD}), \qquad t_r \approx 2.2\tau.
+$$
 
 ### SR flip-flop state
 
@@ -324,7 +379,7 @@ A physical edge-triggered flip-flop is built from latches or a pulse-triggered
 storage path. This model captures the event and applies `Td`, but it does not
 calculate setup time, hold time, or metastability probability.
 
-### Counter
+### Counter duty cycle
 
 Let `k` be the number of rising edges since reset, `N=CYCLES`, and
 
@@ -366,7 +421,7 @@ Here $I_{SET}$ is the magnitude configured by the device's `IOUT` parameter.
 For a phase-error pulse of width $\Delta t$ in a repeating period `T`,
 
 $$
-\overline I_{OUT}\approx I_{SET}\frac{\Delta t}{T}.
+\overline I_{OUT}\approx s I_{SET}\frac{\Delta t}{T}.
 $$
 
 This is the charge-pump principle used in phase-locked loops: edge timing
@@ -433,21 +488,23 @@ $$
 The current law is
 
 $$
-i(v)=
+i(v)=\frac{v}{R_{OFF}}+
 \begin{cases}
 \dfrac{v-V_C}{R_{CLAMP}}, & v>V_C,\\
-\dfrac{v}{R_{OFF}}, & |v|\le V_C,\\
+0, & |v|\le V_C,\\
 \dfrac{v+V_C}{R_{CLAMP}}, & v<-V_C.
 \end{cases}
 $$
 
-For the example above, Kirchhoff's current law gives
+For the example above, neglecting leakage and taking the steady-state
+limit gives
 
 $$
 \frac{10-v}{1000}=\frac{v-2}{10},
 $$
 
-so $v\approx2.079\,V$. A physical varistor becomes strongly conductive above
+so $v\approx2.079\,V$. The transient sample at 500 ns can differ slightly
+from this DC estimate. A physical varistor becomes strongly conductive above
 its voltage threshold. This model captures the bidirectional clamp slope, but
 not heating, aging, or destructive surge energy.
 
@@ -468,8 +525,11 @@ $$
 $$
 \phi(t)=\phi_0+\int_0^t f(\lambda)\,d\lambda,
 \qquad
-v_{OUT}(t)=V(AM,COM)\sin(2\pi\phi(t)).
+v_{OUT}(t)\approx A(t)\sin(2\pi\phi(t)).
 $$
+
+For an active amplitude input, $A(t)=V(AM,COM)$. For an unused AM
+terminal on a native A-device, the default is 1 V.
 
 For `FM=0.5 V`, `SPACE=1 kHz`, and `MARK=2 kHz`, the frequency is
 1.5 kHz. Its period is about $666.7\,\mu s$, so the positive peak occurs after
