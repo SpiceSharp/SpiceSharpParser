@@ -13,7 +13,12 @@
     <PackageId>SpiceSharp-Parser</PackageId>
     <Product>SpiceSharpParser</Product>
     <Description>SPICE netlists parser for .NET</Description>
-    <PackageReleaseNotes>3.4.4</PackageReleaseNotes>
+    <PackageReleaseNotes>3.4.4
+- Fixed transient simulations firing setup and temperature events twice and passing null temperature state arguments.
+- Fixed behavioral expressions ignoring active .STEP and simulation-specific parameter values, including .TEMP and subcircuit contexts.
+- Fixed SmokeTester operating-point checks for diode, BJT, MOSFET, and JFET circuits by restoring reader model bindings, temperature configuration, and simulation preparations.
+- Fixed AC IR(...) current exports returning zero, and tightened FET drain-current fallback and invalid current-decibel export handling.
+- Expanded documentation, circuit cookbook schematics, and solver and analysis figures.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <DebugType>full</DebugType>
     <DebugSymbols>true</DebugSymbols>
