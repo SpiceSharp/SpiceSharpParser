@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using SpiceSharp.Components;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters.CurrentExports;
@@ -39,11 +40,12 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
                 componentIdentifier = context.NameGenerator.GenerateObjectName(parameters.Get(0).Value);
             }
 
+            bool isFet = IsFieldEffectTransistor(context, componentIdentifier);
             Export export = null;
             switch (type.ToLower())
             {
-                case "i": export = new CurrentExport(name, context.Simulation, componentIdentifier); break;
-                case "ir": export = new CurrentRealExport(name, context.Simulation, componentIdentifier); break;
+                case "i": export = new CurrentExport(name, context.Simulation, componentIdentifier, isFet); break;
+                case "ir": export = new CurrentRealExport(name, context.Simulation, componentIdentifier, isFet); break;
                 case "ii": export = new CurrentImaginaryExport(name, context.Simulation, componentIdentifier); break;
                 case "im": export = new CurrentMagnitudeExport(name, context.Simulation, componentIdentifier); break;
                 case "idb": export = new CurrentDecibelExport(name, context.Simulation, componentIdentifier); break;
@@ -51,6 +53,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
             }
 
             return export;
+        }
+
+        private static bool IsFieldEffectTransistor(EvaluationContext context, string componentIdentifier)
+        {
+            if (context?.CircuitContext == null
+                || !context.CircuitContext.FindObject(componentIdentifier, out var entity))
+            {
+                return false;
+            }
+
+            return entity is Mosfet1 || entity is Mosfet2 || entity is Mosfet3 || entity is JFET;
         }
     }
 }

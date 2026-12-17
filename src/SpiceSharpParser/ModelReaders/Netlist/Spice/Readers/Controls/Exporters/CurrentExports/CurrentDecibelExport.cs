@@ -46,6 +46,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// </returns>
         public override double Extract()
         {
+            if (!ExportImpl.IsValid)
+            {
+                if (ExceptionsEnabled)
+                {
+                    throw new SpiceSharpParserException($"Current decibel export {Name} is invalid");
+                }
+
+                return double.NaN;
+            }
+
             // TODO: Verify with Sven....
             return 20.0 * Math.Log10(ExportImpl.Value.Magnitude);
         }

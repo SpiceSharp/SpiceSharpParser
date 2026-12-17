@@ -8,6 +8,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
     /// </summary>
     public class CurrentExport : Export
     {
+        private readonly bool _allowDrainCurrentFallback;
         private RealPropertyExport _drainCurrent;
 
         /// <summary>
@@ -17,8 +18,21 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// <param name="simulation">A simulation.</param>
         /// <param name="source">A name of current source.</param>
         public CurrentExport(string name, ISimulationWithEvents simulation, string source)
+            : this(name, simulation, source, false)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CurrentExport"/> class.
+        /// </summary>
+        /// <param name="name">Name of export.</param>
+        /// <param name="simulation">A simulation.</param>
+        /// <param name="source">A name of current source.</param>
+        /// <param name="allowDrainCurrentFallback">Whether the FET drain current property can be used as a fallback.</param>
+        public CurrentExport(string name, ISimulationWithEvents simulation, string source, bool allowDrainCurrentFallback)
             : base(simulation)
         {
+            _allowDrainCurrentFallback = allowDrainCurrentFallback;
             Name = name ?? throw new System.NullReferenceException(nameof(name));
             Source = source ?? throw new System.NullReferenceException(nameof(source));
 
@@ -67,11 +81,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
                     return ExportRealImpl.Value;
                 }
 
-                // SpiceSharp exposes FET drain current as "id" instead of "i".
-                _drainCurrent ??= new RealPropertyExport(Simulation, Source, "id");
-                if (_drainCurrent.IsValid)
+                if (_allowDrainCurrentFallback)
                 {
-                    return _drainCurrent.Value;
+                    // SpiceSharp exposes FET drain current as "id" instead of "i".
+                    _drainCurrent ??= new RealPropertyExport(Simulation, Source, "id");
+                    if (_drainCurrent.IsValid)
+                    {
+                        return _drainCurrent.Value;
+                    }
                 }
             }
             else if (ExportImpl.IsValid)

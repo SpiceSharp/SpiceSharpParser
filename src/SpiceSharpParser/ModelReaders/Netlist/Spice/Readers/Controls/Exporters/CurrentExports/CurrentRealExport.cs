@@ -9,6 +9,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
     /// </summary>
     public class CurrentRealExport : Export
     {
+        private readonly bool _allowDrainCurrentFallback;
+        private RealPropertyExport _drainCurrent;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CurrentRealExport"/> class.
         /// </summary>
@@ -16,11 +19,32 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// <param name="simulation">A simulation</param>
         /// <param name="source">An identifier of source</param>
         public CurrentRealExport(string name, ISimulationWithEvents simulation, string source)
+            : this(name, simulation, source, false)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CurrentRealExport"/> class.
+        /// </summary>
+        /// <param name="name">Name of export.</param>
+        /// <param name="simulation">A simulation</param>
+        /// <param name="source">An identifier of source</param>
+        /// <param name="allowDrainCurrentFallback">Whether the FET drain current property can be used as a fallback.</param>
+        public CurrentRealExport(string name, ISimulationWithEvents simulation, string source, bool allowDrainCurrentFallback)
             : base(simulation)
         {
+            _allowDrainCurrentFallback = allowDrainCurrentFallback;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Source = source ?? throw new ArgumentNullException(nameof(source));
-            ExportImpl = new RealPropertyExport(simulation, source, "i");
+
+            if (simulation is FrequencySimulation)
+            {
+                ExportImpl = new ComplexPropertyExport(simulation, source, "i");
+            }
+            else
+            {
+                ExportRealImpl = new RealPropertyExport(simulation, source, "i");
+            }
         }
 
         /// <summary>
@@ -36,7 +60,12 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// <summary>
         /// Gets the real property export
         /// </summary>
-        protected RealPropertyExport ExportImpl { get; }
+        protected RealPropertyExport ExportRealImpl { get; }
+
+        /// <summary>
+        /// Gets the complex property export
+        /// </summary>
+        protected ComplexPropertyExport ExportImpl { get; }
 
         /// <summary>
         /// Extracts the current (real)
@@ -46,17 +75,34 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Exporters
         /// </returns>
         public override double Extract()
         {
-            if (!ExportImpl.IsValid)
+            if (ExportRealImpl != null)
             {
-                if (ExceptionsEnabled)
+                if (ExportRealImpl.IsValid)
                 {
-                    throw new SpiceSharpParserException($"Current real export {Name} is invalid");
+                    return ExportRealImpl.Value;
                 }
 
-                return double.NaN;
+                if (_allowDrainCurrentFallback)
+                {
+                    // SpiceSharp exposes FET drain current as "id" instead of "i".
+                    _drainCurrent ??= new RealPropertyExport(Simulation, Source, "id");
+                    if (_drainCurrent.IsValid)
+                    {
+                        return _drainCurrent.Value;
+                    }
+                }
+            }
+            else if (ExportImpl.IsValid)
+            {
+                return ExportImpl.Value.Real;
             }
 
-            return ExportImpl.Value;
+            if (ExceptionsEnabled)
+            {
+                throw new SpiceSharpParserException($"Current real export {Name} is invalid");
+            }
+
+            return double.NaN;
         }
     }
 }
