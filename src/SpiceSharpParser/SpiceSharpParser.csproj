@@ -13,11 +13,7 @@
     <PackageId>SpiceSharp-Parser</PackageId>
     <Product>SpiceSharpParser</Product>
     <Description>SPICE netlists parser for .NET</Description>
-    <PackageReleaseNotes>3.4.3
-- Added .PRINT NOISE for input and output noise densities by frequency.
-- Fixed .STEP parameter handling in .DC sweeps and .MEAS expressions. Repeated runs now keep .MEAS and .PRINT results separate.
-- Improved WaveformAnalyzer.THD accuracy for signals with DC offsets or noninteger cycle counts.
-- Fixed node resolution and switch interpolation. The parser now reports circular file references and unexpected trailing tokens.</PackageReleaseNotes>
+    <PackageReleaseNotes>3.4.4</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <DebugType>full</DebugType>
     <DebugSymbols>true</DebugSymbols>
@@ -26,7 +22,7 @@
     <StartupObject />
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <LangVersion>latest</LangVersion>
-    <Version>3.4.3</Version>
+    <Version>3.4.4</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|AnyCPU'">
