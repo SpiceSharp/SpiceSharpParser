@@ -29,6 +29,27 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Fact]
+        public void TempVariableWorksInBehavioralSource()
+        {
+            var model = GetSpiceSharpModel(
+                "Temp - behavioral source",
+                "V1 in 0 1",
+                "B1 out 0 V={TEMP}",
+                "R1 out 0 1k",
+                ".OP",
+                ".SAVE V(out)",
+                ".TEMP 26 27",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(2, exports.Count);
+            Assert.Equal(26, (double)exports[0], 12);
+            Assert.Equal(27, (double)exports[1], 12);
+        }
+
+        [Fact]
         public void TempVariableParamWorks()
         {
             var netlist = GetSpiceSharpModel(

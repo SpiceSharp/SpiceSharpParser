@@ -55,6 +55,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
 
             if (simulation is BiasingSimulation biasingSimulation)
             {
+                simulation.EventBeforeSetup += (_, _) =>
+                {
+                    context.EvaluationContext.SetParameter("TEMP", temp, simulation);
+                };
+
                 simulation.EventBeforeTemperature += (_, _) =>
                 {
                     context.EvaluationContext.SetParameter("TEMP", temp, simulation);

@@ -145,10 +145,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
 
                     behavioralCapacitor.Parameters.Expression = chargeExpression;
                     SetChargeParser(null);
-                    if (evalContext.HaveFunctions(scaledCapacitance))
-                    {
-                        context.SimulationPreparations.ExecuteActionBeforeSetup(SetChargeParser);
-                    }
+                    context.SimulationPreparations.ExecuteActionBeforeSetup(SetChargeParser);
 
                     return ApplyLtspiceCapacitorParasitics(name, externalParameters, context, parasiticOptions, behavioralCapacitor);
                 }
@@ -704,19 +701,16 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                         return parser.Resolve(expression);
                     };
 
-                    if (evalContext.HaveFunctions(expression))
+                    context.SimulationPreparations.ExecuteActionBeforeSetup((simulation) =>
                     {
-                        context.SimulationPreparations.ExecuteActionBeforeSetup((simulation) =>
-                        {
-                            behavioralResistor.Parameters.Expression = expression.ToString();
+                        behavioralResistor.Parameters.Expression = expression.ToString();
 
-                            behavioralResistor.Parameters.ParseAction = (expression) =>
-                            {
-                                var parser = context.CreateExpressionResolver(simulation);
-                                return parser.Resolve(expression);
-                            };
-                        });
-                    }
+                        behavioralResistor.Parameters.ParseAction = (expression) =>
+                        {
+                            var parser = context.CreateExpressionResolver(simulation);
+                            return parser.Resolve(expression);
+                        };
+                    });
 
                     return ApplyLtspiceResistorParasitics(name, externalParameters, context, parasiticOptions, behavioralResistor);
                 }

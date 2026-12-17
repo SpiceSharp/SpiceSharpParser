@@ -302,18 +302,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 return parser.Resolve(expressionToParse);
             };
 
-            if (evalContext.HaveFunctions(expression))
+            context.SimulationPreparations.ExecuteActionBeforeSetup(simulation =>
             {
-                context.SimulationPreparations.ExecuteActionBeforeSetup(simulation =>
+                entity.Parameters.Expression = expression;
+                entity.Parameters.ParseAction = expressionToParse =>
                 {
-                    entity.Parameters.Expression = expression;
-                    entity.Parameters.ParseAction = expressionToParse =>
-                    {
-                        var parser = context.CreateExpressionResolver(simulation);
-                        return parser.Resolve(expressionToParse);
-                    };
-                });
-            }
+                    var parser = context.CreateExpressionResolver(simulation);
+                    return parser.Resolve(expressionToParse);
+                };
+            });
 
             return entity;
         }
@@ -342,18 +339,15 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 return parser.Resolve(expressionToParse);
             };
 
-            if (evalContext.HaveFunctions(expression))
+            context.SimulationPreparations.ExecuteActionBeforeSetup(simulation =>
             {
-                context.SimulationPreparations.ExecuteActionBeforeSetup(simulation =>
+                entity.Parameters.Expression = expression;
+                entity.Parameters.ParseAction = expressionToParse =>
                 {
-                    entity.Parameters.Expression = expression;
-                    entity.Parameters.ParseAction = expressionToParse =>
-                    {
-                        var parser = context.CreateExpressionResolver(simulation);
-                        return parser.Resolve(expressionToParse);
-                    };
-                });
-            }
+                    var parser = context.CreateExpressionResolver(simulation);
+                    return parser.Resolve(expressionToParse);
+                };
+            });
 
             return entity;
         }

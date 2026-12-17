@@ -312,6 +312,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
             if (addToChildren)
             {
+                child.Parent = this;
                 Children.Add(child);
             }
 
@@ -335,7 +336,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
             foreach (var child in Children)
             {
-                context.Children.Add(child.Clone());
+                var clonedChild = child.Clone();
+                clonedChild.Parent = context;
+                context.Children.Add(clonedChild);
             }
 
             context.Seed = Seed;
@@ -439,8 +442,25 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
         public EvaluationContext GetSimulationContext(ISimulationWithEvents simulation)
         {
+            if (simulation != null && Simulation == simulation)
+            {
+                return this;
+            }
+
+            if (Parent != null)
+            {
+                var parentContext = Parent.GetSimulationContext(simulation);
+                var index = Parent.Children.IndexOf(this);
+                if (index >= 0 && index < parentContext.Children.Count)
+                {
+                    return parentContext.Children[index];
+                }
+            }
+
             return _simulationEvaluationContexts.GetContext(simulation);
         }
+
+        internal EvaluationContext Parent { get; private set; }
 
         public void SetEntities(Circuit contextEntities)
         {

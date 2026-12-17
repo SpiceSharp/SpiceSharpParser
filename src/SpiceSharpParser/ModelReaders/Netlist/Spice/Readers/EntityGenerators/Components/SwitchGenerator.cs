@@ -70,12 +70,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                     switchParameters.OnResistance, switchParameters.OffResistance, mParameter?.Value);
 
                 resistor.Parameters.Expression = GetResistanceExpression();
-                resistor.Parameters.ParseAction = (expression) =>
+                void SetResistanceParser(ISimulationWithEvents simulation)
                 {
-                    var parser = context.CreateExpressionResolver(null);
-                    return parser.Resolve(expression);
-                };
+                    resistor.Parameters.ParseAction = (expression) =>
+                    {
+                        var parser = context.CreateExpressionResolver(simulation);
+                        return parser.Resolve(expression);
+                    };
+                }
 
+                SetResistanceParser(null);
+                context.SimulationPreparations.ExecuteActionBeforeSetup(SetResistanceParser);
                 context.SimulationPreparations.ExecuteActionAfterSetup(
                     (simulation) =>
                     {
@@ -90,11 +95,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                         }
 
                         resistor.Parameters.Expression = GetResistanceExpression();
-                        resistor.Parameters.ParseAction = (expression) =>
-                        {
-                            var parser = context.CreateExpressionResolver(simulation);
-                            return parser.Resolve(expression);
-                        };
+                        SetResistanceParser(simulation);
                     });
                 return ApplyLtspiceSwitchTopology(name, externalParameters, context, topologyOptions, resistor);
             }
@@ -204,12 +205,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                     switchParameters.OnResistance, switchParameters.OffResistance, mParameter?.Value);
 
                 resistor.Parameters.Expression = GetResistanceExpression();
-                resistor.Parameters.ParseAction = (expression) =>
+                void SetResistanceParser(ISimulationWithEvents simulation)
                 {
-                    var parser = context.CreateExpressionResolver(null);
-                    return parser.Resolve(expression);
-                };
+                    resistor.Parameters.ParseAction = (expression) =>
+                    {
+                        var parser = context.CreateExpressionResolver(simulation);
+                        return parser.Resolve(expression);
+                    };
+                }
 
+                SetResistanceParser(null);
+                context.SimulationPreparations.ExecuteActionBeforeSetup(SetResistanceParser);
                 context.SimulationPreparations.ExecuteActionAfterSetup(
                     (simulation) =>
                     {
@@ -224,11 +230,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                         }
 
                         resistor.Parameters.Expression = GetResistanceExpression();
-                        resistor.Parameters.ParseAction = (expression) =>
-                        {
-                            var parser = context.CreateExpressionResolver(simulation);
-                            return parser.Resolve(expression);
-                        };
+                        SetResistanceParser(simulation);
                     });
                 return ApplyLtspiceSwitchTopology(name, externalParameters, context, topologyOptions, resistor);
             }

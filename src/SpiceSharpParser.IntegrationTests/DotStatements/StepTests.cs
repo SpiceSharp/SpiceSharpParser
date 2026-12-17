@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace SpiceSharpParser.IntegrationTests.DotStatements
@@ -453,6 +456,142 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 
             Assert.Equal(101, model.Exports.Count);
             Assert.Equal(101, model.Simulations.Count);
+        }
+
+        [Fact]
+        public void StepParamWorksInBehavioralVoltageSource()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - behavioral voltage source",
+                "V1 in 0 1",
+                "B1 out 0 V={R*V(in)}",
+                "R1 out 0 1k",
+                ".PARAM R=5",
+                ".STEP PARAM R LIST 1 2",
+                ".OP",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(1, (double)exports[0], 12);
+            Assert.Equal(2, (double)exports[1], 12);
+        }
+
+        [Fact]
+        public void StepParamWorksInBehavioralUserFunction()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - behavioral user function",
+                "V1 in 0 1",
+                "B1 out 0 V={gain(V(in))}",
+                "R1 out 0 1k",
+                ".PARAM R=5",
+                ".FUNC gain(x) {x*R}",
+                ".STEP PARAM R LIST 1 2",
+                ".OP",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(1, (double)exports[0], 12);
+            Assert.Equal(2, (double)exports[1], 12);
+        }
+
+        [Fact]
+        public void StepParamWorksInSubcircuitBehavioralSource()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - subcircuit behavioral source",
+                "V1 in 0 1",
+                "X1 in out SUB",
+                "R1 out 0 1k",
+                ".SUBCKT SUB in out",
+                "B1 out 0 V={R*V(in)}",
+                ".ENDS",
+                ".PARAM R=5",
+                ".STEP PARAM R LIST 1 2",
+                ".OP",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(1, (double)exports[0], 12);
+            Assert.Equal(2, (double)exports[1], 12);
+        }
+
+        [Fact]
+        public void StepParamWorksInBehavioralResistor()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - behavioral resistor",
+                "V1 in 0 1",
+                "R1 in 0 {R*V(in)}",
+                ".PARAM R=5",
+                ".STEP PARAM R LIST 1 2",
+                ".OP",
+                ".SAVE I(V1)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(-1.0, (double)exports[0], 12);
+            Assert.Equal(-0.5, (double)exports[1], 12);
+        }
+
+        [Fact]
+        public void StepParamWorksInBehavioralCapacitor()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - behavioral capacitor",
+                "V1 in 0 1",
+                "R1 in out 1k",
+                "C1 out 0 {C*V(in)}",
+                ".PARAM C=1u",
+                ".STEP PARAM C LIST 1u 2u",
+                ".IC V(out)=0",
+                ".TRAN 1u 1m",
+                ".SAVE V(out)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var results = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(2, results.Count);
+            var first = Assert.IsType<List<Tuple<double, double>>>(results[0]);
+            var second = Assert.IsType<List<Tuple<double, double>>>(results[1]);
+            Assert.Equal(1.0 - Math.Exp(-1.0), first.Last().Item2, 3);
+            Assert.Equal(1.0 - Math.Exp(-0.5), second.Last().Item2, 3);
+        }
+
+        [Fact]
+        public void StepParamWorksInSwitchMultiplicity()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - switch multiplicity",
+                ".PARAM M=1",
+                "V1 a 0 1",
+                "Vctrl ctrl 0 2",
+                "Rctrl ctrl sense 1k",
+                "Vsense sense 0 0",
+                "S1 a 0 ctrl 0 vsw M={M}",
+                ".MODEL vsw VSWITCH(RON=10 ROFF=1k VON=1 VOFF=0)",
+                ".STEP PARAM M LIST 2 4",
+                ".OP",
+                ".SAVE I(V1)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            var exports = RunSimulationsAndReturnExports(model);
+
+            Assert.Equal(-0.2, (double)exports[0], 12);
+            Assert.Equal(-0.4, (double)exports[1], 12);
         }
     }
 }

@@ -383,7 +383,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Context
                     false,
                     variablesFactory,
                     ReaderSettings.Compatibility),
-                EvaluationContext,
+                evalContext,
                 false,
                 ReaderSettings.CaseSensitivity,
                 variablesFactory,
