@@ -63,9 +63,6 @@ namespace SpiceSharpParser.Common
 
         public IEnumerable<int> InvokeEvents(IEnumerable<int> codes)
         {
-            EventBeforeSetup.Invoke(this, EventArgs.Empty);
-            EventBeforeTemperature?.Invoke(this, null);
-
             foreach (var code in codes)
             {
                 switch (code)
