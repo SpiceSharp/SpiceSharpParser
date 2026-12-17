@@ -148,6 +148,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice
                 // Preserve any successfully translated state for diagnostics and inspection.
                 result.Seed = circuitContext.EvaluationContext.Seed;
                 result.Circuit = circuitContext.ContextEntities;
+                result.SimulationPreparations = circuitContext.SimulationPreparations;
+                result.SimulationConfiguration = circuitContext.SimulationConfiguration;
+                result.EvaluationContext = circuitContext.EvaluationContext;
             }
 
             return new SpiceNetlistReadResult(result);

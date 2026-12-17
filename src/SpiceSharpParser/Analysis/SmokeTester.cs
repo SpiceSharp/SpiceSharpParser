@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using SpiceSharp;
 using SpiceSharp.Simulations;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.ModelReaders.Netlist.Spice;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulations.Configurations;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulations.Decorators;
 using SpiceSharpParser.Validation;
 
 namespace SpiceSharpParser.Analysis
@@ -270,6 +273,8 @@ namespace SpiceSharpParser.Analysis
 
             try
             {
+                PrepareOPSimulation(model, op);
+
                 var codes = op.Run(model.Circuit, -1);
                 codes = op.InvokeEvents(codes);
                 codes.ToArray(); // Force enumeration
@@ -302,6 +307,67 @@ namespace SpiceSharpParser.Analysis
                         result.DeviceRegions[compName] = inspector.GetMOSFETRegion(compName, result.NodeVoltages);
                     }
                 }
+            }
+        }
+
+        private static void PrepareOPSimulation(SpiceSharpModel model, OpWithEvents op)
+        {
+            var configuration = model.SimulationConfiguration;
+            var evaluationContext = model.EvaluationContext;
+
+            if (configuration != null)
+            {
+                ConfigureCommonSettings(op, configuration);
+
+                double tempCelsius = Constants.ReferenceTemperature - Constants.CelsiusKelvin;
+                double? operatingTemperatureInKelvins = null;
+
+                if (configuration.TemperaturesInKelvins.Count > 0)
+                {
+                    operatingTemperatureInKelvins = configuration.TemperaturesInKelvins[0];
+                    tempCelsius = operatingTemperatureInKelvins.Value - Constants.CelsiusKelvin;
+                }
+
+                if (evaluationContext != null)
+                {
+                    op.EventBeforeSetup += (_, _) => evaluationContext.SetParameter("TEMP", tempCelsius, op);
+                    op.EventBeforeTemperature += (_, _) => evaluationContext.SetParameter("TEMP", tempCelsius, op);
+                }
+
+                if (operatingTemperatureInKelvins.HasValue)
+                {
+                    new CircuitTemperatureSimulationDecorator(operatingTemperatureInKelvins.Value).Decorate(op);
+                }
+
+                if (configuration.NominalTemperatureInKelvins.HasValue)
+                {
+                    new NominalTemperatureSimulationDecorator(configuration.NominalTemperatureInKelvins.Value).Decorate(op);
+                }
+            }
+
+            model.SimulationPreparations?.Prepare(op);
+        }
+
+        private static void ConfigureCommonSettings(OpWithEvents op, SimulationConfiguration configuration)
+        {
+            if (configuration.Gmin.HasValue)
+            {
+                op.BiasingParameters.Gmin = configuration.Gmin.Value;
+            }
+
+            if (configuration.AbsoluteTolerance.HasValue)
+            {
+                op.BiasingParameters.AbsoluteTolerance = configuration.AbsoluteTolerance.Value;
+            }
+
+            if (configuration.RelTolerance.HasValue)
+            {
+                op.BiasingParameters.RelativeTolerance = configuration.RelTolerance.Value;
+            }
+
+            if (configuration.DCMaxIterations.HasValue)
+            {
+                op.BiasingParameters.DcMaxIterations = configuration.DCMaxIterations.Value;
             }
         }
     }

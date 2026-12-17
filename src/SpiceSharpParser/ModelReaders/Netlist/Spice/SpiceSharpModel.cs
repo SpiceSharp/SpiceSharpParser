@@ -7,7 +7,10 @@ using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Fourier;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Measurements;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Plots;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Prints;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulations;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulations.Configurations;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 
@@ -100,5 +103,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice
         /// Gets the validation result.
         /// </summary>
         public ValidationEntryCollection ValidationResult { get; } = new ValidationEntryCollection();
+
+        internal ISimulationPreparations SimulationPreparations { get; set; }
+
+        internal SimulationConfiguration SimulationConfiguration { get; set; }
+
+        internal EvaluationContext EvaluationContext { get; set; }
     }
 }
