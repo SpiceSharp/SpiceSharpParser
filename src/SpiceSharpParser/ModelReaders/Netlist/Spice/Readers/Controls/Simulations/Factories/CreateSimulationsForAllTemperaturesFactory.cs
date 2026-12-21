@@ -28,12 +28,22 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
                 result.Add(CreateSimulationForTemperature(statement, context, createSimulation, null));
             }
 
+            result.RemoveAll(simulation => simulation == null);
             return result;
         }
 
         protected ISimulationWithEvents CreateSimulationForTemperature(Control statement, IReadingContext context, Func<string, Control, IReadingContext, ISimulationWithEvents> createSimulation, double? temp)
         {
+            if (temp.HasValue)
+            {
+                statement = new SimulationStatement(statement, temp.Value - Constants.CelsiusKelvin);
+            }
+
             var simulation = createSimulation(GetSimulationName(context, statement, temp), statement, context);
+            if (simulation == null)
+            {
+                return null;
+            }
 
             SetTempVariable(context, temp, simulation);
             SetSimulationTemperatures(simulation, temp, context.SimulationConfiguration.NominalTemperatureInKelvins);

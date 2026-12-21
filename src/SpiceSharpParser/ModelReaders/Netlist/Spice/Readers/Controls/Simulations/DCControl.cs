@@ -58,20 +58,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             }
 
             var dc = new DcWithEvents(name);
-            if (context.SimulationConfiguration.ParameterSweeps.Count == 0)
-            {
-                ConfigureSweeps(dc, statement, context.Evaluator);
-            }
-            else
-            {
-                // ParameterSweepUpdater binds each simulation's .STEP values during BeforeSetup.
-                // Resolve the limits once per run, before DC enumerates any of its axes.
-                dc.EventAfterSetup += (_, _) =>
-                {
-                    var evaluator = context.EvaluationContext.GetSimulationContext(dc).Evaluator;
-                    ConfigureSweeps(dc, statement, evaluator);
-                };
-            }
+            ConfigureSweeps(dc, statement, SimulationStatement.GetEvaluator(statement, context));
 
             ConfigureCommonSettings(dc, context);
             ConfigureDcSettings(dc.DCParameters, context);

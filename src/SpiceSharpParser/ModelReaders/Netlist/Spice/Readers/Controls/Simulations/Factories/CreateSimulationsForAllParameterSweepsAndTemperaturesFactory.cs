@@ -64,16 +64,20 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             for (var i = 0; i < productCount; i++)
             {
                 int[] indexes = NumberSystem.GetValueInSystem(i, system);
+                var parameterValues = GetSweepParameterValues(context, sweeps, system, indexes);
+                string suffix = GetSimulationNameSuffix(parameterValues);
 
                 Func<string, Control, IReadingContext, ISimulationWithEvents> createSimulationWithSweepParametersFactory =
                     (name, control, modifiedContext) =>
                     {
-                        List<KeyValuePair<Parameter, double>> parameterValues =
-                            GetSweepParameterValues(context, sweeps, system, indexes);
-                        string suffix = GetSimulationNameSuffix(parameterValues);
+                        var run = control as SimulationStatement ?? new SimulationStatement(control);
+                        run.SweepValues = parameterValues;
 
-                        var simulation = createSimulation($"{name} ({suffix})", control, modifiedContext);
-                        SetSweepSimulation(context, parameterValues, simulation);
+                        var simulation = createSimulation($"{name} ({suffix})", run, modifiedContext);
+                        if (simulation != null)
+                        {
+                            SetSweepSimulation(context, parameterValues, simulation);
+                        }
 
                         return simulation;
                     };

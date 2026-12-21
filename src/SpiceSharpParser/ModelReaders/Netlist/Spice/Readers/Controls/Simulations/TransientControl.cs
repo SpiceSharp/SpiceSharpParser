@@ -70,6 +70,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             double? step;
             double? final;
             double? start = null;
+            var evaluator = SimulationStatement.GetEvaluator(statement, context);
 
             switch (clonedParameters.Count)
             {
@@ -80,24 +81,24 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
                         return null;
                     }
 
-                    final = context.Evaluator.EvaluateDouble(clonedParameters[0].Value);
+                    final = evaluator.EvaluateDouble(clonedParameters[0].Value);
                     step = final / 50.0;
                     maxStep = step;
                     break;
                 case 2:
-                    step = context.Evaluator.EvaluateDouble(clonedParameters[0].Value);
-                    final = context.Evaluator.EvaluateDouble(clonedParameters[1].Value);
+                    step = evaluator.EvaluateDouble(clonedParameters[0].Value);
+                    final = evaluator.EvaluateDouble(clonedParameters[1].Value);
                     break;
                 case 3:
-                    step = context.Evaluator.EvaluateDouble(clonedParameters[0].Value);
-                    final = context.Evaluator.EvaluateDouble(clonedParameters[1].Value);
-                    maxStep = context.Evaluator.EvaluateDouble(clonedParameters[2].Value);
+                    step = evaluator.EvaluateDouble(clonedParameters[0].Value);
+                    final = evaluator.EvaluateDouble(clonedParameters[1].Value);
+                    maxStep = evaluator.EvaluateDouble(clonedParameters[2].Value);
                     break;
                 case 4:
-                    step = context.Evaluator.EvaluateDouble(clonedParameters[0].Value);
-                    final = context.Evaluator.EvaluateDouble(clonedParameters[1].Value);
-                    start = context.Evaluator.EvaluateDouble(clonedParameters[2].Value);
-                    maxStep = context.Evaluator.EvaluateDouble(clonedParameters[3].Value);
+                    step = evaluator.EvaluateDouble(clonedParameters[0].Value);
+                    final = evaluator.EvaluateDouble(clonedParameters[1].Value);
+                    start = evaluator.EvaluateDouble(clonedParameters[2].Value);
+                    maxStep = evaluator.EvaluateDouble(clonedParameters[3].Value);
                     break;
                 default:
                     context.Result.ValidationResult.AddError(ValidationEntrySource.Reader, ".TRAN control - Too many parameters for .TRAN", statement.LineInfo);

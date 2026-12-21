@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SpiceSharp.Simulations.IntegrationMethods;
+using SpiceSharpParser.Common;
 using Xunit;
 
 namespace SpiceSharpParser.IntegrationTests.DotStatements
@@ -54,6 +56,125 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             Assert.Equal(2, voltages.Count);
             Assert.Equal(5, (double)voltages[0], 12);
             Assert.Equal(10, (double)voltages[1], 12);
+        }
+
+        [Fact]
+        public void StepParamSetsTransientStopTimeForEachRun()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - transient stop time",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".PARAM tfin=3m",
+                ".STEP PARAM tfin LIST 1m 2m",
+                ".TRAN 1u {tfin}",
+                ".PRINT TRAN V(in)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.Equal(1e-3, model.Prints[0].Rows.Last().Columns[0], 12);
+            Assert.Equal(2e-3, model.Prints[1].Rows.Last().Columns[0], 12);
+        }
+
+        [Fact]
+        public void SteppedGearTimeSettingsAreAvailableBeforeExecution()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - transient parameters at construction",
+                "V1 in 0 1",
+                "R1 in 0 1k",
+                ".OPTIONS METHOD=GEAR",
+                ".STEP PARAM scale LIST 1 2",
+                ".TRAN {scale*1u} {scale*1m} {scale*100u} {scale*10u} UIC",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            Assert.Equal(2, model.Simulations.Count);
+            for (int i = 0; i < model.Simulations.Count; i++)
+            {
+                var tran = Assert.IsType<TransientWithEvents>(model.Simulations[i]);
+                var time = Assert.IsType<Gear>(tran.TimeParameters);
+                int scale = i + 1;
+                Assert.Equal(scale * 1e-6, time.InitialStep, 12);
+                Assert.Equal(scale * 1e-3, time.StopTime, 12);
+                Assert.Equal(scale * 1e-4, time.StartTime, 12);
+                Assert.Equal(scale * 1e-5, time.MaxStep, 12);
+                Assert.True(time.UseIc);
+            }
+        }
+
+        [Fact]
+        public void InvalidSteppedAnalysisReturnsReaderDiagnostic()
+        {
+            var result = SpiceCompiler.CompileText(
+                "Invalid stepped transient\nV1 in 0 1\nR1 in 0 1k\n.STEP PARAM n LIST 1 2\n.TRAN 1u\n.END");
+
+            Assert.False(result.Success);
+            Assert.Contains(result.Diagnostics, d => d.Message.Contains("Maximum time expected"));
+        }
+
+        [Fact]
+        public void StepParamSetsAcStopFrequencyWithoutParameterDeclaration()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - AC stop frequency",
+                "V1 in 0 AC 1",
+                "R1 in 0 1k",
+                ".STEP PARAM fend LIST 1k 2k",
+                ".AC LIN 3 10 {fend}",
+                ".PRINT AC VM(in)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.Equal(1000, model.Prints[0].Rows.Last().Columns[0], 12);
+            Assert.Equal(2000, model.Prints[1].Rows.Last().Columns[0], 12);
+        }
+
+        [Fact]
+        public void NoiseSweepUsesEachParameterAndTemperatureCombination()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - noise frequencies and point counts",
+                "V1 in 0 AC 1",
+                "R1 in out 1k",
+                "C1 out 0 1u",
+                ".STEP PARAM n LIST 2 3",
+                ".STEP TEMP LIST 10 20",
+                ".PARAM fend={100*n+TEMP}",
+                ".NOISE V(out) V1 LIN {n} {TEMP} {fend}",
+                ".PRINT NOISE",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(new[] { 2, 2, 3, 3 }, model.Prints.Select(p => p.Rows.Count));
+            Assert.Equal(new[] { 10.0, 20.0, 10.0, 20.0 }, model.Prints.Select(p => p.Rows.First().Columns[0]));
+            Assert.Equal(new[] { 210.0, 220.0, 310.0, 320.0 }, model.Prints.Select(p => p.Rows.Last().Columns[0]));
+        }
+
+        [Fact]
+        public void DcLimitsUseSteppedTemperatureWithoutOtherParameters()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - DC limits from temperature",
+                "V1 in 0 0",
+                "R1 in 0 1k",
+                ".STEP TEMP LIST 10 20",
+                ".DC V1 0 {TEMP} 10",
+                ".PRINT DC V(in)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(new[] { 10.0, 20.0 }, model.Prints.Select(p => p.Rows.Last().Columns[0]));
         }
 
         [Fact]

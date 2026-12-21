@@ -15,8 +15,6 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
     /// </summary>
     public class NoiseControl : SimulationControl
     {
-        private IEnumerable<double> _sweep;
-
         public NoiseControl(IMapper<Exporter> mapper)
             : base(mapper)
         {
@@ -66,15 +64,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             }
 
             string type = statement.Parameters.Get(2).Value.ToLower();
-            var numberSteps = context.Evaluator.EvaluateDouble(statement.Parameters.Get(3));
-            var start = context.Evaluator.EvaluateDouble(statement.Parameters.Get(4));
-            var stop = context.Evaluator.EvaluateDouble(statement.Parameters.Get(5));
+            var evaluator = SimulationStatement.GetEvaluator(statement, context);
+            var numberSteps = evaluator.EvaluateDouble(statement.Parameters.Get(3));
+            var start = evaluator.EvaluateDouble(statement.Parameters.Get(4));
+            var stop = evaluator.EvaluateDouble(statement.Parameters.Get(5));
 
+            IEnumerable<double> sweep;
             switch (type)
             {
-                case "lin": _sweep = new LinearSweep(start, stop, (int)numberSteps); break;
-                case "oct": _sweep = new OctaveSweep(start, stop, (int)numberSteps); break;
-                case "dec": _sweep = new DecadeSweep(start, stop, (int)numberSteps); break;
+                case "lin": sweep = new LinearSweep(start, stop, (int)numberSteps); break;
+                case "oct": sweep = new OctaveSweep(start, stop, (int)numberSteps); break;
+                case "dec": sweep = new DecadeSweep(start, stop, (int)numberSteps); break;
                 default:
                     context.Result.ValidationResult.AddError(ValidationEntrySource.Reader, "LIN, DEC or OCT expected", statement.LineInfo);
                     return null;
@@ -95,13 +95,13 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
                                 var output = v.Elements[0].Value;
                                 var reference = v.Elements[1].Value;
                                 var input = statement.Parameters[1].Value;
-                                noise = new NoiseWithEvents(name, input, output, reference, _sweep);
+                                noise = new NoiseWithEvents(name, input, output, reference, sweep);
                             }
                             else if (bracket.Parameters[0] is SingleParameter s)
                             {
                                 var output = s.Value;
                                 var input = statement.Parameters[1].Value;
-                                noise = new NoiseWithEvents(name, input, output, _sweep);
+                                noise = new NoiseWithEvents(name, input, output, sweep);
                             }
 
                             break;

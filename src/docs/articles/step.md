@@ -44,6 +44,22 @@ To repeat the divider test at two supply voltages, add
 `.STEP V1 LIST 3 6`. The reader creates six simulations, one for each
 combination of resistance and voltage.
 
+## Sweep analysis limits
+
+You can use swept parameters in [.TRAN](tran.md) time settings,
+[.AC](ac.md) and [.NOISE](noise.md) frequency ranges and point counts,
+and [.DC](dc.md) sweep limits and increments. The reader evaluates these
+expressions for each combination of parameter values and temperature.
+
+```spice
+.PARAM tfin=3m
+.STEP PARAM tfin LIST 1m 2m
+.TRAN 1u {tfin}
+```
+
+The two transient runs stop at 1 ms and 2 ms. Removing `.STEP` restores
+the 3 ms default.
+
 ## Read each run
 
 In C#, execute every entry in `model.Simulations` and inspect
