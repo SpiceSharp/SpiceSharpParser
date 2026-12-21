@@ -16,6 +16,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
     {
         private readonly SpiceNetlistCaseSensitivitySettings _caseSettings;
         private readonly ConcurrentDictionary<string, EvaluationContext> _cache;
+        private readonly HashSet<string> _localParameters;
         private readonly SimulationEvaluationContexts _simulationEvaluationContexts;
         private ISimulationWithEvents _simulation;
 
@@ -35,6 +36,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             Parameters =
                 new Dictionary<string, Expression>(
                     StringComparerProvider.Get(caseSettings.IsParameterNameCaseSensitive));
+            _localParameters = new HashSet<string>(Parameters.Comparer);
             Arguments = new Dictionary<string, Expression>(
                 StringComparerProvider.Get(caseSettings.IsParameterNameCaseSensitive));
             Functions = new Dictionary<string, List<IFunction>>(
@@ -149,15 +151,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                 throw new ArgumentNullException(nameof(parameterName));
             }
 
-            var parameter = new ConstantExpression(value);
-            Parameters[parameterName] = parameter;
-
-            ExpressionRegistry.AddOrUpdate(parameterName, parameter);
-
-            foreach (var child in Children)
-            {
-                child.SetParameter(parameterName, value);
-            }
+            SetParameter(parameterName, null, new ConstantExpression(value));
         }
 
         public void SetParameter(string parameterName, double value, ISimulationWithEvents simulation)
@@ -184,15 +178,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                 throw new ArgumentNullException(nameof(parameterName));
             }
 
-            var parameter = new FunctionExpression(value);
-            Parameters[parameterName] = parameter;
-
-            ExpressionRegistry.AddOrUpdate(parameterName, parameter);
-
-            foreach (var child in Children)
-            {
-                child.SetParameter(parameterName, value);
-            }
+            SetParameter(parameterName, null, new FunctionExpression(value));
         }
 
         /// <summary>
@@ -223,9 +209,19 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                 throw new ArgumentNullException(nameof(parameters));
             }
 
-            foreach (var paramName in parameters)
+            foreach (var parameter in parameters)
             {
-                SetParameter(paramName.Key, paramName.Value);
+                // An instance argument such as gain={gain} forwards the parent's value,
+                // including later sweep updates, even when it replaces a default.
+                if (Parent != null && Parameters.Comparer.Equals(parameter.Key, parameter.Value?.Trim()))
+                {
+                    var value = Parent.Evaluator.EvaluateDouble(parameter.Key);
+                    ApplyParameter(parameter.Key, null, new ConstantExpression(value));
+                }
+                else
+                {
+                    SetParameter(parameter.Key, parameter.Value);
+                }
             }
         }
 
@@ -333,6 +329,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             {
                 context.Parameters.Add(parameter.Key, parameter.Value.Clone());
             }
+
+            context._localParameters.UnionWith(_localParameters);
 
             foreach (var child in Children)
             {
@@ -469,16 +467,29 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
         protected void SetParameter(string parameterName, string expression, Expression parameter)
         {
-            Parameters[parameterName] = parameter;
+            _localParameters.Add(parameterName);
+            ApplyParameter(parameterName, expression, parameter);
+        }
 
+        private void ApplyParameter(string parameterName, string expression, Expression parameter)
+        {
+            Parameters[parameterName] = parameter;
             ExpressionRegistry.AddOrUpdate(parameterName, parameter);
 
-            var expressionParameters = ExpressionFeaturesReader.GetParameters(expression, this, false).ToList();
-            ExpressionRegistry.AddOrUpdateParameterDependencies(parameterName, expressionParameters);
+            if (expression != null)
+            {
+                var expressionParameters = ExpressionFeaturesReader.GetParameters(expression, this, false).ToList();
+                ExpressionRegistry.AddOrUpdateParameterDependencies(parameterName, expressionParameters);
+            }
 
+            // Children copy all visible parameters, but a local declaration shadows
+            // updates from this scope for that child's entire subtree.
             foreach (var child in Children)
             {
-                child.SetParameter(parameterName, expression);
+                if (!child._localParameters.Contains(parameterName))
+                {
+                    child.ApplyParameter(parameterName, expression, parameter.Clone());
+                }
             }
         }
     }

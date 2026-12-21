@@ -64,6 +64,11 @@ calculated from simulation results.
   value, declare a default on the `.SUBCKT` line and override it on the
   `X` line.
 
+A global [`.STEP PARAM bottom LIST 3k 5k`](step.md) changes `bottom`
+wherever the circuit inherits it. In the [divider example](subckt.md#example),
+the local default of 1 kΩ and the instance override of 2 kΩ stay fixed.
+Use `bottom={bottom}` on the `X` line to pass the swept value into that instance.
+
 ## MNA View
 
 In modified nodal analysis (MNA), the solver builds equations from

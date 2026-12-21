@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using SpiceSharp.Components;
 using SpiceSharp.Entities;
@@ -293,14 +292,6 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             foreach (var instanceParameter in subCircuitParameters)
             {
                 result[instanceParameter.Name] = instanceParameter.Value;
-            }
-
-            foreach (var parameterName in result.Keys.ToList())
-            {
-                if (parameterName == result[parameterName])
-                {
-                    result[parameterName] = readingContext.EvaluationContext.Evaluator.EvaluateDouble(parameterName).ToString(CultureInfo.InvariantCulture);
-                }
             }
 
             return result;

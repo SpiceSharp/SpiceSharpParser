@@ -227,6 +227,74 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Fact]
+        public void StepParamPreservesSubcircuitDefaultsAndInstanceOverrides()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - global and local divider resistances",
+                ".PARAM bottom=4k",
+                ".SUBCKT divider P TAP N PARAMS: top=1k bottom=1k",
+                "R1 P TAP {top}",
+                "R2 TAP N {bottom}",
+                ".ENDS divider",
+                "V1 IN 0 6",
+                "X1 IN A 0 divider",
+                "X2 IN B 0 divider bottom=2k",
+                "X3 IN C 0 divider bottom={bottom}",
+                ".STEP PARAM BOTTOM LIST 3k 5k",
+                ".OP",
+                ".PRINT OP V(A) V(B) V(C)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            var first = Assert.Single(model.Prints[0].Rows);
+            var last = Assert.Single(model.Prints[1].Rows);
+            Assert.Equal(3, first.Columns[0], 12);
+            Assert.Equal(3, last.Columns[0], 12);
+            Assert.Equal(4, first.Columns[1], 12);
+            Assert.Equal(4, last.Columns[1], 12);
+            Assert.Equal(4.5, first.Columns[2], 12);
+            Assert.Equal(5, last.Columns[2], 12);
+        }
+
+        [Fact]
+        public void StepParamRespectsLocalParameterInheritedByNestedBehavioralSource()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - behavioral source inherits the nearest gain",
+                ".PARAM gain=5",
+                ".SUBCKT amplifier in out",
+                "B1 out 0 V={gain*V(in)}",
+                ".ENDS amplifier",
+                ".SUBCKT fixedGain in out",
+                ".PARAM gain=3",
+                "X1 in out amplifier",
+                ".ENDS fixedGain",
+                "V1 in 0 1",
+                "X1 in a fixedGain",
+                "X2 in b amplifier",
+                "R1 a 0 1k",
+                "R2 b 0 1k",
+                ".STEP PARAM gain LIST 1 2",
+                ".OP",
+                ".PRINT OP V(a) V(b)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            var first = Assert.Single(model.Prints[0].Rows);
+            var last = Assert.Single(model.Prints[1].Rows);
+            Assert.Equal(3, first.Columns[0], 12);
+            Assert.Equal(3, last.Columns[0], 12);
+            Assert.Equal(1, first.Columns[1], 12);
+            Assert.Equal(2, last.Columns[1], 12);
+        }
+
+        [Fact]
         public void StepParamSubcktParam()
         {
             var model = GetSpiceSharpModel(
