@@ -151,10 +151,13 @@ gain of about 29.76 V/V at 1 kHz. A 40 mV peak-to-peak input produces
 
 All triode presets use [Norman Koren's triode equation (4)](https://www.normankoren.com/Audio/Tubemodspice_article.html)
 with a [contact potential](https://www.normankoren.com/Audio/Tube_params.html)
-added to the grid voltage. The coefficients were fitted to typical operating
-points and plate curves from Philips, RCA and Western Electric datasheets.
-The table compares typical datasheet values with simulated values at each
-tube's standard Class A operating point.
+added to the grid voltage. For a plain-English, step-by-step walkthrough of how
+the model works and what each parameter controls, see
+[How the Koren tube model works](#how-the-koren-tube-model-works). The
+coefficients were fitted to typical operating points and plate curves from
+Philips, RCA and Western Electric datasheets. The table compares typical
+datasheet values with simulated values at each tube's standard Class A
+operating point.
 
 | Tube (equivalents) | Plate / grid bias | Plate current, typical / model | Transconductance, typical / model | Plate resistance, typical / model |
 | --- | ---: | ---: | ---: | ---: |
@@ -189,21 +192,43 @@ a dictionary of parameter names and SPICE values as the last argument.
 | `300B` | `MU=4.07 EX=1.23 KG1=573 KP=43.5 KVB=4000 VCT=-6.0` | `IG1=1m CGK=9.0p CGP=15p CPK=4.3p` |
 | `KOREN_TRIODE` | `MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 VCT=0` | `IG1=500u CGK=1.6p CGP=1.6p CPK=0.33p` |
 
-For voltages in volts and currents in amperes, the triode model evaluates
+For voltages in volts and currents in amperes, `KOREN_TRIODE` evaluates:
 
 ```text
-x  = KP * (1/MU + (Vgk + VCT) / sqrt(KVB + Vpk²))
-Ip = (2/KG1) * (max(Vpk, 0) * ln(1 + exp(x)) / KP)^EX
-Ig = IG1 * max(Vgk, 0)^1.5
+x   = KP * (1/MU + (Vgk + VCT) * (KVB + Vpk²)^(-0.5))
+sp  = ln(1 + exp(min(30, x))) + max(x - 30, 0)
+Ip  = (2/KG1) * (max(Vpk, 0) * sp / KP)^EX
+Ig  = IG1 * max(Vgk, 0)^1.5
 ```
 
-`MU` is a fitted coefficient. The local amplification factor depends on
-bias. Grid loading under positive drive is approximate. `IG1` sets the
-current at +1 V and can be set to zero. A 1 TΩ resistor from each of
-plate and grid to cathode supplies a DC path even in cutoff. The three
-fixed capacitances model coupling between electrodes. Add socket and
-wiring capacitance separately. The models omit heater behavior, coupling
-between sections, tube noise, aging and thermal limits.
+How the updated triode formulation works in `SpiceSharpParser`:
+
+- **Cathode-referenced helper node (`BX X K`):** The intermediate variable `x` is
+  computed on an internal voltage source `BX X K` using the explicit reciprocal
+  power `(KVB + Vpk²)^(-0.5)` rather than division by `sqrt(...)`. This keeps
+  `SpiceSharpBehavioral` symbolic partial derivatives with respect to `Vpk`,
+  `Vgk`, and moving cathodes (`K`) exact for `.AC` small-signal and Newton
+  iterations.
+- **Overflow-safe, tie-continuous softplus (`sp`):** For `x > 30`,
+  `ln(1 + exp(x))` equals `x` to IEEE-754 double precision (`exp(-30) ≈ 9.4e-14`),
+  so splicing at `30` prevents `exp(x)` overflow under heavy positive-grid
+  overdrive. Placing the constant `30` **first** in `min(30, V(X,K))` ensures
+  that at the exact tie `V(X,K) = 30`, `min` selects the active `V(X,K)` branch
+  (derivative `1`) while `max(V(X,K) - 30, 0)` selects `0` (derivative `0`),
+  preventing a zero-derivative Jacobian hole (`0 + 0 = 0`).
+- **Reverse blocking, grid conduction, and DC connectivity:** `max(Vpk, 0)`
+  blocks reverse plate current when `Vpk <= 0`. `IG1 * max(Vgk, 0)^1.5` models
+  smooth positive-grid current onset (`IG1` is the current at `+1 V` and can be
+  set to `0`). `1 TΩ` resistors (`RPK`, `RGK`) provide DC paths in deep cutoff,
+  and `CGK`, `CGP`, `CPK` model fixed interelectrode capacitances (add socket
+  and wiring capacitance separately).
+- **Wrapper presets, `.STEP PARAM`, and multiplicity:** Each named triode
+  (`ECC83`, `300B`, etc.) wraps `KOREN_TRIODE` via caller-scoped instance
+  parameters, so parameter overrides, expressions (such as `KG1={KG1*2}`),
+  `.STEP PARAM` sweeps, and parallel multipliers (`M=2`) propagate cleanly into
+  the inner core. `MU` is a fitted Koren coefficient (the local amplification
+  factor varies with bias), and the model omits heater behavior, section-to-section
+  coupling, noise, aging, and thermal limits.
 
 ### Vacuum pentodes and beam tetrodes
 
@@ -229,7 +254,7 @@ X1 p s g 0 EL34
 .END
 ```
 
-Expect about −100.5 mA through `VP` and −14.97 mA through `VS`. In C#, add
+Expect about −99.3 mA through `VP` and −14.79 mA through `VS`. In C#, add
 power tubes with the matching helpers:
 
 ```csharp
@@ -252,28 +277,63 @@ voltage at 249.9 V, the cathode at 7.28 V and the idle plate current at
 
 #### Pentode model and accuracy
 
-All five power tubes share `KOREN_PENTODE`, which implements Norman Koren's
-pentode equations with a contact potential `VCT`, an overflow-safe softplus
-transition, and a non-singular screen-voltage denominator:
+All five power tubes share `KOREN_PENTODE`, which adapts Norman Koren's
+pentode equations with a low-screen-voltage contact-potential roll-off, an
+overflow-safe and tie-continuous softplus transition, and non-singular
+denominators (see [How the Koren tube model works](#how-the-koren-tube-model-works)
+for a plain-English walkthrough):
 
 ```text
-x   = KP * (1/MU + (Vg1k + VCT) / sqrt(1 + Vg2k²))
-E1  = max(Vg2k, 0) * ln(1 + exp(x)) / KP
-Ip  = (2/KG1) * E1^EX * atan(max(Vpk, 0) / KVB)
-Ig2 = (1/KG2) * E1^EX
+x   = KP * (1/MU + Vg1k * (1 + Vg2k²)^(-0.5) + VCT * Vg2k * (1 + KVB² + Vg2k²)^(-1))
+sp  = ln(1 + exp(min(30, x))) + max(x - 30, 0)
+E1  = max(Vg2k, 0) * sp / KP
+Ip  = (2/KG1) * max(E1, 0)^EX * atan(max(Vpk, 0) / KVB)
+Ig2 = (1/KG2) * max(E1, 0)^EX
 Ig1 = IG1 * max(Vg1k, 0)^1.5
 ```
+
+How the updated pentode formulation works:
+
+- **Split screen-voltage terms for `Vg1k` and `VCT`:** In textbook Koren
+  pentode equations, `(Vg1k + VCT) / Vg2k` diverges as `Vg2k -> 0`. Replacing
+  the denominator with `sqrt(1 + Vg2k²)` alone prevents division by zero, but
+  makes `VCT / sqrt(1 + Vg2k²)` dominate `1/MU` and `Vg1k` at low screen
+  voltages (`0.5–15 V`) — causing spurious below-cutoff conduction when
+  `VCT > 0` (`EL34`, `6L6GC`) and a zero-bias dead zone when `VCT < 0`
+  (`6V6GT`, `EL84`). Splitting the contact potential into
+  `VCT * Vg2k / (1 + KVB² + Vg2k²)` solves both:
+  - At normal screen supplies (`Vg2k >> KVB`, e.g. `180–400 V`),
+    `Vg2k / (1 + KVB² + Vg2k²) -> 1 / Vg2k`, preserving Koren's bias shift and
+    keeping all five power tubes within `≤ 1.8%` of their 250 V datasheet specs.
+  - As `Vg2k -> 0+`, the `VCT` term rolls off smoothly as `O(Vg2k) -> 0` while
+    `1 + KVB² + Vg2k²` remains strictly positive even if `KVB = 0`. Negative
+    `Vg1k` therefore stays cleanly cut off at low `Vg2k`, and `Vg1k = 0`
+    conducts smoothly and monotonically down to `0+ V` with no dead zone.
+- **Helper stages and tie-continuous softplus (`BX`, `BE1`):** `BX X K` uses
+  separate reciprocal powers (`**(-0.5)` and `**(-1)`) and `BE1 E1 K` uses
+  `min(30, V(X,K))` + `max(V(X,K) - 30, 0)` so `SpiceSharpBehavioral` computes
+  exact, continuous `.AC` and Newton derivatives with respect to `Vg1k`, `Vg2k`,
+  and `Vpk` across `X = 30`, overdrive, and triode-strapped (`G2 = P`) or
+  ultra-linear operation.
+- **Plate knee, screen current, and leakage:** `atan(max(Vpk, 0) / KVB)` shapes
+  the pentode knee and plate resistance `rp` while blocking reverse plate
+  current for `Vpk <= 0`. `BSCREEN` scales with `E1^EX / KG2`, `BGRID` models
+  positive control-grid loading (`IG1 * max(Vg1k, 0)^1.5`), and `1 TΩ`
+  resistors (`RPK`, `RG2K`, `RG1K`) preserve DC connectivity in cutoff.
+  Overriding parameters on wrapped presets (`EL34`, `EL84`, etc.), `.STEP PARAM`
+  sweeps, and parallel multiplicity (`M=2`) propagate cleanly into
+  `KOREN_PENTODE`.
 
 The table compares typical manufacturer datasheet values (Mullard/Philips,
 RCA and GEC) with simulated values at `Va = Vg2 = 250 V`.
 
 | Tube (equivalents) | Grid bias | Plate current, typical / model | Screen current, typical / model | Transconductance, typical / model | Plate resistance, typical / model |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `EL84` (6BQ5) | −7.3 V | 48.0 / 48.14 mA | 5.50 / 5.52 mA | 11.3 / 11.31 mS | 38.0 / 37.9 kΩ |
-| `EL34` (6CA7) | −13.5 V | 100 / 100.5 mA | 14.9 / 14.97 mA | 11.0 / 11.03 mS | 15.0 / 14.9 kΩ |
-| `6L6GC` | −14 V | 72.0 / 72.38 mA | 5.00 / 4.98 mA | 6.00 / 5.91 mS | 22.5 / 22.6 kΩ |
-| `6V6GT` | −12.5 V | 45.0 / 45.56 mA | 4.50 / 4.51 mA | 4.10 / 4.09 mS | 50.0 / 49.8 kΩ |
-| `KT88` (6550) | −15 V | 140 / 140.3 mA | 3.00 / 3.01 mA | 11.5 / 11.51 mS | 12.0 / 12.0 kΩ |
+| `EL84` (6BQ5) | −7.3 V | 48.0 / 48.21 mA | 5.50 / 5.53 mA | 11.3 / 11.32 mS | 38.0 / 37.8 kΩ |
+| `EL34` (6CA7) | −13.5 V | 100 / 99.29 mA | 14.9 / 14.79 mA | 11.0 / 10.99 mS | 15.0 / 15.1 kΩ |
+| `6L6GC` | −14 V | 72.0 / 71.77 mA | 5.00 / 4.94 mA | 6.00 / 5.89 mS | 22.5 / 22.8 kΩ |
+| `6V6GT` | −12.5 V | 45.0 / 45.69 mA | 4.50 / 4.53 mA | 4.10 / 4.09 mS | 50.0 / 49.7 kΩ |
+| `KT88` (6550) | −15 V | 140 / 140.2 mA | 3.00 / 3.01 mA | 11.5 / 11.51 mS | 12.0 / 12.0 kΩ |
 
 ![Plate characteristic families at a 250 V screen supply for all five built-in power pentodes and beam tetrodes with orange markers at each datasheet operating point, plus a pentode versus triode-strapped comparison for the EL34.](../figures/pentode-curves-plot.svg)
 
@@ -286,11 +346,151 @@ RCA and GEC) with simulated values at `Va = Vg2 = 250 V`.
 | `KT88` | `MU=8.0 EX=1.345 KG1=832 KG2=14244 KP=89 KVB=52.9 VCT=0.08` | `IG1=2m CGK=16p CGP=1.2p CPK=12p` |
 | `KOREN_PENTODE` | `MU=10.8 EX=1.296 KG1=650 KG2=1629 KP=114 KVB=58.9 VCT=2.1` | `IG1=1m CGK=15p CGP=1.1p CPK=8p` |
 
-As in Koren's standard pentode formulation, screen current `Ig2` depends on
-`Vg2k` and `Vg1k` but does not rise when `Vpk` drops below the knee, and the
-model omits secondary-emission kinks, heater behavior, tube noise, aging and
-thermal limits. 1 TΩ resistors from plate, screen grid and control grid to
-cathode ensure DC connectivity in cutoff.
+**Model boundaries:** As in Koren's standard pentode formulation, screen
+current `Ig2` depends on `Vg2k` and `Vg1k` and does not surge when `Vpk` drops
+below the plate knee; `KVB` governs both knee sharpness and high-voltage plate
+slope via `atan(Vpk / KVB)`; and `KOREN_PENTODE` models `CGK`, `CGP`, and `CPK`
+without separate `C(G1,G2)` or `C(P,G2)` capacitances (so triode-strapped
+Miller capacitance stays at `CGP` unless external `G1–G2` capacitance is
+added). Secondary-emission kinks, heater behavior, tube noise, aging, and
+thermal limits are omitted.
+
+### How the Koren tube model works
+
+The formulas in [`standard-analog.lib`](../../SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib)
+look intimidating at first glance, but the idea underneath is only a few simple
+steps.
+
+#### 1. Start with the 1930s textbook tube
+
+Think of a vacuum triode as an electron faucet from the hot **cathode (`K`)**
+to the positive **plate (`P`)**, with a wire-mesh **grid (`G`)** sitting very
+close to the cathode:
+
+- Raising the plate voltage (`Vpk`) **pulls** electrons across.
+- Making the grid negative (`Vgk < 0`) **pushes** electrons back.
+- Because the grid is much closer to the cathode than the plate is, `1 V` on the
+  grid has **`MU` times more leverage** than `1 V` on the plate (for an
+  `ECC83`, `MU ≈ 100`, so `−1 V` on the grid offsets `+100 V` on the plate).
+
+The classic 1930s Child–Langmuir equation captures this in two lines:
+
+```text
+E1 = Vpk / MU + Vgk        (effective control voltage)
+Ip = k * max(E1, 0)^1.5    (plate current)
+```
+
+That two-line model gets the basic physics right, but it has two problems in
+SPICE: `max(E1, 0)` slams into a **sharp corner** at cutoff (real tubes curve
+smoothly to zero, and Newton solvers struggle with sudden slope jumps), and
+real tubes bend more gently at low plate voltage with exponents other than
+exactly `1.5`.
+
+#### 2. How `KOREN_TRIODE` smooths it (3 steps)
+
+Norman Koren kept the same structure (`E1` → power law → `Ip`) and only changed
+how `E1` is computed so the cutoff corner is smooth and matches real datasheets:
+
+1. **Compute an "ON / OFF score" `x` (`BX X K`):**
+   Take `Vpk / MU + Vgk`, factor out `Vpk` to get `Vpk * (1/MU + Vgk / Vpk)`,
+   and make three small tweaks inside the parentheses:
+   - Add a tiny voltage offset `VCT` to `Vgk` ("contact potential") to slide
+     the whole curve family slightly left or right.
+   - Replace `Vpk` in the denominator with `sqrt(KVB + Vpk²)` so it never
+     divides by zero at `Vpk = 0` and gently bends the low-voltage curves.
+   - Multiply by `KP`, a cutoff-sharpness knob.
+
+   This gives `x = KP * (1/MU + (Vgk + VCT) / sqrt(KVB + Vpk²))`.
+   Big positive `x` means **clearly ON**; `x ≈ 0` is the **cutoff knee**;
+   negative `x` means **OFF**.
+
+2. **Round the cutoff corner with Softplus (`ln(1 + exp(x))`):**
+   The function `sp(x) = ln(1 + exp(x))` is simply a smooth version of
+   `max(x, 0)`:
+   - For large positive `x`, `sp(x) ≈ x`.
+   - At `x = 0`, `sp(0) = 0.693` (rounded corner instead of a hard brick wall).
+   - For negative `x`, `sp(x)` fades smoothly toward `0` and never goes negative.
+
+   Multiplying back by `Vpk / KP` gives `E1 = (Vpk / KP) * sp(x)`. When the
+   tube is clearly ON, `sp(x) ≈ x`, so the two `KP`s cancel and `E1` reduces
+   right back to the textbook `Vpk / MU + Vgk + VCT`. That means `KP` barely
+   changes the ON region — it mainly controls how sharp or soft the cutoff bend
+   is.
+
+3. **Turn `E1` into current (`BPLATE`), plus grid diode and capacitances:**
+   - `Ip = (2 / KG1) * E1^EX`, with `max(Vpk, 0)` so current never flows
+     backwards when `Vpk <= 0`. Larger `KG1` means **less** current (the `2`
+     is kept from Koren's original `PWR + PWRS` SPICE syntax so published `KG1`
+     values drop straight in).
+   - `BGRID` models the grid acting like a small diode (`IG1 * Vgk^1.5`) only
+     when driven positive (`Vgk > 0`).
+   - `RPK` and `RGK` (`1 TΩ`) prevent floating-node errors when the tube is cut
+     off, and `CGK`, `CGP`, `CPK` are the physical metal-to-metal capacitances.
+
+#### 3. Concrete numbers: tracing `ECC83` by hand
+
+Using `ECC83` (`MU=105.6`, `EX=1.356`, `KG1=1381`, `KP=665`, `KVB=3288`,
+`VCT=0.421`) at its datasheet operating point `Vpk = 250 V`, `Vgk = −2 V`:
+
+1. `sqrt(3288 + 250²) = 256.5 V` (just a slightly softened `250 V`).
+2. `x = 665 * (1/105.6 + (−2 + 0.421) / 256.5) = +2.20` (positive → ON).
+3. `sp = ln(1 + exp(2.20)) = 2.31` (just above `2.20`).
+4. `E1 = 250 * 2.31 / 665 = 0.868 V` (close to the textbook `250/105.6 − 2 + 0.421 = 0.788 V`, slightly smoothed).
+5. `Ip = (2 / 1381) * 0.868^1.356 = 1.195 mA` (Philips datasheet: `1.20 mA`).
+
+Push the grid down to `Vgk = −4 V` and `x` drops to `−2.98`, `sp` shrinks to
+`0.0495`, `E1 = 0.0186 V`, and `Ip = 6.5 µA` — a smooth cutoff tail instead of
+a sudden zero.
+
+#### 4. How `KOREN_PENTODE` adds a screen grid (2 extra ideas)
+
+A pentode adds a **screen grid (`G2`)** held at a steady positive voltage (such
+as `+250 V`) between the control grid (`G1`) and the plate (`P`):
+
+1. **The screen replaces the plate as the electron accelerator:** Because `G2`
+   shields the cathode from the plate, `BX` and `BE1` use `Vg2k` instead of
+   `Vpk`. (This is why wiring `G2` to `P` automatically turns a pentode into a
+   triode.) The contact potential `VCT` is split into
+   `VCT * Vg2k / (1 + KVB² + Vg2k²)` so it matches `VCT / Vg2k` at normal
+   screen voltages (`180–400 V`) and smoothly fades to `0` near `Vg2k = 0 V`.
+2. **The plate collects electrons through an `atan` knee, and the screen takes
+   a fixed slice:**
+   - `BPLATE` multiplies `(2 / KG1) * E1^EX` by `atan(Vpk / KVB)`. When
+     `Vpk >> KVB`, `atan(...)` flattens near `π/2 ≈ 1.57`, giving the flat,
+     high-resistance pentode curves. When `Vpk` drops below `KVB` (the knee),
+     `atan` drops smoothly toward `0`.
+   - `BSCREEN` intercepts `(1 / KG2) * E1^EX` of the stream.
+
+For `EL34` at `Vpk = 250 V`, `Vg2k = 250 V`, `Vg1k = −13.5 V`: `x = +5.31`,
+`E1 = 11.65 V`, `atan(250 / 58.9) = 1.339` (~85% of the `π/2` ceiling), giving
+`Ip = 99.3 mA` and `Ig2 = 14.8 mA` (Mullard datasheet: `100 mA` and `14.9 mA`).
+
+#### 5. Why the SPICE netlist has a few extra tricks
+
+Two expressions in `standard-analog.lib` exist purely to keep SPICE
+numerically bulletproof:
+
+- `**(-0.5)` instead of `/ sqrt(...)`: keeps `SpiceSharpBehavioral`'s symbolic
+  partial derivatives exact for `.AC` analysis and Newton convergence.
+- `ln(1 + exp(min(30, x))) + max(x - 30, 0)`: prevents `exp(x)` from
+  overflowing to `Infinity` under heavy positive-grid overdrive. Above `x = 30`,
+  `ln(1 + exp(x))` already equals `x` to 13+ digits, so it switches to a
+  straight line; placing `30` first in `min(30, x)` keeps the derivative equal
+  to `1` even right on the `x = 30` boundary.
+
+#### 6. Parameter cheat sheet
+
+| Parameter | Plain-English meaning | Effect of increasing it |
+| --- | --- | --- |
+| `MU` | Grid leverage (amplification factor) | More voltage gain; smaller grid swing needed for the same plate change |
+| `KG1` | Overall plate-current divider | **Less** plate current across the whole graph |
+| `KG2` | Screen-current divider *(pentode only)* | **Less** screen current |
+| `EX` | Power-law exponent (near `1.5`) | Steeper curve rise as effective voltage increases |
+| `KP` | Cutoff-knee sharpness | Sharper cutoff bend (smaller `KP` = softer, longer cutoff tail) |
+| `KVB` | Low-voltage curve bend / pentode knee | Triode: softer low-`Vpk` curves; pentode: higher knee voltage and lower plate resistance `rp` |
+| `VCT` | Small grid-voltage offset (contact potential) | Shifts curves slightly more ON (`VCT > 0`) or more OFF (`VCT < 0`) |
+| `IG1` | Positive-grid diode current at `Vgk = +1 V` | More grid current when overdriven (`Vgk > 0`); `0` disables it |
+| `CGK`, `CGP`, `CPK` | Physical interelectrode capacitances | Lower high-frequency bandwidth (especially `CGP` via Miller effect) |
 
 ## Parameters and Defaults
 

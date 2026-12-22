@@ -87,12 +87,15 @@ Putting the built-in triodes on shared axes highlights their design roles:
 
 ## Power Pentodes and Beam Tetrodes
 
-All five power tubes share `KOREN_PENTODE` (`P, G2, G1, K`):
+All five power tubes share `KOREN_PENTODE` (`P, G2, G1, K`) — see
+[Pentode model and accuracy](analog-subcircuits.md#pentode-model-and-accuracy)
+for the updated Koren equations (split low-`Vg2` contact-potential roll-off and
+tie-continuous softplus transition):
 
 - **Plate and screen currents ($I_a$, $I_{g2}$ vs. $V_{g1}$):** Screen current
   tracks the same space-charge law as plate current at each tube's datasheet
-  ratio (`EL34`: $100\text{ mA}$ plate / $14.97\text{ mA}$ screen; `EL84`:
-  $48.1\text{ mA}$ / $5.52\text{ mA}$ at $V_a = V_{g2} = 250\text{ V}$).
+  ratio (`EL34`: $99.3\text{ mA}$ plate / $14.79\text{ mA}$ screen; `EL84`:
+  $48.2\text{ mA}$ / $5.53\text{ mA}$ at $V_a = V_{g2} = 250\text{ V}$).
 - **Screen-voltage scaling:** Varying $V_{g2}$ from $150\text{ V}$ to
   $300\text{ V}$ on `EL34` at fixed $V_{g1} = -13.5\text{ V}$ scales plate
   current dramatically while keeping the flat pentode slope above the knee.

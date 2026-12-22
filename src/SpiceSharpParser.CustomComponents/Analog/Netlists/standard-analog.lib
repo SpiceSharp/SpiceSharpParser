@@ -54,8 +54,9 @@ COUT OUT COM {COUT}
 .SUBCKT KOREN_TRIODE P G K PARAMS: MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 VCT=0 IG1=500u CGK=1.6p CGP=1.6p CPK=0.33p
 * Keep the reciprocal separate so SpiceSharpBehavioral 3.2.0 differentiates Vpk correctly.
 BX X K V={KP*(1/MU+(V(G,K)+VCT)*(KVB+V(P,K)*V(P,K))**(-0.5))}
-* Above 30, log(1+exp(x)) is x to working precision. Avoid overflow on overdrive.
-BPLATE P K I={2/KG1*(max(V(P,K),0)/KP*(log(1+exp(min(V(X,K),30)))+max(V(X,K)-30,0)))**EX}
+* Above 30, log(1+exp(x)) is x to working precision. Put 30 first in min() so
+* the tie at V(X,K)=30 keeps derivative 1 instead of collapsing to 0.
+BPLATE P K I={2/KG1*(max(V(P,K),0)/KP*(log(1+exp(min(30,V(X,K))))+max(V(X,K)-30,0)))**EX}
 * IG1 is the approximate grid current at +1 V. Leakage paths provide DC connectivity.
 BGRID G K I={IG1*max(V(G,K),0)**1.5}
 RPK P K 1T
@@ -103,9 +104,10 @@ XSECTION P G K KOREN_TRIODE MU={MU} EX={EX} KG1={KG1} KP={KP} KVB={KVB} VCT={VCT
 * One pentode or beam-tetrode section, plate / screen / control grid / cathode.
 * Koren pentode model with contact potential and overflow-safe log-exp transition.
 .SUBCKT KOREN_PENTODE P G2 G1 K PARAMS: MU=10.8 EX=1.296 KG1=650 KG2=1629 KP=114 KVB=58.9 VCT=2.1 IG1=1m CGK=15p CGP=1.1p CPK=8p
-* Keep the reciprocal separate so SpiceSharpBehavioral 3.2.0 differentiates Vg2k correctly.
-BX X K V={KP*(1/MU+(V(G1,K)+VCT)*(1+V(G2,K)*V(G2,K))**(-0.5))}
-BE1 E1 K V={max(V(G2,K),0)/KP*(log(1+exp(min(V(X,K),30)))+max(V(X,K)-30,0))}
+* Keep reciprocals separate so SpiceSharpBehavioral 3.2.0 differentiates Vg2k correctly.
+* Roll VCT off smoothly via Vg2k/(1+KVB^2+Vg2k^2) so low Vg2k stays cutoff-clean (VCT>0) and dead-zone-free (VCT<0).
+BX X K V={KP*(1/MU+V(G1,K)*(1+V(G2,K)*V(G2,K))**(-0.5)+VCT*V(G2,K)*(1+KVB*KVB+V(G2,K)*V(G2,K))**(-1))}
+BE1 E1 K V={max(V(G2,K),0)/KP*(log(1+exp(min(30,V(X,K))))+max(V(X,K)-30,0))}
 BPLATE P K I={2/KG1*max(V(E1,K),0)**EX*atan(max(V(P,K),0)/KVB)}
 BSCREEN G2 K I={1/KG2*max(V(E1,K),0)**EX}
 BGRID G1 K I={IG1*max(V(G1,K),0)**1.5}

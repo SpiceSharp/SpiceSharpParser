@@ -293,6 +293,32 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
+        public void OverdriveSoftplusBoundary_PreservesExactSmallSignalDerivativeAtX30()
+        {
+            double vgAtX30 = (((30.0 / 665.0) - (1.0 / 105.6)) * Math.Sqrt(3288.0 + (100.0 * 100.0))) - 0.421;
+            double MeasureGm(double vg)
+            {
+                var model = SpiceNetlistTestHelper.ParseAndRead(
+                    "ECC83 X=30 boundary gm check",
+                    "VP p 0 100",
+                    FormattableString.Invariant($"VG g 0 DC {vg:R} AC 1"),
+                    ".AC LIN 2 1 2",
+                    ".MEAS AC gm FIND IR(VP) AT=1",
+                    ".END");
+                AnalogSubcircuitLibrary.LoadBuiltIn().AddEcc83(model.Circuit, "X1", "p", "g", "0");
+                SpiceSimulationTestHelper.RunSimulations(model);
+                return -SpiceNetlistAssertions.AssertMeasurementSuccess(model, "gm").Value;
+            }
+
+            double gmBelow = MeasureGm(vgAtX30 - 1e-6);
+            double gmExact = MeasureGm(vgAtX30);
+            double gmAbove = MeasureGm(vgAtX30 + 1e-6);
+
+            Assert.InRange(gmExact, gmBelow * 0.999, gmAbove * 1.001);
+            Assert.True(gmExact > 2.5e-3, $"Expected continuous gm at X=30, got {gmExact:E4} S.");
+        }
+
+        [Fact]
         public void Example_DrivesCathodeFollowerFromCommonCathodeStage()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);

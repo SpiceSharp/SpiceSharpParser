@@ -1,4 +1,4 @@
-﻿using SpiceSharpBehavioral.Builders.Direct;
+using SpiceSharpBehavioral.Builders.Direct;
 using SpiceSharpBehavioral.Parsers.Nodes;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.Common.Evaluation;

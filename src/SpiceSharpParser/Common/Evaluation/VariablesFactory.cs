@@ -1,4 +1,4 @@
-﻿using SpiceSharpBehavioral.Builders.Direct;
+using SpiceSharpBehavioral.Builders.Direct;
 using SpiceSharpParser.Common.Evaluation.Expressions;
 using SpiceSharpParser.Lexers.Expressions;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation;

@@ -282,6 +282,91 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
+        public void OverdriveSoftplusBoundary_PreservesExactSmallSignalDerivativesAtX30()
+        {
+            (double gm, double g2m) MeasureAt(double vg1)
+            {
+                var model = SpiceNetlistTestHelper.ParseAndRead(
+                    "KOREN_PENTODE X=30 boundary check",
+                    "VP p 0 250",
+                    "VS s 0 250",
+                    FormattableString.Invariant($"VG g 0 DC {vg1:R} AC 1"),
+                    ".AC LIN 2 1 2",
+                    ".MEAS AC gm FIND IR(VP) AT=1",
+                    ".MEAS AC g2m FIND IR(VS) AT=1",
+                    ".END");
+                AnalogSubcircuitLibrary.LoadBuiltIn().Library.AddInstance(
+                    model.Circuit,
+                    "KOREN_PENTODE",
+                    "X1",
+                    new[] { "p", "s", "g", "0" },
+                    new Dictionary<string, string>
+                    {
+                        ["MU"] = "10",
+                        ["KP"] = "300",
+                        ["VCT"] = "0",
+                    });
+                SpiceSimulationTestHelper.RunSimulations(model);
+                return (
+                    -SpiceNetlistAssertions.AssertMeasurementSuccess(model, "gm").Value,
+                    -SpiceNetlistAssertions.AssertMeasurementSuccess(model, "g2m").Value);
+            }
+
+            var below = MeasureAt(-1e-6);
+            var exact = MeasureAt(0.0);
+            var above = MeasureAt(1e-6);
+
+            Assert.InRange(exact.gm, below.gm * 0.999, above.gm * 1.001);
+            Assert.InRange(exact.g2m, below.g2m * 0.999, above.g2m * 1.001);
+            Assert.True(exact.gm > 10e-3);
+            Assert.True(exact.g2m > 1.5e-3);
+        }
+
+        [Fact]
+        public void LowScreenVoltage_EliminatesPositiveVctConductionAndNegativeVctDeadZone()
+        {
+            var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+            double MeasureIa(string tube, double vg2, double vg1)
+            {
+                var circuit = new Circuit(
+                    new VoltageSource("VP", "p", "0", 250),
+                    new VoltageSource("VS", "s", "0", vg2),
+                    new VoltageSource("VG", "g", "0", vg1));
+                AddPentode(analog, circuit, tube, "X1", "p", "s", "g", "0");
+                var op = new OP("op");
+                var current = new RealCurrentExport(op, "VP");
+                double ia = double.NaN;
+                foreach (int unused in op.Run(circuit))
+                {
+                    ia = -current.Value;
+                }
+
+                return ia;
+            }
+
+            // Positive-VCT tubes (EL34, 6L6GC) must stay cut off at Vg1=-1 V when Vg2 < MU*|Vg1|,
+            // and must not exhibit unphysical multi-mA conduction at Vg2=1 V, Vg1=0 V.
+            foreach (string tube in new[] { "EL34", "6L6GC" })
+            {
+                Assert.True(MeasureIa(tube, 1.0, -1.0) < 1e-5, $"{tube} should be cut off at Vg2=1 V, Vg1=-1 V.");
+                Assert.True(MeasureIa(tube, 5.0, -1.0) < 5e-5, $"{tube} should be cut off at Vg2=5 V, Vg1=-1 V.");
+                Assert.InRange(MeasureIa(tube, 1.0, 0.0), 1e-5, 0.5e-3);
+            }
+
+            // Negative-VCT tubes (6V6GT, EL84) must conduct smoothly at Vg1=0 V without a low-Vg2 dead zone.
+            foreach (string tube in new[] { "6V6GT", "EL84" })
+            {
+                double i05 = MeasureIa(tube, 0.5, 0.0);
+                double i1 = MeasureIa(tube, 1.0, 0.0);
+                double i5 = MeasureIa(tube, 5.0, 0.0);
+                double i10 = MeasureIa(tube, 10.0, 0.0);
+                Assert.True(i05 > 20e-6, $"{tube} should conduct at Vg2=0.5 V, Vg1=0 V, got {i05:E3} A.");
+                Assert.True(i1 > i05 && i5 > i1 && i10 > i5, $"{tube} Ia(Vg2) must increase monotonically at Vg1=0 V.");
+                Assert.True(i5 > 0.5e-3, $"{tube} should exceed 0.5 mA at Vg2=5 V, Vg1=0 V, got {i5:E3} A.");
+            }
+        }
+
+        [Fact]
         public void Example_DrivesSingleEndedEl84OutputStageFromEcc83Preamp()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
