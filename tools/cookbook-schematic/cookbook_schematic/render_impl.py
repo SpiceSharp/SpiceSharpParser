@@ -8,7 +8,7 @@ import schemdraw
 import schemdraw.elements as elm
 import schemdraw.logic as logic
 from schemdraw.elements import Element2Term
-from schemdraw.segments import Segment
+from schemdraw.segments import Segment, SegmentCircle
 
 from .errors import LayoutError
 from .model import ElementLayout, Point, SchematicLayout, TextLayout, Theme
@@ -41,9 +41,86 @@ class FunctionalBlock(Element2Term):
         )
 
 
+class VacuumTriode(Element2Term):
+    """Vacuum triode symbol (cathode at start, plate at end, grid lead on left/+y)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        gap = (math.nan, math.nan)
+        # First segment must span start (0, 0) to end (1.60, 0) for Element2Term anchors
+        self.segments.append(
+            Segment(
+                [
+                    (0.0, 0.0), (0.38, 0.0), gap,
+                    (0.30, -0.28), (0.38, -0.22), (0.38, 0.22), (0.30, 0.28), gap,
+                    (1.20, -0.34), (1.20, 0.34), gap,
+                    (1.20, 0.0), (1.60, 0.0),
+                ]
+            )
+        )
+        # Control grid lead (+y = left when pointing up) + dashed grid bars
+        gx = 0.80
+        self.segments.append(
+            Segment(
+                [
+                    (gx, 0.90), (gx, 0.42), gap,
+                    (gx, 0.34), (gx, 0.14), gap,
+                    (gx, 0.06), (gx, -0.14), gap,
+                    (gx, -0.22), (gx, -0.36),
+                ]
+            )
+        )
+        self.segments.append(SegmentCircle((0.8, 0.0), 0.68))
+
+
+class VacuumPentode(Element2Term):
+    """Vacuum pentode/beam-tetrode symbol (cathode start, plate end, G1 left/+y, G2 right/-y)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        gap = (math.nan, math.nan)
+        self.segments.append(
+            Segment(
+                [
+                    (0.0, 0.0), (0.34, 0.0), gap,
+                    (0.26, -0.28), (0.34, -0.22), (0.34, 0.22), (0.26, 0.28), gap,
+                    (1.26, -0.34), (1.26, 0.34), gap,
+                    (1.26, 0.0), (1.60, 0.0),
+                ]
+            )
+        )
+        # Control grid G1 (+y = left when pointing up)
+        g1 = 0.66
+        self.segments.append(
+            Segment(
+                [
+                    (g1, 0.90), (g1, 0.42), gap,
+                    (g1, 0.34), (g1, 0.14), gap,
+                    (g1, 0.06), (g1, -0.14), gap,
+                    (g1, -0.22), (g1, -0.36),
+                ]
+            )
+        )
+        # Screen grid G2 (-y = right when pointing up)
+        g2 = 0.96
+        self.segments.append(
+            Segment(
+                [
+                    (g2, -0.90), (g2, -0.42), gap,
+                    (g2, -0.34), (g2, -0.14), gap,
+                    (g2, -0.06), (g2, 0.14), gap,
+                    (g2, 0.22), (g2, 0.36),
+                ]
+            )
+        )
+        self.segments.append(SegmentCircle((0.8, 0.0), 0.68))
+
+
 _ELEMENT_FACTORIES: dict[str, Callable[[], elm.Element]] = {
     "bjt-npn": elm.BjtNpn2,
     "bjt-pnp": elm.BjtPnp2,
+    "triode": VacuumTriode,
+    "pentode": VacuumPentode,
     "resistor": elm.Resistor,
     "resistor-iec": elm.ResistorIEC,
     "capacitor": elm.Capacitor,

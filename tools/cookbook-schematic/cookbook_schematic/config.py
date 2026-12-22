@@ -44,6 +44,8 @@ ELEMENT_KINDS = frozenset(
         "fuse",
         "buffer",
         "block",
+        "triode",
+        "pentode",
     }
 )
 LABEL_LOCATIONS = frozenset({"top", "bottom", "left", "right", "center"})

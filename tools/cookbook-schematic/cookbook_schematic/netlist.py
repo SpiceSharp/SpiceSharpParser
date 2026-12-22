@@ -114,10 +114,82 @@ def _display_value(prefix: str, tokens: list[str], node_count: int) -> str:
     return value_tokens[0]
 
 
+_TRIODE_MODELS = frozenset(
+    {"ECC83", "12BH7A", "ECC82", "ECC81", "6SN7GT", "ECC88", "300B", "KOREN_TRIODE"}
+)
+_PENTODE_MODELS = frozenset(
+    {"EL84", "EL34", "6L6GC", "6V6GT", "KT88", "KOREN_PENTODE"}
+)
+
+
+def _subckt_pins_from_file(path: Path, visited: set[Path], subckts: dict[str, int]) -> None:
+    resolved = path.resolve()
+    if resolved in visited or not resolved.is_file():
+        return
+    visited.add(resolved)
+    text = resolved.read_text(encoding="utf-8-sig")
+    for line_number, statement in _logical_statements(text.splitlines()):
+        upper = statement.upper()
+        if upper.startswith(".SUBCKT "):
+            tokens = _tokens(statement, line_number)
+            if len(tokens) >= 3:
+                name = tokens[1].casefold()
+                pins: list[str] = []
+                for tok in tokens[2:]:
+                    if tok.upper() == "PARAMS:" or "=" in tok:
+                        break
+                    pins.append(tok)
+                if pins:
+                    subckts[name] = len(pins)
+        elif upper.startswith(".INCLUDE ") or upper.startswith(".INC "):
+            tokens = _tokens(statement, line_number)
+            if len(tokens) >= 2:
+                inc_path = (resolved.parent / tokens[1]).resolve()
+                _subckt_pins_from_file(inc_path, visited, subckts)
+
+
+def _parse_subckt_instance(
+    tokens: list[str], line_number: int, subckts: dict[str, int]
+) -> tuple[str, tuple[str, ...]]:
+    name = tokens[0]
+    positional: list[str] = []
+    for tok in tokens[1:]:
+        if tok.upper() == "PARAMS:" or "=" in tok:
+            break
+        positional.append(tok)
+    if len(positional) >= 2:
+        model_name = positional[-1]
+        expected_pins = subckts.get(model_name.casefold())
+        if expected_pins is not None:
+            inst_nodes = positional[:-1]
+            if len(inst_nodes) != expected_pins:
+                raise NetlistError(
+                    f"Line {line_number}: {name} passes {len(inst_nodes)} nodes to "
+                    f".SUBCKT {model_name} which defines {expected_pins} pins"
+                )
+            return model_name, tuple(canonical_node(n) for n in inst_nodes)
+    raise NetlistError(
+        f"Line {line_number}: subcircuit instance {name} needs an explicit "
+        "layout-only declaration; automatic X-device pin parsing is ambiguous"
+    )
+
+
+def _subckt_kind(model_name: str) -> str:
+    upper = model_name.upper()
+    if upper in _TRIODE_MODELS:
+        return "triode"
+    if upper in _PENTODE_MODELS:
+        return "pentode"
+    return "block"
+
+
 def parse_netlist(path: Path) -> Netlist:
     path = path.resolve()
     if not path.is_file():
         raise NetlistError(f"Netlist does not exist: {path}")
+
+    subckts: dict[str, int] = {}
+    _subckt_pins_from_file(path, set(), subckts)
 
     text = path.read_text(encoding="utf-8-sig")
     lines = text.splitlines()
@@ -126,10 +198,18 @@ def parse_netlist(path: Path) -> Netlist:
     body = lines[title_index + 1 :] if title_index is not None else []
     components: dict[str, SpiceComponent] = {}
     nodes: set[str] = set()
+    subckt_depth = 0
 
     for relative_line, statement in _logical_statements(body):
         line_number = relative_line + (title_index or 0) + 1
-        if statement.startswith("."):
+        upper = statement.upper()
+        if upper.startswith(".SUBCKT "):
+            subckt_depth += 1
+            continue
+        if upper.startswith(".ENDS"):
+            subckt_depth = max(0, subckt_depth - 1)
+            continue
+        if subckt_depth > 0 or statement.startswith("."):
             continue
         tokens = _tokens(statement, line_number)
         if not tokens:
@@ -139,10 +219,20 @@ def parse_netlist(path: Path) -> Netlist:
         if prefix == "K":
             continue
         if prefix == "X":
-            raise NetlistError(
-                f"Line {line_number}: subcircuit instance {name} needs an explicit "
-                "layout-only declaration; automatic X-device pin parsing is ambiguous"
+            model_name, component_nodes = _parse_subckt_instance(tokens, line_number, subckts)
+            key = name.casefold()
+            if key in components:
+                raise NetlistError(f"Line {line_number}: duplicate component {name}")
+            components[key] = SpiceComponent(
+                name=name,
+                kind=_subckt_kind(model_name),
+                nodes=component_nodes,
+                value=model_name,
+                source_line=line_number,
+                statement=statement,
             )
+            nodes.update(component_nodes)
+            continue
         node_count = _NODE_COUNTS.get(prefix)
         if node_count is None:
             raise NetlistError(

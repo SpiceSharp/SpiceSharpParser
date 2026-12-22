@@ -1,0 +1,79 @@
+Balanced push-pull EL34 HiFi vacuum-tube amplifier with global negative feedback
+.include "../../../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (360 V B+) and 1 kHz, 0.5 V peak audio source
+VBPLUS bplus 0 360
+VIN source 0 DC 0 AC 1 SIN(0 0.5 1k)
+RS source in1 1k
+RG1 in1 0 470k
+
+* Stage 1: ECC83 common-cathode input stage with cathode NFB summing
+RP1 bplus p1 220k
+RK1 k1 0 1.2k
+XPRE p1 in1 k1 ECC83
+
+* Stage 2: Direct-coupled ECC82 long-tailed pair phase splitter
+RREF p1 g2b 470k
+CREF g2b 0 1u
+RTAIL kpi 0 22k
+RP2A bplus pia 22k
+RP2B bplus pib 23.5k
+XPI1 pia p1 kpi ECC82
+XPI2 pib g2b kpi ECC82
+
+* Interstage coupling to matched EL34 output grids
+CC2A pia g3a 220n
+CC2B pib g3b 220n
+RG3A g3a 0 220k
+RG3B g3b 0 220k
+
+* Stage 3: Matched EL34 Class AB1 push-pull output stage (4.0 kOhm a-a : 8 Ohm)
+RSCR bplus screen 4.3k
+CSCR screen 0 47u
+RKOUT kout 0 100
+CKOUT kout 0 220u
+XOUT1 pa screen g3a kout EL34
+XOUT2 pb screen g3b kout EL34
+
+* Critically-damped parafeed chokes and interleaved push-pull output transformer
+RCH1 bplus ch1 50
+LCH1 ch1 pa 40
+RCH2 bplus ch2 50
+LCH2 ch2 pb 40
+CC3A pa pri_a 10u
+CC3B pb pri_b 10u
+LP1 pri_a 0 20
+LP2 0 pri_b 20
+LS 0 speaker 160m
+K1 LP1 LS 0.9997
+K2 LP2 LS 0.9997
+K3 LP1 LP2 0.9997
+RLOAD speaker 0 8
+
+* Global negative feedback (~28 dB loop gain) and supersonic lead compensation
+RFB speaker k1 22k
+CFB speaker k1 68p
+
+.OP
+.AC DEC 40 1 500k
+.TRAN 2u 10m 0 2u
+
+.MEAS OP pre_plate_bias FIND V(p1) AT=0
+.MEAS OP pi_plate_a_bias FIND V(pia) AT=0
+.MEAS OP pi_plate_b_bias FIND V(pib) AT=0
+.MEAS OP out_plate_bias FIND V(pa,kout) AT=0
+.MEAS OP out_screen_bias FIND V(screen,kout) AT=0
+.MEAS OP out_cathode_bias FIND V(kout) AT=0
+.MEAS OP out_plate_current FIND I(RCH1) AT=0
+.MEAS AC gain_20hz FIND VM(speaker) AT=20
+.MEAS AC gain_1khz FIND VM(speaker) AT=1k
+.MEAS AC gain_20khz FIND VM(speaker) AT=20k
+.MEAS AC lower_3db WHEN VM(speaker)=12.96 RISE=1
+.MEAS AC upper_3db WHEN VM(speaker)=12.96 FALL=1
+.MEAS TRAN speaker_pp PP V(speaker) FROM=6m TO=10m
+.MEAS TRAN speaker_avg AVG V(speaker) FROM=6m TO=10m
+
+.FOUR 1k V(speaker)
+.SAVE V(source) V(in1) V(p1) V(pia) V(pib) V(pa) V(pb) V(speaker)
+.PLOT AC VM(speaker)
+.END

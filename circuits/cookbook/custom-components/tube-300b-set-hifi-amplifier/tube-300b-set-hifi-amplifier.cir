@@ -1,0 +1,60 @@
+Single-ended 300B triode HiFi vacuum-tube amplifier (Class A SET)
+.include "../../../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (380 V B+) and 1 kHz, 0.5 V peak audio source
+VBPLUS bplus 0 380
+VIN source 0 DC 0 AC 1 SIN(0 0.5 1k)
+RS source in1 1k
+RG1 in1 0 470k
+
+* Stage 1: Decoupled ECC82 linear input stage with local cathode degeneration
+RDEC1 bplus bpre 15k
+CDEC1 bpre 0 47u
+RP1 bpre p1 47k
+RK1 k1 0 1.5k
+XPRE p1 in1 k1 ECC82
+
+* Stage 2: RC-coupled 6SN7GT driver stage for wide, linear 300B grid swing
+CC1 p1 g2 100n
+RG2 g2 0 470k
+RP2 bplus p2 22k
+RK2 k2 0 1.2k
+XDRV p2 g2 k2 6SN7GT
+
+* Stage 3: 300B directly-heated Class A single-ended triode output stage
+CC2 p2 g3 220n
+RG3 g3 0 220k
+RK3 k3 0 1.0k
+CK3 k3 0 220u
+XOUT p3 g3 k3 300B
+
+* Critically-damped parafeed choke and interleaved 3.5 kOhm : 8 Ohm transformer
+RCHOKE bplus ch_in 300
+LCHOKE ch_in p3 30
+CC3 p3 pri_ac 33u
+LP pri_ac 0 28
+LS speaker 0 64m
+KOUT LP LS 0.9998
+RLOAD speaker 0 8
+
+.OP
+.AC DEC 40 1 500k
+.TRAN 2u 10m 0 2u
+
+.MEAS OP pre_plate_bias FIND V(p1) AT=0
+.MEAS OP drv_plate_bias FIND V(p2) AT=0
+.MEAS OP out_plate_bias FIND V(p3,k3) AT=0
+.MEAS OP out_cathode_bias FIND V(k3) AT=0
+.MEAS OP out_plate_current FIND I(RCHOKE) AT=0
+.MEAS AC gain_20hz FIND VM(speaker) AT=20
+.MEAS AC gain_1khz FIND VM(speaker) AT=1k
+.MEAS AC gain_20khz FIND VM(speaker) AT=20k
+.MEAS AC lower_3db WHEN VM(speaker)=7.29 RISE=1
+.MEAS AC upper_3db WHEN VM(speaker)=7.29 FALL=1
+.MEAS TRAN speaker_pp PP V(speaker) FROM=6m TO=10m
+.MEAS TRAN speaker_avg AVG V(speaker) FROM=6m TO=10m
+
+.FOUR 1k V(speaker)
+.SAVE V(source) V(in1) V(p1) V(p2) V(g3) V(p3) V(speaker)
+.PLOT AC VM(speaker)
+.END

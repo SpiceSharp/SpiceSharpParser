@@ -181,6 +181,46 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     Expected("control_average", 0.45, 0.55),
                     Expected("control_ripple", 0.0, 0.08),
                     Expected("vco_amplitude", 1.95, 2.05));
+
+                yield return CookbookCaseWithFourier(
+                    "custom-components",
+                    "tube-push-pull-hifi-amplifier",
+                    "tube-push-pull-hifi-amplifier.cir",
+                    true,
+                    new FourierExpectation(0.0, 0.2),
+                    Expected("pre_plate_bias", 130.0, 165.0),
+                    Expected("pi_plate_a_bias", 265.0, 300.0),
+                    Expected("pi_plate_b_bias", 265.0, 300.0),
+                    Expected("out_plate_bias", 325.0, 355.0),
+                    Expected("out_screen_bias", 240.0, 270.0),
+                    Expected("out_cathode_bias", 15.0, 19.0),
+                    Expected("out_plate_current", 65e-3, 82e-3),
+                    Expected("gain_20hz", 17.0, 20.0),
+                    Expected("gain_1khz", 17.0, 20.0),
+                    Expected("gain_20khz", 16.5, 19.5),
+                    Expected("lower_3db", 1.5, 6.0),
+                    Expected("upper_3db", 70e3, 180e3),
+                    Expected("speaker_pp", 17.5, 19.2),
+                    Expected("speaker_avg", -0.050, 0.050));
+
+                yield return CookbookCaseWithFourier(
+                    "custom-components",
+                    "tube-300b-set-hifi-amplifier",
+                    "tube-300b-set-hifi-amplifier.cir",
+                    true,
+                    new FourierExpectation(1.5, 3.5),
+                    Expected("pre_plate_bias", 130.0, 165.0),
+                    Expected("drv_plate_bias", 215.0, 255.0),
+                    Expected("out_plate_bias", 290.0, 312.0),
+                    Expected("out_cathode_bias", 57.0, 65.0),
+                    Expected("out_plate_current", 57e-3, 65e-3),
+                    Expected("gain_20hz", 9.5, 11.5),
+                    Expected("gain_1khz", 9.0, 11.5),
+                    Expected("gain_20khz", 8.5, 10.8),
+                    Expected("lower_3db", 3.5, 9.0),
+                    Expected("upper_3db", 35e3, 65e3),
+                    Expected("speaker_pp", 9.5, 11.0),
+                    Expected("speaker_avg", -0.060, 0.060));
             }
         }
 

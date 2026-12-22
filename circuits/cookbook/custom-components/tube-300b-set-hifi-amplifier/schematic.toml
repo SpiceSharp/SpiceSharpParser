@@ -1,0 +1,455 @@
+version = 1
+
+[schematic]
+netlist = "tube-300b-set-hifi-amplifier.cir"
+output = "schematic.svg"
+title = "Single-ended 300B triode HiFi amplifier"
+description = "A 380 volt three-stage single-ended Class A vacuum-tube amplifier with a decoupled ECC82 input stage, 6SN7GT driver, directly-heated 300B output triode, parafeed choke and blocking capacitor, and 3.5 kilohm to 8 ohm output transformer."
+subtitle = "ECC82 + 6SN7GT + 300B Class A SET · zero global feedback · 8 Ω load"
+
+[theme]
+font_size = 10
+unit = 2.0
+line_width = 1.9
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 5]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 5]
+end = [2.5, 5]
+
+[[elements]]
+id = "RG1"
+start = [3.5, 5]
+end = [3.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XPRE"
+start = [6, 3.5]
+end = [6, 6.5]
+terminals = ["k1", "p1"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK1"
+start = [6, 3.5]
+end = [6, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP1"
+start = [6, 9]
+end = [6, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RDEC1"
+start = [8, 11]
+end = [8, 9]
+label = ""
+value = ""
+
+[[elements]]
+id = "CDEC1"
+start = [9.5, 9]
+end = [9.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC1"
+start = [6, 6.5]
+end = [11.5, 6.5]
+
+[[elements]]
+id = "RG2"
+start = [12.5, 5]
+end = [12.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XDRV"
+start = [15, 3.5]
+end = [15, 6.5]
+terminals = ["k2", "p2"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK2"
+start = [15, 3.5]
+end = [15, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP2"
+start = [15, 11]
+end = [15, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC2"
+start = [15, 6.5]
+end = [18.5, 6.5]
+
+[[elements]]
+id = "RG3"
+start = [19.5, 5]
+end = [19.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XOUT"
+start = [22, 3.5]
+end = [22, 6.5]
+terminals = ["k3", "p3"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK3"
+start = [22, 3.5]
+end = [22, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CK3"
+start = [24, 3.5]
+end = [24, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RCHOKE"
+start = [22, 11]
+end = [22, 9]
+label = ""
+value = ""
+
+[[elements]]
+id = "LCHOKE"
+start = [22, 9]
+end = [22, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC3"
+start = [22, 6.5]
+end = [26.5, 6.5]
+
+[[elements]]
+id = "LP"
+start = [26.5, 6.5]
+end = [26.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "LS"
+start = [28.5, 6.5]
+end = [28.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RLOAD"
+start = [31, 6.5]
+end = [31, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VBPLUS"
+start = [34, 0]
+end = [34, 11]
+terminals = ["0", "bplus"]
+label = ""
+value = ""
+
+[[wires]]
+node = "in1"
+points = [[2.5, 5], [5.1, 5]]
+
+[[wires]]
+node = "bpre"
+points = [[6, 9], [9.5, 9]]
+
+[[wires]]
+node = "g2"
+points = [[11.5, 6.5], [12.5, 6.5], [12.5, 5], [14.1, 5]]
+
+[[wires]]
+node = "g3"
+points = [[18.5, 6.5], [19.5, 6.5], [19.5, 5], [21.1, 5]]
+
+[[wires]]
+node = "k3"
+points = [[22, 3.5], [24, 3.5]]
+
+[[wires]]
+node = "speaker"
+points = [[28.5, 6.5], [31, 6.5]]
+
+[[wires]]
+node = "bplus"
+points = [[8, 11], [34, 11]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [34, 0]]
+
+[[junctions]]
+node = "in1"
+at = [3.5, 5]
+
+[[junctions]]
+node = "p1"
+at = [6, 6.5]
+
+[[junctions]]
+node = "bpre"
+at = [8, 9]
+
+[[junctions]]
+node = "g2"
+at = [12.5, 5]
+
+[[junctions]]
+node = "p2"
+at = [15, 6.5]
+
+[[junctions]]
+node = "g3"
+at = [19.5, 5]
+
+[[junctions]]
+node = "p3"
+at = [22, 6.5]
+
+[[junctions]]
+node = "k3"
+at = [22, 3.5]
+
+[[junctions]]
+node = "bplus"
+at = [15, 11]
+
+[[junctions]]
+node = "bplus"
+at = [22, 11]
+
+[[junctions]]
+node = "0"
+at = [3.5, 0]
+
+[[junctions]]
+node = "0"
+at = [6, 0]
+
+[[junctions]]
+node = "0"
+at = [9.5, 0]
+
+[[junctions]]
+node = "0"
+at = [12.5, 0]
+
+[[junctions]]
+node = "0"
+at = [15, 0]
+
+[[junctions]]
+node = "0"
+at = [19.5, 0]
+
+[[junctions]]
+node = "0"
+at = [22, 0]
+
+[[junctions]]
+node = "0"
+at = [24, 0]
+
+[[junctions]]
+node = "0"
+at = [26.5, 0]
+
+[[junctions]]
+node = "0"
+at = [28.5, 0]
+
+[[junctions]]
+node = "0"
+at = [31, 0]
+
+[[node_labels]]
+node = "in1"
+at = [3.5, 5.5]
+
+[[node_labels]]
+node = "p1"
+at = [7.1, 7.1]
+
+[[node_labels]]
+node = "bpre"
+at = [8.75, 9.45]
+
+[[node_labels]]
+node = "p2"
+at = [16.1, 7.1]
+
+[[node_labels]]
+node = "p3"
+at = [23.1, 7.1]
+
+[[node_labels]]
+node = "speaker"
+at = [29.75, 7.1]
+
+[[node_labels]]
+node = "bplus"
+at = [28, 11.55]
+text = "+380 V B+"
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [34, 0]
+
+[[texts]]
+text = "VIN\n0.5 Vpk, 1 kHz"
+at = [0.55, 2.5]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RG1\n470 kΩ"
+at = [3.95, 2.4]
+location = "right"
+size = 9
+
+[[texts]]
+text = "XPRE\nECC82"
+at = [6.9, 5.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "RP1 47 kΩ"
+at = [6.45, 7.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RK1 1.5 kΩ"
+at = [6.45, 1.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RDEC1 15 kΩ"
+at = [8.45, 10.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "CDEC1\n47 µF"
+at = [10.0, 4.4]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RG2\n470 kΩ"
+at = [12.95, 2.4]
+location = "right"
+size = 9
+
+[[texts]]
+text = "XDRV\n6SN7GT"
+at = [15.9, 5.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "RP2 22 kΩ"
+at = [15.45, 8.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RK2 1.2 kΩ"
+at = [15.45, 1.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RG3\n220 kΩ"
+at = [19.95, 2.4]
+location = "right"
+size = 9
+
+[[texts]]
+text = "XOUT\n300B"
+at = [22.9, 5.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "RK3\n1 kΩ"
+at = [22.4, 1.8]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "CK3\n220 µF"
+at = [24.45, 1.8]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RCHOKE 300 Ω"
+at = [22.45, 10.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "LCHOKE 30 H"
+at = [22.45, 7.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "LP 28 H\nLS 64 mH\nK = 0.9998"
+at = [27.5, 8.0]
+location = "center"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n8 Ω"
+at = [31.45, 3.2]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "VBPLUS\n380 V"
+at = [34.55, 5.5]
+location = "right"
+size = 9.5

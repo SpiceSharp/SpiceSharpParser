@@ -8,8 +8,8 @@ Choose an analog block by the signal you want to produce.
 | Turn input voltages into an output current | Operational transconductance amplifier (OTA) | [Limit a current](a-devices.md#operational-transconductance-amplifier) |
 | Clamp a voltage in both directions | Voltage-controlled varistor | [Clamp near 2 V](a-devices.md#voltage-controlled-varistor) |
 | Change a sine wave's frequency and amplitude | Modulator | [Generate a 1.5 kHz tone](a-devices.md#frequency-and-amplitude-modulator) |
-| Amplify a signal and drive a cathode follower | Vacuum triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`) | [Two-stage amplifier](../../../circuits/vacuum-tubes/ecc83-12bh7a.cir) · [Characteristic curves](vacuum-tube-characteristics.md) |
-| Drive a transformer-coupled speaker load | Power pentodes and beam tetrodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`) | [Single-ended EL84 amplifier](../../../circuits/vacuum-tubes/ecc83-el84-single-ended.cir) · [Interactive HTML explorer](../interactive/vacuum-tubes-explorer.html) |
+| Amplify a signal and drive a cathode follower | Vacuum triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`) | [Two-stage amplifier](../../../circuits/vacuum-tubes/ecc83-12bh7a.cir) · [300B SET HiFi cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md) · [Characteristic curves](vacuum-tube-characteristics.md) |
+| Drive a transformer-coupled speaker load | Power pentodes and beam tetrodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`) | [Single-ended EL84 amplifier](../../../circuits/vacuum-tubes/ecc83-el84-single-ended.cir) · [Push-pull EL34 HiFi cookbook](../../../circuits/cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md) · [Interactive HTML explorer](../interactive/vacuum-tubes-explorer.html) |
 
 To add a block to a C# circuit, install the [optional package](../../SpiceSharpParser.CustomComponents/README.md)
 and load the library once. The [modulator example](#run-the-modulator)

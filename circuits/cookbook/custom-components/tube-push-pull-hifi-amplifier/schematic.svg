@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="774.35pt" width="1516.9700000000003pt" viewBox="-31.59999999999999 -597.85 1516.9700000000003 774.35" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Balanced push-pull EL34 HiFi amplifier</title>
+  <desc id="desc">A 360 volt three-stage push-pull vacuum-tube amplifier with an ECC83 input stage, direct-coupled ECC82 long-tailed-pair phase splitter, matched EL34 Class AB1 parafeed output stage into an 8 ohm speaker, and global negative feedback to the input cathode.</desc>
+  <circle cx="0" cy="-108" r="18" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="216" cy="-216" r="24.48" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="414" cy="-324" r="24.48" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="522" cy="-162" r="24.48" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="810" cy="-349.2" r="24.48" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="810" cy="-144" r="24.48" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1008 -446.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1008 -437.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1008 -428.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1008 -419.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1065.6 -264.6 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1065.6 -255.6 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1065.6 -246.6 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1065.6 -237.6 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -342 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -333 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -324 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -315 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -185.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -176.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -167.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1152 -158.4 a 4.5 4.5 90 1 1 0 9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1231.2 -198 a 4.5 4.5 -90 1 1 0 -9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1231.2 -207 a 4.5 4.5 -90 1 1 0 -9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1231.2 -216 a 4.5 4.5 -90 1 1 0 -9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 1231.2 -225 a 4.5 4.5 -90 1 1 0 -9" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1422" cy="-252" r="18" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;" />
+  <path d="M 86.39999999999999,-216.0 L 135,-216 L 183.6,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-270.0 L 279,-270 L 342,-270" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 342.0,-270.0 L 342,-297 L 342,-324" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 342.0,-324.0 L 361.8,-324 L 381.6,-324" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 306.0,-162.0 L 397.8,-162 L 489.6,-162" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 414.0,-270.0 L 414,-180 L 414,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 414.0,-90.0 L 468,-90 L 522,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 522.0,-90.0 L 522,-99 L 522,-108" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 522.0,-216.0 L 549,-216 L 576,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 576.0,-216.0 L 576,-180 L 576,-144" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 630.0,-378.0 L 703.8,-378 L 777.6,-378" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 777.6,-378.0 L 777.6,-360.9 L 777.6,-343.8" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 702.0,-144.0 L 739.8,-144 L 777.6,-144" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 777.6,-144.0 L 777.6,-141.3 L 777.6,-138.6" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-295.2 L 840.6,-295.2 L 871.2,-295.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 871.1999999999999,-295.2 L 871.2,-192.6 L 871.2,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 871.1999999999999,-90.0 L 840.6,-90 L 810,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 842.4,-354.59999999999997 L 882,-354.6 L 921.6,-354.6" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 921.6,-354.59999999999997 L 921.6,-357.3 L 921.6,-360" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 842.4,-149.4 L 882,-149.4 L 921.6,-149.4" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 921.6,-149.4 L 921.6,-252 L 921.6,-354.6" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-403.2 L 909,-403.2 L 1008,-403.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-198.0 L 937.8,-198 L 1065.6,-198" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1065.6000000000001,-198.0 L 1065.6,-144 L 1065.6,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1152.0,-244.79999999999998 L 1173.6,-244.8 L 1195.2,-244.8" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1195.2,-244.79999999999998 L 1195.2,-122.4 L 1195.2,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1231.2,-90.0 L 1231.2,-45 L 1231.2,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 711,-0 L 1422,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-504.0 L 819,-504 L 1422,-504" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1231.2,-342.0 L 1278,-342 L 1324.8,-342" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1324.8,-342.0 L 1346.4,-342 L 1368,-342" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1368.0,-342.0 L 1368,-138.6 L 1368,64.8" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1368.0,64.8 L 1080,64.8 L 792,64.8" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 792.0,64.8 L 792,93.6 L 792,122.4" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-162.0 L 194.4,-162 L 172.8,-162" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 172.79999999999998,-162.0 L 172.8,-48.6 L 172.8,64.8" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 172.79999999999998,64.8 L 374.4,64.8 L 576,64.8" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 576.0,64.8 L 576,93.6 L 576,122.4" style="stroke:#b65324;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-216.0 L 0,-126 L 0,-126 M 0,-90 L 0,-90 L 0,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -8.999999999999993,-108.0 L -8.25,-106.137 L -7.5,-104.4 L -6.75,-102.909 L -6,-101.765 L -5.25,-101.045 L -4.5,-100.8 L -3.75,-101.045 L -3,-101.765 L -2.25,-102.909 L -1.5,-104.4 L -0.75,-106.137 L 0,-108 L 0.75,-109.863 L 1.5,-111.6 L 2.25,-113.091 L 3,-114.235 L 3.75,-114.955 L 4.5,-115.2 L 5.25,-114.955 L 6,-114.235 L 6.75,-113.091 L 7.5,-111.6 L 8.25,-109.863 L 9,-108" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-216.0 L 25.2,-216 L 28.2,-225 L 34.2,-207 L 40.2,-225 L 46.2,-207 L 52.2,-225 L 58.2,-207 L 61.2,-216 L 86.4,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 122.39999999999999,-216.0 L 122.4,-126 L 131.4,-123 L 113.4,-117 L 131.4,-111 L 113.4,-105 L 131.4,-99 L 113.4,-93 L 122.4,-90 L 122.4,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-162.0 L 216,-187.2 L 216,-200.88 M 226.08,-198 L 223.92,-200.88 L 208.08,-200.88 L 205.92,-198 M 228.24,-230.4 L 203.76,-230.4 M 216,-230.4 L 216,-244.8 L 216,-270" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 183.6,-216.0 L 200.88,-216 M 203.76,-216 L 210.96,-216 M 213.84,-216 L 221.04,-216 M 223.92,-216 L 228.96,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-162.0 L 216,-99 L 225,-96 L 207,-90 L 225,-84 L 207,-78 L 225,-72 L 207,-66 L 216,-63 L 216,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-504.0 L 216,-405 L 225,-402 L 207,-396 L 225,-390 L 207,-384 L 225,-378 L 207,-372 L 216,-369 L 216,-270" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 306.0,-270.0 L 306,-234 L 315,-231 L 297,-225 L 315,-219 L 297,-213 L 315,-207 L 297,-201 L 306,-198 L 306,-162" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 306.0,-162.0 L 306,-84.24 M 315,-84.24 L 297,-84.24 M 315,-77.76 L 297,-77.76 M 306,-77.76 L 306,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 414.0,-270.0 L 414,-295.2 L 414,-308.88 M 424.08,-306 L 421.92,-308.88 L 406.08,-308.88 L 403.92,-306 M 426.24,-338.4 L 401.76,-338.4 M 414,-338.4 L 414,-352.8 L 414,-378" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 381.59999999999997,-324.0 L 398.88,-324 M 401.76,-324 L 408.96,-324 M 411.84,-324 L 419.04,-324 M 421.92,-324 L 426.96,-324" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 414.0,-504.0 L 414,-459 L 423,-456 L 405,-450 L 423,-444 L 405,-438 L 423,-432 L 405,-426 L 414,-423 L 414,-378" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 522.0,-108.0 L 522,-133.2 L 522,-146.88 M 532.08,-144 L 529.92,-146.88 L 514.08,-146.88 L 511.92,-144 M 534.24,-176.4 L 509.76,-176.4 M 522,-176.4 L 522,-190.8 L 522,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 489.59999999999997,-162.0 L 506.88,-162 M 509.76,-162 L 516.96,-162 M 519.84,-162 L 527.04,-162 M 529.92,-162 L 534.96,-162" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 522.0,-504.0 L 522,-378 L 531,-375 L 513,-369 L 531,-363 L 513,-357 L 531,-351 L 513,-345 L 522,-342 L 522,-216" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 468.0,-90.0 L 468,-63 L 477,-60 L 459,-54 L 477,-48 L 459,-42 L 477,-36 L 459,-30 L 468,-27 L 468,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 414.0,-378.0 L 518.76,-378 M 518.76,-387 L 518.76,-369 M 525.24,-387 L 525.24,-369 M 525.24,-378 L 630,-378" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 666.0,-378.0 L 666,-207 L 675,-204 L 657,-198 L 675,-192 L 657,-186 L 675,-180 L 657,-174 L 666,-171 L 666,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 576.0,-144.0 L 635.76,-144 M 635.76,-153 L 635.76,-135 M 642.24,-153 L 642.24,-135 M 642.24,-144 L 702,-144" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 720.0,-144.0 L 720,-90 L 729,-87 L 711,-81 L 729,-75 L 711,-69 L 729,-63 L 711,-57 L 720,-54 L 720,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-295.2 L 810,-320.4 L 810,-332.64 M 820.08,-329.76 L 817.92,-332.64 L 802.08,-332.64 L 799.92,-329.76 M 822.24,-365.76 L 797.76,-365.76 M 810,-365.76 L 810,-378 L 810,-403.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 777.6,-344.15999999999997 L 794.88,-344.16 M 797.76,-344.16 L 804.96,-344.16 M 807.84,-344.16 L 815.04,-344.16 M 817.92,-344.16 L 822.96,-344.16" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 842.4,-354.96 L 825.12,-354.96 M 822.24,-354.96 L 815.04,-354.96 M 812.16,-354.96 L 804.96,-354.96 M 802.08,-354.96 L 797.04,-354.96" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-90.0 L 810,-115.2 L 810,-127.44 M 820.08,-124.56 L 817.92,-127.44 L 802.08,-127.44 L 799.92,-124.56 M 822.24,-160.56 L 797.76,-160.56 M 810,-160.56 L 810,-172.8 L 810,-198" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 777.6,-138.96 L 794.88,-138.96 M 797.76,-138.96 L 804.96,-138.96 M 807.84,-138.96 L 815.04,-138.96 M 817.92,-138.96 L 822.96,-138.96" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 842.4,-149.76 L 825.12,-149.76 M 822.24,-149.76 L 815.04,-149.76 M 812.16,-149.76 L 804.96,-149.76 M 802.08,-149.76 L 797.04,-149.76" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 810.0,-90.0 L 810,-63 L 819,-60 L 801,-54 L 819,-48 L 801,-42 L 819,-36 L 801,-30 L 810,-27 L 810,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 871.1999999999999,-90.0 L 871.2,-48.24 M 880.2,-48.24 L 862.2,-48.24 M 880.2,-41.76 L 862.2,-41.76 M 871.2,-41.76 L 871.2,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 921.6,-504.0 L 921.6,-450 L 930.6,-447 L 912.6,-441 L 930.6,-435 L 912.6,-429 L 930.6,-423 L 912.6,-417 L 921.6,-414 L 921.6,-360" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 921.6,-360.0 L 921.6,-183.24 M 930.6,-183.24 L 912.6,-183.24 M 930.6,-176.76 L 912.6,-176.76 M 921.6,-176.76 L 921.6,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1008.0,-504.0 L 1008,-496.8 L 1017,-493.8 L 999,-487.8 L 1017,-481.8 L 999,-475.8 L 1017,-469.8 L 999,-463.8 L 1008,-460.8 L 1008,-453.6" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1008.0,-453.59999999999997 L 1008,-446.4 M 1008,-410.4 L 1008,-403.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1065.6000000000001,-504.0 L 1065.6,-417.6 L 1074.6,-414.6 L 1056.6,-408.6 L 1074.6,-402.6 L 1056.6,-396.6 L 1074.6,-390.6 L 1056.6,-384.6 L 1065.6,-381.6 L 1065.6,-295.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1065.6000000000001,-295.2 L 1065.6,-264.6 M 1065.6,-228.6 L 1065.6,-198" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1008.0,-403.2 L 1076.76,-403.2 M 1076.76,-412.2 L 1076.76,-394.2 M 1083.24,-412.2 L 1083.24,-394.2 M 1083.24,-403.2 L 1152,-403.2" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1065.6000000000001,-90.0 L 1105.56,-90 M 1105.56,-99 L 1105.56,-81 M 1112.04,-99 L 1112.04,-81 M 1112.04,-90 L 1152,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1152.0,-403.2 L 1152,-342 M 1152,-306 L 1152,-244.8" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1152.0,-244.79999999999998 L 1152,-185.4 M 1152,-149.4 L 1152,-90" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1231.2,-90.0 L 1231.2,-198 M 1231.2,-234 L 1231.2,-342" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1324.8,-342.0 L 1324.8,-189 L 1333.8,-186 L 1315.8,-180 L 1333.8,-174 L 1315.8,-168 L 1333.8,-162 L 1315.8,-156 L 1324.8,-153 L 1324.8,-0" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1422.0,-0.0 L 1422,-234 L 1422,-234 M 1422,-270 L 1422,-270 L 1422,-504" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1425.6000000000001,-243.0 L 1418.4,-243" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1422.0,-257.40000000000003 L 1422,-264.6" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1425.6000000000001,-261.0 L 1418.4,-261" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 792.0,64.8 L 702,64.8 L 699,73.8 L 693,55.8 L 687,73.8 L 681,55.8 L 675,73.8 L 669,55.8 L 666,64.8 L 576,64.8" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 792.0,122.39999999999999 L 687.24,122.4 M 687.24,131.4 L 687.24,113.4 M 680.76,131.4 L 680.76,113.4 M 680.76,122.4 L 576,122.4" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 1422.0,-0.0 L 1422,14.4 L 1413,14.4 L 1431,14.4 M 1415.7,18.72 L 1428.3,18.72 M 1420.2,23.04 L 1423.8,23.04" style="stroke:#243247;fill:none;stroke-width:1.8;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="43.199999999999996" y="-238.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="43.199999999999996" dy="9.5">RS</tspan>
+  </text>
+  <text x="43.199999999999996" y="-211.9" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="43.199999999999996" dy="8.5">1k Ω</tspan>
+  </text>
+  <text x="522.0" y="-400.09999999999997" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="522.0" dy="9.5">CC2A</tspan>
+  </text>
+  <text x="522.0" y="-373.90000000000003" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="522.0" dy="8.5">220n F</tspan>
+  </text>
+  <text x="639.0" y="-166.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="639.0" dy="9.5">CC2B</tspan>
+  </text>
+  <text x="639.0" y="-139.9" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="639.0" dy="8.5">220n F</tspan>
+  </text>
+  <text x="1080.0" y="-425.29999999999995" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1080.0" dy="9.5">CC3A</tspan>
+  </text>
+  <text x="1080.0" y="-399.09999999999997" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1080.0" dy="8.5">10u F</tspan>
+  </text>
+  <text x="1108.8" y="-112.10000000000001" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1108.8" dy="9.5">CC3B</tspan>
+  </text>
+  <text x="1108.8" y="-85.89999999999999" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1108.8" dy="8.5">10u F</tspan>
+  </text>
+  <text x="684.0" y="42.69999999999999" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="684.0" dy="9.5">RFB</tspan>
+  </text>
+  <text x="684.0" y="68.89999999999998" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="684.0" dy="8.5">22k Ω</tspan>
+  </text>
+  <text x="684.0" y="100.29999999999998" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="684.0" dy="9.5">CFB</tspan>
+  </text>
+  <text x="684.0" y="126.49999999999997" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="684.0" dy="8.5">68p F</tspan>
+  </text>
+  <text x="118.8" y="-238.9" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="118.8" dy="8.5">in1</tspan>
+  </text>
+  <text x="255.60000000000002" y="-292.90000000000003" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="255.60000000000002" dy="8.5">p1</tspan>
+  </text>
+  <text x="464.40000000000003" y="-404.5" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="464.40000000000003" dy="8.5">pia</tspan>
+  </text>
+  <text x="550.8000000000001" y="-237.10000000000002" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="550.8000000000001" dy="8.5">pib</tspan>
+  </text>
+  <text x="889.1999999999999" y="-427.90000000000003" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="889.1999999999999" dy="8.5">pa</tspan>
+  </text>
+  <text x="889.1999999999999" y="-220.9" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="889.1999999999999" dy="8.5">pb</tspan>
+  </text>
+  <text x="1274.3999999999999" y="-368.5" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1274.3999999999999" dy="8.5">speaker</tspan>
+  </text>
+  <text x="1202.3999999999999" y="-528.7" dominant-baseline="ideographic" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1202.3999999999999" dy="8.5">+360 V B+</tspan>
+  </text>
+  <text x="16.2" y="-117.14999999999999" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="16.2" dy="8.5">VIN</tspan>
+    <tspan x="16.2" dy="8.5">0.5 Vpk, 1 kHz</tspan>
+  </text>
+  <text x="133.2" y="-117.14999999999999" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="133.2" dy="8.5">RG1</tspan>
+    <tspan x="133.2" dy="8.5">470k</tspan>
+  </text>
+  <text x="243.0" y="-225.9" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="243.0" dy="9.0">XPRE</tspan>
+    <tspan x="243.0" dy="9.0">ECC83</tspan>
+  </text>
+  <text x="228.60000000000002" y="-393.70000000000005" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="228.60000000000002" dy="8.5">RP1 220k</tspan>
+  </text>
+  <text x="226.8" y="-84.75" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="226.8" dy="8.5">RK1</tspan>
+    <tspan x="226.8" dy="8.5">1.2k</tspan>
+  </text>
+  <text x="316.8" y="-220.4" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="316.8" dy="8.0">RREF 470k</tspan>
+  </text>
+  <text x="316.8" y="-83.60000000000001" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="316.8" dy="8.0">CREF 1 µF</tspan>
+  </text>
+  <text x="441.0" y="-333.90000000000003" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="441.0" dy="9.0">XPI1</tspan>
+    <tspan x="441.0" dy="9.0">ECC82</tspan>
+  </text>
+  <text x="424.8" y="-447.70000000000005" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="424.8" dy="8.5">RP2A 22k</tspan>
+  </text>
+  <text x="549.0" y="-171.9" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="549.0" dy="9.0">XPI2</tspan>
+    <tspan x="549.0" dy="9.0">ECC82</tspan>
+  </text>
+  <text x="532.8000000000001" y="-447.70000000000005" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="532.8000000000001" dy="8.5">RP2B 23.5k</tspan>
+  </text>
+  <text x="478.8" y="-51.699999999999996" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="478.8" dy="8.5">RTAIL 22k</tspan>
+  </text>
+  <text x="837.0" y="-391.5" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="837.0" dy="9.0">XOUT1</tspan>
+    <tspan x="837.0" dy="9.0">EL34</tspan>
+  </text>
+  <text x="837.0" y="-125.10000000000001" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="837.0" dy="9.0">XOUT2</tspan>
+    <tspan x="837.0" dy="9.0">EL34</tspan>
+  </text>
+  <text x="817.1999999999999" y="-51.599999999999994" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="817.1999999999999" dy="8.0">RKOUT</tspan>
+    <tspan x="817.1999999999999" dy="8.0">100 Ω</tspan>
+  </text>
+  <text x="880.1999999999999" y="-51.599999999999994" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="880.1999999999999" dy="8.0">CKOUT</tspan>
+    <tspan x="880.1999999999999" dy="8.0">220 µF</tspan>
+  </text>
+  <text x="932.4" y="-436.90000000000003" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="932.4" dy="8.5">RSCR 4.3k</tspan>
+  </text>
+  <text x="932.4" y="-256.4" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="932.4" dy="8.0">CSCR 47 µF</tspan>
+  </text>
+  <text x="1017.0" y="-462.0" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="1017.0" dy="8.0">RCH1/LCH1</tspan>
+    <tspan x="1017.0" dy="8.0">50 Ω, 40 H</tspan>
+  </text>
+  <text x="1074.6" y="-274.8" dominant-baseline="central" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="1074.6" dy="8.0">RCH2/LCH2</tspan>
+    <tspan x="1074.6" dy="8.0">50 Ω, 40 H</tspan>
+  </text>
+  <text x="1188.0" y="-459.8" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="1188.0" dy="8.5">LP1, LP2: 20 H</tspan>
+    <tspan x="1188.0" dy="8.5">LS: 160 mH</tspan>
+    <tspan x="1188.0" dy="8.5">K = 0.9997</tspan>
+  </text>
+  <text x="1335.6000000000001" y="-182.70000000000002" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="1335.6000000000001" dy="9.0">RLOAD</tspan>
+    <tspan x="1335.6000000000001" dy="9.0">8 Ω</tspan>
+  </text>
+  <text x="1436.3999999999999" y="-261.9" dominant-baseline="central" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="1436.3999999999999" dy="9.0">VBPLUS</tspan>
+    <tspan x="1436.3999999999999" dy="9.0">360 V</tspan>
+  </text>
+  <text x="680.4" y="149.39999999999998" dominant-baseline="central" fill="#b65324" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="680.4" dy="9.0">Global negative feedback loop (~28 dB)</tspan>
+  </text>
+  <text x="-3.6000000000000005" y="-592.5" dominant-baseline="central" fill="#172235" font-size="16.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-3.6000000000000005" dy="16.5">Balanced push-pull EL34 HiFi amplifier</tspan>
+  </text>
+  <text x="-3.6000000000000005" y="-559.3000000000001" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-3.6000000000000005" dy="8.5">ECC83 + ECC82 LTP + EL34 Push-Pull · 27.9 dB Global NFB · 4 kΩ a-a : 8 Ω</tspan>
+  </text>
+  <circle cx="122.4" cy="-216" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="216" cy="-270" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="306" cy="-270" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="468" cy="-90" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="666" cy="-378" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="720" cy="-144" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="810" cy="-90" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="871.2" cy="-90" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="921.6" cy="-354.6" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1008" cy="-403.2" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1065.6" cy="-198" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1324.8" cy="-342" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="792" cy="64.8" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="216" cy="-162" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="576" cy="64.8" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="122.4" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="216" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="306" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="468" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="666" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="720" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="810" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="871.2" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="921.6" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1195.2" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1231.2" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+  <circle cx="1324.8" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.8;stroke-dasharray:-;" />
+</svg>

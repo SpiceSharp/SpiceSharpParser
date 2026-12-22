@@ -1,0 +1,638 @@
+version = 1
+
+[schematic]
+netlist = "tube-push-pull-hifi-amplifier.cir"
+output = "schematic.svg"
+title = "Balanced push-pull EL34 HiFi amplifier"
+description = "A 360 volt three-stage push-pull vacuum-tube amplifier with an ECC83 input stage, direct-coupled ECC82 long-tailed-pair phase splitter, matched EL34 Class AB1 parafeed output stage into an 8 ohm speaker, and global negative feedback to the input cathode."
+subtitle = "ECC83 + ECC82 LTP + EL34 Push-Pull · 27.9 dB Global NFB · 4 kΩ a-a : 8 Ω"
+
+[theme]
+font_size = 9.5
+unit = 1.9
+line_width = 1.8
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 6]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 6]
+end = [2.4, 6]
+
+[[elements]]
+id = "RG1"
+start = [3.4, 6]
+end = [3.4, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XPRE"
+start = [6, 4.5]
+end = [6, 7.5]
+terminals = ["k1", "p1"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK1"
+start = [6, 4.5]
+end = [6, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP1"
+start = [6, 14]
+end = [6, 7.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RREF"
+start = [8.5, 7.5]
+end = [8.5, 4.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "CREF"
+start = [8.5, 4.5]
+end = [8.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XPI1"
+start = [11.5, 7.5]
+end = [11.5, 10.5]
+terminals = ["kpi", "pia"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP2A"
+start = [11.5, 14]
+end = [11.5, 10.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "XPI2"
+start = [14.5, 3]
+end = [14.5, 6]
+terminals = ["kpi", "pib"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP2B"
+start = [14.5, 14]
+end = [14.5, 6]
+label = ""
+value = ""
+
+[[elements]]
+id = "RTAIL"
+start = [13, 2.5]
+end = [13, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC2A"
+start = [11.5, 10.5]
+end = [17.5, 10.5]
+
+[[elements]]
+id = "RG3A"
+start = [18.5, 10.5]
+end = [18.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC2B"
+start = [16, 4]
+end = [19.5, 4]
+
+[[elements]]
+id = "RG3B"
+start = [20, 4]
+end = [20, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "XOUT1"
+start = [22.5, 8.2]
+end = [22.5, 11.2]
+terminals = ["kout", "pa"]
+label = ""
+value = ""
+
+[[elements]]
+id = "XOUT2"
+start = [22.5, 2.5]
+end = [22.5, 5.5]
+terminals = ["kout", "pb"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RKOUT"
+start = [22.5, 2.5]
+end = [22.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CKOUT"
+start = [24.2, 2.5]
+end = [24.2, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RSCR"
+start = [25.6, 14]
+end = [25.6, 10]
+label = ""
+value = ""
+
+[[elements]]
+id = "CSCR"
+start = [25.6, 10]
+end = [25.6, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RCH1"
+start = [28, 14]
+end = [28, 12.6]
+label = ""
+value = ""
+
+[[elements]]
+id = "LCH1"
+start = [28, 12.6]
+end = [28, 11.2]
+label = ""
+value = ""
+
+[[elements]]
+id = "RCH2"
+start = [29.6, 14]
+end = [29.6, 8.2]
+label = ""
+value = ""
+
+[[elements]]
+id = "LCH2"
+start = [29.6, 8.2]
+end = [29.6, 5.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC3A"
+start = [28, 11.2]
+end = [32, 11.2]
+
+[[elements]]
+id = "CC3B"
+start = [29.6, 2.5]
+end = [32, 2.5]
+
+[[elements]]
+id = "LP1"
+start = [32, 11.2]
+end = [32, 6.8]
+label = ""
+value = ""
+
+[[elements]]
+id = "LP2"
+start = [32, 6.8]
+end = [32, 2.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "LS"
+start = [34.2, 2.5]
+end = [34.2, 9.5]
+terminals = ["0", "speaker"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RLOAD"
+start = [36.8, 9.5]
+end = [36.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VBPLUS"
+start = [39.5, 0]
+end = [39.5, 14]
+terminals = ["0", "bplus"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RFB"
+start = [22, -1.8]
+end = [16, -1.8]
+
+[[elements]]
+id = "CFB"
+start = [22, -3.4]
+end = [16, -3.4]
+
+[[wires]]
+node = "in1"
+points = [[2.4, 6], [5.1, 6]]
+
+[[wires]]
+node = "p1"
+points = [[6, 7.5], [9.5, 7.5], [9.5, 9], [10.6, 9]]
+
+[[wires]]
+node = "g2b"
+points = [[8.5, 4.5], [13.6, 4.5]]
+
+[[wires]]
+node = "kpi"
+points = [[11.5, 7.5], [11.5, 2.5], [14.5, 2.5], [14.5, 3]]
+
+[[wires]]
+node = "pib"
+points = [[14.5, 6], [16, 6], [16, 4]]
+
+[[wires]]
+node = "g3a"
+points = [[17.5, 10.5], [21.6, 10.5], [21.6, 9.55]]
+
+[[wires]]
+node = "g3b"
+points = [[19.5, 4], [21.6, 4], [21.6, 3.85]]
+
+[[wires]]
+node = "kout"
+points = [[22.5, 8.2], [24.2, 8.2], [24.2, 2.5], [22.5, 2.5]]
+
+[[wires]]
+node = "screen"
+points = [[23.4, 9.85], [25.6, 9.85], [25.6, 10]]
+
+[[wires]]
+node = "screen"
+points = [[23.4, 4.15], [25.6, 4.15], [25.6, 9.85]]
+
+[[wires]]
+node = "pa"
+points = [[22.5, 11.2], [28, 11.2]]
+
+[[wires]]
+node = "pb"
+points = [[22.5, 5.5], [29.6, 5.5], [29.6, 2.5]]
+
+[[wires]]
+node = "0"
+points = [[32, 6.8], [33.2, 6.8], [33.2, 0]]
+
+[[wires]]
+node = "0"
+points = [[34.2, 2.5], [34.2, 0]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [39.5, 0]]
+
+[[wires]]
+node = "bplus"
+points = [[6, 14], [39.5, 14]]
+
+[[wires]]
+node = "speaker"
+points = [[34.2, 9.5], [36.8, 9.5]]
+
+[[wires]]
+node = "speaker"
+points = [[36.8, 9.5], [38, 9.5], [38, -1.8], [22, -1.8]]
+color = "#b65324"
+
+[[wires]]
+node = "speaker"
+points = [[22, -1.8], [22, -3.4]]
+color = "#b65324"
+
+[[wires]]
+node = "k1"
+points = [[6, 4.5], [4.8, 4.5], [4.8, -1.8], [16, -1.8]]
+color = "#b65324"
+
+[[wires]]
+node = "k1"
+points = [[16, -1.8], [16, -3.4]]
+color = "#b65324"
+
+[[junctions]]
+node = "in1"
+at = [3.4, 6]
+
+[[junctions]]
+node = "p1"
+at = [6, 7.5]
+
+[[junctions]]
+node = "p1"
+at = [8.5, 7.5]
+
+[[junctions]]
+node = "kpi"
+at = [13, 2.5]
+
+[[junctions]]
+node = "g3a"
+at = [18.5, 10.5]
+
+[[junctions]]
+node = "g3b"
+at = [20, 4]
+
+[[junctions]]
+node = "kout"
+at = [22.5, 2.5]
+
+[[junctions]]
+node = "kout"
+at = [24.2, 2.5]
+
+[[junctions]]
+node = "screen"
+at = [25.6, 9.85]
+
+[[junctions]]
+node = "pa"
+at = [28, 11.2]
+
+[[junctions]]
+node = "pb"
+at = [29.6, 5.5]
+
+[[junctions]]
+node = "speaker"
+at = [36.8, 9.5]
+
+[[junctions]]
+node = "speaker"
+at = [22, -1.8]
+
+[[junctions]]
+node = "k1"
+at = [6, 4.5]
+
+[[junctions]]
+node = "k1"
+at = [16, -1.8]
+
+[[junctions]]
+node = "0"
+at = [3.4, 0]
+
+[[junctions]]
+node = "0"
+at = [6, 0]
+
+[[junctions]]
+node = "0"
+at = [8.5, 0]
+
+[[junctions]]
+node = "0"
+at = [13, 0]
+
+[[junctions]]
+node = "0"
+at = [18.5, 0]
+
+[[junctions]]
+node = "0"
+at = [20, 0]
+
+[[junctions]]
+node = "0"
+at = [22.5, 0]
+
+[[junctions]]
+node = "0"
+at = [24.2, 0]
+
+[[junctions]]
+node = "0"
+at = [25.6, 0]
+
+[[junctions]]
+node = "0"
+at = [33.2, 0]
+
+[[junctions]]
+node = "0"
+at = [34.2, 0]
+
+[[junctions]]
+node = "0"
+at = [36.8, 0]
+
+[[node_labels]]
+node = "in1"
+at = [3.4, 6.5]
+
+[[node_labels]]
+node = "p1"
+at = [7.2, 8.0]
+
+[[node_labels]]
+node = "pia"
+at = [13.0, 11.1]
+
+[[node_labels]]
+node = "pib"
+at = [15.4, 6.45]
+
+[[node_labels]]
+node = "pa"
+at = [24.8, 11.75]
+
+[[node_labels]]
+node = "pb"
+at = [24.8, 6.0]
+
+[[node_labels]]
+node = "speaker"
+at = [35.5, 10.1]
+
+[[node_labels]]
+node = "bplus"
+at = [33.5, 14.55]
+text = "+360 V B+"
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [39.5, 0]
+
+[[texts]]
+text = "VIN\n0.5 Vpk, 1 kHz"
+at = [0.55, 3.0]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RG1\n470k"
+at = [3.8, 3.0]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "XPRE\nECC83"
+at = [6.85, 6.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RP1 220k"
+at = [6.45, 10.8]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RK1\n1.2k"
+at = [6.4, 2.1]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RREF 470k"
+at = [8.9, 6.0]
+location = "right"
+size = 8
+
+[[texts]]
+text = "CREF 1 µF"
+at = [8.9, 2.2]
+location = "right"
+size = 8
+
+[[texts]]
+text = "XPI1\nECC82"
+at = [12.35, 9.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RP2A 22k"
+at = [11.9, 12.3]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "XPI2\nECC82"
+at = [15.35, 4.5]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RP2B 23.5k"
+at = [14.9, 12.3]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RTAIL 22k"
+at = [13.4, 1.3]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "XOUT1\nEL34"
+at = [23.35, 10.6]
+location = "right"
+size = 9
+
+[[texts]]
+text = "XOUT2\nEL34"
+at = [23.35, 3.2]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RKOUT\n100 Ω"
+at = [22.8, 1.2]
+location = "right"
+size = 8
+
+[[texts]]
+text = "CKOUT\n220 µF"
+at = [24.55, 1.2]
+location = "right"
+size = 8
+
+[[texts]]
+text = "RSCR 4.3k"
+at = [26.0, 12.0]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "CSCR 47 µF"
+at = [26.0, 7.0]
+location = "right"
+size = 8
+
+[[texts]]
+text = "RCH1/LCH1\n50 Ω, 40 H"
+at = [28.35, 12.6]
+location = "right"
+size = 8
+
+[[texts]]
+text = "RCH2/LCH2\n50 Ω, 40 H"
+at = [29.95, 7.4]
+location = "right"
+size = 8
+
+[[texts]]
+text = "LP1, LP2: 20 H\nLS: 160 mH\nK = 0.9997"
+at = [33.1, 12.4]
+location = "center"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n8 Ω"
+at = [37.2, 4.8]
+location = "right"
+size = 9
+
+[[texts]]
+text = "VBPLUS\n360 V"
+at = [40.0, 7.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "Global negative feedback loop (~28 dB)"
+at = [19, -4.3]
+location = "center"
+size = 9
+color = "#b65324"

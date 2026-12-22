@@ -26,6 +26,8 @@ to compare a frequency sweep with a transient response.
 | [Active anti-alias filter and ADC buffer](cookbook/pure-spice/active-anti-alias-filter/README.md) | Pure SPICE | AC, TRAN | Medium | Buffered filter poles, stopband attenuation, settling, and ADC loading |
 | [Ideal-diode redundant power input](cookbook/custom-components/ideal-diode-power-or/README.md) | CustomComponents | TRAN | Intermediate | Supply OR-ing, automatic failover, handback, and reverse-current blocking |
 | [Simple phase-locked loop](cookbook/custom-components/simple-pll/README.md) | CustomComponents | TRAN | Advanced | Phase detection, loop filtering, and voltage-controlled oscillation |
+| [Balanced push-pull EL34 HiFi amplifier](cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Advanced | Direct-coupled LTP phase splitter, push-pull H2 cancellation, parafeed transformer, and global NFB |
+| [Single-ended 300B triode HiFi amplifier](cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Advanced | Zero-feedback Class A SET triode biasing, parafeed damping, and H2-dominant harmonic spectra |
 | [Transmission-line termination](cookbook/pure-spice/transmission-line-termination/README.md) | Pure SPICE | TRAN | Difficult | Propagation delay, reflections, ringing, and impedance matching |
 
 ## Run a circuit
