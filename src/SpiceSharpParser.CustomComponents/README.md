@@ -6,7 +6,7 @@
 `SpiceSharpParser.CustomComponents` extends
 [SpiceSharpParser](https://github.com/SpiceSharp/SpiceSharpParser) with
 ideal diodes, nonlinear capacitors and inductors, and eight experimental
-LTspice A-device families. You can also add **27 digital and 4 analog
+LTspice A-device families. You can also add **27 digital and 7 analog
 subcircuits** directly to a SpiceSharp `Circuit` from C#.
 
 The package targets .NET Standard 2.0 and .NET 8.0.
@@ -166,6 +166,12 @@ Inspect `digital.Library.Subcircuits.Keys` for available model names, or
 `digital.Library["DIG_NAND2"].Pins` for pin order. The analog counterpart
 is `AnalogSubcircuitLibrary.LoadBuiltIn()` in the
 `SpiceSharpParser.CustomComponents.Analog` namespace.
+
+For [vacuum tubes](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/src/docs/articles/analog-subcircuits.md#vacuum-triodes),
+use `analog.AddEcc83(circuit, "XA", "plate", "grid", "cathode")` or
+`analog.Add12Bh7A(circuit, "XB", "plate", "grid", "cathode")`. Each call adds
+one triode section. The [amplifier example](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/circuits/vacuum-tubes/ecc83-12bh7a.cir)
+uses the same models through `.INCLUDE`.
 
 For sequential circuits, `AddDLatch`, `AddDFlipFlop`, `AddToggleFlipFlop`,
 `AddRegister4` and `AddCounter4` accept `DigitalSequentialParameters`.

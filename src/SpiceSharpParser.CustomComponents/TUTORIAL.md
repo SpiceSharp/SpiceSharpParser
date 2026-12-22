@@ -346,7 +346,7 @@ start in `IdealDiodeGenerator` and `IdealDiodeParameterResolver`.
 The digital and analog helpers use embedded `.lib` files. A subcircuit is a
 named circuit template with ordered external nodes and optional parameters.
 
-The two libraries expose 27 digital models and 4 analog models.
+The two libraries expose 27 digital models and 7 analog models.
 You can inspect their pin order and default parameters before wiring
 an instance. Run this as a separate `Program.cs` in the same project.
 
@@ -364,7 +364,7 @@ Console.WriteLine(string.Join(" ", analog.Library.Subcircuits.Keys));
 ```
 
 The first two lines print `A B Y VDD VSS` and `50`. The third lists the
-sample-and-hold, OTA, varistor and modulator definitions. The
+sample-and-hold, OTA, varistor, modulator and triode definitions. The
 [NAND example](README.md#programmatic-subcircuit-use) uses
 `digital.AddBinaryGate` to connect those five pins by name.
 Use a distinct instance name starting with `X` for each call.

@@ -111,7 +111,7 @@ corresponding file.
 | Resource | Entry point | Contents |
 | --- | --- | --- |
 | `Digital/Netlists/standard-digital.lib` | `DigitalSubcircuitLibrary.LoadBuiltIn()` | 27 digital and mixed-signal models, including `TIMER555` |
-| `Analog/Netlists/standard-analog.lib` | `AnalogSubcircuitLibrary.LoadBuiltIn()` | 4 analog models |
+| `Analog/Netlists/standard-analog.lib` | `AnalogSubcircuitLibrary.LoadBuiltIn()` | 4 analog A-device models, ECC83, 12BH7A and their shared Koren triode model |
 | `Digital/Netlists/ltspice-a-device-zero-delay.lib` | Internal `LoadADeviceZeroDelay()` | Two variants for native `SRFLOP` and `DFLOP` with omitted or zero `Td` |
 
 The digital library is a partial class split into combinational,

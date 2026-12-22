@@ -166,6 +166,36 @@ namespace SpiceSharpParser.CustomComponents.Analog
                 parameters);
         }
 
+        /// <summary>
+        /// Adds one ECC83 (12AX7) triode section in plate, grid, cathode order.
+        /// </summary>
+        public IReadOnlyList<IEntity> AddEcc83(
+            Circuit circuit,
+            string instanceName,
+            string plateNode,
+            string gridNode,
+            string cathodeNode,
+            IReadOnlyDictionary<string, string> parameters = null)
+        {
+            return Library.AddInstance(
+                circuit, "ECC83", instanceName, new[] { plateNode, gridNode, cathodeNode }, parameters);
+        }
+
+        /// <summary>
+        /// Adds one 12BH7A triode section in plate, grid, cathode order.
+        /// </summary>
+        public IReadOnlyList<IEntity> Add12Bh7A(
+            Circuit circuit,
+            string instanceName,
+            string plateNode,
+            string gridNode,
+            string cathodeNode,
+            IReadOnlyDictionary<string, string> parameters = null)
+        {
+            return Library.AddInstance(
+                circuit, "12BH7A", instanceName, new[] { plateNode, gridNode, cathodeNode }, parameters);
+        }
+
         private static IReadOnlyDictionary<string, string> ApplyOtaDependentDefaults(
             IReadOnlyDictionary<string, string> parameters)
         {

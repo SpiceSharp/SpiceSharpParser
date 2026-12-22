@@ -124,6 +124,7 @@ if compilation fails.
 | Example | What to inspect |
 | --- | --- |
 | [LTspice A-devices](a-devices/README.md) | Clock division, sampling, phase detection and five more eight-terminal device examples |
+| [ECC83 and 12BH7A](vacuum-tubes/ecc83-12bh7a.cir) | [Vacuum triode](../src/docs/articles/analog-subcircuits.md#vacuum-triodes) amplifier bias, gain and cathode follower output swing |
 | [Digital routing](digital-milestone-a/documentation.md) | Conditioning, multiplexing and bus release |
 | [Clocked digital state](digital-milestone-b/documentation.md) | Latches, flip-flops, a register and a counter |
 

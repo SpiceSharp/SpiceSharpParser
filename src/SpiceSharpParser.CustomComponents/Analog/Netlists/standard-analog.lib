@@ -48,3 +48,29 @@ BOSC DRIVE COM V={(V(AM,COM)+AMDEFAULT)*sin(2*pi*V(PHASE,COM))}
 ROUT DRIVE OUT {ROUT}
 COUT OUT COM {COUT}
 .ENDS ANALOG_MODULATOR
+
+* One triode section, plate / grid / cathode. Koren eq. (4) with contact potential.
+* https://www.normankoren.com/Audio/Tubemodspice_article.html
+.SUBCKT KOREN_TRIODE P G K PARAMS: MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 VCT=0 IG1=500u CGK=1.6p CGP=1.6p CPK=0.33p
+* Keep the reciprocal separate so SpiceSharpBehavioral 3.2.0 differentiates Vpk correctly.
+BX X K V={KP*(1/MU+(V(G,K)+VCT)*(KVB+V(P,K)*V(P,K))**(-0.5))}
+* Above 30, log(1+exp(x)) is x to working precision. Avoid overflow on overdrive.
+BPLATE P K I={2/KG1*(max(V(P,K),0)/KP*(log(1+exp(min(V(X,K),30)))+max(V(X,K)-30,0)))**EX}
+* IG1 is the approximate grid current at +1 V. Leakage paths provide DC connectivity.
+BGRID G K I={IG1*max(V(G,K),0)**1.5}
+RPK P K 1T
+RGK G K 1T
+CGK G K {CGK}
+CGP G P {CGP}
+CPK P K {CPK}
+.ENDS KOREN_TRIODE
+
+* Philips ECC83 (12AX7), fitted to typical characteristics and curves A and B.
+.SUBCKT ECC83 P G K PARAMS: MU=105.6 EX=1.356 KG1=1381 KP=665 KVB=3288 VCT=0.421 IG1=500u CGK=1.6p CGP=1.6p CPK=0.33p
+XSECTION P G K KOREN_TRIODE MU={MU} EX={EX} KG1={KG1} KP={KP} KVB={KVB} VCT={VCT} IG1={IG1} CGK={CGK} CGP={CGP} CPK={CPK}
+.ENDS ECC83
+
+* RCA 12BH7-A, fitted to the class A operating points and plate curves.
+.SUBCKT 12BH7A P G K PARAMS: MU=20.2 EX=1.70 KG1=2500 KP=80 KVB=300 VCT=2.2 IG1=650u CGK=3.2p CGP=2.6p CPK=0.5p
+XSECTION P G K KOREN_TRIODE MU={MU} EX={EX} KG1={KG1} KP={KP} KVB={KVB} VCT={VCT} IG1={IG1} CGK={CGK} CGP={CGP} CPK={CPK}
+.ENDS 12BH7A

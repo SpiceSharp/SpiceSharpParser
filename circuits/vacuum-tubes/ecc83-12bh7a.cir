@@ -1,0 +1,20 @@
+ECC83 voltage amplifier driving a direct-coupled 12BH7A cathode follower
+.include "../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+VCC supply 0 250
+VIN input 0 DC 0 AC 1 SIN(0 20m 1k)
+RP supply plate 100k
+RK cathode 0 1.5k
+XGAIN plate input cathode ECC83
+
+XBUFFER supply plate output 12BH7A
+RLOAD output 0 18k
+
+.OP
+.AC DEC 10 100 100k
+.TRAN 5u 3m 0 5u
+.MEAS OP plate_bias FIND V(plate) AT=0
+.MEAS OP output_bias FIND V(output) AT=0
+.MEAS AC gain_1khz FIND VM(output) AT=1k
+.MEAS TRAN output_pp PP V(output) FROM=1m TO=3m
+.END
