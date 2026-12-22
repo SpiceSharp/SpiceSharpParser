@@ -1,10 +1,13 @@
-﻿using SpiceSharp;
+using SpiceSharp;
 using SpiceSharp.Simulations;
+using SpiceSharpBehavioral.Parsers.Nodes;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.Common.Evaluation;
 using SpiceSharpParser.Common.Evaluation.Expressions;
 using SpiceSharpParser.Common.Mathematics.Probability;
+using SpiceSharpParser.Lexers.Expressions;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Context;
+using SpiceSharpParser.Parsers.Expression;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -211,12 +214,58 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
             foreach (var parameter in parameters)
             {
-                // An instance argument such as gain={gain} forwards the parent's value,
-                // including later sweep updates, even when it replaces a default.
-                if (Parent != null && Parameters.Comparer.Equals(parameter.Key, parameter.Value?.Trim()))
+                // An instance argument such as gain={gain} or KG1={KG1*2} evaluates
+                // against the parent's scope so later sweep updates propagate without
+                // capturing or recursing into this child's parameter.
+                if (Parent != null && ExpressionReferencesParameter(parameter.Value, parameter.Key))
                 {
-                    var value = Parent.Evaluator.EvaluateDouble(parameter.Key);
-                    ApplyParameter(parameter.Key, null, new ConstantExpression(value));
+                    SetScopedParameter(parameter.Key, parameter.Value);
+                }
+                else
+                {
+                    SetParameter(parameter.Key, parameter.Value);
+                }
+            }
+        }
+
+        public void SetSubcircuitParameters(
+            Dictionary<string, string> defaultParameters,
+            Dictionary<string, string> instanceParameters)
+        {
+            if (defaultParameters == null)
+            {
+                throw new ArgumentNullException(nameof(defaultParameters));
+            }
+
+            if (instanceParameters == null)
+            {
+                throw new ArgumentNullException(nameof(instanceParameters));
+            }
+
+            // Instance overrides passed on an X line always evaluate in the caller's scope.
+            foreach (var parameter in instanceParameters)
+            {
+                if (Parent != null)
+                {
+                    SetScopedParameter(parameter.Key, parameter.Value);
+                }
+                else
+                {
+                    SetParameter(parameter.Key, parameter.Value);
+                }
+            }
+
+            // Non-overridden defaults declared on .SUBCKT PARAMS: evaluate in the callee's scope.
+            foreach (var parameter in defaultParameters)
+            {
+                if (instanceParameters.ContainsKey(parameter.Key))
+                {
+                    continue;
+                }
+
+                if (Parent != null && ExpressionReferencesParameter(parameter.Value, parameter.Key))
+                {
+                    SetScopedParameter(parameter.Key, parameter.Value);
                 }
                 else
                 {
@@ -292,7 +341,13 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
             var child = new EvaluationContext(name, _caseSettings, Randomizer, ExpressionParserFactory, ExpressionFeaturesReader, NameGenerator);
 
-            child.Parameters = new Dictionary<string, Expression>(Parameters, StringComparerProvider.Get(_caseSettings.IsParameterNameCaseSensitive));
+            child.Parameters = new Dictionary<string, Expression>(StringComparerProvider.Get(_caseSettings.IsParameterNameCaseSensitive));
+            foreach (var parameter in Parameters)
+            {
+                child.Parameters[parameter.Key] = parameter.Value is ScopedExpression scoped
+                    ? scoped.ForChild()
+                    : parameter.Value;
+            }
             foreach (var argument in Arguments)
             {
                 child.Arguments.Add(argument.Key, argument.Value);
@@ -460,6 +515,17 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
 
         internal EvaluationContext Parent { get; private set; }
 
+        internal EvaluationContext GetAncestor(int depth)
+        {
+            EvaluationContext current = this;
+            for (int i = 0; i < depth && current != null; i++)
+            {
+                current = current.Parent;
+            }
+
+            return current;
+        }
+
         public void SetEntities(Circuit contextEntities)
         {
             ContextEntities = contextEntities;
@@ -471,14 +537,35 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             ApplyParameter(parameterName, expression, parameter);
         }
 
-        private void ApplyParameter(string parameterName, string expression, Expression parameter)
+        private void SetScopedParameter(string parameterName, string expression)
+        {
+            if (parameterName == null)
+            {
+                throw new ArgumentNullException(nameof(parameterName));
+            }
+
+            if (expression == null)
+            {
+                throw new ArgumentNullException(nameof(expression));
+            }
+
+            _localParameters.Add(parameterName);
+            ApplyParameter(parameterName, expression, new ScopedExpression(expression, parentDepth: 1), Parent);
+        }
+
+        private void ApplyParameter(
+            string parameterName,
+            string expression,
+            Expression parameter,
+            EvaluationContext dependencyContext = null)
         {
             Parameters[parameterName] = parameter;
             ExpressionRegistry.AddOrUpdate(parameterName, parameter);
 
             if (expression != null)
             {
-                var expressionParameters = ExpressionFeaturesReader.GetParameters(expression, this, false).ToList();
+                var featureContext = dependencyContext ?? this;
+                var expressionParameters = ExpressionFeaturesReader.GetParameters(expression, featureContext, false).ToList();
                 ExpressionRegistry.AddOrUpdateParameterDependencies(parameterName, expressionParameters);
             }
 
@@ -488,8 +575,71 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
             {
                 if (!child._localParameters.Contains(parameterName))
                 {
-                    child.ApplyParameter(parameterName, expression, parameter.Clone());
+                    var childParameter = parameter is ScopedExpression scoped
+                        ? scoped.ForChild()
+                        : parameter.Clone();
+                    child.ApplyParameter(parameterName, expression, childParameter, dependencyContext);
                 }
+            }
+        }
+
+        private bool ExpressionReferencesParameter(string expression, string parameterName)
+        {
+            if (string.IsNullOrWhiteSpace(expression))
+            {
+                return false;
+            }
+
+            if (Parameters.Comparer.Equals(parameterName, expression.Trim()))
+            {
+                return true;
+            }
+
+            try
+            {
+                var compatibility = CircuitContext?.ReaderSettings?.Compatibility ?? CompatibilityOptions.None;
+                var node = Parser.Parse(Lexer.FromString(expression, compatibility));
+                return NodeReferencesVariable(node, parameterName);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private bool NodeReferencesVariable(Node node, string parameterName)
+        {
+            switch (node)
+            {
+                case VariableNode vn:
+                    return vn.NodeType == NodeTypes.Variable
+                        && Parameters.Comparer.Equals(vn.Name, parameterName);
+
+                case UnaryOperatorNode un:
+                    return NodeReferencesVariable(un.Argument, parameterName);
+
+                case BinaryOperatorNode bn:
+                    return NodeReferencesVariable(bn.Left, parameterName)
+                        || NodeReferencesVariable(bn.Right, parameterName);
+
+                case TernaryOperatorNode tn:
+                    return NodeReferencesVariable(tn.Condition, parameterName)
+                        || NodeReferencesVariable(tn.IfTrue, parameterName)
+                        || NodeReferencesVariable(tn.IfFalse, parameterName);
+
+                case FunctionNode fn:
+                    for (int i = 0; i < fn.Arguments.Count; i++)
+                    {
+                        if (NodeReferencesVariable(fn.Arguments[i], parameterName))
+                        {
+                            return true;
+                        }
+                    }
+
+                    return false;
+
+                default:
+                    return false;
             }
         }
     }

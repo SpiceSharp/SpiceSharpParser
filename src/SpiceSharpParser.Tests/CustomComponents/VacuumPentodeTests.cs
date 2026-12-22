@@ -235,6 +235,53 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
+        public void StepParam_UpdatesWrappedPentodePlateAndScreenCurrents()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+            {
+                directory = directory.Parent;
+            }
+
+            Assert.NotNull(directory);
+            string libraryPath = Path.Combine(
+                directory.FullName,
+                "src",
+                "SpiceSharpParser.CustomComponents",
+                "Analog",
+                "Netlists",
+                "standard-analog.lib");
+
+            string netlist = string.Join(
+                Environment.NewLine,
+                "Stepped EL34 KG1 and KG2 propagation",
+                $".INCLUDE \"{libraryPath}\"",
+                ".PARAM scale=1",
+                "VP p 0 250",
+                "VS s 0 250",
+                "VG g 0 -13.5",
+                "X1 p s g 0 EL34 KG1={650*scale} KG2={1629*scale}",
+                ".STEP PARAM scale LIST 1 2",
+                ".OP",
+                ".MEAS OP ip FIND I(VP) AT=0",
+                ".MEAS OP ig2 FIND I(VS) AT=0",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(netlist);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            SpiceSimulationTestHelper.RunSimulations(result.Model);
+
+            var ip = result.Model.Measurements["ip"];
+            var ig2 = result.Model.Measurements["ig2"];
+            Assert.Equal(2, ip.Count);
+            Assert.Equal(2, ig2.Count);
+            Assert.InRange(-ip[0].Value, 98e-3, 103e-3);
+            Assert.Equal(ip[0].Value / 2, ip[1].Value, 9);
+            Assert.InRange(-ig2[0].Value, 14.5e-3, 15.5e-3);
+            Assert.Equal(ig2[0].Value / 2, ig2[1].Value, 9);
+        }
+
+        [Fact]
         public void Example_DrivesSingleEndedEl84OutputStageFromEcc83Preamp()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);

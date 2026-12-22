@@ -65,11 +65,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers
 
                         if (existingParameter != null)
                         {
-                            existingParameter.Value = $"({mParameter.ValueExpression}) * {existingParameter.Value}";
+                            existingParameter.Value = $"(m) * ({existingParameter.Value})";
                         }
                         else
                         {
-                            statementClone.PinsAndParameters.Add(new AssignmentParameter() { Name = "m", Value = mParameter.ValueExpression });
+                            statementClone.PinsAndParameters.Add(new AssignmentParameter() { Name = "m", Value = "m" });
                         }
                     }
                 }

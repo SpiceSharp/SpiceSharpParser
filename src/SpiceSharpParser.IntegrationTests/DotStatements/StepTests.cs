@@ -416,6 +416,138 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
         }
 
         [Fact]
+        public void StepParamPropagatesThroughNestedSameNameSubcircuitWrappers()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - nested wrapper forwards swept parameter by same name",
+                ".PARAM scale=1",
+                ".SUBCKT inner in out PARAMS: gain=10 res=1k",
+                "B1 out 0 V={gain*V(in)}",
+                "R1 out 0 {res}",
+                ".ENDS inner",
+                ".SUBCKT wrapper in out PARAMS: gain=5 res=2k",
+                "X1 in out inner gain={gain} res={res}",
+                ".ENDS wrapper",
+                "V1 in 0 1",
+                "X1 in a wrapper gain={scale} res={scale*1k}",
+                "X2 in b wrapper gain={2*scale} res={2*scale*1k}",
+                ".STEP PARAM scale LIST 2 4",
+                ".OP",
+                ".PRINT OP V(a) V(b) I(X1.X1.R1) I(X2.X1.R1)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            var first = Assert.Single(model.Prints[0].Rows);
+            var last = Assert.Single(model.Prints[1].Rows);
+            Assert.Equal(2, first.Columns[0], 12);
+            Assert.Equal(4, last.Columns[0], 12);
+            Assert.Equal(4, first.Columns[1], 12);
+            Assert.Equal(8, last.Columns[1], 12);
+            Assert.Equal(0.001, first.Columns[2], 12);
+            Assert.Equal(0.001, last.Columns[2], 12);
+            Assert.Equal(0.001, first.Columns[3], 12);
+            Assert.Equal(0.001, last.Columns[3], 12);
+        }
+
+        [Fact]
+        public void SameNameOverrideExpressionsEvaluateInCallerScopeAcrossSteps()
+        {
+            var model = GetSpiceSharpModel(
+                "Step - same-name expressions and caller-scope isolation",
+                ".PARAM gain=3 k=2 a=10 b=30",
+                ".SUBCKT inner in out PARAMS: gain=10",
+                "B1 out 0 V={gain*V(in)}",
+                ".ENDS inner",
+                ".SUBCKT wrapper in out PARAMS: gain=5",
+                "X1 in out inner gain={gain}",
+                ".ENDS wrapper",
+                ".SUBCKT shadowed p n PARAMS: R=1k",
+                ".PARAM k=100",
+                "R1 p n {R}",
+                ".ENDS shadowed",
+                ".SUBCKT swap p mid n PARAMS: a=1 b=2",
+                "R1 p mid {a}",
+                "R2 mid n {b}",
+                ".ENDS swap",
+                "V1 in 0 1",
+                "X1 in out1 wrapper gain={gain*2}",
+                "X2 in out2 wrapper",
+                "R1 out1 0 1k",
+                "R2 out2 0 1k",
+                "V2 ps 0 10",
+                "X3 ps 0 shadowed R={1k*k}",
+                "V3 pw 0 40",
+                "X4 pw mid 0 swap a={b} b={a}",
+                ".STEP PARAM gain LIST 3 5",
+                ".OP",
+                ".PRINT OP V(out1) V(out2) I(V2) V(mid)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            var first = Assert.Single(model.Prints[0].Rows);
+            var last = Assert.Single(model.Prints[1].Rows);
+            Assert.Equal(6, first.Columns[0], 12);
+            Assert.Equal(10, last.Columns[0], 12);
+            Assert.Equal(5, first.Columns[1], 12);
+            Assert.Equal(5, last.Columns[1], 12);
+            Assert.Equal(-0.005, first.Columns[2], 12);
+            Assert.Equal(-0.005, last.Columns[2], 12);
+            Assert.Equal(10, first.Columns[3], 12);
+            Assert.Equal(10, last.Columns[3], 12);
+        }
+
+        [Fact]
+        public void InheritedScopedOverrideDoesNotDoubleEvaluateInGrandchildSubcircuit()
+        {
+            var model = GetSpiceSharpModel(
+                "Inherited scoped parameter stays bound to original caller",
+                ".PARAM R=100",
+                ".SUBCKT leaf p n",
+                "R1 p n {R}",
+                ".ENDS leaf",
+                ".SUBCKT outer p n PARAMS: R=1k",
+                "X1 p n leaf",
+                ".ENDS outer",
+                "V1 p 0 10",
+                "X1 p 0 outer R={R*2}",
+                ".STEP PARAM R LIST 100 250",
+                ".OP",
+                ".PRINT OP I(V1)",
+                ".END");
+
+            Assert.Empty(model.ValidationResult.Errors);
+            RunSimulations(model);
+
+            Assert.Equal(2, model.Prints.Count);
+            Assert.Equal(-0.05, Assert.Single(model.Prints[0].Rows).Columns[0], 12);
+            Assert.Equal(-0.02, Assert.Single(model.Prints[1].Rows).Columns[0], 12);
+        }
+
+        [Fact]
+        public void CircularParametersReportValidationErrorInsteadOfStackOverflow()
+        {
+            var result = SpiceCompiler.CompileText(
+                string.Join(
+                    Environment.NewLine,
+                    "Circular parameters",
+                    ".PARAM a={b}",
+                    ".PARAM b={a}",
+                    "V1 p 0 10",
+                    "R1 p 0 {a}",
+                    ".OP",
+                    ".END"));
+
+            Assert.False(result.Success);
+            Assert.Contains(result.Diagnostics, d => d.Message.Contains("Circular parameter reference"));
+        }
+
+        [Fact]
         public void StepParamSubcktParam()
         {
             var model = GetSpiceSharpModel(

@@ -272,22 +272,28 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         }
 
         /// <summary>
-        /// Creates subcircuit parameters dictionary.
+        /// Creates a dictionary of default parameters declared on the subcircuit definition.
         /// </summary>
-        /// <param name="subCiruitDefiniton">Subcircuit definition.</param>
-        /// <param name="subCircuitParameters">Subcircuit parameters.</param>
+        /// <param name="subCircuitDefinition">Subcircuit definition.</param>
         /// <param name="readingContext">Reading context.</param>
         /// <returns>
-        /// A dictionary of parameters.
+        /// A dictionary of default parameters.
         /// </returns>
-        private Dictionary<string, string> CreateSubcircuitParameters(SubCircuit subCiruitDefiniton, List<AssignmentParameter> subCircuitParameters, IReadingContext readingContext)
+        private Dictionary<string, string> CreateDefaultSubcircuitParameters(SubCircuit subCircuitDefinition, IReadingContext readingContext)
         {
             var result = new Dictionary<string, string>(StringComparerProvider.Get(readingContext.ReaderSettings.CaseSensitivity.IsParameterNameCaseSensitive));
 
-            foreach (var defaultParameter in subCiruitDefiniton.DefaultParameters)
+            foreach (var defaultParameter in subCircuitDefinition.DefaultParameters)
             {
                 result[defaultParameter.Name] = defaultParameter.Value;
             }
+
+            return result;
+        }
+
+        private Dictionary<string, string> CreateInstanceSubcircuitParameters(List<AssignmentParameter> subCircuitParameters, IReadingContext readingContext)
+        {
+            var result = new Dictionary<string, string>(StringComparerProvider.Get(readingContext.ReaderSettings.CaseSensitivity.IsParameterNameCaseSensitive));
 
             foreach (var instanceParameter in subCircuitParameters)
             {
@@ -322,7 +328,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             }
 
             GetAssigmentParametersCount(parameters, out var subCktParameters);
-            var subcircuitParameters = CreateSubcircuitParameters(subCircuitDefinition, subCktParameters, context);
+            var defaultParameters = CreateDefaultSubcircuitParameters(subCircuitDefinition, context);
+            var instanceParameters = CreateInstanceSubcircuitParameters(subCktParameters, context);
             var subcircuitNodeNameGenerator = new SubcircuitNodeNameGenerator(
                 subcircuitFullName,
                 subcircuitName,
@@ -340,7 +347,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
             context.NameGenerator.AddChild(subcircuitNodeNameGenerator);
 
             var subcircuitEvaluationContext = context.EvaluationContext.CreateChildContext(subcircuitFullName, true);
-            subcircuitEvaluationContext.SetParameters(subcircuitParameters);
+            subcircuitEvaluationContext.SetSubcircuitParameters(defaultParameters, instanceParameters);
             subcircuitEvaluationContext.NameGenerator = subcircuitNameGenerator;
 
             var settings = context.ReaderSettings.Clone();
@@ -378,10 +385,11 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
         private IReadingContext CreateLocalSubcircuitContext(string subcircuitFullName, string subcircuitName, SubCircuit subCircuitDefinition, ParameterCollection parameters, IReadingContext context)
         {
             GetAssigmentParametersCount(parameters, out var subCktParameters);
-            var subcircuitParameters = CreateSubcircuitParameters(subCircuitDefinition, subCktParameters, context);
+            var defaultParameters = CreateDefaultSubcircuitParameters(subCircuitDefinition, context);
+            var instanceParameters = CreateInstanceSubcircuitParameters(subCktParameters, context);
 
             var subcircuitEvaluationContext = context.EvaluationContext.CreateChildContext(subcircuitFullName, true);
-            subcircuitEvaluationContext.SetParameters(subcircuitParameters);
+            subcircuitEvaluationContext.SetSubcircuitParameters(defaultParameters, instanceParameters);
             subcircuitEvaluationContext.Evaluator = new Evaluator(subcircuitEvaluationContext, context.Evaluator.ExpressionValueProvider);
 
             var settings = context.ReaderSettings.Clone();

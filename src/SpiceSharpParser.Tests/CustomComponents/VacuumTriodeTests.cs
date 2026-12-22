@@ -204,6 +204,95 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
+        public void StepParam_UpdatesWrappedTriodePlateCurrentCapacitanceAndMultiplicity()
+        {
+            string libraryPath = FindStandardAnalogLibrary();
+            string netlist = string.Join(
+                Environment.NewLine,
+                "Stepped ECC83 parameter propagation",
+                $".INCLUDE \"{libraryPath}\"",
+                ".PARAM kg=1381 cfb=1p mult=1",
+                "VP1 p1 0 250",
+                "VP2 p2 0 250",
+                "VG g 0 DC -2 AC 1",
+                "X1 p1 g 0 ECC83 KG1={kg} CGP={cfb}",
+                "X2 p2 g 0 ECC83 M={mult*2}",
+                ".STEP PARAM kg LIST 1381 2762",
+                ".OP",
+                ".AC LIN 2 1k 2k",
+                ".MEAS OP ip1 FIND I(VP1) AT=0",
+                ".MEAS OP ip2 FIND I(VP2) AT=0",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(netlist);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            SpiceSimulationTestHelper.RunSimulations(result.Model);
+
+            var ip1 = result.Model.Measurements["ip1"];
+            var ip2 = result.Model.Measurements["ip2"];
+            Assert.Equal(2, ip1.Count);
+            Assert.InRange(-ip1[0].Value, 1.18e-3, 1.21e-3);
+            Assert.Equal(ip1[0].Value / 2, ip1[1].Value, 9);
+            Assert.Equal(ip1[0].Value * 2, ip2[0].Value, 9);
+
+            string capNetlist = string.Join(
+                Environment.NewLine,
+                "Stepped ECC83 CGP capacitance",
+                $".INCLUDE \"{libraryPath}\"",
+                ".PARAM cfb=1p",
+                "VP p 0 250",
+                "VG g 0 DC -2 AC 1",
+                "X1 p g 0 ECC83 CGP={cfb}",
+                ".STEP PARAM cfb LIST 1p 10p",
+                ".AC LIN 2 1k 2k",
+                ".MEAS AC fb FIND II(VP) AT=1k",
+                ".END");
+
+            var capResult = SpiceCompiler.CompileText(capNetlist);
+            Assert.True(capResult.Success, string.Join(Environment.NewLine, capResult.Diagnostics));
+            SpiceSimulationTestHelper.RunSimulations(capResult.Model);
+
+            const double omega = 2 * Math.PI * 1000;
+            var fb = capResult.Model.Measurements["fb"];
+            Assert.Equal(2, fb.Count);
+            Assert.Equal(1e-12, fb[0].Value / omega, 15);
+            Assert.Equal(10e-12, fb[1].Value / omega, 15);
+        }
+
+        [Fact]
+        public void SameNameParameterOverrideExpression_EvaluatesInCallerScopeWithoutStackOverflow()
+        {
+            string libraryPath = FindStandardAnalogLibrary();
+            string netlist = string.Join(
+                Environment.NewLine,
+                "Same-name KG1 expression override on ECC83",
+                $".INCLUDE \"{libraryPath}\"",
+                ".PARAM KG1=1381",
+                "VP1 p1 0 250",
+                "VP2 p2 0 250",
+                "VG g 0 -2",
+                "X1 p1 g 0 ECC83 KG1={KG1*2}",
+                "X2 p2 g 0 ECC83",
+                ".STEP PARAM KG1 LIST 1381 2762",
+                ".OP",
+                ".MEAS OP ip1 FIND I(VP1) AT=0",
+                ".MEAS OP ip2 FIND I(VP2) AT=0",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(netlist);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            SpiceSimulationTestHelper.RunSimulations(result.Model);
+
+            var ip1 = result.Model.Measurements["ip1"];
+            var ip2 = result.Model.Measurements["ip2"];
+            Assert.Equal(2, ip1.Count);
+            Assert.Equal(2, ip2.Count);
+            Assert.Equal(ip2[0].Value, ip2[1].Value, 9);
+            Assert.Equal(ip2[0].Value / 2, ip1[0].Value, 8);
+            Assert.Equal(ip2[0].Value / 4, ip1[1].Value, 8);
+        }
+
+        [Fact]
         public void Example_DrivesCathodeFollowerFromCommonCathodeStage()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -229,6 +318,24 @@ namespace SpiceSharpParser.Tests.CustomComponents
             double gain = Measurement("gain_1khz");
             Assert.InRange(gain, 29, 31);
             Assert.InRange(Measurement("output_pp"), 0.039 * gain, 0.041 * gain);
+        }
+
+        private static string FindStandardAnalogLibrary()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+            {
+                directory = directory.Parent;
+            }
+
+            Assert.NotNull(directory);
+            return Path.Combine(
+                directory.FullName,
+                "src",
+                "SpiceSharpParser.CustomComponents",
+                "Analog",
+                "Netlists",
+                "standard-analog.lib");
         }
 
         private static void AddTriode(

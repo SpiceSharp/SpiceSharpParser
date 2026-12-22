@@ -1,4 +1,5 @@
 ﻿using SpiceSharpBehavioral.Parsers.Nodes;
+using SpiceSharpParser.Common;
 using System;
 using System.Collections.Generic;
 
@@ -7,10 +8,14 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
     public class Resolver
     {
         private Dictionary<string, Node> _arguments;
+        private HashSet<string> _resolvingVariables;
+        private Dictionary<string, Node> _resolvedVariableCache;
 
         public event EventHandler<VariableFoundEventArgs<VariableNode>> UnknownVariableFound;
 
         public Dictionary<string, Node> VariableMap { get; set; }
+
+        public Dictionary<string, Func<Node>> LazyVariableMap { get; set; }
 
         public Dictionary<string, ResolverFunction> FunctionMap { get; set; }
 
@@ -88,9 +93,36 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                         return argument;
                     }
 
+                    // Scoped instance parameters were resolved in their caller's scope.
+                    // Do not re-resolve them in this child scope.
+                    if (LazyVariableMap != null && vn.NodeType == NodeTypes.Variable && LazyVariableMap.TryGetValue(vn.Name, out var resolverFunc))
+                    {
+                        _resolvedVariableCache ??= new Dictionary<string, Node>(LazyVariableMap.Comparer);
+                        if (!_resolvedVariableCache.TryGetValue(vn.Name, out var resolved))
+                        {
+                            resolved = resolverFunc();
+                            _resolvedVariableCache[vn.Name] = resolved;
+                        }
+
+                        return resolved;
+                    }
+
                     if (VariableMap != null && vn.NodeType == NodeTypes.Variable && VariableMap.TryGetValue(vn.Name, out var mapped))
                     {
-                        return Resolve(mapped);
+                        _resolvingVariables ??= new HashSet<string>(VariableMap.Comparer);
+                        if (!_resolvingVariables.Add(vn.Name))
+                        {
+                            throw new SpiceSharpParserException($"Circular parameter reference detected for '{vn.Name}'.");
+                        }
+
+                        try
+                        {
+                            return Resolve(mapped);
+                        }
+                        finally
+                        {
+                            _resolvingVariables.Remove(vn.Name);
+                        }
                     }
                     else
                     {

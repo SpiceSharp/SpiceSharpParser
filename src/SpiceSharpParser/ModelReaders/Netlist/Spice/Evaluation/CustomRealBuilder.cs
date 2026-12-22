@@ -19,6 +19,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
     public class CustomRealBuilder : RealBuilder
     {
         private readonly ConcurrentDictionary<string, Export> _exporterInstances = new ();
+        private readonly HashSet<string> _evaluatingVariables;
 
         private readonly SpiceNetlistCaseSensitivitySettings _caseSettings;
         private readonly CompatibilityOptions _compatibility;
@@ -32,6 +33,8 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
         {
             _caseSettings = caseSettings;
             _compatibility = compatibility ?? CompatibilityOptions.None;
+            _evaluatingVariables = new HashSet<string>(
+                StringComparerProvider.Get(_caseSettings.IsParameterNameCaseSensitive));
 
             FunctionFound += OnDefaultFunctionFound;
             FunctionFound += OnCustomFunctionFound;
@@ -112,7 +115,19 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation
                 var found = Variables.SingleOrDefault(variable => StringComparerProvider.Get(_caseSettings.IsParameterNameCaseSensitive).Equals(variable.Name, e.Node.Name));
                 if (found != null)
                 {
-                    e.Result = found.Value();
+                    if (!_evaluatingVariables.Add(found.Name))
+                    {
+                        throw new SpiceSharpParserException($"Circular parameter reference detected for '{found.Name}'.");
+                    }
+
+                    try
+                    {
+                        e.Result = found.Value();
+                    }
+                    finally
+                    {
+                        _evaluatingVariables.Remove(found.Name);
+                    }
                 }
             }
             else

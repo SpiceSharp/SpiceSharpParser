@@ -1,6 +1,7 @@
 ﻿using SpiceSharpBehavioral.Builders.Direct;
 using SpiceSharpParser.Common.Evaluation.Expressions;
 using SpiceSharpParser.Lexers.Expressions;
+using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation;
 using SpiceSharpParser.Parsers.Expression;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,30 @@ namespace SpiceSharpParser.Common.Evaluation
                 if (variable.Value is ConstantExpression ce)
                 {
                     result.Add(new CustomVariable<Func<double>>() { Name = variable.Key, Value = () => ce.Value, Constant = true });
+                }
+                else if (variable.Value is FunctionExpression fe)
+                {
+                    result.Add(new CustomVariable<Func<double>>() { Name = variable.Key, Value = fe.Value, Constant = true });
+                }
+                else if (variable.Value is ScopedExpression se && context is EvaluationContext evaluationContext)
+                {
+                    var ancestor = evaluationContext.GetAncestor(se.ParentDepth);
+                    if (ancestor != null)
+                    {
+                        bool throwOnErrors = !(builder is CustomRealBuilder realBuilder) || realBuilder.ThrowOnErrors;
+                        result.Add(new CustomVariable<Func<double>>()
+                        {
+                            Name = variable.Key,
+                            Value = () => ancestor.Evaluator.ExpressionValueProvider.GetExpressionValue(
+                                se.ValueExpression,
+                                ancestor,
+                                throwOnErrors),
+                        });
+                        continue;
+                    }
+
+                    var fallbackNode = Parser.Parse(Lexer.FromString(se.ValueExpression, compatibility));
+                    result.Add(new CustomVariable<Func<double>>() { Name = variable.Key, VariableNode = fallbackNode, Value = () => builder.Build(fallbackNode) });
                 }
                 else
                 {

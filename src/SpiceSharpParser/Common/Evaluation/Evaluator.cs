@@ -1,4 +1,5 @@
 ﻿using System;
+using SpiceSharpParser.Common.Evaluation.Expressions;
 using SpiceSharpParser.ModelReaders.Netlist.Spice.Evaluation;
 using SpiceSharpParser.Models.Netlist.Spice.Objects;
 
@@ -65,6 +66,15 @@ namespace SpiceSharpParser.Common.Evaluation
             if (expression.CanProvideValueDirectly)
             {
                 return expression.GetValue();
+            }
+
+            if (expression is ScopedExpression scoped && _evaluationContext is EvaluationContext evaluationContext)
+            {
+                var ancestor = evaluationContext.GetAncestor(scoped.ParentDepth);
+                if (ancestor != null)
+                {
+                    return ancestor.Evaluator.EvaluateDouble(scoped.ValueExpression);
+                }
             }
 
             return EvaluateDouble(expression.ValueExpression);
