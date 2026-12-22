@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="492" viewBox="0 0 800 492" role="img" aria-labelledby="title description">
+<title id="title">ECC83 + EL84 single-ended amplifier (8 Ω load)</title>
+<desc id="description">Parafeed Class A1 output stage delivers 52.43 V/V gain at 1 kHz and 5.15 V peak-to-peak across 8 Ω.</desc>
+<rect width="800" height="492" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">ECC83 + EL84 single-ended amplifier (8 Ω load)</text>
+<text x="90.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Speaker gain, VM(speaker) (V/V)</text>
+<path d="M90.00,206.00 L758.00,206.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,173.50 L758.00,173.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="178.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">20</text>
+<path d="M90.00,141.00 L758.00,141.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="146.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">40</text>
+<path d="M90.00,108.50 L758.00,108.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="113.50" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">60</text>
+<path d="M90.00,76.00 L758.00,76.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="81.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">80</text>
+<path d="M90.00,76.00 L90.00,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">50</text>
+<path d="M157.03,76.00 L157.03,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="157.03" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">100</text>
+<path d="M312.67,76.00 L312.67,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="312.67" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">500</text>
+<path d="M379.70,76.00 L379.70,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="379.70" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">1k</text>
+<path d="M535.33,76.00 L535.33,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="535.33" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">5k</text>
+<path d="M602.36,76.00 L602.36,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="602.36" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">10k</text>
+<path d="M758.00,76.00 L758.00,206.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="230.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">50k</text>
+<polyline points="90.00,172.42 112.27,165.06 134.53,157.17 156.80,149.33 179.07,142.14 201.33,136.04 223.60,131.23 245.87,127.67 268.13,125.16 290.40,123.46 312.67,122.33 334.93,121.59 357.20,121.11 379.47,120.81 401.73,120.60 424.00,120.47 446.27,120.37 468.53,120.30 490.80,120.22 513.07,120.12 535.33,119.99 557.60,119.80 579.87,119.50 602.13,119.03 624.40,118.30 646.67,117.17 668.93,115.46 691.20,113.00 713.47,109.96 735.73,108.08 758.00,113.16 758.00,113.16" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<path d="M379.70,206.00 L379.70,120.80" stroke="#b65324" stroke-width="1.6" stroke-dasharray="5 5"/>
+<circle cx="379.70" cy="120.80" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="395.70" y="142.80" text-anchor="start" font-size="15" font-weight="700" fill="#b65324">1 kHz  ·  52.43 V/V</text>
+<text x="424.00" y="250.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">Frequency (Hz, logarithmic scale)</text>
+<text x="90.00" y="283.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Speaker voltage, V(speaker) across 8 Ω (V)</text>
+<path d="M90.00,424.00 L758.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="429.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−3</text>
+<path d="M90.00,392.00 L758.00,392.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="397.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−1.5</text>
+<path d="M90.00,360.00 L758.00,360.00" stroke="#425d72" stroke-width="1"/>
+<text x="80.00" y="365.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>
+<path d="M90.00,328.00 L758.00,328.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="333.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">1.5</text>
+<path d="M90.00,296.00 L758.00,296.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="80.00" y="301.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M90.00,296.00 L90.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="90.00" y="448.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2</text>
+<path d="M257.00,296.00 L257.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="257.00" y="448.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">2.5</text>
+<path d="M424.00,296.00 L424.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="424.00" y="448.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3</text>
+<path d="M591.00,296.00 L591.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="591.00" y="448.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">3.5</text>
+<path d="M758.00,296.00 L758.00,424.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="758.00" y="448.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">4</text>
+<text x="758.00" y="283.00" text-anchor="end" font-size="15" font-weight="700" fill="#b65324">5.15 Vpp  ·  EL84 Idc 48.4 mA</text>
+<polyline points="90.00,356.18 92.12,353.93 95.46,350.42 98.80,346.94 102.14,343.52 105.48,340.17 108.82,336.90 112.16,333.74 115.50,330.68 118.84,327.76 122.18,324.98 125.52,322.35 128.86,319.88 132.20,317.59 135.54,315.47 138.88,313.55 142.22,311.83 145.56,310.30 148.90,308.99 152.24,307.90 155.58,307.01 158.92,306.35 162.26,305.92 165.60,305.70 168.94,305.71 172.28,305.94 175.62,306.39 178.96,307.06 182.30,307.95 185.64,309.05 188.98,310.36 192.32,311.87 195.66,313.58 199.00,315.48 202.34,317.56 205.68,319.82 209.02,322.24 212.36,324.82 215.70,327.55 219.04,330.41 222.38,333.39 225.72,336.49 229.06,339.68 232.40,342.95 235.74,346.30 239.08,349.70 242.42,353.14 245.76,356.60 249.10,360.08 252.44,363.55 255.78,367.00 259.12,370.42 262.46,373.78 265.80,377.09 269.14,380.32 272.48,383.45 275.82,386.49 279.16,389.42 282.50,392.22 285.84,394.88 289.18,397.41 292.52,399.79 295.86,402.00 299.20,404.06 302.54,405.94 305.88,407.66 309.22,409.19 312.56,410.55 315.90,411.71 319.24,412.69 322.58,413.49 325.92,414.09 329.26,414.50 332.60,414.72 335.94,414.75 339.28,414.58 342.62,414.22 345.96,413.67 349.30,412.93 352.64,411.99 355.98,410.87 359.32,409.55 362.66,408.06 366.00,406.38 369.34,404.52 372.68,402.49 376.02,400.29 379.36,397.92 382.70,395.40 386.04,392.73 389.38,389.92 392.72,386.98 396.06,383.92 399.40,380.75 402.74,377.48 406.08,374.13 409.42,370.71 412.76,367.24 416.10,363.73 419.44,360.19 422.78,356.64 426.12,353.11 429.46,349.59 432.80,346.12 436.14,342.70 439.48,339.35 442.82,336.09 446.16,332.92 449.50,329.88 452.84,326.96 456.18,324.18 459.52,321.55 462.86,319.09 466.20,316.80 469.54,314.69 472.88,312.77 476.22,311.05 479.56,309.54 482.90,308.23 486.24,307.14 489.58,306.26 492.92,305.61 496.26,305.17 499.60,304.96 502.94,304.98 506.28,305.21 509.62,305.67 512.96,306.35 516.30,307.24 519.64,308.35 522.98,309.66 526.32,311.18 529.66,312.89 533.00,314.80 536.34,316.89 539.68,319.15 543.02,321.58 546.36,324.17 549.70,326.90 553.04,329.77 556.38,332.76 559.72,335.86 563.06,339.06 566.40,342.34 569.74,345.69 573.08,349.10 576.42,352.54 579.76,356.02 583.10,359.50 586.44,362.98 589.78,366.43 593.12,369.86 596.46,373.23 599.80,376.54 603.14,379.78 606.48,382.93 609.82,385.97 613.16,388.90 616.50,391.71 619.84,394.38 623.18,396.92 626.52,399.30 629.86,401.52 633.20,403.59 636.54,405.48 639.88,407.20 643.22,408.74 646.56,410.10 649.90,411.27 653.24,412.25 656.58,413.05 659.92,413.66 663.26,414.07 666.60,414.29 669.94,414.32 673.28,414.16 676.62,413.80 679.96,413.25 683.30,412.51 686.64,411.58 689.98,410.45 693.32,409.14 696.66,407.65 700.00,405.97 703.34,404.11 706.68,402.08 710.02,399.87 713.36,397.51 716.70,394.99 720.04,392.32 723.38,389.51 726.72,386.57 730.06,383.50 733.40,380.33 736.74,377.07 740.08,373.72 743.42,370.30 746.76,366.83 750.10,363.31 753.44,359.78 756.78,356.23 758.00,354.94 758.00,354.94" fill="none" stroke="#087e83" stroke-width="3" stroke-linejoin="round"/>
+<text x="424.00" y="477.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d">Time (ms)</text>
+</g>
+</svg>

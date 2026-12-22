@@ -129,3 +129,4 @@ Capture("square", Netlist("four", "Square wave Fourier analysis", "square"), "V(
 Capture("charge", Netlist("transient-examples", "Nonlinear charge-defined capacitor", "charge"), custom: true);
 Capture("flux", Netlist("transient-examples", "Nonlinear flux-defined inductor", "flux"), custom: true);
 Capture("rc-train", Netlist("solver/behaviors", "RC response to a pulse train", "rc-train"), "V(in)");
+TubeCapture.CaptureAll(root, work);

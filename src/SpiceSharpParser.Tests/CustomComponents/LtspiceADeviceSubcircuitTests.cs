@@ -21,7 +21,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             AnalogSubcircuitLibrary analog = AnalogSubcircuitLibrary.LoadBuiltIn();
 
             Assert.Equal(27, digital.Library.Subcircuits.Count);
-            Assert.Equal(7, analog.Library.Subcircuits.Count);
+            Assert.Equal(18, analog.Library.Subcircuits.Count);
             Assert.Equal(
                 new[] { "D", "CLK", "PRE", "CLR", "Q", "QB", "VDD", "VSS" },
                 digital.Library["DIG_DFF"].Pins);

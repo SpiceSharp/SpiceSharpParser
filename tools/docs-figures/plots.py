@@ -2,11 +2,13 @@
 import math
 
 import characteristics
+import html_explorer
 import integration
 import matrices
 import newton
 import solver
 import transients
+import tubes
 from plotting import Figure, OUTPUT, TEAL, ORANGE, INK, RIGHT, crossing, load, samples
 
 
@@ -141,6 +143,8 @@ if __name__ == "__main__":
     newton.draw()
     integration.draw()
     solver.draw()
+    tubes.draw()
+    html_explorer.generate()
     timing("voltage-delay", "A pulse delayed by 2 ms", "The rising and falling edges shift by the same amount.",
            ["V(IN)", "V(OUT)"], 9, 1, 1, "ms")
     timing("mosfet", "CMOS inverter", "The output is low while the input is high, and high while the input is low.",

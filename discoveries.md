@@ -109,3 +109,18 @@ above the rising threshold or below the falling threshold, and hold it between
 thresholds. Add a high-value resistor so DC startup is deterministic and the
 state node passes structural validation. Validate `VTH_RISE > VTH_FALL` before
 adding the subcircuit instance.
+
+---
+
+## 8. Single-ended tube output transformers need DC-free mutual inductance in `.TRAN`
+
+**Problem:** A single-ended output transformer (`LP`, `LS`, `KOUT`) carrying DC plate current directly
+works in `.OP` and `.AC`, but produces a large initial `t = 0+` transient spike that can drive the
+previous RC-coupled stage into grid blocking.
+
+**Root Cause:** SpiceSharp's `MutualInductance` transient behavior does not carry initial DC cross-flux
+`M * I1(0)` smoothly across the first transient step.
+
+**Solution:** Use a parafeed (parallel-feed) output stage where an uncoupled anode choke (`LCHOKE`)
+carries the DC plate current and a blocking capacitor (`CC2`) couples only AC signal into the coupled
+output transformer (`LP`, `LS`, `KOUT`).

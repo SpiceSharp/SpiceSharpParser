@@ -6,7 +6,7 @@
 `SpiceSharpParser.CustomComponents` extends
 [SpiceSharpParser](https://github.com/SpiceSharp/SpiceSharpParser) with
 ideal diodes, nonlinear capacitors and inductors, and eight experimental
-LTspice A-device families. You can also add **27 digital and 7 analog
+LTspice A-device families. You can also add **27 digital and 18 analog
 subcircuits** directly to a SpiceSharp `Circuit` from C#.
 
 The package targets .NET Standard 2.0 and .NET 8.0.
@@ -89,7 +89,7 @@ continues to use the standard generators.
 | Nonlinear capacitors | `C1 out 0 Q={1u*x + 100n*x*x*x}` gives charge in coulombs as a function of voltage |
 | Nonlinear inductors | `L1 in out Flux={2m*tanh(x)}` gives flux linkage in webers as a function of current |
 | Digital subcircuits | Gates, routing, latches, DFF/TFF, four-bit register, synchronous and divide-by-N counters, phase detector, and functional 555 timer |
-| Analog subcircuits | Sample-and-hold, operational transconductance amplifier, voltage-controlled varistor, and frequency/amplitude modulator |
+| Analog subcircuits | Sample-and-hold, operational transconductance amplifier, voltage-controlled varistor, frequency/amplitude modulator, seven vacuum triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`), and five power pentodes/beam tetrodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`) |
 
 ## A-device Quick Reference
 
@@ -168,10 +168,15 @@ is `AnalogSubcircuitLibrary.LoadBuiltIn()` in the
 `SpiceSharpParser.CustomComponents.Analog` namespace.
 
 For [vacuum tubes](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/src/docs/articles/analog-subcircuits.md#vacuum-triodes),
-use `analog.AddEcc83(circuit, "XA", "plate", "grid", "cathode")` or
-`analog.Add12Bh7A(circuit, "XB", "plate", "grid", "cathode")`. Each call adds
-one triode section. The [amplifier example](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/circuits/vacuum-tubes/ecc83-12bh7a.cir)
-uses the same models through `.INCLUDE`.
+use triode helpers such as `analog.AddEcc83(...)`, `analog.AddEcc82(...)`,
+`analog.AddEcc81(...)`, `analog.Add6Sn7Gt(...)`, `analog.AddEcc88(...)`,
+`analog.Add12Bh7A(...)` and `analog.Add300B(...)` in plate, grid, cathode order,
+or power pentode/beam-tetrode helpers (`analog.AddEl84(...)`,
+`analog.AddEl34(...)`, `analog.Add6L6Gc(...)`, `analog.Add6V6Gt(...)`,
+`analog.AddKt88(...)`) in plate, screen grid, control grid, cathode order.
+The [triode amplifier example](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/circuits/vacuum-tubes/ecc83-12bh7a.cir)
+and [single-ended EL84 amplifier example](https://github.com/SpiceSharp/SpiceSharpParser/blob/main/circuits/vacuum-tubes/ecc83-el84-single-ended.cir)
+use the same models through `.INCLUDE`.
 
 For sequential circuits, `AddDLatch`, `AddDFlipFlop`, `AddToggleFlipFlop`,
 `AddRegister4` and `AddCounter4` accept `DigitalSequentialParameters`.

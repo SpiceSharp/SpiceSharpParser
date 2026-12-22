@@ -70,6 +70,7 @@ prediction against the simulated result.
 | Why does a circuit produce different outputs? | [Switch hysteresis](articles/voltage-switch.md#example), [temperature changes](articles/temp.md#example) and [resistor tolerance](articles/mc.md#example) |
 | Which part of a signal gets through? | [Amplifier response](articles/bjt.md#typical-usage), [filter noise](articles/noise.md#example) and [Fourier spectra](articles/four.md#circuit-examples) |
 | When does a diode conduct? | [Diode current](articles/diode.md#typical-usage) and [rectifier charging pulses](articles/transient-examples.md#worked-example-5-rectifier-with-smoothing-capacitor) |
+| How do vacuum tubes behave? | [Triode & pentode plate curves](articles/analog-subcircuits.md#vacuum-triodes), [ECC83 & transfer characteristics](articles/vacuum-tube-characteristics.md) and [interactive animated explorer](interactive/vacuum-tubes-explorer.html) |
 | How does SPICE find a solution? | [Illustrated solver examples](articles/spicesharp-architecture.md#illustrated-solver-examples), [Newton iteration](articles/solver/newton.md#a-tiny-newton-example) and [adaptive timesteps](articles/solver/timesteps.md#how-long-is-each-step) |
 
 To reproduce the figures locally, see [Generating the figures](../../tools/docs-figures/README.md).
@@ -119,7 +120,7 @@ Install `SpiceSharpParser.CustomComponents` for these models. See the
 
 - [LTspice A-device examples](articles/a-devices.md)
 - [Digital logic and 555 timer](articles/digital-subcircuits.md)
-- [Analog special functions](articles/analog-subcircuits.md)
+- [Analog special functions and vacuum tubes](articles/analog-subcircuits.md) ([characteristics & plots](articles/vacuum-tube-characteristics.md) · [animated HTML explorer](interactive/vacuum-tubes-explorer.html))
 - [Ideal diodes](articles/ideal-diode.md)
 - [Charge-defined capacitors and flux-defined inductors](articles/nonlinear-passives.md)
 
@@ -134,6 +135,7 @@ Use the first link for the walkthrough or jump to the chapter you need.
 | [LAPLACE sources](articles/laplace.md) | [Practical models and worked examples](articles/laplace-examples.md) |
 | [Transient integration](articles/transient-integration-methods.md) | [Circuits](articles/transient-examples.md) · [Matrix](articles/transient-matrix.md) · [History](articles/transient-history.md) · [Components](articles/transient-components.md) |
 | [Digital components](articles/digital-subcircuits.md) | [Logic and truth tables](articles/digital-logic.md) · [C# and 555 examples](articles/digital-examples.md) |
+| [Analog subcircuits & tubes](articles/analog-subcircuits.md) | [Vacuum-tube characteristics and curves](articles/vacuum-tube-characteristics.md) · [Interactive HTML explorer](interactive/vacuum-tubes-explorer.html) |
 | [Ideal diode](articles/ideal-diode.md) | [Examples and sweeps](articles/ideal-diode-examples.md) · [Equations](articles/ideal-diode-equations.md) · [Implementation](articles/ideal-diode-implementation.md) |
 | [How SpiceSharp solves circuits](articles/spicesharp-architecture.md) | [All 16 chapters](articles/spicesharp-architecture.md#chapters) · [Build a matrix](articles/solver/mna.md) · [Diagnose a failed solve](articles/solver/source-map.md#reading-solver-failures) |
 

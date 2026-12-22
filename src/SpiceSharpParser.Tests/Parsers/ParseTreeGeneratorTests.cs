@@ -111,6 +111,28 @@ namespace SpiceSharpParser.Tests.Parsers
         }
 
         [Fact]
+        public void When_SubcktStatementWithValueNameIsParsed_Expect_NoException()
+        {
+            // Arrange
+            var vectorTokens = new SpiceToken[]
+            {
+                new SpiceToken(SpiceTokenType.DOT, "."),
+                new SpiceToken(SpiceTokenType.WORD, "subckt"),
+                new SpiceToken(SpiceTokenType.VALUE, "300B"),
+                new SpiceToken(SpiceTokenType.WORD, "P"),
+                new SpiceToken(SpiceTokenType.WORD, "G"),
+                new SpiceToken(SpiceTokenType.WORD, "K"),
+                new SpiceToken(SpiceTokenType.NEWLINE, "\n"),
+                new SpiceToken(SpiceTokenType.ENDS, ".ends"),
+                new SpiceToken(SpiceTokenType.VALUE, "300B"),
+                new SpiceToken(SpiceTokenType.NEWLINE, "\n"),
+            };
+
+            var parser = new ParseTreeGenerator(false);
+            parser.GetParseTree(vectorTokens, Symbols.Statement);
+        }
+
+        [Fact]
         public void When_ModelStatementIsParsed_Expect_NoException()
         {
             // Arrange

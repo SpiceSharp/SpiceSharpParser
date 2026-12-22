@@ -543,7 +543,7 @@ The custom-components package ships separate parameterized libraries backed by
 - `DigitalSubcircuitLibrary.LoadBuiltIn()` loads digital, state-machine, and
   functional 555 models from `standard-digital.lib`.
 - `AnalogSubcircuitLibrary.LoadBuiltIn()` loads sample/hold, OTA, varistor,
-  modulator and [vacuum triode models](src/docs/articles/analog-subcircuits.md#vacuum-triodes)
+  modulator, [vacuum triodes](src/docs/articles/analog-subcircuits.md#vacuum-triodes) and [power pentodes/beam tetrodes](src/docs/articles/analog-subcircuits.md#vacuum-pentodes-and-beam-tetrodes)
   from `standard-analog.lib`.
 - The NuGet package includes both netlists under their respective
   `SpiceSharpParser.CustomComponents/Digital` and `Analog` content folders.
@@ -556,7 +556,7 @@ The text files are useful for direct `.INCLUDE` use or inspection.
 | Library | What it contains | Pin order and C# method names |
 | --- | --- | --- |
 | `standard-digital.lib` | 27 definitions covering gates, conditioning, routing, arithmetic, storage, counters, phase detection and a functional 555 | [Digital reference](src/docs/articles/digital-subcircuits.md#included-components) |
-| `standard-analog.lib` | Sample/hold, OTA, varistor, modulator, ECC83, 12BH7A and a parameterized Koren triode | [Analog reference](src/docs/articles/analog-subcircuits.md#included-components) |
+| `standard-analog.lib` | Sample/hold, OTA, varistor, modulator, 7 triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`), 5 power pentodes/beam tetrodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`), and shared Koren cores | [Analog reference](src/docs/articles/analog-subcircuits.md#included-components) |
 
 ##### Logic at a Glance
 

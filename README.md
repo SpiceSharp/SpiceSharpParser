@@ -82,7 +82,7 @@ In an existing project, run `dotnet add package SpiceSharp-Parser`.
 For [ideal diodes](src/docs/articles/ideal-diode.md),
 [nonlinear passives](src/docs/articles/nonlinear-passives.md),
 [digital logic and timers](src/docs/articles/digital-subcircuits.md),
-[ECC83 and 12BH7A vacuum tubes](src/docs/articles/analog-subcircuits.md#vacuum-triodes),
+[vacuum tubes (triodes, pentodes and beam tetrodes)](src/docs/articles/analog-subcircuits.md#vacuum-triodes),
 [other analog models](src/docs/articles/analog-subcircuits.md) or supported
 LTspice A-devices, add the companion package.
 

@@ -1,0 +1,39 @@
+ECC83 voltage amplifier driving a parafeed single-ended EL84 Class A output stage
+.include "../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (263 V B+ leaves ~250 V across the EL84 after choke and cathode drops)
+VBPLUS bplus 0 263
+VIN input 0 DC 0 AC 1 SIN(0 50m 1k)
+
+* Stage 1: ECC83 common-cathode voltage amplifier
+RP1 bplus plate1 100k
+RK1 cathode1 0 1.5k
+XPRE plate1 input cathode1 ECC83
+
+* RC interstage coupling
+CC1 plate1 grid2 100n
+RG2 grid2 0 470k
+
+* Stage 2: EL84 Class A1 single-ended parafeed output stage (5.2 kOhm : 8 Ohm transformer)
+RSCREEN bplus screen2 1k
+RK2 cathode2 0 135
+CK2 cathode2 0 100u
+RCHOKE bplus choke_in 120
+LCHOKE choke_in plate2 13
+CC2 plate2 pri_ac 4.7u
+LP pri_ac 0 13
+LS speaker 0 20m
+KOUT LP LS 0.999
+RLOAD speaker 0 8
+XPWR plate2 screen2 grid2 cathode2 EL84
+
+.OP
+.AC DEC 10 50 50k
+.TRAN 10u 4m 0 10u
+.MEAS OP pre_plate_bias FIND V(plate1) AT=0
+.MEAS OP pwr_plate_bias FIND V(plate2,cathode2) AT=0
+.MEAS OP pwr_cathode_bias FIND V(cathode2) AT=0
+.MEAS OP pwr_plate_current FIND I(RCHOKE) AT=0
+.MEAS AC speaker_gain_1khz FIND VM(speaker) AT=1k
+.MEAS TRAN speaker_pp PP V(speaker) FROM=2m TO=4m
+.END

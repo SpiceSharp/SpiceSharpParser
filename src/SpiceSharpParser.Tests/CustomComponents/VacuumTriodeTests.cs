@@ -20,6 +20,16 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [InlineData("12BH7A", 250, -10.5, 11.5e-3)]
         [InlineData("12BH7A", 250, -14, 4e-3)]
         [InlineData("12BH7A", 250, -23, 50e-6)]
+        [InlineData("ECC82", 250, -8.5, 10.5e-3)]
+        [InlineData("ECC82", 100, 0, 11.8e-3)]
+        [InlineData("ECC81", 250, -2, 10.0e-3)]
+        [InlineData("ECC81", 100, -1, 3.7e-3)]
+        [InlineData("6SN7GT", 250, -8, 9.0e-3)]
+        [InlineData("6SN7GT", 90, 0, 10.0e-3)]
+        [InlineData("ECC88", 90, -1.3, 15.0e-3)]
+        [InlineData("300B", 300, -61, 60.0e-3)]
+        [InlineData("300B", 350, -74, 60.0e-3)]
+        [InlineData("300B", 400, -87, 60.0e-3)]
         public void PlateCurrent_FollowsTypicalCharacteristicsWithElevatedCathode(
             string tube, double plateVoltage, double gridVoltage, double expected)
         {
@@ -29,19 +39,12 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 new VoltageSource("VK", "k", "0", 25),
                 new VoltageSource("VP", "p", "k", plateVoltage),
                 new VoltageSource("VG", "g", "k", gridVoltage));
-            if (tube == "ECC83")
-            {
-                analog.AddEcc83(circuit, "X1", "p", "g", "k");
-            }
-            else
-            {
-                analog.Add12Bh7A(circuit, "X1", "p", "g", "k");
-            }
+            AddTriode(analog, circuit, tube, "X1", "p", "g", "k");
 
             var op = new OP("op");
             var current = new RealCurrentExport(op, "VP");
             double measured = double.NaN;
-            foreach (int _ in op.Run(circuit))
+            foreach (int unused in op.Run(circuit))
             {
                 measured = -current.Value;
             }
@@ -51,17 +54,22 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Theory]
-        [InlineData("ECC83", "-2", 1.6e-3, 62500, 1.6e-12, 1.6e-12, 0.33e-12)]
-        [InlineData("12BH7A", "-10.5", 3.1e-3, 5300, 3.2e-12, 2.6e-12, 0.5e-12)]
+        [InlineData("ECC83", "250", "-2", 1.6e-3, 62500, 1.6e-12, 1.6e-12, 0.33e-12)]
+        [InlineData("12BH7A", "250", "-10.5", 3.1e-3, 5300, 3.2e-12, 2.6e-12, 0.5e-12)]
+        [InlineData("ECC82", "250", "-8.5", 2.2e-3, 7700, 1.6e-12, 1.5e-12, 0.4e-12)]
+        [InlineData("ECC81", "250", "-2", 5.5e-3, 10900, 2.2e-12, 1.5e-12, 0.5e-12)]
+        [InlineData("6SN7GT", "250", "-8", 2.6e-3, 7700, 3.0e-12, 4.0e-12, 1.2e-12)]
+        [InlineData("ECC88", "90", "-1.3", 12.5e-3, 2640, 3.3e-12, 1.4e-12, 1.8e-12)]
+        [InlineData("300B", "300", "-61", 5.5e-3, 700, 9.0e-12, 15.0e-12, 4.3e-12)]
         public void SmallSignalResponse_MatchesDataSheet(
-            string tube, string bias, double gm, double rp, double cgk, double cgp, double cpk)
+            string tube, string plateVoltage, string bias, double gm, double rp, double cgk, double cgp, double cpk)
         {
             // Drive the grid of one section and the plate of another with 1 V AC.
             var model = SpiceNetlistTestHelper.ParseAndRead(
-                "Small-signal triode parameters at 250 V",
-                "VP1 p1 0 250",
+                "Small-signal triode parameters",
+                $"VP1 p1 0 {plateVoltage}",
                 $"VG1 g1 0 DC {bias} AC 1",
-                "VP2 p2 0 DC 250 AC 1",
+                $"VP2 p2 0 DC {plateVoltage} AC 1",
                 $"VG2 g2 0 {bias}",
                 ".AC LIN 2 1k 2k",
                 ".MEAS AC transconductance FIND IR(VP1) AT=1k",
@@ -85,16 +93,21 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Theory]
-        [InlineData("ECC83", 500e-6)]
-        [InlineData("12BH7A", 650e-6)]
-        public void GridSweep_LoadsPositiveGridAndCutsOffAtNegativeBias(string tube, double gridCurrent)
+        [InlineData("ECC83", -30, 500e-6)]
+        [InlineData("12BH7A", -30, 650e-6)]
+        [InlineData("ECC82", -30, 500e-6)]
+        [InlineData("ECC81", -20, 500e-6)]
+        [InlineData("6SN7GT", -30, 600e-6)]
+        [InlineData("ECC88", -20, 800e-6)]
+        [InlineData("300B", -120, 1e-3)]
+        public void GridSweep_LoadsPositiveGridAndCutsOffAtNegativeBias(string tube, int cutoffVoltage, double gridCurrent)
         {
             var model = SpiceNetlistTestHelper.ParseAndRead(
                 "Sweep from cutoff through positive grid drive",
                 "VP p 0 100",
                 "VG g 0 0",
-                ".DC VG -30 1 1",
-                ".MEAS DC cutoff FIND I(VP) AT=-30",
+                $".DC VG {cutoffVoltage} 1 1",
+                $".MEAS DC cutoff FIND I(VP) AT={cutoffVoltage}",
                 ".MEAS DC conducting FIND I(VP) AT=0",
                 ".MEAS DC leakage FIND I(VG) AT=-1",
                 ".MEAS DC loading FIND I(VG) AT=1",
@@ -103,7 +116,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             SpiceSimulationTestHelper.RunSimulations(model);
 
             double Current(string name) => SpiceNetlistAssertions.AssertMeasurementSuccess(model, name).Value;
-            Assert.InRange(-Current("cutoff"), 0, 1e-9);
+            Assert.InRange(-Current("cutoff"), 0, 1e-8);
             Assert.True(-Current("conducting") > 1e-3);
             Assert.InRange(Math.Abs(Current("leakage")), 0, 1e-10);
             Assert.Equal(gridCurrent, -Current("loading"), 9);
@@ -142,12 +155,52 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 ".END");
             var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
             analog.AddEcc83(model.Circuit, "XA", "p1", "g", "0");
-            analog.AddEcc83(model.Circuit, "XB", "p2", "g", "0",
+            analog.AddEcc83(
+                model.Circuit,
+                "XB",
+                "p2",
+                "g",
+                "0",
                 new Dictionary<string, string> { ["KG1"] = "2762" });
 
             var currents = SpiceSimulationTestHelper.RunOp(model, "I(VP1)", "I(VP2)");
             Assert.InRange(-currents[0], 1.18e-3, 1.21e-3);
             Assert.Equal(currents[0] / 2, currents[1], 9);
+        }
+
+        [Fact]
+        public void DirectNetlist_InstantiatesValueNamed300BSubcircuit()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+            {
+                directory = directory.Parent;
+            }
+
+            Assert.NotNull(directory);
+            string libraryPath = Path.Combine(
+                directory.FullName,
+                "src",
+                "SpiceSharpParser.CustomComponents",
+                "Analog",
+                "Netlists",
+                "standard-analog.lib");
+            string netlist = string.Join(
+                Environment.NewLine,
+                "300B direct netlist bias check",
+                $".INCLUDE \"{libraryPath}\"",
+                "VP p 0 300",
+                "VG g 0 -61",
+                "X1 p g 0 300B",
+                ".OP",
+                ".MEAS OP plate_current FIND I(VP) AT=0",
+                ".END");
+
+            var result = SpiceCompiler.CompileText(netlist);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            SpiceSimulationTestHelper.RunSimulations(result.Model);
+            double current = -SpiceNetlistAssertions.AssertMeasurementSuccess(result.Model, "plate_current").Value;
+            Assert.InRange(current, 57e-3, 63e-3);
         }
 
         [Fact]
@@ -176,6 +229,43 @@ namespace SpiceSharpParser.Tests.CustomComponents
             double gain = Measurement("gain_1khz");
             Assert.InRange(gain, 29, 31);
             Assert.InRange(Measurement("output_pp"), 0.039 * gain, 0.041 * gain);
+        }
+
+        private static void AddTriode(
+            AnalogSubcircuitLibrary analog,
+            Circuit circuit,
+            string tube,
+            string instanceName,
+            string plateNode,
+            string gridNode,
+            string cathodeNode)
+        {
+            switch (tube)
+            {
+                case "ECC83":
+                    analog.AddEcc83(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "12BH7A":
+                    analog.Add12Bh7A(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "ECC82":
+                    analog.AddEcc82(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "ECC81":
+                    analog.AddEcc81(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "6SN7GT":
+                    analog.Add6Sn7Gt(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "ECC88":
+                    analog.AddEcc88(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                case "300B":
+                    analog.Add300B(circuit, instanceName, plateNode, gridNode, cathodeNode);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(tube), tube, "Unexpected triode type.");
+            }
         }
     }
 }

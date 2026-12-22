@@ -183,7 +183,7 @@ namespace SpiceSharpParser.Parsers.Netlist.Spice.Internals
 
             if (currentToken.Is(SpiceTokenType.ENDS))
             {
-                if (nextToken.Is(SpiceTokenType.WORD) || nextToken.Is(SpiceTokenType.IDENTIFIER))
+                if (nextToken.Is(SpiceTokenType.WORD) || nextToken.Is(SpiceTokenType.IDENTIFIER) || nextToken.Is(SpiceTokenType.VALUE))
                 {
                     PushProductionExpression(
                         stack,
@@ -841,7 +841,7 @@ namespace SpiceSharpParser.Parsers.Netlist.Spice.Internals
             if (currentToken.Is(SpiceTokenType.DOT)
                 && ((nextToken.Is(SpiceTokenType.WORD) && nextToken.Equal("SUBCKT", IsDotStatementNameCaseSensitive))
                     || (nextToken.Is(SpiceTokenType.IDENTIFIER) && nextToken.Equal("SUBCKT", IsDotStatementNameCaseSensitive)))
-                && (nextNextToken.Is(SpiceTokenType.WORD) || nextNextToken.Is(SpiceTokenType.IDENTIFIER)))
+                && (nextNextToken.Is(SpiceTokenType.WORD) || nextNextToken.Is(SpiceTokenType.IDENTIFIER) || nextNextToken.Is(SpiceTokenType.VALUE)))
             {
                 PushProductionExpression(
                     stack,
