@@ -11,16 +11,27 @@ using SpiceSharpParser.ModelReaders.Netlist.Spice;
 
 namespace TubeAudioStudio;
 
+/// <summary>Fixed-step time integration method for <see cref="FastKorenMnaTranSolver"/>.</summary>
+public enum DkMnaIntegrationMethod
+{
+    FixedTrapezoidal = 0,
+    FixedGear2 = 1,
+    FixedEuler = 2,
+}
+
 /// <summary>
-/// High-speed, mathematically exact FixedTrapezoidal SPICE .TRAN solver using Pre-Factorized MNA
+/// High-speed, mathematically exact fixed-step SPICE .TRAN solver using Pre-Factorized MNA
 /// Schur-Complement / Discrete K-Method reduction onto the nonlinear Koren vacuum-tube ports.
+/// Supports <see cref="DkMnaIntegrationMethod.FixedTrapezoidal"/> (2nd-order A-stable),
+/// <see cref="DkMnaIntegrationMethod.FixedGear2"/> (2nd-order BDF2 L-stable), and
+/// <see cref="DkMnaIntegrationMethod.FixedEuler"/> (1st-order Backward Euler L-stable).
 ///
 /// Built automatically from SpiceSharpParser's flattened <see cref="SpiceSharp.Circuit"/> and solved .OP state:
-/// - Stamps every linear R, C (companion G = 2C/dt), L (companion G = dt/2L), V, and E (VCVS) into
-///   the exact MNA matrix A once, then projects A^-1 onto the M nonlinear tube ports (M = 2..12).
+/// - Stamps every linear R, C, L companion conductance, V, and E (VCVS) into the exact MNA matrix A once,
+///   then projects A^-1 onto the M nonlinear tube ports (M = 2..12).
 /// - Solves the exact M x M nonlinear KCL residual F(v) = v - v0 + Z_pp * i_nl(v) = 0 per sample via
 ///   stack-allocated Newton-Raphson with fused analytic Koren derivatives, then updates all C/L
-///   Trapezoidal companion states without any heap allocation.
+///   companion states without any heap allocation.
 /// - Re-projects A^-1 in ~5-10 us when potentiometers or CK/Cab switches change, preserving C/L states.
 /// </summary>
 internal sealed class FastKorenMnaTranSolver
@@ -95,6 +106,7 @@ internal sealed class FastKorenMnaTranSolver
     private readonly int numReact;     // S = capacitors + inductors
     private readonly int numPorts;     // M = 2*numTriodes + 3*numPentodes
     private readonly int outNode;      // index of "ac_out"
+    private readonly DkMnaIntegrationMethod integrationMethod;
 
     private readonly double[] resistorConductances;
     private readonly int[] resPlus;
@@ -110,10 +122,10 @@ internal sealed class FastKorenMnaTranSolver
     private readonly bool[] reactIsInductor;
     private readonly int[] reactPlus;
     private readonly int[] reactMinus;
-    private readonly double[] reactG;     // 2C/dt or dt/(2L)
-    private readonly double[] reactVPrev; // v[k-1]
-    private readonly double[] reactIPrev; // i[k-1]
-    private readonly double[] reactSrc;   // companion current source s[k]
+    private readonly double[] reactG;      // Trap: 2C/dt or dt/2L · Gear2: 3C/2dt or 2dt/3L · Euler: C/dt or dt/L
+    private readonly double[] reactVPrev;  // v[k-1]
+    private readonly double[] reactIPrev;  // i[k-1]
+    private readonly double[] reactSrc;    // companion current source s[k]
 
     private readonly PortPair[] ports;
     private readonly TriodeTube[] triodes;
@@ -146,6 +158,7 @@ internal sealed class FastKorenMnaTranSolver
         int mnaSize,
         int outNode,
         double dt,
+        DkMnaIntegrationMethod integrationMethod,
         ResistorSpec[] resSpecs,
         VcvsSpec[] vcvsSpecs,
         VSourceSpec[] vSources,
@@ -158,6 +171,7 @@ internal sealed class FastKorenMnaTranSolver
         this.numNodes = numNodes;
         this.mnaSize = mnaSize;
         this.outNode = outNode;
+        this.integrationMethod = integrationMethod;
         numReact = reactSpecs.Length;
         numPorts = ports.Length;
 
@@ -198,11 +212,22 @@ internal sealed class FastKorenMnaTranSolver
             reactIsInductor[s] = rs.IsInductor;
             reactPlus[s] = rs.NPlus;
             reactMinus[s] = rs.NMinus;
-            double g = rs.IsInductor ? (dt / (2.0 * rs.Value)) : ((2.0 * rs.Value) / dt);
+            double g = integrationMethod switch
+            {
+                DkMnaIntegrationMethod.FixedGear2 => rs.IsInductor ? ((2.0 * dt) / (3.0 * rs.Value)) : ((1.5 * rs.Value) / dt),
+                DkMnaIntegrationMethod.FixedEuler => rs.IsInductor ? (dt / rs.Value) : (rs.Value / dt),
+                _ => rs.IsInductor ? (dt / (2.0 * rs.Value)) : ((2.0 * rs.Value) / dt),
+            };
             reactG[s] = g;
             reactVPrev[s] = rs.InitV;
             reactIPrev[s] = rs.InitI;
-            reactSrc[s] = rs.IsInductor ? -((g * rs.InitV) + rs.InitI) : ((g * rs.InitV) + rs.InitI);
+            // At exact DC equilibrium (.OP): i_C = 0 -> s_C = G_C * V_op; v_L = 0 -> s_L = -I_op (all 3 methods!).
+            reactSrc[s] = integrationMethod switch
+            {
+                DkMnaIntegrationMethod.FixedGear2 => rs.IsInductor ? -rs.InitI : (g * rs.InitV),
+                DkMnaIntegrationMethod.FixedEuler => rs.IsInductor ? -rs.InitI : (g * rs.InitV),
+                _ => rs.IsInductor ? -((g * rs.InitV) + rs.InitI) : ((g * rs.InitV) + rs.InitI),
+            };
         }
 
         this.ports = ports;
@@ -233,6 +258,7 @@ internal sealed class FastKorenMnaTranSolver
     public int PortCount => numPorts;
     public int ReactiveCount => numReact;
     public int MnaDimension => mnaSize;
+    public DkMnaIntegrationMethod IntegrationMethod => integrationMethod;
 
     /// <summary>
     /// Attempts to build the exact Schur-complement pre-factorized MNA solver from a compiled
@@ -241,6 +267,7 @@ internal sealed class FastKorenMnaTranSolver
     public static bool TryCreate(
         SpiceSharpModel model,
         double dt,
+        DkMnaIntegrationMethod integrationMethod,
         out FastKorenMnaTranSolver? solver,
         out double opVp,
         out double opIp)
@@ -538,6 +565,7 @@ internal sealed class FastKorenMnaTranSolver
             nextBranch,
             outIdx,
             dt,
+            integrationMethod,
             resList.ToArray(),
             vcvsList.ToArray(),
             vsList.ToArray(),
@@ -894,14 +922,47 @@ internal sealed class FastKorenMnaTranSolver
             vReactNew[r] = vr;
         }
 
-        for (int r = 0; r < sCount; r++)
+        if (integrationMethod == DkMnaIntegrationMethod.FixedTrapezoidal)
         {
-            double vr = vReactNew[r];
-            double g = reactG[r];
-            double ir = (g * vr) - reactSrc[r]; // Exact branch current i[k] = G * v[k] - s[k]
-            reactVPrev[r] = vr;
-            reactIPrev[r] = ir;
-            reactSrc[r] = reactIsInductor[r] ? -((g * vr) + ir) : ((g * vr) + ir);
+            for (int r = 0; r < sCount; r++)
+            {
+                double vr = vReactNew[r];
+                double g = reactG[r];
+                double ir = (g * vr) - reactSrc[r]; // Exact branch current i[k] = G * v[k] - s[k]
+                reactVPrev[r] = vr;
+                reactIPrev[r] = ir;
+                reactSrc[r] = reactIsInductor[r] ? -((g * vr) + ir) : ((g * vr) + ir);
+            }
+        }
+        else if (integrationMethod == DkMnaIntegrationMethod.FixedGear2)
+        {
+            const double OneThird = 1.0 / 3.0;
+            for (int r = 0; r < sCount; r++)
+            {
+                double vr = vReactNew[r];
+                double g = reactG[r];
+                double ir = (g * vr) - reactSrc[r];
+                double vOld = reactVPrev[r];
+                double iOld = reactIPrev[r];
+                reactVPrev[r] = vr;
+                reactIPrev[r] = ir;
+                reactSrc[r] = reactIsInductor[r]
+                    ? ((-4.0 * ir) + iOld) * OneThird
+                    : (g * OneThird) * ((4.0 * vr) - vOld);
+            }
+        }
+        else
+        {
+            // FixedEuler (1st-order Backward Euler)
+            for (int r = 0; r < sCount; r++)
+            {
+                double vr = vReactNew[r];
+                double g = reactG[r];
+                double ir = (g * vr) - reactSrc[r];
+                reactVPrev[r] = vr;
+                reactIPrev[r] = ir;
+                reactSrc[r] = reactIsInductor[r] ? -ir : (g * vr);
+            }
         }
 
         return vOut;

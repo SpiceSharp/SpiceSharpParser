@@ -1182,7 +1182,14 @@ public partial class MainWindow : Window
         CmbLiveEngine.ItemsSource = new[]
         {
             new ComboItem<LiveDspMode>(LiveDspMode.FastKorenFir, "⚡ Fast Koren LUT + Min-Phase FIR"),
-            new ComboItem<LiveDspMode>(LiveDspMode.FullSpiceFixedTran, "🔬 Live Full SPICE .TRAN (FixedTrap)"),
+            new ComboItem<LiveDspMode>(LiveDspMode.DkMnaFixedTrap, "🚀 DK-MNA .TRAN · FixedTrap"),
+            new ComboItem<LiveDspMode>(LiveDspMode.DkMnaFixedGear2, "🚀 DK-MNA .TRAN · Gear / BDF2"),
+            new ComboItem<LiveDspMode>(LiveDspMode.DkMnaFixedEuler, "🚀 DK-MNA .TRAN · FixedEuler"),
+            new ComboItem<LiveDspMode>(LiveDspMode.SpiceSharpFixedTrap, "🔬 .TRAN · FixedTrap (No DK-MNA)"),
+            new ComboItem<LiveDspMode>(LiveDspMode.SpiceSharpFixedEuler, "🔬 .TRAN · FixedEuler (No DK-MNA)"),
+            new ComboItem<LiveDspMode>(LiveDspMode.SpiceSharpAdaptiveTrap, "🔬 .TRAN · Adaptive Trap (LTE)"),
+            new ComboItem<LiveDspMode>(LiveDspMode.SpiceSharpAdaptiveGear, "🔬 .TRAN · Adaptive Gear (LTE)"),
+            new ComboItem<LiveDspMode>(LiveDspMode.SpiceSharpBehavioralTrap, "🧪 .TRAN · Behavioral B-Sources"),
         };
         CmbLiveEngine.SelectedIndex = 0;
 
@@ -1208,7 +1215,8 @@ public partial class MainWindow : Window
 
         CmbLiveTranRate.ItemsSource = new[]
         {
-            new ComboItem<LiveTranRateMode>(LiveTranRateMode.Auto, "⚡ Auto (2×)"),
+            new ComboItem<LiveTranRateMode>(LiveTranRateMode.Auto, "⚡ Auto"),
+            new ComboItem<LiveTranRateMode>(LiveTranRateMode.QuarterRate, "¼× Eco"),
             new ComboItem<LiveTranRateMode>(LiveTranRateMode.HalfRate, "½× Safe"),
             new ComboItem<LiveTranRateMode>(LiveTranRateMode.Native1x, "1× Native"),
             new ComboItem<LiveTranRateMode>(LiveTranRateMode.Oversampled2x, "2× Hi-Res"),
@@ -1231,7 +1239,7 @@ public partial class MainWindow : Window
 
     private void UpdateLiveRateControls()
     {
-        bool isTran = SelectedLiveDspMode == LiveDspMode.FullSpiceFixedTran;
+        bool isTran = SelectedLiveDspMode != LiveDspMode.FastKorenFir;
         LblLiveRateMode.Text = isTran ? "SPICE .TRAN Rate" : "Oversampling";
         CmbLiveOversampling.Visibility = isTran ? Visibility.Collapsed : Visibility.Visible;
         CmbLiveTranRate.Visibility = isTran ? Visibility.Visible : Visibility.Collapsed;
@@ -1271,10 +1279,28 @@ public partial class MainWindow : Window
     private void UpdateLiveInputHint()
     {
         if (CmbLiveInput.SelectedItem is not LiveInputChoice choice) return;
-        bool isTran = SelectedLiveDspMode == LiveDspMode.FullSpiceFixedTran;
-        string engineNote = isTran
-            ? "🔬 Live Full SPICE .TRAN runs cycle-by-cycle FixedTrapezoidal MNA (real capacitor blocking & cathode sag); knob/switch turns mutate MNA conductances in 0 ms!"
-            : "⚡ Fast Koren+FIR re-solves SPICE (.OP/.AC/.DC) in the background on knob turns and crossfades in over 20 ms.";
+        string engineNote = SelectedLiveDspMode switch
+        {
+            LiveDspMode.FastKorenFir =>
+                "⚡ Fast Koren+FIR re-solves SPICE (.OP/.AC/.DC) in the background on knob turns and crossfades in over 20 ms.",
+            LiveDspMode.DkMnaFixedTrap =>
+                "🚀 DK-MNA FixedTrap reduces linear MNA to tube ports (exact 2nd-order FixedTrapezoidal, 0 damping); knob moves re-project in ~6 µs.",
+            LiveDspMode.DkMnaFixedGear2 =>
+                "🚀 DK-MNA Gear/BDF2 runs 2nd-order L-stable Schur MNA (damps choke/edge trap ringing while keeping crisp treble); ~6 µs knob updates.",
+            LiveDspMode.DkMnaFixedEuler =>
+                "🚀 DK-MNA FixedEuler runs 1st-order Backward Euler Schur MNA — A/B against FixedTrap to hear Euler's HF/Q damping live!",
+            LiveDspMode.SpiceSharpFixedTrap =>
+                "🔬 Pure SpiceSharp FixedTrapezoidal (NO DK-MNA): full sparse MNA LU every Newton step with native C# Koren tubes & 0 ms live pot mutation.",
+            LiveDspMode.SpiceSharpFixedEuler =>
+                "🔬 Pure SpiceSharp FixedEuler (NO DK-MNA): unmodified SpiceSharp METHOD=EULER sparse MNA solver with 0 ms live pot mutation.",
+            LiveDspMode.SpiceSharpAdaptiveTrap =>
+                "🔬 Pure SpiceSharp Adaptive Trapezoidal (NO DK-MNA): real LTE variable-timestep METHOD=TRAP with rollbacks & 1-sample lookahead.",
+            LiveDspMode.SpiceSharpAdaptiveGear =>
+                "🔬 Pure SpiceSharp Adaptive Gear (NO DK-MNA): real LTE 2nd-order BDF METHOD=GEAR variable-timestep solver with 1-sample lookahead.",
+            LiveDspMode.SpiceSharpBehavioralTrap =>
+                "🧪 Pure SpiceSharp Behavioral B-Sources (NO DK-MNA, NO native C# tubes): runs standard-analog.lib B-source autodiff equations directly!",
+            _ => string.Empty,
+        };
         TxtLiveHint.Text = choice.Kind switch
         {
             LiveInputKind.CaptureDevice => "Plug a guitar / mic / line source into this input and use HEADPHONES. Set Input Trim so IN peaks near −6 dBFS. " + engineNote,
@@ -1303,7 +1329,7 @@ public partial class MainWindow : Window
 
     private async void CmbLiveTranRate_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (isInitializing || !liveEngine.IsRunning || SelectedLiveDspMode != LiveDspMode.FullSpiceFixedTran) return;
+        if (isInitializing || !liveEngine.IsRunning || SelectedLiveDspMode == LiveDspMode.FastKorenFir) return;
         await RunLiveResolveAsync();
     }
 
@@ -1421,8 +1447,9 @@ public partial class MainWindow : Window
     {
         if (!liveEngine.IsRunning || isInitializing || CmbVoice.SelectedItem == null) return;
 
-        // In Live Full SPICE .TRAN mode, same-topology knob & switch moves mutate MNA conductances directly (0 ms, no recompile)!
-        if (SelectedLiveDspMode == LiveDspMode.FullSpiceFixedTran &&
+        // In any Live Full SPICE .TRAN mode, same-topology knob & switch moves mutate MNA conductances directly (0 ms, no recompile)!
+        if (SelectedLiveDspMode != LiveDspMode.FastKorenFir &&
+            liveEngine.Processor.ActiveMode == SelectedLiveDspMode &&
             liveEngine.Processor.TryQueueLiveTranSettings(GatherSettings()))
         {
             var tran = liveEngine.Processor.CurrentTranSession;
@@ -1430,7 +1457,7 @@ public partial class MainWindow : Window
             {
                 double pct = tran.PlateMaxWatts > 0 ? tran.PlateWatts / tran.PlateMaxWatts * 100.0 : 0;
                 TxtLiveModelSub.Text = $"{tran.ModeSummary} · MNA pot #{tran.LivePotUpdates + 1} (0 ms) · {tran.PlateVolts:F0} V ({pct:F0}% SOA)";
-                TxtStatus.Text = $"Live Full .TRAN ({tran.ModeSummary}): updated MNA pots/switches directly in running SPICE solver (0 ms, capacitor state preserved).";
+                TxtStatus.Text = $"Live {tran.ModeSummary}: updated MNA pots/switches directly in running SPICE solver (0 ms, capacitor state preserved).";
             }
 
             return;
@@ -1449,14 +1476,14 @@ public partial class MainWindow : Window
         var dspMode = SelectedLiveDspMode;
         int oversampling = SelectedLiveOversampling;
         var tranRate = SelectedLiveTranRate;
-        TxtLiveModelSub.Text = dspMode == LiveDspMode.FullSpiceFixedTran
-            ? "Compiling live FixedTrap .TRAN…"
+        TxtLiveModelSub.Text = dspMode != LiveDspMode.FastKorenFir
+            ? $"Compiling live {RealtimeSpiceTranSession.GetShortTag(dspMode)} .TRAN…"
             : "Re-solving SPICE model…";
         try
         {
-            if (dspMode == LiveDspMode.FullSpiceFixedTran)
+            if (dspMode != LiveDspMode.FastKorenFir)
             {
-                var session = await Task.Run(() => RealtimeSpiceTranSession.Create(settings, sampleRate, tranRate));
+                var session = await Task.Run(() => RealtimeSpiceTranSession.Create(settings, sampleRate, dspMode, tranRate));
                 if (version != liveSolveVersion || !liveEngine.IsRunning)
                 {
                     session.Dispose();
@@ -1466,10 +1493,10 @@ public partial class MainWindow : Window
                 liveEngine.Processor.SetTranSession(session);
                 liveSolveCount++;
                 double pct = session.PlateMaxWatts > 0 ? session.PlateWatts / session.PlateMaxWatts * 100.0 : 0;
-                TxtLiveModel.Text = $"{session.TubeLabel} (.TRAN)";
-                TxtLiveModel.ToolTip = $"{session.VoiceName} — Live FixedTrapezoidal SPICE .TRAN";
+                TxtLiveModel.Text = $"{session.TubeLabel} ({session.ShortTag})";
+                TxtLiveModel.ToolTip = $"{session.VoiceName} — {session.ModeSummary}";
                 TxtLiveModelSub.Text = $"{session.ModeSummary} · Init {session.CompileMilliseconds} ms · {session.PlateVolts:F0} V · {session.PlateWatts:F2} W ({pct:F0}% SOA)";
-                TxtStatus.Text = $"Live Full SPICE .TRAN: {session.VoiceName} running cycle-by-cycle FixedTrapezoidal @ {session.SolverSampleRate / 1000.0:F1} kHz!";
+                TxtStatus.Text = $"Live {session.ModeSummary}: {session.VoiceName} active!";
             }
             else
             {
@@ -1523,7 +1550,20 @@ public partial class MainWindow : Window
         TxtLiveCpu.Text = $"{cpu:F1}%  ({liveEngine.Processor.ActiveRateTag})";
         TxtLiveCpu.Foreground = (Brush)FindResource(cpu > 80 ? "AccentDanger" : cpu > 50 ? "AccentAmber" : "AccentSafe");
         var tranSess = liveEngine.Processor.CurrentTranSession;
-        string extra = tranSess != null && tranSess.FallbackSteps > 0 ? $" · {tranSess.FallbackSteps} recov" : string.Empty;
+        string extra = string.Empty;
+        if (tranSess != null)
+        {
+            if (tranSess.IsAdaptive)
+            {
+                extra += $" · {tranSess.AverageStepsPerSample:F2}× LTE ({tranSess.AdaptiveRejectedSteps} rej)";
+            }
+
+            if (tranSess.FallbackSteps > 0)
+            {
+                extra += $" · {tranSess.FallbackSteps} recov";
+            }
+        }
+
         TxtLiveCpuSub.Text = $"peak {liveEngine.PeakCpuLoadPercent:F0}% · Xruns {liveEngine.Underruns} under / {liveEngine.Overruns} over{extra}";
     }
 

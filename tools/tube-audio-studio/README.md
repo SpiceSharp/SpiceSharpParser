@@ -87,35 +87,72 @@ Audio COM interop).
   it, otherwise the driver default), or choose a fixed `3–40 ms` buffer. A
   drift-compensating ring buffer bridges independent capture/render clocks and
   counts under-/overruns.
-- **Two Hot-Swappable Live SPICE Engines (`LIVE SPICE ENGINE`):**
-  1. **⚡ Fast Koren LUT + Min-Phase FIR:** input trim → `1×/2×/4×/8×` polyphase
-     oversampling → SpiceSharpParser Koren `.DC` waveshaper table → decimation →
-     SIMD **minimum-phase** FIR built from the circuit's `.AC` response → DC
-     blocker → soft limiter (`~1–2%` CPU @ `48 kHz`). Knob changes re-solve
-     `.OP/.AC/.DC` on a background thread and crossfade in over `20 ms`.
-  2. **🔬 Live Full SPICE `.TRAN` (`FixedTrapezoidal` + Schur DK-MNA):** runs an
-     exact cycle-by-cycle `FixedTrapezoidal` MNA solver (`FastKorenMnaTranSolver`)
-     derived directly from `SpiceSharpParser`'s compiled `Circuit` and `.OP`
-     state (verified to `89–126 dB` equivalence against generic `SpiceSharp`
-     `FixedTrapezoidal`), preserving full dynamic coupling-cap blocking
-     distortion, Miller capacitances, chokes, and cathode-bias sag at **~10–13×
-     higher speed**. Supports **Auto (`2×` `96 kHz`)**, **`½× Safe`**, **`1×
-     Native` (`48 kHz`)**, **`2× Hi-Res` (`96 kHz`)**, and **`4× Ultra`
-     (`192 kHz`)** rates. Moving any knob or `CK`/`Cab` switch re-projects the
-     MNA matrix in **`~6 µs` (`0 ms`)** without recompiling or losing capacitor
-     charge!
+- **Nine Hot-Swappable Live SPICE Engines (`LIVE SPICE ENGINE`):**
+  1. **⚡ Fast Koren LUT + Min-Phase FIR (`.OP/.AC/.DC`):** input trim → `1×/2×/4×/8×`
+     polyphase oversampling → SpiceSharpParser Koren `.DC` waveshaper table →
+     decimation → SIMD **minimum-phase** FIR built from the circuit's `.AC`
+     response → DC blocker → soft limiter (`~1–2%` CPU @ `48 kHz`). Knob changes
+     re-solve `.OP/.AC/.DC` on a background thread and crossfade in over `20 ms`.
+  2. **🚀 DK-MNA `.TRAN` · `FixedTrap` (Schur):** pre-factorized Schur-complement
+     `FixedTrapezoidal` MNA solver (`FastKorenMnaTranSolver`, verified to
+     `89–126 dB` equivalence against unmodified `SpiceSharp` `FixedTrapezoidal`),
+     preserving full dynamic coupling-cap blocking distortion, Miller
+     capacitances, chokes, and cathode-bias sag at `~2–14%` CPU @ `48 kHz`
+     (Auto runs at `2×` `96 kHz`; supports `¼×`–`4×` `192 kHz`). Moving any knob
+     or `CK`/`Cab` switch re-projects the MNA matrix in **`~6 µs`** without
+     recompiling or losing capacitor charge.
+  3. **🚀 DK-MNA `.TRAN` · `Gear/BDF2` (Schur L-Stable):** pre-factorized
+     Schur-complement 2nd-order Backward Differentiation Formula
+     ($G_C = 3C / (2\Delta t)$, $G_L = 2\Delta t / (3L)$) with L-stable Nyquist
+     damping that tames choke/edge trapezoidal ringing while keeping 2nd-order
+     treble clarity and `~6 µs` live MNA knob updates.
+  4. **🚀 DK-MNA `.TRAN` · `FixedEuler` (Schur 1st-Order):** pre-factorized
+     Schur-complement 1st-order Backward Euler ($G_C = C / \Delta t$,
+     $G_L = \Delta t / L$, verified to `99–130 dB` equivalence against generic
+     `SpiceSharp` `FixedEuler`) for instant A/B auditioning of 1st-order HF/Q
+     damping across all 11 circuits.
+  5. **🔬 SPICE `.TRAN` · `FixedTrap` (No DK-MNA):** runs **unmodified
+     `SpiceSharp.Simulations.Transient`** (`FixedTrapezoidal`, full sparse MNA
+     LU on every Newton iteration, zero Schur reduction) with native C#
+     `KorenTriode` / `KorenPentode` components and `0 ms` direct live resistor /
+     VCVS mutation.
+  6. **🔬 SPICE `.TRAN` · `FixedEuler` (No DK-MNA):** runs unmodified
+     `SpiceSharp.Simulations.Transient` with `FixedEuler` (`METHOD=EULER`) and
+     native C# Koren tubes (full sparse MNA, zero DK-MNA).
+  7. **🔬 SPICE `.TRAN` · `Adaptive Trap` (LTE, No DK-MNA):** runs unmodified
+     `SpiceSharp.Simulations.Transient` with adaptive **`Trapezoidal`**
+     (`METHOD=TRAP`, automatic LTE timestep control + rollbacks) using a
+     breakpoint-free 1-sample-lookahead continuous waveform, reporting live
+     average LTE steps/sample and rejected steps.
+  8. **🔬 SPICE `.TRAN` · `Adaptive Gear` (LTE, No DK-MNA):** runs unmodified
+     `SpiceSharp.Simulations.Transient` with adaptive **`Gear`** (`METHOD=GEAR`,
+     variable-timestep 2nd-order BDF LTE control + rollbacks) and live LTE
+     telemetry.
+  9. **🧪 SPICE `.TRAN` · `Behavioral B-Src` (No DK-MNA):** runs unmodified
+     `SpiceSharp.Simulations.Transient` (`FixedTrapezoidal`) compiled **without**
+     `UseCustomComponents()`, executing `standard-analog.lib`'s pure SPICE
+     `B`-source behavioral autodiff subcircuits directly (verified to `179–240 dB`
+     against native C# Koren tubes!).
+- **`.TRAN` Solver Rate Modes:** **⚡ Auto**, **`¼× Eco` (`12 kHz` Catmull-Rom
+  upsampled)**, **`½× Safe` (`24 kHz`)**, **`1× Native` (`48 kHz`)**, **`2×
+  Hi-Res` (`96 kHz`)**, and **`4× Ultra` (`192 kHz`)**.
 - **Telemetry:** sample rate & engine period, estimated input→output latency,
-  audio-thread DSP load (avg + peak), xruns, live SPICE bias/SOA & direct MNA
-  pot-update counter, IN/OUT dBFS meters with peak hold, and a triggered live
-  scope. The `🔌 Circuit` schematic VU meters and tube glow follow the live
-  audio.
+  audio-thread DSP load (avg + peak), xruns, adaptive LTE step ratio & rejection
+  counter, live SPICE bias/SOA & direct MNA pot-update counter, IN/OUT dBFS
+  meters with peak hold, and a triggered live scope. The `🔌 Circuit` schematic
+  VU meters and tube glow follow the live audio.
 - **Measured (`--smoke-test`, 48 kHz):**
   - **Fast Koren+FIR (`4×` OS, 1920-tap FIR):** `~65–70×` faster than real time
-    per voice (`~1.6%` WASAPI load).
-  - **Live Full SPICE `.TRAN` (Schur DK-MNA `FixedTrapezoidal` @ `48 kHz`):**
-    `1.7%` CPU (`58×` real-time) on `ECC83 Clean`, `9.9%` CPU (`10×` real-time)
-    on 3-tube `Guitar Crunch` (`35%` CPU even at **`4× Ultra 192 kHz`**!), and
-    `27.6%` CPU (`3.6×` real-time) on 5-tube `Blackface 6L6GC`.
+    per voice (`~1.5%` WASAPI load).
+  - **DK-MNA `.TRAN` (`FixedTrap` / `Gear2` / `FixedEuler` @ `48 kHz`):**
+    `~2%` CPU on `ECC83 Clean`, `~10%` CPU on 3-tube `Guitar Crunch` (`~37%` CPU
+    even at **`4× Ultra 192 kHz`**!), and `~30%` CPU on 5-tube `Blackface 6L6GC`.
+  - **Pure SpiceSharp `.TRAN` without DK-MNA (`FixedTrap` / `FixedEuler` /
+    `Adaptive Trap` / `Adaptive Gear`):** runs 1–3 tube circuits live at `1×`
+    Native `48 kHz` (`~11–38%` CPU) and 5-tube `Blackface 6L6GC` at `½×` `24 kHz`
+    (`~26–38%` CPU); pure `Behavioral B-Src` runs `1×` `48 kHz` on 1-tube amps
+    (`~23%` CPU), `½×` `24 kHz` on 2–3 tube amps (`~30–37%` CPU), and `¼×`
+    `12 kHz` on 5-tube `Blackface` (`~43%` CPU).
 
 > Tip: use headphones with a microphone input, and set **Input Trim** so the IN
 > meter peaks around `−6 dBFS` — that peak corresponds to the **Input Drive**

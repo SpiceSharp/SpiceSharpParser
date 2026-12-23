@@ -16,34 +16,47 @@ namespace TubeAudioStudio;
 public enum LiveDspMode
 {
     FastKorenFir = 0,
-    FullSpiceFixedTran = 1,
+    DkMnaFixedTrap = 1,
+    DkMnaFixedGear2 = 2,
+    DkMnaFixedEuler = 3,
+    SpiceSharpFixedTrap = 4,
+    SpiceSharpFixedEuler = 5,
+    SpiceSharpAdaptiveTrap = 6,
+    SpiceSharpAdaptiveGear = 7,
+    SpiceSharpBehavioralTrap = 8,
 }
 
 public enum LiveTranRateMode
 {
     Auto = 0,
-    HalfRate = 1,
-    Native1x = 2,
-    Oversampled2x = 3,
-    Oversampled4x = 4,
+    QuarterRate = 1,
+    HalfRate = 2,
+    Native1x = 3,
+    Oversampled2x = 4,
+    Oversampled4x = 5,
 }
 
 /// <summary>
-/// Live, zero-allocation per-sample FixedTrapezoidal SPICE .TRAN solver for real-time WASAPI streaming.
-/// Uses <see cref="FastKorenMnaTranSolver"/> (Schur-complement pre-factorized MNA / Discrete K-Method)
-/// by default for ~20-50x faster exact cycle-by-cycle FixedTrapezoidal simulation (supporting 48 kHz,
-/// 96 kHz, and 192 kHz 4x oversampled .TRAN across all 11 circuits), with automatic fallback to
-/// generic <see cref="Transient"/> if an unknown nonlinear device is ever encountered.
+/// Live, real-time cycle-by-cycle SPICE .TRAN solver session for WASAPI audio streaming.
+/// Supports both Schur-complement / Discrete K-Method accelerated engines (FixedTrap, Gear/BDF2, FixedEuler)
+/// and pure, unmodified <see cref="Transient"/> SpiceSharp engines without DK-MNA:
+/// - Native C# Koren FixedTrapezoidal &amp; FixedEuler (full sparse MNA)
+/// - Native C# Koren Adaptive Trapezoidal &amp; Adaptive Gear (LTE variable timestep with 1-sample lookahead)
+/// - Pure SPICE netlist Behavioral B-Source FixedTrapezoidal (no custom C# tube components, no DK-MNA)
+/// All engines support 0 ms live potentiometer &amp; CK/Cab switch mutation without recompiling.
 /// </summary>
 public sealed class RealtimeSpiceTranSession : ILiveSignalPath
 {
     private const double SwitchOnOhms = 0.05;
     private const double SwitchOffOhms = 1e7;
+    private const int AdaptiveMaxSubSteps = 24;
 
     private readonly FastKorenMnaTranSolver? fastSolver;
-    private readonly Circuit? fallbackCircuit;
-    private readonly LiveSampleWaveform? liveWave;
-    private readonly int rateCode; // -2 = HalfRate (1/2x), 1 = Native (1x), 2 = 2x, 4 = 4x
+    private readonly Circuit? spiceCircuit;
+    private readonly LiveSampleWaveform? fixedWave;
+    private readonly LiveAdaptiveWaveform? adaptiveWave;
+    private readonly int rateCode; // -4 = 1/4x, -2 = 1/2x, 1 = 1x, 2 = 2x, 4 = 4x
+    private readonly double solverDt;
     private readonly float dcR;
     private readonly float paramSmooth;
 
@@ -60,12 +73,28 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     private double outNormTarget;
     private double lastRawVolts;
 
+    // Rate-conversion & DC-blocker state
     private float prevIn;
     private bool halfToggle;
+    private int quarterPhase;
+    private float quarterAccum;
     private float h0, h1, h2, h3;
     private float dcX1, dcY1;
+
+    // Adaptive LTE streaming synchronization state (1-sample lookahead continuous interpolation)
+    private long adaptiveWriteIndex;
+    private double prevExportTime;
+    private double prevExportOut;
+    private double currExportTime;
+    private double currExportOut;
+    private int baseRejectedSteps;
+
+    // Telemetry counters
     private long fallbackSteps;
     private long livePotUpdates;
+    private long audioSolverSteps;
+    private long adaptiveAcceptedSteps;
+    private long adaptiveRejectedSteps;
 
     private sealed class LiveSampleWaveform : ParameterSet<IWaveformDescription>, IWaveformDescription, IWaveform
     {
@@ -74,6 +103,84 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         public void Probe() { }
         public void Accept() { }
         public override IWaveformDescription Clone() => this;
+    }
+
+    /// <summary>
+    /// Breakpoint-free continuous linear-interpolation waveform for live adaptive LTE transient engines
+    /// (<see cref="Trapezoidal"/> and <see cref="Gear"/>). Reads <see cref="IIntegrationMethod.Time"/>
+    /// on every candidate step and rollback, interpolating smoothly across a 64-sample ring buffer.
+    /// </summary>
+    private sealed class LiveAdaptiveWaveform : ParameterSet<IWaveformDescription>, IWaveformDescription
+    {
+        private const int RingSize = 64;
+        private const int RingMask = RingSize - 1;
+
+        private readonly double[] ring = new double[RingSize];
+        private readonly double sampleRate;
+        private long latestIndex;
+        private long oldestIndex;
+
+        public LiveAdaptiveWaveform(double sampleRate)
+        {
+            this.sampleRate = sampleRate;
+        }
+
+        public void Reset()
+        {
+            Array.Clear(ring);
+            latestIndex = 1;
+            oldestIndex = 0;
+        }
+
+        public void PushSample(long index, double value)
+        {
+            ring[index & RingMask] = value;
+            latestIndex = index;
+            long minOldest = index - (RingSize - 2);
+            if (minOldest > oldestIndex) oldestIndex = minOldest;
+        }
+
+        public double EvaluateAt(double time)
+        {
+            double pos = time * sampleRate;
+            if (pos <= oldestIndex) return ring[oldestIndex & RingMask];
+            if (pos >= latestIndex) return ring[latestIndex & RingMask];
+            long idx = (long)pos;
+            double frac = pos - idx;
+            double s0 = ring[idx & RingMask];
+            double s1 = ring[(idx + 1) & RingMask];
+            return s0 + ((s1 - s0) * frac);
+        }
+
+        public IWaveform Create(IBindingContext context)
+        {
+            context.TryGetState<IIntegrationMethod>(out var method);
+            return new Instance(this, method);
+        }
+
+        public override IWaveformDescription Clone() => this;
+
+        private sealed class Instance : IWaveform
+        {
+            private readonly LiveAdaptiveWaveform owner;
+            private readonly IIntegrationMethod? method;
+
+            public Instance(LiveAdaptiveWaveform owner, IIntegrationMethod? method)
+            {
+                this.owner = owner;
+                this.method = method;
+                Value = owner.EvaluateAt(0.0);
+            }
+
+            public double Value { get; private set; }
+
+            public void Probe()
+            {
+                Value = method != null ? owner.EvaluateAt(method.Time) : owner.EvaluateAt(0.0);
+            }
+
+            public void Accept() { }
+        }
     }
 
     private sealed record ResistorHandle(
@@ -110,9 +217,11 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
 
     private RealtimeSpiceTranSession(
         StudioSettings initialSettings,
+        LiveDspMode dspMode,
         FastKorenMnaTranSolver? fastSolver,
-        Circuit? fallbackCircuit,
-        LiveSampleWaveform? liveWave,
+        Circuit? spiceCircuit,
+        LiveSampleWaveform? fixedWave,
+        LiveAdaptiveWaveform? adaptiveWave,
         int deviceSampleRate,
         int solverSampleRate,
         int rateCode,
@@ -126,12 +235,15 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         long compileMs)
     {
         Settings = initialSettings;
+        DspMode = dspMode;
         Voice = initialSettings.Voice;
         this.fastSolver = fastSolver;
-        this.fallbackCircuit = fallbackCircuit;
-        this.liveWave = liveWave;
+        this.spiceCircuit = spiceCircuit;
+        this.fixedWave = fixedWave;
+        this.adaptiveWave = adaptiveWave;
         SampleRate = deviceSampleRate;
         SolverSampleRate = solverSampleRate;
+        solverDt = 1.0 / solverSampleRate;
         this.rateCode = rateCode;
 
         PlateVolts = plateVolts;
@@ -164,16 +276,18 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         }
         else
         {
-            StartFallbackTransientIterator();
+            StartSpiceSharpTransientIterator();
         }
     }
 
     public StudioSettings Settings { get; private set; }
+    public LiveDspMode DspMode { get; }
     public TubeVoiceKind Voice { get; }
     public int SampleRate { get; }
     public int SolverSampleRate { get; }
     public bool IsSchurAccelerated => fastSolver != null;
-    public int WarmupLength => fastSolver != null ? 192 : 48;
+    public bool IsAdaptive => DspMode is LiveDspMode.SpiceSharpAdaptiveTrap or LiveDspMode.SpiceSharpAdaptiveGear;
+    public bool IsBehavioral => DspMode == LiveDspMode.SpiceSharpBehavioralTrap;
     public double PlateVolts { get; }
     public double PlateCurrentMa { get; }
     public double PlateWatts { get; }
@@ -183,76 +297,156 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     public long CompileMilliseconds { get; }
     public long FallbackSteps => Interlocked.Read(ref fallbackSteps);
     public long LivePotUpdates => Interlocked.Read(ref livePotUpdates);
+    public long AudioSolverSteps => Interlocked.Read(ref audioSolverSteps);
+    public long AdaptiveAcceptedSteps => Interlocked.Read(ref adaptiveAcceptedSteps);
+    public long AdaptiveRejectedSteps => Interlocked.Read(ref adaptiveRejectedSteps);
+
+    public double AverageStepsPerSample
+    {
+        get
+        {
+            long samples = AudioSolverSteps;
+            return samples > 0 ? (double)AdaptiveAcceptedSteps / samples : 1.0;
+        }
+    }
+
+    public int WarmupLength => DspMode switch
+    {
+        LiveDspMode.DkMnaFixedTrap or LiveDspMode.DkMnaFixedGear2 or LiveDspMode.DkMnaFixedEuler => 192,
+        LiveDspMode.SpiceSharpBehavioralTrap => 24,
+        LiveDspMode.SpiceSharpAdaptiveTrap or LiveDspMode.SpiceSharpAdaptiveGear => 32,
+        _ => 48,
+    };
+
+    public string ShortTag => GetShortTag(DspMode);
 
     public string RateTag => rateCode switch
     {
+        -4 => $"TRAN {SolverSampleRate / 1000.0:F0}k (¼×)",
         -2 => $"TRAN {SolverSampleRate / 1000.0:F0}k (½×)",
         2 => $"TRAN {SolverSampleRate / 1000.0:F0}k (2×)",
         4 => $"TRAN {SolverSampleRate / 1000.0:F0}k (4×)",
         _ => $"TRAN {SolverSampleRate / 1000.0:F0}k",
     };
 
-    public string ModeSummary => fastSolver != null
-        ? $"DK-MNA .TRAN {SolverSampleRate / 1000.0:F1} kHz"
-        : $"FixedTrap {SolverSampleRate / 1000.0:F1} kHz";
+    public string ModeSummary
+    {
+        get
+        {
+            string khz = $"{SolverSampleRate / 1000.0:F1} kHz";
+            return DspMode switch
+            {
+                LiveDspMode.DkMnaFixedTrap when fastSolver != null => $"DK-MNA FixedTrap {khz}",
+                LiveDspMode.DkMnaFixedGear2 when fastSolver != null => $"DK-MNA Gear/BDF2 {khz}",
+                LiveDspMode.DkMnaFixedEuler when fastSolver != null => $"DK-MNA FixedEuler {khz}",
+                LiveDspMode.SpiceSharpFixedTrap => $"SpiceSharp FixedTrap {khz}",
+                LiveDspMode.SpiceSharpFixedEuler => $"SpiceSharp FixedEuler {khz}",
+                LiveDspMode.SpiceSharpAdaptiveTrap => $"SpiceSharp AdaptTrap {khz}",
+                LiveDspMode.SpiceSharpAdaptiveGear => $"SpiceSharp AdaptGear {khz}",
+                LiveDspMode.SpiceSharpBehavioralTrap => $"SpiceSharp B-Src Trap {khz}",
+                _ => $"SpiceSharp FixedTrap {khz}",
+            };
+        }
+    }
+
+    public static string GetShortTag(LiveDspMode mode) => mode switch
+    {
+        LiveDspMode.FastKorenFir => "LUT+FIR",
+        LiveDspMode.DkMnaFixedTrap => "DK-Trap",
+        LiveDspMode.DkMnaFixedGear2 => "DK-Gear2",
+        LiveDspMode.DkMnaFixedEuler => "DK-Euler",
+        LiveDspMode.SpiceSharpFixedTrap => "SS-Trap",
+        LiveDspMode.SpiceSharpFixedEuler => "SS-Euler",
+        LiveDspMode.SpiceSharpAdaptiveTrap => "Adapt-Trap",
+        LiveDspMode.SpiceSharpAdaptiveGear => "Adapt-Gear",
+        LiveDspMode.SpiceSharpBehavioralTrap => "B-Src",
+        _ => ".TRAN",
+    };
+
+    public static bool IsDkMnaMode(LiveDspMode mode) => mode is
+        LiveDspMode.DkMnaFixedTrap or
+        LiveDspMode.DkMnaFixedGear2 or
+        LiveDspMode.DkMnaFixedEuler;
 
     public static RealtimeSpiceTranSession Create(
         StudioSettings settings,
         int deviceSampleRate,
-        LiveTranRateMode rateMode = LiveTranRateMode.Auto,
-        bool forceGenericSpiceSharp = false)
+        LiveDspMode dspMode = LiveDspMode.DkMnaFixedTrap,
+        LiveTranRateMode rateMode = LiveTranRateMode.Auto)
     {
+        if (dspMode == LiveDspMode.FastKorenFir)
+        {
+            dspMode = LiveDspMode.DkMnaFixedTrap;
+        }
+
         var sw = Stopwatch.StartNew();
         string libPath = TubeAudioEngine.FindStandardAnalogLib();
         string netlist = TubeAudioEngine.BuildLiveTranNetlist(settings, libPath, out double tubeDivisor);
 
-        var compiled = SpiceCompiler.CompileText(netlist, new SpiceCompileOptions
+        bool useCustomComponents = dspMode != LiveDspMode.SpiceSharpBehavioralTrap;
+        var compileOptions = new SpiceCompileOptions
         {
             Dialect = SpiceDialect.LTspice,
-            ConfigureReader = r => r.UseCustomComponents(),
-        });
+        };
+        if (useCustomComponents)
+        {
+            compileOptions.ConfigureReader = r => r.UseCustomComponents();
+        }
+
+        var compiled = SpiceCompiler.CompileText(netlist, compileOptions);
         if (!compiled.Success || compiled.Model == null)
         {
             throw new InvalidOperationException(
                 "Live SPICE .TRAN compile failed: " + string.Join("; ", compiled.Diagnostics));
         }
 
-        int rateCode = ResolveRateCode(settings.Voice, rateMode, forceGenericSpiceSharp);
+        int rateCode = ResolveRateCode(settings.Voice, dspMode, rateMode);
         int solverRate = rateCode switch
         {
+            -4 => Math.Max(8000, deviceSampleRate / 4),
             -2 => Math.Max(8000, deviceSampleRate / 2),
             2 => deviceSampleRate * 2,
             4 => deviceSampleRate * 4,
             _ => deviceSampleRate,
         };
         double solverDt = 1.0 / solverRate;
-
         var (tubeLabel, maxW) = TubeAudioEngine.GetTubeRating(settings.Voice);
 
-        if (!forceGenericSpiceSharp &&
-            FastKorenMnaTranSolver.TryCreate(compiled.Model, solverDt, out var fast, out double fastVp, out double fastIp) &&
-            fast != null)
+        if (IsDkMnaMode(dspMode))
         {
-            sw.Stop();
-            return new RealtimeSpiceTranSession(
-                settings,
-                fast,
-                null,
-                null,
-                deviceSampleRate,
-                solverRate,
-                rateCode,
-                tubeDivisor,
-                fastVp,
-                fastIp * 1000.0,
-                Math.Max(0.0, fastVp * fastIp),
-                maxW,
-                tubeLabel,
-                TubeAudioEngine.GetVoiceDisplayName(settings.Voice),
-                sw.ElapsedMilliseconds);
+            var dkMethod = dspMode switch
+            {
+                LiveDspMode.DkMnaFixedGear2 => DkMnaIntegrationMethod.FixedGear2,
+                LiveDspMode.DkMnaFixedEuler => DkMnaIntegrationMethod.FixedEuler,
+                _ => DkMnaIntegrationMethod.FixedTrapezoidal,
+            };
+
+            if (FastKorenMnaTranSolver.TryCreate(compiled.Model, solverDt, dkMethod, out var fast, out double fastVp, out double fastIp) &&
+                fast != null)
+            {
+                sw.Stop();
+                return new RealtimeSpiceTranSession(
+                    settings,
+                    dspMode,
+                    fast,
+                    null,
+                    null,
+                    null,
+                    deviceSampleRate,
+                    solverRate,
+                    rateCode,
+                    tubeDivisor,
+                    fastVp,
+                    fastIp * 1000.0,
+                    Math.Max(0.0, fastVp * fastIp),
+                    maxW,
+                    tubeLabel,
+                    TubeAudioEngine.GetVoiceDisplayName(settings.Voice),
+                    sw.ElapsedMilliseconds);
+            }
         }
 
-        // Fallback: generic SpiceSharp.Simulations.Transient
+        // Pure SpiceSharp.Simulations.Transient engine (NO DK-MNA!)
         foreach (var sim in compiled.Model.Simulations)
         {
             sim.Execute(compiled.Model.Circuit);
@@ -262,15 +456,29 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         double opIp = Math.Abs(TubeAudioEngine.ReadMeas(compiled.Model, "op_ip", 0.001));
         var circuit = compiled.Model.Circuit;
         var vin = (VoltageSource)circuit["VIN"];
-        var wave = new LiveSampleWaveform();
-        vin.Parameters.Waveform = wave;
+
+        bool isAdaptive = dspMode is LiveDspMode.SpiceSharpAdaptiveTrap or LiveDspMode.SpiceSharpAdaptiveGear;
+        LiveSampleWaveform? fWave = null;
+        LiveAdaptiveWaveform? aWave = null;
+        if (isAdaptive)
+        {
+            aWave = new LiveAdaptiveWaveform(solverRate);
+            vin.Parameters.Waveform = aWave;
+        }
+        else
+        {
+            fWave = new LiveSampleWaveform();
+            vin.Parameters.Waveform = fWave;
+        }
 
         sw.Stop();
         return new RealtimeSpiceTranSession(
             settings,
+            dspMode,
             null,
             circuit,
-            wave,
+            fWave,
+            aWave,
             deviceSampleRate,
             solverRate,
             rateCode,
@@ -284,47 +492,136 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             sw.ElapsedMilliseconds);
     }
 
-    public static int ResolveRateCode(TubeVoiceKind voice, LiveTranRateMode mode, bool genericFallback = false) => mode switch
+    public static int ResolveRateCode(TubeVoiceKind voice, LiveDspMode mode, LiveTranRateMode rateMode)
     {
-        LiveTranRateMode.HalfRate => -2,
-        LiveTranRateMode.Native1x => 1,
-        LiveTranRateMode.Oversampled2x => 2,
-        LiveTranRateMode.Oversampled4x => 4,
-        _ when genericFallback => voice is TubeVoiceKind.Blackface6L6Clean
-            or TubeVoiceKind.Kt88UltralinearHifi
-            or TubeVoiceKind.VoxAc30El84Chime
-            ? -2
-            : 1,
-        // With Schur-complement DK-MNA, ALL 11 circuits easily run at 2x Hi-Res (96 kHz) in Auto!
+        if (rateMode != LiveTranRateMode.Auto)
+        {
+            return rateMode switch
+            {
+                LiveTranRateMode.QuarterRate => -4,
+                LiveTranRateMode.HalfRate => -2,
+                LiveTranRateMode.Native1x => 1,
+                LiveTranRateMode.Oversampled2x => 2,
+                LiveTranRateMode.Oversampled4x => 4,
+                _ => 1,
+            };
+        }
+
+        // Schur-complement DK-MNA easily runs ALL 11 circuits at 2x Hi-Res (96 kHz) in Auto!
+        if (IsDkMnaMode(mode))
+        {
+            return 2;
+        }
+
+        int complexity = GetCircuitComplexity(voice); // 1 = single-tube, 2 = 2-tube, 3 = 3-tube, 5 = 5-tube
+
+        if (mode == LiveDspMode.SpiceSharpBehavioralTrap)
+        {
+            return complexity switch
+            {
+                <= 1 => 1,  // 1-tube B-source runs comfortably at 1x (48 kHz, ~23% CPU)
+                <= 3 => -2, // 2-3 tube B-source runs cleanly at 1/2x (24 kHz, ~30-37% CPU)
+                _ => -4,    // 5-tube Blackface B-source runs live at 1/4x (12 kHz, ~43% CPU)
+            };
+        }
+
+        // Pure SpiceSharp (NO DK-MNA) with native C# Koren tubes (FixedTrap, FixedEuler, Adaptive Trap, Adaptive Gear):
+        // 1-3 tube amps (10 of 11 circuits!) run smoothly at full 1x Native (48 kHz, ~11-38% CPU);
+        // 5-tube Blackface runs cleanly at 1/2x (24 kHz, ~26-38% CPU)!
+        return complexity <= 3 ? 1 : -2;
+    }
+
+    private static int GetCircuitComplexity(TubeVoiceKind voice) => voice switch
+    {
+        TubeVoiceKind.Ecc83CleanPreamp or TubeVoiceKind.Triode300BSet => 1,
+        TubeVoiceKind.TweedChamp6V6 or TubeVoiceKind.Ecc82StudioConsole
+            or TubeVoiceKind.Ecc88SrppHeadphone or TubeVoiceKind.PentodeEl34PushPull
+            or TubeVoiceKind.Ecc83RiaaPhono => 2,
+        TubeVoiceKind.Ecc83GuitarCrunch or TubeVoiceKind.VoxAc30El84Chime
+            or TubeVoiceKind.Kt88UltralinearHifi => 3,
+        TubeVoiceKind.Blackface6L6Clean => 5,
         _ => 2,
     };
 
-    private void StartFallbackTransientIterator()
+    private TimeParameters BuildTimeParameters() => DspMode switch
     {
-        if (fallbackCircuit == null || liveWave == null) return;
+        LiveDspMode.SpiceSharpFixedEuler or LiveDspMode.DkMnaFixedEuler => new FixedEuler
+        {
+            Step = solverDt,
+            StopTime = 1e9,
+            TransientMaxIterations = 24,
+        },
+        LiveDspMode.SpiceSharpAdaptiveTrap => new Trapezoidal
+        {
+            InitialStep = solverDt,
+            MaxStep = solverDt,
+            StopTime = 1e9,
+            TransientMaxIterations = 24,
+        },
+        LiveDspMode.SpiceSharpAdaptiveGear => new Gear
+        {
+            InitialStep = solverDt,
+            MaxStep = solverDt,
+            StopTime = 1e9,
+            TransientMaxIterations = 24,
+        },
+        _ => new FixedTrapezoidal
+        {
+            Step = solverDt,
+            StopTime = 1e9,
+            TransientMaxIterations = 24,
+        },
+    };
+
+    private void StartSpiceSharpTransientIterator()
+    {
+        if (spiceCircuit == null) return;
         enumerator?.Dispose();
         resistors.Clear();
         vcvs.Clear();
 
-        double dt = 1.0 / SolverSampleRate;
-        tran = new Transient("live_fixed_tran", new FixedTrapezoidal
-        {
-            Step = dt,
-            StopTime = 1e9,
-            TransientMaxIterations = 24,
-        });
+        tran = new Transient("live_spice_tran", BuildTimeParameters());
         vAcOut = new RealVoltageExport(tran, "ac_out");
-        enumerator = tran.Run(fallbackCircuit, Simulation.Exports).GetEnumerator();
+        enumerator = tran.Run(spiceCircuit, Simulation.Exports).GetEnumerator();
 
-        liveWave.Value = 0.0;
-        enumerator.MoveNext();
-        BindFallbackHandles();
-
-        for (int i = 0; i < 64; i++)
+        if (adaptiveWave != null)
         {
-            enumerator.MoveNext();
-            double v = vAcOut.Value;
-            if (double.IsFinite(v)) lastRawVolts = v;
+            adaptiveWave.Reset();
+            adaptiveWriteIndex = 1;
+            enumerator.MoveNext(); // DC .OP at t = 0
+            BindSpiceSharpHandles();
+
+            prevExportTime = tran.Time;
+            prevExportOut = double.IsFinite(vAcOut.Value) ? vAcOut.Value : 0.0;
+            currExportTime = prevExportTime;
+            currExportOut = prevExportOut;
+
+            for (int i = 0; i < 32; i++)
+            {
+                if (TryStepAdaptiveCore(0.0, out double v) && double.IsFinite(v))
+                {
+                    lastRawVolts = v;
+                }
+            }
+
+            baseRejectedSteps = tran.Statistics.Rejected;
+            Interlocked.Exchange(ref audioSolverSteps, 0);
+            Interlocked.Exchange(ref adaptiveAcceptedSteps, 0);
+            Interlocked.Exchange(ref adaptiveRejectedSteps, 0);
+        }
+        else if (fixedWave != null)
+        {
+            fixedWave.Value = 0.0;
+            enumerator.MoveNext(); // DC .OP at t = 0
+            BindSpiceSharpHandles();
+
+            int warmSteps = DspMode == LiveDspMode.SpiceSharpBehavioralTrap ? 16 : 48;
+            for (int i = 0; i < warmSteps; i++)
+            {
+                enumerator.MoveNext();
+                double v = vAcOut.Value;
+                if (double.IsFinite(v)) lastRawVolts = v;
+            }
         }
 
         float initOut = (float)(lastRawVolts * outNorm);
@@ -333,10 +630,10 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         dcY1 = 0f;
     }
 
-    private void BindFallbackHandles()
+    private void BindSpiceSharpHandles()
     {
-        if (fallbackCircuit == null || tran == null) return;
-        foreach (var entity in fallbackCircuit)
+        if (spiceCircuit == null || tran == null) return;
+        foreach (var entity in spiceCircuit)
         {
             if (entity is Resistor r &&
                 tran.EntityBehaviors.TryGetBehaviors(r.Name, out var rCont) &&
@@ -380,7 +677,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             // 3rd-order binomial anti-aliasing low-pass [1, 3, 3, 1] / 8 (triple zero at Nyquist!)
             rawOut = 0.125f * (y0 + (3f * y1) + (3f * y2) + y3);
         }
-        else
+        else if (rateCode == -2)
         {
             halfToggle = !halfToggle;
             if (halfToggle)
@@ -399,11 +696,53 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 rawOut = h2;
             }
         }
+        else
+        {
+            // Quarter-rate (-4): 4-sample anti-alias box average into solver + C^1 Catmull-Rom 4x upsample
+            quarterAccum += x;
+            int phase = quarterPhase;
+            quarterPhase = (phase + 1) & 3;
+            prevIn = x;
+
+            if (phase == 0)
+            {
+                rawOut = CatmullRom(h0, h1, h2, h3, 0.25f);
+            }
+            else if (phase == 1)
+            {
+                rawOut = CatmullRom(h0, h1, h2, h3, 0.50f);
+            }
+            else if (phase == 2)
+            {
+                rawOut = CatmullRom(h0, h1, h2, h3, 0.75f);
+            }
+            else
+            {
+                float xAvg = 0.25f * quarterAccum;
+                quarterAccum = 0f;
+                h0 = h1;
+                h1 = h2;
+                h2 = h3;
+                h3 = StepSpice(xAvg);
+                rawOut = h1;
+            }
+        }
 
         float dcOut = rawOut - dcX1 + (dcR * dcY1);
         dcX1 = rawOut;
         dcY1 = dcOut;
         return dcOut;
+    }
+
+    private static float CatmullRom(float p0, float p1, float p2, float p3, float t)
+    {
+        float t2 = t * t;
+        float t3 = t2 * t;
+        return 0.5f * (
+            (2f * p1) +
+            ((-p0 + p2) * t) +
+            (((2f * p0) - (5f * p1) + (4f * p2) - p3) * t2) +
+            ((-p0 + (3f * p1) - (3f * p2) + p3) * t3));
     }
 
     private float StepSpice(float xNorm)
@@ -427,8 +766,33 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             return (float)(lastRawVolts * outNorm);
         }
 
-        liveWave!.Value = vIn;
-        bool ok = false;
+        if (adaptiveWave != null)
+        {
+            bool ok = false;
+            try
+            {
+                if (TryStepAdaptiveCore(vIn, out double v) && double.IsFinite(v))
+                {
+                    lastRawVolts = v;
+                    ok = true;
+                }
+            }
+            catch (SpiceSharpException)
+            {
+                ok = false;
+            }
+
+            if (!ok)
+            {
+                Interlocked.Increment(ref fallbackSteps);
+                try { StartSpiceSharpTransientIterator(); } catch { }
+            }
+
+            return (float)(lastRawVolts * outNorm);
+        }
+
+        fixedWave!.Value = vIn;
+        bool fixedOk = false;
         try
         {
             if (enumerator != null && enumerator.MoveNext())
@@ -437,27 +801,86 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 if (double.IsFinite(v))
                 {
                     lastRawVolts = v;
-                    ok = true;
+                    fixedOk = true;
                 }
             }
         }
         catch (SpiceSharpException)
         {
-            ok = false;
+            fixedOk = false;
         }
 
-        if (!ok)
+        if (!fixedOk)
         {
             Interlocked.Increment(ref fallbackSteps);
-            try { StartFallbackTransientIterator(); } catch { }
+            try { StartSpiceSharpTransientIterator(); } catch { }
         }
 
         return (float)(lastRawVolts * outNorm);
     }
 
+    private bool TryStepAdaptiveCore(double vIn, out double vOut)
+    {
+        vOut = lastRawVolts;
+        if (enumerator == null || tran == null || vAcOut == null || adaptiveWave == null)
+        {
+            return false;
+        }
+
+        adaptiveWriteIndex++;
+        adaptiveWave.PushSample(adaptiveWriteIndex, vIn);
+
+        // 1-sample lookahead: targetTime is always strictly inside [oldest, latest] when MaxStep = solverDt!
+        double targetTime = (adaptiveWriteIndex - 1) * solverDt;
+        int subSteps = 0;
+
+        while (currExportTime < targetTime && subSteps < AdaptiveMaxSubSteps)
+        {
+            if (!enumerator.MoveNext())
+            {
+                return false;
+            }
+
+            prevExportTime = currExportTime;
+            prevExportOut = currExportOut;
+            currExportTime = tran.Time;
+            currExportOut = vAcOut.Value;
+            subSteps++;
+        }
+
+        Interlocked.Increment(ref audioSolverSteps);
+        if (subSteps > 0) Interlocked.Add(ref adaptiveAcceptedSteps, subSteps);
+        Interlocked.Exchange(ref adaptiveRejectedSteps, Math.Max(0, tran.Statistics.Rejected - baseRejectedSteps));
+
+        if (currExportTime >= targetTime)
+        {
+            double span = currExportTime - prevExportTime;
+            if (span > 1e-15)
+            {
+                double frac = Math.Clamp((targetTime - prevExportTime) / span, 0.0, 1.0);
+                vOut = prevExportOut + (frac * (currExportOut - prevExportOut));
+            }
+            else
+            {
+                vOut = currExportOut;
+            }
+
+            return true;
+        }
+
+        // If adaptive LTE took many substeps on a violent transient and lagged > 32 samples behind, recover cleanly
+        if (targetTime - currExportTime > 32.0 * solverDt)
+        {
+            return false;
+        }
+
+        vOut = currExportOut;
+        return true;
+    }
+
     /// <summary>
     /// Mutates potentiometers, driver gains, and CK / Cab switches directly inside the active MNA matrix
-    /// on the audio thread in ~6 us without re-compiling or losing capacitor/inductor state.
+    /// on the audio thread in ~6 us (DK-MNA) or 0 ms (SpiceSharp) without re-compiling or losing capacitor state.
     /// </summary>
     public bool TryApplyLiveSettings(StudioSettings s)
     {

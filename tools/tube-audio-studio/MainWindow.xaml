@@ -368,7 +368,7 @@
                     <TabItem x:Name="TabLive" Header="🎛 Live (WASAPI)">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="320"/>
                                 <ColumnDefinition Width="12"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
@@ -389,7 +389,8 @@
                                         <TextBlock Text="LIVE SPICE ENGINE" FontSize="10.5" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentAmber}" Margin="0,8,0,3"/>
                                         <ComboBox x:Name="CmbLiveEngine" Height="29" FontSize="11.5"
-                                                  SelectionChanged="CmbLiveEngine_SelectionChanged"/>
+                                                  SelectionChanged="CmbLiveEngine_SelectionChanged"
+                                                  ToolTip="Hot-swap live between Fast Koren LUT+FIR, Schur DK-MNA (.TRAN FixedTrap / Gear2 / Euler), and pure SpiceSharp .TRAN without DK-MNA (FixedTrap, FixedEuler, Adaptive LTE Trap/Gear, Behavioral B-Sources)"/>
 
                                         <Grid Margin="0,8,0,0">
                                             <Grid.ColumnDefinitions>
@@ -408,7 +409,7 @@
                                                           SelectionChanged="CmbLiveOversampling_SelectionChanged"/>
                                                 <ComboBox x:Name="CmbLiveTranRate" Height="29" FontSize="11.5" Visibility="Collapsed"
                                                           SelectionChanged="CmbLiveTranRate_SelectionChanged"
-                                                          ToolTip="Auto runs 1–3 tube circuits at 1× (48 kHz) and 5-tube Blackface at ½× (24 kHz cubic-upsampled)"/>
+                                                          ToolTip="Auto picks 2× (96 kHz) for Schur DK-MNA, 1× (48 kHz) for 1–3 tube pure SpiceSharp (½× for 5-tube Blackface), and 1×/½×/¼× for Behavioral B-Sources"/>
                                             </StackPanel>
                                         </Grid>
 

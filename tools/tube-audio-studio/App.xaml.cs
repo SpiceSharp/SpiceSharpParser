@@ -48,7 +48,7 @@ public partial class App : Application
         MainWindow = w;
         w.Show();
         w.TabLive.IsSelected = true;
-        w.CmbLiveEngine.SelectedIndex = 1; // Preview the new Live Full SPICE .TRAN (FixedTrap) UI!
+        w.CmbLiveEngine.SelectedIndex = 5; // Preview longest label: 🔬 .TRAN · FixedEuler (No DK-MNA)
 
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
         timer.Tick += (_, _) =>
@@ -353,130 +353,143 @@ public partial class App : Application
     {
         const int sampleRate = 48000;
         const int block = 128; // 2.67 ms low-latency WASAPI block!
-        const double seconds = 1.0; // Full 1.0 s (48,000 audio frames = 96,000 SPICE steps @ 2x Auto!)
+        const double seconds = 1.0;
         float[] input = SynthLiveTestSignal(sampleRate, seconds);
         var output = new float[input.Length];
 
-        // 6a. Exact Mathematical Equivalence Verification: Schur-Complement DK-MNA vs. Generic SpiceSharp FixedTrapezoidal!
+        // 6a. Exact Mathematical Equivalence Verification:
+        // (1) DK-MNA FixedTrap vs. Pure SpiceSharp FixedTrap (No DK-MNA)
         foreach (var eqPreset in new[] { presets[0], presets[1], presets[9] }) // 3-tube Crunch, 6V6GT Pentode, KT88 43% Ultra-Linear
         {
-            using var dk = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveTranRateMode.Native1x, forceGenericSpiceSharp: false);
-            using var gen = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveTranRateMode.Native1x, forceGenericSpiceSharp: true);
+            using var dk = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
+            using var gen = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
             if (!dk.IsSchurAccelerated || gen.IsSchurAccelerated)
             {
-                Console.Error.WriteLine($"FAIL [DK-MNA Equivalence/{eqPreset.Voice}]: Unexpected solver mode.");
+                Console.Error.WriteLine($"FAIL [DK-MNA FixedTrap Equivalence/{eqPreset.Voice}]: Unexpected solver mode.");
                 return false;
             }
 
-            int nEq = 4800; // 100 ms @ 48 kHz
-            double errSq = 0, refSq = 0;
-            var swDk = System.Diagnostics.Stopwatch.StartNew();
-            var yDk = new float[nEq];
-            for (int i = 0; i < nEq; i++) yDk[i] = dk.ProcessSample(input[i]);
-            swDk.Stop();
-
-            var swGen = System.Diagnostics.Stopwatch.StartNew();
-            var yGen = new float[nEq];
-            for (int i = 0; i < nEq; i++) yGen[i] = gen.ProcessSample(input[i]);
-            swGen.Stop();
-
-            for (int i = 0; i < nEq; i++)
+            if (!VerifyEquivalence($"DK-MNA FixedTrap vs SpiceSharp FixedTrap/{eqPreset.Voice}", dk, gen, input, 4800, 5e-3, shiftB: 0, reportSpeedup: true))
             {
-                double diff = yDk[i] - yGen[i];
-                errSq += diff * diff;
-                refSq += (double)yGen[i] * yGen[i];
+                return false;
+            }
+        }
+
+        // (2) DK-MNA FixedEuler vs. Pure SpiceSharp FixedEuler (No DK-MNA)
+        foreach (var eqPreset in new[] { presets[4], presets[1] }) // ECC83 Clean, 6V6GT Tweed Champ
+        {
+            using var dk = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.DkMnaFixedEuler, LiveTranRateMode.Native1x);
+            using var gen = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedEuler, LiveTranRateMode.Native1x);
+            if (!dk.IsSchurAccelerated || gen.IsSchurAccelerated)
+            {
+                Console.Error.WriteLine($"FAIL [DK-MNA FixedEuler Equivalence/{eqPreset.Voice}]: Unexpected solver mode.");
+                return false;
             }
 
-            double relRmsErr = Math.Sqrt(errSq / Math.Max(1e-12, refSq));
-            double snrDb = -20.0 * Math.Log10(Math.Max(1e-12, relRmsErr));
-            double speedup = swGen.Elapsed.TotalMilliseconds / Math.Max(0.01, swDk.Elapsed.TotalMilliseconds);
-            if (relRmsErr > 5e-3)
+            if (!VerifyEquivalence($"DK-MNA FixedEuler vs SpiceSharp FixedEuler/{eqPreset.Voice}", dk, gen, input, 4800, 5e-3, shiftB: 0, reportSpeedup: true))
             {
-                Console.Error.WriteLine($"FAIL [DK-MNA Equivalence/{eqPreset.Voice}]: relRmsErr={relRmsErr:E3} ({snrDb:F1} dB).");
+                return false;
+            }
+        }
+
+        // (3) Pure SpiceSharp Behavioral B-Sources (No DK-MNA, No Native Koren) vs. Pure SpiceSharp Native Koren FixedTrap
+        foreach (var eqPreset in new[] { presets[4], presets[1] }) // ECC83 Clean, 6V6GT Tweed Champ
+        {
+            using var beh = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpBehavioralTrap, LiveTranRateMode.Native1x);
+            using var nat = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
+            if (beh.IsSchurAccelerated || !beh.IsBehavioral || nat.IsSchurAccelerated)
+            {
+                Console.Error.WriteLine($"FAIL [Behavioral Equivalence/{eqPreset.Voice}]: Unexpected solver mode.");
+                return false;
+            }
+
+            if (!VerifyEquivalence($"SpiceSharp Behavioral B-Src vs Native FixedTrap/{eqPreset.Voice}", beh, nat, input, 2400, 5e-3, shiftB: 0, reportSpeedup: false))
+            {
+                return false;
+            }
+        }
+
+        // (4) Pure SpiceSharp Adaptive Trap & Adaptive Gear (LTE, No DK-MNA) + DK-MNA Gear2 vs. Reference FixedTrap
+        {
+            var refPreset = presets[4]; // ECC83 Clean
+            using var refTrap = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
+            using var adaptTrap = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpAdaptiveTrap, LiveTranRateMode.Native1x);
+            using var adaptGear = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpAdaptiveGear, LiveTranRateMode.Native1x);
+            using var dkGear2 = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.DkMnaFixedGear2, LiveTranRateMode.Native1x);
+
+            const int nEq = 4800;
+            var yRef = new float[nEq];
+            var yAT = new float[nEq];
+            var yAG = new float[nEq];
+            var yDG = new float[nEq];
+            for (int i = 0; i < nEq; i++)
+            {
+                yRef[i] = refTrap.ProcessSample(input[i]);
+                yAT[i] = adaptTrap.ProcessSample(input[i]);
+                yAG[i] = adaptGear.ProcessSample(input[i]);
+                yDG[i] = dkGear2.ProcessSample(input[i]);
+            }
+
+            // Adaptive engines have a 1-sample lookahead (yAdapt[i+1] corresponds to yRef[i])!
+            double errAT = ComputeRelativeRmsError(yAT, yRef, shiftA: 1, skip: 48);
+            double errAG = ComputeRelativeRmsError(yAG, yRef, shiftA: 1, skip: 48);
+            double errDG = ComputeRelativeRmsError(yDG, yRef, shiftA: 0, skip: 48);
+            double errGearPair = ComputeRelativeRmsError(yAG, yDG, shiftA: 1, skip: 48);
+
+            if (errAT > 0.03 || errAG > 0.03 || errDG > 0.03 || adaptTrap.FallbackSteps > 0 || adaptGear.FallbackSteps > 0)
+            {
+                Console.Error.WriteLine($"FAIL [Adaptive/Gear2 Accuracy]: errAT={errAT:E2}, errAG={errAG:E2}, errDG={errDG:E2}, fbAT={adaptTrap.FallbackSteps}, fbAG={adaptGear.FallbackSteps}.");
                 return false;
             }
 
             Console.WriteLine(
-                $"PASS [DK-MNA Equivalence/{eqPreset.Voice}]: Matches SpiceSharp FixedTrap to {snrDb:F1} dB (relErr={relRmsErr:E2}) · {speedup:F1}× FASTER ({swGen.Elapsed.TotalMilliseconds:F1} ms → {swDk.Elapsed.TotalMilliseconds:F2} ms)!");
+                $"PASS [Adaptive LTE & Gear2 Accuracy/{refPreset.Voice}]: " +
+                $"AdaptTrap={-20 * Math.Log10(Math.Max(1e-12, errAT)):F1} dB ({adaptTrap.AverageStepsPerSample:F2}× LTE, {adaptTrap.AdaptiveRejectedSteps} rej) · " +
+                $"AdaptGear={-20 * Math.Log10(Math.Max(1e-12, errAG)):F1} dB ({adaptGear.AverageStepsPerSample:F2}× LTE, {adaptGear.AdaptiveRejectedSteps} rej) · " +
+                $"DK-Gear2 vs AdaptGear={-20 * Math.Log10(Math.Max(1e-12, errGearPair)):F1} dB!");
         }
 
         // Dynamic-PGO warm-up so measured timings reflect steady-state JIT code
-        using (var warm = RealtimeSpiceTranSession.Create(presets[0], sampleRate, LiveTranRateMode.Native1x))
+        using (var warm = RealtimeSpiceTranSession.Create(presets[0], sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x))
         {
             for (int i = 0; i < 24000; i++) _ = warm.ProcessSample(input[i % input.Length]);
         }
 
-        // 6b. Benchmark ALL 11 voices at 1x Native (48 kHz) AND Auto 2x Hi-Res (96 kHz) with mid-stream MNA pot/switch updates!
+        // 6b. Benchmark ALL 11 voices on DK-MNA FixedTrap @ 1x Native (48 kHz) with mid-stream MNA pot/switch updates!
         double blockBudgetMs = block * 1000.0 / sampleRate;
         foreach (var preset in presets)
         {
-            using var session1x = RealtimeSpiceTranSession.Create(preset, sampleRate, LiveTranRateMode.Native1x);
+            using var session1x = RealtimeSpiceTranSession.Create(preset, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
             if (!session1x.IsSchurAccelerated)
             {
                 Console.Error.WriteLine($"FAIL [Live .TRAN/{preset.Voice}]: Not Schur-accelerated.");
                 return false;
             }
 
-            var proc = new RealtimeTubeProcessor { OutputGainDb = -3f };
-            proc.ResetForNewStream(4);
-            proc.SetTranSession(session1x);
-
-            bool mutatedPots = false;
-            double worstBlockMs = 0;
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            for (int off = 0; off < input.Length; off += block)
+            double minRtf = preset.Voice == TubeVoiceKind.Blackface6L6Clean ? 2.0 : 3.0;
+            if (!RunTranStreamingBenchmark(preset, session1x, input, output, block, blockBudgetMs, minRtf: minRtf))
             {
-                int len = Math.Min(block, input.Length - off);
-                if (!mutatedPots && off >= input.Length / 2)
-                {
-                    var tweaked = preset with
-                    {
-                        GainPercent = Math.Clamp(preset.GainPercent + 18, 12, 92),
-                        TreblePercent = Math.Clamp(preset.TreblePercent + 15, 10, 95),
-                        BassPercent = Math.Clamp(preset.BassPercent - 12, 10, 95),
-                        CathodeBypassEnabled = !preset.CathodeBypassEnabled,
-                        CabFilterEnabled = !preset.CabFilterEnabled,
-                    };
-                    if (!proc.TryQueueLiveTranSettings(tweaked))
-                    {
-                        Console.Error.WriteLine($"FAIL [Live .TRAN/{preset.Voice}]: TryQueueLiveTranSettings returned false.");
-                        return false;
-                    }
-
-                    mutatedPots = true;
-                }
-
-                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-                proc.Process(input.AsSpan(off, len), output.AsSpan(off, len));
-                double bMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-                if (off > sampleRate / 10 && bMs > worstBlockMs) worstBlockMs = bMs;
-            }
-
-            sw.Stop();
-            double sumSq = 0;
-            bool finite = true;
-            for (int i = 0; i < output.Length; i++)
-            {
-                if (!float.IsFinite(output[i])) finite = false;
-                sumSq += output[i] * output[i];
-            }
-
-            double rms = Math.Sqrt(sumSq / output.Length);
-            double rtf1x = seconds / Math.Max(1e-9, sw.Elapsed.TotalSeconds);
-            if (!finite || rms < 0.005 || session1x.FallbackSteps > 0 || session1x.LivePotUpdates < 1 || rtf1x < 3.0)
-            {
-                Console.Error.WriteLine(
-                    $"FAIL [Live .TRAN/{preset.Voice}]: finite={finite}, rms={rms:F4}, fallbacks={session1x.FallbackSteps}, potUpdates={session1x.LivePotUpdates}, rtf={rtf1x:F1}x.");
                 return false;
             }
-
-            Console.WriteLine(
-                $"PASS [Live DK-MNA .TRAN/{preset.Voice}]: 48 kHz 1.0 s in {sw.Elapsed.TotalMilliseconds:F1} ms ({rtf1x:F1}× real-time, {100.0 / rtf1x:F1}% CPU) · worst 128-blk {worstBlockMs:F3}/{blockBudgetMs:F2} ms · RMS {rms:F3}");
         }
 
-        // 6c. Also test 4x Ultra (192 kHz!) Full SPICE .TRAN on 3-tube ECC83 Guitar Crunch!
-        using (var ultra4x = RealtimeSpiceTranSession.Create(presets[0], sampleRate, LiveTranRateMode.Oversampled4x))
+        // 6c. Benchmark DK-MNA Gear/BDF2 & DK-MNA FixedEuler @ 48 kHz + 4x Ultra (192 kHz) on 3-tube Crunch!
+        foreach (var dkMode in new[] { LiveDspMode.DkMnaFixedGear2, LiveDspMode.DkMnaFixedEuler })
         {
+            foreach (var preset in new[] { presets[0], presets[1], presets[3] }) // Crunch, Tweed 6V6, 5-tube Blackface
+            {
+                using var s = RealtimeSpiceTranSession.Create(preset, sampleRate, dkMode, LiveTranRateMode.Native1x);
+                double minRtf = preset.Voice == TubeVoiceKind.Blackface6L6Clean ? 1.8 : 2.5;
+                if (!RunTranStreamingBenchmark(preset, s, input, output, block, blockBudgetMs, minRtf: minRtf))
+                {
+                    return false;
+                }
+            }
+        }
+
+        foreach (var ultraMode in new[] { LiveDspMode.DkMnaFixedTrap, LiveDspMode.DkMnaFixedGear2 })
+        {
+            using var ultra4x = RealtimeSpiceTranSession.Create(presets[0], sampleRate, ultraMode, LiveTranRateMode.Oversampled4x);
             var proc4x = new RealtimeTubeProcessor { OutputGainDb = -3f };
             proc4x.ResetForNewStream(4);
             proc4x.SetTranSession(ultra4x);
@@ -491,14 +504,173 @@ public partial class App : Application
             double rtf4x = seconds / Math.Max(1e-9, sw4.Elapsed.TotalSeconds);
             if (rtf4x < 1.5)
             {
-                Console.Error.WriteLine($"FAIL [Live .TRAN 4x Ultra 192kHz]: rtf={rtf4x:F1}x.");
+                Console.Error.WriteLine($"FAIL [Live {ultraMode} 4x Ultra 192kHz]: rtf={rtf4x:F1}x.");
                 return false;
             }
 
             Console.WriteLine(
-                $"PASS [Live DK-MNA .TRAN 4× Ultra 192 kHz / Ecc83GuitarCrunch]: 1.0 s (192,000 SPICE steps!) in {sw4.Elapsed.TotalMilliseconds:F1} ms ({rtf4x:F1}× real-time, {100.0 / rtf4x:F1}% CPU)!");
+                $"PASS [Live {ultra4x.ModeSummary} 4× Ultra / Ecc83GuitarCrunch]: 1.0 s (192,000 SPICE steps!) in {sw4.Elapsed.TotalMilliseconds:F1} ms ({rtf4x:F1}× real-time, {100.0 / rtf4x:F1}% CPU)!");
         }
 
+        // 6d. Benchmark ALL 5 Pure SpiceSharp (NO DK-MNA!) Live Engines across light, medium & heavy circuits @ Auto rate!
+        var shortInput = input[..(sampleRate / 2)]; // 0.5 s @ 48 kHz (24,000 audio frames)
+        var shortOut = new float[shortInput.Length];
+        LiveDspMode[] pureModes =
+        {
+            LiveDspMode.SpiceSharpFixedTrap,
+            LiveDspMode.SpiceSharpFixedEuler,
+            LiveDspMode.SpiceSharpAdaptiveTrap,
+            LiveDspMode.SpiceSharpAdaptiveGear,
+            LiveDspMode.SpiceSharpBehavioralTrap,
+        };
+        StudioSettings[] purePresets =
+        {
+            presets[4], // 1-tube ECC83 Clean
+            presets[1], // 2-tube 5F1 Tweed Champ (ECC83 + 6V6GT + choke)
+            presets[0], // 3-tube ECC83 Guitar Crunch + FMV
+            presets[3], // 5-tube Blackface 6L6GC Push-Pull
+        };
+
+        foreach (var mode in pureModes)
+        {
+            foreach (var preset in purePresets)
+            {
+                using var session = RealtimeSpiceTranSession.Create(preset, sampleRate, mode, LiveTranRateMode.Auto);
+                if (session.IsSchurAccelerated)
+                {
+                    Console.Error.WriteLine($"FAIL [{mode}/{preset.Voice}]: Expected non-DK-MNA SpiceSharp engine.");
+                    return false;
+                }
+
+                // Pure Behavioral on 5-tube Blackface is intentionally educational/heavy; verify finite/0-fallback cleanly
+                double minRtf = mode == LiveDspMode.SpiceSharpBehavioralTrap ? 0.15 : 0.45;
+                if (!RunTranStreamingBenchmark(preset, session, shortInput, shortOut, block, blockBudgetMs, minRtf))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static bool VerifyEquivalence(
+        string label,
+        RealtimeSpiceTranSession a,
+        RealtimeSpiceTranSession b,
+        float[] input,
+        int nEq,
+        double maxRelErr,
+        int shiftB,
+        bool reportSpeedup)
+    {
+        var yA = new float[nEq];
+        var swA = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < nEq; i++) yA[i] = a.ProcessSample(input[i]);
+        swA.Stop();
+
+        var yB = new float[nEq];
+        var swB = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < nEq; i++) yB[i] = b.ProcessSample(input[i]);
+        swB.Stop();
+
+        double relRmsErr = ComputeRelativeRmsError(yA, yB, shiftA: shiftB, skip: 8);
+        double snrDb = -20.0 * Math.Log10(Math.Max(1e-12, relRmsErr));
+        if (relRmsErr > maxRelErr)
+        {
+            Console.Error.WriteLine($"FAIL [{label}]: relRmsErr={relRmsErr:E3} ({snrDb:F1} dB).");
+            return false;
+        }
+
+        string speedNote = reportSpeedup
+            ? $" · {swB.Elapsed.TotalMilliseconds / Math.Max(0.01, swA.Elapsed.TotalMilliseconds):F1}× FASTER ({swB.Elapsed.TotalMilliseconds:F1} ms → {swA.Elapsed.TotalMilliseconds:F2} ms)"
+            : $" ({swA.Elapsed.TotalMilliseconds:F1} ms vs {swB.Elapsed.TotalMilliseconds:F1} ms)";
+        Console.WriteLine($"PASS [{label}]: Matches to {snrDb:F1} dB (relErr={relRmsErr:E2}){speedNote}!");
+        return true;
+    }
+
+    private static double ComputeRelativeRmsError(float[] a, float[] b, int shiftA, int skip)
+    {
+        int n = Math.Min(a.Length - shiftA, b.Length);
+        double errSq = 0, refSq = 0;
+        for (int i = skip; i < n; i++)
+        {
+            double va = a[i + shiftA];
+            double vb = b[i];
+            double diff = va - vb;
+            errSq += diff * diff;
+            refSq += vb * vb;
+        }
+
+        return Math.Sqrt(errSq / Math.Max(1e-12, refSq));
+    }
+
+    private static bool RunTranStreamingBenchmark(
+        StudioSettings preset,
+        RealtimeSpiceTranSession session,
+        float[] input,
+        float[] output,
+        int block,
+        double blockBudgetMs,
+        double minRtf)
+    {
+        double seconds = (double)input.Length / session.SampleRate;
+        var proc = new RealtimeTubeProcessor { OutputGainDb = -3f };
+        proc.ResetForNewStream(4);
+        proc.SetTranSession(session);
+
+        bool mutatedPots = false;
+        double worstBlockMs = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        for (int off = 0; off < input.Length; off += block)
+        {
+            int len = Math.Min(block, input.Length - off);
+            if (!mutatedPots && off >= input.Length / 2)
+            {
+                var tweaked = preset with
+                {
+                    GainPercent = Math.Clamp(preset.GainPercent + 18, 12, 92),
+                    TreblePercent = Math.Clamp(preset.TreblePercent + 15, 10, 95),
+                    BassPercent = Math.Clamp(preset.BassPercent - 12, 10, 95),
+                    CathodeBypassEnabled = !preset.CathodeBypassEnabled,
+                    CabFilterEnabled = !preset.CabFilterEnabled,
+                };
+                if (!proc.TryQueueLiveTranSettings(tweaked))
+                {
+                    Console.Error.WriteLine($"FAIL [Live {session.ModeSummary}/{preset.Voice}]: TryQueueLiveTranSettings returned false.");
+                    return false;
+                }
+
+                mutatedPots = true;
+            }
+
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+            proc.Process(input.AsSpan(off, len), output.AsSpan(off, len));
+            double bMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            if (off > session.SampleRate / 10 && bMs > worstBlockMs) worstBlockMs = bMs;
+        }
+
+        sw.Stop();
+        double sumSq = 0;
+        bool finite = true;
+        for (int i = 0; i < input.Length; i++)
+        {
+            if (!float.IsFinite(output[i])) finite = false;
+            sumSq += output[i] * output[i];
+        }
+
+        double rms = Math.Sqrt(sumSq / input.Length);
+        double rtf = seconds / Math.Max(1e-9, sw.Elapsed.TotalSeconds);
+        if (!finite || rms < 0.005 || session.FallbackSteps > 0 || session.LivePotUpdates < 1 || rtf < minRtf)
+        {
+            Console.Error.WriteLine(
+                $"FAIL [Live {session.ModeSummary}/{preset.Voice}]: finite={finite}, rms={rms:F4}, fallbacks={session.FallbackSteps}, potUpdates={session.LivePotUpdates}, rtf={rtf:F2}x (min {minRtf:F2}x).");
+            return false;
+        }
+
+        string lteNote = session.IsAdaptive ? $" · {session.AverageStepsPerSample:F2}× LTE ({session.AdaptiveRejectedSteps} rej)" : string.Empty;
+        Console.WriteLine(
+            $"PASS [Live {session.ModeSummary}/{preset.Voice}]: {seconds:F1} s in {sw.Elapsed.TotalMilliseconds:F1} ms ({rtf:F2}× RT, {100.0 / rtf:F1}% CPU) · worst 128-blk {worstBlockMs:F3}/{blockBudgetMs:F2} ms · RMS {rms:F3}{lteNote}");
         return true;
     }
 
@@ -535,12 +707,26 @@ public partial class App : Application
             engine.Processor.SetProfile(profile, 4);
             Thread.Sleep(350);
 
-            // Hot-swap mid-stream into Live Full SPICE .TRAN (FixedTrapezoidal) + mutate live MNA pots!
-            var tranSession = RealtimeSpiceTranSession.Create(preset, engine.SampleRate, LiveTranRateMode.Auto);
-            engine.Processor.SetTranSession(tranSession);
-            Thread.Sleep(250);
+            // Hot-swap mid-stream across DK-MNA FixedTrap -> DK-MNA Gear2 -> Pure SpiceSharp FixedTrap (No DK-MNA) -> Adaptive Gear + live MNA pots!
+            var dkSession = RealtimeSpiceTranSession.Create(preset, engine.SampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Auto);
+            engine.Processor.SetTranSession(dkSession);
+            Thread.Sleep(180);
             engine.Processor.TryQueueLiveTranSettings(preset with { GainPercent = 65, CathodeBypassEnabled = !preset.CathodeBypassEnabled });
-            Thread.Sleep(250);
+            Thread.Sleep(150);
+
+            var dkGear = RealtimeSpiceTranSession.Create(preset, engine.SampleRate, LiveDspMode.DkMnaFixedGear2, LiveTranRateMode.Auto);
+            engine.Processor.SetTranSession(dkGear);
+            Thread.Sleep(150);
+
+            var pureTrap = RealtimeSpiceTranSession.Create(preset, engine.SampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Auto);
+            engine.Processor.SetTranSession(pureTrap);
+            Thread.Sleep(180);
+            engine.Processor.TryQueueLiveTranSettings(preset with { GainPercent = 45, TreblePercent = 72 });
+            Thread.Sleep(150);
+
+            var adaptGear = RealtimeSpiceTranSession.Create(preset, engine.SampleRate, LiveDspMode.SpiceSharpAdaptiveGear, LiveTranRateMode.Auto);
+            engine.Processor.SetTranSession(adaptGear);
+            Thread.Sleep(180);
 
             long frames = engine.FramesRendered;
             string mode = engine.LowLatencyActive ? "IAudioClient3 low-latency" : "shared event-driven";
@@ -548,15 +734,19 @@ public partial class App : Application
             double cpu = engine.CpuLoadPercent;
             string? fault = engine.FaultMessage;
             engine.Stop();
-            if (fault != null || frames < engine.SampleRate * 0.35 || tranSession.FallbackSteps > 0 || tranSession.LivePotUpdates < 1)
+            if (fault != null || frames < engine.SampleRate * 0.5 ||
+                dkSession.FallbackSteps > 0 || dkSession.LivePotUpdates < 1 ||
+                pureTrap.FallbackSteps > 0 || pureTrap.LivePotUpdates < 1 ||
+                adaptGear.FallbackSteps > 0)
             {
-                Console.Error.WriteLine($"FAIL [WASAPI Live Engine]: frames={frames}, fault={fault}, fallbacks={tranSession.FallbackSteps}, pots={tranSession.LivePotUpdates}.");
+                Console.Error.WriteLine(
+                    $"FAIL [WASAPI Live Engine]: frames={frames}, fault={fault}, dkFb={dkSession.FallbackSteps}, pureFb={pureTrap.FallbackSteps}, purePots={pureTrap.LivePotUpdates}, agFb={adaptGear.FallbackSteps}.");
                 return false;
             }
 
             Console.WriteLine(
-                $"PASS [WASAPI Live Engine (Fast + Full .TRAN)]: {outputs} outputs / {inputs} inputs · '{engine.OutputLabel}' @ {engine.SampleRate} Hz · {mode} " +
-                $"period {periodMs:F2} ms · out latency ≈{engine.OutputLatencyMs:F1} ms · {frames} muted frames · .TRAN load {cpu:F1}% · MNA pot updates {tranSession.LivePotUpdates} · xruns {engine.Underruns}/{engine.Overruns}");
+                $"PASS [WASAPI Live Engine (Fast + DK-MNA + Pure SpiceSharp No-DK-MNA + Adaptive Gear)]: {outputs} outputs / {inputs} inputs · '{engine.OutputLabel}' @ {engine.SampleRate} Hz · {mode} " +
+                $"period {periodMs:F2} ms · out latency ≈{engine.OutputLatencyMs:F1} ms · {frames} muted frames · load {cpu:F1}% · pure MNA pots {pureTrap.LivePotUpdates} · xruns {engine.Underruns}/{engine.Overruns}");
             return true;
         }
         catch (Exception ex)

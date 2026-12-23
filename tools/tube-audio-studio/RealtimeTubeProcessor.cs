@@ -33,9 +33,10 @@ public interface ILiveSignalPath : IDisposable
 
 /// <summary>
 /// Real-time, allocation-free tube processor for the WASAPI audio thread.
-/// Supports two live hot-swappable engines:
+/// Supports hot-swappable live SPICE engines:
 /// 1) Fast Koren + FIR: N x polyphase oversampling -> Koren waveshaper LUT -> SIMD minimum-phase FIR (.AC).
-/// 2) Live Full SPICE .TRAN: cycle-by-cycle SpiceSharp FixedTrapezoidal MNA solver with direct pot mutation.
+/// 2) Live Full SPICE .TRAN (DK-MNA Schur FixedTrap / Gear2 / FixedEuler, or pure SpiceSharp
+///    FixedTrap / FixedEuler / Adaptive Trap / Adaptive Gear / Behavioral B-Sources without DK-MNA).
 /// New paths are prepared off the audio thread, warmed up with recent input, then crossfaded in over 20 ms.
 /// </summary>
 public sealed class RealtimeTubeProcessor
@@ -108,12 +109,12 @@ public sealed class RealtimeTubeProcessor
         oldPending?.Dispose();
     }
 
-    /// <summary>Queues a live FixedTrapezoidal full SPICE .TRAN session prepared on a background thread.</summary>
+    /// <summary>Queues a live full SPICE .TRAN session prepared on a background thread.</summary>
     public void SetTranSession(RealtimeSpiceTranSession session)
     {
         CurrentTranSession = session;
         CurrentProfile = null;
-        ActiveMode = LiveDspMode.FullSpiceFixedTran;
+        ActiveMode = session.DspMode;
         Interlocked.Exchange(ref pendingLiveSettings, null);
         var oldPending = Interlocked.Exchange(ref pendingPath, session);
         oldPending?.Dispose();
@@ -126,7 +127,7 @@ public sealed class RealtimeTubeProcessor
     public bool TryQueueLiveTranSettings(StudioSettings settings)
     {
         var session = CurrentTranSession;
-        if (ActiveMode != LiveDspMode.FullSpiceFixedTran || session == null || session.Voice != settings.Voice)
+        if (ActiveMode == LiveDspMode.FastKorenFir || session == null || session.Voice != settings.Voice)
         {
             return false;
         }
