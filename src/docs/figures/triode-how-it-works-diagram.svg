@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="452" viewBox="0 0 800 452" role="img" aria-labelledby="title description">
+<title id="title">The 3 states of a triode (ECC83 at Vp = 250 V)</title>
+<desc id="description">Three glass-tube cross-sections illustrating ECC83 in cutoff at -4 V, normal Class A operation at -2 V, and positive-grid overdrive at +1 V.</desc>
+<rect width="800" height="452" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The 3 states of a triode (ECC83 at Vp = 250 V)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">One tiny wire mesh (Grid G) controls the entire electron stream — from shut off to wide-open diode overdrive</text>
+<rect x="26" y="72" width="236" height="314" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="144.00" y="95.00" text-anchor="middle" font-size="13.8" font-weight="700" fill="#17324d">1. Cutoff (Faucet OFF)</text>
+<text x="144.00" y="112.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5c869c">Vg = −4 V</text>
+<rect x="74" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="108" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="144.00" y="147.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="white">P (+250 V)</text>
+<rect x="110" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="144.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<rect x="100" y="206" width="88" height="18" rx="9" fill="#fde8dc" stroke="none"/>
+<line x1="106" y1="215" x2="182" y2="215" stroke="#5c869c" stroke-width="3.8" stroke-dasharray="9 6"/>
+<text x="187.00" y="219.00" text-anchor="start" font-size="10.5" font-weight="700" fill="#5c869c">G</text>
+<path d="M126.00,248.00 L126.00,233.00" stroke="#5c869c" stroke-width="1.7"/>
+<polygon points="126,224 131.00,233.00 121.00,233.00" fill="#5c869c"/>
+<path d="M144.00,248.00 L144.00,233.00" stroke="#5c869c" stroke-width="1.7"/>
+<polygon points="144,224 149.00,233.00 139.00,233.00" fill="#5c869c"/>
+<path d="M162.00,248.00 L162.00,233.00" stroke="#5c869c" stroke-width="1.7"/>
+<polygon points="162,224 167.00,233.00 157.00,233.00" fill="#5c869c"/>
+<text x="144.00" y="200.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">blocked!</text>
+<rect x="40" y="294" width="208" height="22" rx="11" fill="#e7eff4" stroke="none"/>
+<text x="144.00" y="309.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Ip ≈ 6.5 µA  ·  Ig = 0</text>
+<text x="144.00" y="336.00" text-anchor="middle" font-size="10.1" font-weight="400" fill="#17324d">• Negative wall pushes electrons back</text>
+<text x="144.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• Almost zero current reaches plate</text>
+<rect x="282" y="72" width="236" height="314" rx="10" fill="#edf6f7" stroke="#8ec5ca"/>
+<text x="400.00" y="95.00" text-anchor="middle" font-size="13.8" font-weight="700" fill="#087e83">2. Class A (Sweet Spot)</text>
+<text x="400.00" y="112.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#087e83">Vg = −2 V</text>
+<rect x="330" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="364" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="400.00" y="147.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="white">P (+250 V)</text>
+<rect x="366" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="400.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<line x1="362" y1="215" x2="438" y2="215" stroke="#b65324" stroke-width="3.8" stroke-dasharray="9 6"/>
+<text x="443.00" y="219.00" text-anchor="start" font-size="10.5" font-weight="700" fill="#b65324">G</text>
+<path d="M384.00,248.00 L384.00,164.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="384,155 389.00,164.00 379.00,164.00" fill="#087e83"/>
+<path d="M400.00,248.00 L400.00,164.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="400,155 405.00,164.00 395.00,164.00" fill="#087e83"/>
+<path d="M416.00,248.00 L416.00,164.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="416,155 421.00,164.00 411.00,164.00" fill="#087e83"/>
+<text x="400.00" y="184.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">clean stream</text>
+<rect x="296" y="294" width="208" height="22" rx="11" fill="#edf6f7" stroke="none"/>
+<text x="400.00" y="309.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Ip = 1.20 mA  ·  Ig = 0</text>
+<text x="400.00" y="336.00" text-anchor="middle" font-size="10.1" font-weight="400" fill="#17324d">• Smooth stream controlled by voltage</text>
+<text x="400.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• Zero grid current → huge input Z!</text>
+<rect x="538" y="72" width="236" height="314" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="656.00" y="95.00" text-anchor="middle" font-size="13.8" font-weight="700" fill="#b65324">3. Overdrive (Vg &gt; 0)</text>
+<text x="656.00" y="112.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b65324">Vg = +1 V</text>
+<rect x="586" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="620" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="656.00" y="147.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="white">P (+250 V)</text>
+<rect x="622" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="656.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<line x1="618" y1="215" x2="694" y2="215" stroke="#087e83" stroke-width="3.8" stroke-dasharray="9 6"/>
+<text x="699.00" y="219.00" text-anchor="start" font-size="10.5" font-weight="700" fill="#087e83">G</text>
+<path d="M634.00,248.00 L634.00,164.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="634,155 639.00,164.00 629.00,164.00" fill="#087e83"/>
+<path d="M649.00,248.00 L649.00,164.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="649,155 654.00,164.00 644.00,164.00" fill="#087e83"/>
+<path d="M663.00,248.00 L663.00,164.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="663,155 668.00,164.00 658.00,164.00" fill="#087e83"/>
+<path d="M678.00,248.00 L678.00,164.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="678,155 683.00,164.00 673.00,164.00" fill="#087e83"/>
+<path d="M626.00,215.00 L599.00,215.00" stroke="#b65324" stroke-width="2.2"/>
+<polygon points="590,215 599.00,210.00 599.00,220.00" fill="#b65324"/>
+<text x="600.00" y="204.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Ig!</text>
+<rect x="552" y="294" width="208" height="22" rx="11" fill="#fdf2ec" stroke="none"/>
+<text x="656.00" y="309.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Ip = 8.70 mA  ·  Ig = 500 µA</text>
+<text x="656.00" y="336.00" text-anchor="middle" font-size="10.1" font-weight="400" fill="#17324d">• Floodgates wide open to plate P</text>
+<text x="656.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• Positive G steals current like a diode</text>
+<rect x="26" y="400" width="748" height="36" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="415.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">The Triode Golden Triangle:   μ  =  gm  ×  rp</text>
+<text x="400.00" y="430.00" text-anchor="middle" font-size="10.6" font-weight="400" fill="#17324d">Max voltage boost (μ) = Grid touchiness (gm, in mA/V) × Internal resistance (rp, in kΩ).  Example ECC83: 1.64 mS × 61.3 kΩ ≈ 100.5!</text>
+</g>
+</svg>

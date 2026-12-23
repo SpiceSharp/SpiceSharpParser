@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 6: Newton-Raphson Pitfalls, pnjlim &amp; Dual Convergence — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .tbl-wrap { max-height: 195px; overflow-y: auto; border: 1px solid var(--grid); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { position: sticky; top: 0; background: #f3f7fa; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 6: Why Raw Newton Explodes on Diodes — <code>pnjlim</code> &amp; Dual Convergence</h1>
+      <p>From <code>V₀ = 0 V</code>, a 5 V source shoots raw Newton straight to <code>+5.0 V</code> (<code>exp(5 / 0.02585) = 10⁸⁴ → 10⁷⁰ A</code>!). Toggle <code>pnjlim</code> ON/OFF!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-05-nonlinear-companion.html">← Lab 5: Companion Stamp</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-06-pnjlim-convergence-junior-guide.md">Read Lab 6 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-07-homotopy-rescues.html">Lab 7: Homotopy Rescues →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="pnjOn">1. pnjlim ON: 5 V Diode Converges in 7 Iterations!</button>
+      <button class="btn" data-story="pnjOff">2. Break It! pnjlim OFF → 10⁷⁰ A Explosion &amp; ITL1 Crash!</button>
+      <button class="btn" data-story="highV">3. 24 V Industrial Rail: 24 V Overshoot vs. Log Clamp</button>
+      <button class="btn" data-story="dual">4. Why SPICE Checks BOTH |ΔV| and |Î − I| (Dual Test)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — SpiceSharp's <code>Diode.PnJunctionLimit</code> Rescue:</strong> At <code>V₀ = 0 V</code>, the diode slope is flat (<code>~0.4 pS</code>), so the linear matrix predicts <code>V₁ = +5.00 V</code>! Before stamping the next iteration, <code>pnjlim</code> intercepts that jump above <code>Vcrit ≈ 0.614 V</code> and maps it logarithmically to <code>~0.75 V</code> — converging in <strong>7 steps</strong>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Newton Iteration Error Decay (<code>log₁₀ |ΔV|</code>)</h2>
+      <p class="card-sub">Teal = With <code>pnjlim</code> ON · Orange/Red = Raw Unclamped Newton (<code>−25.85 mV</code> per iteration crawl!)</p>
+      <canvas id="cvDecay" width="425" height="205"></canvas>
+
+      <label class="toggle-row on" id="lblPnj">
+        <input type="checkbox" id="chkPnj" checked>
+        Enable SpiceSharp pnjlim() Logarithmic PN-Junction Step Limiter
+      </label>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Matrix V_raw</th><th>Used V_k</th><th>I_diode (A)</th><th>Status</th></tr>
+          </thead>
+          <tbody id="iterBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Trajectory Comparison: <code>pnjlim</code> Log-Clamp vs. Raw Newton Overshoot</h2>
+        <p class="card-sub">Notice how an unclamped jump to <code>+5 V</code> hits an almost vertical wall and can only inch left by <code>V_T = 25.85 mV</code> per step!</p>
+        <canvas id="cvTraj" width="750" height="280"></canvas>
+        <div class="meters">
+          <div class="meter teal" id="boxConv">
+            <div class="meter-lbl">Active Mode Result</div>
+            <div class="meter-val" id="mStatus">Converged in 7 steps!</div>
+            <div class="meter-sub" id="mFinalV">Vd = 0.696993 V · Id = 4.303 mA</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Step 1 Peak Diode Current</div>
+            <div class="meter-val" id="mPeakI">38.4 mA (Safe!)</div>
+            <div class="meter-sub" id="mVcritSub">Vcrit = 0.6145 V (Vt · ln(Vt / √2 Is))</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">pnjlim ON vs. OFF Speedup</div>
+            <div class="meter-val" id="mCompare">7 vs. 173 iters (24.7×)</div>
+            <div class="meter-sub" id="mItlSub">Default ITL1 = 100 → Raw Newton FAILS!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Solver &amp; Circuit Parameters</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Supply Voltage Vs (Series 1 kΩ)</span><span id="lblVs">5.0 V</span></div>
+            <div class="ctrl-hint">Higher Vs makes raw Newton overshoot by Vs / 0.02585 steps!</div>
+            <input type="range" id="slVs" min="1.5" max="24.0" step="0.5" value="5.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Initial Guess V₀</span><span id="lblV0">0.00 V</span></div>
+            <div class="ctrl-hint">Default cold .OP start in SPICE is 0.00 V everywhere</div>
+            <input type="range" id="slV0" min="-2.0" max="0.90" step="0.05" value="0.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Max DC Iterations (ITL1)</span><span id="lblItl">100 iters</span></div>
+            <div class="ctrl-hint">SpiceSharp throws NonConvergence beyond ITL1</div>
+            <input type="range" id="slItl" min="20" max="250" step="10" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Relative Tolerance (RELTOL)</span><span id="lblRel">1e-3 (0.1%)</span></div>
+            <div class="ctrl-hint">Checks BOTH |ΔV| ≤ tol_V AND |Î − I| ≤ tol_I</div>
+            <input type="range" id="slRel" min="-6" max="-2" step="1" value="-3">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvDecay = document.getElementById('cvDecay');
+  const cvTraj = document.getElementById('cvTraj');
+  const slVs = document.getElementById('slVs');
+  const slV0 = document.getElementById('slV0');
+  const slItl = document.getElementById('slItl');
+  const slRel = document.getElementById('slRel');
+  const chkPnj = document.getElementById('chkPnj');
+
+  const Is = 1e-14; // Amps (typical silicon 1N4148/IC junction)
+  const Vt = 0.02585; // 300 K thermal voltage
+  const R = 1000.0; // 1 kOhm -> G_load = 1e-3 S
+  const Gmin = 1e-12;
+  const Vcrit = Vt * Math.log(Vt / (Math.SQRT2 * Is));
+
+  // Authentic SPICE3f5 / SpiceSharp pnjlim
+  function pnjlim(vnew, vold) {
+    if (vnew > Vcrit && Math.abs(vnew - vold) > 2 * Vt) {
+      if (vold > 0) {
+        const arg = 1 + (vnew - vold) / Vt;
+        if (arg > 0) return vold + Vt * Math.log(arg);
+        return Vcrit;
+      } else {
+        return Vt * Math.log(vnew / Vt);
+      }
+    }
+    return vnew;
+  }
+
+  // Exact analytical log-domain Newton step when v is huge so JS float64 doesn't NaN at exp(900)!
+  function runSolver(Vs, V0, maxIter, reltol, usePnj) {
+    const gL = 1 / R;
+    const vntol = 1e-6, abstol = 1e-12;
+    let v = V0;
+    const hist = [];
+    let peakLog10I = -14;
+    let convergedAt = -1;
+
+    for (let k = 1; k <= maxIter; k++) {
+      let vRaw, iCur, gCur, log10I;
+      const x = v / Vt;
+      if (x > 50) {
+        // Asymptotic exact Newton when exp(v/Vt) >> 1:
+        // I = Is*exp(x), G = (Is/Vt)*exp(x). Note (Vs*gL - (I - G*v)) / (gL + G) = v - Vt + O(exp(-x))!
+        log10I = Math.log10(Is) + x * Math.LOG10E;
+        iCur = log10I > 300 ? Infinity : Is * Math.exp(x);
+        gCur = iCur / Vt;
+        vRaw = v - Vt + (Vs * gL + gL * (Vt - v)) / (Is * Math.exp(Math.min(x, 280)) / Vt);
+      } else {
+        const ev = Math.exp(x);
+        iCur = Is * (ev - 1) + Gmin * v;
+        gCur = (Is / Vt) * ev + Gmin;
+        log10I = Math.log10(Math.max(Math.abs(iCur), 1e-16));
+        const ieq = iCur - gCur * v;
+        vRaw = (Vs * gL - ieq) / (gL + gCur);
+      }
+      if (log10I > peakLog10I) peakLog10I = log10I;
+
+      const vUsed = usePnj ? pnjlim(vRaw, v) : vRaw;
+      // Evaluate actual I at vUsed for dual convergence check |I_hat - I(vUsed)|
+      const xNew = vUsed / Vt;
+      const log10INew = xNew > 50 ? (Math.log10(Is) + xNew * Math.LOG10E) : Math.log10(Math.max(Math.abs(Is * (Math.exp(xNew) - 1) + Gmin * vUsed), 1e-16));
+      if (log10INew > peakLog10I) peakLog10I = log10INew;
+
+      const dv = Math.abs(vUsed - v);
+      const tolV = reltol * Math.max(Math.abs(vUsed), Math.abs(v)) + vntol;
+
+      let convI = false;
+      if (xNew < 50 && x < 50) {
+        const iNewActual = Is * (Math.exp(xNew) - 1) + Gmin * vUsed;
+        const iHat = iCur + gCur * (vUsed - v);
+        const tolI = reltol * Math.max(Math.abs(iNewActual), Math.abs(iHat)) + abstol;
+        convI = Math.abs(iHat - iNewActual) <= tolI;
+      }
+      const convV = dv <= tolV && Math.abs(vRaw - vUsed) <= tolV;
+      const ok = convV && convI;
+
+      hist.push({ k, vPrev: v, vRaw, vUsed, dv: Math.max(dv, 1e-15), log10INew, clamped: Math.abs(vRaw - vUsed) > 1e-9, ok });
+      v = vUsed;
+      if (ok) { convergedAt = k; break; }
+    }
+    return { hist, convergedAt, finalV: v, peakLog10I };
+  }
+
+  function formatSciAmps(log10I) {
+    if (log10I > 4) {
+      const exp = Math.floor(log10I);
+      const mant = Math.pow(10, log10I - exp);
+      return `${mant.toFixed(1)}×10^${exp} A!`;
+    }
+    const val = Math.pow(10, log10I);
+    if (val >= 1) return `${val.toFixed(2)} A`;
+    if (val >= 1e-3) return `${(val * 1e3).toFixed(2)} mA`;
+    if (val >= 1e-6) return `${(val * 1e6).toFixed(2)} µA`;
+    return `${val.toExponential(1)} A`;
+  }
+
+  function render() {
+    const Vs = parseFloat(slVs.value);
+    const V0 = parseFloat(slV0.value);
+    const itl = parseInt(slItl.value, 10);
+    const relExp = parseInt(slRel.value, 10);
+    const reltol = Math.pow(10, relExp);
+    const usePnj = chkPnj.checked;
+
+    document.getElementById('lblVs').textContent = `${Vs.toFixed(1)} V`;
+    document.getElementById('lblV0').textContent = `${V0.toFixed(2)} V`;
+    document.getElementById('lblItl').textContent = `${itl} iters`;
+    document.getElementById('lblRel').textContent = `1e${relExp}`;
+    document.getElementById('lblPnj').className = 'toggle-row ' + (usePnj ? 'on' : 'off');
+
+    const runOn = runSolver(Vs, V0, 600, reltol, true);
+    const runOff = runSolver(Vs, V0, 600, reltol, false);
+    const active = runSolver(Vs, V0, itl, reltol, usePnj);
+
+    // Draw Error Decay Canvas
+    const ctxD = cvDecay.getContext('2d');
+    ctxD.clearRect(0, 0, cvDecay.width, cvDecay.height);
+    const padL = 48, padR = 16, padT = 18, padB = 28;
+    const W = cvDecay.width - padL - padR, H = cvDecay.height - padT - padB;
+    const maxK = Math.min(itl, Math.max(25, runOff.hist.length));
+    const kx = k => padL + (k / maxK) * W;
+    const ey = lg => padT + H - ((lg - (-12)) / (2 - (-12))) * H;
+
+    ctxD.strokeStyle = '#e5edf2'; ctxD.lineWidth = 1;
+    [-12, -8, -4, 0].forEach(lg => {
+      ctxD.beginPath(); ctxD.moveTo(padL, ey(lg)); ctxD.lineTo(padL + W, ey(lg)); ctxD.stroke();
+      ctxD.fillStyle = '#425d72'; ctxD.font = '10px sans-serif'; ctxD.textAlign = 'right';
+      ctxD.fillText(`10^${lg}`, padL - 5, ey(lg) + 3);
+    });
+    ctxD.fillStyle = '#425d72'; ctxD.textAlign = 'center';
+    ctxD.fillText(`Newton Iteration k (0 .. ${maxK})`, padL + W / 2, padT + H + 21);
+
+    // Plot Raw Newton (Orange)
+    ctxD.strokeStyle = '#b65324'; ctxD.lineWidth = 2.1;
+    ctxD.beginPath();
+    runOff.hist.slice(0, maxK).forEach((h, idx) => {
+      const y = ey(Math.max(-12, Math.min(2, Math.log10(h.dv))));
+      if (idx === 0) ctxD.moveTo(kx(h.k), y); else ctxD.lineTo(kx(h.k), y);
+    });
+    ctxD.stroke();
+
+    // Plot pnjlim ON (Teal)
+    ctxD.strokeStyle = '#087e83'; ctxD.lineWidth = 2.8;
+    ctxD.beginPath();
+    runOn.hist.slice(0, maxK).forEach((h, idx) => {
+      const y = ey(Math.max(-12, Math.min(2, Math.log10(h.dv))));
+      if (idx === 0) ctxD.moveTo(kx(h.k), y); else ctxD.lineTo(kx(h.k), y);
+    });
+    ctxD.stroke();
+
+    ctxD.fillStyle = '#087e83'; ctxD.font = 'bold 11px sans-serif'; ctxD.textAlign = 'left';
+    ctxD.fillText(`● pnjlim ON (${runOn.convergedAt} iters)`, padL + 8, padT + 14);
+    ctxD.fillStyle = '#b65324';
+    ctxD.fillText(`● pnjlim OFF (${runOff.convergedAt} iters — linear crawl!)`, padL + 150, padT + 14);
+
+    // Draw Voltage Trajectory V_k vs Iteration / Diode V
+    const ctxT = cvTraj.getContext('2d');
+    ctxT.clearRect(0, 0, cvTraj.width, cvTraj.height);
+    const tL = 56, tR = 22, tT = 22, tB = 36;
+    const tW = cvTraj.width - tL - tR, tH = cvTraj.height - tT - tB;
+    const showSteps = Math.min(itl, Math.max(20, usePnj ? 16 : Math.min(itl, runOff.hist.length)));
+    const sx = k => tL + (k / showSteps) * tW;
+    const vmaxPlot = usePnj ? Math.max(1.2, V0 + 0.3) : Math.max(Vs + 0.5, 1.5);
+    const vminPlot = Math.min(-0.2, V0 - 0.2);
+    const sy = v => tT + tH - ((v - vminPlot) / (vmaxPlot - vminPlot)) * tH;
+
+    // Grid
+    ctxT.strokeStyle = '#e5edf2'; ctxT.lineWidth = 1;
+    for (let s = 0; s <= 4; s++) {
+      const vv = vminPlot + (s / 4) * (vmaxPlot - vminPlot);
+      ctxT.beginPath(); ctxT.moveTo(tL, sy(vv)); ctxT.lineTo(tL + tW, sy(vv)); ctxT.stroke();
+      ctxT.fillStyle = '#425d72'; ctxT.font = '11px sans-serif'; ctxT.textAlign = 'right';
+      ctxT.fillText(`${vv.toFixed(2)} V`, tL - 6, sy(vv) + 4);
+    }
+    for (let k = 0; k <= showSteps; k += Math.max(1, Math.round(showSteps / 8))) {
+      ctxT.beginPath(); ctxT.moveTo(sx(k), tT); ctxT.lineTo(sx(k), tT + tH); ctxT.stroke();
+      ctxT.fillStyle = '#425d72'; ctxT.font = '11px sans-serif'; ctxT.textAlign = 'center';
+      ctxT.fillText(`k=${k}`, sx(k), tT + tH + 17);
+    }
+
+    // Vcrit and True Vd reference lines
+    const vTrue = runOn.finalV;
+    ctxT.save();
+    ctxT.setLineDash([5, 4]);
+    ctxT.strokeStyle = '#087e83'; ctxT.lineWidth = 1.6;
+    ctxT.beginPath(); ctxT.moveTo(tL, sy(vTrue)); ctxT.lineTo(tL + tW, sy(vTrue)); ctxT.stroke();
+    ctxT.fillStyle = '#087e83'; ctxT.font = 'bold 11px sans-serif'; ctxT.textAlign = 'right';
+    ctxT.fillText(`True V_diode = ${vTrue.toFixed(4)} V`, tL + tW - 6, sy(vTrue) - 6);
+    ctxT.restore();
+
+    // Raw Newton voltage trace
+    ctxT.strokeStyle = usePnj ? 'rgba(182,83,36,0.35)' : '#b42318';
+    ctxT.lineWidth = usePnj ? 1.8 : 2.8;
+    ctxT.beginPath();
+    ctxT.moveTo(sx(0), sy(Math.min(vmaxPlot, V0)));
+    runOff.hist.slice(0, showSteps).forEach(h => {
+      ctxT.lineTo(sx(h.k), sy(Math.min(vmaxPlot, h.vUsed)));
+    });
+    ctxT.stroke();
+
+    // pnjlim ON voltage trace
+    ctxT.strokeStyle = '#087e83';
+    ctxT.lineWidth = 3.0;
+    ctxT.beginPath();
+    ctxT.moveTo(sx(0), sy(V0));
+    runOn.hist.slice(0, showSteps).forEach(h => {
+      ctxT.lineTo(sx(h.k), sy(h.vUsed));
+    });
+    ctxT.stroke();
+    runOn.hist.slice(0, showSteps).forEach(h => {
+      ctxT.fillStyle = h.clamped ? '#b65324' : '#087e83';
+      ctxT.beginPath(); ctxT.arc(sx(h.k), sy(h.vUsed), 4.5, 0, Math.PI * 2); ctxT.fill();
+    });
+
+    ctxT.fillStyle = '#17324d'; ctxT.font = 'bold 11.5px sans-serif'; ctxT.textAlign = 'left';
+    ctxT.fillText(
+      usePnj
+        ? `Orange dots = steps clamped by pnjlim (Vcrit = ${Vcrit.toFixed(3)} V) · Teal dots = quadratic Newton lock-in!`
+        : `⚠ RAW NEWTON: Step 1 jumps to +${Vs.toFixed(1)} V (I = ${formatSciAmps(active.peakLog10I)}), then crawls down at −25.85 mV/step!`,
+      tL + 8, tT + 14
+    );
+
+    // Table
+    const iterBody = document.getElementById('iterBody');
+    iterBody.innerHTML = active.hist.slice(0, 80).map(h => {
+      const badge = h.ok
+        ? '<span style="color:#087e83;font-weight:700;">✓ CONV</span>'
+        : (h.clamped ? '<span style="color:#b65324;font-weight:700;">pnjlim</span>' : 'step');
+      return `<tr><td>${h.k}</td><td>${h.vRaw.toFixed(3)} V</td><td><strong>${h.vUsed.toFixed(5)} V</strong></td><td>${formatSciAmps(h.log10INew)}</td><td>${badge}</td></tr>`;
+    }).join('');
+
+    // Meters
+    const boxConv = document.getElementById('boxConv');
+    if (active.convergedAt > 0) {
+      boxConv.className = 'meter teal';
+      document.getElementById('mStatus').textContent = `Converged in ${active.convergedAt} steps!`;
+      const idMa = ((Vs - active.finalV) / R) * 1000;
+      document.getElementById('mFinalV').textContent = `Vd = ${active.finalV.toFixed(6)} V · Id = ${idMa.toFixed(3)} mA`;
+    } else {
+      boxConv.className = 'meter danger';
+      document.getElementById('mStatus').textContent = `FAILED at ITL1 = ${itl}!`;
+      document.getElementById('mFinalV').textContent = `Stuck at Vd = ${active.finalV.toFixed(3)} V (needs ${runOff.convergedAt} iters!)`;
+    }
+    document.getElementById('mPeakI').textContent = formatSciAmps(active.peakLog10I);
+    document.getElementById('mVcritSub').textContent = `Vcrit = ${Vcrit.toFixed(4)} V (Vt·ln(Vt / √2 Is))`;
+    document.getElementById('mCompare').textContent = `${runOn.convergedAt} vs. ${runOff.convergedAt} iters (${(runOff.convergedAt / runOn.convergedAt).toFixed(1)}×)`;
+    document.getElementById('mItlSub').textContent = runOff.convergedAt > itl
+      ? `ITL1=${itl} → Raw Newton crashes with NonConvergence!`
+      : `Within ITL1=${itl}, but wasted ${runOff.convergedAt - runOn.convergedAt} solves`;
+  }
+
+  const stories = {
+    pnjOn: {
+      Vs: 5.0, V0: 0.0, itl: 100, rel: -3, pnj: true,
+      note: '<strong>Story 1 — pnjlim ON:</strong> Look at Row #1 in the table: the linear matrix proposed <code>V_raw = 5.000 V</code>, which <code>pnjlim</code> clamped down to <code>0.750 V</code>! From there, quadratic Newton converges to 6 digits in <strong>7 total iterations</strong>.'
+    },
+    pnjOff: {
+      Vs: 5.0, V0: 0.0, itl: 100, rel: -3, pnj: false,
+      note: '<strong>Story 2 — pnjlim OFF Disaster!</strong> Step 1 jumps to <code>5.000 V</code> where theoretical diode current is <strong>10⁷⁰ Amps</strong> (more electrons than atoms in a galaxy!). Because <code>d(e^x)/dx = e^x</code>, each subsequent tangent moves left by only <code>V_T = 25.85 mV</code>, crashing past <code>ITL1 = 100</code>!'
+    },
+    highV: {
+      Vs: 15.0, V0: 0.0, itl: 100, rel: -3, pnj: false,
+      note: '<strong>Story 3 — 15 V Supply Without pnjlim:</strong> At <code>15 V</code>, raw Newton needs <strong>560 iterations</strong> (and overflows 64-bit IEEE-754 <code>double.MaxValue = 1.8×10³⁰⁸</code> at <code>18.4 V</code>!). Check the <strong>Enable pnjlim()</strong> box on the left to watch 560 iterations collapse to <strong>8 iterations</strong>!'
+    },
+    dual: {
+      Vs: 5.0, V0: 0.55, itl: 100, rel: -6, pnj: true,
+      note: '<strong>Story 4 — Why Dual Convergence?</strong> On a super-steep diode curve, a tiny <code>0.5 mV</code> voltage error can still hide a huge <code>20%</code> current error! That\'s why <code>SpiceSharp</code> requires <em>both</em> <code>|ΔV|</code> and <code>|I_linear − I_nonlinear|</code> to pass <code>RELTOL</code>.'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slVs.value = s.Vs; slV0.value = s.V0; slItl.value = s.itl; slRel.value = s.rel; chkPnj.checked = s.pnj;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slVs, slV0, slItl, slRel, chkPnj].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@ namespace SpiceSharpParser.CustomComponents
             settings.Mappings.Models.Map("D", new IdealDiodeModelGenerator());
             settings.Mappings.Components.Map("D", new IdealDiodeGenerator());
             settings.Mappings.Components.Map("A", new LTspiceADeviceGenerator());
+            settings.Mappings.Components.Map("X", new KorenTubeSubcircuitGenerator());
             return settings;
         }
     }

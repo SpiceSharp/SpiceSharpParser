@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 8: Power Supply, Rectifier Sag &amp; Hum Filtering — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 8: Power Supply, Rectifier "Sag" &amp; 100/120 Hz Hum Filtering</h1>
+      <p>Why real B+ isn't a battery — see tube rectifiers create bouncy guitar "sag" on loud chords and watch CRC filter caps scrub out power-line hum!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-phase-splitter-lab.html">← Lab 7: Phase Splitters</a>
+      <a class="pill pill-orange" href="tube-volume-bright-cap-lab.html">Lab 9: Volume &amp; Bright Cap →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="silicon">1. Tight Silicon HiFi (Zero Sag, Tiny Hum)</button>
+      <button class="btn" data-story="sag">2. Vintage 5U4GB Tube Sag (Chewy Blues Feel!)</button>
+      <button class="btn warn-btn" data-story="hum">3. Dried-Out Filter Caps (10 µF → Loud 120 Hz Hum!)</button>
+      <button class="btn" data-story="choke">4. Big CRC Filter (100 µF + 1 kΩ → Whisper-Quiet Preamp)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Stiff Silicon Rectifier (1N4007):</strong> Low internal resistance (~15 Ω) keeps B+ rock-steady at <strong>~380 V</strong> even when a loud chord hits — crisp, tight attack for HiFi and modern metal!
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <strong style="font-size:0.82rem; color:var(--muted);">Rectifier Type:</strong>
+    <button class="chip active" data-rect="silicon">Silicon 1N4007 (Stiff, 15 Ω)</button>
+    <button class="chip" data-rect="gz34">Tube 5AR4 / GZ34 (Mild Sag, 65 Ω)</button>
+    <button class="chip" data-rect="5u4">Tube 5U4GB (Vintage Sag, 180 Ω)</button>
+    <button class="btn" id="btnStrum" style="margin-left:auto; border-color:var(--orange); color:var(--orange);">Strum Loud Chord! (260 mA surge)</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Power Supply Rail (Wall AC → Rectifier → CRC)</h2>
+      <p class="card-sub">Watch reservoir cap C1 charge on AC peaks, then sag on loud chords &amp; smooth out at preamp B+2!</p>
+      <canvas id="cvPsu" width="390" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Power Rail B+1</div>
+          <div class="meter-val" id="mB1">382 V</div>
+          <div class="meter-sub" id="mSag">Chord sag: −4 V</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">B+1 Ripple (120 Hz)</div>
+          <div class="meter-val" id="mRip1">3.1 Vpp</div>
+          <div class="meter-sub">Before CRC filter stage</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Preamp Rail B+2</div>
+          <div class="meter-val" id="mRip2">0.08 Vpp</div>
+          <div class="meter-sub" id="mHumStatus">Whisper quiet!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Rectifier Drop</div>
+          <div class="meter-val" id="mDrop">1.5 V</div>
+          <div class="meter-sub" id="mLoadI">Current: 100 mA</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Live Oscilloscope: AC Peaks, B+1 Ripple &amp; Chord Sag Envelope</h2>
+        <p class="card-sub">Top: 120 Hz ripple zoom on B+1 (orange) vs. filtered B+2 (teal) · Bottom: B+ voltage sag when strumming a loud chord!</p>
+        <canvas id="cvRip" width="760" height="165"></canvas>
+        <canvas id="cvSag" width="760" height="140" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Filter Capacitor &amp; Load Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Reservoir Cap C1</span><span id="lblC1">47 µF</span></div>
+            <div class="ctrl-hint">Smooths 120 Hz rectifier pulses (smaller = louder hum!)</div>
+            <input type="range" id="slC1" min="8" max="200" step="2" value="47">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Preamp Filter Cap C2</span><span id="lblC2">47 µF</span></div>
+            <div class="ctrl-hint">Works with R_filt to scrub ripple down to millivolts for ECC83!</div>
+            <input type="range" id="slC2" min="4" max="100" step="2" value="47">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Decoupling Resistor R_filt</span><span id="lblRf">1.0 kΩ</span></div>
+            <div class="ctrl-hint">Isolates quiet preamp from loud power-stage sag (stops motorboating!)</div>
+            <input type="range" id="slRf" min="0.1" max="4.7" step="0.1" value="1.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Idle Power Current</span><span id="lblI">100 mA</span></div>
+            <div class="ctrl-hint">Heavier Class A/AB draw increases both ripple and rectifier sag</div>
+            <input type="range" id="slI" min="40" max="220" step="10" value="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Full-Wave Rectifier + CRC Filter Netlist</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const RECTS = {
+  silicon: { name: 'Silicon 1N4007', rOhms: 15, vDrop0: 1.4 },
+  gz34:    { name: '5AR4 / GZ34',    rOhms: 65, vDrop0: 12 },
+  '5u4':   { name: '5U4GB Tube',     rOhms: 180, vDrop0: 26 },
+};
+
+let st = { rect: 'silicon', c1Uf: 47, c2Uf: 47, rFiltK: 1.0, iIdleMa: 100, t: 0, chordTimer: 0 };
+const sagHistory = Array(150).fill(380);
+
+function calcPsu(iLoadMa) {
+  const r = RECTS[st.rect];
+  const vPeak = 395.0; // ~280 Vrms secondary peak
+  const iA = iLoadMa / 1000;
+  // Ripple on C1 for 120 Hz full-wave rectification: Vrip ≈ I / (f_rip * C1)
+  const rip1 = iA / (120 * st.c1Uf * 1e-6);
+  const b1Avg = Math.max(120, vPeak - r.vDrop0 - iA * r.rOhms - rip1 * 0.5);
+  // RC attenuation into B+2 at 120 Hz
+  const rf = st.rFiltK * 1000;
+  const xc2 = 1 / (2 * Math.PI * 120 * st.c2Uf * 1e-6);
+  const atten = xc2 / Math.hypot(rf, xc2);
+  const rip2 = rip1 * atten;
+  return { b1Avg, rip1, rip2, drop: r.vDrop0 + iA * r.rOhms };
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawPsuDiagram(curI, p) {
+  const { ctx, w, h } = setupCanvas($('cvPsu'));
+  ctx.save(); ctx.scale(w / 390, h / 315);
+
+  const box = (x, y, bw, bh, title, sub, col, bg) => {
+    ctx.fillStyle = bg; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, x + bw / 2, y + 20);
+    ctx.fillStyle = '#425d72'; ctx.font = '10px -apple-system, Arial, sans-serif';
+    ctx.fillText(sub, x + bw / 2, y + 36);
+  };
+
+  box(12, 42, 86, 52, 'Wall PT', '280 Vrms AC', '#17324d', '#eef4f8');
+  box(120, 42, 118, 52, RECTS[st.rect].name, `R = ${RECTS[st.rect].rOhms} Ω`, st.rect === 'silicon' ? '#087e83' : '#b65324', st.rect === 'silicon' ? '#edf6f7' : '#fdf2ec');
+  box(262, 42, 114, 52, `B+1: ${p.b1Avg.toFixed(0)} V`, `Rip ${p.rip1.toFixed(1)} Vpp`, '#b65324', '#fff4e5');
+
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(98, 68); ctx.lineTo(120, 68); ctx.moveTo(238, 68); ctx.lineTo(262, 68); ctx.stroke();
+
+  // C1 reservoir down to ground, R_filt -> C2 -> B+2 preamp!
+  ctx.beginPath();
+  ctx.moveTo(290, 94); ctx.lineTo(290, 148);
+  ctx.moveTo(290, 118); ctx.lineTo(195, 118); ctx.lineTo(195, 168);
+  ctx.stroke();
+
+  // Animated B+1 Tank (Reservoir Cap C1 water level!)
+  const level = Math.max(0.25, Math.min(1.0, (p.b1Avg - 250) / 145));
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#7d99aa'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(262, 148, 114, 92, 8); ctx.fill(); ctx.stroke();
+  const fillH = level * 74;
+  ctx.fillStyle = st.chordTimer > 0 ? 'rgba(182,83,36,0.28)' : 'rgba(8,126,131,0.24)';
+  ctx.fillRect(266, 236 - fillH, 106, fillH);
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Reservoir C1`, 319, 174);
+  ctx.fillText(`${st.c1Uf} µF`, 319, 192);
+  ctx.fillStyle = st.chordTimer > 0 ? '#b65324' : '#087e83';
+  ctx.fillText(st.chordTimer > 0 ? `SAGGING! (${curI.toFixed(0)} mA)` : `Steady (${curI.toFixed(0)} mA)`, 319, 224);
+
+  // R_filt + C2 Preamp decoupling box on left
+  box(14, 152, 224, 88, `CRC Preamp Filter (${st.rFiltK} kΩ + ${st.c2Uf} µF)`, `B+2 Ripple = ${p.rip2 < 1 ? (p.rip2 * 1000).toFixed(0) + ' mVpp' : p.rip2.toFixed(2) + ' Vpp'}`, '#087e83', '#edf6f7');
+  ctx.fillStyle = '#17324d'; ctx.font = '10px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Feeds quiet ECC83 preamp stages', 126, 208);
+  ctx.fillText('Isolates preamp from power-tube sag!', 126, 224);
+
+  ctx.fillStyle = p.rip2 > 0.5 ? '#fdf2ec' : '#edf6f7';
+  ctx.beginPath(); ctx.roundRect(12, 260, 366, 40, 7); ctx.fill();
+  ctx.fillStyle = p.rip2 > 0.5 ? '#b65324' : '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.fillText(
+    p.rip2 > 0.5
+      ? 'AUDIBLE 120 Hz HUM! Increase C1, C2, or R_filt!'
+      : (st.rect === '5u4' ? 'Classic 5U4GB Sag! Press "Strum Loud Chord" to watch B+ dip!' : 'Clean, quiet B+ supply ready for HiFi & studio work!'),
+    195, 284
+  );
+  ctx.restore();
+}
+
+function drawScopes(p) {
+  // Top scope: 120 Hz sawtooth ripple zoom (B+1 vs B+2)
+  const { ctx, w, h } = setupCanvas($('cvRip'));
+  const padL = 48, padR = 16, pw = w - padL - padR, mid = h / 2;
+  ctx.fillStyle = '#f8fbfd'; ctx.fillRect(padL, 8, pw, h - 18);
+  ctx.strokeStyle = '#dce6ec'; ctx.strokeRect(padL, 8, pw, h - 18);
+  ctx.strokeStyle = '#c5d6e0'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, mid); ctx.lineTo(padL + pw, mid); ctx.stroke(); ctx.setLineDash([]);
+
+  const scale = Math.max(6, p.rip1 * 1.2);
+  const saw = ph => {
+    const f = ((ph % 1) + 1) % 1;
+    return f < 0.18 ? (-0.5 + f / 0.18) : (0.5 - (f - 0.18) / 0.82);
+  };
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const x = padL + pw * i / 150;
+    const y = mid - (saw(4 * i / 150 + st.t * 1.6) * p.rip1 / scale) * (h * 0.36);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4; ctx.stroke();
+
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const x = padL + pw * i / 150;
+    const y = mid - (Math.sin(2 * Math.PI * (4 * i / 150 + st.t * 1.6)) * (p.rip2 / 2) / scale) * (h * 0.36);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.6; ctx.stroke();
+
+  ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#b65324'; ctx.fillText(`Orange = B+1 120 Hz Sawtooth Ripple (${p.rip1.toFixed(1)} Vpp)`, padL + 8, 22);
+  ctx.fillStyle = '#087e83'; ctx.fillText(`Teal = Filtered Preamp B+2 (${p.rip2 < 1 ? (p.rip2 * 1000).toFixed(0) + ' mVpp' : p.rip2.toFixed(2) + ' Vpp'})`, padL + 310, 22);
+
+  // Bottom scope: Rolling B+1 voltage showing real chord sag!
+  const { ctx: sctx, w: sw, h: sh } = setupCanvas($('cvSag'));
+  const spw = sw - padL - padR;
+  sctx.fillStyle = '#f3fafb'; sctx.fillRect(padL, 8, spw, sh - 18);
+  sctx.strokeStyle = '#cde2e5'; sctx.strokeRect(padL, 8, spw, sh - 18);
+  const fy = v => 12 + (sh - 26) * (1 - (v - 280) / 120); // 280 .. 400 V
+  for (const v of [300, 340, 380]) {
+    sctx.strokeStyle = '#dce6ec'; sctx.beginPath(); sctx.moveTo(padL, fy(v)); sctx.lineTo(padL + spw, fy(v)); sctx.stroke();
+    sctx.fillStyle = '#425d72'; sctx.font = '10px -apple-system, Arial, sans-serif'; sctx.textAlign = 'right';
+    sctx.fillText(`${v}V`, padL - 5, fy(v) + 3);
+  }
+  sctx.beginPath();
+  sagHistory.forEach((v, i) => {
+    const x = padL + spw * i / (sagHistory.length - 1);
+    const y = Math.max(10, Math.min(sh - 12, fy(v)));
+    if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  });
+  sctx.strokeStyle = '#087e83'; sctx.lineWidth = 2.6; sctx.stroke();
+  sctx.fillStyle = '#17324d'; sctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; sctx.textAlign = 'left';
+  sctx.fillText('Live B+1 Rail Voltage Over Time — Click "Strum Loud Chord!" to watch Rectifier Sag!', padL + 8, 22);
+}
+
+function updateCode() {
+  const r = RECTS[st.rect];
+  $('codeSpice').textContent =
+`Tube Amp Power Supply (${r.name}, C1=${st.c1Uf}u, C2=${st.c2Uf}u)
+VAC1 ac1 0 SIN(0 395 60)
+VAC2 ac2 0 SIN(0 -395 60)
+D1 ac1 rect DRECT
+D2 ac2 rect DRECT
+RRECT rect b1 ${r.rOhms} ; Rectifier internal resistance (sets sag!)
+C1 b1 0 ${st.c1Uf}u
+RFILT b1 b2 ${st.rFiltK}k
+C2 b2 0 ${st.c2Uf}u
+ILOAD b1 0 ${st.iIdleMa}m
+.MODEL DRECT D(IS=1e-9 RS=1)
+.TRAN 0.2m 100m 50m 0.2m
+.SAVE V(b1) V(b2)
+.END`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'silicon') {
+    st = { ...st, rect: 'silicon', c1Uf: 47, c2Uf: 47, rFiltK: 1.0, iIdleMa: 100 };
+    $('storyNote').innerHTML = '<strong>Story 1 — Stiff Silicon Rectifier:</strong> Click <em>Strum Loud Chord</em> — B+ barely drops ~3 V! Punchy, fast HiFi and tight rock attack.';
+  } else if (key === 'sag') {
+    st = { ...st, rect: '5u4', c1Uf: 32, c2Uf: 32, rFiltK: 1.0, iIdleMa: 100, chordTimer: 45 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Vintage 5U4GB Tube Rectifier Sag:</strong> Watch B+ dip by <strong>~30 V</strong> when the loud chord hits, then swell smoothly back up — that chewy natural compression is the secret to vintage Tweed &amp; Blues amps!';
+  } else if (key === 'hum') {
+    st = { ...st, rect: 'silicon', c1Uf: 10, c2Uf: 6, rFiltK: 0.2, iIdleMa: 140 };
+    $('storyNote').innerHTML = '<strong>Story 3 — Dried-Out Electrolytic Caps (10 µF):</strong> Huge <strong>11.7 Vpp 120 Hz sawtooth ripple</strong> leaks right into B+2 — classic old-amp loud hum! Drag C1 &amp; C2 back to 47 µF to silence it.';
+  } else if (key === 'choke') {
+    st = { ...st, rect: 'gz34', c1Uf: 100, c2Uf: 100, rFiltK: 2.2, iIdleMa: 100 };
+    $('storyNote').innerHTML = '<strong>Story 4 — Studio-Quiet CRC Filter:</strong> Large 100 µF filter caps + 2.2 kΩ decoupling resistor squash preamp ripple down to <strong>~10 mVpp</strong> — dead silent!';
+  }
+  syncUI();
+}
+
+function syncUI() {
+  $('slC1').value = st.c1Uf; $('slC2').value = st.c2Uf; $('slRf').value = st.rFiltK; $('slI').value = st.iIdleMa;
+  document.querySelectorAll('.toolbar .chip').forEach(b => b.classList.toggle('active', b.dataset.rect === st.rect));
+  updateCode();
+}
+
+function tick() {
+  st.t += 0.025;
+  let surgeMa = 0;
+  if (st.chordTimer > 0) {
+    surgeMa = 160 * Math.min(1, st.chordTimer / 25);
+    st.chordTimer--;
+  }
+  const curI = st.iIdleMa + surgeMa;
+  const p = calcPsu(curI);
+  const pIdle = calcPsu(st.iIdleMa);
+  const pPeak = calcPsu(st.iIdleMa + 160);
+  sagHistory.push(p.b1Avg);
+  sagHistory.shift();
+
+  $('lblC1').textContent = `${st.c1Uf} µF`;
+  $('lblC2').textContent = `${st.c2Uf} µF`;
+  $('lblRf').textContent = `${st.rFiltK.toFixed(1)} kΩ`;
+  $('lblI').textContent = `${st.iIdleMa} mA`;
+  $('mB1').textContent = `${p.b1Avg.toFixed(0)} V`;
+  $('mSag').textContent = `Chord sag: −${(pIdle.b1Avg - pPeak.b1Avg).toFixed(0)} V`;
+  $('mRip1').textContent = `${p.rip1.toFixed(1)} Vpp`;
+  $('mRip2').textContent = p.rip2 < 1 ? `${(p.rip2 * 1000).toFixed(0)} mVpp` : `${p.rip2.toFixed(2)} Vpp`;
+  $('mHumStatus').textContent = p.rip2 > 0.5 ? 'Loud 120 Hz hum!' : 'Whisper quiet!';
+  $('mDrop').textContent = `${p.drop.toFixed(1)} V`;
+  $('mLoadI').textContent = `Current: ${curI.toFixed(0)} mA`;
+
+  drawPsuDiagram(curI, p);
+  drawScopes(p);
+  requestAnimationFrame(tick);
+}
+
+$('slC1').addEventListener('input', e => { st.c1Uf = parseFloat(e.target.value); updateCode(); });
+$('slC2').addEventListener('input', e => { st.c2Uf = parseFloat(e.target.value); updateCode(); });
+$('slRf').addEventListener('input', e => { st.rFiltK = parseFloat(e.target.value); updateCode(); });
+$('slI').addEventListener('input', e => { st.iIdleMa = parseFloat(e.target.value); updateCode(); });
+$('btnStrum').addEventListener('click', () => { st.chordTimer = 55; });
+document.querySelectorAll('.toolbar .chip').forEach(b => b.addEventListener('click', () => { st.rect = b.dataset.rect; syncUI(); }));
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+syncUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

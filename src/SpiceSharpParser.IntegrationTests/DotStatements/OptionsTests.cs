@@ -1,4 +1,4 @@
-﻿using SpiceSharp.Simulations;
+using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 using System.Linq;
 using Xunit;
@@ -73,6 +73,27 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
 
             var tran = model.Simulations.First() as Transient;
             Assert.True(tran.TimeParameters is FixedEuler);
+        }
+
+        [Theory]
+        [InlineData("fixedtrap")]
+        [InlineData("fixedtrapezoidal")]
+        public void When_FixedTrapMethodIsSpecified_Expect_FixedTrapezoidal(string methodValue)
+        {
+            var model = GetSpiceSharpModel(
+                "Tran - FixedTrap",
+                "V1 in 0 10",
+                "R1 in 0 10",
+                ".TRAN 1u 100u",
+                ".SAVE I(R1)",
+                $".OPTIONS method = {methodValue} itl4 = 25",
+                ".END");
+
+            var tran = Assert.IsAssignableFrom<Transient>(model.Simulations.First());
+            var fixedTrap = Assert.IsType<FixedTrapezoidal>(tran.TimeParameters);
+            Assert.Equal(1e-6, fixedTrap.Step, 12);
+            Assert.Equal(100e-6, fixedTrap.StopTime, 12);
+            Assert.Equal(25, fixedTrap.TransientMaxIterations);
         }
 
         [Fact]

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 7: Homotopy Rescues — Gmin Stepping, Source Stepping &amp; .NODESET — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 7: Homotopy Rescues — <code>Gmin</code> Stepping, Source Stepping &amp; <code>.NODESET</code></h1>
+      <p>What happens when direct `.OP` Newton fails or faces 3 latch equilibria? Watch SpiceSharp's automatic continuation ladder deform the circuit and walk home!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-06-pnjlim-convergence.html">← Lab 6: Newton &amp; pnjlim</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-07-homotopy-rescues-junior-guide.md">Read Lab 7 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-08-ac-complex-matrix.html">Lab 8: .AC Complex Matrix →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="bifurc">1. Bistable Latch: 3 Valid DC Solutions (Which One Wins?)</button>
+      <button class="btn" data-story="gmin">2. Rescue Pass #2: Diagonal Gmin Stepping (10 mS → 1 pS)</button>
+      <button class="btn" data-story="src">3. Rescue Pass #3: Source Stepping (Supply α = 0% → 100%)</button>
+      <button class="btn" data-story="nodeset">4. Steer High vs. Low Latch State With .NODESET</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Cross-Coupled Latch Butterfly Curve:</strong> Two cross-coupled CMOS inverters have <strong>three</strong> mathematical intersections at <code>VDD = 5 V</code>: stable <code>Q = 4.92 V (HIGH)</code>, stable <code>Q = 0.08 V (LOW)</code>, and an unstable razor-edge midpoint <code>Q = 2.50 V</code>! Use <code>.NODESET</code> to pick which stable branch SPICE lands on.
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Continuation Bifurcation Track (<code>0% → 100%</code>)</h2>
+      <p class="card-sub">Follow how 1 unique easy root splits into 3 latch branches as <code>Gmin</code> shrinks or <code>α · VDD</code> ramps up:</p>
+      <div class="tabs">
+        <button class="btn active" data-mode="src">Source Stepping (α: 0→1)</button>
+        <button class="btn" data-mode="gmin">Gmin Stepping (10mS→1pS)</button>
+      </div>
+      <canvas id="cvBifurc" width="425" height="235"></canvas>
+
+      <div style="margin-top:8px;">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">Two-Pass <code>.NODESET V(Q)=...</code> Spring Target:</span>
+        <div class="tabs">
+          <button class="btn active" data-ns="high">.NODESET V(Q)=4.8 (HIGH)</button>
+          <button class="btn" data-ns="none">Symmetric (Metastable 2.5V!)</button>
+          <button class="btn" data-ns="low">.NODESET V(Q)=0.2 (LOW)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Cross-Coupled Latch Butterfly Curves: <code>V_Qbar = inv(V_Q)</code> vs. <code>V_Q = inv(V_Qbar)</code></h2>
+        <p class="card-sub">Teal = Inverter 1 Transfer Curve · Indigo Dashed = Inverter 2 Mirrored Curve · Orange Dot = Active Solver Operating Point</p>
+        <canvas id="cvButterfly" width="750" height="285"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Active Continuation Stage</div>
+            <div class="meter-val" id="mStage">α = 100% (VDD = 5.00 V)</div>
+            <div class="meter-sub" id="mRootsCnt">3 DC roots exist (2 stable, 1 unstable)</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Tracked Solution (V_Q, V_Qb)</div>
+            <div class="meter-val" id="mSol">Q = 4.94 V · Qb = 0.06 V</div>
+            <div class="meter-sub" id="mStateLbl">Latched Logic HIGH (Stable)</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">.NODESET Spring Behavior</div>
+            <div class="meter-val" id="mNsInfo">Pass 1 Pull → Pass 2 Free!</div>
+            <div class="meter-sub">Unlike .IC, .NODESET releases before final solve</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scrub the Homotopy Continuation Ladder</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Continuation Progress (0% → 100%)</span><span id="lblProg">100%</span></div>
+            <div class="ctrl-hint">Drag from 0% → 100% to watch 1 root smoothly split into 3!</div>
+            <input type="range" id="slProg" min="0" max="100" step="1" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Inverter Loop Gain Steepness</span><span id="lblGain">4.5×</span></div>
+            <div class="ctrl-hint">Below 1.0× there is only 1 root; above 1.0× the latch bifurcates!</div>
+            <input type="range" id="slGain" min="0.8" max="7.0" step="0.1" value="4.5">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvBifurc = document.getElementById('cvBifurc');
+  const cvButterfly = document.getElementById('cvButterfly');
+  const slProg = document.getElementById('slProg');
+  const slGain = document.getElementById('slGain');
+  let mode = 'src'; // 'src' or 'gmin'
+  let nsMode = 'high'; // 'high', 'none', 'low'
+
+  const VDD_NOM = 5.0;
+
+  // Inverter transfer curve given continuation progress p in [0, 1] and gain k
+  function invTransfer(vin, p, gain, asymBias) {
+    if (mode === 'src') {
+      const vdd = 0.25 + 0.95 * p * VDD_NOM; // ramps 0.25V -> 5.0V
+      const mid = vdd / 2;
+      const effGain = gain * (vdd / VDD_NOM);
+      return mid - mid * Math.tanh(effGain * (vin - mid) / (mid + 0.01)) + asymBias;
+    } else {
+      // Gmin stepping: at p=0 huge Gmin pulls output strongly toward 0V / damped low-gain curve; at p=1 Gmin=1e-12
+      const gminWeight = Math.pow(1 - p, 2) * 3.2; // conductance ratio G_shunt / G_drv
+      const vdd = VDD_NOM / (1 + gminWeight);
+      const mid = VDD_NOM / 2;
+      const raw = (VDD_NOM / 2) * (1 - Math.tanh(gain * (vin - mid) / 2.5));
+      return (raw + asymBias) / (1 + gminWeight);
+    }
+  }
+
+  // Solve V_Q = inv1(inv2(V_Q)) roots on [0, 5]
+  function findRoots(p, gain) {
+    const f = q => invTransfer(invTransfer(q, p, gain, 0), p, gain, 0) - q;
+    const roots = [];
+    const N = 250;
+    let prevX = 0, prevY = f(0);
+    for (let i = 1; i <= N; i++) {
+      const x = (i / N) * 5.2;
+      const y = f(x);
+      if (prevY * y <= 0) {
+        let a = prevX, b = x, fa = prevY;
+        for (let it = 0; it < 22; it++) {
+          const m = 0.5 * (a + b);
+          const fm = f(m);
+          if (fa * fm <= 0) { b = m; } else { a = m; fa = fm; }
+        }
+        const r = 0.5 * (a + b);
+        if (roots.length === 0 || Math.abs(r - roots[roots.length - 1]) > 0.03) roots.push(r);
+      }
+      prevX = x; prevY = y;
+    }
+    return roots;
+  }
+
+  function trackedRoot(roots) {
+    if (roots.length === 1) return roots[0];
+    if (nsMode === 'high') return roots[roots.length - 1];
+    if (nsMode === 'low') return roots[0];
+    return roots[Math.floor(roots.length / 2)];
+  }
+
+  function render() {
+    const prog = parseFloat(slProg.value) / 100.0;
+    const gain = parseFloat(slGain.value);
+    document.getElementById('lblProg').textContent = `${Math.round(prog * 100)}%`;
+    document.getElementById('lblGain').textContent = `${gain.toFixed(1)}×`;
+
+    // Draw Bifurcation Diagram (left canvas)
+    const ctxB = cvBifurc.getContext('2d');
+    ctxB.clearRect(0, 0, cvBifurc.width, cvBifurc.height);
+    const bL = 44, bR = 16, bT = 18, bB = 32;
+    const bW = cvBifurc.width - bL - bR, bH = cvBifurc.height - bT - bB;
+    const bx = p => bL + p * bW;
+    const by = v => bT + bH - (v / 5.3) * bH;
+
+    ctxB.strokeStyle = '#e5edf2'; ctxB.lineWidth = 1;
+    [0, 1, 2, 3, 4, 5].forEach(v => {
+      ctxB.beginPath(); ctxB.moveTo(bL, by(v)); ctxB.lineTo(bL + bW, by(v)); ctxB.stroke();
+      ctxB.fillStyle = '#425d72'; ctxB.font = '10px sans-serif'; ctxB.textAlign = 'right';
+      ctxB.fillText(`${v}V`, bL - 5, by(v) + 3);
+    });
+    ctxB.fillStyle = '#425d72'; ctxB.textAlign = 'center';
+    ctxB.fillText(
+      mode === 'src' ? 'Source Scale α (0% → 100% VDD)' : 'Gmin Decay (10⁻² S → 10⁻¹² S)',
+      bL + bW / 2, bT + bH + 22
+    );
+
+    // Sample all branches across p in [0, 1]
+    for (let s = 0; s <= 100; s++) {
+      const p = s / 100;
+      const rs = findRoots(p, gain);
+      rs.forEach((r, idx) => {
+        const isUnstable = rs.length === 3 && idx === 1;
+        ctxB.fillStyle = isUnstable ? '#b65324' : '#087e83';
+        ctxB.fillRect(bx(p) - 1.2, by(r) - 1.2, isUnstable ? 1.8 : 2.6, isUnstable ? 1.8 : 2.6);
+      });
+    }
+
+    // Current progress vertical line & tracked root dot
+    const curRoots = findRoots(prog, gain);
+    const qCur = trackedRoot(curRoots);
+    const qbCur = invTransfer(qCur, prog, gain, 0);
+
+    ctxB.strokeStyle = '#b65324'; ctxB.lineWidth = 1.6; ctxB.setLineDash([4, 3]);
+    ctxB.beginPath(); ctxB.moveTo(bx(prog), bT); ctxB.lineTo(bx(prog), bT + bH); ctxB.stroke();
+    ctxB.setLineDash([]);
+    ctxB.fillStyle = '#b65324';
+    ctxB.beginPath(); ctxB.arc(bx(prog), by(qCur), 6, 0, Math.PI * 2); ctxB.fill();
+
+    ctxB.fillStyle = '#17324d'; ctxB.font = 'bold 10.5px sans-serif'; ctxB.textAlign = 'left';
+    ctxB.fillText('Teal = Stable Branches · Orange Dots = Unstable Midpoint', bL + 6, bT + 12);
+
+    // Draw Butterfly Diagram (right canvas): X = V_Q (0..5.2V), Y = V_Qbar (0..5.2V)
+    const ctxF = cvButterfly.getContext('2d');
+    ctxF.clearRect(0, 0, cvButterfly.width, cvButterfly.height);
+    const fL = 56, fR = 24, fT = 20, fB = 36;
+    const fW = cvButterfly.width - fL - fR, fH = cvButterfly.height - fT - fB;
+    const fx = v => fL + (v / 5.2) * fW;
+    const fy = v => fT + fH - (v / 5.2) * fH;
+
+    ctxF.strokeStyle = '#e5edf2'; ctxF.lineWidth = 1;
+    for (let v = 0; v <= 5; v++) {
+      ctxF.beginPath(); ctxF.moveTo(fx(v), fT); ctxF.lineTo(fx(v), fT + fH); ctxF.stroke();
+      ctxF.beginPath(); ctxF.moveTo(fL, fy(v)); ctxF.lineTo(fL + fW, fy(v)); ctxF.stroke();
+      ctxF.fillStyle = '#425d72'; ctxF.font = '11px sans-serif';
+      ctxF.textAlign = 'center'; ctxF.fillText(`V(Q)=${v}V`, fx(v), fT + fH + 17);
+      ctxF.textAlign = 'right'; ctxF.fillText(`${v}V`, fL - 6, fy(v) + 4);
+    }
+
+    // Curve 1: V_Qb = inv(V_Q) (Teal)
+    ctxF.strokeStyle = '#087e83'; ctxF.lineWidth = 2.8;
+    ctxF.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const vq = (i / 200) * 5.2;
+      const vqb = invTransfer(vq, prog, gain, 0);
+      if (i === 0) ctxF.moveTo(fx(vq), fy(vqb)); else ctxF.lineTo(fx(vq), fy(vqb));
+    }
+    ctxF.stroke();
+
+    // Curve 2: V_Q = inv(V_Qb) (Indigo dashed)
+    ctxF.strokeStyle = '#4d5e91'; ctxF.lineWidth = 2.5; ctxF.setLineDash([6, 4]);
+    ctxF.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const vqb = (i / 200) * 5.2;
+      const vq = invTransfer(vqb, prog, gain, 0);
+      if (i === 0) ctxF.moveTo(fx(vq), fy(vqb)); else ctxF.lineTo(fx(vq), fy(vqb));
+    }
+    ctxF.stroke();
+    ctxF.setLineDash([]);
+
+    // Draw all equilibrium intersections
+    curRoots.forEach((rq, idx) => {
+      const rqb = invTransfer(rq, prog, gain, 0);
+      const isMid = curRoots.length === 3 && idx === 1;
+      ctxF.fillStyle = isMid ? '#ffffff' : '#087e83';
+      ctxF.strokeStyle = isMid ? '#b65324' : '#087e83';
+      ctxF.lineWidth = 2.2;
+      ctxF.beginPath(); ctxF.arc(fx(rq), fy(rqb), 5.5, 0, Math.PI * 2); ctxF.fill(); ctxF.stroke();
+    });
+
+    // Highlight active tracked root
+    ctxF.fillStyle = '#b65324';
+    ctxF.beginPath(); ctxF.arc(fx(qCur), fy(qbCur), 8, 0, Math.PI * 2); ctxF.fill();
+    ctxF.font = 'bold 12px sans-serif'; ctxF.textAlign = qCur > 3.5 ? 'right' : 'left';
+    ctxF.fillText(
+      `Solved: V(Q)=${qCur.toFixed(2)}V, V(Qb)=${qbCur.toFixed(2)}V`,
+      fx(qCur) + (qCur > 3.5 ? -12 : 12),
+      fy(qbCur) - 10
+    );
+
+    // Meters
+    if (mode === 'src') {
+      const vdd = 0.25 + 0.95 * prog * VDD_NOM;
+      document.getElementById('mStage').textContent = `α = ${Math.round(prog*100)}% (VDD = ${vdd.toFixed(2)} V)`;
+    } else {
+      const logG = -2 - 10 * prog;
+      document.getElementById('mStage').textContent = `G_diag = 10^(${logG.toFixed(1)}) S`;
+    }
+    document.getElementById('mRootsCnt').textContent = curRoots.length === 3
+      ? '3 DC roots exist (2 stable, 1 metastable)'
+      : '1 unique smooth DC root (easy Newton!)';
+    document.getElementById('mSol').textContent = `Q = ${qCur.toFixed(2)} V · Qb = ${qbCur.toFixed(2)} V`;
+    document.getElementById('mStateLbl').textContent = curRoots.length < 3
+      ? 'Unique Continuation Path'
+      : (nsMode === 'high' ? 'Latched Logic HIGH (Stable)' : (nsMode === 'low' ? 'Latched Logic LOW (Stable)' : '⚠ Metastable Midpoint (Noise flips it!)'));
+    document.getElementById('mNsInfo').textContent = nsMode === 'none'
+      ? 'No .NODESET → Symmetric 2.50 V'
+      : 'Pass 1 Spring → Pass 2 Released!';
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-ns]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-ns]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nsMode = btn.dataset.ns;
+      render();
+    });
+  });
+
+  const stories = {
+    bifurc: {
+      mode: 'src', ns: 'high', prog: 100, gain: 4.5,
+      note: '<strong>Story 1 — Why Flip-Flops Confuse DC `.OP`:</strong> At <code>100% VDD</code>, the two S-curves cross in <strong>3 places</strong>! Without a hint, identical transistors balance precariously at <code>2.50 V</code>; with <code>.NODESET V(Q)=4.8</code>, SPICE pulls the circuit into the upper basin and then removes the spring so the true <code>4.94 V</code> equilibrium settles freely!'
+    },
+    gmin: {
+      mode: 'gmin', ns: 'high', prog: 35, gain: 4.5,
+      note: '<strong>Story 2 — Diagonal Gmin Stepping Rescue:</strong> When direct `.OP` fails, SpiceSharp injects a big temporary conductance <code>G_diag = 10⁻² S</code> from every node to ground (flattening steep knees into 1 unique root!), then steps <code>G_diag → 10⁻¹² S</code>. Drag <strong>Continuation Progress</strong> from <code>35% → 100%</code>!'
+    },
+    src: {
+      mode: 'src', ns: 'high', prog: 25, gain: 4.5,
+      note: '<strong>Story 3 — Source Stepping Rescue:</strong> If Gmin stepping also struggles, SpiceSharp scales all independent voltage/current sources down toward <code>0%</code> (where <code>v = 0 V</code> is trivial!) and marches <code>α</code> smoothly back to <code>100%</code>, warm-starting Newton at every step!'
+    },
+    nodeset: {
+      mode: 'src', ns: 'low', prog: 100, gain: 4.5,
+      note: '<strong>Story 4 — `.NODESET` vs. `.IC`:</strong> Switching to <code>.NODESET V(Q)=0.2</code> flips the converged latch to <code>Q = 0.06 V, Qb = 4.94 V</code>! Unlike <code>.IC</code> (which clamps the voltage rigidly), <code>.NODESET</code> uses a temporary Norton spring in Pass 1 and <strong>deletes the spring in Pass 2</strong> so you always get an exact self-consistent DC equilibrium.'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      mode = s.mode; nsMode = s.ns;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('[data-ns]').forEach(b => b.classList.toggle('active', b.dataset.ns === nsMode));
+      slProg.value = s.prog; slGain.value = s.gain;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slProg, slGain].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

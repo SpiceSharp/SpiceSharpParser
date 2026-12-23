@@ -6,6 +6,11 @@ Every curve below comes directly from `SpiceSharpParser` `.DC`, `.OP`, and
 1 Hz small-signal `.AC` simulations executed by
 [`TubeCapture.cs`](../../../tools/docs-figures/TubeCapture.cs).
 
+- **New to vacuum tubes or the Koren model?** Start with the illustrated
+  [Beginner's Visual Guide to the Koren Vacuum-Tube Model](koren-tube-model-guide.md)
+  (plain-English dictionary, diagrams, knob charts, and C# quickstart) or drag
+  live knobs in the offline
+  [Koren Junior Interactive Playground](../interactive/koren-junior-playground.html).
 - **Interactive animated explorer:** Open
   [vacuum-tubes-explorer.html](../interactive/vacuum-tubes-explorer.html)
   locally in any browser (fully offline, no external CDN) for live Class A
@@ -15,7 +20,25 @@ Every curve below comes directly from `SpiceSharpParser` `.DC`, `.OP`, and
 - **Model equations, C# API and amplifier netlists:** See
   [Analog Special-Function Subcircuit Library](analog-subcircuits.md#vacuum-triodes).
 
+## How to Read These Charts (Beginner Cheat Sheet)
+
+If these graph labels look unfamiliar, keep this 30-second decoder handy:
+
+| On the chart | Plain-English meaning |
+| --- | --- |
+| **`Va` / `Vp` (Plate voltage)** | The high voltage at the tube's top pin (output side). |
+| **`Vg` / `Vg1` (Grid voltage)** | The small negative control voltage (`−1 V` to `−60 V`). More negative pinches the tube off. |
+| **`Ia` / `Ip` (Plate current)** | How many milliamps (`mA`) flow through the tube from plate to cathode. |
+| **Orange dot (Operating / Q-point)** | The tube's standard resting point from Philips / Mullard / RCA datasheets — a quick sanity check that the model matches real hardware. |
+| **DC Load Line** | A straight Ohm's-law line (`Ia = (B+ − Va) / Rp`) set by the plate resistor. Your output voltage can only slide along this line. |
+| **`gm`, `rp`, `μ`** | Three ways to measure strength: `gm` = grid sensitivity (`mA` per grid volt), `rp` = internal resistance, `μ` = maximum voltage boost (`μ = gm × rp`). |
+| **`H2`, `H3`, `THD`** | Extra overtones added when a sine wave bends slightly (`H2` = gentle octave "warmth"; `H3` = symmetric crunch/clipping; `THD` = total combined). |
+
 ## ECC83 (12AX7) Detailed Characteristics
+
+**Plain English:** `ECC83` (also known as `12AX7`) is the classic high-gain
+preamp tube used in almost every guitar and HiFi preamp. A tiny `1 V` wiggle on
+its grid swings its plate by ~`60 V`!
 
 A single triode datasheet summarizes behavior across four complementary views:
 
@@ -56,6 +79,11 @@ X1 plate grid 0 ECC83
 
 ## Transfer Characteristics ($I_a$ vs. $V_g$)
 
+**Plain English:** Think of these curves as a **"faucet opening" graph** —
+horizontal is the grid knob (`Vg`, moving left shuts the faucet off), and
+vertical is how much current (`Ia`) flows out. Steeper curves mean a more
+sensitive tube.
+
 Sweeping control-grid voltage at several fixed plate voltages (or screen
 voltages $V_{g2}$ on a pentode) shows cutoff voltage, linearity, and how
 strongly plate voltage shifts the transfer curve — strongly on low-$\mu$
@@ -66,6 +94,13 @@ operating point.
 ![Transfer curves plotting plate current versus control-grid voltage across swept plate voltages for ECC83, ECC82, ECC81, ECC88 and 300B, and across swept screen voltages for EL34.](../figures/tube-transfer-curves-plot.svg)
 
 ## Triode Family Comparison
+
+**Plain English:** Not all triodes do the same job — `ECC83` gives huge
+voltage boost for tiny signals, medium tubes (`ECC82`, `6SN7GT`, `12BH7A`)
+handle bigger swings cleanly, and `300B` is a powerhouse built to drive a
+speaker. For the full illustrated story and live electron animation, see
+[How Triodes Work](triode-junior-guide.md) and the
+[Animated Triode Junior Lab](../interactive/triode-junior-animation.html).
 
 Putting the built-in triodes on shared axes highlights their design roles:
 
@@ -86,6 +121,14 @@ Putting the built-in triodes on shared axes highlights their design roles:
 ![Four-panel triode comparison showing common-cathode plate versus grid voltage, constant-current Vg versus Va contours, transconductance gm versus plate current with datasheet dots, and positive grid current above 0 V.](../figures/triode-comparison-plot.svg)
 
 ## Power Pentodes and Beam Tetrodes
+
+**Plain English:** Pentodes add a second mesh (the **screen grid `G2`**, held
+at a steady `250 V`) so they can push big speaker currents (`45–140 mA`) cleanly
+even while the plate voltage swings wildly up and down. Wire `G2` to `P`
+(**triode-strapped**) and they behave like classic triodes again! For the full
+illustrated story and live electron animation, see
+[How Pentodes Work](pentode-junior-guide.md) and the
+[Animated Pentode Junior Lab](../interactive/pentode-junior-animation.html).
 
 All five power tubes share `KOREN_PENTODE` (`P, G2, G1, K`) — see
 [Pentode model and accuracy](analog-subcircuits.md#pentode-model-and-accuracy)
@@ -108,6 +151,12 @@ tie-continuous softplus transition):
 ![Four-panel power-tube comparison showing EL34 and EL84 plate and screen currents versus Vg1, EL34 plate current across screen voltage Vg2, triode-strapped curves for all five power tubes at −10 V, and transconductance gm versus plate current.](../figures/pentode-screen-and-parameters-plot.svg)
 
 ## Harmonic Distortion Analysis (`.FOUR`)
+
+**Plain English:** When a pure musical note passes through a gently curved
+tube, it picks up quiet overtones called **harmonics**. Triodes mostly add
+**`H2`** (one octave higher — perceived as musical "warmth"), while pushing a
+tube hard into clipping adds **`H3`** (crunchier overdrive). Pairing two tubes
+in **push-pull** cancels `H2` almost completely!
 
 Using SpiceSharpParser's built-in [`.FOUR`](four.md) statement over a 1 kHz
 steady-state `.TRAN` window (`2 µs` max timestep) verifies how the Koren

@@ -1,0 +1,66 @@
+Classic ECC83 guitar overdrive preamplifier with cathode-follower FMV tone stack
+.include "../../../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (280 V B+) and electric guitar pickup source (150 mVpk, 1 kHz)
+VBPLUS bplus 0 280
+VIN source 0 DC 0 AC 1 SIN(0 150m 1k)
+RS source in1 10k
+RG1 in1 0 1Meg
+
+* Stage 1: ECC83 input stage with tight guitar bass-shelf cathode bypass (2.2 uF)
+RP1 bplus p1 100k
+RK1 k1 0 1.5k
+CK1 k1 0 2.2u
+X1 p1 in1 k1 ECC83
+
+* Interstage coupling, Gain pot at ~22% (390k / 110k), and grid-stopper clamping resistor
+CC1 p1 gain_in 22n
+RGAIN1 gain_in g2a 390k
+RGAIN2 g2a 0 110k
+RSTOP2 g2a g2 68k
+
+* Stage 2: ECC83 asymmetric overdrive stage (cutoff rounding + grid-diode clamping)
+RP2 bplus p2 100k
+RK2 k2 0 1.5k
+CK2 k2 0 22u
+X2 p2 g2 k2 ECC83
+
+* Stage 3: Direct-coupled 12BH7A cathode follower driving the passive tone stack
+RK3 k3 0 100k
+X3 bplus p2 k3 12BH7A
+
+* Classic Marshall/Fender passive FMV tone stack (classic rock mid-scoop voicing)
+RSLOPE k3 ts_top 33k
+CT k3 ts_treb 470p
+CB ts_top ts_bm 22n
+CM ts_top ts_mid 22n
+RTREB1 ts_treb out 125k
+RTREB2 out ts_bm 125k
+RBASS ts_bm ts_mid 500k
+RMID ts_mid 0 3.3k
+RLOAD out 0 1Meg
+
+.OP
+.AC DEC 40 20 50k
+.TRAN 2u 20m 0 2u
+
+.MEAS OP stage1_plate_bias FIND V(p1) AT=0
+.MEAS OP stage1_cathode_bias FIND V(k1) AT=0
+.MEAS OP stage2_plate_bias FIND V(p2) AT=0
+.MEAS OP stage2_cathode_bias FIND V(k2) AT=0
+.MEAS OP follower_cathode_bias FIND V(k3) AT=0
+.MEAS OP follower_current FIND I(RK3) AT=0
+.MEAS AC gain_100hz FIND VM(out) AT=100
+.MEAS AC gain_500hz FIND VM(out) AT=500
+.MEAS AC gain_1khz FIND VM(out) AT=1k
+.MEAS AC gain_4khz FIND VM(out) AT=4k
+.MEAS AC gain_10khz FIND VM(out) AT=10k
+.MEAS TRAN out_pp PP V(out) FROM=16m TO=20m
+.MEAS TRAN out_pos_peak MAX V(out) FROM=16m TO=20m
+.MEAS TRAN out_neg_peak MIN V(out) FROM=16m TO=20m
+.MEAS TRAN grid2_pos_peak MAX V(g2) FROM=16m TO=20m
+
+.FOUR 1k V(out)
+.SAVE V(source) V(p1) V(g2) V(p2) V(k3) V(out)
+.PLOT AC VDB(out)
+.END

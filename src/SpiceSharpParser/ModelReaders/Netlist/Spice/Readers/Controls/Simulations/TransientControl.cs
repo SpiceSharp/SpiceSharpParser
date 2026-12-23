@@ -149,11 +149,23 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls.Simulatio
             }
 
             tran.TimeParameters.UseIc = useIc;
+            if (context.SimulationConfiguration.TransientConfiguration.TranMaxIterations.HasValue)
+            {
+                tran.TimeParameters.TransientMaxIterations = context.SimulationConfiguration.TransientConfiguration.TranMaxIterations.Value;
+            }
 
             ConfigureCommonSettings(tran, context);
-            tran.BeforeLoad += (_, _) =>
+            tran.EventBeforeSetup += (_, _) =>
             {
-                context.EvaluationContext.SetParameter("TIME", ((IStateful<IIntegrationMethod>)tran).State.Time, tran);
+                IIntegrationMethod method = null;
+                var stateful = (IStateful<IIntegrationMethod>)tran;
+                context.EvaluationContext.GetSimulationContext(tran).SetParameter(
+                    "TIME",
+                    () =>
+                    {
+                        method ??= stateful.State;
+                        return method?.Time ?? 0.0;
+                    });
             };
             context.Result.Simulations.Add(tran);
 

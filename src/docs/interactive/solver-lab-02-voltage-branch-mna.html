@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 2: Why MNA Is "Modified" — Voltage Sources &amp; Branch Rows — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 445px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 7px 0; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .callout { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 9px 11px; font-size: 0.8rem; margin-top: 8px; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 2: Why MNA Is "Modified" — Voltage Sources &amp; Inductors</h1>
+      <p>An ideal voltage source has <code>R = 0 Ω</code> (<code>g = 1/0 = ∞</code>)! Watch SPICE expand the matrix with an extra branch-current unknown <code>i_branch</code>.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-01-mna-stamps.html">← Lab 1: MNA Stamps</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-02-voltage-branch-mna-junior-guide.md">Read Lab 2 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-03-controlled-sources.html">Lab 3: Controlled Sources →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="vsrc">1. Voltage Divider (+1 Extra i(V1) Row &amp; 0 Diagonal)</button>
+      <button class="btn" data-story="inductor">2. DC Inductor L1 = 0 V Short (+2 Branch Rows!)</button>
+      <button class="btn" data-story="clash">3. Break It! Parallel Voltage Loop (6 V || 5 V Clash)</button>
+      <button class="btn" data-story="rser">4. Real Battery Rescue (Rser = 0.2 Ω Diagonal)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Why "Modified" Nodal Analysis?</strong> Pure nodal analysis asks every part for <code>I = f(V)</code>, which divides by zero on an ideal voltage source! MNA promotes <code>i(V1)</code> to a brand-new matrix unknown, adding <code>+1</code> to KCL and appending the voltage constraint <code>1·V(in) = V1</code> (leaving a <strong><code>0</code> on the bottom-right diagonal</strong>!).
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Circuit &amp; SPICE Current Sign Inspector</h2>
+      <p class="card-sub">Notice the SPICE arrow convention: <code>I(V1)</code> is measured entering the <code>+</code> terminal and exiting <code>−</code>!</p>
+      <canvas id="cvCircuit" width="415" height="275"></canvas>
+
+      <label class="toggle-row on" id="lblInd">
+        <input type="checkbox" id="chkInd">
+        Replace R1 With DC Inductor L1 (Stamps V(n1) − V(n2) = 0 via extra i(L1) row!)
+      </label>
+      <label class="toggle-row off" id="lblPar">
+        <input type="checkbox" id="chkPar">
+        Break It: Connect Parallel Source V2 Across Node n1 (Voltage Loop!)
+      </label>
+
+      <div class="callout" id="signNote">
+        <strong>Why is <code>I(V1)</code> negative in SPICE?</strong> When <code>V1 = +6.0 V</code> pushes <code>2.00 mA</code> <em>out</em> of its <code>+</code> pin into <code>R1</code>, current enters the <code>−</code> pin and leaves <code>+</code> — so SPICE always reports <code>I(V1) = −2.00 mA</code>!
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Augmented Block Matrix: <code>[[G, B], [Bᵀ, D]] · [v ; i_br] = [0 ; E]</code></h2>
+        <p class="card-sub">Teal = Conductance Block <code>G</code> · Orange = Incidence Borders <code>B / Bᵀ (±1)</code> · Purple/Red = Branch Diagonal <code>D</code> (<code>0</code> when ideal!)</p>
+        <canvas id="cvMatrix" width="750" height="285"></canvas>
+        <div class="meters">
+          <div class="meter teal" id="boxState">
+            <div class="meter-lbl">Augmented Matrix Size</div>
+            <div class="meter-val" id="mSize">3×3 Nonsingular</div>
+            <div class="meter-sub" id="mDetSub">2 node rows + 1 branch row</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">Solved Node Voltages</div>
+            <div class="meter-val" id="mVolts">V(n1)=6.00 · V(n2)=4.00 V</div>
+            <div class="meter-sub" id="mDropSub">Divider ratio R2 / (R1 + R2)</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Solved Branch Current(s)</div>
+            <div class="meter-val" id="mBranch">I(V1) = −2.00 mA</div>
+            <div class="meter-sub" id="mBranchSub">Enters + pin: negative = supplying power</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Experiment Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Primary Source V1 (n1 to 0)</span><span id="lblV1">6.0 V</span></div>
+            <div class="ctrl-hint">Stamps V1 into RHS of branch row i(V1)</div>
+            <input type="range" id="slV1" min="-10" max="12" step="0.5" value="6.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Upper Resistor R1 (n1 ↔ n2)</span><span id="lblR1">1.0 kΩ</span></div>
+            <div class="ctrl-hint">Ignored when DC Inductor L1 mode is checked</div>
+            <input type="range" id="slR1" min="0.5" max="10" step="0.5" value="1.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Load Resistor R2 (n2 → 0)</span><span id="lblR2">2.0 kΩ</span></div>
+            <div class="ctrl-hint">Sets load current drawn from n2 to ground</div>
+            <input type="range" id="slR2" min="0.5" max="10" step="0.5" value="2.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Parallel V2 &amp; Series Rser</span><span id="lblV2R">V2=5.0 V · Rser=0.00 Ω</span></div>
+            <div class="ctrl-hint">Raise Rser &gt; 0 Ω to rescue parallel V1 || V2 loop!</div>
+            <div style="display:flex; gap:8px;">
+              <input type="range" id="slV2" min="0" max="12" step="0.5" value="5.0" title="V2 voltage">
+              <input type="range" id="slRser" min="0" max="1.0" step="0.05" value="0" title="V2 series Rser (Ohms)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvCircuit = document.getElementById('cvCircuit');
+  const cvMatrix = document.getElementById('cvMatrix');
+  const slV1 = document.getElementById('slV1');
+  const slR1 = document.getElementById('slR1');
+  const slR2 = document.getElementById('slR2');
+  const slV2 = document.getElementById('slV2');
+  const slRser = document.getElementById('slRser');
+  const chkInd = document.getElementById('chkInd');
+  const chkPar = document.getElementById('chkPar');
+
+  function solveGauss(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    let detSign = 1;
+    for (let k = 0; k < n; k++) {
+      let piv = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[piv][k])) piv = i;
+      if (Math.abs(M[piv][k]) < 1e-11) return null;
+      if (piv !== k) { const t = M[k]; M[k] = M[piv]; M[piv] = t; detSign = -detSign; }
+      for (let i = k + 1; i < n; i++) {
+        const f = M[i][k] / M[k][k];
+        for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+      let s = M[i][n];
+      for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+      x[i] = s / M[i][i];
+    }
+    return x;
+  }
+
+  function render() {
+    const V1 = parseFloat(slV1.value);
+    const R1 = parseFloat(slR1.value); // kOhm -> mS
+    const R2 = parseFloat(slR2.value);
+    const V2 = parseFloat(slV2.value);
+    const RserOhm = parseFloat(slRser.value); // Ohms -> kOhm = RserOhm / 1000
+    const isInd = chkInd.checked;
+    const isPar = chkPar.checked;
+
+    document.getElementById('lblV1').textContent = `${V1.toFixed(1)} V`;
+    document.getElementById('lblR1').textContent = isInd ? `L1 (0 Ω DC)` : `${R1.toFixed(1)} kΩ`;
+    document.getElementById('lblR2').textContent = `${R2.toFixed(1)} kΩ`;
+    document.getElementById('lblV2R').textContent = `V2=${V2.toFixed(1)} V · Rser=${RserOhm.toFixed(2)} Ω`;
+    document.getElementById('lblInd').className = 'toggle-row ' + (isInd ? 'on' : 'off');
+    document.getElementById('lblPar').className = 'toggle-row ' + (isPar ? 'off' : 'on');
+
+    // Units: conductances in mS, voltages in V, currents in mA, branch resistance in kOhm
+    const g1 = isInd ? 0 : 1 / R1;
+    const g2 = 1 / R2;
+    const rserK = RserOhm / 1000.0;
+
+    const names = ['v(n1)', 'v(n2)', 'i(V1)'];
+    if (isInd) names.push('i(L1)');
+    if (isPar) names.push('i(V2)');
+    const n = names.length;
+    const A = Array.from({ length: n }, () => new Array(n).fill(0));
+    const b = new Array(n).fill(0);
+
+    // G block
+    A[0][0] += g1; A[0][1] -= g1;
+    A[1][0] -= g1; A[1][1] += g1 + g2;
+
+    // V1 between n1 and 0: KCL[n1] += i(V1), and v(n1) = V1
+    A[0][2] = 1;
+    A[2][0] = 1;
+    b[2] = V1;
+
+    let idx = 3;
+    let indIdx = -1, parIdx = -1;
+    if (isInd) {
+      indIdx = idx++;
+      // L1 from n1 to n2: KCL[n1]+=iL, KCL[n2]-=iL, v(n1)-v(n2)=0
+      A[0][indIdx] = 1; A[1][indIdx] = -1;
+      A[indIdx][0] = 1; A[indIdx][1] = -1;
+      b[indIdx] = 0;
+    }
+    if (isPar) {
+      parIdx = idx++;
+      // V2 from n1 to 0 with optional Rser: v(n1) - Rser * i(V2) = V2 (Wait: i(V2) enters + at n1 -> v(n1) + rserK*i(V2) = V2 -> Wait: if i(V2) enters + pin from n1, V_internal = V2 = v(n1) - (-i_out)*Rser = v(n1) + i(V2)*Rser? Let's check: if V2 > v(n1), V2 supplies current out of + pin, so i(V2) is NEGATIVE, and v(n1) = V2 + i(V2)*Rser < V2! Yes! v(n1) - (-Rser)*i(V2) = v(n1) + Rser*i(V2) = V2 -> wait: in standard MNA KCL[n1] + i(V2) = 0, and v(n1) + Rser*i(V2)? Wait: if n1 is open, KCL[n1]: i(V1)+i(V2)=0. With V1=6, V2=5, Rser=0.2 Ohm: v(n1)=6V. Current from n1 into V2+ pin is (6-5)/0.2 = +5 A! So i(V2) = +5000 mA! Check equation: v(n1) - Rser*i(V2) = 6 - 0.0002*5000 = 6 - 1 = 5 = V2! YES! Minus sign `-rserK` on diagonal!)
+      A[0][parIdx] = 1;
+      A[parIdx][0] = 1;
+      A[parIdx][parIdx] = -rserK;
+      b[parIdx] = V2;
+    }
+
+    const sol = solveGauss(A, b);
+
+    // Draw Circuit Canvas
+    const ctxC = cvCircuit.getContext('2d');
+    ctxC.clearRect(0, 0, cvCircuit.width, cvCircuit.height);
+    const yTop = 66, yBot = 224, xV1 = 58, xV2 = 142, xN2 = 328;
+
+    ctxC.strokeStyle = '#17324d'; ctxC.lineWidth = 2.1;
+    ctxC.beginPath();
+    ctxC.moveTo(xV1, yTop); ctxC.lineTo(205, yTop);
+    ctxC.moveTo(275, yTop); ctxC.lineTo(xN2, yTop);
+    ctxC.moveTo(xV1, yBot); ctxC.lineTo(xN2 + 20, yBot);
+    ctxC.moveTo(xV1, yTop); ctxC.lineTo(xV1, 122);
+    ctxC.moveTo(xV1, 168); ctxC.lineTo(xV1, yBot);
+    ctxC.stroke();
+
+    // Ground
+    ctxC.beginPath();
+    ctxC.moveTo(210, yBot); ctxC.lineTo(210, yBot + 12);
+    ctxC.moveTo(196, yBot + 12); ctxC.lineTo(224, yBot + 12);
+    ctxC.moveTo(202, yBot + 18); ctxC.lineTo(218, yBot + 18);
+    ctxC.stroke();
+    ctxC.fillStyle = '#425d72'; ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'center';
+    ctxC.fillText('Ground 0 (0 V)', 210, yBot + 34);
+
+    // Source V1
+    ctxC.fillStyle = '#fdf2ec'; ctxC.strokeStyle = '#b65324'; ctxC.lineWidth = 2.4;
+    ctxC.beginPath(); ctxC.arc(xV1, 145, 23, 0, Math.PI * 2); ctxC.fill(); ctxC.stroke();
+    ctxC.fillStyle = '#b65324'; ctxC.font = 'bold 13px sans-serif';
+    ctxC.fillText('+', xV1, 137); ctxC.fillText('−', xV1, 159);
+    ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'right';
+    ctxC.fillText(`V1`, xV1 - 27, 142);
+    ctxC.fillText(`${V1.toFixed(1)}V`, xV1 - 27, 155);
+
+    // SPICE current arrow entering + pin of V1
+    ctxC.strokeStyle = '#b65324'; ctxC.lineWidth = 1.8;
+    ctxC.beginPath();
+    ctxC.moveTo(xV1 + 14, 92); ctxC.lineTo(xV1 + 14, 114);
+    ctxC.moveTo(xV1 + 10, 108); ctxC.lineTo(xV1 + 14, 114); ctxC.lineTo(xV1 + 18, 108);
+    ctxC.stroke();
+    ctxC.textAlign = 'left'; ctxC.font = 'bold 10.5px sans-serif';
+    ctxC.fillText('i(V1)', xV1 + 19, 106);
+
+    // Optional parallel V2
+    if (isPar) {
+      ctxC.strokeStyle = sol ? '#087e83' : '#b42318'; ctxC.lineWidth = 2.1;
+      ctxC.beginPath();
+      ctxC.moveTo(xV2, yTop); ctxC.lineTo(xV2, 122);
+      ctxC.moveTo(xV2, 168); ctxC.lineTo(xV2, yBot);
+      ctxC.stroke();
+      ctxC.fillStyle = sol ? '#edf6f7' : '#fee4e2';
+      ctxC.beginPath(); ctxC.arc(xV2, 145, 22, 0, Math.PI * 2); ctxC.fill(); ctxC.stroke();
+      ctxC.fillStyle = sol ? '#087e83' : '#b42318';
+      ctxC.textAlign = 'center'; ctxC.font = 'bold 12px sans-serif';
+      ctxC.fillText('+', xV2, 138); ctxC.fillText('−', xV2, 158);
+      ctxC.font = 'bold 10.5px sans-serif';
+      ctxC.fillText(`V2=${V2.toFixed(1)}V`, xV2, 186);
+      if (RserOhm > 0) ctxC.fillText(`Rser=${RserOhm.toFixed(2)}Ω`, xV2, 200);
+      else ctxC.fillText('Rser = 0 Ω!', xV2, 200);
+    }
+
+    // Series R1 or DC Inductor L1
+    if (isInd) {
+      ctxC.strokeStyle = '#087e83'; ctxC.lineWidth = 2.5;
+      ctxC.beginPath();
+      for (let k = 0; k < 4; k++) {
+        ctxC.arc(214 + k * 16, yTop, 8, Math.PI, 0, false);
+      }
+      ctxC.stroke();
+      ctxC.fillStyle = '#087e83'; ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'center';
+      ctxC.fillText('L1 (DC Short: V1=V2)', 240, yTop - 15);
+    } else {
+      ctxC.fillStyle = '#ffffff'; ctxC.strokeStyle = '#17324d'; ctxC.lineWidth = 2.1;
+      ctxC.fillRect(205, yTop - 10, 70, 20); ctxC.strokeRect(205, yTop - 10, 70, 20);
+      ctxC.fillStyle = '#17324d'; ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'center';
+      ctxC.fillText(`R1 = ${R1.toFixed(1)}k`, 240, yTop + 4);
+    }
+
+    // Load R2
+    ctxC.strokeStyle = '#17324d'; ctxC.lineWidth = 2.1;
+    ctxC.beginPath();
+    ctxC.moveTo(xN2, yTop); ctxC.lineTo(xN2, 118);
+    ctxC.moveTo(xN2, 172); ctxC.lineTo(xN2, yBot);
+    ctxC.stroke();
+    ctxC.fillStyle = '#ffffff';
+    ctxC.fillRect(xN2 - 12, 118, 24, 54); ctxC.strokeRect(xN2 - 12, 118, 24, 54);
+    ctxC.fillStyle = '#17324d'; ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'center';
+    ctxC.fillText('R2', xN2, 143);
+    ctxC.fillText(`${R2.toFixed(1)}k`, xN2, 157);
+
+    // Node Voltage Badges
+    [[142, 'n1', 0], [xN2, 'n2', 1]].forEach(([nx, lbl, idx]) => {
+      ctxC.fillStyle = '#087e83';
+      ctxC.beginPath(); ctxC.arc(nx, yTop, 5, 0, Math.PI * 2); ctxC.fill();
+      ctxC.fillStyle = sol ? '#edf6f7' : '#fee4e2';
+      ctxC.strokeStyle = sol ? '#087e83' : '#b42318';
+      ctxC.lineWidth = 1.3;
+      ctxC.fillRect(nx - 38, 12, 76, 30); ctxC.strokeRect(nx - 38, 12, 76, 30);
+      ctxC.fillStyle = sol ? '#17324d' : '#b42318';
+      ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'center';
+      ctxC.fillText(sol ? `${lbl}: ${sol[idx].toFixed(2)} V` : `${lbl}: CLASH!`, nx, 31);
+    });
+
+    // Draw Augmented Matrix Canvas
+    const ctxM = cvMatrix.getContext('2d');
+    ctxM.clearRect(0, 0, cvMatrix.width, cvMatrix.height);
+    const ox = 68, oy = 44;
+    const cw = Math.min(112, Math.floor(470 / n));
+    const ch = Math.min(54, Math.floor(215 / n));
+
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72'; ctxM.textAlign = 'center';
+    for (let c = 0; c < n; c++) ctxM.fillText(names[c], ox + c * cw + cw / 2, oy - 10);
+    const rowLbls = ['KCL n1', 'KCL n2', 'Eq V1'];
+    if (isInd) rowLbls.push('Eq L1');
+    if (isPar) rowLbls.push('Eq V2');
+    ctxM.textAlign = 'right';
+    for (let r = 0; r < n; r++) ctxM.fillText(rowLbls[r], ox - 8, oy + r * ch + ch / 2 + 4);
+
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const x = ox + c * cw, y = oy + r * ch;
+        const val = A[r][c];
+        const inG = r < 2 && c < 2;
+        const inD = r >= 2 && c >= 2;
+        const isZeroDiag = inD && r === c && Math.abs(val) < 1e-12;
+        ctxM.fillStyle = inG ? '#edf6f7' : (inD ? (isZeroDiag ? '#fff4e5' : '#f3f5fb') : '#fdf2ec');
+        ctxM.strokeStyle = isZeroDiag ? '#b65324' : '#cbd9e2';
+        ctxM.lineWidth = isZeroDiag ? 2.1 : 1.1;
+        ctxM.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctxM.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+
+        ctxM.textAlign = 'center';
+        ctxM.font = 'bold 13px monospace';
+        if (isZeroDiag) {
+          ctxM.fillStyle = '#b65324';
+          ctxM.fillText('0 (Pivot!)', x + cw / 2, y + ch / 2 + 4);
+        } else if (Math.abs(val) < 1e-12) {
+          ctxM.fillStyle = '#a3b5c4';
+          ctxM.fillText('0', x + cw / 2, y + ch / 2 + 4);
+        } else {
+          ctxM.fillStyle = inG ? '#087e83' : (inD ? '#4d5e91' : '#b65324');
+          const txt = inG ? `${val >= 0 ? '+' : ''}${val.toFixed(2)}` : (inD ? `${val.toFixed(4)}` : (val > 0 ? '+1' : '−1'));
+          ctxM.fillText(txt, x + cw / 2, y + ch / 2 + 4);
+        }
+      }
+    }
+
+    // Partition dashed lines between Node block (0..1) and Branch block (2..n-1)
+    ctxM.save();
+    ctxM.strokeStyle = '#17324d'; ctxM.setLineDash([5, 4]); ctxM.lineWidth = 1.8;
+    ctxM.beginPath();
+    ctxM.moveTo(ox + 2 * cw, oy); ctxM.lineTo(ox + 2 * cw, oy + n * ch);
+    ctxM.moveTo(ox, oy + 2 * ch); ctxM.lineTo(ox + n * cw, oy + 2 * ch);
+    ctxM.stroke();
+    ctxM.restore();
+
+    // Unknown vector [v; i] and RHS [0; E]
+    const mxEnd = ox + n * cw;
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 17px sans-serif'; ctxM.textAlign = 'center';
+    ctxM.fillText('·', mxEnd + 14, oy + (n * ch) / 2 + 5);
+
+    const vx = mxEnd + 26, vw = 104;
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('Solution [v; i]', vx + vw / 2, oy - 10);
+    for (let r = 0; r < n; r++) {
+      const y = oy + r * ch;
+      ctxM.fillStyle = sol ? (r < 2 ? '#ffffff' : '#fdf2ec') : '#fee4e2';
+      ctxM.strokeStyle = sol ? '#cbd9e2' : '#b42318';
+      ctxM.fillRect(vx, y + 2, vw, ch - 4); ctxM.strokeRect(vx, y + 2, vw, ch - 4);
+      ctxM.fillStyle = sol ? (r < 2 ? '#17324d' : '#b65324') : '#b42318';
+      ctxM.font = 'bold 12px monospace';
+      const unit = r < 2 ? 'V' : 'mA';
+      ctxM.fillText(sol ? `${sol[r].toFixed(2)} ${unit}` : 'SINGULAR', vx + vw / 2, y + ch / 2 + 4);
+    }
+
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 17px sans-serif';
+    ctxM.fillText('=', vx + vw + 14, oy + (n * ch) / 2 + 5);
+
+    const bx = vx + vw + 26, bw = 88;
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('RHS [0; E]', bx + bw / 2, oy - 10);
+    for (let r = 0; r < n; r++) {
+      const y = oy + r * ch;
+      ctxM.fillStyle = r < 2 ? '#f8fafc' : '#edf6f7';
+      ctxM.strokeStyle = '#cbd9e2';
+      ctxM.fillRect(bx, y + 2, bw, ch - 4); ctxM.strokeRect(bx, y + 2, bw, ch - 4);
+      ctxM.fillStyle = r < 2 ? '#9bb0bf' : '#087e83';
+      ctxM.font = 'bold 12.5px monospace';
+      ctxM.fillText(r < 2 ? '0 mA' : `${b[r].toFixed(1)} V`, bx + bw / 2, y + ch / 2 + 4);
+    }
+
+    ctxM.fillStyle = sol ? '#425d72' : '#b42318';
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.textAlign = 'left';
+    if (!sol) {
+      ctxM.fillText(`⚠ VOLTAGE LOOP CLASH: Row "Eq V1" says v(n1) = ${V1.toFixed(1)} V while "Eq V2" says v(n1) = ${V2.toFixed(1)} V (identical rows in matrix → Rank Deficient!). Drag Rser > 0 Ω!`, ox, oy + n * ch + 22);
+    } else {
+      ctxM.fillText(`✓ Notice the 0 on the branch diagonal! Because A[i,i]=0 on ideal voltage sources, SpiceSharp's sparse solver MUST pivot rows (Lab 4).`, ox, oy + n * ch + 22);
+    }
+
+    // Meters
+    const boxState = document.getElementById('boxState');
+    if (!sol) {
+      boxState.className = 'meter danger';
+      document.getElementById('mSize').textContent = `${n}×${n} SINGULAR`;
+      document.getElementById('mDetSub').textContent = 'Parallel ideal voltage sources clash!';
+      document.getElementById('mVolts').textContent = 'Contradiction!';
+      document.getElementById('mDropSub').textContent = `${V1.toFixed(1)} V ≠ ${V2.toFixed(1)} V on node n1`;
+      document.getElementById('mBranch').textContent = '∞ Circulating Amps';
+      document.getElementById('mBranchSub').textContent = 'Raise Rser > 0 Ω to fix';
+    } else {
+      boxState.className = 'meter teal';
+      document.getElementById('mSize').textContent = `${n}×${n} Nonsingular`;
+      document.getElementById('mDetSub').textContent = `2 node rows + ${n - 2} branch row(s)`;
+      document.getElementById('mVolts').textContent = `n1=${sol[0].toFixed(2)} · n2=${sol[1].toFixed(2)} V`;
+      document.getElementById('mDropSub').textContent = isInd ? 'DC Inductor forces V(n1) = V(n2)!' : `Drop across R1 = ${(sol[0] - sol[1]).toFixed(2)} V`;
+      let brTxt = `I(V1) = ${sol[2].toFixed(2)} mA`;
+      if (indIdx >= 0) brTxt += ` · I(L1) = ${sol[indIdx].toFixed(2)} mA`;
+      if (parIdx >= 0) brTxt = `I(V1)=${(sol[2]/1000).toFixed(2)}A · I(V2)=${(sol[parIdx]/1000).toFixed(2)}A`;
+      document.getElementById('mBranch').textContent = brTxt;
+      document.getElementById('mBranchSub').textContent = sol[2] <= 0 ? 'Negative I(V1) = V1 delivers power' : 'Positive I(V1) = V1 absorbs current!';
+    }
+  }
+
+  const stories = {
+    vsrc: {
+      V1: 6.0, R1: 1.0, R2: 2.0, V2: 5.0, Rser: 0, ind: false, par: false,
+      note: '<strong>Story 1 — Why "Modified" Nodal Analysis?</strong> Pure nodal analysis divides by <code>R = 0</code> on a voltage source! MNA promotes <code>i(V1)</code> to a 3rd unknown, stamping <code>+1</code> in KCL and appending <code>1·v(n1) = 6.0 V</code>. Notice <code>I(V1) = −2.00 mA</code> (exiting the <code>+</code> terminal)!'
+    },
+    inductor: {
+      V1: 6.0, R1: 1.0, R2: 2.0, V2: 5.0, Rser: 0, ind: true, par: false,
+      note: '<strong>Story 2 — Why Inductors Also Add an MNA Row!</strong> At DC (<code>ω = 0</code>), an inductor has <code>0 Ω</code> impedance — just like a <code>0 V</code> voltage source! SpiceSharp stamps an extra <code>i(L1)</code> branch row enforcing <code>v(n1) − v(n2) = 0 V</code>, solving <code>I(L1) = +3.00 mA</code> cleanly.'
+    },
+    clash: {
+      V1: 6.0, R1: 1.0, R2: 2.0, V2: 5.0, Rser: 0, ind: false, par: true,
+      note: '<strong>Story 3 — Parallel Voltage Source Loop Crash!</strong> Connecting ideal <code>V1 = 6 V</code> and <code>V2 = 5 V</code> in parallel puts two identical rows <code>[1, 0, 0, 0]</code> into the matrix! Even if both were <code>6 V</code>, their individual currents would be <code>∞ − ∞</code> indeterminate (singular matrix!).'
+    },
+    rser: {
+      V1: 6.0, R1: 1.0, R2: 2.0, V2: 5.0, Rser: 0.20, ind: false, par: true,
+      note: '<strong>Story 4 — Real-World Battery Rser Rescue:</strong> Giving <code>V2</code> a realistic <code>Rser = 0.20 Ω</code> stamps <code>−Rser</code> onto its formerly-zero diagonal cell! Now the rows are linearly independent and <code>(6 − 5) / 0.20 Ω = 5.00 A</code> flows from <code>V1</code> into <code>V2</code>.'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slV1.value = s.V1; slR1.value = s.R1; slR2.value = s.R2; slV2.value = s.V2; slRser.value = s.Rser;
+      chkInd.checked = s.ind; chkPar.checked = s.par;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slV1, slR1, slR2, slV2, slRser, chkInd, chkPar].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

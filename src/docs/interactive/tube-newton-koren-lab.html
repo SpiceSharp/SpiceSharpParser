@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 13: Newton-Raphson &amp; Native KorenTriode — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.48rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0; padding: 8px 11px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f7fa; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.03rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 13: Newton-Raphson &amp; Native <code>KorenTriode</code> MNA Stamp</h1>
+      <p>Watch SPICE shoot analytic tangent lines onto the tube load line — and compare 11 behavioral sub-blocks against 1 native C# stamp.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-realtime-tran-lab.html">← Lab 12: Real-Time .TRAN</a>
+      <a class="pill pill-teal" href="../articles/tube-newton-koren-junior-guide.md">Read Lab 13 Guide</a>
+      <a class="pill pill-orange" href="tube-blocking-distortion-lab.html">Lab 14: Blocking Distortion →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="three">1. Cold Start → Converged in 3 Guesses!</button>
+      <button class="btn" data-story="warm">2. Audio Warm-Start (1–2 Iterations!)</button>
+      <button class="btn" data-story="overdrive">3. Hard +3 V Grid Overdrive</button>
+      <button class="btn" data-story="matrix">4. Behavioral Subcircuit vs. Native C# Stamp</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, our native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — shrinking voltage error from <code>82 V → 2.4 V → 4 mV → 0.00 µV</code> in 3 iterations!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>MNA Matrix X-Ray: Native C# vs. Behavioral</h2>
+      <p class="card-sub">Toggle <code>UseCustomComponents()</code> to collapse internal <code>X</code>/<code>E1</code> nodes &amp; 8–11 sub-entities into one 3×3 stamp!</p>
+      <canvas id="cvMatrix" width="410" height="255"></canvas>
+
+      <label class="toggle-row on" id="lblNative">
+        <input type="checkbox" id="chkNative" checked>
+        r.UseCustomComponents(): Native KorenTriode (1 Entity, 3×3 Stamp)
+      </label>
+
+      <table>
+        <thead>
+          <tr><th>Iter #</th><th>Guess Vp (V)</th><th>Tube Ip (mA)</th><th>KCL Error (µA)</th></tr>
+        </thead>
+        <tbody id="iterBody"></tbody>
+      </table>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Live Newton-Raphson Tangent Shooting on ECC83 Plate Curve</h2>
+        <p class="card-sub">Teal = True Koren ECC83 Curve · Dashed Navy = Plate Resistor Load Line · Orange = Newton Tangent Guesses</p>
+        <canvas id="cvNewton" width="750" height="285"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Converged Operating Point</div>
+            <div class="meter-val" id="mOp">162.8 V · 0.87 mA</div>
+            <div class="meter-sub" id="mGmRp">gm = 1.38 mA/V · rp = 71 kΩ</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">Iterations to &lt; 0.1 µV</div>
+            <div class="meter-val" id="mIters">3 iterations</div>
+            <div class="meter-sub" id="mStartSub">From Vp₀ = 245 V</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Math Cost per Iteration</div>
+            <div class="meter-val" id="mCost">1 ElementSet.Add</div>
+            <div class="meter-sub" id="mCostSub">1 Sqrt · 1 Exp · 1 Log · 1 Pow</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Experiment Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Initial Voltage Guess Vp₀</span><span id="lblVp0">245 V</span></div>
+            <div class="ctrl-hint">In .TRAN, warm-starting near Vp[n−1] takes only 1–2 steps!</div>
+            <input type="range" id="slVp0" min="15" max="295" step="1" value="245">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid-to-Cathode Voltage Vgk</span><span id="lblVgk">−1.35 V</span></div>
+            <div class="ctrl-hint">Push above 0 V to test positive-grid overdrive!</div>
+            <input type="range" id="slVgk" min="-3.2" max="3.0" step="0.05" value="-1.35">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Plate Load Resistor RP</span><span id="lblRp">100 kΩ</span></div>
+            <div class="ctrl-hint">Changes load-line slope −1 / RP</div>
+            <input type="range" id="slRp" min="33" max="220" step="1" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Show Up To Newton Step #</span><span id="lblStepMax">All (5)</span></div>
+            <div class="ctrl-hint">Drag 1 → 2 → 3 to step through each tangent shot!</div>
+            <input type="range" id="slStepMax" min="1" max="5" step="1" value="5">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MU = 105.6, EX = 1.356, KG1 = 1381.0, KP = 665.0, KVB = 3288.0, VCT = 0.421, BPLUS = 250.0;
+  const slVp0 = document.getElementById('slVp0');
+  const slVgk = document.getElementById('slVgk');
+  const slRp = document.getElementById('slRp');
+  const slStepMax = document.getElementById('slStepMax');
+  const chkNative = document.getElementById('chkNative');
+  const cvNewton = document.getElementById('cvNewton');
+  const cvMatrix = document.getElementById('cvMatrix');
+
+  function evalEcc83(vpk, vgk) {
+    if (vpk <= 0) return { ip: 0, gm: 0, gp: 1e-12 };
+    const den = KVB + vpk * vpk;
+    const r = 1.0 / Math.sqrt(den);
+    const vgShift = vgk + VCT;
+    const x = KP * (1.0 / MU + vgShift * r);
+    let s, ds;
+    if (x >= 30) { s = x + 9.35762296884e-14; ds = 1.0; }
+    else if (x <= -50) { s = 0; ds = 0; }
+    else { const ex = Math.exp(x); s = Math.log(1 + ex); ds = ex / (1 + ex); }
+    const e1 = (vpk / KP) * s;
+    if (e1 <= 0) return { ip: 0, gm: 0, gp: 1e-12 };
+    const pE1 = Math.pow(e1, EX - 1.0);
+    const ip = (2.0 / KG1) * e1 * pE1;
+    const scale = (2.0 * EX / KG1) * pE1;
+    const dxDvg = KP * r;
+    const dxDvp = -KP * vgShift * vpk * (r / den);
+    const gm = scale * (vpk / KP) * ds * dxDvg;
+    const gp = scale * ((s / KP) + (vpk / KP) * ds * dxDvp) + 1e-12;
+    return { ip, gm, gp };
+  }
+
+  function update() {
+    const vp0 = parseFloat(slVp0.value);
+    const vgk = parseFloat(slVgk.value);
+    const rp = parseFloat(slRp.value) * 1000.0;
+    const stepMax = parseInt(slStepMax.value, 10);
+    const isNative = chkNative.checked;
+
+    document.getElementById('lblVp0').textContent = vp0.toFixed(0) + ' V';
+    document.getElementById('lblVgk').textContent = (vgk >= 0 ? '+' : '') + vgk.toFixed(2) + ' V';
+    document.getElementById('lblRp').textContent = (rp / 1000).toFixed(0) + ' kΩ';
+    document.getElementById('lblStepMax').textContent = stepMax >= 5 ? 'All (5)' : 'Step ' + stepMax;
+
+    const lblN = document.getElementById('lblNative');
+    lblN.className = 'toggle-row ' + (isNative ? 'on' : 'off');
+    lblN.lastChild.textContent = isNative
+      ? ' r.UseCustomComponents(): Native KorenTriode (1 Entity, 3×3 Stamp)'
+      : ' Legacy Behavioral .SUBCKT (8 Entities, Extra X Node + BX Branch)';
+
+    document.getElementById('mCost').textContent = isNative ? '1 ElementSet.Add' : '8 Entity Loads';
+    document.getElementById('mCostSub').textContent = isNative
+      ? '1 Sqrt · 1 Exp · 1 Log · 1 Pow'
+      : '3 AST Auto-Diffs + +2 MNA Rows';
+
+    const history = [];
+    let vp = vp0;
+    let convIter = 5;
+    for (let it = 0; it <= 5; it++) {
+      const st = evalEcc83(vp, vgk);
+      const iLoad = (BPLUS - vp) / rp;
+      const fErr = st.ip - iLoad;
+      history.push({ it, vp, ip: st.ip, iLoad, fErr, gp: st.gp, gm: st.gm });
+      const jac = st.gp + 1.0 / rp;
+      let dv = -fErr / jac;
+      if (Math.abs(dv) > 95) dv = Math.sign(dv) * 95;
+      if (Math.abs(dv) < 1e-7 && convIter === 5 && it > 0) convIter = it;
+      vp = Math.max(0.5, vp + dv);
+    }
+
+    const fin = history[history.length - 1];
+    document.getElementById('mOp').textContent = `${fin.vp.toFixed(1)} V · ${(fin.ip * 1000).toFixed(2)} mA`;
+    document.getElementById('mGmRp').textContent = `gm = ${(fin.gm * 1000).toFixed(2)} mA/V · rp = ${(1 / Math.max(1e-6, fin.gp) / 1000).toFixed(0)} kΩ`;
+    document.getElementById('mIters').textContent = convIter + (convIter === 1 ? ' iteration!' : ' iterations');
+    document.getElementById('mStartSub').textContent = `From Vp₀ = ${vp0.toFixed(0)} V`;
+
+    const tbody = document.getElementById('iterBody');
+    tbody.innerHTML = history.slice(0, stepMax + 1).map(h => {
+      const errUa = Math.abs(h.fErr) * 1e6;
+      return `<tr><td><strong>#${h.it}</strong></td><td>${h.vp.toFixed(4)}</td><td>${(h.ip * 1000).toFixed(4)}</td><td style="color:${errUa < 0.05 ? '#087e83' : '#b65324'};font-weight:700">${errUa < 0.001 ? '< 0.001' : errUa.toFixed(2)}</td></tr>`;
+    }).join('');
+
+    drawNewton(history, vgk, rp, stepMax);
+    drawMatrix(isNative);
+  }
+
+  function drawNewton(history, vgk, rp, stepMax) {
+    const ctx = cvNewton.getContext('2d');
+    const W = cvNewton.width, H = cvNewton.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 50, padR = 18, padT = 16, padB = 30;
+    const vmax = 300.0;
+    const imaxMa = Math.max(3.2, (BPLUS / rp) * 1000 * 1.15, evalEcc83(250, vgk).ip * 1000 * 0.85);
+    const fx = v => padL + (W - padL - padR) * (v / vmax);
+    const fy = ima => H - padB - (H - padT - padB) * (ima / imaxMa);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    for (let v = 0; v <= 300; v += 50) {
+      ctx.beginPath(); ctx.moveTo(fx(v), padT); ctx.lineTo(fx(v), H - padB); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(v + ' V', fx(v), H - 10);
+    }
+    const iStep = imaxMa > 8 ? 2 : 0.5;
+    for (let im = 0; im <= imaxMa; im += iStep) {
+      ctx.beginPath(); ctx.moveTo(padL, fy(im)); ctx.lineTo(W - padR, fy(im)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(im.toFixed(1), padL - 7, fy(im) + 4);
+    }
+
+    // Load line
+    ctx.save(); ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(fx(0), fy((BPLUS / rp) * 1000)); ctx.lineTo(fx(BPLUS), fy(0)); ctx.stroke();
+    ctx.restore();
+
+    // True ECC83 curve
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const v = (i / 150) * vmax;
+      const im = evalEcc83(v, vgk).ip * 1000;
+      i === 0 ? ctx.moveTo(fx(v), fy(im)) : ctx.lineTo(fx(v), fy(im));
+    }
+    ctx.stroke();
+
+    // Newton tangent shots
+    const count = Math.min(stepMax, history.length - 1);
+    for (let k = 0; k < count; k++) {
+      const cur = history[k], nxt = history[k + 1];
+      ctx.save(); ctx.strokeStyle = '#b65324'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(fx(cur.vp), fy(cur.iLoad * 1000)); ctx.lineTo(fx(cur.vp), fy(cur.ip * 1000)); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(fx(cur.vp), fy(cur.ip * 1000)); ctx.lineTo(fx(nxt.vp), fy(nxt.iLoad * 1000)); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#b65324';
+      ctx.beginPath(); ctx.arc(fx(cur.vp), fy(cur.ip * 1000), 4.0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const shown = history[Math.min(stepMax, history.length - 1)];
+    ctx.fillStyle = '#087e83';
+    ctx.beginPath(); ctx.arc(fx(shown.vp), fy(shown.ip * 1000), 6.0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function drawMatrix(isNative) {
+    const ctx = cvMatrix.getContext('2d');
+    const W = cvMatrix.width, H = cvMatrix.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const labels = isNative ? ['P', 'G', 'K'] : ['P', 'G', 'K', 'X_int', 'I_BX'];
+    const n = labels.length;
+    const cell = isNative ? 48 : 34;
+    const x0 = 56, y0 = 44;
+
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(isNative
+      ? 'Native KorenTriode: Compact 3×3 Nodal Stamp'
+      : 'Behavioral Subcircuit: 5×5 (+ Internal X Node & BX Branch!)', 16, 22);
+
+    const stampNative = [
+      ['+gp+jC', '+gm−jC', '−gp−gm'],
+      ['−jCgp',  '+gg+jC', '−gg−jC'],
+      ['−gp',    '−gm−gg', '+Σg']
+    ];
+    const stampBeh = [
+      ['1T+C', '−Cgp', '−1T', '+dIp/dX', '0'],
+      ['−Cgp', 'gg+C', '−gg', '0',       '0'],
+      ['−1T',  '−gg',  '+Σ',  '−dIp/dX', '−1'],
+      ['0',    '0',    '−1',  '0',       '+1'],
+      ['−dX',  '−dX',  '+dX', '+1',      '0']
+    ];
+    const grid = isNative ? stampNative : stampBeh;
+
+    for (let r = 0; r < n; r++) {
+      ctx.fillStyle = r >= 3 ? '#b65324' : '#17324d';
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(labels[r], x0 - 8, y0 + r * cell + cell * 0.62);
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[r], x0 + r * cell + cell / 2, y0 - 7);
+
+      for (let c = 0; c < n; c++) {
+        const val = grid[r][c];
+        const isZero = val === '0';
+        const isExtra = r >= 3 || c >= 3;
+        ctx.fillStyle = isZero ? '#f6f9fb' : (isExtra ? '#fdf2ec' : '#edf6f7');
+        ctx.strokeStyle = isExtra ? '#e7bfa9' : '#b5dce0';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x0 + c * cell, y0 + r * cell, cell - 3, cell - 3);
+        ctx.strokeRect(x0 + c * cell, y0 + r * cell, cell - 3, cell - 3);
+        ctx.fillStyle = isZero ? '#9ab0bf' : (isExtra ? '#b65324' : '#087e83');
+        ctx.font = (isNative ? 'bold 10px' : 'bold 8.8px') + ' sans-serif';
+        ctx.fillText(val, x0 + c * cell + (cell - 3) / 2, y0 + r * cell + cell * 0.58);
+      }
+    }
+
+    const bx = x0 + n * cell + 16;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(isNative ? 'Why 3.1× Faster?' : 'Hidden Overhead:', bx, y0 + 18);
+    ctx.font = '10.8px sans-serif'; ctx.fillStyle = '#425d72';
+    const bullets = isNative
+      ? ['• 0 internal nodes', '• 1 C# method call', '• Cgk/Cgp/Cpk fused', '• 1 ElementSet.Add()']
+      : ['• +2 MNA rows/triode', '• +4 MNA rows/pentode', '• 8 separate Load()s', '• Repeated exp/pow'];
+    bullets.forEach((b, i) => ctx.fillText(b, bx, y0 + 40 + i * 21));
+  }
+
+  const stories = {
+    three: { vp0: 245, vgk: -1.35, rp: 100, step: 5, nat: true,
+      note: '<strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — converging to <code>&lt; 0.001 µA</code> KCL error in 3 iterations!' },
+    warm: { vp0: 165, vgk: -1.35, rp: 100, step: 5, nat: true,
+      note: '<strong>Story 2 — Audio Warm-Start Magic:</strong> At 48 kHz, adjacent audio samples are only <code>20.8 µs</code> apart, so <code>Vp[n−1]</code> (here <code>165 V</code>) is already right next to the answer (<code>162.8 V</code>) — Newton converges in just <strong>1–2 iterations</strong>!' },
+    overdrive: { vp0: 245, vgk: 2.2, rp: 100, step: 5, nat: true,
+      note: '<strong>Story 3 — Hard +2.2 V Positive-Grid Overdrive:</strong> Even when driven deep into positive-grid saturation near the triode knee (<code>Vp ≈ 48 V</code>), our C¹ softplus and exact analytic Jacobian lock onto the load line cleanly in 3–4 steps.' },
+    matrix: { vp0: 245, vgk: -1.35, rp: 100, step: 5, nat: false,
+      note: '<strong>Story 4 — Matrix X-Ray:</strong> Unchecking <code>UseCustomComponents()</code> expands 1 triode into 8 sub-entities and adds internal node <code>X_int</code> + branch <code>I_BX</code>. Checking it fuses everything into one <code>3×3</code> C# stamp!' }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slVp0.value = s.vp0; slVgk.value = s.vgk; slRp.value = s.rp; slStepMax.value = s.step; chkNative.checked = s.nat;
+      document.getElementById('storyNote').innerHTML = s.note;
+      update();
+    });
+  });
+
+  [slVp0, slVgk, slRp, slStepMax, chkNative].forEach(el => el.addEventListener('input', update));
+  update();
+})();
+</script>
+</body>
+</html>

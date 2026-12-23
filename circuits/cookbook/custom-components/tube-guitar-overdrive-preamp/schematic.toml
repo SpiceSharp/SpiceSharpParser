@@ -1,0 +1,519 @@
+version = 1
+
+[schematic]
+netlist = "tube-guitar-overdrive-preamp.cir"
+output = "schematic.svg"
+title = "Classic ECC83 guitar overdrive preamp with cathode-follower FMV tone stack"
+description = "A 280 volt three-stage vacuum-tube guitar preamplifier featuring an ECC83 input stage with 2.2 microfarad bass shelf, an interstage gain divider and 68 kilohm grid stopper driving an ECC83 asymmetric overdrive stage, a direct-coupled 12BH7A cathode follower, and a classic Marshall/Fender passive FMV tone stack."
+subtitle = "ECC83 Input + ECC83 Overdrive + 12BH7A Cathode Follower · Passive FMV Tone Stack"
+
+[theme]
+font_size = 9.5
+unit = 1.9
+line_width = 1.8
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 5]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 5]
+end = [2.6, 5]
+
+[[elements]]
+id = "RG1"
+start = [3.4, 5]
+end = [3.4, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "X1"
+kind = "triode"
+start = [6, 3.5]
+end = [6, 6.5]
+terminals = ["k1", "p1"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP1"
+start = [6, 13]
+end = [6, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK1"
+start = [6, 3.5]
+end = [6, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CK1"
+kind = "capacitor-polarized"
+start = [7.8, 3.5]
+end = [7.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC1"
+start = [6, 6.5]
+end = [9.5, 6.5]
+
+[[elements]]
+id = "RGAIN1"
+start = [9.5, 6.5]
+end = [12.5, 6.5]
+
+[[elements]]
+id = "RGAIN2"
+start = [12.5, 6.5]
+end = [12.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RSTOP2"
+start = [12.5, 6.5]
+end = [15.4, 6.5]
+
+[[elements]]
+id = "X2"
+kind = "triode"
+start = [17, 3.5]
+end = [17, 6.5]
+terminals = ["k2", "p2"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP2"
+start = [17, 13]
+end = [17, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK2"
+start = [17, 3.5]
+end = [17, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CK2"
+kind = "capacitor-polarized"
+start = [18.8, 3.5]
+end = [18.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "X3"
+kind = "triode"
+start = [22, 5]
+end = [22, 8]
+terminals = ["k3", "bplus"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK3"
+start = [22, 5]
+end = [22, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CT"
+start = [24.5, 9]
+end = [29, 9]
+color = "#b65324"
+
+[[elements]]
+id = "RSLOPE"
+start = [24.5, 5]
+end = [27.5, 5]
+color = "#b65324"
+
+[[elements]]
+id = "CB"
+start = [27.5, 5]
+end = [30.5, 5]
+color = "#b65324"
+
+[[elements]]
+id = "CM"
+start = [27.5, 5]
+end = [27.5, 2.2]
+color = "#b65324"
+label = ""
+value = ""
+
+[[elements]]
+id = "RBASS"
+start = [30.5, 5]
+end = [30.5, 2.2]
+color = "#b65324"
+label = ""
+value = ""
+
+[[elements]]
+id = "RMID"
+start = [29, 2.2]
+end = [29, 0]
+color = "#b65324"
+label = ""
+value = ""
+
+[[elements]]
+id = "RTREB1"
+start = [32.8, 9]
+end = [32.8, 7]
+color = "#b65324"
+label = ""
+value = ""
+
+[[elements]]
+id = "RTREB2"
+start = [32.8, 7]
+end = [32.8, 5]
+color = "#b65324"
+label = ""
+value = ""
+
+[[elements]]
+id = "RLOAD"
+start = [35.8, 7]
+end = [35.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VBPLUS"
+start = [38.5, 0]
+end = [38.5, 13]
+terminals = ["0", "bplus"]
+label = ""
+value = ""
+
+[[wires]]
+node = "in1"
+points = [[2.6, 5], [5.1, 5]]
+
+[[wires]]
+node = "k1"
+points = [[6, 3.5], [7.8, 3.5]]
+
+[[wires]]
+node = "g2"
+points = [[15.4, 6.5], [15.4, 5], [16.1, 5]]
+
+[[wires]]
+node = "k2"
+points = [[17, 3.5], [18.8, 3.5]]
+
+[[wires]]
+node = "p2"
+points = [[17, 6.5], [21.1, 6.5]]
+
+[[wires]]
+node = "bplus"
+points = [[22, 8], [22, 13]]
+
+[[wires]]
+node = "bplus"
+points = [[6, 13], [38.5, 13]]
+
+[[wires]]
+node = "k3"
+points = [[22, 5], [24.5, 5], [24.5, 9]]
+
+[[wires]]
+node = "ts_treb"
+points = [[29, 9], [32.8, 9]]
+color = "#b65324"
+
+[[wires]]
+node = "ts_bm"
+points = [[30.5, 5], [32.8, 5]]
+color = "#b65324"
+
+[[wires]]
+node = "ts_mid"
+points = [[27.5, 2.2], [30.5, 2.2]]
+color = "#b65324"
+
+[[wires]]
+node = "out"
+points = [[32.8, 7], [35.8, 7]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [38.5, 0]]
+
+[[junctions]]
+node = "in1"
+at = [3.4, 5]
+
+[[junctions]]
+node = "k1"
+at = [6, 3.5]
+
+[[junctions]]
+node = "p1"
+at = [6, 6.5]
+
+[[junctions]]
+node = "g2a"
+at = [12.5, 6.5]
+
+[[junctions]]
+node = "k2"
+at = [17, 3.5]
+
+[[junctions]]
+node = "p2"
+at = [17, 6.5]
+
+[[junctions]]
+node = "k3"
+at = [22, 5]
+
+[[junctions]]
+node = "k3"
+at = [24.5, 5]
+
+[[junctions]]
+node = "ts_top"
+at = [27.5, 5]
+
+[[junctions]]
+node = "ts_bm"
+at = [30.5, 5]
+
+[[junctions]]
+node = "ts_mid"
+at = [29, 2.2]
+
+[[junctions]]
+node = "out"
+at = [32.8, 7]
+
+[[junctions]]
+node = "bplus"
+at = [17, 13]
+
+[[junctions]]
+node = "bplus"
+at = [22, 13]
+
+[[junctions]]
+node = "0"
+at = [3.4, 0]
+
+[[junctions]]
+node = "0"
+at = [6, 0]
+
+[[junctions]]
+node = "0"
+at = [7.8, 0]
+
+[[junctions]]
+node = "0"
+at = [12.5, 0]
+
+[[junctions]]
+node = "0"
+at = [17, 0]
+
+[[junctions]]
+node = "0"
+at = [18.8, 0]
+
+[[junctions]]
+node = "0"
+at = [22, 0]
+
+[[junctions]]
+node = "0"
+at = [29, 0]
+
+[[junctions]]
+node = "0"
+at = [35.8, 0]
+
+[[node_labels]]
+node = "in1"
+at = [3.4, 5.55]
+
+[[node_labels]]
+node = "p1"
+at = [6.9, 7.1]
+
+[[node_labels]]
+node = "g2"
+at = [15.4, 7.1]
+
+[[node_labels]]
+node = "p2"
+at = [19.0, 7.1]
+
+[[node_labels]]
+node = "k3"
+at = [23.2, 5.55]
+
+[[node_labels]]
+node = "out"
+at = [34.3, 7.55]
+
+[[node_labels]]
+node = "bplus"
+at = [33.5, 13.55]
+text = "+280 V B+"
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [38.5, 0]
+
+[[texts]]
+text = "VIN\n150 mVpk\n1 kHz"
+at = [0.55, 2.5]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "RG1\n1 MΩ"
+at = [3.8, 2.5]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "X1\nECC83"
+at = [6.9, 5.0]
+location = "right"
+size = 8.8
+
+[[texts]]
+text = "RP1 100k"
+at = [6.45, 9.8]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "RK1\n1.5k"
+at = [6.3, 1.7]
+location = "right"
+size = 8.0
+
+[[texts]]
+text = "CK1\n2.2 µF"
+at = [8.2, 1.7]
+location = "right"
+size = 8.0
+
+[[texts]]
+text = "RGAIN2\n110k"
+at = [12.9, 3.0]
+location = "right"
+size = 8.2
+
+[[texts]]
+text = "X2\nECC83"
+at = [17.9, 5.0]
+location = "right"
+size = 8.8
+
+[[texts]]
+text = "RP2 100k"
+at = [17.45, 9.8]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "RK2\n1.5k"
+at = [17.3, 1.7]
+location = "right"
+size = 8.0
+
+[[texts]]
+text = "CK2\n22 µF"
+at = [19.2, 1.7]
+location = "right"
+size = 8.0
+
+[[texts]]
+text = "X3\n12BH7A\n(Follower)"
+at = [22.9, 6.7]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RK3\n100k"
+at = [22.4, 2.3]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "CM\n22 nF"
+at = [27.85, 3.5]
+location = "right"
+size = 8.0
+color = "#b65324"
+
+[[texts]]
+text = "RBASS\n500k"
+at = [30.85, 3.5]
+location = "right"
+size = 8.0
+color = "#b65324"
+
+[[texts]]
+text = "RMID\n3.3k"
+at = [29.4, 1.0]
+location = "right"
+size = 8.0
+color = "#b65324"
+
+[[texts]]
+text = "RTREB1\n125k"
+at = [33.2, 8.1]
+location = "right"
+size = 8.0
+color = "#b65324"
+
+[[texts]]
+text = "RTREB2\n125k"
+at = [33.2, 5.9]
+location = "right"
+size = 8.0
+color = "#b65324"
+
+[[texts]]
+text = "RLOAD\n1 MΩ"
+at = [36.2, 3.3]
+location = "right"
+size = 8.3
+
+[[texts]]
+text = "VBPLUS\n280 V"
+at = [39.3, 6.5]
+location = "right"
+size = 8.8
+
+[[texts]]
+text = "Classic Passive FMV Tone Stack (Mid-Scoop)"
+at = [29.5, -1.2]
+location = "center"
+size = 9
+color = "#b65324"

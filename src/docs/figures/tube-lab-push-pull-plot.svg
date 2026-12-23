@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Lab 2: Push-Pull Class AB1 vs. Class B crossover notch (Twin EL34)</title>
+<desc id="description">Combined push-pull speaker waveforms showing smooth Class AB1 versus Class B crossover notch, plus single-tube versus push-pull H2 cancellation.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 2: Push-Pull Class AB1 vs. Class B crossover notch (Twin EL34)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Two matched EL34 tubes push opposite halves of the wave — canceling even H2 distortion straight to 0%!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Combined Speaker Wave (IA − IB)</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Teal = smooth Class AB1 (−22 V) · Orange = cold Class B (−38 V)</text>
+<path d="M58.00,301.14 L392.00,301.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="305.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−200</text>
+<path d="M58.00,258.69 L392.00,258.69" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="262.69" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−100</text>
+<path d="M58.00,216.24 L392.00,216.24" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="220.24" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,173.80 L392.00,173.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="177.80" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M58.00,131.35 L392.00,131.35" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="135.35" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">200</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M141.50,108.00 L141.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="141.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.25</text>
+<path d="M225.00,108.00 L225.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M308.50,108.00 L308.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="308.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.75</text>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="392.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,108.00 L392.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One cycle (milliseconds at 1 kHz)  ·  Vertical: IA − IB (mA)</text>
+<polyline points="58.00,216.24 60.78,216.23 63.57,216.22 66.35,216.19 69.13,216.12 71.92,215.98 74.70,215.72 77.48,215.23 80.27,214.40 83.05,213.09 85.83,211.22 88.62,208.78 91.40,205.86 94.18,202.58 96.97,199.07 99.75,195.45 102.53,191.81 105.32,188.23 108.10,184.78 110.88,181.50 113.67,178.42 116.45,175.57 119.23,172.99 122.02,170.67 124.80,168.65 127.58,166.93 130.37,165.51 133.15,164.40 135.93,163.60 138.72,163.13 141.50,162.97 144.28,163.13 147.07,163.60 149.85,164.40 152.63,165.51 155.42,166.93 158.20,168.65 160.98,170.67 163.77,172.99 166.55,175.57 169.33,178.42 172.12,181.50 174.90,184.78 177.68,188.23 180.47,191.81 183.25,195.45 186.03,199.07 188.82,202.58 191.60,205.86 194.38,208.78 197.17,211.22 199.95,213.09 202.73,214.40 205.52,215.23 208.30,215.72 211.08,215.98 213.87,216.12 216.65,216.19 219.43,216.22 222.22,216.23 225.00,216.24 227.78,216.26 230.57,216.27 233.35,216.30 236.13,216.37 238.92,216.51 241.70,216.77 244.48,217.26 247.27,218.09 250.05,219.40 252.83,221.27 255.62,223.71 258.40,226.63 261.18,229.91 263.97,233.42 266.75,237.04 269.53,240.68 272.32,244.26 275.10,247.71 277.88,250.99 280.67,254.07 283.45,256.92 286.23,259.50 289.02,261.82 291.80,263.84 294.58,265.56 297.37,266.98 300.15,268.09 302.93,268.89 305.72,269.36 308.50,269.52 311.28,269.36 314.07,268.89 316.85,268.09 319.63,266.98 322.42,265.56 325.20,263.84 327.98,261.82 330.77,259.50 333.55,256.92 336.33,254.07 339.12,250.99 341.90,247.71 344.68,244.26 347.47,240.68 350.25,237.04 353.03,233.42 355.82,229.91 358.60,226.63 361.38,223.71 364.17,221.27 366.95,219.40 369.73,218.09 372.52,217.26 375.30,216.77 378.08,216.51 380.87,216.37 383.65,216.30 386.43,216.27 389.22,216.26 392.00,216.24" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="58.00,216.24 60.78,210.40 63.57,204.66 66.35,199.14 69.13,193.88 71.92,188.92 74.70,184.24 77.48,179.81 80.27,175.60 83.05,171.58 85.83,167.72 88.62,164.03 91.40,160.50 94.18,157.13 96.97,153.93 99.75,150.91 102.53,148.08 105.32,145.44 108.10,143.00 110.88,140.76 113.67,138.72 116.45,136.89 119.23,135.26 122.02,133.83 124.80,132.60 127.58,131.57 130.37,130.73 133.15,130.07 135.93,129.61 138.72,129.33 141.50,129.24 144.28,129.33 147.07,129.61 149.85,130.07 152.63,130.73 155.42,131.57 158.20,132.60 160.98,133.83 163.77,135.26 166.55,136.89 169.33,138.72 172.12,140.76 174.90,143.00 177.68,145.44 180.47,148.08 183.25,150.91 186.03,153.93 188.82,157.13 191.60,160.50 194.38,164.03 197.17,167.72 199.95,171.58 202.73,175.60 205.52,179.81 208.30,184.24 211.08,188.92 213.87,193.88 216.65,199.14 219.43,204.66 222.22,210.40 225.00,216.24 227.78,222.09 230.57,227.83 233.35,233.35 236.13,238.61 238.92,243.57 241.70,248.25 244.48,252.68 247.27,256.89 250.05,260.91 252.83,264.77 255.62,268.46 258.40,271.99 261.18,275.36 263.97,278.56 266.75,281.58 269.53,284.41 272.32,287.05 275.10,289.49 277.88,291.73 280.67,293.77 283.45,295.60 286.23,297.23 289.02,298.66 291.80,299.89 294.58,300.92 297.37,301.76 300.15,302.42 302.93,302.88 305.72,303.16 308.50,303.25 311.28,303.16 314.07,302.88 316.85,302.42 319.63,301.76 322.42,300.92 325.20,299.89 327.98,298.66 330.77,297.23 333.55,295.60 336.33,293.77 339.12,291.73 341.90,289.49 344.68,287.05 347.47,284.41 350.25,281.58 353.03,278.56 355.82,275.36 358.60,271.99 361.38,268.46 364.17,264.77 366.95,260.91 369.73,256.89 372.52,252.68 375.30,248.25 378.08,243.57 380.87,238.61 383.65,233.35 386.43,227.83 389.22,222.09 392.00,216.24" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<text x="141.50" y="119.46" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Class AB1 (smooth!)</text>
+<text x="291.80" y="189.08" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Class B Crossover Notch!</text>
+<path d="M265.08,194.17 L236.36,208.77" stroke="#b65324" stroke-width="1.7"/>
+<polygon points="228.34,212.84897959183672 234.10,204.31 238.63,213.23" fill="#b65324"/>
+<text x="444.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Push-Pull Even-Harmonic Cancellation</text>
+<text x="444.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Single EL34 (orange) vs. Matched Push-Pull output (teal)</text>
+<path d="M444.00,290.00 L772.00,290.00" stroke="#425d72" stroke-width="1.2"/>
+<rect x="462" y="161.3" width="26" height="128.7" rx="3" fill="#b65324" stroke="none"/>
+<rect x="492" y="288.0" width="26" height="2.0" rx="3" fill="#087e83" stroke="none"/>
+<text x="475.00" y="156.30" text-anchor="middle" font-size="9.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">33.4%</text>
+<text x="505.00" y="283.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.00%</text>
+<text x="490.00" y="306.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#425d72">H2 (even)</text>
+<rect x="540" y="274.8" width="26" height="15.2" rx="3" fill="#b65324" stroke="none"/>
+<rect x="570" y="274.8" width="26" height="15.2" rx="3" fill="#087e83" stroke="none"/>
+<text x="553.00" y="269.77" text-anchor="middle" font-size="9.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">4.0%</text>
+<text x="583.00" y="269.77" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">4.0%</text>
+<text x="568.00" y="306.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#425d72">H3 (odd)</text>
+<rect x="618" y="270.1" width="26" height="19.9" rx="3" fill="#b65324" stroke="none"/>
+<rect x="648" y="288.0" width="26" height="2.0" rx="3" fill="#087e83" stroke="none"/>
+<text x="631.00" y="265.07" text-anchor="middle" font-size="9.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">5.2%</text>
+<text x="661.00" y="283.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.00%</text>
+<text x="646.00" y="306.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#425d72">H4 (even)</text>
+<rect x="696" y="286.1" width="26" height="3.9" rx="3" fill="#b65324" stroke="none"/>
+<rect x="726" y="286.1" width="26" height="3.9" rx="3" fill="#087e83" stroke="none"/>
+<text x="709.00" y="281.08" text-anchor="middle" font-size="9.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1.0%</text>
+<text x="739.00" y="281.08" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1.0%</text>
+<text x="724.00" y="306.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#425d72">H5 (odd)</text>
+<rect x="444" y="318" width="330" height="42" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="609.00" y="335.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Subtracting (IA − IB) erases H2 &amp; H4 to 0.00%!</text>
+<text x="609.00" y="350.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Only odd harmonics (H3) remain — unless the two tubes mismatch.</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

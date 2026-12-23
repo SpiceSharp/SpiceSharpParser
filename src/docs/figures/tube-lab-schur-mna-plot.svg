@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</title>
+<desc id="description">Full MNA matrix size versus reduced nonlinear tube port count across four real tube amplifiers on the left, and live 48 kHz real-time SPICE .TRAN CPU load on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">Pre-inverting all linear R/C/L/pot stamps once collapses 20–38 MNA equations onto just M = 2..12 tube ports!</text>
+<text x="50.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Full MNA Size (N) vs. Tube Ports (M)</text>
+<text x="50.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Dense LU costs O(N³) — shrinking 34 → 10 is ~39× fewer ops!</text>
+<text x="154.00" y="138.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">ECC83 Clean</text>
+<rect x="162" y="126" width="70.0" height="12" rx="3" fill="#b65324" stroke="none"/>
+<text x="238.00" y="136.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">N=14</text>
+<rect x="162" y="140" width="10.0" height="12" rx="3" fill="#087e83" stroke="none"/>
+<text x="178.00" y="150.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">M=2 ports</text>
+<text x="154.00" y="180.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">Tweed Champ 6V6</text>
+<rect x="162" y="168" width="110.0" height="12" rx="3" fill="#b65324" stroke="none"/>
+<text x="278.00" y="178.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">N=22</text>
+<rect x="162" y="182" width="25.0" height="12" rx="3" fill="#087e83" stroke="none"/>
+<text x="193.00" y="192.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">M=5 ports</text>
+<text x="154.00" y="222.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">3-Tube Crunch</text>
+<rect x="162" y="210" width="140.0" height="12" rx="3" fill="#b65324" stroke="none"/>
+<text x="308.00" y="220.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">N=28</text>
+<rect x="162" y="224" width="30.0" height="12" rx="3" fill="#087e83" stroke="none"/>
+<text x="198.00" y="234.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">M=6 ports</text>
+<text x="154.00" y="264.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">KT88 Ultra-Lin</text>
+<rect x="162" y="252" width="170.0" height="12" rx="3" fill="#b65324" stroke="none"/>
+<text x="338.00" y="262.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">N=34</text>
+<rect x="162" y="266" width="50.0" height="12" rx="3" fill="#087e83" stroke="none"/>
+<text x="218.00" y="276.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">M=10 ports</text>
+<text x="154.00" y="306.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">5-Tube Blackface</text>
+<rect x="162" y="294" width="190.0" height="12" rx="3" fill="#b65324" stroke="none"/>
+<text x="358.00" y="304.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">N=38</text>
+<rect x="162" y="308" width="60.0" height="12" rx="3" fill="#087e83" stroke="none"/>
+<text x="228.00" y="318.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">M=12 ports</text>
+<text x="438.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Live 48 kHz Full .TRAN CPU Load (Release)</text>
+<text x="438.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">89–126 dB identical to SpiceSharp · 6 µs live knob updates!</text>
+<text x="544.00" y="138.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">ECC83 Clean</text>
+<rect x="552" y="127" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="127" width="7.6" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="565.65" y="138.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1.7% (57.7× real-time)</text>
+<text x="544.00" y="166.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">300B SET HiFi</text>
+<rect x="552" y="155" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="155" width="9.9" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="567.90" y="166.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2.2% (46.3× real-time)</text>
+<text x="544.00" y="194.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">ECC88 SRPP OTL</text>
+<rect x="552" y="183" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="183" width="16.6" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="574.65" y="194.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">3.7% (26.9× real-time)</text>
+<text x="544.00" y="222.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">Tweed Champ 6V6</text>
+<rect x="552" y="211" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="211" width="33.8" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="591.75" y="222.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">7.5% (13.3× real-time)</text>
+<text x="544.00" y="250.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">EL34 Push-Pull</text>
+<rect x="552" y="239" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="239" width="34.6" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="592.65" y="250.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">7.7% (13.0× real-time)</text>
+<text x="544.00" y="278.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">3-Tube Crunch</text>
+<rect x="552" y="267" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="267" width="50.4" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="608.40" y="278.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">11.2% (8.9× real-time)</text>
+<text x="544.00" y="306.00" text-anchor="end" font-size="9.8" font-weight="700" fill="#17324d">KT88 Ultra-Lin</text>
+<rect x="552" y="295" width="180.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="552" y="295" width="55.8" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="613.80" y="306.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">12.4% (8.1× real-time)</text>
+<rect x="438" y="327" width="338" height="32" rx="6" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="607.00" y="347.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">Turn any Gain/EQ knob live → A⁻¹ re-projects in ~6 µs (0 glitches!)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

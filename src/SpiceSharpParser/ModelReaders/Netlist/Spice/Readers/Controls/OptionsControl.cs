@@ -120,6 +120,18 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Controls
                                         UseIc = config.UseIc ?? false,
                                     };
                                     break;
+
+                                case "fixedtrap":
+                                case "fixedtrapezoidal":
+                                    context.SimulationConfiguration.TransientConfiguration.Type = typeof(FixedTrapezoidal);
+                                    context.SimulationConfiguration.TimeParametersFactory = (config) => new FixedTrapezoidal()
+                                    {
+                                        StartTime = config.Start ?? 0.0,
+                                        StopTime = config.Final ?? 0.0,
+                                        Step = config.Step ?? 0.0,
+                                        UseIc = config.UseIc ?? false,
+                                    };
+                                    break;
                             }
 
                             break;

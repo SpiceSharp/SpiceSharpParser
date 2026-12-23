@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 5: Linearizing a curved device into G_eq (Matrix) + I_eq (RHS)</title>
+<desc id="description">Shockley diode curve I(V) linearized at guess V_k into tangent slope G_eq and y-intercept current source I_eq on the left, and the equivalent linear circuit stamp on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 5: Linearizing a curved device into G_eq (Matrix) + I_eq (RHS)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Matrices only solve straight lines — so at guess V_k, SPICE replaces I(V) with tangent G_eq·V + I_eq!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Tangent Line:  I(V) ≈ G_eq · V + I_eq</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">At V_k = 0.68 V:  I_k = 0.61 mA,  Slope G_eq = 18.3 mS</text>
+<path d="M58.00,301.14 L396.00,301.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="305.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−10</text>
+<path d="M58.00,264.00 L396.00,264.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="268.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−5</text>
+<path d="M58.00,226.86 L396.00,226.86" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="230.86" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,189.71 L396.00,189.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="193.71" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M58.00,152.57 L396.00,152.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="156.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M58.00,115.43 L396.00,115.43" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="119.43" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M142.50,108.00 L142.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="142.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.2</text>
+<path d="M227.00,108.00 L227.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="227.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.4</text>
+<path d="M311.50,108.00 L311.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="311.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.6</text>
+<path d="M396.00,108.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="396.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0.8</text>
+<path d="M58.00,108.00 L396.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M396.00,108.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="227.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Diode Voltage V_d (V)  ·  Current (mA)</text>
+<polyline points="58.00,226.86 60.82,226.86 63.63,226.86 66.45,226.86 69.27,226.86 72.08,226.86 74.90,226.86 77.72,226.86 80.53,226.86 83.35,226.86 86.17,226.86 88.98,226.86 91.80,226.86 94.62,226.86 97.43,226.86 100.25,226.86 103.07,226.86 105.88,226.86 108.70,226.86 111.52,226.86 114.33,226.86 117.15,226.86 119.97,226.86 122.78,226.86 125.60,226.86 128.42,226.86 131.23,226.86 134.05,226.86 136.87,226.86 139.68,226.86 142.50,226.86 145.32,226.86 148.13,226.86 150.95,226.86 153.77,226.86 156.58,226.86 159.40,226.86 162.22,226.86 165.03,226.86 167.85,226.86 170.67,226.86 173.48,226.86 176.30,226.86 179.12,226.86 181.93,226.86 184.75,226.86 187.57,226.86 190.38,226.86 193.20,226.86 196.02,226.86 198.83,226.86 201.65,226.86 204.47,226.86 207.28,226.86 210.10,226.86 212.92,226.86 215.73,226.86 218.55,226.86 221.37,226.86 224.18,226.86 227.00,226.86 229.82,226.86 232.63,226.86 235.45,226.86 238.27,226.85 241.08,226.85 243.90,226.85 246.72,226.85 249.53,226.85 252.35,226.85 255.17,226.85 257.98,226.85 260.80,226.85 263.62,226.84 266.43,226.84 269.25,226.84 272.07,226.83 274.88,226.83 277.70,226.82 280.52,226.81 283.33,226.80 286.15,226.79 288.97,226.77 291.78,226.75 294.60,226.73 297.42,226.70 300.23,226.67 303.05,226.62 305.87,226.57 308.68,226.51 311.50,226.44 314.32,226.34 317.13,226.23 319.95,226.09 322.77,225.92 325.58,225.72 328.40,225.47 331.22,225.17 334.03,224.80 336.85,224.34 339.67,223.79 342.48,223.12 345.30,222.30 348.12,221.30 350.93,220.08 353.75,218.59 356.57,216.78 359.38,214.56 362.20,211.87 365.02,208.58 367.83,204.57 370.65,199.67 373.47,193.71 376.28,186.44 379.10,177.57 381.92,166.75 384.73,153.56 387.55,137.48 390.37,117.86 391.53,108.00" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<polyline points="227.00,260.29 387.55,208.73" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="345.30" cy="222.30" r="5.00" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="336.85" y="205.96" text-anchor="end" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">(V_k=0.68V, I_k=0.6mA)</text>
+<text x="235.45" y="290.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Tangent I_tan(V) = G_eq·V + (-11.8 mA)</text>
+<text x="438.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">2. Why Nonlinear Devices Stamp Both Y and RHS!</text>
+<text x="438.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">I_eq = I(V_k) − G_eq·V_k is NOT zero whenever I(V) is curved!</text>
+<rect x="438" y="118" width="338" height="102" rx="8" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="607.00" y="140.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">In Matrix Y  (4-Corner Conductance Stamp):</text>
+<text x="607.00" y="164.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">Y[pos, pos] += +G_eq        Y[pos, neg] += −G_eq</text>
+<text x="607.00" y="184.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">Y[neg, pos] += −G_eq        Y[neg, neg] += +G_eq</text>
+<text x="607.00" y="206.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">(For a linear resistor, I_eq = 0 — only Y is stamped!)</text>
+<rect x="438" y="232" width="338" height="122" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="607.00" y="254.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">In Right-Hand Side b  (Offset Current Stamp):</text>
+<text x="607.00" y="278.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">RHS[pos]  +=  −I_eq   =   −(I(V_k) − G_eq · V_k)</text>
+<text x="607.00" y="298.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">RHS[neg]  +=  +I_eq   =   +(I(V_k) − G_eq · V_k)</text>
+<text x="607.00" y="324.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">Sign check: KCL moves known current +I_eq leaving 'pos'</text>
+<text x="607.00" y="340.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">to the right-hand side of Y·v = b, flipping its sign to −I_eq!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

@@ -221,6 +221,51 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     Expected("upper_3db", 35e3, 65e3),
                     Expected("speaker_pp", 9.5, 11.0),
                     Expected("speaker_avg", -0.060, 0.060));
+
+                yield return CookbookCaseWithFourier(
+                    "custom-components",
+                    "tube-riaa-phono-preamp",
+                    "tube-riaa-phono-preamp.cir",
+                    true,
+                    new FourierExpectation(0.0, 0.1),
+                    Expected("stage1_plate_bias", 165.0, 188.0),
+                    Expected("stage1_cathode_bias", 1.30, 1.55),
+                    Expected("stage1_plate_current", 0.85e-3, 1.05e-3),
+                    Expected("stage2_plate_bias", 165.0, 188.0),
+                    Expected("stage2_cathode_bias", 1.30, 1.55),
+                    Expected("stage2_plate_current", 0.85e-3, 1.05e-3),
+                    Expected("gain_20hz", 770.0, 850.0),
+                    Expected("gain_50hz", 590.0, 655.0),
+                    Expected("gain_100hz", 380.0, 420.0),
+                    Expected("gain_500hz", 112.0, 127.0),
+                    Expected("gain_1khz", 82.0, 95.0),
+                    Expected("gain_2122hz", 60.0, 68.0),
+                    Expected("gain_10khz", 17.5, 19.6),
+                    Expected("gain_20khz", 8.8, 10.0),
+                    Expected("out_pp", 0.84, 0.92),
+                    Expected("out_avg", -0.020, 0.020));
+
+                yield return CookbookCaseWithFourier(
+                    "custom-components",
+                    "tube-guitar-overdrive-preamp",
+                    "tube-guitar-overdrive-preamp.cir",
+                    true,
+                    new FourierExpectation(28.0, 44.0),
+                    Expected("stage1_plate_bias", 172.0, 195.0),
+                    Expected("stage1_cathode_bias", 1.35, 1.60),
+                    Expected("stage2_plate_bias", 172.0, 195.0),
+                    Expected("stage2_cathode_bias", 1.35, 1.60),
+                    Expected("follower_cathode_bias", 178.0, 198.0),
+                    Expected("follower_current", 1.70e-3, 2.05e-3),
+                    Expected("gain_100hz", 380.0, 440.0),
+                    Expected("gain_500hz", 170.0, 205.0),
+                    Expected("gain_1khz", 158.0, 192.0),
+                    Expected("gain_4khz", 290.0, 345.0),
+                    Expected("gain_10khz", 230.0, 280.0),
+                    Expected("out_pp", 32.0, 40.0),
+                    Expected("out_pos_peak", 18.0, 23.0),
+                    Expected("out_neg_peak", -18.0, -13.0),
+                    Expected("grid2_pos_peak", 1.45, 1.60));
             }
         }
 

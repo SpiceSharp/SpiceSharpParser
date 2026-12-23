@@ -13,16 +13,14 @@ namespace SpiceSharpParser.CustomComponents
     /// </summary>
     internal sealed class LTspiceADeviceExpander
     {
-        private readonly DigitalSubcircuitLibrary _digital;
-        private readonly DigitalSubcircuitLibrary _zeroDelayDigital;
-        private readonly AnalogSubcircuitLibrary _analog;
+        private readonly Lazy<DigitalSubcircuitLibrary> _digital =
+            new Lazy<DigitalSubcircuitLibrary>(() => DigitalSubcircuitLibrary.LoadBuiltIn());
 
-        public LTspiceADeviceExpander()
-        {
-            _digital = DigitalSubcircuitLibrary.LoadBuiltIn();
-            _zeroDelayDigital = DigitalSubcircuitLibrary.LoadADeviceZeroDelay();
-            _analog = AnalogSubcircuitLibrary.LoadBuiltIn();
-        }
+        private readonly Lazy<DigitalSubcircuitLibrary> _zeroDelayDigital =
+            new Lazy<DigitalSubcircuitLibrary>(() => DigitalSubcircuitLibrary.LoadADeviceZeroDelay());
+
+        private readonly Lazy<AnalogSubcircuitLibrary> _analog =
+            new Lazy<AnalogSubcircuitLibrary>(() => AnalogSubcircuitLibrary.LoadBuiltIn());
 
         public bool TryExpand(
             IReadingContext context,
@@ -64,12 +62,12 @@ namespace SpiceSharpParser.CustomComponents
                 mappedParameters);
 
             string subcircuitName = definition.SubcircuitName;
-            DigitalSubcircuitLibrary digitalLibrary = _digital;
+            bool useZeroDelay = false;
             if (definition.ZeroDelaySubcircuitName != null
                 && UsesZeroDelay(mappedParameters))
             {
                 subcircuitName = definition.ZeroDelaySubcircuitName;
-                digitalLibrary = _zeroDelayDigital;
+                useZeroDelay = true;
                 mappedParameters.Remove("TPD");
             }
 
@@ -85,6 +83,9 @@ namespace SpiceSharpParser.CustomComponents
 
             if (definition.LibraryKind == ADeviceLibraryKind.Digital)
             {
+                DigitalSubcircuitLibrary digitalLibrary = useZeroDelay
+                    ? _zeroDelayDigital.Value
+                    : _digital.Value;
                 digitalLibrary.Library.AddInstance(
                     context.ContextEntities,
                     subcircuitName,
@@ -94,7 +95,7 @@ namespace SpiceSharpParser.CustomComponents
             }
             else
             {
-                _analog.Library.AddInstance(
+                _analog.Value.Library.AddInstance(
                     context.ContextEntities,
                     subcircuitName,
                     portableInstanceName,

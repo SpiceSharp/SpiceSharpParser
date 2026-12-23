@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 15: Oversampling (1× / 2× / 4×) &amp; Nyquist Aliasing Fizz — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.48rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-audio { background: var(--orange-soft); border-color: #e7bfa9; color: var(--orange); font-weight: 700; }
+  .btn-audio:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .os-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 15: Oversampling (<code>1×</code> / <code>2×</code> / <code>4×</code>) &amp; Nyquist Harmonic Aliasing</h1>
+      <p>See and hear why overdriven tube harmonics above 24 kHz bounce backward as out-of-tune fizz — and how 4× (192 kHz) cures it.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-blocking-distortion-lab.html">← Lab 14: Blocking Distortion</a>
+      <a class="pill pill-teal" href="../articles/tube-aliasing-oversampling-junior-guide.md">Read Lab 15 Guide</a>
+      <a class="pill pill-orange" href="tube-schur-mna-lab.html">Lab 16: Schur MNA Trick →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="fizz1x">1. High Guitar Bend @ 1× (48 kHz Fizz!)</button>
+      <button class="btn" data-story="clean2x">2. Switch to 2× Hi-Res (96 kHz)</button>
+      <button class="btn" data-story="ultra4x">3. Switch to 4× Ultra (192 kHz Pure Silk!)</button>
+      <button class="btn" data-story="lowbass">4. Low 110 Hz Bass Note (Naturally Clean)</button>
+      <button class="btn btn-audio" id="btnHearSweep">🔊 Hear High Bend Sweep (Current OS)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — The Nyquist Mirror Wall:</strong> Drag the note pitch slider slowly upward! Watch the true teal harmonics move <em>right</em> while the red/orange aliased harmonics bounce off <code>24 kHz</code> and move <em>backward to the left</em> — creating metallic siren tones that aren't even in musical key!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Nyquist Folding Mirror Diagram</h2>
+      <p class="card-sub">Harmonics past <code>f_Nyquist = fs / 2</code> fold back into your <code>0–20 kHz</code> hearing zone unless filtered before downsampling!</p>
+      <canvas id="cvMirror" width="390" height="220"></canvas>
+
+      <div class="os-btns">
+        <button class="btn active" data-os="1">1× (48 kHz)</button>
+        <button class="btn" data-os="2">2× (96 kHz)</button>
+        <button class="btn" data-os="4">4× (192 kHz)</button>
+      </div>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">SPICE Nyquist Wall</div>
+          <div class="meter-val" id="mNyq">24.0 kHz</div>
+          <div class="meter-sub" id="mStepDt">dt = 20.83 µs</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Audible Alias Fizz (&lt;20k)</div>
+          <div class="meter-val" id="mAliasDb">−26.4 dBc</div>
+          <div class="meter-sub" id="mAliasHint">Clearly audible metallic fizz!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">First Folded Harmonic</div>
+          <div class="meter-val" id="mFirstH">H7 (25.9k → 22.1k)</div>
+          <div class="meter-sub" id="mInBandH">H8 folds to 18.4 kHz!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">3-Tube Crunch CPU Load</div>
+          <div class="meter-val" id="mCpu">11.2% CPU</div>
+          <div class="meter-sub" id="mCpuSub">Measured in TubeAudioStudio</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Audible Spectrum (0 – 24 kHz): True Tube Harmonics vs. Folded Aliases</h2>
+        <p class="card-sub">Teal Stems = True Musical Harmonics (<code>n × f₀</code>) · Orange Stems = Out-of-Tune Aliased Ghosts!</p>
+        <canvas id="cvSpec" width="760" height="270"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Note Pitch &amp; Tube Drive Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Note Fundamental Pitch f₀</span><span id="lblPitch">3,700 Hz</span></div>
+            <div class="ctrl-hint">Slide slowly to watch orange alias ghosts move BACKWARD!</div>
+            <input type="range" id="slPitch" min="220" max="5500" step="20" value="3700">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>ECC83 Overdrive Gain</span><span id="lblGain">3.2 Vpk</span></div>
+            <div class="ctrl-hint">Harder clipping creates taller H7–H15 harmonics</div>
+            <input type="range" id="slGain" min="0.4" max="5.0" step="0.1" value="3.2">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slPitch = document.getElementById('slPitch');
+  const slGain = document.getElementById('slGain');
+  const cvSpec = document.getElementById('cvSpec');
+  const cvMirror = document.getElementById('cvMirror');
+  let osFactor = 1;
+
+  function triodeIp(vgk) {
+    const x = 665 * (1 / 105.6 + (vgk + 0.421) / Math.sqrt(3288 + 160 * 160));
+    const sp = x >= 30 ? x : (x <= -45 ? 0 : Math.log(1 + Math.exp(x)));
+    return (2 / 1381) * Math.pow((160 / 665) * sp, 1.356);
+  }
+
+  function computeHarmonics(drive) {
+    const N = 512;
+    const w = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      let vg = -1.32 + drive * Math.sin(2 * Math.PI * i / N);
+      if (vg > 0) vg = vg * 0.32; // grid conduction compression
+      w[i] = triodeIp(vg);
+    }
+    const mags = [];
+    for (let h = 1; h <= 22; h++) {
+      let re = 0, im = 0;
+      for (let i = 0; i < N; i++) {
+        const ang = 2 * Math.PI * h * i / N;
+        re += w[i] * Math.cos(ang);
+        im -= w[i] * Math.sin(ang);
+      }
+      mags.push(Math.hypot(re, im));
+    }
+    return mags;
+  }
+
+  function update() {
+    const f0 = parseFloat(slPitch.value);
+    const drive = parseFloat(slGain.value);
+    const fs = 48000 * osFactor;
+    const nyq = fs / 2;
+
+    document.getElementById('lblPitch').textContent = f0.toLocaleString() + ' Hz';
+    document.getElementById('lblGain').textContent = drive.toFixed(1) + ' Vpk';
+    document.getElementById('mNyq').textContent = (nyq / 1000).toFixed(1) + ' kHz';
+    document.getElementById('mStepDt').textContent = `dt = ${(1e6 / fs).toFixed(2)} µs (${osFactor}× OS)`;
+
+    const cpuMap = { 1: '11.2% CPU', 2: '19.4% CPU', 4: '35.8% CPU' };
+    document.getElementById('mCpu').textContent = cpuMap[osFactor];
+
+    const mags = computeHarmonics(drive);
+    const h1 = Math.max(1e-9, mags[0]);
+
+    const stems = [];
+    let aliasEnergy = 0;
+    let firstFold = null;
+    for (let idx = 0; idx < mags.length; idx++) {
+      const h = idx + 1;
+      const fTrue = h * f0;
+      let rel = mags[idx] / h1;
+
+      // At oversampled rate fs, anti-alias low-pass before 48 kHz decimation attenuates frequencies > 22 kHz BEFORE folding into 24 kHz!
+      let fMod = fTrue % fs;
+      let fInOs = fMod > nyq ? (fs - fMod) : fMod;
+      const isAlias = fTrue > 24000;
+
+      if (osFactor > 1 && fTrue > nyq) {
+        // Folded inside oversampled Nyquist first; if still > 22 kHz, anti-alias FIR kills it!
+        if (fInOs > 21500) rel *= 0.002;
+      } else if (osFactor > 1 && fTrue > 21500 && fTrue <= nyq) {
+        // Cleanly removed by 24 kHz decimation anti-alias filter!
+        continue;
+      }
+
+      if (fInOs <= 24000) {
+        const db = 20 * Math.log10(Math.max(1e-5, rel));
+        if (db > -78) {
+          stems.push({ h, fTrue, fShow: fInOs, db, isAlias });
+          if (isAlias && fInOs <= 20000) {
+            aliasEnergy += rel * rel;
+            if (!firstFold) firstFold = `H${h} (${(fTrue / 1000).toFixed(1)}k → ${(fInOs / 1000).toFixed(1)}k)`;
+          }
+        }
+      }
+    }
+
+    const aliasDb = aliasEnergy > 0 ? Math.max(-85, 10 * Math.log10(aliasEnergy)) : -85;
+    document.getElementById('mAliasDb').textContent = aliasDb <= -80 ? '< −80 dBc' : aliasDb.toFixed(1) + ' dBc';
+    document.getElementById('mAliasHint').textContent = aliasDb > -40 ? 'Audible metallic fizz!' : (aliasDb > -60 ? 'Very faint' : 'Crystal-clean analog tone!');
+    document.getElementById('mFirstH').textContent = firstFold || 'None < 20 kHz!';
+    document.getElementById('mInBandH').textContent = firstFold ? 'Moves opposite to pitch!' : 'All harmonics clean!';
+
+    drawSpec(stems);
+    drawMirror(nyq, f0);
+  }
+
+  function drawSpec(stems) {
+    const ctx = cvSpec.getContext('2d');
+    const W = cvSpec.width, H = cvSpec.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 48, padR = 18, padT = 18, padB = 30;
+    const fx = f => padL + (W - padL - padR) * (f / 24000);
+    const fy = db => H - padB - (H - padT - padB) * ((db + 75) / 78);
+
+    ctx.fillStyle = '#f3f7fa';
+    ctx.fillRect(fx(20000), padT, fx(24000) - fx(20000), H - padT - padB);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [0, 5000, 10000, 15000, 20000, 24000].forEach(f => {
+      ctx.beginPath(); ctx.moveTo(fx(f), padT); ctx.lineTo(fx(f), H - padB); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText((f / 1000) + ' kHz', fx(f), H - 10);
+    });
+    [-60, -40, -20, 0].forEach(db => {
+      ctx.beginPath(); ctx.moveTo(padL, fy(db)); ctx.lineTo(W - padR, fy(db)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(db + ' dB', padL - 6, fy(db) + 4);
+    });
+
+    stems.forEach(s => {
+      const x = fx(s.fShow), y = fy(s.db);
+      ctx.strokeStyle = s.isAlias ? '#b65324' : '#087e83';
+      ctx.lineWidth = s.isAlias ? 2.6 : 3.4;
+      ctx.beginPath(); ctx.moveTo(x, H - padB); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = s.isAlias ? '#b65324' : '#087e83';
+      ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(s.isAlias ? `H${s.h}↩` : `H${s.h}`, x, y - 7);
+    });
+  }
+
+  function drawMirror(nyq, f0) {
+    const ctx = cvMirror.getContext('2d');
+    const W = cvMirror.width, H = cvMirror.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 18, padR = 18, maxF = 100000;
+    const fx = f => padL + (W - padL - padR) * (Math.min(maxF, f) / maxF);
+
+    // Audible 0..20k zone
+    ctx.fillStyle = '#edf6f7'; ctx.fillRect(fx(0), 28, fx(20000) - fx(0), 152);
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Human Ears (0–20k)', fx(0) + 4, 44);
+
+    // Nyquist mirror wall
+    const xNyq = fx(nyq);
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xNyq, 24); ctx.lineTo(xNyq, 184); ctx.stroke();
+    ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = nyq > 70000 ? 'right' : 'left';
+    ctx.fillText(`Nyquist Mirror (${(nyq / 1000).toFixed(0)} kHz)`, nyq > 70000 ? xNyq - 6 : xNyq + 6, 65);
+
+    // Show H9 trajectory arrow hitting wall or safely below wall
+    const fH9 = Math.min(95000, 9 * f0);
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fx(f0), 115); ctx.lineTo(fx(Math.min(fH9, nyq)), 115); ctx.stroke();
+    if (fH9 > nyq) {
+      const fFold = Math.max(0, 2 * nyq - fH9);
+      ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(xNyq, 115); ctx.lineTo(fx(fFold), 148); ctx.stroke();
+      ctx.fillStyle = '#b65324'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`H9 bounces back to ${(fFold / 1000).toFixed(1)} kHz!`, 22, 170);
+    } else {
+      ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`H9 (${(fH9 / 1000).toFixed(1)} kHz) stays below Nyquist — 0 bounce!`, 22, 170);
+    }
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, 184); ctx.lineTo(W - padR, 184); ctx.stroke();
+    [0, 24, 48, 96].forEach(k => {
+      ctx.fillStyle = '#425d72'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(k + 'k', fx(k * 1000), 200);
+    });
+  }
+
+  document.getElementById('btnHearSweep').addEventListener('click', () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const actx = new AudioCtx();
+    const sr = 48000;
+    const dur = 1.1;
+    const buf = actx.createBuffer(1, Math.floor(sr * dur), sr);
+    const data = buf.getChannelData(0);
+    const drive = parseFloat(slGain.value);
+    let phase = 0, lp1 = 0, lp2 = 0;
+    const os = osFactor;
+
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sr;
+      const f = 1400 + 2600 * (t / dur); // pitch bend 1.4 kHz -> 4.0 kHz!
+      let acc = 0;
+      for (let sub = 0; sub < os; sub++) {
+        phase += (2 * Math.PI * f) / (sr * os);
+        let vg = -1.32 + drive * Math.sin(phase);
+        if (vg > 0) vg *= 0.32;
+        const y = (triodeIp(vg) - 0.00085) * 320;
+        // Two-pole anti-alias filter at ~16 kHz in oversampled domain
+        const alpha = 1 - Math.exp(-2 * Math.PI * 16000 / (sr * os));
+        lp1 += alpha * (y - lp1);
+        lp2 += alpha * (lp1 - lp2);
+        acc += os === 1 ? y : lp2;
+      }
+      const env = Math.min(1, t / 0.03) * Math.min(1, (dur - t) / 0.06);
+      data[i] = (acc / os) * 0.22 * env;
+    }
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.connect(actx.destination); src.start();
+    src.onended = () => actx.close();
+  });
+
+  document.querySelectorAll('[data-os]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-os]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      osFactor = parseInt(btn.dataset.os, 10);
+      update();
+    });
+  });
+
+  const stories = {
+    fizz1x: { f: 3700, g: 3.2, os: 1,
+      note: '<strong>Story 1 — High Guitar Bend @ 1× (48 kHz):</strong> Click <strong>🔊 Hear High Bend Sweep</strong>! As the note bends up, listen for the weird descending "laser siren" undertone — those are orange aliased harmonics bouncing backward off 24 kHz!' },
+    clean2x: { f: 3700, g: 3.2, os: 2,
+      note: '<strong>Story 2 — 2× Hi-Res (96 kHz):</strong> Moving Nyquist out to <code>48 kHz</code> + anti-alias filtering drops audible fizz by <code>&gt; 23 dB</code>! That\'s why <code>TubeAudioStudio</code> defaults to <code>Auto (2× 96 kHz)</code>.' },
+    ultra4x: { f: 3700, g: 3.2, os: 4,
+      note: '<strong>Story 3 — 4× Ultra (192 kHz):</strong> Click <strong>🔊 Hear High Bend Sweep</strong> again! With Nyquist at <code>96 kHz</code>, the descending siren fizz vanishes completely — pure, sweet analog tube bend!' },
+    lowbass: { f: 330, g: 3.2, os: 1,
+      note: '<strong>Story 4 — Lower Guitar Notes (330 Hz):</strong> Even <code>H20</code> is only <code>6.6 kHz</code> — well below <code>24 kHz</code>, so low riffs are naturally clean even at <code>1× (48 kHz)</code>!' }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slPitch.value = s.f; slGain.value = s.g; osFactor = s.os;
+      document.querySelectorAll('[data-os]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.os, 10) === osFactor));
+      document.getElementById('storyNote').innerHTML = s.note;
+      update();
+    });
+  });
+
+  [slPitch, slGain].forEach(el => el.addEventListener('input', update));
+  update();
+})();
+</script>
+</body>
+</html>

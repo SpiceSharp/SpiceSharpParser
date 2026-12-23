@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</title>
+<desc id="description">ECC83 plate curve and 100 kOhm load line showing Newton tangent iterations converging in 3 guesses on the left, and behavioral subcircuit versus native C# Koren component comparison on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Analytic partial derivatives (gm &amp; gp) shoot a tangent straight onto the load line — converging to &lt; 1 µV in 3 steps!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Newton Tangent Shooting (ECC83, Vgk = −1.5 V)</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Start at Vp = 240 V → tangent hits 100 kΩ load line!</text>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,276.00 L392.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="280.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M58.00,236.00 L392.00,236.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="240.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,196.00 L392.00,196.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="200.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1.5</text>
+<path d="M58.00,156.00 L392.00,156.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="160.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M58.00,116.00 L392.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2.5</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M122.23,108.00 L122.23,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="122.23" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">50</text>
+<path d="M186.46,108.00 L186.46,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="186.46" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M250.69,108.00 L250.69,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="250.69" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">150</text>
+<path d="M314.92,108.00 L314.92,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="314.92" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">200</text>
+<path d="M379.15,108.00 L379.15,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="379.15" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">250</text>
+<path d="M58.00,108.00 L392.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Plate Voltage Vpk (V)  ·  Vertical: Ip (mA)</text>
+<polyline points="58.00,316.00 60.57,316.00 63.14,316.00 65.71,316.00 68.28,316.00 70.85,316.00 73.42,316.00 75.98,316.00 78.55,316.00 81.12,316.00 83.69,316.00 86.26,316.00 88.83,316.00 91.40,316.00 93.97,316.00 96.54,316.00 99.11,316.00 101.68,316.00 104.25,315.99 106.82,315.99 109.38,315.99 111.95,315.98 114.52,315.98 117.09,315.97 119.66,315.96 122.23,315.95 124.80,315.94 127.37,315.92 129.94,315.89 132.51,315.86 135.08,315.83 137.65,315.78 140.22,315.72 142.78,315.66 145.35,315.57 147.92,315.47 150.49,315.35 153.06,315.21 155.63,315.04 158.20,314.85 160.77,314.63 163.34,314.37 165.91,314.08 168.48,313.76 171.05,313.39 173.62,312.97 176.18,312.52 178.75,312.01 181.32,311.46 183.89,310.86 186.46,310.21 189.03,309.50 191.60,308.74 194.17,307.93 196.74,307.06 199.31,306.14 201.88,305.17 204.45,304.14 207.02,303.06 209.58,301.93 212.15,300.74 214.72,299.50 217.29,298.22 219.86,296.88 222.43,295.49 225.00,294.05 227.57,292.57 230.14,291.04 232.71,289.46 235.28,287.84 237.85,286.17 240.42,284.46 242.98,282.71 245.55,280.92 248.12,279.09 250.69,277.22 253.26,275.30 255.83,273.36 258.40,271.37 260.97,269.35 263.54,267.29 266.11,265.19 268.68,263.06 271.25,260.90 273.82,258.71 276.38,256.48 278.95,254.22 281.52,251.93 284.09,249.60 286.66,247.25 289.23,244.87 291.80,242.46 294.37,240.02 296.94,237.55 299.51,235.06 302.08,232.54 304.65,229.99 307.22,227.41 309.78,224.81 312.35,222.18 314.92,219.53 317.49,216.85 320.06,214.15 322.63,211.43 325.20,208.68 327.77,205.91 330.34,203.11 332.91,200.29 335.48,197.45 338.05,194.59 340.62,191.70 343.18,188.80 345.75,185.87 348.32,182.92 350.89,179.95 353.46,176.96 356.03,173.95 358.60,170.92 361.17,167.87 363.74,164.80 366.31,161.71 368.88,158.60 371.45,155.47 374.02,152.33 376.58,149.16 379.15,145.98 381.72,142.78 384.29,139.56 386.86,136.32 389.43,133.07 392.00,129.79" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<polyline points="58.00,116.00 379.15,316.00" fill="none" stroke="#4d5e91" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="366.31,308.00 366.31,161.71" fill="none" stroke="#b65324" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="366.31,161.71 286.32,258.19" fill="none" stroke="#b65324" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="366.31" cy="161.71" r="3.60" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<polyline points="286.32,258.19 286.32,247.56" fill="none" stroke="#b65324" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="286.32,247.56 279.43,253.90" fill="none" stroke="#b65324" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="286.32" cy="247.56" r="3.60" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<polyline points="279.43,253.90 279.43,253.79" fill="none" stroke="#b65324" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="279.43,253.79 279.36,253.85" fill="none" stroke="#b65324" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="279.43" cy="253.79" r="3.60" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="279.36" cy="253.85" r="5.20" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="363.74" y="144.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Guess 0: 240 V</text>
+<text x="271.66" y="236.25" text-anchor="end" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Converged: 172.3 V, 0.78 mA</text>
+<text x="111.95" y="138.40" text-anchor="start" font-size="9.3" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100 kΩ Load Line</text>
+<text x="440.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Behavioral .SUBCKT vs. Native C# Component</text>
+<text x="440.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Fusing Koren math + CGK/CGP/CPK into 1 C# class (Fix #3)</text>
+<text x="440.00" y="132.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#17324d">Circuit Entities per Pentode (EL34 / KT88)</text>
+<rect x="528" y="143" width="198.0" height="20" rx="4" fill="#b65324" stroke="none"/>
+<text x="520.00" y="157.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#b65324">Behavioral</text>
+<text x="732.00" y="157.00" text-anchor="start" font-size="10.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">11 entities</text>
+<rect x="528" y="170" width="18.0" height="20" rx="4" fill="#087e83" stroke="none"/>
+<text x="520.00" y="184.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#087e83">Native C#</text>
+<text x="553.00" y="184.00" text-anchor="start" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1 KorenPentode (0 internal nodes!)</text>
+<text x="440.00" y="219.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#17324d">4-Tube KT88 Amp: 100 ms @ 48 kHz Pure SpiceSharp</text>
+<rect x="528" y="230" width="198.0" height="20" rx="4" fill="#b65324" stroke="none"/>
+<text x="520.00" y="244.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#b65324">Behavioral</text>
+<text x="732.00" y="244.00" text-anchor="start" font-size="10.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">116.7 ms</text>
+<rect x="528" y="257" width="63.5" height="20" rx="4" fill="#087e83" stroke="none"/>
+<text x="520.00" y="271.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#087e83">Native C#</text>
+<text x="598.00" y="271.00" text-anchor="start" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">37.4 ms (3.1× faster = 2.7× RT!)</text>
+<rect x="440" y="297" width="336" height="61" rx="7" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="608.00" y="315.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#17324d">Newton Error Shrinks Quadratically Each Step:</text>
+<text x="608.00" y="332.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Iter 0: 67.7 V  →  Iter 1: 5.42 V  →  Iter 2: 55.88 mV  →  Iter 3: &lt; 1 µV!</text>
+<text x="608.00" y="348.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">1 Sqrt + 1 Exp + 1 Log + 1 Pow + 1 ElementSet.Add() per tube</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

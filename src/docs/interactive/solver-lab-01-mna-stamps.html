@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 1: MNA Stamps &amp; Kirchhoff's Node Ledger — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.active-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
+  .chip-bar span { font-size: 0.77rem; font-weight: 700; color: var(--muted); }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0 4px; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f7fa; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 1: MNA Stamps &amp; Kirchhoff's Node Ledger (<code>Y · v = b</code>)</h1>
+      <p>Click any resistor or current source to watch its 4-corner conductance stamp land inside the matrix — or cut ground to trigger a singular floating island!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 13 Solver Labs</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-01-mna-stamps-junior-guide.md">Read Lab 1 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-02-voltage-branch-mna.html">Lab 2: Voltage Branches →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="ladder">1. Balanced 3-Node Resistor Ladder</button>
+      <button class="btn" data-story="stampR2">2. Spotlight R2's 4-Corner Stamp (+g, −g, −g, +g)</button>
+      <button class="btn" data-story="floating">3. Break It! Cut Ground → Floating Island (det = 0)</button>
+      <button class="btn" data-story="gmin">4. SPICE Gmin Rescue (1 µS Leak to Ground)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Every Row Is Kirchhoff's Current Law (KCL):</strong> SPICE never solves circuits with "series/parallel resistor rules." Instead, every component drops its local conductance <code>g = 1/R</code> into up to 4 cells of <code>Y · v = b</code>. Row 1 balances Node 1, Row 2 balances Node 2, Row 3 balances Node 3!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Interactive 3-Node Ladder Schematic</h2>
+      <p class="card-sub">Spotlight a single device below to see exactly which matrix cells its <code>IBiasingBehavior.Load()</code> touches!</p>
+      <canvas id="cvSchem" width="425" height="275"></canvas>
+
+      <div class="chip-bar">
+        <span>Spotlight Stamp:</span>
+        <button class="btn active" data-focus="ALL">All Combined</button>
+        <button class="btn" data-focus="I1">I1</button>
+        <button class="btn" data-focus="R1">R1 (1→0)</button>
+        <button class="btn" data-focus="R2">R2 (1↔2)</button>
+        <button class="btn" data-focus="R3">R3 (2↔3)</button>
+        <button class="btn" data-focus="R4">R4 (3→0)</button>
+      </div>
+
+      <label class="toggle-row off" id="lblFloat">
+        <input type="checkbox" id="chkFloat">
+        Break It: Cut Both Ground Resistors (R1 &amp; R4 Open → Floating Island!)
+      </label>
+      <label class="toggle-row on" id="lblGmin" style="margin-top:4px;">
+        <input type="checkbox" id="chkGmin">
+        SPICE Gmin Rescue: Add 1 µS Diagonal Conductance From Every Node to Ground
+      </label>
+
+      <table>
+        <thead>
+          <tr><th>Node</th><th>Solved V(n)</th><th>Currents Leaving Node</th><th>KCL Net Error</th></tr>
+        </thead>
+        <tbody id="kclBody"></tbody>
+      </table>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Live Nodal Matrix Equation: <code>Y (mS) · v (V) = b (mA)</code></h2>
+        <p class="card-sub">Ground (Node <code>0</code>) is strictly <code>0 V</code>, so its row &amp; column are omitted! Notice how floating resistors stamp 4 symmetric corners.</p>
+        <canvas id="cvMatrix" width="745" height="275"></canvas>
+        <div class="meters">
+          <div class="meter teal" id="boxStatus">
+            <div class="meter-lbl">Matrix Status &amp; det(Y)</div>
+            <div class="meter-val" id="mDet">det = 0.500 mS³</div>
+            <div class="meter-sub" id="mSym">Symmetric Positive-Definite (Y = Yᵀ)</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">Solved Node Voltages</div>
+            <div class="meter-val" id="mVolts">6.00 · 4.00 · 2.00 V</div>
+            <div class="meter-sub" id="mDrops">Drops: R2 = 2.00 V · R3 = 2.00 V</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Power Balance Check</div>
+            <div class="meter-val" id="mPower">60.00 mW = 60.00 mW</div>
+            <div class="meter-sub" id="mPowerSub">P(I1 supplied) = Σ I²R dissipated</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Component Conductance &amp; Source Sliders</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Source Current I1 (0 → n1)</span><span id="lblI1">10.0 mA</span></div>
+            <div class="ctrl-hint">Stamps +I1 into RHS vector b[1]</div>
+            <input type="range" id="slI1" min="1" max="25" step="0.5" value="10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Shunt R1 (n1 → 0)</span><span id="lblR1">1.0 kΩ (1.00 mS)</span></div>
+            <div class="ctrl-hint">Grounded resistor: stamps ONLY Y[1,1] += g1!</div>
+            <input type="range" id="slR1" min="0.5" max="10" step="0.5" value="1.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Bridge R2 (n1 ↔ n2)</span><span id="lblR2">2.0 kΩ (0.50 mS)</span></div>
+            <div class="ctrl-hint">Floating: stamps +g2 on [1,1],[2,2] and −g2 on [1,2],[2,1]</div>
+            <input type="range" id="slR2" min="0.5" max="10" step="0.5" value="2.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Bridge R3 (n2 ↔ n3)</span><span id="lblR3">2.0 kΩ (0.50 mS)</span></div>
+            <div class="ctrl-hint">Floating: stamps +g3 on [2,2],[3,3] and −g3 on [2,3],[3,2]</div>
+            <input type="range" id="slR3" min="0.5" max="10" step="0.5" value="2.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Load R4 (n3 → 0)</span><span id="lblR4">1.0 kΩ (1.00 mS)</span></div>
+            <div class="ctrl-hint">Grounded resistor: stamps ONLY Y[3,3] += g4!</div>
+            <input type="range" id="slR4" min="0.5" max="10" step="0.5" value="1.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Why 4 Corners Sum to Zero?</span><span>Row Sum = g_shunt</span></div>
+            <div class="ctrl-hint">Every amp leaving n1 through R2 (+g2·v1−g2·v2) enters n2 (−g2·v1+g2·v2). Charge is conserved!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvSchem = document.getElementById('cvSchem');
+  const cvMatrix = document.getElementById('cvMatrix');
+  const slI1 = document.getElementById('slI1');
+  const slR1 = document.getElementById('slR1');
+  const slR2 = document.getElementById('slR2');
+  const slR3 = document.getElementById('slR3');
+  const slR4 = document.getElementById('slR4');
+  const chkFloat = document.getElementById('chkFloat');
+  const chkGmin = document.getElementById('chkGmin');
+  let focusPart = 'ALL';
+
+  function solve3x3(A, b) {
+    const det =
+      A[0][0] * (A[1][1]*A[2][2] - A[1][2]*A[2][1]) -
+      A[0][1] * (A[1][0]*A[2][2] - A[1][2]*A[2][0]) +
+      A[0][2] * (A[1][0]*A[2][1] - A[1][1]*A[2][0]);
+    if (Math.abs(det) < 1e-12) return { det: 0, v: null };
+    const M = [
+      [A[0][0], A[0][1], A[0][2], b[0]],
+      [A[1][0], A[1][1], A[1][2], b[1]],
+      [A[2][0], A[2][1], A[2][2], b[2]]
+    ];
+    for (let k = 0; k < 3; k++) {
+      let piv = k;
+      for (let i = k + 1; i < 3; i++) if (Math.abs(M[i][k]) > Math.abs(M[piv][k])) piv = i;
+      const tmp = M[k]; M[k] = M[piv]; M[piv] = tmp;
+      for (let i = k + 1; i < 3; i++) {
+        const f = M[i][k] / M[k][k];
+        for (let j = k; j < 4; j++) M[i][j] -= f * M[k][j];
+      }
+    }
+    const v = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+      let s = M[i][3];
+      for (let j = i + 1; j < 3; j++) s -= M[i][j] * v[j];
+      v[i] = s / M[i][i];
+    }
+    return { det, v };
+  }
+
+  function drawResistorH(ctx, x1, x2, y, label, valStr, highlight, open) {
+    ctx.save();
+    const mid = (x1 + x2) / 2;
+    ctx.strokeStyle = highlight ? '#b65324' : '#17324d';
+    ctx.lineWidth = highlight ? 3.2 : 2.1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y); ctx.lineTo(mid - 22, y);
+    if (open) {
+      ctx.moveTo(mid + 22, y); ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.fillStyle = '#b42318';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OPEN', mid, y + 4);
+    } else {
+      ctx.strokeRect(mid - 22, y - 9, 44, 18);
+      ctx.moveTo(mid + 22, y); ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.fillStyle = highlight ? '#fdf2ec' : '#ffffff';
+      ctx.fillRect(mid - 21, y - 8, 42, 16);
+      ctx.strokeRect(mid - 22, y - 9, 44, 18);
+      ctx.fillStyle = highlight ? '#b65324' : '#17324d';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, mid, y + 4);
+      ctx.fillStyle = '#425d72';
+      ctx.font = '10.5px sans-serif';
+      ctx.fillText(valStr, mid, y - 14);
+    }
+    ctx.restore();
+  }
+
+  function drawResistorV(ctx, x, y1, y2, label, valStr, highlight, open) {
+    ctx.save();
+    const mid = (y1 + y2) / 2;
+    ctx.strokeStyle = open ? '#c8d6df' : (highlight ? '#b65324' : '#17324d');
+    ctx.lineWidth = highlight ? 3.2 : 2.1;
+    if (open) ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, y1); ctx.lineTo(x, mid - 22);
+    ctx.moveTo(x, mid + 22); ctx.lineTo(x, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (open) {
+      ctx.fillStyle = '#b42318';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CUT ✂', x, mid + 4);
+    } else {
+      ctx.fillStyle = highlight ? '#fdf2ec' : '#ffffff';
+      ctx.fillRect(x - 11, mid - 22, 22, 44);
+      ctx.strokeRect(x - 11, mid - 22, 22, 44);
+      ctx.fillStyle = highlight ? '#b65324' : '#17324d';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, mid + 4);
+      ctx.fillStyle = '#425d72';
+      ctx.font = '10.5px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(valStr, x + 15, mid + 4);
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    const I1 = parseFloat(slI1.value); // mA
+    const R1 = parseFloat(slR1.value); // kOhm -> g in mS = 1/R
+    const R2 = parseFloat(slR2.value);
+    const R3 = parseFloat(slR3.value);
+    const R4 = parseFloat(slR4.value);
+    const isFloat = chkFloat.checked;
+    const useGmin = chkGmin.checked;
+    const gmin = useGmin ? 0.001 : 0.0; // 1 uS = 0.001 mS so voltage stays readable
+
+    const g1 = isFloat ? 0 : 1 / R1;
+    const g2 = 1 / R2;
+    const g3 = 1 / R3;
+    const g4 = isFloat ? 0 : 1 / R4;
+
+    document.getElementById('lblI1').textContent = `${I1.toFixed(1)} mA`;
+    document.getElementById('lblR1').textContent = isFloat ? `OPEN (0 mS)` : `${R1.toFixed(1)} kΩ (${g1.toFixed(2)} mS)`;
+    document.getElementById('lblR2').textContent = `${R2.toFixed(1)} kΩ (${g2.toFixed(2)} mS)`;
+    document.getElementById('lblR3').textContent = `${R3.toFixed(1)} kΩ (${g3.toFixed(2)} mS)`;
+    document.getElementById('lblR4').textContent = isFloat ? `OPEN (0 mS)` : `${R4.toFixed(1)} kΩ (${g4.toFixed(2)} mS)`;
+
+    document.getElementById('lblFloat').className = 'toggle-row ' + (isFloat ? 'off' : 'on');
+    document.getElementById('lblGmin').className = 'toggle-row ' + (useGmin ? 'on' : 'off');
+
+    const Y = [
+      [g1 + g2 + gmin, -g2, 0],
+      [-g2, g2 + g3 + gmin, -g3],
+      [0, -g3, g3 + g4 + gmin]
+    ];
+    const b = [I1, 0, 0];
+    const sol = solve3x3(Y, b);
+
+    // Highlight mask for spotlighted component
+    const hlY = [[false,false,false],[false,false,false],[false,false,false]];
+    const hlB = [false, false, false];
+    if (focusPart === 'I1') hlB[0] = true;
+    if (focusPart === 'R1') hlY[0][0] = true;
+    if (focusPart === 'R2') { hlY[0][0] = hlY[0][1] = hlY[1][0] = hlY[1][1] = true; }
+    if (focusPart === 'R3') { hlY[1][1] = hlY[1][2] = hlY[2][1] = hlY[2][2] = true; }
+    if (focusPart === 'R4') hlY[2][2] = true;
+
+    // Draw Schematic
+    const ctxS = cvSchem.getContext('2d');
+    ctxS.clearRect(0, 0, cvSchem.width, cvSchem.height);
+    const yTop = 74, yBot = 216;
+    const xI = 48, x1 = 132, x2 = 250, x3 = 368;
+
+    // Wires
+    ctxS.strokeStyle = '#17324d'; ctxS.lineWidth = 2.1;
+    ctxS.beginPath();
+    ctxS.moveTo(xI, yTop); ctxS.lineTo(x1, yTop);
+    ctxS.moveTo(xI, yBot); ctxS.lineTo(x3 + 22, yBot);
+    ctxS.moveTo(xI, yTop); ctxS.lineTo(xI, 122);
+    ctxS.moveTo(xI, 166); ctxS.lineTo(xI, yBot);
+    ctxS.stroke();
+
+    // Ground symbol
+    const gx = 250;
+    ctxS.beginPath();
+    ctxS.moveTo(gx, yBot); ctxS.lineTo(gx, yBot + 14);
+    ctxS.moveTo(gx - 16, yBot + 14); ctxS.lineTo(gx + 16, yBot + 14);
+    ctxS.moveTo(gx - 10, yBot + 20); ctxS.lineTo(gx + 10, yBot + 20);
+    ctxS.moveTo(gx - 4, yBot + 26); ctxS.lineTo(gx + 4, yBot + 26);
+    ctxS.stroke();
+    ctxS.fillStyle = '#425d72'; ctxS.font = 'bold 11px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText('Ground Node 0 (0.00 V)', gx, yBot + 42);
+
+    // Current source I1
+    const hlI1 = focusPart === 'I1';
+    ctxS.fillStyle = hlI1 ? '#fdf2ec' : '#edf6f7';
+    ctxS.strokeStyle = hlI1 ? '#b65324' : '#087e83';
+    ctxS.lineWidth = hlI1 ? 3 : 2.2;
+    ctxS.beginPath(); ctxS.arc(xI, 144, 22, 0, Math.PI * 2); ctxS.fill(); ctxS.stroke();
+    ctxS.beginPath();
+    ctxS.moveTo(xI, 156); ctxS.lineTo(xI, 132);
+    ctxS.moveTo(xI - 6, 139); ctxS.lineTo(xI, 132); ctxS.lineTo(xI + 6, 139);
+    ctxS.stroke();
+    ctxS.fillStyle = hlI1 ? '#b65324' : '#087e83';
+    ctxS.font = 'bold 11px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText(`I1`, xI - 32, 141);
+    ctxS.fillText(`${I1.toFixed(1)}mA`, xI - 32, 154);
+
+    // Resistors
+    drawResistorV(ctxS, x1, yTop, yBot, 'R1', `${R1.toFixed(1)}k`, focusPart === 'R1', isFloat);
+    drawResistorH(ctxS, x1, x2, yTop, 'R2', `${R2.toFixed(1)}k`, focusPart === 'R2', false);
+    drawResistorH(ctxS, x2, x3, yTop, 'R3', `${R3.toFixed(1)}k`, focusPart === 'R3', false);
+    drawResistorV(ctxS, x3, yTop, yBot, 'R4', `${R4.toFixed(1)}k`, focusPart === 'R4', isFloat);
+
+    // Gmin dashed leaks if active
+    if (useGmin) {
+      ctxS.save();
+      ctxS.strokeStyle = '#087e83'; ctxS.setLineDash([3, 3]); ctxS.lineWidth = 1.5;
+      [x1 + 26, x2, x3 - 26].forEach((xg) => {
+        ctxS.beginPath(); ctxS.moveTo(xg, yTop); ctxS.lineTo(xg, yBot); ctxS.stroke();
+      });
+      ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 10px sans-serif';
+      ctxS.fillText('+Gmin (1 µS)', x2 + 34, 152);
+      ctxS.restore();
+    }
+
+    // Node badges
+    const nodes = [
+      { x: x1, name: 'n1', idx: 0 },
+      { x: x2, name: 'n2', idx: 1 },
+      { x: x3, name: 'n3', idx: 2 }
+    ];
+    nodes.forEach(nd => {
+      ctxS.fillStyle = '#087e83';
+      ctxS.beginPath(); ctxS.arc(nd.x, yTop, 5.5, 0, Math.PI * 2); ctxS.fill();
+      const vTxt = sol.v ? `${sol.v[nd.idx].toFixed(2)} V` : 'NaN (Float!)';
+      ctxS.fillStyle = sol.v ? '#edf6f7' : '#fee4e2';
+      ctxS.strokeStyle = sol.v ? '#087e83' : '#b42318';
+      ctxS.lineWidth = 1.3;
+      ctxS.fillRect(nd.x - 36, 14, 72, 34);
+      ctxS.strokeRect(nd.x - 36, 14, 72, 34);
+      ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 11px sans-serif'; ctxS.textAlign = 'center';
+      ctxS.fillText(`Node ${nd.name}`, nd.x, 28);
+      ctxS.fillStyle = sol.v ? '#087e83' : '#b42318'; ctxS.font = 'bold 11.5px sans-serif';
+      ctxS.fillText(vTxt, nd.x, 42);
+    });
+
+    // Draw Matrix Equation Y * v = b
+    const ctxM = cvMatrix.getContext('2d');
+    ctxM.clearRect(0, 0, cvMatrix.width, cvMatrix.height);
+    const ox = 66, oy = 52, cw = 126, ch = 60;
+
+    // Column & row headers
+    const colNames = ['Col 1: v(n1)', 'Col 2: v(n2)', 'Col 3: v(n3)'];
+    const rowNames = ['KCL n1', 'KCL n2', 'KCL n3'];
+    ctxM.font = 'bold 12px sans-serif'; ctxM.fillStyle = '#425d72'; ctxM.textAlign = 'center';
+    for (let c = 0; c < 3; c++) ctxM.fillText(colNames[c], ox + c * cw + cw / 2, oy - 12);
+    ctxM.textAlign = 'right';
+    for (let r = 0; r < 3; r++) ctxM.fillText(rowNames[r], ox - 10, oy + r * ch + ch / 2 + 4);
+
+    // Symbolic formulas for single or combined view
+    const symGrid = [
+      [
+        (isFloat ? '' : 'g1 + ') + 'g2' + (useGmin ? ' + Gmin' : ''),
+        '−g2',
+        '0'
+      ],
+      [
+        '−g2',
+        'g2 + g3' + (useGmin ? ' + Gmin' : ''),
+        '−g3'
+      ],
+      [
+        '0',
+        '−g3',
+        'g3' + (isFloat ? '' : ' + g4') + (useGmin ? ' + Gmin' : '')
+      ]
+    ];
+
+    // Single-component contribution matrix when spotlighting
+    function partVal(r, c) {
+      if (focusPart === 'ALL') return Y[r][c];
+      if (focusPart === 'R1') return (r===0 && c===0) ? g1 : 0;
+      if (focusPart === 'R2') {
+        if ((r===0 && c===0) || (r===1 && c===1)) return g2;
+        if ((r===0 && c===1) || (r===1 && c===0)) return -g2;
+        return 0;
+      }
+      if (focusPart === 'R3') {
+        if ((r===1 && c===1) || (r===2 && c===2)) return g3;
+        if ((r===1 && c===2) || (r===2 && c===1)) return -g3;
+        return 0;
+      }
+      if (focusPart === 'R4') return (r===2 && c===2) ? g4 : 0;
+      return 0;
+    }
+
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const x = ox + c * cw, y = oy + r * ch;
+        const val = focusPart === 'ALL' ? Y[r][c] : partVal(r, c);
+        const isHl = hlY[r][c];
+        const isZero = Math.abs(val) < 1e-9;
+        ctxM.fillStyle = isHl ? '#fdf2ec' : (isZero ? '#f8fafc' : (r === c ? '#edf6f7' : '#f3f5fb'));
+        ctxM.strokeStyle = isHl ? '#b65324' : '#cbd9e2';
+        ctxM.lineWidth = isHl ? 2.6 : 1.2;
+        ctxM.fillRect(x + 3, y + 3, cw - 6, ch - 6);
+        ctxM.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
+
+        ctxM.textAlign = 'center';
+        ctxM.fillStyle = isHl ? '#b65324' : (isZero ? '#9bb0bf' : (r === c ? '#087e83' : '#4d5e91'));
+        ctxM.font = 'bold 14.5px monospace';
+        const vDisp = (val >= 0 && !isZero ? '+' : '') + val.toFixed(3);
+        ctxM.fillText(isZero ? '0' : `${vDisp} mS`, x + cw / 2, y + 26);
+
+        ctxM.font = '11px sans-serif';
+        ctxM.fillStyle = '#526b7f';
+        const sym = focusPart === 'ALL' ? symGrid[r][c] : (isHl ? `${focusPart} stamp` : 'untouched');
+        ctxM.fillText(sym, x + cw / 2, y + 45);
+      }
+    }
+
+    // Matrix brackets + multiplication * v = b
+    const mxEnd = ox + 3 * cw;
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 18px sans-serif'; ctxM.textAlign = 'center';
+    ctxM.fillText('·', mxEnd + 18, oy + 1.5 * ch + 6);
+
+    // Vector v
+    const vx = mxEnd + 34, vw = 104;
+    ctxM.font = 'bold 12px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('Unknown v', vx + vw / 2, oy - 12);
+    for (let r = 0; r < 3; r++) {
+      const y = oy + r * ch;
+      ctxM.fillStyle = sol.v ? '#ffffff' : '#fee4e2';
+      ctxM.strokeStyle = sol.v ? '#cbd9e2' : '#b42318';
+      ctxM.lineWidth = 1.2;
+      ctxM.fillRect(vx, y + 3, vw, ch - 6);
+      ctxM.strokeRect(vx, y + 3, vw, ch - 6);
+      ctxM.fillStyle = sol.v ? '#17324d' : '#b42318';
+      ctxM.font = 'bold 13px monospace';
+      ctxM.fillText(sol.v ? `${sol.v[r].toFixed(2)} V` : 'SINGULAR', vx + vw / 2, y + 27);
+      ctxM.font = '11px sans-serif'; ctxM.fillStyle = '#526b7f';
+      ctxM.fillText(`v(n${r+1})`, vx + vw / 2, y + 45);
+    }
+
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 18px sans-serif';
+    ctxM.fillText('=', vx + vw + 18, oy + 1.5 * ch + 6);
+
+    // RHS vector b
+    const bx = vx + vw + 34, bw = 112;
+    ctxM.font = 'bold 12px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('RHS b (Sources)', bx + bw / 2, oy - 12);
+    for (let r = 0; r < 3; r++) {
+      const y = oy + r * ch;
+      const bVal = (focusPart === 'ALL' || focusPart === 'I1') ? b[r] : 0;
+      const isHl = hlB[r];
+      ctxM.fillStyle = isHl ? '#fdf2ec' : (bVal !== 0 ? '#edf6f7' : '#f8fafc');
+      ctxM.strokeStyle = isHl ? '#b65324' : '#cbd9e2';
+      ctxM.lineWidth = isHl ? 2.6 : 1.2;
+      ctxM.fillRect(bx, y + 3, bw, ch - 6);
+      ctxM.strokeRect(bx, y + 3, bw, ch - 6);
+      ctxM.fillStyle = isHl ? '#b65324' : (bVal !== 0 ? '#087e83' : '#9bb0bf');
+      ctxM.font = 'bold 13.5px monospace';
+      ctxM.fillText(bVal !== 0 ? `+${bVal.toFixed(1)} mA` : '0.0 mA', bx + bw / 2, y + 27);
+      ctxM.font = '11px sans-serif'; ctxM.fillStyle = '#526b7f';
+      ctxM.fillText(r === 0 ? '+I1 enters n1' : 'no source', bx + bw / 2, y + 45);
+    }
+
+    // Bottom caption inside canvas
+    ctxM.fillStyle = sol.v ? '#425d72' : '#b42318';
+    ctxM.font = 'bold 12px sans-serif'; ctxM.textAlign = 'left';
+    if (!sol.v) {
+      ctxM.fillText('⚠ SINGULAR MATRIX: Row1 + Row2 + Row3 = [0, 0, 0], yet RHS sum = +' + I1.toFixed(1) + ' mA ≠ 0! Enable Gmin Rescue on the left.', ox, oy + 3 * ch + 26);
+    } else {
+      ctxM.fillText('✓ Row sum check: (Row 1 + Row 2 + Row 3) · v = g1·v1 + g4·v3' + (useGmin ? ' + Gmin·Σv' : '') + ' = ' + I1.toFixed(2) + ' mA returned to Ground!', ox, oy + 3 * ch + 26);
+    }
+
+    // Update meters & KCL table
+    const boxStatus = document.getElementById('boxStatus');
+    const kclBody = document.getElementById('kclBody');
+    if (!sol.v) {
+      boxStatus.className = 'meter danger';
+      document.getElementById('mDet').textContent = 'det(Y) = 0.000 (CRASH)';
+      document.getElementById('mSym').textContent = 'Floating Island: No DC path to Node 0!';
+      document.getElementById('mVolts').textContent = 'Undefined (+C V)';
+      document.getElementById('mDrops').textContent = 'SpiceSharp throws SingularMatrix!';
+      document.getElementById('mPower').textContent = 'No DC Solution';
+      document.getElementById('mPowerSub').textContent = 'Add R to ground or enable Gmin';
+      kclBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#b42318;font-weight:700;">Singular Matrix: ${I1.toFixed(1)} mA enters floating island {n1, n2, n3} with 0 mA exit to Ground!</td></tr>`;
+    } else {
+      const [v1, v2, v3] = sol.v;
+      boxStatus.className = 'meter teal';
+      document.getElementById('mDet').textContent = `det = ${sol.det.toFixed(4)} mS³`;
+      document.getElementById('mSym').textContent = useGmin && isFloat ? 'Rescued by diagonal Gmin (1 µS)' : 'Symmetric Positive-Definite (Y = Yᵀ)';
+      document.getElementById('mVolts').textContent = `${v1.toFixed(1)} · ${v2.toFixed(1)} · ${v3.toFixed(1)} V`;
+      document.getElementById('mDrops').textContent = `Drops: R2=${(v1-v2).toFixed(2)}V · R3=${(v2-v3).toFixed(2)}V`;
+      const pSup = v1 * I1;
+      const pDis = (g1 + gmin)*v1*v1 + g2*(v1-v2)*(v1-v2) + g3*(v2-v3)*(v2-v3) + (g4 + gmin)*v3*v3 + gmin*v2*v2;
+      document.getElementById('mPower').textContent = `${pSup.toFixed(1)} = ${pDis.toFixed(1)} mW`;
+      document.getElementById('mPowerSub').textContent = 'P(I1 supplied) = Σ G·ΔV² dissipated';
+
+      const out1 = (g1 + gmin)*v1 + g2*(v1 - v2);
+      const out2 = g2*(v2 - v1) + g3*(v2 - v3) + gmin*v2;
+      const out3 = g3*(v3 - v2) + (g4 + gmin)*v3;
+      kclBody.innerHTML = [
+        ['n1', v1, `${out1.toFixed(3)} mA (= I1)`, Math.abs(out1 - I1)],
+        ['n2', v2, `${out2.toFixed(3)} mA`, Math.abs(out2)],
+        ['n3', v3, `${out3.toFixed(3)} mA`, Math.abs(out3)]
+      ].map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1].toFixed(3)} V</td><td>${r[2]}</td><td style="color:#087e83;font-weight:700;">${(r[3]*1e6).toFixed(3)} nA</td></tr>`).join('');
+    }
+  }
+
+  document.querySelectorAll('[data-focus]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-focus]').forEach(b => b.classList.remove('active', 'active-orange'));
+      focusPart = btn.dataset.focus;
+      btn.classList.add(focusPart === 'ALL' ? 'active' : 'active-orange');
+      render();
+    });
+  });
+
+  const stories = {
+    ladder: {
+      I1: 10, R1: 1.0, R2: 2.0, R3: 2.0, R4: 1.0, fl: false, gm: false, focus: 'ALL',
+      note: '<strong>Story 1 — Every Row Is Kirchhoff\'s Current Law (KCL):</strong> SPICE never uses textbook "series/parallel reduction." Every component drops its conductance <code>g = 1/R</code> into up to 4 cells of <code>Y · v = b</code>, solving <code>v = [6.00 V, 4.00 V, 2.00 V]</code> in one linear solve!'
+    },
+    stampR2: {
+      I1: 10, R1: 1.0, R2: 2.0, R3: 2.0, R4: 1.0, fl: false, gm: false, focus: 'R2',
+      note: '<strong>Story 2 — R2\'s 4-Corner Stamp:</strong> Floating resistor <code>R2</code> between <code>n1</code> and <code>n2</code> adds <code>+0.500 mS</code> to diagonals <code>[1,1]</code> &amp; <code>[2,2]</code> and <code>−0.500 mS</code> to off-diagonals <code>[1,2]</code> &amp; <code>[2,1]</code>. Each column sums to zero so zero current is ever lost!'
+    },
+    floating: {
+      I1: 10, R1: 1.0, R2: 2.0, R3: 2.0, R4: 1.0, fl: true, gm: false, focus: 'ALL',
+      note: '<strong>Story 3 — Singular Floating Island!</strong> With <code>R1</code> and <code>R4</code> cut, nodes <code>{n1, n2, n3}</code> have no DC path to Ground. Adding all 3 rows gives <code>[0, 0, 0] · v = 10 mA</code> — impossible! <code>det(Y) = 0</code> and SPICE halts unless rescued.'
+    },
+    gmin: {
+      I1: 10, R1: 1.0, R2: 2.0, R3: 2.0, R4: 1.0, fl: true, gm: true, focus: 'ALL',
+      note: '<strong>Story 4 — SPICE Gmin Rescue:</strong> Adding a tiny diagonal conductance <code>Gmin</code> from every node to Ground makes <code>Y</code> strictly diagonally dominant again (<code>det &gt; 0</code>)! Notice the nodes float up to ~3.33 kV (with 1 µS; or 3.33 GV with 1 pS) — warning you a ground resistor is missing!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slI1.value = s.I1; slR1.value = s.R1; slR2.value = s.R2; slR3.value = s.R3; slR4.value = s.R4;
+      chkFloat.checked = s.fl; chkGmin.checked = s.gm;
+      focusPart = s.focus;
+      document.querySelectorAll('[data-focus]').forEach(b => {
+        b.classList.remove('active', 'active-orange');
+        if (b.dataset.focus === focusPart) b.classList.add(focusPart === 'ALL' ? 'active' : 'active-orange');
+      });
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slI1, slR1, slR2, slR3, slR4, chkFloat, chkGmin].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

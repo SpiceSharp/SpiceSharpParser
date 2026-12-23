@@ -1,0 +1,129 @@
+# SpiceSharpParser Tube Audio Studio (.NET 10 WPF GUI)
+
+A standalone `.NET 10` Windows desktop workstation for auditioning, tuning, and
+re-amping audio through **real SpiceSharpParser Koren vacuum-tube models**
+(`.OP`, `.AC`, `.TRAN`, `.FOUR`, and `.WAVE`) with zero external NuGet
+dependencies.
+
+## Launch
+
+From the repository root on Windows (`.NET 10 SDK` + Windows Desktop Runtime):
+
+```powershell
+dotnet run --project tools/tube-audio-studio
+```
+
+Run the headless verification smoke test across all eleven amplifier voices,
+custom `.mp3`/`.wav` re-amping, the live real-time DSP path, and a muted WASAPI
+stream on the default output device without opening a window:
+
+```powershell
+dotnet run --project tools/tube-audio-studio -- --smoke-test
+```
+
+## Features
+
+- **11 Real Vacuum-Tube Amplifier Voices** covering **all 12 vacuum tubes** in `standard-analog.lib` (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`, `EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`):
+  1. **`ECC83` Guitar Crunch + FMV Tone Stack** (Dual `ECC83` + direct-coupled `12BH7A` cathode follower + interactive Gain, Bass, Mid Scoop, Treble & `4.5 kHz` speaker cab filter)
+  2. **`5F1` Tweed Champ Single-Ended Combo** (`ECC83` → single-ended Class A `6V6GT` power-tube breakup + `8"` speaker cab filter)
+  3. **British Class A `EL84` Top-Boost Chime** (`ECC83` → `12BH7A` follower → `100 kΩ / 50 pF` Top-Boost sparkle EQ → Class A `EL84` pentode)
+  4. **American Blackface `6L6GC` Clean / Blues Push-Pull** (`ECC83` → `250 pF / 100 nF / 47 nF` Blackface scoop EQ → dual `ECC81` Long-Tailed Pair phase inverter → matched `6L6GC` push-pull)
+  5. **`ECC83` Clean Studio Preamp** (with live Cathode Bypass `CK` switch to hear local negative feedback!)
+  6. **`ECC82` (`12AU7`) Studio Mastering Console Warmer** (dual low-µ `ECC82` triodes + dead-flat-at-50% passive Baxandall `±12 dB` Bass/Treble shelving EQ)
+  7. **`ECC88` (`6DJ8`) SRPP Totem-Pole OTL Headphone Amp** (stacked active-load Class A totem-pole driving `300 Ω` audiophile headphones directly!)
+  8. **`300B` Single-Ended Triode (SET) HiFi** (zero-feedback warm `H2` glow)
+  9. **`EL34` Balanced Push-Pull HiFi** (matched pair cancelling `H2` / `H4`)
+  10. **`KT88` 43% Ultra-Linear HiFi Power Amp** (octal `6SN7GT` driver + matched `KT88` pair with true 43% screen-tap local feedback)
+  11. **Dual-`ECC83` Passive RIAA Vinyl Phono** (`3180 / 318 / 75 µs` EQ)
+- **Multi-Bar Built-In Music + Full 5-Minute `.mp3` / `.wav` Re-Amping:**
+  Audition a 4-bar Rock power-chord progression (`A5 → G5 → D5 → E5`), an
+  8-note A-Minor Blues groove with bass pedal, a warm HiFi acoustic arpeggio
+  (`Am → F → C → G`), a sustained `440 Hz` reference tone, or browse /
+  **drag-and-drop** any local **`.mp3`, `.wav` (8/16/24/32-bit/float), `.m4a`,
+  `.flac`, or `.wma`** song (**up to 5:00 / 300 seconds at 44.1 kHz!**) decoded
+  natively via Windows Media Foundation (`IMFSourceReader`, zero extra NuGet
+  packages).
+- **Two Real SPICE Engines:**
+  - **Fast Song Mode (`SPICE .OP/.AC/.DC + FFT`):** Characterizes the live
+    circuit in SpiceSharpParser (`.OP` bias/SOA, `.AC` complex response, `.DC`
+    Koren transfer curve, `.FOUR` harmonics) and processes a **full 5-minute
+    `44.1 kHz` song in seconds**!
+  - **Full SPICE `.TRAN` Mode (Multi-Core Chunked):** Runs pure cycle-by-cycle
+    SpiceSharpParser transient simulation across CPU cores.
+- **Full Music Player Deck & Live A/B Switching:** Play/Pause, Stop, continuous
+  **Loop** mode, scrubbable song timeline (`0:03` up to `5:00`), click-to-seek
+  on the full-song envelope, volume control, live playhead tracking, on-demand
+  `25 ms` oscilloscope slicing from anywhere in a 5-minute track, and **instant
+  seamless `Dry Clean ↔ Tube Amp ↔ Stereo A/B` switching mid-song**! Export
+  Stereo A/B, Tube Mono, or Dry Mono `.wav` files anywhere on disk.
+- **Live Audio-Reactive Circuit Visualizer (`🔌 Live Circuit Schematic`):**
+  High-DPI vector schematics for all 11 topologies (triode/pentode symbols,
+  chokes, FMV / Top-Boost / Blackface / Baxandall EQ networks, SRPP totem-pole
+  loop, 43% Ultra-Linear screen taps, and passive RIAA network) that update
+  resistor/capacitor values and `CK`/`Cab` switches live as you turn knobs,
+  display measured `.OP` bias & SOA badges on the schematic, and animate tube
+  bulb glow, rising electron streams, signal pulses, and Input/Output VU meters
+  in sync with playback!
+- **Live Engineering Telemetry & Plots:** Scrubbable `25 ms` oscilloscope zoom,
+  `.AC` frequency response (`20 Hz – 25 kHz`), `.FOUR` harmonic bar chart
+  (`H2 – H7`), full attack-to-sustain envelope view, live **SOA Plate Heat**
+  smoke-detector badge, and a copy/save view of the exact generated `.cir`
+  SPICE netlist.
+
+## Live WASAPI Real-Time Engine (`🎛 Live (WASAPI)` tab)
+
+Play a guitar, microphone, or any Windows audio **through the SpiceSharpParser
+tube models in real time**, with zero external NuGet packages (pure Windows Core
+Audio COM interop).
+
+- **Inputs:** any capture endpoint (guitar interface, mic, line-in), **loopback**
+  of any output device (re-amp Spotify / YouTube / your DAW), or the **Studio
+  Track Loop** (the dry track from the last ⚡ render, perfect for knob tweaking
+  without an instrument). Loopback into the same output device is blocked to
+  prevent feedback.
+- **Streaming:** event-driven WASAPI shared mode on a dedicated MMCSS
+  "Pro Audio" thread; **⚡ Lowest** uses `IAudioClient3` to request the driver's
+  minimum shared-mode engine period (as low as `2.67 ms` on drivers that support
+  it, otherwise the driver default), or choose a fixed `3–40 ms` buffer. A
+  drift-compensating ring buffer bridges independent capture/render clocks and
+  counts under-/overruns.
+- **Two Hot-Swappable Live SPICE Engines (`LIVE SPICE ENGINE`):**
+  1. **⚡ Fast Koren LUT + Min-Phase FIR:** input trim → `1×/2×/4×/8×` polyphase
+     oversampling → SpiceSharpParser Koren `.DC` waveshaper table → decimation →
+     SIMD **minimum-phase** FIR built from the circuit's `.AC` response → DC
+     blocker → soft limiter (`~1–2%` CPU @ `48 kHz`). Knob changes re-solve
+     `.OP/.AC/.DC` on a background thread and crossfade in over `20 ms`.
+  2. **🔬 Live Full SPICE `.TRAN` (`FixedTrapezoidal` + Schur DK-MNA):** runs an
+     exact cycle-by-cycle `FixedTrapezoidal` MNA solver (`FastKorenMnaTranSolver`)
+     derived directly from `SpiceSharpParser`'s compiled `Circuit` and `.OP`
+     state (verified to `89–126 dB` equivalence against generic `SpiceSharp`
+     `FixedTrapezoidal`), preserving full dynamic coupling-cap blocking
+     distortion, Miller capacitances, chokes, and cathode-bias sag at **~10–13×
+     higher speed**. Supports **Auto (`2×` `96 kHz`)**, **`½× Safe`**, **`1×
+     Native` (`48 kHz`)**, **`2× Hi-Res` (`96 kHz`)**, and **`4× Ultra`
+     (`192 kHz`)** rates. Moving any knob or `CK`/`Cab` switch re-projects the
+     MNA matrix in **`~6 µs` (`0 ms`)** without recompiling or losing capacitor
+     charge!
+- **Telemetry:** sample rate & engine period, estimated input→output latency,
+  audio-thread DSP load (avg + peak), xruns, live SPICE bias/SOA & direct MNA
+  pot-update counter, IN/OUT dBFS meters with peak hold, and a triggered live
+  scope. The `🔌 Circuit` schematic VU meters and tube glow follow the live
+  audio.
+- **Measured (`--smoke-test`, 48 kHz):**
+  - **Fast Koren+FIR (`4×` OS, 1920-tap FIR):** `~65–70×` faster than real time
+    per voice (`~1.6%` WASAPI load).
+  - **Live Full SPICE `.TRAN` (Schur DK-MNA `FixedTrapezoidal` @ `48 kHz`):**
+    `1.7%` CPU (`58×` real-time) on `ECC83 Clean`, `9.9%` CPU (`10×` real-time)
+    on 3-tube `Guitar Crunch` (`35%` CPU even at **`4× Ultra 192 kHz`**!), and
+    `27.6%` CPU (`3.6×` real-time) on 5-tube `Blackface 6L6GC`.
+
+> Tip: use headphones with a microphone input, and set **Input Trim** so the IN
+> meter peaks around `−6 dBFS` — that peak corresponds to the **Input Drive**
+> knob's grid level in the SPICE model.
+
+## Related Documentation
+
+- [Hear Your Tubes! Stereo `.WAVE` Audio Lab](../../src/docs/articles/tube-audio-wave-lab.md)
+- [Eleven Hands-On Junior Vacuum-Tube Circuit Labs](../../src/docs/articles/tube-circuits-junior-labs.md)
+- [Dual-ECC83 Passive RIAA Phono Cookbook](../../circuits/cookbook/custom-components/tube-riaa-phono-preamp/README.md)
+- [Classic ECC83 Guitar Overdrive Cookbook](../../circuits/cookbook/custom-components/tube-guitar-overdrive-preamp/README.md)

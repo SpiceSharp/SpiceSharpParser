@@ -28,6 +28,8 @@ to compare a frequency sweep with a transient response.
 | [Simple phase-locked loop](cookbook/custom-components/simple-pll/README.md) | CustomComponents | TRAN | Advanced | Phase detection, loop filtering, and voltage-controlled oscillation |
 | [Balanced push-pull EL34 HiFi amplifier](cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Advanced | Direct-coupled LTP phase splitter, push-pull H2 cancellation, parafeed transformer, and global NFB |
 | [Single-ended 300B triode HiFi amplifier](cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Advanced | Zero-feedback Class A SET triode biasing, parafeed damping, and H2-dominant harmonic spectra |
+| [Dual-ECC83 passive RIAA vinyl phono preamplifier](cookbook/custom-components/tube-riaa-phono-preamp/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Intermediate | 47 kΩ MM cartridge load, precision 4-part passive RIAA equalization (`±0.19 dB`), and unbypassed local cathode feedback |
+| [Classic ECC83 guitar overdrive preamp + FMV tone stack](cookbook/custom-components/tube-guitar-overdrive-preamp/README.md) | CustomComponents | OP, AC, TRAN, FOUR | Intermediate | Asymmetric tube cutoff + grid-diode crunch, direct-coupled 12BH7A cathode follower, and FMV mid-scoop voicing |
 | [Transmission-line termination](cookbook/pure-spice/transmission-line-termination/README.md) | Pure SPICE | TRAN | Difficult | Propagation delay, reflections, ringing, and impedance matching |
 
 ## Run a circuit
@@ -128,6 +130,7 @@ if compilation fails.
 | [LTspice A-devices](a-devices/README.md) | Clock division, sampling, phase detection and five more eight-terminal device examples |
 | [ECC83 and 12BH7A](vacuum-tubes/ecc83-12bh7a.cir) | [Vacuum triode](../src/docs/articles/analog-subcircuits.md#vacuum-triodes) amplifier bias, gain and cathode follower output swing |
 | [ECC83 and EL84](vacuum-tubes/ecc83-el84-single-ended.cir) | [Single-ended pentode](../src/docs/articles/analog-subcircuits.md#vacuum-pentodes-and-beam-tetrodes) Class A1 amplifier with parafeed 5.2 kΩ : 8 Ω output transformer |
+| [Stereo `.WAVE` Tube Audio Demo](vacuum-tubes/tube-sound-wave-demo.cir) | [Hear Your Tubes with `.WAVE`](../src/docs/articles/tube-audio-wave-lab.md) — 44.1 kHz stereo WAV comparing a Dry A5 guitar chord (Left) vs. ECC83 overdrive + 4.5 kHz cabinet filter (Right) |
 | [Digital routing](digital-milestone-a/documentation.md) | Conditioning, multiplexing and bus release |
 | [Clocked digital state](digital-milestone-b/documentation.md) | Latches, flip-flops, a register and a counter |
 

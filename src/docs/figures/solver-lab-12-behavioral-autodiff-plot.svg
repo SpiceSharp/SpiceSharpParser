@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 12: Automatic symbolic differentiation in SpiceSharpBehavioral</title>
+<desc id="description">Expression parse tree for I = V(a)^2 * sin(V(b)) splitting into exact partial derivative trees dI/dV(a) and dI/dV(b) on the left, and speedup of fused evaluation on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 12: Automatic symbolic differentiation in SpiceSharpBehavioral</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">When you write B1 out 0 I={V(a)^2 * sin(V(b))}, SpiceSharpBehavioral applies chain &amp; product rules on the AST at setup!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. AST Symbolic Derivative Builder</text>
+<text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Input Expression:   f(a, b)  =  V(a)²  ×  sin(V(b))</text>
+<rect x="165.0" y="114.0" width="96.0" height="30.0" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="213.00" y="132.90" text-anchor="middle" font-size="10.0" font-weight="700" fill="#4d5e91">Multiply (×)</text>
+<path d="M195.00,144.00 L125.00,166.00" stroke="#4d5e91" stroke-width="1.8"/>
+<path d="M230.00,144.00 L300.00,166.00" stroke="#4d5e91" stroke-width="1.8"/>
+<rect x="72.0" y="166.0" width="106.0" height="28.0" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="125.00" y="183.64" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">Pow(V(a), 2)</text>
+<rect x="246.0" y="166.0" width="108.0" height="28.0" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="300.00" y="183.64" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">sin(V(b))</text>
+<text x="214.00" y="216.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Symbolic Differentiation  ∂f / ∂V_i   ⇓</text>
+<rect x="46" y="228" width="338" height="56" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="58.00" y="248.00" text-anchor="start" font-size="10.3" font-weight="700" fill="#087e83">Jacobian Column V(a):   ∂I / ∂V(a)</text>
+<text x="58.00" y="269.00" text-anchor="start" font-size="9.7" font-weight="700" fill="#17324d">=  2 · V(a) · sin(V(b))      [Compiled to IL Func&lt;double&gt;!]</text>
+<rect x="46" y="294" width="338" height="56" rx="6" fill="#fff4e5" stroke="#b65324"/>
+<text x="58.00" y="314.00" text-anchor="start" font-size="10.3" font-weight="700" fill="#b65324">Jacobian Column V(b):   ∂I / ∂V(b)</text>
+<text x="58.00" y="335.00" text-anchor="start" font-size="9.7" font-weight="700" fill="#17324d">=  V(a)² · cos(V(b))         [Exact — zero finite-diff noise!]</text>
+<text x="436.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">2. Finite-Diff vs. Tree Auto-Diff vs. Fused C#</text>
+<text x="436.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Why exact derivatives &amp; shared subexpressions matter</text>
+<rect x="436" y="118" width="340" height="62" rx="7" fill="#fff4e5" stroke="#b65324"/>
+<text x="448.00" y="141.00" text-anchor="start" font-size="10.3" font-weight="700" fill="#b65324">Finite Difference  (f(v+h)−f(v))/h</text>
+<text x="448.00" y="163.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">Precision loss if h too big/small; N+1 evals</text>
+<rect x="436" y="192" width="340" height="62" rx="7" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="448.00" y="215.00" text-anchor="start" font-size="10.3" font-weight="700" fill="#4d5e91">SpiceSharpBehavioral Separate Delegates</text>
+<text x="448.00" y="237.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">Exact machine precision! Re-runs shared exp()</text>
+<rect x="436" y="266" width="340" height="62" rx="7" fill="#edf6f7" stroke="#087e83"/>
+<text x="448.00" y="289.00" text-anchor="start" font-size="10.3" font-weight="700" fill="#087e83">Fused Value + Gradient (KorenTubeMath)</text>
+<text x="448.00" y="311.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">Exact precision + evaluates exp/log/pow ONCE!</text>
+<text x="606.00" y="352.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#425d72">Tip: Keep reciprocals separate (x)**(-0.5) in B-sources!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

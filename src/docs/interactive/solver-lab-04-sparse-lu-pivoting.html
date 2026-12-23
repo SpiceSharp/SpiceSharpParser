@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 4: Sparse Matrices, LU Factorization &amp; Markowitz Fill-In Game — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; cursor: pointer; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f7fa; color: var(--muted); font-size: 0.71rem; text-transform: uppercase; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 4: Sparse Matrices, <code>LU</code> Fill-In &amp; "Beat Markowitz!" Game</h1>
+      <p>Click circuit nodes to eliminate them! Eliminating a high-degree hub connects all its neighbors with red <strong>fill-in</strong> nonzeros — leaves-first creates zero!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-03-controlled-sources.html">← Lab 3: Controlled Sources</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-04-sparse-lu-pivoting-junior-guide.md">Read Lab 4 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-05-nonlinear-companion.html">Lab 5: Nonlinear Companion →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="bad">1. Disaster Order: Eliminate Hub Node 1 First (+30 Fill-Ins!)</button>
+      <button class="btn" data-story="markowitz">2. Markowitz Optimal: Leaves First (0 Fill-In!)</button>
+      <button class="btn" data-story="play">3. Your Turn: Click Nodes on the Graph to Beat Markowitz!</button>
+      <button class="btn" data-story="pivot0">4. Voltage Source 0-Diagonal → Why SpiceSharp Swaps Pivot Rows</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Hub-First Disaster:</strong> Node 1 (like a shared <code>VCC</code> rail or star junction) touches all 6 outer nodes. Eliminating Node 1 first connects every neighbor to every other neighbor — turning a sparse 19-nonzero matrix into a completely dense <strong>49/49</strong> matrix (+30 red fill-in entries)!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Interactive 7-Node Graph (Click Any Node to Eliminate!)</h2>
+      <p class="card-sub">Teal solid = Original circuit edges · Orange dashed = New fill-in couplings created during Gaussian elimination!</p>
+      <canvas id="cvGraph" width="425" height="275"></canvas>
+
+      <div class="btn-row">
+        <button class="btn" id="btnReset">↺ Reset Graph</button>
+        <button class="btn" id="btnStepMark">⚡ Next Best Markowitz Pivot</button>
+        <button class="btn" id="btnAllMark">★ Run Full Markowitz</button>
+        <button class="btn" id="btnAllBad">💥 Run Hub-First (1→7)</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:6px;">
+        <span style="font-size:0.77rem;font-weight:700;color:var(--muted);align-self:center;">Topology:</span>
+        <button class="btn active" data-topo="star">Star Hub (VCC Rail)</button>
+        <button class="btn" data-topo="ring">Star + Outer Ring</button>
+        <button class="btn" data-topo="vsrc">MNA 0-Diagonal Pivot</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Pivot Node</th><th>Markowitz Cost (r−1)(c−1)</th><th>New Red Fill-Ins</th></tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Sparse Matrix Sparsity Map: Original Nonzeros vs. <code>LU</code> Fill-In</h2>
+        <p class="card-sub">Left: Initial <code>SparseMatrix&lt;double&gt;</code> linked-list entries · Right: Final <code>L + U</code> structure in your chosen elimination order</p>
+        <canvas id="cvSparse" width="745" height="295"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Initial Matrix Nonzeros</div>
+            <div class="meter-val" id="mInitNNZ">19 / 49 (38.8%)</div>
+            <div class="meter-sub">30 zeros never allocated in RAM!</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Red Fill-In Entries Created</div>
+            <div class="meter-val" id="mFill">+30 fill-ins</div>
+            <div class="meter-sub" id="mOrderSub">Order: 1 → 2 → 3 → 4 → 5 → 6 → 7</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">LU Multiply-Add Ops</div>
+            <div class="meter-val" id="mFlops">91 ops (vs 12 optimal)</div>
+            <div class="meter-sub" id="mPivotNote">On a 1,000-node IC, Markowitz is &gt;1,000× faster!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How <code>SpiceSharp.Algebra.SparseLinearSystem</code> Works Under the Hood</h2>
+        <p class="card-sub" style="margin-bottom:0;">
+          <strong>1. Linked-List Storage:</strong> Unlike a dense <code>double[N, N]</code> array (which wastes <code>8 MB</code> on a 1,000-node circuit that is 99.5% zeros), <code>SpiceSharp</code> only allocates nonzero nodes linked down each row and column, caching pointers in <code>ElementSet&lt;T&gt;</code>.<br>
+          <strong>2. Markowitz Minimum-Degree Score:</strong> Before factoring, SpiceSharp picks pivots with the smallest <code>(rowNonzeros − 1) × (colNonzeros − 1)</code> upper bound on fill-in — while enforcing <strong>threshold pivoting</strong> so it never divides by a <code>0.0</code> voltage-source diagonal!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvGraph = document.getElementById('cvGraph');
+  const cvSparse = document.getElementById('cvSparse');
+  let topo = 'star';
+  const N = 7;
+  let initMat = [];
+  let zeroDiagMask = [];
+  let elimOrder = []; // indices 0..6 eliminated so far
+
+  function buildTopology(kind) {
+    initMat = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (__, j) => (i === j ? 1 : 0)));
+    zeroDiagMask = new Array(N).fill(false);
+    const addEdge = (u, v) => { initMat[u][v] = 1; initMat[v][u] = 1; };
+    if (kind === 'star') {
+      for (let i = 1; i < N; i++) addEdge(0, i);
+    } else if (kind === 'ring') {
+      for (let i = 1; i < N; i++) addEdge(0, i);
+      addEdge(1, 2); addEdge(3, 4); addEdge(5, 6);
+    } else {
+      // Ladder + 2 voltage source rows (nodes 5 & 6 have 0 diagonal!)
+      addEdge(0, 1); addEdge(1, 2); addEdge(2, 3); addEdge(3, 4);
+      addEdge(0, 5); initMat[5][5] = 0; zeroDiagMask[5] = true; // i(V1)
+      addEdge(2, 6); addEdge(3, 6); initMat[6][6] = 0; zeroDiagMask[6] = true; // i(E1)
+    }
+  }
+
+  function nodePositions() {
+    const cx = 212, cy = 140, R = 98;
+    const pos = [{ x: cx, y: cy }];
+    for (let i = 1; i < N; i++) {
+      const ang = -Math.PI / 2 + (i - 1) * (2 * Math.PI / 6);
+      pos.push({ x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) });
+    }
+    return pos;
+  }
+
+  function simulateElimination(order) {
+    // cur[r][c]: 0 = zero, 1 = original nonzero, 2 = fill-in
+    const cur = initMat.map(row => [...row]);
+    const done = new Array(N).fill(false);
+    const steps = [];
+    let totalFill = 0;
+    let flops = 0;
+    let zeroPivotHit = false;
+
+    for (let s = 0; s < order.length; s++) {
+      const p = order[s];
+      if (cur[p][p] === 0) zeroPivotHit = true;
+      done[p] = true;
+      const activeRows = [];
+      const activeCols = [];
+      for (let i = 0; i < N; i++) {
+        if (!done[i] && cur[i][p] !== 0) activeRows.push(i);
+        if (!done[i] && cur[p][i] !== 0) activeCols.push(i);
+      }
+      const markScore = activeRows.length * activeCols.length;
+      let stepFill = 0;
+      for (const r of activeRows) {
+        flops++;
+        for (const c of activeCols) {
+          flops++;
+          if (cur[r][c] === 0) {
+            cur[r][c] = 2;
+            stepFill++;
+            totalFill++;
+          }
+        }
+      }
+      steps.push({ step: s + 1, node: p, markScore, stepFill, zeroPivot: cur[p][p] === 0 });
+    }
+    return { cur, done, steps, totalFill, flops, zeroPivotHit };
+  }
+
+  function pickNextMarkowitz(currentOrder) {
+    const sim = simulateElimination(currentOrder);
+    let best = -1, bestScore = 1e9;
+    for (let cand = 0; cand < N; cand++) {
+      if (sim.done[cand]) continue;
+      // Avoid 0-diagonal pivot if nonzero pivot exists!
+      const isZeroDiag = sim.cur[cand][cand] === 0;
+      let rCnt = 0, cCnt = 0;
+      for (let i = 0; i < N; i++) {
+        if (!sim.done[i] && i !== cand && sim.cur[i][cand] !== 0) rCnt++;
+        if (!sim.done[i] && i !== cand && sim.cur[cand][i] !== 0) cCnt++;
+      }
+      const score = rCnt * cCnt + (isZeroDiag ? 1000 : 0);
+      if (score < bestScore) { bestScore = score; best = cand; }
+    }
+    return best;
+  }
+
+  function render() {
+    const sim = simulateElimination(elimOrder);
+    const pos = nodePositions();
+
+    // Draw Graph
+    const ctxG = cvGraph.getContext('2d');
+    ctxG.clearRect(0, 0, cvGraph.width, cvGraph.height);
+
+    // Draw edges (original + fill-in)
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        const state = Math.max(sim.cur[i][j], sim.cur[j][i]);
+        if (state === 0) continue;
+        ctxG.save();
+        if (state === 2) {
+          ctxG.strokeStyle = '#b65324'; ctxG.lineWidth = 2.0; ctxG.setLineDash([5, 4]);
+        } else {
+          ctxG.strokeStyle = '#087e83'; ctxG.lineWidth = 2.3;
+        }
+        ctxG.beginPath();
+        ctxG.moveTo(pos[i].x, pos[i].y); ctxG.lineTo(pos[j].x, pos[j].y);
+        ctxG.stroke();
+        ctxG.restore();
+      }
+    }
+
+    // Draw nodes
+    for (let i = 0; i < N; i++) {
+      const p = pos[i];
+      const isElim = sim.done[i];
+      const elimIdx = elimOrder.indexOf(i);
+      const isZeroD = zeroDiagMask[i] && sim.cur[i][i] === 0;
+      ctxG.fillStyle = isElim ? '#e8eff4' : (isZeroD ? '#fff4e5' : '#edf6f7');
+      ctxG.strokeStyle = isElim ? '#93a8b8' : (isZeroD ? '#b65324' : '#087e83');
+      ctxG.lineWidth = isElim ? 1.6 : 2.6;
+      ctxG.beginPath(); ctxG.arc(p.x, p.y, 21, 0, Math.PI * 2); ctxG.fill(); ctxG.stroke();
+
+      ctxG.fillStyle = isElim ? '#6d8496' : '#17324d';
+      ctxG.font = 'bold 12px sans-serif'; ctxG.textAlign = 'center';
+      const lbl = zeroDiagMask[i] ? `iV${i-4}` : `n${i+1}`;
+      ctxG.fillText(lbl, p.x, p.y + (isElim ? -2 : 4));
+      if (isElim) {
+        ctxG.fillStyle = '#b65324'; ctxG.font = 'bold 10px sans-serif';
+        ctxG.fillText(`#${elimIdx + 1}`, p.x, p.y + 11);
+      } else if (isZeroD) {
+        ctxG.fillStyle = '#b65324'; ctxG.font = 'bold 9.5px sans-serif';
+        ctxG.fillText('diag=0', p.x, p.y + 14);
+      }
+    }
+
+    // Draw Side-by-Side Sparse Matrices
+    const ctxS = cvSparse.getContext('2d');
+    ctxS.clearRect(0, 0, cvSparse.width, cvSparse.height);
+    const cell = 31;
+
+    function drawGrid(mat, ox, oy, title, sub) {
+      ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 12.5px sans-serif'; ctxS.textAlign = 'left';
+      ctxS.fillText(title, ox, oy - 24);
+      ctxS.fillStyle = '#425d72'; ctxS.font = '11px sans-serif';
+      ctxS.fillText(sub, ox, oy - 9);
+
+      for (let r = 0; r < N; r++) {
+        const lbl = zeroDiagMask[r] ? `iV${r-4}` : `n${r+1}`;
+        ctxS.fillStyle = '#425d72'; ctxS.font = 'bold 10.5px sans-serif';
+        ctxS.textAlign = 'center';
+        ctxS.fillText(lbl, ox + r * cell + cell / 2, oy + N * cell + 15);
+        ctxS.textAlign = 'right';
+        ctxS.fillText(lbl, ox - 6, oy + r * cell + cell / 2 + 4);
+
+        for (let c = 0; c < N; c++) {
+          const v = mat[r][c];
+          const x = ox + c * cell, y = oy + r * cell;
+          const isZeroDiag = r === c && v === 0;
+          ctxS.fillStyle = v === 2 ? '#fdf2ec' : (v === 1 ? '#edf6f7' : (isZeroDiag ? '#fff4e5' : '#f8fafc'));
+          ctxS.strokeStyle = v === 2 ? '#b65324' : (v === 1 ? '#6cbcc0' : '#dde6ed');
+          ctxS.lineWidth = v === 2 ? 2.0 : 1.0;
+          ctxS.fillRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+          ctxS.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+
+          ctxS.textAlign = 'center';
+          if (v === 2) {
+            ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 11px sans-serif';
+            ctxS.fillText('FILL', x + cell / 2, y + cell / 2 + 4);
+          } else if (v === 1) {
+            ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 13px sans-serif';
+            ctxS.fillText('●', x + cell / 2, y + cell / 2 + 4);
+          } else if (isZeroDiag) {
+            ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 10.5px monospace';
+            ctxS.fillText('0!', x + cell / 2, y + cell / 2 + 4);
+          }
+        }
+      }
+    }
+
+    let initNNZ = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (initMat[r][c] !== 0) initNNZ++;
+
+    drawGrid(initMat, 48, 42, 'Initial SparseMatrix<double>', `${initNNZ} stamped nonzeros (${49 - initNNZ} unallocated zeros)`);
+    drawGrid(sim.cur, 425, 42, 'Factored L + U Structure', `${initNNZ + sim.totalFill} nonzeros (+${sim.totalFill} red fill-ins)`);
+
+    // Arrow between grids
+    ctxS.strokeStyle = '#425d72'; ctxS.lineWidth = 2.2;
+    ctxS.beginPath();
+    ctxS.moveTo(295, 150); ctxS.lineTo(385, 150);
+    ctxS.moveTo(377, 144); ctxS.lineTo(385, 150); ctxS.lineTo(377, 156);
+    ctxS.stroke();
+    ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 11px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText('LU Factor()', 340, 140);
+
+    // Update table & meters
+    document.getElementById('mInitNNZ').textContent = `${initNNZ} / 49 (${(initNNZ/49*100).toFixed(1)}%)`;
+    document.getElementById('mFill').textContent = `+${sim.totalFill} fill-ins`;
+    document.getElementById('mOrderSub').textContent = elimOrder.length === 0
+      ? 'Click nodes on graph to eliminate!'
+      : 'Order: ' + elimOrder.map(i => zeroDiagMask[i] ? `iV${i-4}` : `n${i+1}`).join(' → ');
+    document.getElementById('mFlops').textContent = `${sim.flops} inner-loop ops`;
+    document.getElementById('mPivotNote').textContent = sim.zeroPivotHit
+      ? '⚠ Divided by 0.0 diagonal! Row/Col pivot swap required!'
+      : (sim.totalFill === 0 && elimOrder.length === N ? '★ PERFECT! Zero fill-in achieved!' : 'Leaves-first avoids dense cliques.');
+
+    const logBody = document.getElementById('logBody');
+    logBody.innerHTML = sim.steps.length === 0
+      ? '<tr><td colspan="4" style="text-align:center;color:#425d72;">No nodes eliminated yet — click any node circle above!</td></tr>'
+      : sim.steps.map(st => {
+          const nm = zeroDiagMask[st.node] ? `iV${st.node-4}` : `n${st.node+1}`;
+          const col = st.zeroPivot ? '#b42318' : (st.stepFill > 0 ? '#b65324' : '#087e83');
+          return `<tr><td>#${st.step}</td><td><strong>${nm}</strong>${st.zeroPivot ? ' (÷0!)' : ''}</td><td>${st.markScore}</td><td style="color:${col};font-weight:700;">+${st.stepFill}</td></tr>`;
+        }).join('');
+  }
+
+  cvGraph.addEventListener('click', (ev) => {
+    const rect = cvGraph.getBoundingClientRect();
+    const sx = (ev.clientX - rect.left) * (cvGraph.width / rect.width);
+    const sy = (ev.clientY - rect.top) * (cvGraph.height / rect.height);
+    const pos = nodePositions();
+    for (let i = 0; i < N; i++) {
+      if (elimOrder.includes(i)) continue;
+      if (Math.hypot(sx - pos[i].x, sy - pos[i].y) <= 24) {
+        elimOrder.push(i);
+        render();
+        return;
+      }
+    }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => { elimOrder = []; render(); });
+  document.getElementById('btnStepMark').addEventListener('click', () => {
+    const nxt = pickNextMarkowitz(elimOrder);
+    if (nxt >= 0) { elimOrder.push(nxt); render(); }
+  });
+  document.getElementById('btnAllMark').addEventListener('click', () => {
+    elimOrder = [];
+    for (let k = 0; k < N; k++) elimOrder.push(pickNextMarkowitz(elimOrder));
+    render();
+  });
+  document.getElementById('btnAllBad').addEventListener('click', () => {
+    elimOrder = [0, 1, 2, 3, 4, 5, 6];
+    render();
+  });
+
+  document.querySelectorAll('[data-topo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-topo]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      topo = btn.dataset.topo;
+      buildTopology(topo);
+      elimOrder = [];
+      for (let k = 0; k < N; k++) elimOrder.push(pickNextMarkowitz(elimOrder));
+      render();
+    });
+  });
+
+  const stories = {
+    bad: {
+      topo: 'star', mode: 'bad',
+      note: '<strong>Story 1 — Hub-First Disaster:</strong> Node 1 touches all 6 outer leaves. Eliminating Node 1 first forces every neighbor to couple with every other neighbor — creating <strong>+30 red fill-in entries</strong> (49/49 completely dense)!'
+    },
+    markowitz: {
+      topo: 'star', mode: 'mark',
+      note: '<strong>Story 2 — Markowitz Minimum-Degree Magic:</strong> Eliminating leaves <code>n2 → n3 → n4 → n5 → n6 → n7</code> first gives Markowitz score <code>(1)×(1) − 1 = 0</code> new edges at every single step! Total fill-in: <strong>0</strong> (7.6× fewer inner-loop operations even on 7 nodes!).'
+    },
+    play: {
+      topo: 'ring', mode: 'reset',
+      note: '<strong>Story 3 — Beat Markowitz Yourself!</strong> On the Star + Outer Ring topology, click the 7 node circles in your own order and try to keep red fill-in as low as possible — then click <strong>★ Run Full Markowitz</strong> to compare!'
+    },
+    pivot0: {
+      topo: 'vsrc', mode: 'mark',
+      note: '<strong>Story 4 — Voltage-Source Zero Diagonals &amp; Pivoting:</strong> Branch rows <code>iV1</code> and <code>iV2</code> start with <code>0!</code> on the diagonal! Notice how eliminating node <code>n1</code> first creates a nonzero fill-in onto <code>iV1</code>\'s diagonal (Schur complement!), whereas clicking <code>iV1</code> first divides by zero unless rows are swapped!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      topo = s.topo;
+      document.querySelectorAll('[data-topo]').forEach(b => b.classList.toggle('active', b.dataset.topo === topo));
+      buildTopology(topo);
+      elimOrder = [];
+      if (s.mode === 'bad') elimOrder = [0, 1, 2, 3, 4, 5, 6];
+      else if (s.mode === 'mark') for (let k = 0; k < N; k++) elimOrder.push(pickNextMarkowitz(elimOrder));
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  buildTopology('star');
+  elimOrder = [0, 1, 2, 3, 4, 5, 6];
+  render();
+})();
+</script>
+</body>
+</html>

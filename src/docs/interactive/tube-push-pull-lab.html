@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2: Push-Pull &amp; Class A / AB / B Lab — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.76rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 2: Push-Pull &amp; Class A / AB / B Lab (Twin EL34)</h1>
+      <p>Watch two matched EL34 pentodes push opposite halves of a wave, cancel warm H2 distortion down to 0%, and see Class B crossover notch appear live.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-self-bias-lab.html">← Lab 1: Self-Bias</a>
+      <a class="pill pill-orange" href="tube-transformer-lab.html">Lab 3: Transformer →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="ab1">1. Sweet-Spot Class AB1 (35 W HiFi)</button>
+      <button class="btn" data-story="classa">2. Warm Class A (Both always ON)</button>
+      <button class="btn warn-btn" data-story="classb">3. Cold Class B (Crossover Notch!)</button>
+      <button class="btn warn-btn" data-story="mismatch">4. Mismatched Tubes (+25% KG1 leaks H2!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Sweet-Spot Class AB1:</strong> Top Tube A (teal) pushes the positive half while Bottom Tube B (orange) pulls the negative half. Notice each single EL34 has <strong>~10%+ H2</strong>, yet subtracting them in the output transformer cancels <strong>H2 right down to 0.00%</strong>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Twin-Tube Push-Pull Team</h2>
+      <p class="card-sub">Top EL34 pushes (+) · Bottom EL34 pulls (−) · Transformer subtracts (IA − IB)</p>
+      <canvas id="cvTubes" width="390" height="330"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Operating Class</div>
+          <div class="meter-val" id="mClass">Class AB1</div>
+          <div class="meter-sub" id="mIdle">Idle: 39 mA per tube</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Speaker Output Power</div>
+          <div class="meter-val" id="mPower">22.4 W</div>
+          <div class="meter-sub" id="mEff">Efficiency: 52%</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Single Tube H2</div>
+          <div class="meter-val" id="mH2One">14.2%</div>
+          <div class="meter-sub">Before push-pull subtraction</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Push-Pull H2 / H3</div>
+          <div class="meter-val" id="mH2PP">0.00% / 2.1%</div>
+          <div class="meter-sub" id="mCancel">Even harmonics canceled!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Individual Tube Currents (IA, IB) → Combined Speaker Wave &amp; Harmonics</h2>
+        <p class="card-sub">Watch IA (teal) &amp; IB (orange) hand off smoothly in Class AB — or leave a jagged notch in cold Class B!</p>
+        <canvas id="cvWaves" width="760" height="190"></canvas>
+        <canvas id="cvHarm" width="760" height="120" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Bias, Drive &amp; Matching Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Grid Bias Vg1 (Sets Class!)</span><span id="lblBias">−22.0 V</span></div>
+            <div class="ctrl-hint">−13 V = Class A · −22 V = Class AB · −36 V = Cold Class B</div>
+            <input type="range" id="slBias" min="-42" max="-12" step="0.5" value="-22">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Signal Drive (±V)</span><span id="lblDrive">18.0 V</span></div>
+            <div class="ctrl-hint">Out-of-phase sine wave feeding Tube A (+V) and Tube B (−V)</div>
+            <input type="range" id="slDrive" min="2" max="32" step="0.5" value="18">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Tube B Mismatch (KG1 %)</span><span id="lblMis">0% (Matched)</span></div>
+            <div class="ctrl-hint">Drag off 0% to see why amp builders buy "matched pairs"!</div>
+            <input type="range" id="slMis" min="-30" max="30" step="2" value="0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Plate-to-Plate Load Raa</span><span id="lblRaa">4.0 kΩ</span></div>
+            <div class="ctrl-hint">Center-tapped output transformer primary impedance</div>
+            <input type="range" id="slRaa" min="2.0" max="8.0" step="0.2" value="4.0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Push-Pull Netlist Snippet</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const EL34 = { mu: 10.8, ex: 1.296, kg1: 650, kg2: 1629, kp: 114, kvb: 58.9, vct: 2.1 };
+let st = { bplus: 360, vg2: 260, bias: -22, drive: 18, misPct: 0, raaK: 4.0, phase: 0 };
+
+function softplus(x) { return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0); }
+function el34Ip(vp, vg2, vg1, kg1Scale) {
+  const x = EL34.kp * (1 / EL34.mu + vg1 / Math.sqrt(1 + vg2 * vg2) + EL34.vct * vg2 / (1 + EL34.kvb * EL34.kvb + vg2 * vg2));
+  const e1 = Math.max(vg2, 0) * softplus(x) / EL34.kp;
+  return (2 / (EL34.kg1 * kg1Scale)) * Math.pow(Math.max(e1, 0), EL34.ex) * Math.atan(Math.max(vp, 0) / EL34.kvb);
+}
+
+// Solve coupled push-pull step: Vload = (Ia - Ib) * (Raa / 4) -> Vpa = B+ - Vload, Vpb = B+ + Vload
+function solvePP(vIn) {
+  const rlHalf = st.raaK * 1000 / 4.0; // load seen by differential current (Ia - Ib) on each half-winding
+  const scaleB = 1 + st.misPct / 100;
+  let vLoad = 0;
+  for (let iter = 0; iter < 18; iter++) {
+    const vpa = Math.max(5, st.bplus - vLoad);
+    const vpb = Math.max(5, st.bplus + vLoad);
+    const ia = el34Ip(vpa, st.vg2, st.bias + vIn, 1.0);
+    const ib = el34Ip(vpb, st.vg2, st.bias - vIn, scaleB);
+    const target = (ia - ib) * rlHalf;
+    vLoad = vLoad * 0.45 + target * 0.55;
+  }
+  const vpa = Math.max(5, st.bplus - vLoad);
+  const vpb = Math.max(5, st.bplus + vLoad);
+  const ia = el34Ip(vpa, st.vg2, st.bias + vIn, 1.0);
+  const ib = el34Ip(vpb, st.vg2, st.bias - vIn, scaleB);
+  return { ia, ib, idiff: ia - ib, vLoad };
+}
+
+function dftMags(arr) {
+  const N = arr.length, out = [];
+  for (let h = 1; h <= 5; h++) {
+    let re = 0, im = 0;
+    for (let k = 0; k < N; k++) {
+      const a = 2 * Math.PI * h * k / N;
+      re += arr[k] * Math.cos(a); im -= arr[k] * Math.sin(a);
+    }
+    out.push(Math.hypot(re, im) * 2 / N);
+  }
+  const f1 = Math.max(out[0], 1e-9);
+  return out.map(m => m / f1 * 100);
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawTubes(now) {
+  const { ctx, w, h } = setupCanvas($('cvTubes'));
+  ctx.save(); ctx.scale(w / 390, h / 330);
+
+  const drawOneTube = (yMid, label, ipMa, col, isTop) => {
+    ctx.fillStyle = '#fafdff'; ctx.strokeStyle = '#9bb2c0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(22, yMid - 54, 152, 108, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 12px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(label, 34, yMid - 34);
+    // Glow intensity proportional to current!
+    const alpha = Math.min(0.85, ipMa / 220);
+    ctx.fillStyle = isTop ? `rgba(8,126,131,${alpha * 0.25})` : `rgba(182,83,36,${alpha * 0.25})`;
+    ctx.beginPath(); ctx.roundRect(30, yMid - 24, 136, 56, 12); ctx.fill();
+    // Moving electron beads
+    const n = Math.min(18, Math.round(ipMa / 12));
+    for (let i = 0; i < n; i++) {
+      const f = ((st.phase * 1.4 + i / Math.max(n, 1)) % 1);
+      const ex = 40 + f * 116;
+      const ey = yMid - 12 + (i % 3) * 14;
+      ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, 2 * Math.PI);
+      ctx.fillStyle = col; ctx.fill();
+    }
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(`${ipMa.toFixed(0)} mA`, 164, yMid + 44);
+    // Wire to transformer
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(174, yMid); ctx.lineTo(234, yMid); ctx.stroke();
+  };
+
+  drawOneTube(82, 'Tube A (+ phase)', now.ia * 1000, '#087e83', true);
+  drawOneTube(244, 'Tube B (− phase)', now.ib * 1000, '#b65324', false);
+
+  // Center-tapped Output Transformer core
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.roundRect(234, 56, 62, 214, 10); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(265, 68); ctx.lineTo(265, 258); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('OPT', 265, 48);
+  ctx.fillText('IA − IB', 265, 286);
+
+  // Speaker cone on right pulsing with vLoad!
+  const disp = Math.max(-14, Math.min(14, now.vLoad / 260 * 14));
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(296, 134); ctx.lineTo(324, 134); ctx.moveTo(296, 192); ctx.lineTo(324, 192); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.fillRect(324, 128, 12, 70);
+  ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(336, 138); ctx.lineTo(366 + disp, 114); ctx.lineTo(366 + disp, 212); ctx.lineTo(336, 188);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('8 Ω', 350, 232);
+
+  // Bottom bar
+  ctx.fillStyle = '#edf6f7'; ctx.beginPath(); ctx.roundRect(14, 300, 362, 22, 6); ctx.fill();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(`Instantaneous push-pull current: ${(now.idiff * 1000) >= 0 ? '+' : '−'}${Math.abs(now.idiff * 1000).toFixed(0)} mA`, 195, 315);
+  ctx.restore();
+}
+
+function drawWavesAndHarm(cycle) {
+  const { ctx, w, h } = setupCanvas($('cvWaves'));
+  const padL = 50, padR = 16, pw = w - padL - padR;
+  const N = cycle.length;
+  const maxI = Math.max(120, ...cycle.map(c => Math.max(c.ia, c.ib) * 1000)) * 1.1;
+
+  // Top lane: IA (teal) and IB (orange)
+  ctx.fillStyle = '#f8fbfd'; ctx.fillRect(padL, 8, pw, 78);
+  ctx.strokeStyle = '#dce6ec'; ctx.strokeRect(padL, 8, pw, 78);
+  const plotLane = (fn, col, lw) => {
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const idx = (i + Math.round(st.phase / (2 * Math.PI) * (N / 2))) % N;
+      const x = padL + pw * i / (N - 1);
+      const y = 84 - (fn(cycle[idx]) / maxI) * 70;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  };
+  plotLane(c => c.ia * 1000, '#087e83', 2.4);
+  plotLane(c => c.ib * 1000, '#b65324', 2.4);
+  ctx.fillStyle = '#425d72'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Individual Tube Currents:  IA (teal)  &  IB (orange)  — notice 0 mA flat bottom in Class AB/B!', padL + 8, 22);
+
+  // Bottom lane: Combined Speaker Output (IA - IB)
+  ctx.fillStyle = '#f3fafb'; ctx.fillRect(padL, 96, pw, 84);
+  ctx.strokeStyle = '#cde2e5'; ctx.strokeRect(padL, 96, pw, 84);
+  ctx.strokeStyle = '#9bb2c0'; ctx.setLineDash([4, 4]); ctx.beginPath();
+  ctx.moveTo(padL, 138); ctx.lineTo(padL + pw, 138); ctx.stroke(); ctx.setLineDash([]);
+  const maxDiff = Math.max(60, ...cycle.map(c => Math.abs(c.idiff) * 1000)) * 1.15;
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const idx = (i + Math.round(st.phase / (2 * Math.PI) * (N / 2))) % N;
+    const x = padL + pw * i / (N - 1);
+    const y = 138 - (cycle[idx].idiff * 1000 / maxDiff) * 36;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.8; ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.fillText('Combined Speaker Wave (IA − IB) — smooth sine in Class A/AB, jagged notch in Class B!', padL + 8, 110);
+
+  // Harmonic comparison bar chart
+  const { ctx: hctx, w: hw, h: hh } = setupCanvas($('cvHarm'));
+  const onePeriod = cycle.slice(0, 64);
+  const hSingle = dftMags(onePeriod.map(c => c.ia));
+  const hPP = dftMags(onePeriod.map(c => c.idiff));
+
+  hctx.fillStyle = '#17324d'; hctx.font = 'bold 11px -apple-system, Arial, sans-serif'; hctx.textAlign = 'left';
+  hctx.fillText('Harmonic Distortion Comparison: Single EL34 (orange) vs. Push-Pull Combined (teal)', 12, 16);
+  const maxPct = Math.max(15, hSingle[1], hSingle[2], hPP[1], hPP[2], hPP[4]) * 1.15;
+  const labels = ['H2 (even)', 'H3 (odd)', 'H4 (even)', 'H5 (odd)'];
+  for (let k = 0; k < 4; k++) {
+    const gx = 40 + k * ((hw - 60) / 4);
+    const v1 = hSingle[k + 1], v2 = hPP[k + 1];
+    const b1 = Math.max(2, (v1 / maxPct) * 62);
+    const b2 = Math.max(2, (v2 / maxPct) * 62);
+    hctx.fillStyle = '#b65324'; hctx.fillRect(gx, 96 - b1, 28, b1);
+    hctx.fillStyle = '#087e83'; hctx.fillRect(gx + 34, 96 - b2, 28, b2);
+    hctx.fillStyle = '#b65324'; hctx.font = 'bold 10px -apple-system, Arial, sans-serif'; hctx.textAlign = 'center';
+    hctx.fillText(`${v1.toFixed(1)}%`, gx + 14, 92 - b1);
+    hctx.fillStyle = '#087e83';
+    hctx.fillText(`${v2 < 0.1 ? v2.toFixed(2) : v2.toFixed(1)}%`, gx + 48, 92 - b2);
+    hctx.fillStyle = '#425d72'; hctx.fillText(labels[k], gx + 31, 112);
+  }
+  return { hSingle, hPP };
+}
+
+function updateCode() {
+  const misArg = st.misPct !== 0 ? ` KG1={KG1*${(1 + st.misPct / 100).toFixed(2)}}` : '';
+  $('codeSpice').textContent =
+`Twin EL34 Push-Pull (${st.bias} V bias, Raa = ${st.raaK} kΩ)
+.INCLUDE "standard-analog.lib"
+VB b 0 360
+VS s 0 260
+VGA ga 0 DC ${st.bias} SIN(${st.bias} ${st.drive} 1k)
+VGB gb 0 DC ${st.bias} SIN(${st.bias} -${st.drive} 1k)
+XA pa s ga 0 EL34
+XB pb s gb 0 EL34${misArg}
+* Center-tapped transformer couples (I(XA) - I(XB)) into 8 Ω speaker!`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'ab1') {
+    st = { ...st, bias: -22, drive: 18, misPct: 0, raaK: 4.0 };
+    $('storyNote').innerHTML = '<strong>Story 1 — Sweet-Spot Class AB1:</strong> Both tubes idle gently at ~39 mA, then take turns pushing huge current swings! Single-tube H2 (~14%) cancels straight down to <strong>0.00%</strong> in the output transformer!';
+  } else if (key === 'classa') {
+    st = { ...st, bias: -14, drive: 10, misPct: 0, raaK: 4.0 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Pure Class A Push-Pull:</strong> Both tubes stay conducting 100% of the time (never hitting 0 mA!). Distortion is ultra-low, but idle heat is high and efficiency drops.';
+  } else if (key === 'classb') {
+    st = { ...st, bias: -38, drive: 26, misPct: 0, raaK: 4.0 };
+    $('storyNote').innerHTML = '<strong>Story 3 — Cold Class B (Crossover Notch!):</strong> Both tubes are shut completely OFF near 0 V! Look at the combined speaker wave right as it crosses the center dashed line — a flat dead zone (<strong>crossover notch</strong>) spikes harsh H3 &amp; H5 distortion!';
+  } else if (key === 'mismatch') {
+    st = { ...st, bias: -22, drive: 18, misPct: 24, raaK: 4.0 };
+    $('storyNote').innerHTML = '<strong>Story 4 — Mismatched Pair (+24% KG1 on Tube B):</strong> Now Tube B is weaker than Tube A! Look at the teal H2 bar — because the two halves no longer mirror each other, <strong>H2 leaks back into the output</strong>! That is why push-pull amps use matched pairs.';
+  }
+  $('slBias').value = st.bias; $('slDrive').value = st.drive; $('slMis').value = st.misPct; $('slRaa').value = st.raaK;
+  updateCode();
+}
+
+function tick() {
+  st.phase = (st.phase + 0.045) % (2 * Math.PI);
+  const cycle = [];
+  for (let k = 0; k < 128; k++) {
+    cycle.push(solvePP(st.drive * Math.sin(2 * Math.PI * (2 * k / 128))));
+  }
+  const now = solvePP(st.drive * Math.sin(st.phase));
+  const idle = solvePP(0);
+  const { hSingle, hPP } = drawWavesAndHarm(cycle);
+  drawTubes(now);
+
+  // Power & efficiency over 1 period (64 samples)
+  const p64 = cycle.slice(0, 64);
+  const rlHalf = st.raaK * 1000 / 4.0;
+  let sumPout = 0, sumPdc = 0, minI = 999;
+  for (const s of p64) {
+    sumPout += s.idiff * s.idiff * rlHalf; // total load power = (Ia-Ib)^2 * Raa/4
+    sumPdc += st.bplus * (s.ia + s.ib);
+    minI = Math.min(minI, s.ia * 1000);
+  }
+  const pout = sumPout / 64;
+  const eff = Math.min(78, sumPdc > 1e-6 ? (sumPout / sumPdc) * 100 : 0);
+
+  let cls = 'Class AB1';
+  if (minI > 3) cls = 'Class A';
+  else if (idle.ia * 1000 < 3) cls = 'Cold Class B';
+
+  $('lblBias').textContent = `${st.bias.toFixed(1)} V`;
+  $('lblDrive').textContent = `±${st.drive.toFixed(1)} V`;
+  $('lblMis').textContent = st.misPct === 0 ? '0% (Matched)' : `${st.misPct > 0 ? '+' : '−'}${Math.abs(st.misPct)}%`;
+  $('lblRaa').textContent = `${st.raaK.toFixed(1)} kΩ`;
+
+  $('mClass').textContent = cls;
+  $('mIdle').textContent = `Idle: ${(idle.ia * 1000).toFixed(1)} mA / tube`;
+  $('mPower').textContent = `${pout.toFixed(1)} W`;
+  $('mEff').textContent = `Plate efficiency: ${eff.toFixed(0)}%`;
+  $('mH2One').textContent = `${hSingle[1].toFixed(1)}%`;
+  $('mH2PP').textContent = `${hPP[1].toFixed(2)}% / ${hPP[2].toFixed(1)}%`;
+  $('mCancel').textContent = hPP[1] < 0.2 ? 'Even H2 canceled to ~0%!' : 'Mismatch leaks H2!';
+
+  requestAnimationFrame(tick);
+}
+
+$('slBias').addEventListener('input', e => { st.bias = parseFloat(e.target.value); updateCode(); });
+$('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); updateCode(); });
+$('slMis').addEventListener('input', e => { st.misPct = parseFloat(e.target.value); updateCode(); });
+$('slRaa').addEventListener('input', e => { st.raaK = parseFloat(e.target.value); updateCode(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+updateCode();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

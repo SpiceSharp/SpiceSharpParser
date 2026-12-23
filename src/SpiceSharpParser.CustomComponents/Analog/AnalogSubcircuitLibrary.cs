@@ -33,6 +33,11 @@ namespace SpiceSharpParser.CustomComponents.Analog
         /// <returns>A reusable analog subcircuit library.</returns>
         public static AnalogSubcircuitLibrary LoadBuiltIn(SpiceCompileOptions options = null)
         {
+            SpiceCompileOptions effectiveOptions = options ?? new SpiceCompileOptions
+            {
+                ConfigureReader = reader => reader.UseCustomComponents(),
+            };
+
             Assembly assembly = typeof(AnalogSubcircuitLibrary).GetTypeInfo().Assembly;
             using (Stream stream = assembly.GetManifestResourceStream(EmbeddedResourceName))
             {
@@ -48,7 +53,7 @@ namespace SpiceSharpParser.CustomComponents.Analog
                         SpiceSubcircuitLibrary.LoadText(
                             reader.ReadToEnd(),
                             EmbeddedResourceName,
-                            options));
+                            effectiveOptions));
                 }
             }
         }

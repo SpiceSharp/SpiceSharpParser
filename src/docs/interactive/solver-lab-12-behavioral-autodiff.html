@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 12: Behavioral B-Sources &amp; Symbolic AST Auto-Diff — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.98rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 12: Behavioral <code>B</code>-Sources &amp; Symbolic AST Auto-Diff</h1>
+      <p>How does SPICE stamp a Jacobian for arbitrary math like <code>B1 out 0 I=V(a)^2*sin(V(b))</code>? Explore symbolic derivative trees vs. finite-difference noise!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-11-entity-behavior-lifecycle.html">← Lab 11: Behavior Lifecycle</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-12-behavioral-autodiff-junior-guide.md">Read Lab 12 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-13-parser-compiler-pipeline.html">Lab 13: Compiler Pipeline →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="chain">1. Product + Chain Rule AST: V(a)² · sin(V(b))</button>
+      <button class="btn" data-story="fd">2. Why SPICE Uses Symbolic AD Instead of (f(x+h)−f(x))/h!</button>
+      <button class="btn" data-story="cse">3. Duplicate Subtrees: Why Native C# Beats Behavioral by 3.1×</button>
+      <button class="btn" data-story="cliff">4. Break It! Hard if(V(a)&gt;0.5, 1, 0) Cliff → Zero Derivative!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Automatic Jacobian Construction:</strong> When you write <code>B1 out 0 I=V(a)^2*sin(V(b))</code>, <code>SpiceSharpBehavioral</code> discovers every referenced unknown (<code>V(a)</code>, <code>V(b)</code>), symbolically differentiates the AST with respect to each variable, compiles IL delegates, and stamps <code>∂I/∂V(a)</code> and <code>∂I/∂V(b)</code> into the matrix!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Expression AST &amp; Symbolic Derivative Trees</h2>
+      <div class="tabs">
+        <button class="btn active" data-expr="prod">V(a)² · sin(V(b))</button>
+        <button class="btn" data-expr="koren">log(1 + exp(V(a)))^1.4</button>
+        <button class="btn" data-expr="step">if(V(a) &gt; 0.5, 1, 0)</button>
+      </div>
+      <canvas id="cvAst" width="425" height="295"></canvas>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Derivative Precision: Finite Difference <code>(f(V+h) − f(V))/h</code> V-Curve vs. Symbolic AD</h2>
+        <p class="card-sub">Orange V-curve = Finite-Difference Error across step <code>h = 10⁻¹ .. 10⁻¹⁶</code> · Teal Flat Floor = Symbolic Auto-Diff (<code>~10⁻¹⁶</code> exact!)</p>
+        <canvas id="cvError" width="750" height="265"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Exact Symbolic ∂I / ∂V(a)</div>
+            <div class="meter-val" id="mSymD">+2.01958529 A/V</div>
+            <div class="meter-sub" id="mValI">I(Va, Vb) = 1.211751 A</div>
+          </div>
+          <div class="meter orange" id="boxFd">
+            <div class="meter-lbl">Finite-Diff Error at h</div>
+            <div class="meter-val" id="mFdErr">1.42e-8 A/V error</div>
+            <div class="meter-sub" id="mFdWhy">Best h ≈ 10⁻⁸ still loses half of float64 digits!</div>
+          </div>
+          <div class="meter" id="boxCse">
+            <div class="meter-lbl">Transcendental Calls / Load</div>
+            <div class="meter-val" id="mCalls">3 tree calls vs 2 fused</div>
+            <div class="meter-sub" id="mCallsSub">Fused C# reuses sin/cos &amp; exp/log!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Probe Operating Point &amp; Perturbation Step <code>h</code></h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Node Voltage V(a)</span><span id="lblVa">1.20 V</span></div>
+            <div class="ctrl-hint">First Jacobian column variable</div>
+            <input type="range" id="slVa" min="-1.5" max="2.5" step="0.05" value="1.20">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Node Voltage V(b)</span><span id="lblVb">1.00 V</span></div>
+            <div class="ctrl-hint">Second Jacobian column variable</div>
+            <input type="range" id="slVb" min="0.1" max="3.0" step="0.05" value="1.00">
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <div class="ctrl-top"><span>Finite-Difference Test Step log₁₀(h)</span><span id="lblH">h = 1e-8 V</span></div>
+            <div class="ctrl-hint">Drag left to 10⁻¹⁵ (catastrophic floating-point cancellation!) or right to 10⁻² (truncation error!)</div>
+            <input type="range" id="slH" min="-15.5" max="-1.0" step="0.25" value="-8.0">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvAst = document.getElementById('cvAst');
+  const cvError = document.getElementById('cvError');
+  const slVa = document.getElementById('slVa');
+  const slVb = document.getElementById('slVb');
+  const slH = document.getElementById('slH');
+  let expr = 'prod';
+
+  function evalExpr(a, b) {
+    if (expr === 'prod') {
+      return {
+        f: a * a * Math.sin(b),
+        da: 2 * a * Math.sin(b),
+        db: a * a * Math.cos(b),
+        fStr: 'I = V(a)² · sin(V(b))',
+        daStr: '∂I/∂V(a) = 2·V(a) · sin(V(b))',
+        dbStr: '∂I/∂V(b) = V(a)² · cos(V(b))',
+        callsTxt: '3 trig calls vs 2 fused',
+        callsSub: 'sin(Vb) duplicated across I & ∂I/∂Va!'
+      };
+    } else if (expr === 'koren') {
+      const ea = Math.exp(a);
+      const u = Math.log(1 + ea);
+      return {
+        f: Math.pow(u, 1.4),
+        da: 1.4 * Math.pow(u, 0.4) * (ea / (1 + ea)),
+        db: 0,
+        fStr: 'I = [ ln(1 + exp(V(a))) ]^1.4',
+        daStr: '∂I/∂V(a) = 1.4 · ln(1+e^Va)^0.4 · e^Va/(1+e^Va)',
+        dbStr: '⚠ exp(Va) appears 3× and ln(...) appears 2× across trees!',
+        callsTxt: '6 tree ops vs 3 native C#',
+        callsSub: 'Native KorenTubeMath computes exp & log ONCE!'
+      };
+    } else {
+      return {
+        f: a > 0.5 ? 1.0 : 0.0,
+        da: 0.0,
+        db: 0.0,
+        fStr: 'I = if(V(a) > 0.5, 1.0, 0.0)',
+        daStr: '∂I/∂V(a) = 0.0 everywhere (∞ Dirac spike at 0.5 V!)',
+        dbStr: '⚠ Zero Jacobian slope blinds Newton-Raphson!',
+        callsTxt: 'Discontinuous Cliff!',
+        callsSub: 'Replace with smooth tanh((V(a)−0.5)/0.02)!'
+      };
+    }
+  }
+
+  function drawNode(ctx, x, y, txt, fill, stroke) {
+    ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(x - 36, y - 14, 72, 28, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(txt, x, y + 4);
+  }
+
+  function drawEdge(ctx, x1, y1, x2, y2) {
+    ctx.strokeStyle = '#7e96a8'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1 + 14); ctx.lineTo(x2, y2 - 14); ctx.stroke();
+  }
+
+  function render() {
+    const Va = parseFloat(slVa.value);
+    const Vb = parseFloat(slVb.value);
+    const logH = parseFloat(slH.value);
+    const h = Math.pow(10, logH);
+
+    document.getElementById('lblVa').textContent = `${Va.toFixed(2)} V`;
+    document.getElementById('lblVb').textContent = `${Vb.toFixed(2)} V`;
+    document.getElementById('lblH').textContent = `h = 10^(${logH.toFixed(2)}) V`;
+
+    const res = evalExpr(Va, Vb);
+
+    // Draw AST Canvas
+    const ctxA = cvAst.getContext('2d');
+    ctxA.clearRect(0, 0, cvAst.width, cvAst.height);
+
+    ctxA.fillStyle = '#087e83'; ctxA.font = 'bold 11.5px sans-serif'; ctxA.textAlign = 'left';
+    ctxA.fillText(`Value AST: ${res.fStr}`, 12, 18);
+
+    if (expr === 'prod') {
+      drawEdge(ctxA, 210, 42, 115, 88); drawEdge(ctxA, 210, 42, 305, 88);
+      drawEdge(ctxA, 115, 88, 75, 134); drawEdge(ctxA, 115, 88, 155, 134);
+      drawEdge(ctxA, 305, 88, 305, 134);
+      drawNode(ctxA, 210, 42, 'mul (*)', '#edf6f7', '#087e83');
+      drawNode(ctxA, 115, 88, 'pow (^)', '#edf6f7', '#087e83');
+      drawNode(ctxA, 305, 88, 'sin()', '#fff4e5', '#b65324');
+      drawNode(ctxA, 75, 134, 'V(a)', '#ffffff', '#087e83');
+      drawNode(ctxA, 155, 134, '2', '#ffffff', '#9bb0bf');
+      drawNode(ctxA, 305, 134, 'V(b)', '#ffffff', '#087e83');
+
+      ctxA.fillStyle = '#b65324'; ctxA.font = 'bold 11.5px sans-serif'; ctxA.textAlign = 'left';
+      ctxA.fillText(`Auto-Diff AST: ${res.daStr}`, 12, 174);
+      drawEdge(ctxA, 210, 198, 115, 244); drawEdge(ctxA, 210, 198, 305, 244);
+      drawNode(ctxA, 210, 198, 'mul (*)', '#fdf2ec', '#b65324');
+      drawNode(ctxA, 115, 244, '2 · V(a)', '#fdf2ec', '#b65324');
+      drawNode(ctxA, 305, 244, 'sin(Vb)  dup!', '#fff4e5', '#b65324');
+      ctxA.fillStyle = '#425d72'; ctxA.font = '11px sans-serif';
+      ctxA.fillText(`2nd Column Stamp: ${res.dbStr}`, 12, 283);
+    } else if (expr === 'koren') {
+      drawEdge(ctxA, 210, 42, 210, 88); drawEdge(ctxA, 210, 88, 210, 134);
+      drawNode(ctxA, 210, 42, 'pow(1.4)', '#edf6f7', '#087e83');
+      drawNode(ctxA, 210, 88, 'ln(1 + ·)', '#fff4e5', '#b65324');
+      drawNode(ctxA, 210, 134, 'exp(Va)', '#fff4e5', '#b65324');
+
+      ctxA.fillStyle = '#b65324'; ctxA.font = 'bold 11px sans-serif'; ctxA.textAlign = 'left';
+      ctxA.fillText(res.daStr, 12, 174);
+      drawEdge(ctxA, 210, 198, 105, 244); drawEdge(ctxA, 210, 198, 315, 244);
+      drawNode(ctxA, 210, 198, 'mul (*)', '#fdf2ec', '#b65324');
+      drawNode(ctxA, 105, 244, '1.4·ln^0.4', '#fff4e5', '#b65324');
+      drawNode(ctxA, 315, 244, 'e^Va/(1+e^Va)', '#fff4e5', '#b65324');
+      ctxA.fillStyle = '#b65324'; ctxA.font = 'bold 10.5px sans-serif';
+      ctxA.fillText(res.dbStr, 12, 283);
+    } else {
+      drawEdge(ctxA, 210, 46, 95, 102); drawEdge(ctxA, 210, 46, 210, 102); drawEdge(ctxA, 210, 46, 325, 102);
+      drawNode(ctxA, 210, 46, 'if ( ? : )', '#fee4e2', '#b42318');
+      drawNode(ctxA, 95, 102, 'Va > 0.5', '#ffffff', '#b42318');
+      drawNode(ctxA, 210, 102, '1.0', '#ffffff', '#9bb0bf');
+      drawNode(ctxA, 325, 102, '0.0', '#ffffff', '#9bb0bf');
+      ctxA.fillStyle = '#b42318'; ctxA.font = 'bold 11.5px sans-serif'; ctxA.textAlign = 'left';
+      ctxA.fillText(res.daStr, 12, 174);
+      drawNode(ctxA, 210, 220, '0.0 (DEAD!)', '#fee4e2', '#b42318');
+      ctxA.fillText(res.dbStr, 12, 276);
+    }
+
+    // Draw Finite-Difference V-Curve vs Symbolic AD Floor
+    const ctxE = cvError.getContext('2d');
+    ctxE.clearRect(0, 0, cvError.width, cvError.height);
+    const pL = 58, pR = 22, pT = 20, pB = 36;
+    const W = cvError.width - pL - pR, H = cvError.height - pT - pB;
+    const hx = lg => pL + ((lg - (-16)) / ((-1) - (-16))) * W;
+    const ey = lgErr => pT + H - ((lgErr - (-17)) / (1 - (-17))) * H;
+
+    ctxE.strokeStyle = '#e5edf2'; ctxE.lineWidth = 1;
+    [-15, -12, -9, -6, -3].forEach(lg => {
+      ctxE.beginPath(); ctxE.moveTo(hx(lg), pT); ctxE.lineTo(hx(lg), pT + H); ctxE.stroke();
+      ctxE.fillStyle = '#425d72'; ctxE.font = '10.5px sans-serif'; ctxE.textAlign = 'center';
+      ctxE.fillText(`h=10^${lg}`, hx(lg), pT + H + 17);
+    });
+    [-16, -12, -8, -4, 0].forEach(le => {
+      ctxE.beginPath(); ctxE.moveTo(pL, ey(le)); ctxE.lineTo(pL + W, ey(le)); ctxE.stroke();
+      ctxE.fillStyle = '#425d72'; ctxE.font = '10.5px sans-serif'; ctxE.textAlign = 'right';
+      ctxE.fillText(`10^${le}`, pL - 6, ey(le) + 4);
+    });
+
+    // Symbolic AD exact machine-epsilon floor (~2.2e-16)
+    ctxE.strokeStyle = '#087e83'; ctxE.lineWidth = 2.8;
+    ctxE.beginPath(); ctxE.moveTo(pL, ey(-15.7)); ctxE.lineTo(pL + W, ey(-15.7)); ctxE.stroke();
+    ctxE.fillStyle = '#087e83'; ctxE.font = 'bold 11.5px sans-serif'; ctxE.textAlign = 'left';
+    ctxE.fillText('— SpiceSharp Symbolic Auto-Diff (~2×10⁻¹⁶ Machine Precision, No Step h Needed!)', pL + 10, ey(-15.7) - 7);
+
+    // Finite-difference curve (f(Va+h) - f(Va)) / h
+    ctxE.strokeStyle = '#b65324'; ctxE.lineWidth = 2.5;
+    ctxE.beginPath();
+    for (let s = 0; s <= 180; s++) {
+      const lg = -15.8 + (s / 180) * 14.8;
+      const step = Math.pow(10, lg);
+      const fd = (evalExpr(Va + step, Vb).f - res.f) / step;
+      const err = Math.max(1e-16, Math.abs(fd - res.da));
+      const le = Math.max(-16.5, Math.min(0.8, Math.log10(err)));
+      if (s === 0) ctxE.moveTo(hx(lg), ey(le)); else ctxE.lineTo(hx(lg), ey(le));
+    }
+    ctxE.stroke();
+
+    // Cursor at selected h
+    const fdCur = (evalExpr(Va + h, Vb).f - res.f) / h;
+    const errCur = Math.max(1e-16, Math.abs(fdCur - res.da));
+    const leCur = Math.max(-16.5, Math.min(0.8, Math.log10(errCur)));
+    ctxE.fillStyle = '#b65324';
+    ctxE.beginPath(); ctxE.arc(hx(logH), ey(leCur), 6, 0, Math.PI * 2); ctxE.fill();
+
+    ctxE.fillStyle = '#b42318'; ctxE.font = 'bold 11px sans-serif';
+    ctxE.textAlign = 'left'; ctxE.fillText('← Float64 Subtraction Noise!', pL + 10, pT + 16);
+    ctxE.textAlign = 'right'; ctxE.fillText('Taylor Truncation Error O(h) →', pL + W - 10, pT + 16);
+
+    // Meters
+    document.getElementById('mSymD').textContent = `${res.da >= 0 ? '+' : ''}${res.da.toFixed(8)} A/V`;
+    document.getElementById('mValI').textContent = `I(Va, Vb) = ${res.f.toFixed(6)} A`;
+    document.getElementById('mFdErr').textContent = `${errCur.toExponential(2)} A/V err`;
+    document.getElementById('mFdWhy').textContent = logH < -10
+      ? 'Catastrophic float64 cancellation!'
+      : (logH > -5 ? 'Coarse secant truncation error!' : 'Even optimal h=10⁻⁸ loses 8 digits!');
+    const boxCse = document.getElementById('boxCse');
+    boxCse.className = expr === 'step' ? 'meter danger' : 'meter';
+    document.getElementById('mCalls').textContent = res.callsTxt;
+    document.getElementById('mCallsSub').textContent = res.callsSub;
+  }
+
+  document.querySelectorAll('[data-expr]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-expr]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      expr = btn.dataset.expr;
+      render();
+    });
+  });
+
+  const stories = {
+    chain: {
+      expr: 'prod', Va: 1.20, Vb: 1.00, h: -8,
+      note: '<strong>Story 1 — Symbolic AST Auto-Diff:</strong> Notice how <code>B1 out 0 I=V(a)^2*sin(V(b))</code> depends on TWO voltages, so <code>SpiceSharpBehavioral</code> automatically builds TWO derivative trees and stamps 2 off-diagonal Jacobian columns!'
+    },
+    fd: {
+      expr: 'prod', Va: 1.20, Vb: 1.00, h: -14.5,
+      note: '<strong>Story 2 — Why Numerical Finite Differences Fail in SPICE:</strong> At <code>h = 10⁻¹⁴.⁵ V</code>, <code>f(V + h)</code> and <code>f(V)</code> share their top 14 digits, so subtracting them destroys almost every significant bit! Symbolic derivatives give 16-digit accuracy everywhere without picking <code>h</code>.'
+    },
+    cse: {
+      expr: 'koren', Va: 1.20, Vb: 1.00, h: -8,
+      note: '<strong>Story 3 — Why Native C# Components Beat Behavioral Sources:</strong> Look at the orange boxes on the left: differentiating <code>ln(1 + exp(Va))^1.4</code> duplicates <code>exp(Va)</code> and <code>ln(1 + exp(Va))</code>! Writing a native C# behavior (like <code>KorenTriode</code>) computes each transcendental <strong>once</strong> and reuses the local variable for both <code>I</code> and <code>dI/dV</code>!'
+    },
+    cliff: {
+      expr: 'step', Va: 0.49, Vb: 1.00, h: -8,
+      note: '<strong>Story 4 — Why Hard `if()` Cliffs Break Newton-Raphson:</strong> On <code>if(V(a) &gt; 0.5, 1, 0)</code>, the derivative is <code>0.0</code> at <code>0.49 V</code> and <code>0.0</code> at <code>0.51 V</code>! Newton sees a flat horizontal slope and has no gradient pointing toward the threshold — always use smooth <code>tanh()</code> transitions in behavioral models!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      expr = s.expr;
+      document.querySelectorAll('[data-expr]').forEach(b => b.classList.toggle('active', b.dataset.expr === expr));
+      slVa.value = s.Va; slVb.value = s.Vb; slH.value = s.h;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slVa, slVb, slH].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

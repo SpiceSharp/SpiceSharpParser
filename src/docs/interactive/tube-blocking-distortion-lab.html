@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 14: Blocking Distortion &amp; Dynamic Bias Shift (Static LUT vs. Full .TRAN) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.48rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-audio { background: var(--orange-soft); border-color: #e7bfa9; color: var(--orange); font-weight: 700; }
+  .btn-audio:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 14: Static Waveshaper + FIR vs. Live Full <code>.TRAN</code> (Blocking Distortion &amp; Bloom)</h1>
+      <p>How positive grid current charges coupling cap <code>CC</code> mid-chord — sliding bias colder and blooming back as the note rings!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-newton-koren-lab.html">← Lab 13: Newton &amp; Koren</a>
+      <a class="pill pill-teal" href="../articles/tube-blocking-distortion-junior-guide.md">Read Lab 14 Guide</a>
+      <a class="pill pill-orange" href="tube-aliasing-oversampling-lab.html">Lab 15: Aliasing &amp; 4× OS →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="clean">1. Gentle Picking (0 µA Grid Current)</button>
+      <button class="btn active" data-story="bloom">2. Hard Blues Attack → Dynamic Bias Bloom!</button>
+      <button class="btn" data-story="farty">3. Huge 100 nF Cap ("Farty" Blocking Cutoff!)</button>
+      <button class="btn" data-story="tight">4. Tight 10 nF Rock Cap + 68k Stopper</button>
+      <button class="btn btn-audio" id="btnHearTran">🔊 Hear Full .TRAN (Blooms!)</button>
+      <button class="btn btn-audio" id="btnHearLut">🔊 Hear Static LUT (Flat)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Why Real Tube Amps "Bloom":</strong> When Stage 1 slams Stage 2 with a <code>+5 V</code> pick attack, Stage 2's grid conducts like a diode (<code>IG1 = 500 µA</code>), charging coupling cap <code>CC</code>! That extra negative charge pushes Stage 2 toward cutoff during the attack, then bleeds off through <code>RG</code> over ~20 ms so the sustain swells ("blooms") back up!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Shifting Operating Point on ECC83 Transfer Curve</h2>
+      <p class="card-sub">Dashed Indigo = Frozen Static Waveshaper · Solid Teal = Shifted <code>.TRAN</code> Curve at peak pick attack!</p>
+      <canvas id="cvTransfer" width="400" height="265"></canvas>
+
+      <div class="meters">
+        <div class="meter orange">
+          <div class="meter-lbl">Peak Bias Shift (−V_CC)</div>
+          <div class="meter-val" id="mShift">−2.85 V</div>
+          <div class="meter-sub" id="mShiftSub">Added on top of −1.32 V RK bias</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Bloom Recovery τ = RG·CC</div>
+          <div class="meter-val" id="mTau">10.3 ms</div>
+          <div class="meter-sub" id="mTauSub">Time for sustain to swell back</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Peak Grid Current I(G2)</div>
+          <div class="meter-val" id="mIg">312 µA</div>
+          <div class="meter-sub">Charges CC on positive peaks</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Static Waveshaper Bias</div>
+          <div class="meter-val">0.00 V shift</div>
+          <div class="meter-sub">Memoryless LUT cannot move Q!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>80 ms Pick-Attack Transient: Grid Bias Trajectory &amp; Plate Output</h2>
+        <p class="card-sub">Top: Grid Voltage <code>V(g2)</code> (Teal) &amp; Moving DC Bias <code>−V(CC)</code> (Orange) · Bottom: Full <code>.TRAN</code> Plate Output vs. Static Waveshaper</p>
+        <canvas id="cvGrid" width="760" height="150"></canvas>
+        <canvas id="cvPlate" width="760" height="150" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Coupling &amp; Overdrive Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Pick Attack Drive (Stage 1 → CC)</span><span id="lblDrive">5.0 Vpk</span></div>
+            <div class="ctrl-hint">Above 1.32 V, positive peaks forward-bias Grid G2!</div>
+            <input type="range" id="slDrive" min="0.6" max="9.0" step="0.2" value="5.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Coupling Capacitor CC</span><span id="lblCc">22 nF</span></div>
+            <div class="ctrl-hint">Larger CC stores more blocking charge &amp; recovers slower</div>
+            <input type="range" id="slCc" min="4.7" max="100" step="1" value="22">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid-Leak Resistor RG</span><span id="lblRg">470 kΩ</span></div>
+            <div class="ctrl-hint">Bleeds stored charge off CC between guitar notes</div>
+            <input type="range" id="slRg" min="100" max="1000" step="10" value="470">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid-Stopper Resistor R_stop</span><span id="lblRs">68 kΩ</span></div>
+            <div class="ctrl-hint">Limits charging current into CC (classic Fender/Marshall 68k!)</div>
+            <input type="range" id="slRs" min="10" max="220" step="4" value="68">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slDrive = document.getElementById('slDrive');
+  const slCc = document.getElementById('slCc');
+  const slRg = document.getElementById('slRg');
+  const slRs = document.getElementById('slRs');
+  const cvTransfer = document.getElementById('cvTransfer');
+  const cvGrid = document.getElementById('cvGrid');
+  const cvPlate = document.getElementById('cvPlate');
+
+  const VK = 1.32, IG1 = 500e-6;
+  function triodeIpMa(vpk, vgk) {
+    if (vpk <= 0) return 0;
+    const x = 665 * (1 / 105.6 + (vgk + 0.421) / Math.sqrt(3288 + vpk * vpk));
+    const sp = x >= 30 ? x : (x <= -45 ? 0 : Math.log(1 + Math.exp(x)));
+    return (2 / 1381) * Math.pow((vpk / 665) * sp, 1.356) * 1000;
+  }
+
+  function solvePlateV(vgNode) {
+    let lo = 0, hi = 2.5;
+    for (let i = 0; i < 22; i++) {
+      const mid = 0.5 * (lo + hi);
+      const vp = 250 - mid * 100;
+      if (triodeIpMa(vp - VK, vgNode - VK) > mid) lo = mid; else hi = mid;
+    }
+    return 250 - 0.5 * (lo + hi) * 100;
+  }
+
+  function runSim() {
+    const drive = parseFloat(slDrive.value);
+    const cc = parseFloat(slCc.value) * 1e-9;
+    const rg = parseFloat(slRg.value) * 1e3;
+    const rs = parseFloat(slRs.value) * 1e3;
+
+    document.getElementById('lblDrive').textContent = drive.toFixed(1) + ' Vpk';
+    document.getElementById('lblCc').textContent = (cc * 1e9).toFixed(1) + ' nF';
+    document.getElementById('lblRg').textContent = (rg / 1e3).toFixed(0) + ' kΩ';
+    document.getElementById('lblRs').textContent = (rs / 1e3).toFixed(0) + ' kΩ';
+
+    const dt = 1 / 16000;
+    const dur = 0.085;
+    const n = Math.floor(dur / dt);
+    let vCap = 0, peakShift = 0, peakIg = 0;
+
+    const ts = [], vgArr = [], biasArr = [], vpTran = [], vpStatic = [];
+    for (let k = 0; k < n; k++) {
+      const t = k * dt;
+      const tMs = t * 1000;
+      const amp = tMs < 4 ? 0 : (tMs < 28 ? drive * (1 - Math.exp(-(tMs - 4) / 1.0)) : drive * 0.24);
+      const vin = amp * Math.sin(2 * Math.PI * 240 * t);
+
+      // Dynamic .TRAN node solve with CC charge
+      let vg = (vin - vCap) * (rg / (rg + rs));
+      for (let it = 0; it < 5; it++) {
+        const vgk = vg - VK;
+        const ig = vgk > 0 ? IG1 * Math.pow(vgk, 1.5) : 0;
+        const gg = vgk > 0 ? 1.5 * IG1 * Math.sqrt(vgk) : 0;
+        const f = (vin - vCap - vg) / rs - vg / rg - ig;
+        const j = -1 / rs - 1 / rg - gg;
+        vg -= f / j;
+      }
+      const vgkNow = vg - VK;
+      const igNow = vgkNow > 0 ? IG1 * Math.pow(vgkNow, 1.5) : 0;
+      if (igNow > peakIg) peakIg = igNow;
+      const iCc = (vin - vCap - vg) / rs;
+      vCap += (iCc / cc) * dt;
+      if (vCap > peakShift) peakShift = vCap;
+
+      // Static memoryless waveshaper (vCap frozen at 0)
+      let vgSt = vin * (rg / (rg + rs));
+      for (let it = 0; it < 4; it++) {
+        const vgkS = vgSt - VK;
+        const igS = vgkS > 0 ? IG1 * Math.pow(vgkS, 1.5) : 0;
+        const ggS = vgkS > 0 ? 1.5 * IG1 * Math.sqrt(vgkS) : 0;
+        vgSt -= ((vin - vgSt) / rs - vgSt / rg - igS) / (-1 / rs - 1 / rg - ggS);
+      }
+
+      if (k % 2 === 0) {
+        ts.push(tMs);
+        vgArr.push(vg);
+        biasArr.push(-vCap);
+        vpTran.push(solvePlateV(vg));
+        vpStatic.push(solvePlateV(vgSt));
+      }
+    }
+
+    document.getElementById('mShift').textContent = (peakShift < 0.01 ? '0.00' : '−' + peakShift.toFixed(2)) + ' V';
+    document.getElementById('mTau').textContent = ((rg * cc) * 1000).toFixed(1) + ' ms';
+    document.getElementById('mIg').textContent = (peakIg * 1e6).toFixed(0) + ' µA';
+
+    drawGrid(ts, vgArr, biasArr);
+    drawPlate(ts, vpTran, vpStatic);
+    drawTransfer(peakShift, rg, rs);
+  }
+
+  function drawGrid(ts, vgArr, biasArr) {
+    const ctx = cvGrid.getContext('2d');
+    const W = cvGrid.width, H = cvGrid.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 46, padR = 14, padT = 12, padB = 22;
+    const fx = t => padL + (W - padL - padR) * (t / 85);
+    const fy = v => H - padB - (H - padT - padB) * ((v + 7.5) / 12.0);
+
+    ctx.fillStyle = '#fff4e5';
+    ctx.fillRect(fx(4), padT, fx(28) - fx(4), H - padT - padB);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [-6, -3, 0, 3].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(padL, fy(v)); ctx.lineTo(W - padR, fy(v)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' V', padL - 6, fy(v) + 3);
+    });
+
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 1.6; ctx.beginPath();
+    ts.forEach((t, i) => i ? ctx.lineTo(fx(t), fy(vgArr[i])) : ctx.moveTo(fx(t), fy(vgArr[i])));
+    ctx.stroke();
+
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.8; ctx.beginPath();
+    ts.forEach((t, i) => i ? ctx.lineTo(fx(t), fy(biasArr[i])) : ctx.moveTo(fx(t), fy(biasArr[i])));
+    ctx.stroke();
+  }
+
+  function drawPlate(ts, vpTran, vpStatic) {
+    const ctx = cvPlate.getContext('2d');
+    const W = cvPlate.width, H = cvPlate.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 46, padR = 14, padT = 12, padB = 22;
+    const fx = t => padL + (W - padL - padR) * (t / 85);
+    const fy = v => H - padB - (H - padT - padB) * ((v - 40) / 220.0);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [50, 150, 250].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(padL, fy(v)); ctx.lineTo(W - padR, fy(v)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(v + ' V', padL - 6, fy(v) + 3);
+    });
+
+    ctx.save(); ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ts.forEach((t, i) => i ? ctx.lineTo(fx(t), fy(vpStatic[i])) : ctx.moveTo(fx(t), fy(vpStatic[i])));
+    ctx.stroke(); ctx.restore();
+
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.0; ctx.beginPath();
+    ts.forEach((t, i) => i ? ctx.lineTo(fx(t), fy(vpTran[i])) : ctx.moveTo(fx(t), fy(vpTran[i])));
+    ctx.stroke();
+  }
+
+  function drawTransfer(shift, rg, rs) {
+    const ctx = cvTransfer.getContext('2d');
+    const W = cvTransfer.width, H = cvTransfer.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 44, padR = 16, padT = 16, padB = 28;
+    const fx = v => padL + (W - padL - padR) * ((v + 5) / 10);
+    const fy = vp => H - padB - (H - padT - padB) * ((vp - 40) / 220);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [-4, -2, 0, 2, 4].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(fx(v), padT); ctx.lineTo(fx(v), H - padB); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(v + 'V', fx(v), H - 10);
+    });
+
+    function evalCurve(vCapVal) {
+      const pts = [];
+      for (let i = 0; i <= 80; i++) {
+        const vin = -5 + (i / 80) * 10;
+        let vg = (vin - vCapVal) * (rg / (rg + rs));
+        for (let it = 0; it < 4; it++) {
+          const vgk = vg - VK;
+          const ig = vgk > 0 ? IG1 * Math.pow(vgk, 1.5) : 0;
+          const gg = vgk > 0 ? 1.5 * IG1 * Math.sqrt(vgk) : 0;
+          vg -= ((vin - vCapVal - vg) / rs - vg / rg - ig) / (-1 / rs - 1 / rg - gg);
+        }
+        pts.push([vin, solvePlateV(vg)]);
+      }
+      return pts;
+    }
+
+    const cStatic = evalCurve(0);
+    const cShifted = evalCurve(shift);
+
+    ctx.save(); ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); cStatic.forEach((p, i) => i ? ctx.lineTo(fx(p[0]), fy(p[1])) : ctx.moveTo(fx(p[0]), fy(p[1]))); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3.0;
+    ctx.beginPath(); cShifted.forEach((p, i) => i ? ctx.lineTo(fx(p[0]), fy(p[1])) : ctx.moveTo(fx(p[0]), fy(p[1]))); ctx.stroke();
+
+    ctx.fillStyle = '#4d5e91'; ctx.beginPath(); ctx.arc(fx(0), fy(solvePlateV(0)), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#087e83'; ctx.beginPath(); ctx.arc(fx(0), fy(solvePlateV(-shift * (rg / (rg + rs)))), 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function playNote(useDynamicTran) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const actx = new AudioCtx();
+    const sr = actx.sampleRate;
+    const dur = 0.75;
+    const buf = actx.createBuffer(1, Math.floor(sr * dur), sr);
+    const data = buf.getChannelData(0);
+
+    const drive = parseFloat(slDrive.value);
+    const cc = parseFloat(slCc.value) * 1e-9;
+    const rg = parseFloat(slRg.value) * 1e3;
+    const rs = parseFloat(slRs.value) * 1e3;
+    const dt = 1 / sr;
+    let vCap = 0, lp = 0;
+
+    for (let i = 0; i < data.length; i++) {
+      const t = i * dt;
+      const env = Math.min(1, t / 0.003) * Math.exp(-3.8 * t);
+      const chord = Math.sin(2 * Math.PI * 110 * t) + 0.7 * Math.sin(2 * Math.PI * 165 * t) + 0.5 * Math.sin(2 * Math.PI * 220 * t);
+      const vin = (drive * env * chord) / 1.8;
+
+      const vc = useDynamicTran ? vCap : 0;
+      let vg = (vin - vc) * (rg / (rg + rs));
+      for (let it = 0; it < 3; it++) {
+        const vgk = vg - VK;
+        const ig = vgk > 0 ? IG1 * Math.pow(vgk, 1.5) : 0;
+        const gg = vgk > 0 ? 1.5 * IG1 * Math.sqrt(vgk) : 0;
+        vg -= ((vin - vc - vg) / rs - vg / rg - ig) / (-1 / rs - 1 / rg - gg);
+      }
+      if (useDynamicTran) {
+        vCap += (((vin - vCap - vg) / rs) / cc) * dt;
+      }
+      const vp = solvePlateV(vg);
+      lp += 0.28 * (((162 - vp) / 110) - lp); // 4.5 kHz speaker cab filter
+      data[i] = lp * 0.42;
+    }
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.connect(actx.destination); src.start();
+    src.onended = () => actx.close();
+  }
+
+  document.getElementById('btnHearTran').addEventListener('click', () => playNote(true));
+  document.getElementById('btnHearLut').addEventListener('click', () => playNote(false));
+
+  const stories = {
+    clean: { d: 1.1, cc: 22, rg: 470, rs: 68,
+      note: '<strong>Story 1 — Gentle Picking (&lt; 1.3 Vpk):</strong> Grid G2 never rises above Cathode K (<code>+1.32 V</code>), so grid current is <code>0 µA</code>. Static waveshaper + FIR and Full <code>.TRAN</code> look and sound practically identical!' },
+    bloom: { d: 5.0, cc: 22, rg: 470, rs: 68,
+      note: '<strong>Story 2 — Hard Blues Attack → Dynamic Bias Bloom:</strong> Positive peaks forward-bias the grid, charging <code>CC = 22 nF</code> to <code>−2.8 V</code>! Notice how the teal plate wave pinches asymmetrically on the attack, then swells ("blooms") open over <code>~10 ms</code>!' },
+    farty: { d: 7.5, cc: 100, rg: 680, rs: 15,
+      note: '<strong>Story 3 — Classic Tweed "Blocking Distortion":</strong> Huge <code>100 nF</code> coupling caps + small grid stopper let massive charge build up (<code>τ = 68 ms</code>) — slamming the tube almost completely into cutoff right after a hard bass-string pluck!' },
+    tight: { d: 5.5, cc: 6.8, rg: 220, rs: 100,
+      note: '<strong>Story 4 — Tight Modern Rock Voicing:</strong> Shrinking <code>CC</code> to <code>6.8 nF</code> + <code>220 kΩ</code> grid leak + <code>100 kΩ</code> stopper drops recovery to <code>1.5 ms</code> — keeping fast palm-muted metal riffs tight and articulate!' }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slDrive.value = s.d; slCc.value = s.cc; slRg.value = s.rg; slRs.value = s.rs;
+      document.getElementById('storyNote').innerHTML = s.note;
+      runSim();
+    });
+  });
+
+  [slDrive, slCc, slRg, slRs].forEach(el => el.addEventListener('input', runSim));
+  runSim();
+})();
+</script>
+</body>
+</html>

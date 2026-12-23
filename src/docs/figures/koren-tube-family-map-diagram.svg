@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="566" viewBox="0 0 800 566" role="img" aria-labelledby="title description">
+<title id="title">Meet all 12 built-in tubes: which one does what?</title>
+<desc id="description">Beginner's visual roster of all twelve SpiceSharpParser tubes grouped by role (preamps, drivers, and power tubes) with datasheet plate current.</desc>
+<rect width="800" height="566" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Meet all 12 built-in tubes: which one does what?</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Typical Class A plate current (log scale, 1 → 150 mA) — pick by job:</text>
+<rect x="520" y="42" width="116" height="20" rx="10" fill="#edf6f7" stroke="#98ccd1"/>
+<text x="578.00" y="56.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#087e83">3-pin Triode</text>
+<rect x="646" y="42" width="128" height="20" rx="10" fill="#fdf2ec" stroke="#e5baa4"/>
+<text x="710.00" y="56.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b65324">4-pin Pentode</text>
+<path d="M168.30,76.00 L168.30,524.00" stroke="#dce6ec" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="168.30" y="541.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">1 mA</text>
+<path d="M219.01,76.00 L219.01,524.00" stroke="#dce6ec" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="219.01" y="541.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">3 mA</text>
+<path d="M274.58,76.00 L274.58,524.00" stroke="#dce6ec" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="274.58" y="541.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">10 mA</text>
+<path d="M325.29,76.00 L325.29,524.00" stroke="#dce6ec" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="325.29" y="541.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">30 mA</text>
+<path d="M380.87,76.00 L380.87,524.00" stroke="#dce6ec" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="380.87" y="541.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">100 mA</text>
+<rect x="26" y="71" width="748" height="22" rx="5" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="36.00" y="86.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">1. Voltage Boosters (Preamps — turn tiny mic/guitar signals into big voltages)</text>
+<text x="148.00" y="115.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">ECC83 (12AX7)</text>
+<rect x="158.0" y="102.0" width="18.7" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="182.72" y="115.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1.2 mA</text>
+<rect x="476" y="102" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="115.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 100</text>
+<text x="544.00" y="115.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Highest gain; classic HiFi &amp; guitar preamp</text>
+<text x="148.00" y="143.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">ECC81 (12AT7)</text>
+<rect x="158.0" y="130.0" width="117.5" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="281.50" y="143.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">10.2 mA</text>
+<rect x="476" y="130" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="143.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 61</text>
+<text x="544.00" y="143.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">High gain with extra drive; phase splitters</text>
+<text x="148.00" y="171.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">ECC88 (6DJ8)</text>
+<rect x="158.0" y="158.0" width="135.0" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="298.99" y="171.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">14.9 mA</text>
+<rect x="476" y="158" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="171.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">12.6 mS</text>
+<text x="544.00" y="171.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Low-noise frame-grid preamp (runs at 90 V)</text>
+<rect x="26" y="190" width="748" height="22" rx="5" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="36.00" y="205.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">2. Middle-Stage Drivers (low distortion, comfortable pushing bigger loads)</text>
+<text x="148.00" y="234.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">6SN7GT</text>
+<rect x="158.0" y="221.0" width="111.8" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="275.77" y="234.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">9.0 mA</text>
+<rect x="476" y="221" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="234.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 20</text>
+<text x="544.00" y="234.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Ultra-clean octal HiFi preamp &amp; driver</text>
+<text x="148.00" y="262.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">ECC82 (12AU7)</text>
+<rect x="158.0" y="249.0" width="118.8" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="282.84" y="262.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">10.5 mA</text>
+<rect x="476" y="249" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="262.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 17</text>
+<text x="544.00" y="262.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Low-gain buffer &amp; phase inverter</text>
+<text x="148.00" y="290.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">12BH7A</text>
+<rect x="158.0" y="277.0" width="123.8" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="287.83" y="290.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">11.7 mA</text>
+<rect x="476" y="277" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="290.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 17</text>
+<text x="544.00" y="290.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Beefy driver &amp; cathode follower</text>
+<rect x="26" y="309" width="748" height="22" rx="5" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="36.00" y="324.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">3. Speaker Power Tubes (big current → drive an output transformer &amp; speaker)</text>
+<text x="148.00" y="353.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">6V6GT</text>
+<rect x="158.0" y="340.0" width="186.7" height="18" rx="4" fill="#b65324" stroke="none"/>
+<text x="350.72" y="353.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">46 mA</text>
+<rect x="476" y="340" width="58" height="18" rx="9" fill="#fdf2ec" stroke="none"/>
+<text x="505.00" y="353.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324">4.1 mS</text>
+<text x="544.00" y="353.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Sweet small combo &amp; low-watt HiFi</text>
+<text x="148.00" y="381.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">EL84 (6BQ5)</text>
+<rect x="158.0" y="368.0" width="189.2" height="18" rx="4" fill="#b65324" stroke="none"/>
+<text x="353.18" y="381.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">48 mA</text>
+<rect x="476" y="368" width="58" height="18" rx="9" fill="#fdf2ec" stroke="none"/>
+<text x="505.00" y="381.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324">11.3 mS</text>
+<text x="544.00" y="381.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Chimey 5–15 W amp (single-ended or push-pull)</text>
+<text x="148.00" y="409.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">300B</text>
+<rect x="158.0" y="396.0" width="198.7" height="18" rx="4" fill="#087e83" stroke="none"/>
+<text x="362.75" y="409.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">59 mA</text>
+<rect x="476" y="396" width="58" height="18" rx="9" fill="#edf6f7" stroke="none"/>
+<text x="505.00" y="409.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">μ ≈ 3.9</text>
+<text x="544.00" y="409.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Famous audiophile power triode (SET HiFi)</text>
+<text x="148.00" y="437.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">6L6GC</text>
+<rect x="158.0" y="424.0" width="207.6" height="18" rx="4" fill="#b65324" stroke="none"/>
+<text x="371.58" y="437.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">72 mA</text>
+<rect x="476" y="424" width="58" height="18" rx="9" fill="#fdf2ec" stroke="none"/>
+<text x="505.00" y="437.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324">5.9 mS</text>
+<text x="544.00" y="437.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Clean American guitar &amp; HiFi power tube</text>
+<text x="148.00" y="465.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">EL34 (6CA7)</text>
+<rect x="158.0" y="452.0" width="222.5" height="18" rx="4" fill="#b65324" stroke="none"/>
+<text x="386.54" y="465.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">99 mA</text>
+<rect x="476" y="452" width="58" height="18" rx="9" fill="#fdf2ec" stroke="none"/>
+<text x="505.00" y="465.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324">11.0 mS</text>
+<text x="544.00" y="465.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Classic British rock &amp; 35 W HiFi power</text>
+<text x="148.00" y="493.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">KT88 (6550)</text>
+<rect x="158.0" y="480.0" width="238.5" height="18" rx="4" fill="#b65324" stroke="none"/>
+<text x="402.47" y="493.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">140 mA</text>
+<rect x="476" y="480" width="58" height="18" rx="9" fill="#fdf2ec" stroke="none"/>
+<text x="505.00" y="493.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324">11.5 mS</text>
+<text x="544.00" y="493.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Heavyweight HiFi &amp; high-power bass</text>
+<text x="400.00" y="558.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#17324d">All 12 models live in standard-analog.lib — switch between them by changing just the subcircuit name!</text>
+</g>
+</svg>

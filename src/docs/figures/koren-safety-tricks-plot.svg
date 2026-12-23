@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="title description">
+<title id="title">Two real-world SPICE bugs our library prevents</title>
+<desc id="description">Derivative continuity at x = 30 for min(30, x) versus min(x, 30), and pentode low-screen-voltage cutoff cleanup on EL34.</desc>
+<rect width="800" height="390" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two real-world SPICE bugs our library prevents</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="13" font-weight="400" fill="#425d72">Why standard-analog.lib adds two small safeguards beyond textbook Koren equations</text>
+<text x="60.00" y="82.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Overflow splice &amp; slope at x = 30</text>
+<text x="60.00" y="97.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Above x = 30, ln(1+eˣ) = x to 13 digits — but mind the tie!</text>
+<path d="M60.00,307.10 L372.00,307.10" stroke="#425d72" stroke-width="1"/>
+<text x="53.00" y="311.10" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M60.00,232.62 L372.00,232.62" stroke="#dce6ec" stroke-width="1"/>
+<text x="53.00" y="236.62" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M60.00,158.14 L372.00,158.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="53.00" y="162.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M91.20,106.00 L91.20,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="91.20" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">26</text>
+<path d="M153.60,106.00 L153.60,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="153.60" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">28</text>
+<path d="M216.00,106.00 L216.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="216.00" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">30</text>
+<path d="M278.40,106.00 L278.40,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="278.40" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">32</text>
+<path d="M340.80,106.00 L340.80,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="340.80" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">34</text>
+<path d="M60.00,106.00 L372.00,106.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M60.00,322.00 L372.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M60.00,106.00 L60.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M372.00,106.00 L372.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="216.00" y="357.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Score x around the splice boundary</text>
+<path d="M216.00,106.00 L216.00,322.00" stroke="#425d72" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polyline points="60.00,158.14 372.00,158.14" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<polyline points="60.00,158.14 211.32,158.14 216.00,307.10 220.68,158.14 372.00,158.14" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="216.00" cy="307.10" r="5.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="216.00" cy="158.14" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="216.00" y="134.30" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Fixed min(30, x): slope = 1.0 everywhere</text>
+<text x="226.92" y="299.66" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Buggy min(x, 30) drops to 0!</text>
+<rect x="67.80" y="193.89" width="137.28" height="83.42" rx="6" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="136.44" y="211.89" text-anchor="middle" font-size="10.3" font-weight="700" fill="#17324d">Why split at x = 30?</text>
+<text x="136.44" y="229.89" text-anchor="middle" font-size="9.7" font-weight="400" fill="#425d72">Past x = 709, exp(x)</text>
+<text x="136.44" y="243.89" text-anchor="middle" font-size="9.7" font-weight="400" fill="#425d72">overflows to ∞ (NaN).</text>
+<text x="136.44" y="259.89" text-anchor="middle" font-size="9.7" font-weight="400" fill="#425d72">A straight line above 30</text>
+<text x="136.44" y="273.89" text-anchor="middle" font-size="9.7" font-weight="400" fill="#425d72">stays exact &amp; safe.</text>
+<text x="454.00" y="82.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Low screen-voltage fix (EL34, Vg1 = −1.5 V)</text>
+<text x="454.00" y="97.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Splitting VCT stops false conduction when Vg2 is small</text>
+<rect x="454.00" y="106.00" width="125.60" height="216.00" rx="0" fill="#fff4e5" stroke="none"/>
+<text x="516.80" y="121.12" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b65324">Should be OFF</text>
+<path d="M454.00,322.00 L768.00,322.00" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="326.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M454.00,276.04 L768.00,276.04" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="280.04" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M454.00,230.09 L768.00,230.09" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="234.09" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M454.00,184.13 L768.00,184.13" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="188.13" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M454.00,138.17 L768.00,138.17" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="142.17" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M454.00,106.00 L454.00,322.00" stroke="#425d72" stroke-width="1"/>
+<text x="454.00" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M498.86,106.00 L498.86,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="498.86" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M543.71,106.00 L543.71,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="543.71" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M588.57,106.00 L588.57,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="588.57" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M633.43,106.00 L633.43,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="633.43" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M678.29,106.00 L678.29,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="678.29" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M723.14,106.00 L723.14,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="723.14" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">30</text>
+<path d="M768.00,106.00 L768.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="768.00" y="339.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">35</text>
+<path d="M454.00,106.00 L768.00,106.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,322.00 L768.00,322.00" stroke="#425d72" stroke-width="1"/>
+<path d="M454.00,106.00 L454.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M768.00,106.00 L768.00,322.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="611.00" y="357.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Screen voltage Vg2 (V)  ·  Vertical: Plate current Ip (mA)</text>
+<polyline points="454.00,322.00 455.74,319.24 457.49,315.60 459.23,312.05 460.98,308.91 462.72,306.24 464.47,303.98 466.21,302.06 467.96,300.38 469.70,298.89 471.44,297.54 473.19,296.29 474.93,295.12 476.68,294.00 478.42,292.93 480.17,291.89 481.91,290.88 483.66,289.89 485.40,288.91 487.14,287.94 488.89,286.98 490.63,286.03 492.38,285.08 494.12,284.14 495.87,283.19 497.61,282.25 499.36,281.31 501.10,280.37 502.84,279.43 504.59,278.49 506.33,277.54 508.08,276.60 509.82,275.65 511.57,274.70 513.31,273.74 515.06,272.79 516.80,271.83 518.54,270.87 520.29,269.90 522.03,268.94 523.78,267.97 525.52,266.99 527.27,266.02 529.01,265.04 530.76,264.06 532.50,263.07 534.24,262.08 535.99,261.09 537.73,260.10 539.48,259.10 541.22,258.10 542.97,257.09 544.71,256.08 546.46,255.07 548.20,254.06 549.94,253.04 551.69,252.02 553.43,251.00 555.18,249.97 556.92,248.94 558.67,247.91 560.41,246.87 562.16,245.83 563.90,244.79 565.64,243.75 567.39,242.70 569.13,241.65 570.88,240.59 572.62,239.54 574.37,238.48 576.11,237.41 577.86,236.35 579.60,235.28 581.34,234.21 583.09,233.13 584.83,232.05 586.58,230.97 588.32,229.89 590.07,228.80 591.81,227.71 593.56,226.62 595.30,225.53 597.04,224.43 598.79,223.33 600.53,222.23 602.28,221.12 604.02,220.01 605.77,218.90 607.51,217.79 609.26,216.67 611.00,215.55 612.74,214.43 614.49,213.31 616.23,212.18 617.98,211.05 619.72,209.92 621.47,208.78 623.21,207.64 624.96,206.50 626.70,205.36 628.44,204.22 630.19,203.07 631.93,201.92 633.68,200.77 635.42,199.61 637.17,198.45 638.91,197.29 640.66,196.13 642.40,194.97 644.14,193.80 645.89,192.63 647.63,191.46 649.38,190.28 651.12,189.11 652.87,187.93 654.61,186.75 656.36,185.56 658.10,184.38 659.84,183.19 661.59,182.00 663.33,180.80 665.08,179.61 666.82,178.41 668.57,177.21 670.31,176.01 672.06,174.80 673.80,173.60 675.54,172.39 677.29,171.18 679.03,169.96 680.78,168.75 682.52,167.53 684.27,166.31 686.01,165.09 687.76,163.86 689.50,162.64 691.24,161.41 692.99,160.18 694.73,158.94 696.48,157.71 698.22,156.47 699.97,155.23 701.71,153.99 703.46,152.75 705.20,151.50 706.94,150.25 708.69,149.00 710.43,147.75 712.18,146.50 713.92,145.24 715.67,143.98 717.41,142.72 719.16,141.46 720.90,140.20 722.64,138.93 724.39,137.66 726.13,136.39 727.88,135.12 729.62,133.85 731.37,132.57 733.11,131.30 734.86,130.02 736.60,128.73 738.34,127.45 740.09,126.16 741.83,124.88 743.58,123.59 745.32,122.30 747.07,121.00 748.81,119.71 750.56,118.41 752.30,117.11 754.04,115.81 755.79,114.51 757.53,113.20 759.28,111.90 761.02,110.59 762.77,109.28 764.51,107.97 766.26,106.65 767.12,106.00" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<polyline points="454.00,322.00 455.74,322.00 457.49,322.00 459.23,322.00 460.98,322.00 462.72,322.00 464.47,322.00 466.21,322.00 467.96,322.00 469.70,322.00 471.44,322.00 473.19,322.00 474.93,322.00 476.68,322.00 478.42,322.00 480.17,322.00 481.91,322.00 483.66,322.00 485.40,322.00 487.14,322.00 488.89,322.00 490.63,322.00 492.38,322.00 494.12,322.00 495.87,322.00 497.61,322.00 499.36,322.00 501.10,322.00 502.84,322.00 504.59,322.00 506.33,322.00 508.08,322.00 509.82,322.00 511.57,322.00 513.31,322.00 515.06,322.00 516.80,322.00 518.54,322.00 520.29,322.00 522.03,322.00 523.78,322.00 525.52,322.00 527.27,322.00 529.01,322.00 530.76,322.00 532.50,322.00 534.24,322.00 535.99,322.00 537.73,322.00 539.48,322.00 541.22,322.00 542.97,322.00 544.71,322.00 546.46,322.00 548.20,322.00 549.94,322.00 551.69,321.99 553.43,321.99 555.18,321.99 556.92,321.98 558.67,321.97 560.41,321.96 562.16,321.95 563.90,321.93 565.64,321.90 567.39,321.87 569.13,321.82 570.88,321.77 572.62,321.70 574.37,321.61 576.11,321.51 577.86,321.39 579.60,321.24 581.34,321.07 583.09,320.87 584.83,320.64 586.58,320.38 588.32,320.09 590.07,319.76 591.81,319.41 593.56,319.02 595.30,318.60 597.04,318.15 598.79,317.67 600.53,317.16 602.28,316.62 604.02,316.06 605.77,315.47 607.51,314.85 609.26,314.21 611.00,313.55 612.74,312.86 614.49,312.16 616.23,311.43 617.98,310.69 619.72,309.93 621.47,309.15 623.21,308.36 624.96,307.55 626.70,306.72 628.44,305.88 630.19,305.03 631.93,304.16 633.68,303.28 635.42,302.39 637.17,301.48 638.91,300.57 640.66,299.64 642.40,298.70 644.14,297.74 645.89,296.78 647.63,295.81 649.38,294.83 651.12,293.83 652.87,292.83 654.61,291.82 656.36,290.80 658.10,289.77 659.84,288.73 661.59,287.68 663.33,286.62 665.08,285.55 666.82,284.48 668.57,283.40 670.31,282.31 672.06,281.21 673.80,280.10 675.54,278.99 677.29,277.87 679.03,276.74 680.78,275.60 682.52,274.46 684.27,273.31 686.01,272.15 687.76,270.99 689.50,269.81 691.24,268.64 692.99,267.45 694.73,266.26 696.48,265.06 698.22,263.86 699.97,262.65 701.71,261.43 703.46,260.20 705.20,258.98 706.94,257.74 708.69,256.50 710.43,255.25 712.18,254.00 713.92,252.74 715.67,251.47 717.41,250.20 719.16,248.93 720.90,247.65 722.64,246.36 724.39,245.07 726.13,243.77 727.88,242.47 729.62,241.16 731.37,239.85 733.11,238.53 734.86,237.20 736.60,235.88 738.34,234.54 740.09,233.21 741.83,231.86 743.58,230.52 745.32,229.16 747.07,227.81 748.81,226.44 750.56,225.08 752.30,223.71 754.04,222.33 755.79,220.95 757.53,219.57 759.28,218.18 761.02,216.79 762.77,215.39 764.51,213.99 766.26,212.59 768.00,211.18" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="543.71" cy="256.66" r="4.5" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="543.71" cy="322.00" r="4.5" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="464.77" y="173.10" text-anchor="start" font-size="10.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Naive VCT/√(1+Vg2²)</text>
+<text x="464.77" y="192.40" text-anchor="start" font-size="9.7" font-weight="400" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">leaks 7.1 mA at 10 V!</text>
+<path d="M516.80,202.51 L536.17,242.14" stroke="#b65324" stroke-width="1.5"/>
+<polygon points="540.1257142857143,250.22614157094014 531.68,244.34 540.67,239.94" fill="#b65324"/>
+<text x="761.72" y="292.59" text-anchor="end" font-size="10.1" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Updated split VCT:</text>
+<text x="761.72" y="309.13" text-anchor="end" font-size="9.7" font-weight="400" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">clean 0 mA in cutoff</text>
+<text x="424.00" y="375.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

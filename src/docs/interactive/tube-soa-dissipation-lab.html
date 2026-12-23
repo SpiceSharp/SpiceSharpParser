@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 10: Safe Operating Area (SOA) &amp; Plate Dissipation — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --danger: #b82222; --danger-soft: #fde8e8;
+    --warn: #fff4e5; --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 14px; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.safe .meter-val { color: var(--teal); }
+  .meter.hot .meter-val { color: var(--orange); }
+  .meter.danger { background: var(--danger-soft); border-color: #e6a8a8; }
+  .meter.danger .meter-val { color: var(--danger); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 10: Safe Operating Area (SOA) &amp; Plate Dissipation</h1>
+      <p>SPICE has no smoke detector! Learn the P_max = Vp × Ip hyperbola, the 70% bias rule, and watch an EL34 "red-plate" when pushed past 25 W!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-volume-bright-cap-lab.html">← Lab 9: Volume &amp; Bright</a>
+      <a class="pill pill-orange" href="tube-riaa-phono-lab.html">Lab 11: Vinyl RIAA Phono →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="el34safe">1. Safe 70% Bias (EL34 @ 17.5 W / 25 W)</button>
+      <button class="btn warn-btn" data-story="redplate">2. RED-PLATING! (EL34 @ 400 V / −10 V → 58 W!)</button>
+      <button class="btn" data-story="el84">3. Hot Class A (EL84 @ 12 W Max Limit)</button>
+      <button class="btn" data-story="ecc83">4. Tiny Preamp Limit (ECC83 = 1.2 W Max!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — The 70% Class AB Safe Bias Rule:</strong> An EL34 is rated for <strong>25 W</strong> maximum plate dissipation. Running idle heat around <strong>70% (~17.5 W)</strong> keeps the plate cool gray and gives tubes thousands of hours of life!
+    </div>
+  </div>
+
+  <div class="toolbar" id="tubeBar">
+    <strong style="font-size:0.82rem; color:var(--muted);">Pick Tube (Max Plate Heat):</strong>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Plate Thermal Monitor</h2>
+      <p class="card-sub">Real hardware plates glow dull cherry red when Vp × Ip exceeds P_max!</p>
+      <canvas id="cvTube" width="350" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter safe" id="boxHeat">
+          <div class="meter-lbl">Plate Heat (Vp × Ip)</div>
+          <div class="meter-val" id="mHeat">17.5 W</div>
+          <div class="meter-sub" id="mPct">70% of 25 W limit</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Operating Point</div>
+          <div class="meter-val" id="mOp">350 V · 50 mA</div>
+          <div class="meter-sub" id="mStatus">Cool &amp; safe</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Plate Curves + Red Danger Zone (Vp × Ip &gt; P_max Hyperbola)</h2>
+        <p class="card-sub">Keep your resting Q-point BELOW the dashed 70% curve — entering the red shaded region melts real tubes!</p>
+        <canvas id="cvSoa" width="760" height="265"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Bias Voltage Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Plate Voltage Vp</span><span id="lblVp">350 V</span></div>
+            <div class="ctrl-hint">Higher Vp multiplies watts even at the same current!</div>
+            <input type="range" id="slVp" min="50" max="480" step="5" value="350">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Control Grid Bias Vg</span><span id="lblVg">−18.0 V</span></div>
+            <div class="ctrl-hint">Too little negative bias lets Ip surge into red-plating!</div>
+            <input type="range" id="slVg" min="-35" max="0" step="0.5" value="-18">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add a Smoke-Detector `.MEAS` Check in SpiceSharpParser!</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TUBES = {
+  ECC83: { type:'triode',  pMax:1.2,  vMax:300, vp:250, vg:-2.0,  mu:105.6, ex:1.356, kg1:1381, kp:665,  kvb:3288, vct:0.421, vg2:0,   imax:10,  vgMin:-5,  vgMax:1,  vgSteps:[0,-1,-2,-3,-4] },
+  EL84:  { type:'pentode', pMax:12.0, vMax:300, vp:250, vg:-7.3,  mu:19.1,  ex:1.328, kg1:567,  kp:238,  kvb:49.0, vct:-0.17, vg2:250, imax:110, vgMin:-16, vgMax:0,  vgSteps:[0,-3,-6,-9,-12] },
+  '6V6GT':{type:'pentode', pMax:14.0, vMax:350, vp:250, vg:-12.5, mu:9.0,   ex:1.266, kg1:1757, kp:92,   kvb:39.9, vct:-1.26, vg2:250, imax:110, vgMin:-26, vgMax:0,  vgSteps:[0,-5,-10,-15,-20] },
+  EL34:  { type:'pentode', pMax:25.0, vMax:480, vp:350, vg:-18.0, mu:10.8,  ex:1.296, kg1:650,  kp:114,  kvb:58.9, vct:2.1,   vg2:250, imax:220, vgMin:-32, vgMax:0,  vgSteps:[0,-5,-10,-15,-20,-25] },
+  KT88:  { type:'pentode', pMax:35.0, vMax:500, vp:360, vg:-19.0, mu:8.0,   ex:1.345, kg1:832,  kp:89,   kvb:52.9, vct:0.08,  vg2:250, imax:260, vgMin:-35, vgMax:0,  vgSteps:[0,-5,-10,-15,-20,-25] },
+  '300B':{ type:'triode',  pMax:40.0, vMax:450, vp:300, vg:-61.0, mu:4.07,  ex:1.23,  kg1:573,  kp:43.5, kvb:4000, vct:-6.0,  vg2:0,   imax:180, vgMin:-100,vgMax:0,  vgSteps:[0,-20,-40,-60,-80] },
+};
+
+let st = { tube: 'EL34', vp: 350, vg: -18.0, pulse: 0 };
+function softplus(x) { return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0); }
+function evalIpMa(vp, vg, name) {
+  const t = TUBES[name];
+  if (t.type === 'triode') {
+    const x = t.kp * (1 / t.mu + (vg + t.vct) / Math.sqrt(t.kvb + vp * vp));
+    return (2 / t.kg1) * Math.pow(Math.max(vp, 0) * softplus(x) / t.kp, t.ex) * 1000;
+  }
+  const vg2 = t.vg2;
+  const x = t.kp * (1 / t.mu + vg / Math.sqrt(1 + vg2 * vg2) + t.vct * vg2 / (1 + t.kvb * t.kvb + vg2 * vg2));
+  const e1 = Math.max(vg2, 0) * softplus(x) / t.kp;
+  return (2 / t.kg1) * Math.pow(Math.max(e1, 0), t.ex) * Math.atan(Math.max(vp, 0) / t.kvb) * 1000;
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(240, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawThermalTube(watts, pct) {
+  const { ctx, w, h } = setupCanvas($('cvTube'));
+  ctx.save(); ctx.scale(w / 350, h / 315);
+  const cx = 175;
+
+  // Glass outline
+  ctx.fillStyle = '#fafdff'; ctx.strokeStyle = '#9bb2c0'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.roundRect(102, 24, 146, 224, 68); ctx.fill(); ctx.stroke();
+
+  // Base pins
+  ctx.fillStyle = '#2c3e50'; ctx.fillRect(114, 242, 122, 24);
+  for (let i = 0; i < 4; i++) ctx.fillRect(130 + i * 28, 266, 6, 12);
+
+  // Inner metal anode/plate cylinder — changes from cool slate -> warm amber -> glowing CHERRY RED!
+  const over = Math.max(0, Math.min(1, (pct - 85) / 55));
+  const glow = over > 0 ? (0.45 + 0.25 * Math.sin(st.pulse * 6)) * over : 0;
+  if (glow > 0.02) {
+    const grd = ctx.createRadialGradient(cx, 134, 12, cx, 134, 92);
+    grd.addColorStop(0, `rgba(230, 35, 25, ${glow})`);
+    grd.addColorStop(1, 'rgba(230, 35, 25, 0)');
+    ctx.fillStyle = grd; ctx.fillRect(75, 42, 200, 184);
+  }
+
+  const rCol = Math.round(66 + over * 165);
+  const gCol = Math.round(93 - over * 65);
+  const bCol = Math.round(114 - over * 88);
+  ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+  ctx.beginPath(); ctx.roundRect(136, 68, 78, 132, 8); ctx.fill();
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 1.8; ctx.stroke();
+
+  // Warm heater filament dot at center
+  ctx.fillStyle = '#ff9d3b'; ctx.beginPath(); ctx.arc(cx, 202, 6, 0, 2 * Math.PI); ctx.fill();
+
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(st.tube, cx, 126);
+  ctx.font = 'bold 12px -apple-system, Arial, sans-serif';
+  ctx.fillText(`${watts.toFixed(1)} W`, cx, 146);
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(`(${pct.toFixed(0)}%)`, cx, 164);
+
+  // Status banner
+  const isDanger = pct > 100;
+  const isHot = pct > 75 && pct <= 100;
+  ctx.fillStyle = isDanger ? '#fde8e8' : (isHot ? '#fff4e5' : '#edf6f7');
+  ctx.beginPath(); ctx.roundRect(16, 284, 318, 24, 6); ctx.fill();
+  ctx.fillStyle = isDanger ? '#b82222' : (isHot ? '#b65324' : '#087e83');
+  ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.fillText(
+    isDanger ? 'RED-PLATING! Exceeds max plate dissipation — will melt!' :
+    (isHot ? 'Warm Class A (75–100%): Legal, shortens tube life' : 'Safe Zone (≤ 75%): Long, happy tube life!'),
+    175, 300
+  );
+  ctx.restore();
+}
+
+function drawSoaChart(ipMa) {
+  const { ctx, w, h } = setupCanvas($('cvSoa'));
+  const t = TUBES[st.tube];
+  const pad = { l: 48, r: 18, t: 16, b: 32 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const vmax = t.vMax + 40, imax = t.imax;
+  const fx = v => pad.l + pw * (v / vmax);
+  const fy = i => pad.t + ph * (1 - i / imax);
+
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  for (let k = 0; k <= 4; k++) {
+    const y = pad.t + ph * k / 4;
+    ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText((imax * (1 - k / 4)).toFixed(0), pad.l - 6, y + 4);
+  }
+  for (let k = 0; k <= 5; k++) {
+    const xv = vmax * k / 5;
+    ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(fx(xv), pad.t); ctx.lineTo(fx(xv), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center'; ctx.fillText(xv.toFixed(0), fx(xv), pad.t + ph + 16);
+  }
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('Plate Voltage Vp (V)  ·  Vertical: Plate Current Ip (mA)', pad.l + pw / 2, h - 4);
+
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+  // Shade RED DANGER ZONE above P_max hyperbola (Ip_ma = P_max * 1000 / Vp)!
+  ctx.beginPath();
+  ctx.moveTo(fx(vmax), pad.t);
+  ctx.lineTo(fx(1), pad.t);
+  for (let s = 1; s <= 120; s++) {
+    const v = vmax * s / 120;
+    const iLim = Math.min(imax * 1.2, (t.pMax * 1000) / Math.max(v, 1));
+    ctx.lineTo(fx(v), fy(iLim));
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(220, 45, 45, 0.14)';
+  ctx.fill();
+
+  // Plate family curves
+  for (const vg of t.vgSteps) {
+    ctx.beginPath();
+    for (let s = 0; s <= 100; s++) {
+      const v = vmax * s / 100;
+      const im = evalIpMa(v, vg, st.tube);
+      if (s === 0) ctx.moveTo(fx(v), fy(im)); else ctx.lineTo(fx(v), fy(im));
+    }
+    ctx.strokeStyle = '#8eb0c2'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // Dashed 70% Safe Bias Hyperbola
+  ctx.beginPath(); ctx.setLineDash([6, 4]);
+  for (let s = 1; s <= 120; s++) {
+    const v = vmax * s / 120;
+    const i70 = (t.pMax * 0.7 * 1000) / Math.max(v, 1);
+    if (s === 1) ctx.moveTo(fx(v), fy(i70)); else ctx.lineTo(fx(v), fy(i70));
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.0; ctx.stroke(); ctx.setLineDash([]);
+
+  // Solid Red 100% P_max Hyperbola
+  ctx.beginPath();
+  for (let s = 1; s <= 120; s++) {
+    const v = vmax * s / 120;
+    const i100 = (t.pMax * 1000) / Math.max(v, 1);
+    if (s === 1) ctx.moveTo(fx(v), fy(i100)); else ctx.lineTo(fx(v), fy(i100));
+  }
+  ctx.strokeStyle = '#b82222'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  // Operating dot!
+  const watts = st.vp * ipMa / 1000;
+  ctx.beginPath(); ctx.arc(fx(st.vp), fy(ipMa), 6.5, 0, 2 * Math.PI);
+  ctx.fillStyle = watts > t.pMax ? '#b82222' : '#087e83'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  ctx.fillStyle = '#b82222'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`RED ZONE: > ${t.pMax} W MAX!`, pad.l + pw - 8, pad.t + 18);
+  ctx.fillStyle = '#087e83';
+  ctx.fillText(`Dashed: 70% Safe (${(t.pMax * 0.7).toFixed(1)} W)`, pad.l + pw - 8, pad.t + 34);
+  ctx.restore();
+}
+
+function updateCode() {
+  const t = TUBES[st.tube];
+  const vsLine = t.type === 'pentode' ? `\nVS s 0 ${t.vg2}` : '';
+  const pins = t.type === 'pentode' ? 'p s g 0' : 'p g 0';
+  $('codeSpice').textContent =
+`${st.tube} Thermal Safety Check (Max = ${t.pMax} W)
+.INCLUDE "standard-analog.lib"
+VP p 0 ${st.vp}${vsLine}
+VG g 0 ${st.vg}
+X1 ${pins} ${st.tube}
+.OP
+* Measure plate watts (compare against ${t.pMax} W datasheet limit!)
+.MEAS OP plate_watts PARAM {-I(VP) * V(p)}
+.END`;
+}
+
+function loadTube(name) {
+  st.tube = name;
+  const t = TUBES[name];
+  st.vp = t.vp; st.vg = t.vg;
+  $('slVp').max = t.vMax + 40;
+  $('slVg').min = t.vgMin; $('slVg').max = t.vgMax; $('slVg').step = t.vgMin < -30 ? 1 : 0.2;
+  syncUI();
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'el34safe') {
+    loadTube('EL34'); st.vp = 350; st.vg = -18.0;
+    $('storyNote').innerHTML = '<strong>Story 1 — Safe 70% Bias (EL34):</strong> At 350 V and −18 V bias (~51 mA), plate heat is <strong>~17.8 W (71% of 25 W)</strong> — cool, clean, long tube life!';
+  } else if (key === 'redplate') {
+    loadTube('EL34'); st.vp = 400; st.vg = -10.0;
+    $('storyNote').innerHTML = '<strong>Story 2 — RED-PLATING DANGER!</strong> At 400 V and −10 V bias (~145 mA), the plate dissipates <strong>~58 W (230% of its 25 W rating!)</strong>. SPICE happily simulates it, but a real EL34 melts cherry red in seconds!';
+  } else if (key === 'el84') {
+    loadTube('EL84'); st.vp = 250; st.vg = -7.3;
+    $('storyNote').innerHTML = '<strong>Story 3 — Hot Class A EL84 (12 W Max):</strong> Notice how classic EL84 single-ended amps run right at <strong>~100% (12.0 W)</strong> at 250 V / 48 mA — legal, famous chime, and why EL84s run piping hot!';
+  } else if (key === 'ecc83') {
+    loadTube('ECC83'); st.vp = 250; st.vg = -2.0;
+    $('storyNote').innerHTML = '<strong>Story 4 — Tiny Preamp Tube (ECC83 = 1.2 W Max):</strong> At 250 V / 1.2 mA it barely burns <strong>0.30 W (25%)</strong> — drag Vg toward +0.5 V and watch even a tiny preamp tube cross 1.2 W!';
+  }
+  syncUI();
+}
+
+function syncUI() {
+  $('slVp').value = st.vp; $('slVg').value = st.vg;
+  document.querySelectorAll('#tubeBar .chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
+  updateCode();
+}
+
+function tick() {
+  st.pulse += 0.05;
+  const t = TUBES[st.tube];
+  const ipMa = evalIpMa(st.vp, st.vg, st.tube);
+  const watts = st.vp * ipMa / 1000;
+  const pct = watts / t.pMax * 100;
+
+  $('lblVp').textContent = `${st.vp} V`;
+  $('lblVg').textContent = `${st.vg >= 0 ? '+' : '−'}${Math.abs(st.vg).toFixed(1)} V`;
+  $('mHeat').textContent = watts < 2 ? `${watts.toFixed(2)} W` : `${watts.toFixed(1)} W`;
+  $('mPct').textContent = `${pct.toFixed(0)}% of ${t.pMax} W max`;
+  $('mOp').textContent = `${st.vp} V · ${ipMa < 10 ? ipMa.toFixed(2) : ipMa.toFixed(1)} mA`;
+  $('mStatus').textContent = pct > 100 ? 'RED-PLATING!' : (pct > 75 ? 'Hot Class A' : 'Cool & safe');
+  $('boxHeat').className = 'meter ' + (pct > 100 ? 'danger' : (pct > 75 ? 'hot' : 'safe'));
+
+  drawThermalTube(watts, pct);
+  drawSoaChart(ipMa);
+  requestAnimationFrame(tick);
+}
+
+const tbar = $('tubeBar');
+Object.keys(TUBES).forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.dataset.tube = name; b.textContent = `${name} (${TUBES[name].pMax} W)`;
+  b.onclick = () => loadTube(name);
+  tbar.appendChild(b);
+});
+$('slVp').addEventListener('input', e => { st.vp = parseFloat(e.target.value); updateCode(); });
+$('slVg').addEventListener('input', e => { st.vg = parseFloat(e.target.value); updateCode(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+loadTube('EL34');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

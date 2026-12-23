@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 6: Global Negative Feedback (NFB), Damping Factor &amp; Presence — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 10px 0 6px; padding: 7px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.neg { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.pos { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.76rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 6: Global Negative Feedback (NFB), Damping Factor &amp; Presence</h1>
+      <p>How running a feedback resistor backward from the speaker slashes distortion, tightens floppy bass, creates the guitar Presence knob — and why wiring it backward howls!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-coupling-bandwidth-lab.html">← Lab 5: Coupling</a>
+      <a class="pill pill-orange" href="tube-phase-splitter-lab.html">Lab 7: Phase Splitters →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="open">1. Zero NFB (Raw Pentode: Boomy &amp; 6% THD)</button>
+      <button class="btn active" data-story="hifi">2. Sweet HiFi NFB (12 dB → 1.5% THD &amp; Tight Bass!)</button>
+      <button class="btn" data-story="presence">3. Guitar "Presence" Knob (Boosts 3–8 kHz!)</button>
+      <button class="btn warn-btn" data-story="positive">4. Backward Transformer Wires (Howling Oscillation!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Sweet HiFi 12 dB Negative Feedback:</strong> Trading 12 dB of spare gain divides distortion by <strong>4×</strong> (6.0% → 1.5%), drops output impedance from <strong>10 Ω → 2.5 Ω</strong>, and grabs the floppy speaker cone tight!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Feedback Loop &amp; Damped Speaker Cone</h2>
+      <p class="card-sub">Watch a bass drum hit: low damping rings like a loose spring; high NFB stops the cone dead!</p>
+      <canvas id="cvLoop" width="400" height="330"></canvas>
+
+      <label class="toggle-row neg" id="lblPol">
+        <input type="checkbox" id="chkPos">
+        Polarity: NEGATIVE Feedback (Subtracting error — stable!)
+      </label>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Feedback Depth</div>
+          <div class="meter-val" id="mNfb">12.0 dB</div>
+          <div class="meter-sub" id="mGain">Gain: 28 dB (from 40 dB)</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Distortion (THD)</div>
+          <div class="meter-val" id="mThd">1.50%</div>
+          <div class="meter-sub">Raw open-loop: 6.0%</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Damping Factor (8 Ω / Rout)</div>
+          <div class="meter-val" id="mDf">3.2</div>
+          <div class="meter-sub" id="mRout">Output Rout = 2.5 Ω</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Phase Margin</div>
+          <div class="meter-val" id="mPm">56°</div>
+          <div class="meter-sub" id="mStab">Clean &amp; rock-stable!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Closed-Loop Frequency Response &amp; Bass Step Ringing</h2>
+        <p class="card-sub">Top: NFB flattens bandwidth, Presence lifts treble, &gt;18 dB peaks ultrasonics · Bottom: Speaker bass impulse ringing</p>
+        <canvas id="cvBode" width="760" height="175"></canvas>
+        <canvas id="cvStep" width="760" height="135" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>NFB Network &amp; Guitar Presence Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Feedback Resistor R_nfb</span><span id="lblRnfb">10 kΩ</span></div>
+            <div class="ctrl-hint">Smaller R_nfb sends MORE speaker signal back (stronger NFB!)</div>
+            <input type="range" id="slRnfb" min="2.2" max="120" step="0.5" value="10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Guitar Presence Cap C_pres</span><span id="lblPres">0 nF (Off)</span></div>
+            <div class="ctrl-hint">Shorts high-frequency NFB to ground → boosts 3–10 kHz sparkle!</div>
+            <input type="range" id="slPres" min="0" max="220" step="5" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Global NFB + Presence Netlist Snippet</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Open-loop pentode amp: A_ol = 100 (40 dB), open-loop Rout = 10 Ohm (pentode rp reflected!),
+// raw THD = 6.0%, two high-freq poles (OPT + Miller) at 32 kHz and 95 kHz, low pole at 22 Hz.
+const AOL = 100, ROUT_OL = 10.0, THD_OL = 6.0, RK_TAIL = 330;
+let st = { rnfbK: 10.0, presNf: 0, positive: false, t: 0 };
+
+function cAdd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+function cSub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+function cMul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+function cDiv(a, b) { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+
+function openLoop(f) {
+  // H_ol(f) = AOL * (j f/22)/(1 + j f/22) / ((1 + j f/32k)*(1 + j f/95k))
+  const lf = cDiv([0, f / 22], [1, f / 22]);
+  const p1 = cDiv([1, 0], [1, f / 32000]);
+  const p2 = cDiv([1, 0], [1, f / 95000]);
+  const h = cMul(cMul(lf, p1), p2);
+  return [h[0] * AOL, h[1] * AOL];
+}
+
+function beta(f) {
+  const rnfb = st.rnfbK * 1000;
+  // Presence cap shunts RK_TAIL at high frequencies -> reduces beta at treble -> boosts gain!
+  const w = 2 * Math.PI * f;
+  const cPres = st.presNf * 1e-9;
+  const yTail = [1 / RK_TAIL, w * cPres];
+  const zTail = cDiv([1, 0], yTail);
+  const b = cDiv(zTail, cAdd([rnfb, 0], zTail));
+  return st.positive ? [-b[0], -b[1]] : b;
+}
+
+function closedLoopGainDb(f) {
+  const a = openLoop(f);
+  const b = beta(f);
+  const ab = cMul(a, b);
+  const den = cAdd([1, 0], ab);
+  const cl = cDiv(a, den);
+  return 20 * Math.log10(Math.max(Math.hypot(cl[0], cl[1]), 1e-4));
+}
+
+function midbandMetrics() {
+  const rnfb = st.rnfbK * 1000;
+  const betaMid = RK_TAIL / (rnfb + RK_TAIL);
+  const loopFactor = 1 + AOL * betaMid;
+  const nfbDb = 20 * Math.log10(loopFactor);
+  const gainCl = AOL / loopFactor;
+  const rout = ROUT_OL / loopFactor;
+  const df = 8.0 / rout;
+  const thd = THD_OL / loopFactor;
+  // Phase margin estimate from 2-pole open-loop phase at unity loop gain frequency
+  const f1 = 32000, f2 = 95000;
+  const loopGain = AOL * betaMid;
+  let pm = 90;
+  if (st.positive) pm = -45;
+  else if (loopGain > 1) {
+    // Find frequency where |A(f)*beta| == 1
+    let lo = 1000, hi = 1e6;
+    for (let i = 0; i < 30; i++) {
+      const mid = 0.5 * (lo + hi);
+      const mag = loopGain / (Math.hypot(1, mid / f1) * Math.hypot(1, mid / f2));
+      if (mag > 1) lo = mid; else hi = mid;
+    }
+    const fu = 0.5 * (lo + hi);
+    const ph = (Math.atan(fu / f1) + Math.atan(fu / f2)) * 180 / Math.PI;
+    pm = Math.max(4, 180 - ph);
+  }
+  return { nfbDb, gainCl, rout, df, thd, pm, loopFactor };
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawLoopDiagram(met) {
+  const { ctx, w, h } = setupCanvas($('cvLoop'));
+  ctx.save(); ctx.scale(w / 400, h / 330);
+
+  // Input summing circle
+  ctx.fillStyle = st.positive ? '#fdf2ec' : '#edf6f7';
+  ctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(62, 92, 22, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 14px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(st.positive ? 'Σ +' : 'Σ −', 62, 97);
+  ctx.font = 'bold 10px -apple-system, Arial, sans-serif'; ctx.fillStyle = '#425d72';
+  ctx.fillText('Input', 24, 78);
+  ctx.beginPath(); ctx.moveTo(10, 92); ctx.lineTo(40, 92); ctx.stroke();
+
+  // Main Tube Amp Block (A_ol = 40 dB)
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(84, 92); ctx.lineTo(122, 92); ctx.stroke();
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#17324d';
+  ctx.beginPath(); ctx.roundRect(122, 58, 128, 68, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px -apple-system, Arial, sans-serif';
+  ctx.fillText('Tube Amp + OPT', 186, 84);
+  ctx.fillStyle = '#425d72'; ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText('Raw gain: 40 dB', 186, 102);
+  ctx.fillText('Raw THD: 6.0%', 186, 116);
+
+  // Wire to animated Speaker Cone
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(250, 92); ctx.lineTo(298, 92); ctx.stroke();
+
+  // Speaker cone motion after periodic bass step (t mod 2.5s)!
+  const cyc = (st.t % 2.4);
+  let disp = 0;
+  if (st.positive) {
+    disp = 16 * Math.sin(st.t * 38); // Wild howling oscillation!
+  } else {
+    const zeta = Math.min(0.95, 0.08 + met.df * 0.14);
+    const env = Math.exp(-zeta * 7.5 * cyc);
+    disp = 15 * env * Math.cos(14 * cyc);
+  }
+  ctx.fillStyle = '#17324d'; ctx.fillRect(298, 66, 14, 52);
+  ctx.fillStyle = st.positive ? '#fdf2ec' : '#edf6f7';
+  ctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(312, 72); ctx.lineTo(354 + disp, 48); ctx.lineTo(354 + disp, 136); ctx.lineTo(312, 112);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText('8 Ω Speaker', 338, 154);
+
+  // Feedback wire running BACKWARD from Speaker to Summing Cathode!
+  ctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(274, 92); ctx.lineTo(274, 214); ctx.lineTo(62, 214); ctx.lineTo(62, 114);
+  ctx.stroke();
+  // Animated pulse dot traveling BACKWARD along the NFB wire!
+  const fProg = (st.t * 0.9) % 1;
+  const fx = 274 - fProg * 212;
+  ctx.beginPath(); ctx.arc(fx, 214, 4.5, 0, 2 * Math.PI);
+  ctx.fillStyle = st.positive ? '#b65324' : '#087e83'; ctx.fill();
+
+  // R_nfb + C_pres box on feedback wire
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(114, 186, 138, 56, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = st.positive ? '#b65324' : '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.fillText(`Feedback R_nfb = ${st.rnfbK.toFixed(1)} kΩ`, 183, 206);
+  ctx.fillStyle = '#425d72'; ctx.font = '10px -apple-system, Arial, sans-serif';
+  ctx.fillText(st.presNf > 0 ? `+ Presence Cap ${st.presNf} nF` : '(Feeds back to Stage 1 K)', 183, 224);
+
+  // Bottom banner
+  ctx.fillStyle = st.positive ? '#fdf2ec' : '#edf6f7';
+  ctx.beginPath(); ctx.roundRect(14, 280, 372, 36, 7); ctx.fill();
+  ctx.fillStyle = st.positive ? '#b65324' : '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.fillText(
+    st.positive
+      ? 'WARNING: POSITIVE FEEDBACK! Signal reinforces itself → loud howling!'
+      : `Damping Factor = ${met.df.toFixed(1)} — ${met.df < 1.5 ? 'Loose, boomy bass ringing!' : 'Tight grip stops cone fast!'}`,
+    200, 302
+  );
+  ctx.restore();
+}
+
+function drawBodeAndStep(met) {
+  const { ctx, w, h } = setupCanvas($('cvBode'));
+  const pad = { l: 46, r: 16, t: 14, b: 26 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const fx = f => pad.l + pw * (Math.log10(f) - 1) / 4.2; // 10 Hz .. 158 kHz
+  const fy = db => pad.t + ph * (1 - (db - 14) / 30); // 14 .. 44 dB
+
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  for (const db of [16, 22, 28, 34, 40]) {
+    ctx.strokeStyle = '#edf2f5'; ctx.beginPath(); ctx.moveTo(pad.l, fy(db)); ctx.lineTo(pad.l + pw, fy(db)); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText(`${db} dB`, pad.l - 5, fy(db) + 3);
+  }
+  for (const f of [10, 100, 1000, 10000, 100000]) {
+    ctx.strokeStyle = '#edf2f5'; ctx.beginPath(); ctx.moveTo(fx(f), pad.t); ctx.lineTo(fx(f), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), fx(f), pad.t + ph + 15);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  // Open-loop dashed reference
+  ctx.beginPath(); ctx.setLineDash([5, 4]);
+  for (let i = 0; i <= 120; i++) {
+    const f = Math.pow(10, 1 + 4.2 * i / 120);
+    const a = openLoop(f);
+    const db = 20 * Math.log10(Math.hypot(a[0], a[1]));
+    if (i === 0) ctx.moveTo(fx(f), fy(db)); else ctx.lineTo(fx(f), fy(db));
+  }
+  ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
+
+  // Closed-loop curve
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const f = Math.pow(10, 1 + 4.2 * i / 140);
+    const db = Math.min(44, closedLoopGainDb(f));
+    if (i === 0) ctx.moveTo(fx(f), fy(db)); else ctx.lineTo(fx(f), fy(db));
+  }
+  ctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; ctx.lineWidth = 2.8; ctx.stroke();
+  ctx.restore();
+
+  // Step response (bass damping cone ringing!)
+  const { ctx: sctx, w: sw, h: sh } = setupCanvas($('cvStep'));
+  const padL = 46, padR = 16, spw = sw - padL - padR, mid = sh / 2;
+  sctx.fillStyle = '#f8fbfd'; sctx.fillRect(padL, 8, spw, sh - 18);
+  sctx.strokeStyle = '#dce6ec'; sctx.strokeRect(padL, 8, spw, sh - 18);
+  sctx.strokeStyle = '#c5d6e0'; sctx.setLineDash([4, 4]);
+  sctx.beginPath(); sctx.moveTo(padL, mid); sctx.lineTo(padL + spw, mid); sctx.stroke(); sctx.setLineDash([]);
+
+  const zeta = Math.min(0.95, 0.08 + met.df * 0.14);
+  sctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const x = padL + spw * i / 150;
+    const tau = 3.0 * i / 150;
+    const val = st.positive
+      ? Math.min(1, 0.25 * Math.exp(tau * 0.7)) * Math.sin(24 * tau + st.t * 18)
+      : Math.exp(-zeta * 5.2 * tau) * Math.cos(14 * tau);
+    const y = mid - val * (sh * 0.36);
+    if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  }
+  sctx.strokeStyle = st.positive ? '#b65324' : '#087e83'; sctx.lineWidth = 2.6; sctx.stroke();
+  sctx.fillStyle = st.positive ? '#b65324' : '#17324d'; sctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; sctx.textAlign = 'left';
+  sctx.fillText(st.positive ? 'Runaway Oscillation (Squealing amp!)' : `Speaker Bass Impulse Ringing (Damping Factor = ${met.df.toFixed(1)})`, padL + 8, 22);
+}
+
+function updateCode() {
+  const presLine = st.presNf > 0 ? `\nCPRES kfb 0 ${st.presNf}n ; Presence cap reduces high-freq NFB!` : '';
+  $('codeSpice').textContent =
+`* Global Negative Feedback loop from 8 Ω speaker back to Stage-1 cathode
+RNFB spk_hot kfb ${st.rnfbK.toFixed(1)}k
+RK_TAIL kfb 0 330${presLine}
+* Feedback ratio beta = 330 / (${(st.rnfbK * 1000).toFixed(0)} + 330) -> ${(midbandMetrics().nfbDb).toFixed(1)} dB NFB!`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'open') {
+    st = { ...st, rnfbK: 120, presNf: 0, positive: false };
+    $('storyNote').innerHTML = '<strong>Story 1 — Almost Zero NFB (Raw Pentode):</strong> High 40 dB gain, but <strong>6% distortion</strong> and floppy Damping Factor (~0.8) — watch the speaker cone ring back and forth after every bass hit!';
+  } else if (key === 'hifi') {
+    st = { ...st, rnfbK: 10, presNf: 0, positive: false };
+    $('storyNote').innerHTML = '<strong>Story 2 — Classic HiFi 12 dB NFB:</strong> Feedback resistor <code>R_nfb = 10 kΩ</code> trades spare gain for <strong>4× lower THD</strong>, wide flat bandwidth, and a tight grip on the speaker cone!';
+  } else if (key === 'presence') {
+    st = { ...st, rnfbK: 8.2, presNf: 150, positive: false };
+    $('storyNote').innerHTML = '<strong>Story 3 — Guitar "Presence" Knob:</strong> Adding <code>C_pres = 150 nF</code> shorts high-frequency feedback to ground — turning OFF NFB ONLY for treble, creating that sparkling <strong>3–10 kHz</strong> guitar lift!';
+  } else if (key === 'positive') {
+    st = { ...st, rnfbK: 10, presNf: 0, positive: true };
+    $('storyNote').innerHTML = '<strong>Story 4 — Backward Transformer Wires (Positive Feedback!):</strong> Swap the two output transformer leads by mistake and feedback <em>adds</em> instead of subtracting → instant runaway squealing oscillation!';
+  }
+  $('slRnfb').value = st.rnfbK; $('slPres').value = st.presNf; $('chkPos').checked = st.positive;
+  syncLabels();
+}
+
+function syncLabels() {
+  const lbl = $('lblPol');
+  lbl.className = 'toggle-row ' + (st.positive ? 'pos' : 'neg');
+  lbl.lastChild.textContent = st.positive ? ' Polarity: POSITIVE Feedback (Flipped OPT → Oscillation!)' : ' Polarity: NEGATIVE Feedback (Subtracting error — stable!)';
+  updateCode();
+}
+
+function tick() {
+  st.t += 0.025;
+  const met = midbandMetrics();
+  $('lblRnfb').textContent = `${st.rnfbK.toFixed(1)} kΩ`;
+  $('lblPres').textContent = st.presNf === 0 ? '0 nF (Off)' : `${st.presNf} nF`;
+  $('mNfb').textContent = st.positive ? 'POSITIVE!' : `${met.nfbDb.toFixed(1)} dB`;
+  $('mGain').textContent = st.positive ? 'Unstable runaway!' : `Gain: ${(20 * Math.log10(met.gainCl)).toFixed(1)} dB (from 40 dB)`;
+  $('mThd').textContent = st.positive ? 'OSCILLATING' : `${met.thd.toFixed(2)}%`;
+  $('mDf').textContent = st.positive ? 'Negative!' : `${met.df.toFixed(1)}`;
+  $('mRout').textContent = `Output Rout = ${met.rout.toFixed(2)} Ω`;
+  $('mPm').textContent = st.positive ? '< 0°' : `${met.pm.toFixed(0)}°`;
+  $('mStab').textContent = st.positive ? 'Flip OPT leads!' : (met.pm < 30 ? 'Ultrasonic peaking!' : 'Clean & rock-stable!');
+
+  drawLoopDiagram(met);
+  drawBodeAndStep(met);
+  requestAnimationFrame(tick);
+}
+
+$('slRnfb').addEventListener('input', e => { st.rnfbK = parseFloat(e.target.value); updateCode(); });
+$('slPres').addEventListener('input', e => { st.presNf = parseFloat(e.target.value); updateCode(); });
+$('chkPos').addEventListener('change', e => { st.positive = e.target.checked; syncLabels(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+syncLabels();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

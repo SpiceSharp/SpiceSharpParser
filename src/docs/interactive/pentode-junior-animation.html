@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Pentodes Work — Animated Junior Lab (SpiceSharpParser)</title>
+<style>
+  :root {
+    --ink: #17324d;
+    --muted: #425d72;
+    --grid: #dce6ec;
+    --teal: #087e83;
+    --teal-soft: #edf6f7;
+    --orange: #b65324;
+    --orange-soft: #fdf2ec;
+    --indigo: #4d5e91;
+    --indigo-soft: #eef0f8;
+    --warn: #fff4e5;
+    --bg: #f6f9fb;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.55rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .story-lbl { font-weight: 700; font-size: 0.9rem; margin-right: 4px; }
+  .btn {
+    cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note {
+    background: var(--teal-soft); border-left: 4px solid var(--teal);
+    padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .grp-lbl { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .chip {
+    cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink);
+    padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .mode-btn {
+    cursor: pointer; border: 1px solid #c5d6e0; background: var(--card); color: var(--ink);
+    padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+  }
+  .mode-btn.active[data-mode="pentode"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .mode-btn.active[data-mode="ul"] { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .mode-btn.active[data-mode="triode"] { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+  .main-grid {
+    display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 1rem; color: var(--ink); }
+  .card-sub { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .toggle-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;
+  }
+  .toggle-pill {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+    border: 1px solid var(--grid); background: #f8fbfd;
+  }
+  .toggle-pill.g3-on { background: var(--indigo-soft); border-color: #c2c9e6; color: var(--indigo); }
+  .toggle-pill.g3-off { background: var(--orange-soft); border-color: #e7bfa9; color: var(--orange); }
+  .toggle-pill input { transform: scale(1.15); cursor: pointer; }
+
+  .meters {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .meter {
+    background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px;
+  }
+  .meter-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.12rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.73rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .split-bar-wrap { margin-top: 10px; }
+  .split-bar-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+  .split-bar { height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: #e8eff4; }
+  .split-ip { background: var(--teal); transition: width 0.1s; }
+  .split-ig2 { background: var(--orange); transition: width 0.1s; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin-top: 6px;
+  }
+  @media (max-width: 640px) { .sliders-grid { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.74rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; margin: 2px 0; }
+
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
+  pre {
+    margin: 5px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6;
+    border-radius: 8px; font-size: 0.77rem; overflow-x: auto; line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>How Pentodes Work — Animated Junior Lab</h1>
+      <p>Watch live electrons fly through all 5 parts inside the glass, see why Suppressor G3 stops splash-back kinks, and compare Pentode, Ultra-Linear, and Triode modes.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="triode-junior-animation.html">← Triode Animation</a>
+      <a class="pill pill-teal" href="koren-junior-playground.html">Koren Playground</a>
+      <a class="pill pill-orange" href="vacuum-tubes-explorer.html">Full 12-Tube Explorer →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <span class="story-lbl">Guided Stories:</span>
+      <button class="btn active" data-story="normal">1. Normal Pentode (EL34)</button>
+      <button class="btn" data-story="knee">2. Hit the Plate Knee (40 V)</button>
+      <button class="btn warn-btn" data-story="kink">3. Turn OFF G3 (Tetrode Kink!)</button>
+      <button class="btn" data-story="modes">4. Pentode → UL → Triode</button>
+      <button class="btn" data-story="beam">5. Beam Tetrode (KT88)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Normal Pentode:</strong> Electrons boil off the heated cathode <strong>K</strong>, pass the throttle gate <strong>G1</strong> (−13.5 V), get pulled fast by the steady <strong>+250 V Screen G2</strong>, and land on the <strong>Plate P</strong>. Notice how <strong>G3 (0 V)</strong> bounces slow orange splash-back electrons right back into the plate!
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="group" id="tubeBar">
+      <span class="grp-lbl">Power Tube:</span>
+    </div>
+    <div class="group">
+      <span class="grp-lbl">G2 Wiring Mode:</span>
+      <button class="mode-btn active" data-mode="pentode">Pentode (G2 = 250 V)</button>
+      <button class="mode-btn" data-mode="ul">Ultra-Linear (40% tap)</button>
+      <button class="mode-btn" data-mode="triode">Triode-Strapped (G2 = P)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left column: Live Animated Glass Tube -->
+    <div class="card">
+      <h2>Live Electron Flow Inside the Glass Tube</h2>
+      <p class="card-sub" id="tubeSubtitle">Teal dots = primary electrons · Orange dots = secondary splash-back electrons</p>
+      <canvas id="cvTube" width="400" height="440"></canvas>
+
+      <div class="toggle-bar">
+        <label class="toggle-pill g3-on" id="pillG3">
+          <input type="checkbox" id="chkG3" checked>
+          Suppressor G3: ON (Pentode)
+        </label>
+        <label class="toggle-pill">
+          <input type="checkbox" id="chkWave">
+          Animate live audio wave on G1
+        </label>
+      </div>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Plate Current Ip</div>
+          <div class="meter-val" id="mIp">99.3 mA</div>
+          <div class="meter-sub" id="mAtan">atan = 1.34 / 1.57</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Screen Current Ig2</div>
+          <div class="meter-val" id="mIg2">14.8 mA</div>
+          <div class="meter-sub" id="mShare">13.0% of cathode</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Plate Res. rp</div>
+          <div class="meter-val" id="mRp">15.1 kΩ</div>
+          <div class="meter-sub" id="mGm">gm = 11.0 mS</div>
+        </div>
+      </div>
+
+      <div class="split-bar-wrap">
+        <div class="split-bar-hdr">
+          <span style="color:var(--teal);">Useful Plate Stream (Ip)</span>
+          <span style="color:var(--orange);">Intercepted by Screen (Ig2)</span>
+        </div>
+        <div class="split-bar">
+          <div class="split-ip" id="barIp" style="width:87%;"></div>
+          <div class="split-ig2" id="barIg2" style="width:13%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Live Curves + Controls + Code -->
+    <div class="right-col">
+      <div class="card">
+        <h2>Plate Curves, Knee Zone &amp; Operating Point</h2>
+        <p class="card-sub" id="plotSub">Orange dot = current (Vp, Ip) · Shaded amber = Knee Zone (Vp &lt; KVB)</p>
+        <canvas id="cvCurves" width="760" height="295"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Voltages &amp; Circuit Controls</h2>
+        <div class="sliders-grid">
+          <div>
+            <div class="ctrl-top"><span>Plate Voltage Vp</span><span id="lblVp">250 V</span></div>
+            <div class="ctrl-hint">Drag below KVB (~59 V) to enter the steep Knee Zone!</div>
+            <input type="range" id="slVp" min="0" max="400" step="2" value="250">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Control Grid Vg1</span><span id="lblVg1">−13.5 V</span></div>
+            <div class="ctrl-hint">Main electron throttle (more negative = closes flow)</div>
+            <input type="range" id="slVg1" min="-35" max="0" step="0.5" value="-13.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Screen Supply Vg2</span><span id="lblVg2">250 V</span></div>
+            <div class="ctrl-hint">Fixed in Pentode; follows Vp in UL (40%) or Triode (100%)</div>
+            <input type="range" id="slVg2" min="80" max="350" step="5" value="250">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Audio Drive on G1 (±V)</span><span id="lblDrive">6.0 V</span></div>
+            <div class="ctrl-hint">Used when "Animate live audio wave" is checked</div>
+            <input type="range" id="slDrive" min="1" max="15" step="0.5" value="6.0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Run This Exact Wiring in SpiceSharpParser</h2>
+        <div class="code-grid">
+          <div>
+            <strong style="font-size:0.8rem; color:var(--muted);">SPICE netlist</strong>
+            <pre id="codeSpice"></pre>
+          </div>
+          <div>
+            <strong style="font-size:0.8rem; color:var(--muted);">C# API</strong>
+            <pre id="codeCsharp"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TUBES = {
+  '6V6GT': { kind:'Beam tetrode', mu:9.0,  ex:1.266, kg1:1757, kg2:6279,  kp:92,  kvb:39.9, vct:-1.26, vg1:-12.5, rl:5.0, imax:130, vgSteps:[0,-5,-10,-15,-20,-25], csharp:'Add6V6Gt' },
+  EL84:    { kind:'Pentode',      mu:19.1, ex:1.328, kg1:567,  kg2:1795,  kp:238, kvb:49.0, vct:-0.17, vg1:-7.3,  rl:5.2, imax:130, vgSteps:[0,-2,-4,-6,-8,-10,-12], csharp:'AddEl84' },
+  '6L6GC': { kind:'Beam tetrode', mu:8.0,  ex:1.60,  kg1:4368, kg2:23405, kp:85,  kvb:54.3, vct:2.31,  vg1:-14.0, rl:3.5, imax:200, vgSteps:[0,-5,-10,-15,-20,-25], csharp:'Add6L6Gc' },
+  EL34:    { kind:'Pentode',      mu:10.8, ex:1.296, kg1:650,  kg2:1629,  kp:114, kvb:58.9, vct:2.1,   vg1:-13.5, rl:2.5, imax:250, vgSteps:[0,-5,-10,-15,-20,-25], csharp:'AddEl34' },
+  KT88:    { kind:'Beam tetrode', mu:8.0,  ex:1.345, kg1:832,  kg2:14244, kp:89,  kvb:52.9, vct:0.08,  vg1:-15.0, rl:2.0, imax:320, vgSteps:[0,-5,-10,-15,-20,-25,-30], csharp:'AddKt88' },
+};
+
+const $ = id => document.getElementById(id);
+let st = {
+  tube: 'EL34',
+  mode: 'pentode', // 'pentode' | 'ul' | 'triode'
+  vp: 250,
+  vg1: -13.5,
+  vg2Base: 250,
+  drive: 6.0,
+  g3On: true,
+  waveOn: false,
+  phase: 0,
+};
+
+function softplus(x) {
+  return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0);
+}
+
+function effectiveVg2(vp, mode, vg2Base) {
+  if (mode === 'pentode') return vg2Base;
+  if (mode === 'ul') return Math.max(0, vg2Base + 0.4 * (vp - 250));
+  return Math.max(0, vp);
+}
+
+function evalPentode(vp, vg1, tubeName, mode, vg2Base, g3On) {
+  const t = TUBES[tubeName];
+  const vg2 = effectiveVg2(vp, mode, vg2Base);
+  const x = t.kp * (1 / t.mu + vg1 / Math.sqrt(1 + vg2 * vg2) + t.vct * vg2 / (1 + t.kvb * t.kvb + vg2 * vg2));
+  const sp = softplus(x);
+  const e1 = Math.max(vg2, 0) * sp / t.kp;
+  const stream = Math.pow(Math.max(e1, 0), t.ex);
+  const atanF = Math.atan(Math.max(vp, 0) / t.kvb);
+  let ip = (2 / t.kg1) * stream * atanF;
+  let ig2 = (1 / t.kg2) * stream;
+
+  // Educational Tetrode Kink demonstration when user manually disables Suppressor G3!
+  // Real Koren pentodes always have G3 ON (no kink).
+  let kinkFrac = 0;
+  if (!g3On && mode === 'pentode' && vp > 15 && vp < vg2 * 0.92) {
+    const center = vg2 * 0.42;
+    const width = vg2 * 0.24;
+    kinkFrac = 0.44 * Math.exp(-Math.pow((vp - center) / width, 2));
+    const stolen = ip * kinkFrac;
+    ip -= stolen;
+    ig2 += stolen;
+  }
+  return { ip, ig2, atanF, vg2, kinkFrac };
+}
+
+function solveWaveVp(vg1) {
+  const t = TUBES[st.tube];
+  const qIp = evalPentode(250, st.vg1, st.tube, st.mode, st.vg2Base, st.g3On).ip;
+  // AC load line through Q=(250V, qIp) with slope -1/RL: Ip(Vp) = qIp - (Vp - 250)/RL
+  const rOhms = t.rl * 1000;
+  let lo = 10, hi = 400;
+  for (let i = 0; i < 36; i++) {
+    const mid = 0.5 * (lo + hi);
+    const tubeIp = evalPentode(mid, vg1, st.tube, st.mode, st.vg2Base, st.g3On).ip;
+    const loadIp = qIp - (mid - 250) / rOhms;
+    if (tubeIp > loadIp) hi = mid; else lo = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+// ---- Particle system for live inside-the-glass animation ----
+const primaries = [];
+const secondaries = [];
+function initParticles() {
+  primaries.length = 0;
+  secondaries.length = 0;
+  for (let i = 0; i < 110; i++) {
+    primaries.push({
+      x: 130 + Math.random() * 140,
+      y: 365 - Math.random() * 290,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -(2.1 + Math.random() * 1.4),
+      hitScreen: false,
+      turnedBack: false,
+    });
+  }
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawTubeAnimation(curVp, curVg1, res) {
+  const { ctx, w, h } = setupCanvas($('cvTube'));
+  const sx = w / 400, sy = h / 440;
+  ctx.save();
+  ctx.scale(sx, sy);
+
+  const t = TUBES[st.tube];
+  const isBeam = t.kind === 'Beam tetrode';
+  const yP = 76, yG3 = 148, yG2 = 224, yG1 = 296, yK = 368;
+  const cx = 200;
+
+  // Glass envelope
+  ctx.fillStyle = '#fafdff';
+  ctx.strokeStyle = '#9bb2c0';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(78, 34, 244, 376, 112);
+  ctx.fill();
+  ctx.stroke();
+
+  // Subtle cathode warm glow
+  const grd = ctx.createRadialGradient(cx, yK, 8, cx, yK, 68);
+  grd.addColorStop(0, 'rgba(235, 115, 45, 0.35)');
+  grd.addColorStop(1, 'rgba(235, 115, 45, 0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(100, yK - 60, 200, 80);
+
+  // Internal wire tying G3 to K when G3 is ON
+  if (st.g3On) {
+    ctx.strokeStyle = '#4d5e91';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(118, yG3);
+    ctx.lineTo(96, yG3);
+    ctx.lineTo(96, yK);
+    ctx.lineTo(132, yK);
+    ctx.stroke();
+    ctx.fillStyle = '#4d5e91';
+    ctx.font = 'bold 10px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('internal', 90, 252);
+    ctx.fillText('tie to K', 90, 264);
+  }
+
+  // External leads (P top, G2 right, G1 left, K bottom)
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx, yP - 10); ctx.lineTo(cx, 14); ctx.stroke();
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(278, yG2); ctx.lineTo(386, yG2); ctx.stroke();
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(122, yG1); ctx.lineTo(16, yG1); ctx.stroke();
+
+  // Plate P
+  ctx.fillStyle = '#17324d';
+  ctx.beginPath(); ctx.roundRect(124, yP - 9, 152, 18, 5); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Plate P  (+${curVp.toFixed(0)} V)`, cx, yP + 4);
+
+  // Suppressor G3 or Beam-Forming Plates
+  if (st.g3On) {
+    if (isBeam) {
+      // Two solid side beam plates!
+      ctx.fillStyle = '#4d5e91';
+      ctx.fillRect(108, yG3 - 12, 24, 24);
+      ctx.fillRect(268, yG3 - 12, 24, 24);
+      ctx.strokeStyle = 'rgba(77,94,145,0.45)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(132, yG3); ctx.lineTo(268, yG3); ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 3.5; ctx.setLineDash([14, 12]);
+      ctx.beginPath(); ctx.moveTo(120, yG3); ctx.lineTo(280, yG3); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#4d5e91'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(isBeam ? 'Beam plates (0 V)' : 'G3 Suppressor (0 V)', 298, yG3 + 4);
+  } else {
+    ctx.strokeStyle = '#d3dfe6'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.moveTo(120, yG3); ctx.lineTo(280, yG3); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('G3 OFF (Tetrode!)', 294, yG3 + 4);
+  }
+
+  // Screen Grid G2
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.moveTo(122, yG2); ctx.lineTo(278, yG2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`G2 Screen (+${res.vg2.toFixed(0)} V)`, 290, yG2 - 6);
+
+  // Control Grid G1
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 4; ctx.setLineDash([10, 9]);
+  ctx.beginPath(); ctx.moveTo(122, yG1); ctx.lineTo(278, yG1); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`G1 (${curVg1.toFixed(1)} V)`, 12, yG1 - 8);
+
+  // Cathode K
+  ctx.fillStyle = '#b65324';
+  ctx.beginPath(); ctx.roundRect(132, yK - 9, 136, 18, 6); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Cathode K (hot, 0 V)', cx, yK + 4);
+
+  // Update & draw primary electrons proportional to real total current
+  const totMa = (res.ip + res.ig2) * 1000;
+  const activeCount = Math.min(primaries.length, Math.max(4, Math.round(totMa / t.imax * primaries.length * 1.4)));
+  const screenShare = totMa > 0.1 ? (res.ig2 * 1000) / totMa : 0.1;
+  const kneeWeak = curVp < t.kvb * 1.1 ? (1 - Math.min(1, curVp / (t.kvb * 1.1))) : 0;
+
+  for (let i = 0; i < primaries.length; i++) {
+    const p = primaries[i];
+    const isActive = i < activeCount;
+
+    if (!p.hitScreen) {
+      // Speed up past G2; slow down near P if Vp is very low (Knee zone!)
+      let speedBoost = p.y < yG2 ? (1.25 - 0.65 * kneeWeak) : 1.0;
+      p.y += p.vy * speedBoost;
+      p.x += p.vx;
+      if (isBeam) p.x += (cx - p.x) * 0.012; // Beam tetrode gently focuses electron sheet!
+      if (p.x < 126) p.x = 126;
+      if (p.x > 274) p.x = 274;
+
+      // Did electron get intercepted by G2 screen wires?
+      if (isActive && Math.abs(p.y - yG2) < 4 && Math.random() < screenShare * 0.95) {
+        p.hitScreen = true;
+      }
+      // Or if plate voltage is super low (deep knee), divert some toward G2
+      if (isActive && kneeWeak > 0.35 && p.y < yG2 - 12 && p.y > yP + 20 && Math.random() < kneeWeak * 0.05) {
+        p.hitScreen = true;
+      }
+      // Reached Plate P!
+      if (p.y <= yP + 11) {
+        if (isActive && Math.random() < (st.g3On ? 0.14 : (res.kinkFrac > 0.05 ? 0.45 : 0.16))) {
+          secondaries.push({
+            x: p.x,
+            y: yP + 13,
+            vy: 1.5 + Math.random() * 0.9,
+            vx: (Math.random() - 0.5) * 0.7,
+            bounced: false,
+            escaped: false,
+          });
+        }
+        p.y = yK - 10;
+        p.x = 138 + Math.random() * 124;
+        p.hitScreen = false;
+      }
+    } else {
+      // Exit right along Screen G2 wire!
+      p.y += (yG2 - p.y) * 0.25;
+      p.x += 3.8;
+      if (p.x > 382) {
+        p.y = yK - 10;
+        p.x = 138 + Math.random() * 124;
+        p.hitScreen = false;
+      }
+    }
+
+    if (isActive) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.hitScreen ? 3.2 : 3.0, 0, 2 * Math.PI);
+      ctx.fillStyle = p.hitScreen ? '#b65324' : '#087e83';
+      ctx.fill();
+    }
+  }
+
+  // Update & draw secondary splash-back electrons (orange glowing dots!)
+  for (let i = secondaries.length - 1; i >= 0; i--) {
+    const s = secondaries[i];
+    if (st.g3On) {
+      // Suppressor G3 repels slow splash-back electrons right back up to Plate P!
+      if (!s.bounced && s.y >= yG3 - 8) {
+        s.bounced = true;
+        s.vy = -2.2;
+      }
+    } else if (curVp < res.vg2 * 0.92 && curVp > 15) {
+      // Tetrode Kink! No G3 -> splash-back electrons accelerate downward to G2!
+      s.vy += 0.08;
+      if (s.y >= yG2) s.escaped = true;
+    } else {
+      if (!s.bounced && s.y >= yP + 36) { s.bounced = true; s.vy = -1.8; }
+    }
+    s.x += s.vx;
+    s.y += s.vy;
+
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 3.6, 0, 2 * Math.PI);
+    ctx.fillStyle = s.bounced ? '#4d5e91' : '#e0601e';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+
+    if (s.y <= yP + 10 || s.escaped || s.y > yG2 + 12) {
+      secondaries.splice(i, 1);
+    }
+  }
+
+  // Live top/side wire labels
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Ip = ${(res.ip * 1000).toFixed(1)} mA ↑`, cx + 10, 26);
+  ctx.fillStyle = '#b65324'; ctx.textAlign = 'right';
+  ctx.fillText(`Ig2 = ${(res.ig2 * 1000).toFixed(1)} mA →`, 392, yG2 + 17);
+
+  // Status banner at bottom of glass canvas
+  let statusText = 'Flat Plateau Zone: Plate collects almost all electrons cleanly!';
+  let statusBg = '#edf6f7', statusCol = '#087e83';
+  if (totMa < 1.5) {
+    statusText = 'Cutoff: Grid G1 is too negative — electron faucet is shut!';
+    statusBg = '#eef3f7'; statusCol = '#425d72';
+  } else if (!st.g3On && res.kinkFrac > 0.06) {
+    statusText = 'TETRODE KINK! Secondary electrons splash backwards to G2!';
+    statusBg = '#fdf2ec'; statusCol = '#b65324';
+  } else if (curVp < t.kvb) {
+    statusText = `KNEE ZONE (Vp < ${t.kvb.toFixed(0)} V): Plate is weak — Ip drops sharply!`;
+    statusBg = '#fff4e5'; statusCol = '#b65324';
+  }
+  ctx.fillStyle = statusBg;
+  ctx.beginPath(); ctx.roundRect(14, 412, 372, 24, 6); ctx.fill();
+  ctx.fillStyle = statusCol; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(statusText, 200, 428);
+
+  ctx.restore();
+}
+
+function drawCurvesChart(curVp, curVg1, curRes) {
+  const { ctx, w, h } = setupCanvas($('cvCurves'));
+  const t = TUBES[st.tube];
+  const pad = { l: 48, r: 22, t: 18, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const vmax = 400, imax = t.imax;
+  const fx = v => pad.l + pw * (v / vmax);
+  const fy = i => pad.t + ph * (1 - i / imax);
+
+  // Shaded Knee Zone (0 .. KVB)
+  ctx.fillStyle = '#fff6eb';
+  ctx.fillRect(fx(0), pad.t, fx(t.kvb) - fx(0), ph);
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Knee', (fx(0) + fx(t.kvb)) / 2, pad.t + 14);
+
+  // Grid lines
+  ctx.font = '11px -apple-system, Arial, sans-serif';
+  for (let k = 0; k <= 4; k++) {
+    const y = pad.t + ph * k / 4;
+    ctx.strokeStyle = k === 4 ? '#425d72' : '#e2ebf0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right';
+    ctx.fillText((imax * (1 - k / 4)).toFixed(0), pad.l - 7, y + 4);
+  }
+  for (const xv of [0, 50, 100, 150, 200, 250, 300, 350, 400]) {
+    ctx.strokeStyle = xv === 0 ? '#425d72' : '#e2ebf0';
+    ctx.beginPath(); ctx.moveTo(fx(xv), pad.t); ctx.lineTo(fx(xv), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText(String(xv), fx(xv), pad.t + ph + 16);
+  }
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('Plate Voltage Vp (V)  ·  Vertical: Plate Current Ip (mA)', pad.l + pw / 2, h - 4);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+  // Family curves for preset Vg1 steps
+  for (const vg of t.vgSteps) {
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const vp = vmax * s / 120;
+      const ipMa = evalPentode(vp, vg, st.tube, st.mode, st.vg2Base, st.g3On).ip * 1000;
+      if (s === 0) ctx.moveTo(fx(vp), fy(ipMa)); else ctx.lineTo(fx(vp), fy(ipMa));
+    }
+    ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // Ghost reference Pentode curve when comparing UL/Triode OR when G3 is OFF!
+  if (st.mode !== 'pentode' || !st.g3On) {
+    ctx.beginPath(); ctx.setLineDash([6, 4]);
+    for (let s = 0; s <= 120; s++) {
+      const vp = vmax * s / 120;
+      const ipMa = evalPentode(vp, curVg1, st.tube, 'pentode', st.vg2Base, true).ip * 1000;
+      if (s === 0) ctx.moveTo(fx(vp), fy(ipMa)); else ctx.lineTo(fx(vp), fy(ipMa));
+    }
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.0; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Active current Vg1 curve
+  const activeColor = st.mode === 'pentode' ? (st.g3On ? '#087e83' : '#b65324') : (st.mode === 'ul' ? '#4d5e91' : '#b65324');
+  ctx.beginPath();
+  for (let s = 0; s <= 140; s++) {
+    const vp = vmax * s / 140;
+    const ipMa = evalPentode(vp, curVg1, st.tube, st.mode, st.vg2Base, st.g3On).ip * 1000;
+    if (s === 0) ctx.moveTo(fx(vp), fy(ipMa)); else ctx.lineTo(fx(vp), fy(ipMa));
+  }
+  ctx.strokeStyle = activeColor; ctx.lineWidth = 3.2; ctx.stroke();
+
+  // AC speaker load line through (250 V, qIp) when animating audio wave
+  if (st.waveOn) {
+    const qIpMa = evalPentode(250, st.vg1, st.tube, st.mode, st.vg2Base, st.g3On).ip * 1000;
+    const ip0 = qIpMa + 250 / t.rl;
+    const ip400 = qIpMa - 150 / t.rl;
+    ctx.beginPath(); ctx.setLineDash([6, 4]);
+    ctx.moveTo(fx(0), fy(ip0)); ctx.lineTo(fx(400), fy(ip400));
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.0; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Glowing operating dot
+  const ipMa = curRes.ip * 1000;
+  ctx.beginPath();
+  ctx.arc(fx(curVp), fy(ipMa), 6.5, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b65324'; ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  // Direct label on operating point
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.textAlign = curVp > 260 ? 'right' : 'left';
+  ctx.fillText(`(${curVp.toFixed(0)} V, ${ipMa.toFixed(1)} mA)`,
+               fx(curVp) + (curVp > 260 ? -10 : 10), Math.max(pad.t + 16, fy(ipMa) - 10));
+  ctx.restore();
+}
+
+function updateCode() {
+  const t = TUBES[st.tube];
+  let spice = '', csharp = '';
+  if (st.mode === 'pentode') {
+    spice =
+`${st.tube} Pentode Mode
+.INCLUDE "standard-analog.lib"
+VP p 0 ${st.vp}
+VS s 0 ${st.vg2Base}
+VG g 0 ${st.vg1}
+X1 p s g 0 ${st.tube}
+.OP
+.SAVE I(VP) I(VS)
+.END`;
+    csharp =
+`var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+analog.${t.csharp}(circuit, "X1", "p", "s", "g", "0");`;
+  } else if (st.mode === 'ul') {
+    spice =
+`${st.tube} Ultra-Linear (40% Screen Tap)
+.INCLUDE "standard-analog.lib"
+VP p 0 ${st.vp}
+* Ideal 40% transformer tap around 250 V B+
+BTAP tap 0 V={250 + 0.4*(V(p)-250)}
+VG g 0 ${st.vg1}
+X1 p tap g 0 ${st.tube}
+.OP
+.SAVE I(VP) I(BTAP)
+.END`;
+    csharp =
+`// Connect G2 to your output transformer's 40% screen tap
+analog.${t.csharp}(circuit, "X1", "p", "tap", "g", "0");`;
+  } else {
+    spice =
+`${st.tube} Triode-Strapped (G2 wired to Plate)
+.INCLUDE "standard-analog.lib"
+VP p 0 ${st.vp}
+VG g 0 ${st.vg1}
+X1 p p g 0 ${st.tube}
+.OP
+.SAVE I(VP)
+.END`;
+    csharp =
+`// Connect G2 directly to Plate "p" for triode-strapped mode!
+analog.${t.csharp}(circuit, "X1", "p", "p", "g", "0");`;
+  }
+  $('codeSpice').textContent = spice;
+  $('codeCsharp').textContent = csharp;
+}
+
+function syncUI() {
+  $('slVp').value = st.vp;
+  $('slVg1').value = st.vg1;
+  $('slVg2').value = st.vg2Base;
+  $('slDrive').value = st.drive;
+  $('chkG3').checked = st.g3On;
+  $('chkWave').checked = st.waveOn;
+
+  const pill = $('pillG3');
+  pill.className = 'toggle-pill ' + (st.g3On ? 'g3-on' : 'g3-off');
+  pill.lastChild.textContent = st.g3On ? ' Suppressor G3: ON (Pentode)' : ' Suppressor G3: OFF (Tetrode Kink!)';
+
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === st.mode));
+  updateCode();
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'normal') {
+    st = { ...st, tube: 'EL34', mode: 'pentode', vp: 250, vg1: -13.5, vg2Base: 250, g3On: true, waveOn: false };
+    $('storyNote').innerHTML = '<strong>Story 1 — Normal Pentode:</strong> Electrons boil off <strong>K</strong>, pass the throttle gate <strong>G1</strong> (−13.5 V), get accelerated by steady <strong>+250 V Screen G2</strong>, and land on <strong>P</strong>. Watch <strong>G3 (0 V)</strong> bounce orange splash-back electrons cleanly back into the plate!';
+  } else if (key === 'knee') {
+    st = { ...st, tube: 'EL34', mode: 'pentode', vp: 40, vg1: -13.5, vg2Base: 250, g3On: true, waveOn: false };
+    $('storyNote').innerHTML = '<strong>Story 2 — Hit the Plate Knee (Vp = 40 V):</strong> Now <code>Vp</code> is below <code>KVB (59 V)</code>! The plate pull is weak, so <code>atan(Vp / KVB)</code> drops sharply and electrons divert sideways into <strong>G2</strong>. Drag <em>Plate Voltage Vp</em> smoothly from 0 V to 250 V to climb right out of the knee!';
+  } else if (key === 'kink') {
+    st = { ...st, tube: 'EL34', mode: 'pentode', vp: 105, vg1: -13.5, vg2Base: 250, g3On: false, waveOn: false };
+    $('storyNote').innerHTML = '<strong>Story 3 — Turn OFF Suppressor G3 (The Tetrode Kink!):</strong> With <strong>G3 OFF</strong> and <code>Vp (105 V) &lt; Vg2 (250 V)</code>, orange secondary electrons bounce off the plate and escape backwards into <strong>G2</strong>, carving a dip right out of the plate curve (compared to the dashed green pentode curve)! Toggle <strong>Suppressor G3</strong> back ON to watch the kink vanish!';
+  } else if (key === 'modes') {
+    st = { ...st, tube: 'EL34', mode: 'ul', vp: 250, vg1: -13.5, vg2Base: 250, g3On: true, waveOn: true };
+    $('storyNote').innerHTML = '<strong>Story 4 — One tube, 3 ways to wire G2:</strong> We turned ON the live audio wave in <strong>Ultra-Linear (40% tap)</strong> mode! Click <strong>Pentode</strong>, <strong>Ultra-Linear</strong>, and <strong>Triode-Strapped</strong> above while the wave plays to watch the curve tilt around the same 250 V resting point!';
+  } else if (key === 'beam') {
+    st = { ...st, tube: 'KT88', mode: 'pentode', vp: 250, vg1: -15.0, vg2Base: 250, g3On: true, waveOn: false };
+    $('storyNote').innerHTML = '<strong>Story 5 — Beam Power Tetrode (KT88):</strong> Instead of a wire-mesh G3, a beam tetrode uses two solid <strong>beam-forming plates</strong> and aligns G1 &amp; G2 wires so electrons fly in a focused sheet straight between screen wires — slashing screen current down to just <strong>2.1%</strong> (3 mA vs. 140 mA plate)!';
+  }
+  syncUI();
+}
+
+function renderFrame() {
+  let curVp = st.vp, curVg1 = st.vg1;
+  if (st.waveOn) {
+    st.phase = (st.phase + 0.045) % (2 * Math.PI);
+    curVg1 = st.vg1 + st.drive * Math.sin(st.phase);
+    curVp = solveWaveVp(curVg1);
+  }
+  const res = evalPentode(curVp, curVg1, st.tube, st.mode, st.vg2Base, st.g3On);
+  const ipMa = res.ip * 1000, ig2Ma = res.ig2 * 1000;
+  const totMa = Math.max(ipMa + ig2Ma, 1e-6);
+  const share = ig2Ma / totMa * 100;
+
+  // Small-signal gm & rp at current operating point
+  const rVp = evalPentode(curVp + 0.5, curVg1, st.tube, st.mode, st.vg2Base, st.g3On).ip;
+  const rVm = evalPentode(Math.max(0.1, curVp - 0.5), curVg1, st.tube, st.mode, st.vg2Base, st.g3On).ip;
+  const gp = Math.abs(rVp - rVm) / 1.0;
+  const rpK = gp > 1e-7 ? (1 / gp / 1000) : 999;
+  const gm = (evalPentode(curVp, curVg1 + 0.01, st.tube, st.mode, st.vg2Base, st.g3On).ip -
+              evalPentode(curVp, curVg1 - 0.01, st.tube, st.mode, st.vg2Base, st.g3On).ip) / 0.02 * 1000;
+
+  $('lblVp').textContent = `${curVp.toFixed(0)} V`;
+  $('lblVg1').textContent = `${curVg1 >= 0 ? '+' : '−'}${Math.abs(curVg1).toFixed(1)} V`;
+  $('lblVg2').textContent = st.mode === 'pentode' ? `${st.vg2Base} V` : `${res.vg2.toFixed(0)} V (${st.mode.toUpperCase()})`;
+  $('lblDrive').textContent = `±${st.drive.toFixed(1)} V`;
+
+  $('mIp').textContent = `${ipMa.toFixed(1)} mA`;
+  $('mAtan').textContent = `atan = ${res.atanF.toFixed(2)} / 1.57`;
+  $('mIg2').textContent = `${ig2Ma.toFixed(1)} mA`;
+  $('mShare').textContent = `${share.toFixed(1)}% of cathode`;
+  $('mRp').textContent = rpK < 200 ? `${rpK.toFixed(1)} kΩ` : '>200 kΩ';
+  $('mGm').textContent = `gm = ${gm.toFixed(1)} mS`;
+  $('barIp').style.width = `${Math.max(2, 100 - share)}%`;
+  $('barIg2').style.width = `${Math.min(98, Math.max(2, share))}%`;
+
+  drawTubeAnimation(curVp, curVg1, res);
+  drawCurvesChart(curVp, curVg1, res);
+  requestAnimationFrame(renderFrame);
+}
+
+// Build tube selector bar
+const tbar = $('tubeBar');
+Object.keys(TUBES).forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.dataset.tube = name;
+  b.textContent = `${name} (${TUBES[name].kind === 'Pentode' ? 'Pentode' : 'Beam'})`;
+  b.onclick = () => {
+    st.tube = name;
+    st.vg1 = TUBES[name].vg1;
+    st.vp = 250;
+    syncUI();
+  };
+  tbar.appendChild(b);
+});
+
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+  st.mode = b.dataset.mode;
+  syncUI();
+}));
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+$('slVp').addEventListener('input', e => { st.waveOn = false; st.vp = parseFloat(e.target.value); syncUI(); });
+$('slVg1').addEventListener('input', e => { st.vg1 = parseFloat(e.target.value); syncUI(); });
+$('slVg2').addEventListener('input', e => { st.vg2Base = parseFloat(e.target.value); syncUI(); });
+$('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); syncUI(); });
+$('chkG3').addEventListener('change', e => { st.g3On = e.target.checked; syncUI(); });
+$('chkWave').addEventListener('change', e => { st.waveOn = e.target.checked; syncUI(); });
+
+initParticles();
+syncUI();
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>

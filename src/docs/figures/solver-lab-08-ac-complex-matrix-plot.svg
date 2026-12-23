@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 8: How .AC small-signal analysis works — (G + jωC) · V(ω) = I(ω)</title>
+<desc id="description">Two-step .OP freeze into linear complex admittances on the left, and complex phasor trajectory plus Bode magnitude/phase of an RC+transistor stage on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 8: How .AC small-signal analysis works — (G + jωC) · V(ω) = I(ω)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">.AC solves .OP once, freezes every nonlinear curve into its tangent slope g, and solves 1 linear Complex matrix per frequency!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. Why .AC Never Runs Newton Per Frequency!</text>
+<text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">100% linear complex algebra — even if you write 'AC 1000'!</text>
+<rect x="46" y="114" width="344" height="104" rx="7" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="218.00" y="135.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b65324">Step 1: Solve DC .OP (ElementSet&lt;double&gt;)</text>
+<text x="218.00" y="155.00" text-anchor="middle" font-size="9.7" font-weight="400" fill="#17324d">• Capacitors = Open (0) · Inductors = Short (0 Ω)</text>
+<text x="218.00" y="173.00" text-anchor="middle" font-size="9.7" font-weight="400" fill="#17324d">• Newton finds DC bias V_Q and local slopes gm, gd</text>
+<text x="218.00" y="191.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#087e83">• IFrequencyBehavior.InitializeParameters() saves gm, gd!</text>
+<rect x="46" y="232" width="344" height="120" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="218.00" y="253.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#087e83">Step 2: Sweep ω = 2πf (ElementSet&lt;Complex&gt;)</text>
+<text x="218.00" y="274.00" text-anchor="middle" font-size="9.7" font-weight="400" fill="#17324d">• Resistor R →  Complex(1/R, 0)</text>
+<text x="218.00" y="292.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#17324d">• Capacitor C → Complex(0, +ω·C)   [Laplace s = jω]</text>
+<text x="218.00" y="310.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#17324d">• Inductor L  → Complex(0, −1/(ω·L))</text>
+<text x="218.00" y="330.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#4d5e91">• 1 Complex LU solve per frequency → Magnitude &amp; Phase!</text>
+<text x="454.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Complex Phasor Output  H(jω) = 1 / (1 + j·f/f_c)</text>
+<text x="454.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">At f = f_c (0 on axis):  |H| = 0.707 (−3.01 dB) &amp; Phase = −45°!</text>
+<path d="M454.00,306.10 L774.00,306.10" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="310.10" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−90</text>
+<path d="M454.00,246.67 L774.00,246.67" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="250.67" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−60</text>
+<path d="M454.00,187.24 L774.00,187.24" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="191.24" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−30</text>
+<path d="M454.00,127.81 L774.00,127.81" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="131.81" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M507.33,108.00 L507.33,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="507.33" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">−1</text>
+<path d="M614.00,108.00 L614.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="614.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M720.67,108.00 L720.67,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="720.67" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M454.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="614.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">log10(f / f_c)  ·  Gain (dB, ×3 scaled) &amp; Phase (deg)</text>
+<polyline points="454.00,131.40 456.67,131.61 459.33,131.83 462.00,132.07 464.67,132.33 467.33,132.59 470.00,132.88 472.67,133.18 475.33,133.49 478.00,133.83 480.67,134.19 483.33,134.56 486.00,134.96 488.67,135.38 491.33,135.83 494.00,136.30 496.67,136.81 499.33,137.34 502.00,137.90 504.67,138.49 507.33,139.12 510.00,139.79 512.67,140.49 515.33,141.24 518.00,142.02 520.67,142.86 523.33,143.74 526.00,144.67 528.67,145.65 531.33,146.69 534.00,147.78 536.67,148.94 539.33,150.16 542.00,151.45 544.67,152.81 547.33,154.24 550.00,155.74 552.67,157.32 555.33,158.99 558.00,160.74 560.67,162.57 563.33,164.49 566.00,166.51 568.67,168.61 571.33,170.81 574.00,173.10 576.67,175.49 579.33,177.97 582.00,180.54 584.67,183.20 587.33,185.95 590.00,188.78 592.67,191.70 595.33,194.68 598.00,197.73 600.67,200.84 603.33,204.00 606.00,207.20 608.67,210.43 611.33,213.69 614.00,216.95 616.67,220.22 619.33,223.47 622.00,226.70 624.67,229.91 627.33,233.07 630.00,236.17 632.67,239.23 635.33,242.21 638.00,245.12 640.67,247.95 643.33,250.70 646.00,253.36 648.67,255.94 651.33,258.41 654.00,260.80 656.67,263.09 659.33,265.29 662.00,267.40 664.67,269.41 667.33,271.33 670.00,273.17 672.67,274.92 675.33,276.58 678.00,278.16 680.67,279.67 683.33,281.10 686.00,282.45 688.67,283.74 691.33,284.96 694.00,286.12 696.67,287.22 699.33,288.26 702.00,289.24 704.67,290.17 707.33,291.05 710.00,291.88 712.67,292.67 715.33,293.41 718.00,294.12 720.67,294.78 723.33,295.41 726.00,296.01 728.67,296.57 731.33,297.10 734.00,297.60 736.67,298.07 739.33,298.52 742.00,298.94 744.67,299.34 747.33,299.72 750.00,300.08 752.67,300.41 755.33,300.73 758.00,301.03 760.67,301.31 763.33,301.58 766.00,301.83 768.67,302.07 771.33,302.29 774.00,302.51" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="454.00,127.84 456.67,127.84 459.33,127.84 462.00,127.85 464.67,127.85 467.33,127.86 470.00,127.86 472.67,127.87 475.33,127.87 478.00,127.88 480.67,127.89 483.33,127.90 486.00,127.91 488.67,127.92 491.33,127.94 494.00,127.95 496.67,127.97 499.33,127.99 502.00,128.01 504.67,128.04 507.33,128.07 510.00,128.10 512.67,128.13 515.33,128.17 518.00,128.22 520.67,128.26 523.33,128.32 526.00,128.38 528.67,128.45 531.33,128.53 534.00,128.61 536.67,128.71 539.33,128.82 542.00,128.94 544.67,129.07 547.33,129.22 550.00,129.39 552.67,129.57 555.33,129.78 558.00,130.01 560.67,130.27 563.33,130.55 566.00,130.87 568.67,131.22 571.33,131.61 574.00,132.03 576.67,132.50 579.33,133.02 582.00,133.59 584.67,134.22 587.33,134.90 590.00,135.65 592.67,136.46 595.33,137.34 598.00,138.29 600.67,139.33 603.33,140.43 606.00,141.63 608.67,142.90 611.33,144.26 614.00,145.70 616.67,147.23 619.33,148.84 622.00,150.54 624.67,152.32 627.33,154.18 630.00,156.12 632.67,158.14 635.33,160.23 638.00,162.39 640.67,164.62 643.33,166.90 646.00,169.25 648.67,171.65 651.33,174.10 654.00,176.61 656.67,179.15 659.33,181.73 662.00,184.36 664.67,187.01 667.33,189.70 670.00,192.41 672.67,195.15 675.33,197.92 678.00,200.70 680.67,203.51 683.33,206.33 686.00,209.17 688.67,212.02 691.33,214.88 694.00,217.76 696.67,220.64 699.33,223.54 702.00,226.44 704.67,229.35 707.33,232.26 710.00,235.19 712.67,238.11 715.33,241.05 718.00,243.98 720.67,246.92 723.33,249.87 726.00,252.81 728.67,255.76 731.33,258.71 734.00,261.67 736.67,264.62 739.33,267.58 742.00,270.54 744.67,273.50 747.33,276.46 750.00,279.43 752.67,282.39 755.33,285.35 758.00,288.32 760.67,291.28 763.33,294.25 766.00,297.22 768.67,300.18 771.33,303.15 774.00,306.12" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<circle cx="614.00" cy="216.95" r="4.80" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="614.00" cy="145.70" r="4.80" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="466.80" y="163.47" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Gain (3× dB scale: −3 dB @ f_c)</text>
+<text x="466.80" y="230.82" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Phase (°: −45° @ f_c → −90°)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

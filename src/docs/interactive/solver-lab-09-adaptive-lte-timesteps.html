@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 9: Adaptive .TRAN Timesteps, LTE Rejections &amp; Breakpoints — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0 4px; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 9: Adaptive <code>.TRAN</code> Timesteps, LTE Rejections &amp; Breakpoints</h1>
+      <p>Even after Newton converges at <code>t + dt</code>, SpiceSharp can <strong>reject</strong> the step if Local Truncation Error (<code>LTE</code>) is too large, roll back history, and retry smaller!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-08-ac-complex-matrix.html">← Lab 8: .AC Complex Matrix</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-09-adaptive-lte-timesteps-junior-guide.md">Read Lab 9 Guide</a>
+      <a class="pill-orange pill" href="solver-lab-10-charge-flux-conservation.html">Lab 10: Charge &amp; Flux Conservation →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="adapt">1. Adaptive Accordion: Fast on Flats, Tiny on Corners + Red Rejections!</button>
+      <button class="btn" data-story="nobp">2. Break It! Disable Breakpoint Table (Narrow Pulse Skipped!)</button>
+      <button class="btn" data-story="ring">3. Trapezoidal Ringing vs. Backward Euler Damping</button>
+      <button class="btn" data-story="fixed">4. METHOD=FIXEDTRAP (Zero Rejections for 48 kHz Audio!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — The Two Nested Loops of <code>.TRAN</code>:</strong> At every time point, the inner Newton loop solves KCL, then the outer <code>ITruncatable</code> check estimates capacitor curvature error <code>LTE ∝ dt³·|v'''|</code>. Red <code>✕</code> markers show converged steps that failed LTE, rolled back state, and retried with smaller <code>dt</code>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Timestep <code>dt(t)</code> Accordion &amp; Integration Companion</h2>
+      <div class="tabs">
+        <button class="btn active" data-meth="trap">Adaptive Trapezoidal</button>
+        <button class="btn" data-meth="be">Backward Euler (1st Ord)</button>
+        <button class="btn" data-meth="fixed">FixedTrapezoidal</button>
+      </div>
+      <canvas id="cvDt" width="425" height="240"></canvas>
+
+      <label class="toggle-row on" id="lblBp">
+        <input type="checkbox" id="chkBp" checked>
+        EnforcePULSE / PWL Breakpoint Stops (IBreakpointMethod)
+      </label>
+
+      <div style="background:#f4f8fa;border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:0.79rem;margin-top:6px;" id="compFormula">
+        <strong>Trapezoidal Capacitor Companion:</strong> At step <code>dt</code>, capacitor <code>C</code> stamps conductance <code>G_eq = 2C / dt</code> into <code>Y</code> and history source <code>I_eq = G_eq·V_prev + I_prev</code> into <code>b</code>!
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>RC Pulse Response: Accepted Steps (Teal) vs. Rejected LTE Trials (Red ✕)</h2>
+        <p class="card-sub">Gray dashed = Narrow <code>PULSE</code> input (<code>2.0 ms → 2.6 ms</code>) · Teal dots = Accepted <code>.TRAN</code> points · Red ✕ = Rejected &amp; rolled-back trials</p>
+        <canvas id="cvWave" width="750" height="280"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Accepted Time Points</div>
+            <div class="meter-val" id="mAcc">38 accepted steps</div>
+            <div class="meter-sub" id="mBpCnt">4 forced PULSE breakpoints ◆</div>
+          </div>
+          <div class="meter orange" id="boxRej">
+            <div class="meter-lbl">Rejected LTE Retries (✕)</div>
+            <div class="meter-val" id="mRej">7 rollbacks</div>
+            <div class="meter-sub" id="mRejSub">State restored &amp; dt shrunk on curves</div>
+          </div>
+          <div class="meter" id="boxPeak">
+            <div class="meter-lbl">Captured Pulse Peak V(out)</div>
+            <div class="meter-val" id="mPeak">3.74 V (Exact: 3.75 V)</div>
+            <div class="meter-sub" id="mPeakSub">Pulse captured accurately!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Timestep Controller Sliders</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>LTE Tolerance Budget</span><span id="lblTol">0.030 V</span></div>
+            <div class="ctrl-hint">Tighter tolerance triggers more red LTE rejections &amp; smaller dt</div>
+            <input type="range" id="slTol" min="0.005" max="0.14" step="0.005" value="0.030">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Max Timestep Ceiling (MaxStep)</span><span id="lblMaxDt">1.80 ms</span></div>
+            <div class="ctrl-hint">Large MaxStep + Breakpoints OFF can leap right over narrow pulses!</div>
+            <input type="range" id="slMaxDt" min="0.15" max="2.50" step="0.05" value="1.80">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>RC Time Constant τ = R·C</span><span id="lblTau">0.42 ms</span></div>
+            <div class="ctrl-hint">Smaller τ makes corners sharper (stiffer ODE!)</div>
+            <input type="range" id="slTau" min="0.08" max="1.20" step="0.04" value="0.42">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Pulse Width (at t = 2.0 ms)</span><span id="lblPw">0.60 ms</span></div>
+            <div class="ctrl-hint">Narrow pulse tests breakpoint enforcement!</div>
+            <input type="range" id="slPw" min="0.25" max="1.80" step="0.05" value="0.60">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvDt = document.getElementById('cvDt');
+  const cvWave = document.getElementById('cvWave');
+  const slTol = document.getElementById('slTol');
+  const slMaxDt = document.getElementById('slMaxDt');
+  const slTau = document.getElementById('slTau');
+  const slPw = document.getElementById('slPw');
+  const chkBp = document.getElementById('chkBp');
+  let meth = 'trap'; // 'trap', 'be', 'fixed'
+
+  const T_END = 6.0; // ms
+  const T_P1 = 2.0;  // pulse start ms
+
+  function vinAt(t, pw) {
+    const tr = 0.04;
+    if (t <= T_P1) return 0;
+    if (t < T_P1 + tr) return 5.0 * (t - T_P1) / tr;
+    if (t <= T_P1 + pw) return 5.0;
+    if (t < T_P1 + pw + tr) return 5.0 * (1 - (t - (T_P1 + pw)) / tr);
+    return 0;
+  }
+
+  function exactReference(tau, pw) {
+    const N = 1200, dt = T_END / N;
+    let v = 0, peak = 0;
+    const pts = [{ t: 0, v: 0 }];
+    for (let i = 1; i <= N; i++) {
+      const t0 = (i - 1) * dt, t1 = i * dt;
+      const u0 = vinAt(t0, pw), u1 = vinAt(t1, pw);
+      // Exact Trapezoidal on tiny dt
+      const a = dt / (2 * tau);
+      v = ((1 - a) * v + a * (u0 + u1)) / (1 + a);
+      if (v > peak) peak = v;
+      pts.push({ t: t1, v });
+    }
+    return { pts, peak };
+  }
+
+  function runTran(tol, maxDt, tau, pw, useBp, method) {
+    const tr = 0.04;
+    const bps = useBp ? [T_P1, T_P1 + tr, T_P1 + pw, T_P1 + pw + tr, T_END] : [T_END];
+    const accepted = [{ t: 0, v: 0, iCap: 0, dt: 0, isBp: false }];
+    const rejected = [];
+
+    if (method === 'fixed') {
+      const dt = Math.min(maxDt, 0.15);
+      let t = 0, v = 0;
+      while (t < T_END - 1e-9) {
+        const h = Math.min(dt, T_END - t);
+        const u0 = vinAt(t, pw), u1 = vinAt(t + h, pw);
+        const a = h / (2 * tau);
+        const vNew = ((1 - a) * v + a * (u0 + u1)) / (1 + a);
+        t += h; v = vNew;
+        accepted.push({ t, v, dt: h, isBp: false });
+      }
+      return { accepted, rejected, bpHits: 0 };
+    }
+
+    let t = 0, v = 0, dt = 0.18;
+    let vPrev = 0, dtPrev = 0.18;
+    let bpHits = 0;
+    let guard = 0;
+
+    while (t < T_END - 1e-9 && guard++ < 500) {
+      let h = Math.min(dt, maxDt, T_END - t);
+      let hitBp = false;
+      for (const bp of bps) {
+        if (bp > t + 1e-7 && t + h >= bp - 1e-7) {
+          h = bp - t;
+          hitBp = useBp && bp < T_END - 1e-7;
+          break;
+        }
+      }
+
+      const u0 = vinAt(t, pw), u1 = vinAt(t + h, pw);
+      let vTrial;
+      if (method === 'trap') {
+        const a = h / (2 * tau);
+        vTrial = ((1 - a) * v + a * (u0 + u1)) / (1 + a);
+      } else {
+        // Backward Euler: C*(vTrial - v)/h = (u1 - vTrial)/R => (1 + h/tau)*vTrial = v + (h/tau)*u1
+        const a = h / tau;
+        vTrial = (v + a * u1) / (1 + a);
+      }
+
+      // Divided-difference curvature LTE estimate
+      const slopeNow = (vTrial - v) / Math.max(h, 1e-6);
+      const slopeOld = (v - vPrev) / Math.max(dtPrev, 1e-6);
+      const ydd = 2 * (slopeNow - slopeOld) / Math.max(h + dtPrev, 1e-6);
+      const lte = method === 'trap'
+        ? (h * h / 6) * Math.abs(ydd) * 0.45
+        : (h * h / 2) * Math.abs(ydd) * 0.55;
+
+      if (lte > tol && h > 0.015) {
+        rejected.push({ tFrom: t, vFrom: v, tTry: t + h, vTry: vTrial, dt: h, lte });
+        dt = Math.max(0.015, h * 0.45);
+        continue;
+      }
+
+      vPrev = v; dtPrev = h;
+      t += h; v = vTrial;
+      if (hitBp) bpHits++;
+      accepted.push({ t, v, dt: h, isBp: hitBp });
+
+      if (hitBp) {
+        // After hitting a sharp breakpoint corner, SpiceSharp shrinks next trial step!
+        dt = Math.max(0.025, h * 0.35);
+      } else {
+        const ratio = lte > 1e-9 ? Math.min(2.0, 0.85 * Math.pow(tol / lte, 0.5)) : 2.0;
+        dt = Math.min(maxDt, Math.max(0.02, h * Math.max(0.7, ratio)));
+      }
+    }
+    return { accepted, rejected, bpHits };
+  }
+
+  function render() {
+    const tol = parseFloat(slTol.value);
+    const maxDt = parseFloat(slMaxDt.value);
+    const tau = parseFloat(slTau.value);
+    const pw = parseFloat(slPw.value);
+    const useBp = chkBp.checked;
+
+    document.getElementById('lblTol').textContent = `${tol.toFixed(3)} V`;
+    document.getElementById('lblMaxDt').textContent = `${maxDt.toFixed(2)} ms`;
+    document.getElementById('lblTau').textContent = `${tau.toFixed(2)} ms`;
+    document.getElementById('lblPw').textContent = `${pw.toFixed(2)} ms`;
+    document.getElementById('lblBp').className = 'toggle-row ' + (useBp ? 'on' : 'off');
+
+    document.getElementById('compFormula').innerHTML = meth === 'be'
+      ? '<strong>Backward Euler Companion (1st Order):</strong> Stamps <code>G_eq = C / dt</code> and <code>I_eq = G_eq·V_prev</code>. Heavy numerical damping kills ringing, but needs tiny steps for accuracy!'
+      : (meth === 'fixed'
+          ? '<strong>FixedTrapezoidal (Audio Mode):</strong> Constant <code>dt</code> every sample — <code>G_eq = 2C / dt</code> never changes, so matrix structure &amp; pacing stay 100% deterministic with <strong>0 rollbacks</strong>!'
+          : '<strong>Adaptive Trapezoidal (Default SPICE):</strong> Stamps <code>G_eq = 2C / dt</code>, checks 3rd-derivative polynomial <code>LTE</code>, and enforces <code>PULSE/PWL</code> breakpoints.');
+
+    const ref = exactReference(tau, pw);
+    const sim = runTran(tol, maxDt, tau, pw, useBp, meth);
+
+    // Left Canvas: dt(t) Waterfall
+    const ctxD = cvDt.getContext('2d');
+    ctxD.clearRect(0, 0, cvDt.width, cvDt.height);
+    const dL = 48, dR = 16, dT = 18, dB = 30;
+    const dW = cvDt.width - dL - dR, dH = cvDt.height - dT - dB;
+    const dx = t => dL + (t / T_END) * dW;
+    const dy = h => dT + dH - (Math.min(h, maxDt * 1.1) / (maxDt * 1.1)) * dH;
+
+    ctxD.strokeStyle = '#e5edf2'; ctxD.lineWidth = 1;
+    [0, 0.33, 0.66, 1.0].forEach(fr => {
+      const hv = fr * maxDt;
+      ctxD.beginPath(); ctxD.moveTo(dL, dy(hv)); ctxD.lineTo(dL + dW, dy(hv)); ctxD.stroke();
+      ctxD.fillStyle = '#425d72'; ctxD.font = '10px sans-serif'; ctxD.textAlign = 'right';
+      ctxD.fillText(`${hv.toFixed(2)}`, dL - 5, dy(hv) + 3);
+    });
+    ctxD.fillStyle = '#425d72'; ctxD.textAlign = 'center';
+    ctxD.fillText('Simulation Time t (0 .. 6.0 ms) — Y axis: Step Size dt (ms)', dL + dW / 2, dT + dH + 21);
+
+    // Accepted dt bars/curve
+    ctxD.strokeStyle = '#087e83'; ctxD.lineWidth = 2.2;
+    ctxD.beginPath();
+    sim.accepted.slice(1).forEach((p, idx) => {
+      if (idx === 0) ctxD.moveTo(dx(p.t), dy(p.dt)); else ctxD.lineTo(dx(p.t), dy(p.dt));
+    });
+    ctxD.stroke();
+    sim.accepted.slice(1).forEach(p => {
+      ctxD.fillStyle = p.isBp ? '#4d5e91' : '#087e83';
+      ctxD.beginPath(); ctxD.arc(dx(p.t), dy(p.dt), p.isBp ? 4.5 : 3.2, 0, Math.PI * 2); ctxD.fill();
+    });
+
+    // Rejected X marks on dt plot
+    ctxD.fillStyle = '#b42318'; ctxD.font = 'bold 11px sans-serif'; ctxD.textAlign = 'center';
+    sim.rejected.forEach(r => {
+      ctxD.fillText('✕', dx(r.tTry), dy(r.dt) + 4);
+    });
+
+    // Right Canvas: Waveform + Accepted + Rejected Trials
+    const ctxW = cvWave.getContext('2d');
+    ctxW.clearRect(0, 0, cvWave.width, cvWave.height);
+    const wL = 52, wR = 20, wT = 20, wB = 34;
+    const wW = cvWave.width - wL - wR, wH = cvWave.height - wT - wB;
+    const wx = t => wL + (t / T_END) * wW;
+    const wy = v => wT + wH - ((v - (-0.6)) / (5.6 - (-0.6))) * wH;
+
+    ctxW.strokeStyle = '#e5edf2'; ctxW.lineWidth = 1;
+    for (let t = 0; t <= 6; t++) {
+      ctxW.beginPath(); ctxW.moveTo(wx(t), wT); ctxW.lineTo(wx(t), wT + wH); ctxW.stroke();
+      ctxW.fillStyle = '#425d72'; ctxW.font = '11px sans-serif'; ctxW.textAlign = 'center';
+      ctxW.fillText(`${t} ms`, wx(t), wT + wH + 17);
+    }
+    [0, 1, 2, 3, 4, 5].forEach(v => {
+      ctxW.beginPath(); ctxW.moveTo(wL, wy(v)); ctxW.lineTo(wL + wW, wy(v)); ctxW.stroke();
+      ctxW.fillStyle = '#425d72'; ctxW.font = '10.5px sans-serif'; ctxW.textAlign = 'right';
+      ctxW.fillText(`${v} V`, wL - 6, wy(v) + 4);
+    });
+
+    // Input PULSE dashed
+    ctxW.strokeStyle = '#a0b2c0'; ctxW.lineWidth = 1.6; ctxW.setLineDash([4, 4]);
+    ctxW.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const t = (i / 300) * T_END;
+      const u = vinAt(t, pw);
+      if (i === 0) ctxW.moveTo(wx(t), wy(u)); else ctxW.lineTo(wx(t), wy(u));
+    }
+    ctxW.stroke();
+
+    // True Reference faint curve
+    ctxW.strokeStyle = 'rgba(23,50,77,0.25)'; ctxW.lineWidth = 2.0; ctxW.setLineDash([]);
+    ctxW.beginPath();
+    ref.pts.forEach((p, i) => { if (i === 0) ctxW.moveTo(wx(p.t), wy(p.v)); else ctxW.lineTo(wx(p.t), wy(p.v)); });
+    ctxW.stroke();
+
+    // Rejected trial shoots (Red dashed + X)
+    ctxW.strokeStyle = 'rgba(180,35,24,0.55)'; ctxW.lineWidth = 1.6; ctxW.setLineDash([3, 3]);
+    sim.rejected.forEach(r => {
+      ctxW.beginPath(); ctxW.moveTo(wx(r.tFrom), wy(r.vFrom)); ctxW.lineTo(wx(r.tTry), wy(r.vTry)); ctxW.stroke();
+    });
+    ctxW.setLineDash([]);
+    ctxW.fillStyle = '#b42318'; ctxW.font = 'bold 12px sans-serif'; ctxW.textAlign = 'center';
+    sim.rejected.forEach(r => { ctxW.fillText('✕', wx(r.tTry), wy(r.vTry) + 4); });
+
+    // Accepted SPICE solution curve + dots
+    ctxW.strokeStyle = '#087e83'; ctxW.lineWidth = 2.6;
+    ctxW.beginPath();
+    sim.accepted.forEach((p, i) => { if (i === 0) ctxW.moveTo(wx(p.t), wy(p.v)); else ctxW.lineTo(wx(p.t), wy(p.v)); });
+    ctxW.stroke();
+
+    let simPeak = 0;
+    sim.accepted.forEach(p => {
+      if (p.v > simPeak) simPeak = p.v;
+      ctxW.fillStyle = p.isBp ? '#4d5e91' : '#087e83';
+      ctxW.beginPath(); ctxW.arc(wx(p.t), wy(p.v), p.isBp ? 4.8 : 3.6, 0, Math.PI * 2); ctxW.fill();
+    });
+
+    // Meters
+    document.getElementById('mAcc').textContent = `${sim.accepted.length - 1} accepted steps`;
+    document.getElementById('mBpCnt').textContent = `${sim.bpHits} forced PULSE breakpoints ◆`;
+    document.getElementById('mRej').textContent = `${sim.rejected.length} LTE rollbacks`;
+    document.getElementById('mRejSub').textContent = meth === 'fixed'
+      ? 'FixedTrapezoidal skips LTE checks!'
+      : 'Red ✕ = discarded & retried smaller';
+
+    const missedPulse = simPeak < ref.peak * 0.45;
+    const boxPeak = document.getElementById('boxPeak');
+    boxPeak.className = missedPulse ? 'meter danger' : 'meter teal';
+    document.getElementById('mPeak').textContent = `${simPeak.toFixed(2)} V (True: ${ref.peak.toFixed(2)} V)`;
+    document.getElementById('mPeakSub').textContent = missedPulse
+      ? '⚠ PULSE SKIPPED! Enable Breakpoints!'
+      : `Peak error = ${(Math.abs(simPeak - ref.peak)*1000).toFixed(1)} mV`;
+  }
+
+  document.querySelectorAll('[data-meth]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-meth]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      meth = btn.dataset.meth;
+      render();
+    });
+  });
+
+  const stories = {
+    adapt: {
+      meth: 'trap', tol: 0.030, maxDt: 1.80, tau: 0.42, pw: 0.60, bp: true,
+      note: '<strong>Story 1 — Watch the Timestep Accordion:</strong> From <code>0 → 2 ms</code> the input is flat, so <code>dt</code> doubles up to <code>1.80 ms</code>! At <code>2.00 ms</code> the <code>PULSE</code> breakpoint forces a stop, shrinks <code>dt</code>, and rejects overly bold steps (Red <code>✕</code>) along the exponential curve!'
+    },
+    nobp: {
+      meth: 'trap', tol: 0.045, maxDt: 2.20, tau: 0.42, pw: 0.45, bp: false,
+      note: '<strong>Story 2 — Why Breakpoints Exist in SPICE!</strong> With <code>IBreakpointMethod</code> disabled and <code>MaxStep = 2.20 ms</code>, a huge step leaps from <code>t ≈ 1.4 ms</code> straight to <code>t ≈ 3.6 ms</code> — landing where the <code>0.45 ms</code> pulse is already back at <code>0 V</code>! SPICE thinks nothing ever happened!'
+    },
+    ring: {
+      meth: 'trap', tol: 0.130, maxDt: 0.75, tau: 0.08, pw: 1.40, bp: true,
+      note: '<strong>Story 3 — Trapezoidal Ringing on Stiff Steps:</strong> When <code>dt ≫ τ</code> (<code>0.75 ms ≫ 0.08 ms</code>) with loose LTE tolerance, Trapezoidal bounces <code>+ / −</code> around the plateau (`(1 − dt/2τ)/(1 + dt/2τ) ≈ −0.65`)! Switch to <strong>Backward Euler</strong> on the left to see damping kill the sawtooth immediately!'
+    },
+    fixed: {
+      meth: 'fixed', tol: 0.030, maxDt: 0.15, tau: 0.42, pw: 0.60, bp: false,
+      note: '<strong>Story 4 — Why Real-Time Audio Uses <code>METHOD=FIXEDTRAP</code>:</strong> In live `48 kHz` WASAPI audio, you cannot roll back time or jitter CPU pacing with LTE rejections! <code>FixedTrapezoidal</code> runs at exact sample period <code>dt = 1 / 48000 s</code> with <strong>0 rejections</strong>.'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      meth = s.meth;
+      document.querySelectorAll('[data-meth]').forEach(b => b.classList.toggle('active', b.dataset.meth === meth));
+      slTol.value = s.tol; slMaxDt.value = s.maxDt; slTau.value = s.tau; slPw.value = s.pw;
+      chkBp.checked = s.bp;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slTol, slMaxDt, slTau, slPw, chkBp].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

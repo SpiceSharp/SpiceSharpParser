@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1: Self-Bias &amp; Cathode Bypass Cap (RK / CK) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 10px 0 8px; padding: 8px 11px; border-radius: 9px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+  .toggle-row input { transform: scale(1.2); cursor: pointer; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
+  pre { margin: 5px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.76rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 1: Self-Bias &amp; Cathode Bypass Capacitor (RK &amp; CK)</h1>
+      <p>How real tube amps make a negative grid voltage without a second battery — and how toggling CK trades gain for lower distortion.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="triode-junior-animation.html">← Triode Lab</a>
+      <a class="pill pill-orange" href="tube-push-pull-lab.html">Lab 2: Push-Pull →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="auto">1. Where did the negative battery go?</button>
+      <button class="btn" data-story="unbypassed">2. Remove CK (Feedback cuts distortion in half!)</button>
+      <button class="btn" data-story="smallck">3. Too-small CK = 1 µF (Bass disappears!)</button>
+      <button class="btn" data-story="highgain">4. Big CK = 47 µF (Full gain down to 20 Hz)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Automatic Self-Bias:</strong> Notice Grid G is tied straight to <strong>0 V</strong>! Because tube current flows through <strong>RK = 1.5 kΩ</strong>, Cathode K automatically lifts to <strong>+1.2 V</strong> — making <code>Vgk = 0 − 1.2 = −1.2 V</code> with zero extra batteries!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Animated Self-Bias Stage (ECC83)</h2>
+      <p class="card-sub">Watch Cathode K hold steady when CK is ON, or wiggle up &amp; down with the input when CK is OFF!</p>
+      <canvas id="cvStage" width="400" height="390"></canvas>
+
+      <label class="toggle-row on" id="lblToggleCk">
+        <input type="checkbox" id="chkCk" checked>
+        Cathode Bypass Cap CK: CONNECTED (Full AC Gain)
+      </label>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Auto Grid-Cathode Bias</div>
+          <div class="meter-val" id="mVgk">−1.22 V</div>
+          <div class="meter-sub" id="mVk">Grid 0 V · Cathode +1.22 V</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">1 kHz Voltage Gain</div>
+          <div class="meter-val" id="mGain">−59.6×</div>
+          <div class="meter-sub" id="mGainDb">35.5 dB · Q: 168 V, 0.82 mA</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Warm H2 Distortion</div>
+          <div class="meter-val" id="mH2">1.95%</div>
+          <div class="meter-sub" id="mH2Hint">Higher when CK is ON</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Bass Boost Corner</div>
+          <div class="meter-val" id="mFck">9.6 Hz</div>
+          <div class="meter-sub" id="mCkSub">CK = 22 µF</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Frequency Response (Bode Plot) &amp; Live Output Waveforms</h2>
+        <p class="card-sub">Top: Gain vs. Frequency (see the bass shelf when CK is small!) · Bottom: Live 1 kHz Plate vs. Cathode voltage</p>
+        <canvas id="cvBode" width="760" height="170"></canvas>
+        <canvas id="cvWave" width="760" height="145" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Circuit Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Cathode Resistor RK</span><span id="lblRk">1.5 kΩ</span></div>
+            <div class="ctrl-hint">Sets resting bias automatically (larger RK = more negative Vgk)</div>
+            <input type="range" id="slRk" min="0.47" max="4.7" step="0.05" value="1.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Bypass Capacitor CK</span><span id="lblCk">22 µF</span></div>
+            <div class="ctrl-hint">Shorts AC signals around RK to restore full gain</div>
+            <input type="range" id="slCk" min="0.2" max="100" step="0.2" value="22">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Plate Resistor RP</span><span id="lblRp">100 kΩ</span></div>
+            <div class="ctrl-hint">Higher RP = more gain, lower idle plate voltage</div>
+            <input type="range" id="slRp" min="47" max="220" step="1" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Drive (±V)</span><span id="lblDrive">0.40 V</span></div>
+            <div class="ctrl-hint">1 kHz sine wave applied to Grid G</div>
+            <input type="range" id="slDrive" min="0.05" max="1.0" step="0.05" value="0.40">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Run This Exact Self-Biased Stage in SpiceSharpParser</h2>
+        <div class="code-grid">
+          <div><strong style="font-size:0.78rem; color:var(--muted);">SPICE netlist</strong><pre id="codeSpice"></pre></div>
+          <div><strong style="font-size:0.78rem; color:var(--muted);">C# API</strong><pre id="codeCsharp"></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ECC83 = { mu: 105.6, ex: 1.356, kg1: 1381, kp: 665, kvb: 3288, vct: 0.421 };
+let st = { bplus: 250, rpK: 100, rkK: 1.5, ckUf: 22, ckOn: true, drive: 0.4, phase: 0 };
+
+function softplus(x) { return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0); }
+function ecc83Ip(vpk, vgk) {
+  const x = ECC83.kp * (1 / ECC83.mu + (vgk + ECC83.vct) / Math.sqrt(ECC83.kvb + vpk * vpk));
+  const e1 = Math.max(vpk, 0) * softplus(x) / ECC83.kp;
+  return (2 / ECC83.kg1) * Math.pow(Math.max(e1, 0), ECC83.ex);
+}
+
+// Solve DC operating point (Vin = 0, Vk = Ip * RK, Vp = B+ - Ip * RP)
+function solveDC() {
+  const rp = st.rpK * 1000, rk = st.rkK * 1000;
+  let lo = 0, hi = st.bplus / (rp + rk);
+  for (let i = 0; i < 45; i++) {
+    const midI = 0.5 * (lo + hi);
+    const vp = st.bplus - midI * rp;
+    const vk = midI * rk;
+    const ip = ecc83Ip(vp - vk, -vk);
+    if (ip > midI) lo = midI; else hi = midI;
+  }
+  const iq = 0.5 * (lo + hi);
+  const vp = st.bplus - iq * rp, vk = iq * rk;
+  const vpk = vp - vk, vgk = -vk;
+  const gm = (ecc83Ip(vpk, vgk + 1e-4) - ecc83Ip(vpk, vgk - 1e-4)) / 2e-4;
+  const gp = (ecc83Ip(vpk + 1e-2, vgk) - ecc83Ip(vpk - 1e-2, vgk)) / 2e-2;
+  const rpTube = 1 / Math.max(gp, 1e-9);
+  const mu = gm * rpTube;
+  return { iq, vp, vk, vgk, gm, rpTube, mu };
+}
+
+// Instantaneous solution at vin for bypassed (vk locked at vkDC) vs unbypassed (vk = ip * RK)
+function solveInstant(vin, dc, bypassed) {
+  const rp = st.rpK * 1000, rk = st.rkK * 1000;
+  let lo = 0, hi = st.bplus / rp;
+  for (let i = 0; i < 36; i++) {
+    const midI = 0.5 * (lo + hi);
+    const vp = st.bplus - midI * rp;
+    const vk = bypassed ? dc.vk : midI * rk;
+    const ip = ecc83Ip(vp - vk, vin - vk);
+    if (ip > midI) lo = midI; else hi = midI;
+  }
+  const i = 0.5 * (lo + hi);
+  return { vp: st.bplus - i * rp, vk: bypassed ? dc.vk : i * rk, ip: i };
+}
+
+// Small-signal complex AC gain Av(f) with RK || (1 / j*w*CK)
+function acGainMag(freq, dc) {
+  const rp = st.rpK * 1000, rk = st.rkK * 1000;
+  const w = 2 * Math.PI * freq;
+  let zkRe = rk, zkIm = 0;
+  if (st.ckOn) {
+    const ck = st.ckUf * 1e-6;
+    const denom = 1 + Math.pow(w * rk * ck, 2);
+    zkRe = rk / denom;
+    zkIm = -(w * rk * rk * ck) / denom;
+  }
+  // Av = -mu * RP / (rp + RP + (mu + 1) * Zk)
+  const denRe = dc.rpTube + rp + (dc.mu + 1) * zkRe;
+  const denIm = (dc.mu + 1) * zkIm;
+  return (dc.mu * rp) / Math.hypot(denRe, denIm);
+}
+
+function calcH2(dc) {
+  const N = 64;
+  const pts = [];
+  for (let k = 0; k < N; k++) {
+    const vin = st.drive * Math.sin(2 * Math.PI * k / N);
+    pts.push(solveInstant(vin, dc, st.ckOn).vp);
+  }
+  let re1 = 0, im1 = 0, re2 = 0, im2 = 0;
+  for (let k = 0; k < N; k++) {
+    re1 += pts[k] * Math.cos(2 * Math.PI * k / N);
+    im1 -= pts[k] * Math.sin(2 * Math.PI * k / N);
+    re2 += pts[k] * Math.cos(4 * Math.PI * k / N);
+    im2 -= pts[k] * Math.sin(4 * Math.PI * k / N);
+  }
+  return Math.hypot(re2, im2) / Math.max(Math.hypot(re1, im1), 1e-9) * 100;
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawStageDiagram(dc, inst, vinNow) {
+  const { ctx, w, h } = setupCanvas($('cvStage'));
+  ctx.save(); ctx.scale(w / 400, h / 390);
+  const cx = 195;
+
+  // B+ rail at top
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(110, 26); ctx.lineTo(280, 26); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('B+ = +250 V', cx, 18);
+
+  // Plate resistor RP
+  ctx.beginPath(); ctx.moveTo(cx, 26); ctx.lineTo(cx, 54); ctx.stroke();
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 14, 54, 28, 44); ctx.strokeRect(cx - 14, 54, 28, 44);
+  ctx.fillStyle = '#17324d'; ctx.textAlign = 'left';
+  ctx.fillText(`RP = ${st.rpK} kΩ`, cx + 22, 80);
+
+  // Wire RP -> Plate P + Output probe
+  ctx.beginPath(); ctx.moveTo(cx, 98); ctx.lineTo(cx, 134); ctx.stroke();
+  ctx.strokeStyle = '#087e83'; ctx.beginPath(); ctx.moveTo(cx, 114); ctx.lineTo(318, 114); ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.beginPath(); ctx.arc(cx, 114, 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(268, 92, 122, 42, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Plate Output Vp', 329, 109);
+  ctx.font = 'bold 13px -apple-system, Arial, sans-serif';
+  ctx.fillText(`${inst.vp.toFixed(1)} V`, 329, 127);
+
+  // Tube glass circle
+  ctx.fillStyle = '#fafdff'; ctx.strokeStyle = '#7d99aa'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(cx, 178, 52, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  // Plate bar
+  ctx.fillStyle = '#17324d'; ctx.fillRect(cx - 24, 146, 48, 7);
+  // Grid mesh
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 3.2; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(cx - 26, 180); ctx.lineTo(cx + 26, 180); ctx.stroke(); ctx.setLineDash([]);
+  // Cathode bar
+  ctx.fillStyle = '#b65324'; ctx.fillRect(cx - 22, 204, 44, 7);
+  // Animated current dots flowing through tube
+  const nDots = Math.max(2, Math.round(inst.ip * 1000 * 6));
+  for (let i = 0; i < nDots; i++) {
+    const t = ((st.phase * 0.55 + i / nDots) % 1);
+    const dy = 202 - t * 50;
+    ctx.beginPath(); ctx.arc(cx - 12 + (i % 3) * 12, dy, 2.8, 0, 2 * Math.PI);
+    ctx.fillStyle = '#087e83'; ctx.fill();
+  }
+
+  // Grid input wire + 1M grid-leak to ground (0 V DC!)
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(cx - 26, 180); ctx.lineTo(74, 180); ctx.lineTo(74, 240); ctx.stroke();
+  ctx.fillStyle = '#fdf2ec'; ctx.strokeStyle = '#b65324'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(10, 152, 110, 44, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Grid G (0 V DC)', 65, 169);
+  ctx.font = 'bold 12px -apple-system, Arial, sans-serif';
+  ctx.fillText(`${vinNow >= 0 ? '+' : '−'}${Math.abs(vinNow).toFixed(2)} V`, 65, 187);
+
+  // Cathode wire down to RK & optional CK!
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(cx, 211); ctx.lineTo(cx, 266); ctx.stroke();
+
+  // Live Cathode K voltage badge (bounces vertically a tiny bit when CK is OFF!)
+  const vkDelta = inst.vk - dc.vk;
+  const kOffset = st.ckOn ? 0 : Math.max(-8, Math.min(8, -vkDelta * 18));
+  ctx.fillStyle = st.ckOn ? '#edf6f7' : '#fff4e5';
+  ctx.strokeStyle = st.ckOn ? '#087e83' : '#b65324'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(14, 232 + kOffset, 134, 48, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = st.ckOn ? '#087e83' : '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Cathode K: +${inst.vk.toFixed(2)} V`, 81, 250 + kOffset);
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(st.ckOn ? 'AC locked steady by CK!' : 'Wiggles → neg. feedback!', 81, 267 + kOffset);
+
+  // RK resistor
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 14, 266, 28, 44); ctx.strokeRect(cx - 14, 266, 28, 44);
+  ctx.beginPath(); ctx.moveTo(cx, 310); ctx.lineTo(cx, 344); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`RK`, cx - 20, 286);
+  ctx.fillText(`${st.rkK.toFixed(2)}k`, cx - 20, 300);
+
+  // Parallel CK bypass capacitor branch on the right!
+  const ckx = 280;
+  ctx.strokeStyle = st.ckOn ? '#087e83' : '#c9d6de';
+  ctx.lineWidth = st.ckOn ? 2.4 : 1.6;
+  if (!st.ckOn) ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(cx, 248); ctx.lineTo(ckx, 248); ctx.lineTo(ckx, 280);
+  ctx.moveTo(ckx - 16, 280); ctx.lineTo(ckx + 16, 280);
+  ctx.moveTo(ckx - 16, 292); ctx.lineTo(ckx + 16, 292);
+  ctx.moveTo(ckx, 292); ctx.lineTo(ckx, 344); ctx.lineTo(cx, 344);
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = st.ckOn ? '#087e83' : '#9aaab5'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(st.ckOn ? `CK = ${st.ckUf} µF` : 'CK removed', ckx + 20, 285);
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  ctx.fillText(st.ckOn ? '(AC shortcut!)' : '(unbypassed)', ckx + 20, 299);
+
+  // Ground bar
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(155, 344); ctx.lineTo(235, 344); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(175, 351); ctx.lineTo(215, 351); ctx.stroke();
+  ctx.fillStyle = '#425d72'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Ground (0 V)', cx, 368);
+
+  // Bottom insight ribbon
+  ctx.fillStyle = '#edf6f7'; ctx.beginPath(); ctx.roundRect(14, 374, 372, 16, 4); ctx.fill();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(`Vgk = V(G) − V(K) = 0 − ${dc.vk.toFixed(2)} = −${dc.vk.toFixed(2)} V (automatic!)`, 200, 386);
+  ctx.restore();
+}
+
+function drawBode(dc) {
+  const { ctx, w, h } = setupCanvas($('cvBode'));
+  const pad = { l: 46, r: 18, t: 16, b: 28 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const fx = f => pad.l + pw * (Math.log10(f) - 1) / 3.5; // 10 Hz .. 31.6 kHz
+  const fy = db => pad.t + ph * (1 - (db - 22) / 18); // 22 dB .. 40 dB
+
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  for (const db of [24, 28, 32, 36, 40]) {
+    ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(pad.l, fy(db)); ctx.lineTo(pad.l + pw, fy(db)); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText(`${db} dB`, pad.l - 5, fy(db) + 4);
+  }
+  for (const f of [10, 20, 50, 100, 200, 500, 1000, 5000, 20000]) {
+    ctx.strokeStyle = f === 20 || f === 1000 ? '#c3d5df' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(fx(f), pad.t); ctx.lineTo(fx(f), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), fx(f), pad.t + ph + 15);
+  }
+
+  // Shaded bass band (10..80 Hz)
+  ctx.fillStyle = 'rgba(255, 244, 229, 0.55)';
+  ctx.fillRect(fx(10), pad.t, fx(80) - fx(10), ph);
+
+  // Reference unbypassed flat line (dashed orange)
+  const gUnb = 20 * Math.log10((dc.mu * st.rpK * 1000) / (dc.rpTube + st.rpK * 1000 + (dc.mu + 1) * st.rkK * 1000));
+  ctx.beginPath(); ctx.setLineDash([5, 4]);
+  ctx.moveTo(pad.l, fy(gUnb)); ctx.lineTo(pad.l + pw, fy(gUnb));
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
+
+  // Actual curve
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const f = Math.pow(10, 1 + 3.5 * i / 120);
+    const db = 20 * Math.log10(acGainMag(f, dc));
+    if (i === 0) ctx.moveTo(fx(f), fy(db)); else ctx.lineTo(fx(f), fy(db));
+  }
+  ctx.strokeStyle = st.ckOn ? '#087e83' : '#b65324'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(st.ckOn ? 'Bypassed (CK ON)' : 'Unbypassed (flat, lower gain)', pad.l + pw - 6, pad.t + 14);
+  ctx.fillStyle = '#b65324'; ctx.textAlign = 'left';
+  ctx.fillText('Bass region', fx(12), pad.t + 14);
+}
+
+function drawWaves(dc) {
+  const { ctx, w, h } = setupCanvas($('cvWave'));
+  const padL = 56, padR = 16, pw = w - padL - padR;
+  const N = 120;
+  const vps = [], vks = [];
+  for (let i = 0; i < N; i++) {
+    const vin = st.drive * Math.sin(2 * Math.PI * (2 * i / N) + st.phase);
+    const r = solveInstant(vin, dc, st.ckOn);
+    vps.push(r.vp); vks.push(r.vk);
+  }
+  const vpSpan = Math.max(25, Math.max(...vps) - Math.min(...vps)) * 0.65;
+  ctx.fillStyle = '#f3fafb'; ctx.fillRect(padL, 10, pw, 84);
+  ctx.strokeStyle = '#cde2e5'; ctx.strokeRect(padL, 10, pw, 84);
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const x = padL + pw * i / (N - 1);
+    const y = 52 - (vps[i] - dc.vp) / vpSpan * 36;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Plate Output Vp (${(Math.max(...vps) - Math.min(...vps)).toFixed(1)} Vpp around ${dc.vp.toFixed(0)} V)`, padL + 8, 24);
+
+  // Cathode lane
+  ctx.fillStyle = '#fdf8f5'; ctx.fillRect(padL, 100, pw, 38);
+  ctx.strokeStyle = '#e7d6cb'; ctx.strokeRect(padL, 100, pw, 38);
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const x = padL + pw * i / (N - 1);
+    const y = 119 - (vks[i] - dc.vk) / Math.max(0.5, st.drive) * 14;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.fillStyle = '#b65324'; ctx.fillText(st.ckOn ? 'Cathode Vk (flat DC — CK absorbs AC!)' : 'Cathode Vk (wiggles in phase → negative feedback!)', padL + 8, 113);
+}
+
+function updateCode() {
+  const ckLine = st.ckOn ? `\nCK k 0 ${st.ckUf}u` : '\n* CK omitted (unbypassed local feedback)';
+  $('codeSpice').textContent =
+`Self-Biased ECC83 Stage
+.INCLUDE "standard-analog.lib"
+VB b 0 250
+RP b p ${st.rpK}k
+RG g 0 1MEG
+VIN g 0 DC 0 SIN(0 ${st.drive} 1k)
+RK k 0 ${st.rkK}k${ckLine}
+X1 p g k ECC83
+.OP
+.AC DEC 20 10 20k
+.END`;
+  const ckCs = st.ckOn ? `,\n    new Capacitor("CK", "k", "0", ${st.ckUf}e-6)` : '';
+  $('codeCsharp').textContent =
+`var c = new Circuit(
+    new VoltageSource("VB", "b", "0", 250),
+    new Resistor("RP", "b", "p", ${st.rpK}e3),
+    new Resistor("RK", "k", "0", ${st.rkK}e3)${ckCs});
+analog.AddEcc83(c, "X1", "p", "g", "k");`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'auto') {
+    st = { ...st, rkK: 1.5, ckUf: 22, ckOn: true, rpK: 100, drive: 0.4 };
+    $('storyNote').innerHTML = '<strong>Story 1 — Automatic Self-Bias:</strong> Notice Grid G is tied straight to <strong>0 V</strong>! Because tube current flows through <strong>RK = 1.5 kΩ</strong>, Cathode K rises to <strong>+1.22 V</strong> — making <code>Vgk = −1.22 V</code> with zero negative battery!';
+  } else if (key === 'unbypassed') {
+    st = { ...st, rkK: 1.5, ckUf: 22, ckOn: false, rpK: 100, drive: 0.4 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Remove CK (Local Negative Feedback):</strong> Without CK, Cathode K wiggles up &amp; down with the signal! Gain drops from ~60× to ~30× — <strong>and warm H2 distortion cuts cleanly in half</strong>! That is why HiFi amps often leave RK unbypassed.';
+  } else if (key === 'smallck') {
+    st = { ...st, rkK: 1.5, ckUf: 1.0, ckOn: true, rpK: 100, drive: 0.4 };
+    $('storyNote').innerHTML = '<strong>Story 3 — Too-Small CK = 1 µF:</strong> Look at the Bode plot! At 1 kHz, 1 µF still boosts full gain — but below 100 Hz the capacitor stops acting like a shortcut, creating a dramatic <strong>bass shelf drop</strong>! Guitar amps use small CK caps (0.68–2.2 µF) on purpose to tighten muddy bass!';
+  } else if (key === 'highgain') {
+    st = { ...st, rkK: 1.5, ckUf: 47, ckOn: true, rpK: 100, drive: 0.4 };
+    $('storyNote').innerHTML = '<strong>Story 4 — Big CK = 47 µF (HiFi Full-Range):</strong> With 47 µF, the bass corner drops below <strong>5 Hz</strong>, keeping gain flat and full all the way down past 20 Hz!';
+  }
+  syncUI();
+}
+
+function syncUI() {
+  $('slRk').value = st.rkK; $('slCk').value = st.ckUf; $('slRp').value = st.rpK; $('slDrive').value = st.drive;
+  $('chkCk').checked = st.ckOn;
+  const lbl = $('lblToggleCk');
+  lbl.className = 'toggle-row ' + (st.ckOn ? 'on' : 'off');
+  lbl.lastChild.textContent = st.ckOn ? ' Cathode Bypass Cap CK: CONNECTED (Full AC Gain)' : ' Cathode Bypass Cap CK: REMOVED (Local Feedback!)';
+  updateCode();
+}
+
+function tick() {
+  st.phase = (st.phase + 0.045) % (2 * Math.PI);
+  const dc = solveDC();
+  const vinNow = st.drive * Math.sin(st.phase);
+  const inst = solveInstant(vinNow, dc, st.ckOn);
+  const g1k = acGainMag(1000, dc);
+  const h2 = calcH2(dc);
+  const rEff = 1 / (1 / (st.rkK * 1000) + (dc.mu + 1) / (dc.rpTube + st.rpK * 1000));
+  const fck = 1 / (2 * Math.PI * rEff * st.ckUf * 1e-6);
+
+  $('lblRk').textContent = `${st.rkK.toFixed(2)} kΩ`;
+  $('lblCk').textContent = `${st.ckUf.toFixed(1)} µF`;
+  $('lblRp').textContent = `${st.rpK} kΩ`;
+  $('lblDrive').textContent = `±${st.drive.toFixed(2)} V`;
+
+  $('mVgk').textContent = `−${dc.vk.toFixed(2)} V`;
+  $('mVk').textContent = `Grid 0 V · Cathode +${dc.vk.toFixed(2)} V`;
+  $('mGain').textContent = `−${g1k.toFixed(1)}×`;
+  $('mGainDb').textContent = `${(20 * Math.log10(g1k)).toFixed(1)} dB · Q: ${dc.vp.toFixed(0)} V, ${(dc.iq * 1000).toFixed(2)} mA`;
+  $('mH2').textContent = `${h2.toFixed(2)}%`;
+  $('mH2Hint').textContent = st.ckOn ? 'Bypassed (no cathode feedback)' : 'Cut ~2× by local feedback!';
+  $('mFck').textContent = st.ckOn ? `${fck.toFixed(1)} Hz` : 'Flat (no CK)';
+  $('mCkSub').textContent = st.ckOn ? `CK = ${st.ckUf.toFixed(1)} µF` : 'Unbypassed';
+
+  drawStageDiagram(dc, inst, vinNow);
+  drawBode(dc);
+  drawWaves(dc);
+  requestAnimationFrame(tick);
+}
+
+$('slRk').addEventListener('input', e => { st.rkK = parseFloat(e.target.value); updateCode(); });
+$('slCk').addEventListener('input', e => { st.ckUf = parseFloat(e.target.value); updateCode(); });
+$('slRp').addEventListener('input', e => { st.rpK = parseFloat(e.target.value); updateCode(); });
+$('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); updateCode(); });
+$('chkCk').addEventListener('change', e => { st.ckOn = e.target.checked; syncUI(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+syncUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 13: Inside SpiceCompiler — from .cir text to flattened Circuit &amp; Linter</title>
+<desc id="description">Five-stage SpiceSharpParser compilation pipeline on the left, and hierarchical ScopedExpression parameter resolution plus NetlistLinter ground-reachability BFS on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 13: Inside SpiceCompiler — from .cir text to flattened Circuit &amp; Linter</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">SpiceCompiler turns raw SPICE text into validated SpiceSharp entities, dynamic .STEP resolvers, and BFS lint diagnostics!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.3" font-weight="700" fill="#17324d">1. The 5 Stages of SpiceCompiler.CompileText()</text>
+<rect x="46" y="100" width="344" height="45" rx="6" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="58.00" y="118.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91">Stage 1: Lexer &amp; Parser</text>
+<text x="58.00" y="135.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Text → Tokens → SpiceNetlist AST Statements</text>
+<rect x="46" y="151" width="344" height="45" rx="6" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="58.00" y="169.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91">Stage 2: Preprocessors</text>
+<text x="58.00" y="186.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">.INCLUDE / .LIB splicing + .IF / .ELSE pruning</text>
+<rect x="46" y="202" width="344" height="45" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="58.00" y="220.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83">Stage 3: SpiceStatementsOrderer</text>
+<text x="58.00" y="237.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Orders .PARAM/.OPTIONS → .SUBCKT/.MODEL → R/C/X → .TRAN</text>
+<rect x="46" y="253" width="344" height="45" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="58.00" y="271.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83">Stage 4: Readers &amp; X-Expansion</text>
+<text x="58.00" y="288.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Flattens X1.R1 nodes &amp; binds CustomComponents</text>
+<rect x="46" y="304" width="344" height="45" rx="6" fill="#fff4e5" stroke="#b65324"/>
+<text x="58.00" y="322.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324">Stage 5: NetlistLinter BFS</text>
+<text x="58.00" y="339.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Checks floating nodes, missing models &amp; .TRAN tmax!</text>
+<text x="432.00" y="84.00" text-anchor="start" font-size="13.3" font-weight="700" fill="#17324d">2. Two Clever Tricks Inside SpiceSharpParser</text>
+<rect x="432" y="100" width="344" height="118" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="604.00" y="121.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Trick A: ScopedExpression (.STEP Without Recursion!)</text>
+<text x="446.00" y="143.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#17324d">.PARAM R=1k</text>
+<text x="446.00" y="161.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">X1 a b DIVIDER R={R*2}   →  Evaluates in Caller Scope!</text>
+<text x="446.00" y="181.00" text-anchor="start" font-size="9.3" font-weight="400" fill="#425d72">• Avoids infinite R={R*2} self-shadowing stack overflow</text>
+<text x="446.00" y="199.00" text-anchor="start" font-size="9.3" font-weight="400" fill="#425d72">• Propagates .STEP PARAM R=1k, 2k into nested X1.X2!</text>
+<rect x="432" y="230" width="344" height="124" rx="7" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="604.00" y="251.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Trick B: NetlistLinter DC-Path-to-Ground BFS</text>
+<text x="446.00" y="273.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">• Starts Breadth-First Search at Ground Node '0'</text>
+<text x="446.00" y="292.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#17324d">• Walks across R, L, V, D, Q, M, KorenTriode (DC paths)</text>
+<text x="446.00" y="311.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#b65324">• Blocks on Capacitors C &amp; Ideal Current Sources I!</text>
+<text x="446.00" y="331.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#087e83">• Any unvisited node → Clear error BEFORE matrix crash!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

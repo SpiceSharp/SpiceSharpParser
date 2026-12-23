@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 13: From SPICE Text to Circuit — Inside SpiceCompiler.CompileText() — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 445px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  pre { margin: 0; background: #14283c; color: #e8f1f8; padding: 10px 12px; border-radius: 8px; font-size: 0.78rem; line-height: 1.45; overflow-x: auto; font-family: Consolas, monospace; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.98rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 13: From SPICE Text to <code>Circuit</code> — Inside <code>SpiceCompiler</code></h1>
+      <p>Scrub through all 5 compiler stages: Lexer/AST → Preprocessor → Two-Phase Orderer &amp; <code>X</code>-Flattening → Expression Scopes → Ground-BFS <code>NetlistLinter</code>!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-12-behavioral-autodiff.html">← Lab 12: Behavioral Auto-Diff</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-13-parser-compiler-pipeline-junior-guide.md">Read Lab 13 Guide</a>
+      <a class="pill pill-orange" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 13 Solver Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="subckt">1. Hierarchical X1/X2 Flattening &amp; Lexical .PARAM Scopes</button>
+      <button class="btn" data-story="order">2. Why Order Doesn't Matter in SPICE: Two-Phase StatementOrderer!</button>
+      <button class="btn" data-story="notitle">3. Classic Bug #1: Missing Title Line Eats V1 as the Netlist Title!</button>
+      <button class="btn" data-story="capdiv">4. Classic Bug #2: Capacitive Divider Caught by Ground-BFS Linter!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — How <code>X1</code> &amp; <code>X2</code> Flatten Into <code>SpiceSharp.Circuit</code>:</strong> <code>SpiceSharp</code>'s MNA matrix only understands flat entities! Stage 3 expands <code>X1 in mid LP R={Rbase}</code> and <code>X2 mid out LP R={Rbase*3}</code> into prefixed entities (<code>X1.R1 = 2 kΩ</code>, <code>X2.R1 = 6 kΩ</code>) with isolated child expression scopes!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Input SPICE Netlist Preset</h2>
+      <div class="tabs">
+        <button class="btn active" data-net="subckt">1. Subcircuit + .PARAM</button>
+        <button class="btn" data-net="notitle">2. Missing Title Bug!</button>
+        <button class="btn" data-net="capdiv">3. Floating Cap Island!</button>
+      </div>
+      <pre id="netlistView"></pre>
+
+      <div style="margin-top:10px;">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Inspect Compiler Pipeline Stage (1 → 5):</span>
+        <div class="tabs">
+          <button class="btn" data-st="0">1. Lexer/AST</button>
+          <button class="btn" data-st="1">2. Preproc (.IF)</button>
+          <button class="btn active" data-st="2">3. Order &amp; X-Expand</button>
+          <button class="btn" data-st="3">4. Expr &amp; TIME</button>
+          <button class="btn" data-st="4">5. Ground-BFS Lint</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="stTitle">Stage 3 / 5: StatementOrderer &amp; Subcircuit Hierarchy Flattening</h2>
+        <p class="card-sub" id="stSub">Reorders out-of-order .PARAM/.MODEL cards before components, then expands X-instances with child parameter scopes!</p>
+        <canvas id="cvStage" width="750" height="295"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Active Compiler Class</div>
+            <div class="meter-val" id="mCls">SpiceSharpReader</div>
+            <div class="meter-sub" id="mClsSub">StatementOrderer + SubcircuitGenerator</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Flattened SpiceSharp Entities</div>
+            <div class="meter-val" id="mEnts">5 flat entities</div>
+            <div class="meter-sub" id="mEntsSub">V1, X1.R1, X1.C1, X2.R1, X2.C1</div>
+          </div>
+          <div class="meter" id="boxLint">
+            <div class="meter-lbl">NetlistLinter Diagnostic</div>
+            <div class="meter-val" id="mLint">0 Warnings · Clean!</div>
+            <div class="meter-sub" id="mLintSub">All 3 nodes have DC path to 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvStage = document.getElementById('cvStage');
+  const netlistView = document.getElementById('netlistView');
+  let netKey = 'subckt';
+  let stage = 2;
+
+  const presets = {
+    subckt: {
+      text: [
+        'Two-Stage Parameterized RC Filter   ; <-- Line 1 = Title!',
+        'V1 in 0 PULSE(0 5 0 1u 1u 2m 4m)',
+        'X1 in  mid LP R={Rbase}',
+        'X2 mid out LP R={Rbase * 3}',
+        '.SUBCKT LP a b R=1k C=100n',
+        'R1 a int {R}',
+        'C1 int b 0? -> C1 b 0 {C}',
+        '.ENDS',
+        '.PARAM Rbase=2k                     ; <-- Defined AFTER X1/X2!',
+        '.TRAN 50u 5m',
+        '.END'
+      ].map(s => s.replace('C1 int b 0? -> C1 b 0 {C}', 'R1 a b {R}\nC1 b 0 {C}')).join('\n').split('\n'),
+      ents: '5 entities (V1, X1.R1=2k, X1.C1, X2.R1=6k, X2.C1)',
+      lintOk: true,
+      lintTxt: '0 Warnings · Clean!',
+      lintSub: 'DC BFS from 0 reaches in → mid → out',
+      nodes: [
+        { name: '0 (GND)', dc: true, x: 110, y: 175 },
+        { name: 'in', dc: true, x: 280, y: 175 },
+        { name: 'mid', dc: true, x: 460, y: 175 },
+        { name: 'out', dc: true, x: 640, y: 175 }
+      ],
+      edges: [
+        { u: 0, v: 1, lbl: 'V1 (DC)' },
+        { u: 1, v: 2, lbl: 'X1.R1 (2k)' },
+        { u: 2, v: 3, lbl: 'X2.R1 (6k)' }
+      ]
+    },
+    notitle: {
+      text: [
+        'V1 in 0 5                           ; <-- OOPS! Eaten as Title!',
+        'R1 in out 1k',
+        'R2 out 0 2k',
+        '.OP',
+        '.END'
+      ],
+      ents: '2 entities ONLY! (R1, R2 — V1 was swallowed as Title!)',
+      lintOk: false,
+      lintTxt: '⚠ Source-Less Circuit!',
+      lintSub: 'Line 1 "V1 in 0 5" parsed as Title string!',
+      nodes: [
+        { name: '0 (GND)', dc: true, x: 150, y: 175 },
+        { name: 'out', dc: true, x: 380, y: 175 },
+        { name: 'in (Dangling!)', dc: true, warn: true, x: 610, y: 175 }
+      ],
+      edges: [
+        { u: 0, v: 1, lbl: 'R2 (2k)' },
+        { u: 1, v: 2, lbl: 'R1 (1k, 0 A!)' }
+      ]
+    },
+    capdiv: {
+      text: [
+        'Capacitive Divider Missing DC Bleed Resistor',
+        'V1 in 0 SIN(0 10 1k)',
+        'C1 in  mid 1u                       ; <-- Open circuit at DC!',
+        'C2 mid 0   1u                       ; <-- Open circuit at DC!',
+        '.OP',
+        '.END'
+      ],
+      ents: '3 entities (V1, C1, C2)',
+      lintOk: false,
+      lintTxt: '⚠ FLOATING NODE: mid!',
+      lintSub: 'Capacitors block DC → Y[mid,mid] = 0!',
+      nodes: [
+        { name: '0 (GND)', dc: true, x: 150, y: 175 },
+        { name: 'in', dc: true, x: 375, y: 175 },
+        { name: 'mid (FLOAT!)', dc: false, x: 605, y: 175 }
+      ],
+      edges: [
+        { u: 0, v: 1, lbl: 'V1 (DC)' },
+        { u: 1, v: 2, lbl: 'C1 (Blocks DC!)', openDc: true },
+        { u: 0, v: 2, lbl: 'C2 (Blocks DC!)', openDc: true, arc: true }
+      ]
+    }
+  };
+
+  const stageMeta = [
+    {
+      title: 'Stage 1 / 5: SpiceLexer & SingleSpiceNetlistParser → AST',
+      sub: 'Tokenizes unit suffixes (2k → 2000, 100n → 1e-7), strips comments, treats Line 1 strictly as Title, and builds the syntax tree.',
+      cls: 'SingleSpiceNetlistParser', clsSub: 'SpiceToken[] → SpiceNetlist AST'
+    },
+    {
+      title: 'Stage 2 / 5: Preprocessors (.INCLUDE, .LIB, .IF / .ELSE, .STEP)',
+      sub: 'Resolves external library files (like standard-analog.lib), evaluates .IF/.ELSE conditional blocks, and expands .STEP / .MC sweeps.',
+      cls: 'IncludesPreprocessor + IfPreprocessor', clsSub: 'AST → Expanded Sweep Netlist'
+    },
+    {
+      title: 'Stage 3 / 5: Two-Phase StatementOrderer & X-Subcircuit Flattening',
+      sub: 'Executes .PARAM, .FUNC, .MODEL, and .SUBCKT definitions FIRST (even if written at the bottom!), then flattens X1/X2 instances.',
+      cls: 'SpiceStatementsOrderer + Reader', clsSub: 'Hierarchical AST → Flat SpiceSharp.Circuit'
+    },
+    {
+      title: 'Stage 4 / 5: Scoped Expression Trees & Zero-Alloc "TIME" Clock',
+      sub: 'Compiles {Rbase*3} in isolated child scopes and binds "TIME" once to a FunctionExpression reading IIntegrationMethod.Time directly!',
+      cls: 'ExpressionFeaturesReader', clsSub: 'SpiceSharpBehavioral + FunctionExpression'
+    },
+    {
+      title: 'Stage 5 / 5: NetlistLinter Ground-BFS & CircuitInspector Validation',
+      sub: 'Walks DC-conducting edges (R, L, V, D, Q — NOT capacitors!) starting from Node "0" to catch floating islands before LU crashes!',
+      cls: 'NetlistLinter + CircuitInspector', clsSub: 'Graph BFS Reachability from Ground "0"'
+    }
+  ];
+
+  function render() {
+    const p = presets[netKey];
+    const sm = stageMeta[stage];
+    netlistView.textContent = p.text.join('\n');
+
+    document.getElementById('stTitle').textContent = sm.title;
+    document.getElementById('stSub').textContent = sm.sub;
+    document.getElementById('mCls').textContent = sm.cls;
+    document.getElementById('mClsSub').textContent = sm.clsSub;
+    document.getElementById('mEnts').textContent = p.ents.split(' (')[0];
+    document.getElementById('mEntsSub').textContent = p.ents;
+
+    const boxLint = document.getElementById('boxLint');
+    boxLint.className = p.lintOk ? 'meter teal' : 'meter danger';
+    document.getElementById('mLint').textContent = p.lintTxt;
+    document.getElementById('mLintSub').textContent = p.lintSub;
+
+    const ctx = cvStage.getContext('2d');
+    ctx.clearRect(0, 0, cvStage.width, cvStage.height);
+
+    // Top 5-stage pipeline ribbon
+    const pillNames = ['1. Lexer & AST', '2. Preprocessor', '3. Order & Flatten', '4. Expr Scopes', '5. Ground-BFS Lint'];
+    for (let i = 0; i < 5; i++) {
+      const x = 16 + i * 145, y = 14, w = 135, h = 34;
+      const act = i === stage;
+      ctx.fillStyle = act ? '#087e83' : '#edf6f7';
+      ctx.strokeStyle = '#087e83'; ctx.lineWidth = act ? 2.2 : 1.2;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = act ? '#ffffff' : '#17324d';
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(pillNames[i], x + w / 2, y + 21);
+      if (i < 4) {
+        ctx.fillStyle = '#425d72'; ctx.fillText('→', x + w + 5, y + 21);
+      }
+    }
+
+    // Stage-specific visualization area (y = 64 .. 285)
+    if (stage === 0) {
+      // AST cards showing Title vs Statements
+      const titleLine = p.text[0];
+      const badTitle = netKey === 'notitle';
+      ctx.fillStyle = badTitle ? '#fee4e2' : '#edf6f7';
+      ctx.strokeStyle = badTitle ? '#b42318' : '#087e83';
+      ctx.lineWidth = 2;
+      ctx.fillRect(24, 70, 700, 48); ctx.strokeRect(24, 70, 700, 48);
+      ctx.fillStyle = badTitle ? '#b42318' : '#087e83';
+      ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`AST.Title = "${titleLine.split(';')[0].trim()}"`, 38, 92);
+      ctx.font = '11px sans-serif';
+      ctx.fillText(
+        badTitle ? '⚠ BUG: SPICE always treats Line 1 as the Title comment! V1 was NEVER created as a VoltageSource!' : '✓ Line 1 safely parsed as Netlist Title; remaining lines parsed into Statements[] AST.',
+        38, 110
+      );
+
+      p.text.slice(1, 6).forEach((ln, idx) => {
+        const y = 130 + idx * 30;
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd9e2'; ctx.lineWidth = 1.1;
+        ctx.fillRect(24, y, 700, 25); ctx.strokeRect(24, y, 700, 25);
+        ctx.fillStyle = '#17324d'; ctx.font = '11.5px monospace';
+        ctx.fillText(`Statement[${idx}]: ${ln.split(';')[0].trim()}`, 38, y + 17);
+      });
+    } else if (stage === 1) {
+      ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 1.6;
+      ctx.fillRect(30, 82, 690, 180); ctx.strokeRect(30, 82, 690, 180);
+      ctx.fillStyle = '#17324d'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Preprocessor Pass Pipeline:', 50, 110);
+      const items = [
+        '1. IncludesPreprocessor: Inlines .INCLUDE "standard-analog.lib" & .LIB sections',
+        '2. AppendModelPreprocessor: Merges .APPENDMODEL overrides into base .MODEL cards',
+        '3. IfPreprocessor: Evaluates .IF / .ELSEIF / .ELSE compile-time flags and prunes dead branches',
+        '4. Sweeps / MonteCarlo Preprocessor: Prepares .STEP PARAM and .MC parameter tables'
+      ];
+      ctx.font = '12px sans-serif'; ctx.fillStyle = '#26445f';
+      items.forEach((it, idx) => ctx.fillText(it, 50, 142 + idx * 28));
+    } else if (stage === 2) {
+      // Phase 1 Definitions vs Phase 2 Flattened Entities
+      ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 1.6;
+      ctx.fillRect(24, 74, 320, 198); ctx.strokeRect(24, 74, 320, 198);
+      ctx.fillStyle = '#087e83'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Pass A: Definitions First (.PARAM / .SUBCKT)', 36, 96);
+      ctx.fillStyle = '#17324d'; ctx.font = '11.5px monospace';
+      if (netKey === 'subckt') {
+        ctx.fillText('1. .PARAM Rbase = 2000 Ω  (Hoisted!)', 36, 124);
+        ctx.fillText('2. .SUBCKT LP(a, b) R=1k C=100n', 36, 150);
+        ctx.fillText('   └─ template stored in context', 36, 172);
+      } else {
+        ctx.fillText('(No .PARAM or .SUBCKT cards in preset)', 36, 134);
+      }
+
+      ctx.fillStyle = '#fdf2ec'; ctx.strokeStyle = '#b65324';
+      ctx.fillRect(374, 74, 350, 198); ctx.strokeRect(374, 74, 350, 198);
+      ctx.fillStyle = '#b65324'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Pass B: Flattened SpiceSharp.Circuit Entities', 386, 96);
+      ctx.fillStyle = '#17324d'; ctx.font = '11.5px monospace';
+      const flatList = netKey === 'subckt'
+        ? [
+            'VoltageSource("V1", "in", "0", Pulse)',
+            'Resistor("X1.R1", "in",  "mid", 2000 Ω)',
+            'Capacitor("X1.C1", "mid", "0",  100 nF)',
+            'Resistor("X2.R1", "mid", "out", 6000 Ω)',
+            'Capacitor("X2.C1", "out", "0",  100 nF)'
+          ]
+        : (netKey === 'notitle'
+            ? ['⚠ V1 MISSING (Swallowed by Title!)', 'Resistor("R1", "in", "out", 1000 Ω)', 'Resistor("R2", "out", "0", 2000 Ω)']
+            : ['VoltageSource("V1", "in", "0", Sine)', 'Capacitor("C1", "in", "mid", 1 µF)', 'Capacitor("C2", "mid", "0", 1 µF)']);
+      flatList.forEach((e, idx) => ctx.fillText(e, 386, 124 + idx * 27));
+    } else if (stage === 3) {
+      // Expression Scope Hierarchy + Zero-Alloc TIME binding
+      ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 1.6;
+      ctx.fillRect(24, 74, 330, 196); ctx.strokeRect(24, 74, 330, 196);
+      ctx.fillStyle = '#087e83'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Lexical Child Expression Scopes:', 38, 96);
+      ctx.fillStyle = '#17324d'; ctx.font = '11.5px monospace';
+      ctx.fillText('Root Scope: { Rbase = 2000 }', 38, 124);
+      ctx.fillText(' ├─ X1 Child Scope: { R = 2000, C = 1e-7 }', 38, 154);
+      ctx.fillText(' └─ X2 Child Scope: { R = 6000, C = 1e-7 }', 38, 184);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#425d72';
+      ctx.fillText('Child overrides never pollute Root or siblings!', 38, 224);
+
+      ctx.fillStyle = '#fdf2ec'; ctx.strokeStyle = '#b65324';
+      ctx.fillRect(376, 74, 348, 196); ctx.strokeRect(376, 74, 348, 196);
+      ctx.fillStyle = '#b65324'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Fast .TRAN "TIME" Clock Binding:', 390, 96);
+      ctx.fillStyle = '#17324d'; ctx.font = '11.5px monospace';
+      ctx.fillText('// Bound ONCE in EventBeforeSetup:', 390, 126);
+      ctx.fillText('context.SetParameter("TIME",', 390, 150);
+      ctx.fillText('   () => method.Time); // 0 allocations!', 390, 174);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#425d72';
+      ctx.fillText('Eliminates per-Newton-iteration AST rebuilds!', 390, 224);
+    } else {
+      // Stage 5: Ground-BFS Reachability Graph
+      ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('DC Ground-BFS Reachability Graph (Edges = DC-Conducting Devices Only; Capacitors Are Open!):', 26, 80);
+
+      p.edges.forEach(e => {
+        const a = p.nodes[e.u], b = p.nodes[e.v];
+        ctx.save();
+        ctx.strokeStyle = e.openDc ? '#b42318' : '#087e83';
+        ctx.lineWidth = 2.4;
+        if (e.openDc) ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (e.arc) {
+          ctx.moveTo(a.x, a.y + 24);
+          ctx.quadraticCurveTo((a.x + b.x) / 2, 272, b.x, b.y + 24);
+        } else {
+          ctx.moveTo(a.x + 42, a.y); ctx.lineTo(b.x - 42, b.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = e.openDc ? '#b42318' : '#425d72';
+        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(e.lbl, (a.x + b.x) / 2, e.arc ? 274 : a.y - 12);
+      });
+
+      p.nodes.forEach(nd => {
+        ctx.fillStyle = !nd.dc ? '#fee4e2' : (nd.warn ? '#fff4e5' : '#edf6f7');
+        ctx.strokeStyle = !nd.dc ? '#b42318' : (nd.warn ? '#b65324' : '#087e83');
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(nd.x - 52, nd.y - 24, 104, 48, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = !nd.dc ? '#b42318' : '#17324d';
+        ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(nd.name, nd.x, nd.y - 3);
+        ctx.font = '10.5px sans-serif';
+        ctx.fillText(!nd.dc ? '✕ Unreachable!' : '✓ DC Path to 0', nd.x, nd.y + 14);
+      });
+    }
+  }
+
+  document.querySelectorAll('[data-net]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-net]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      netKey = btn.dataset.net;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-st]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-st]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      stage = parseInt(btn.dataset.st, 10);
+      render();
+    });
+  });
+
+  const stories = {
+    subckt: {
+      net: 'subckt', st: 2,
+      note: '<strong>Story 1 — Flattening Subcircuits Into MNA Entities:</strong> Look at Stage 3: <code>X1</code> and <code>X2</code> both instantiate <code>.SUBCKT LP</code>, creating prefixed flat components <code>X1.R1 (2 kΩ)</code> and <code>X2.R1 (6 kΩ)</code> inside <code>SpiceSharp.Circuit</code>!'
+    },
+    order: {
+      net: 'subckt', st: 3,
+      note: '<strong>Story 2 — Two-Phase Orderer &amp; Scopes:</strong> Notice <code>.PARAM Rbase=2k</code> was written on Line 9 — <em>after</em> <code>X1</code> and <code>X2</code>! Because <code>SpiceStatementsOrderer</code> runs definitions before component generators, <code>{Rbase * 3}</code> resolves cleanly to <code>6000 Ω</code>!'
+    },
+    notitle: {
+      net: 'notitle', st: 0,
+      note: '<strong>Story 3 — Classic SPICE Beginner Bug #1:</strong> Every SPICE deck treats <strong>Line 1 as the Title string</strong>! Putting <code>V1 in 0 5</code> on Line 1 silently turns your power supply into the title, leaving 0 V everywhere!'
+    },
+    capdiv: {
+      net: 'capdiv', st: 4,
+      note: '<strong>Story 4 — Classic SPICE Beginner Bug #2 (Floating Capacitor Midpoint):</strong> At DC, capacitors are open circuits! Starting a Breadth-First Search from Ground <code>0</code> along DC-conducting branches stops at <code>in</code> — leaving <code>mid</code> marooned (`Y[mid, mid] = 0`). Fix: add a high-value bleed resistor <code>Rbleed mid 0 100MEG</code>!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      netKey = s.net; stage = s.st;
+      document.querySelectorAll('[data-net]').forEach(b => b.classList.toggle('active', b.dataset.net === netKey));
+      document.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.st, 10) === stage));
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

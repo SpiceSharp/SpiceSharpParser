@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 11: Inside SpiceSharp C# — Entities, States &amp; Behavior Lifecycle — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 465px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  pre { margin: 0; background: #14283c; color: #e8f1f8; padding: 11px 13px; border-radius: 8px; font-size: 0.78rem; line-height: 1.48; overflow-x: auto; font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+  .hl-line { background: rgba(255, 179, 102, 0.22); display: inline-block; width: 100%; color: #ffd4a8; font-weight: 700; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.98rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 11: Inside <code>SpiceSharp</code> C# — Entities, States &amp; Behavior Lifecycle</h1>
+      <p>Step through <code>simulation.Execute(circuit)</code> like a debugger! Discover why <code>Entity</code> is stateless and why <code>ElementSet&lt;T&gt;</code> makes inner loops zero-allocation.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-10-charge-flux-conservation.html">← Lab 10: Charge &amp; Flux</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-11-entity-behavior-lifecycle-junior-guide.md">Read Lab 11 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-12-behavioral-autodiff.html">Lab 12: Behavioral Auto-Diff →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="op">1. Step Through .OP (Setup → Temp → Load → LU Solve → Export)</button>
+      <button class="btn" data-story="tran">2. Step Through .TRAN (Time Loop × Newton Loop × LTE Truncate)</button>
+      <button class="btn" data-story="ac">3. Step Through .AC (.OP Bias Freeze → Complex Frequency Loop)</button>
+      <button class="btn" data-story="custom">4. Zero-Allocation Secret: Cached ElementSet&lt;double&gt; Pointers!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Why Separate <code>Entity</code> From <code>IBehavior</code>?</strong> An <code>Entity</code> (like <code>new Diode("D1", "a", "k", "1N4148")</code>) is just a read-only blueprint! When you call <code>sim.Execute(circuit)</code>, each simulation creates its own private <code>IBehavior</code> instances — so two threads can simulate the exact same <code>Circuit</code> in parallel!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live C# Architecture &amp; Execution Stepper</h2>
+      <div class="tabs">
+        <button class="btn active" data-sim="OP">OP (.OP)</button>
+        <button class="btn" data-sim="TRAN">Transient (.TRAN)</button>
+        <button class="btn" data-sim="AC">Frequency (.AC)</button>
+      </div>
+      <canvas id="cvArch" width="435" height="290"></canvas>
+
+      <div style="display:flex;gap:8px;margin-top:9px;">
+        <button class="btn" id="btnPrev">← Prev Phase</button>
+        <button class="btn" id="btnNext" style="flex:1;background:var(--teal);color:#fff;border-color:var(--teal);">Next Phase →</button>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="phaseTitle">Phase 1 / 6: CreateBehaviors &amp; Bind Matrix Pointers</h2>
+        <p class="card-sub" id="phaseDesc">Runs ONCE per simulation before any solving begins — resolves node names to integer matrix indices and caches sparse pointers!</p>
+        <pre id="codeBox"></pre>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Active SpiceSharp Interface</div>
+            <div class="meter-val" id="mIface">IEntity.CreateBehaviors()</div>
+            <div class="meter-sub" id="mFreqSub">Called: ONCE at Setup</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Simulation State Touched</div>
+            <div class="meter-val" id="mState">IBiasingSimulationState</div>
+            <div class="meter-sub" id="mStateSub">Allocates MatrixLocation pointers</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">Heap Allocations in Phase</div>
+            <div class="meter-val" id="mAlloc">One-time Setup Only</div>
+            <div class="meter-sub" id="mAllocSub">Inner Load() loop = 0 bytes!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Interface Cheat-Sheet for Writing Custom Components (like <code>KorenTriode</code> &amp; <code>IdealDiode</code>)</h2>
+        <p class="card-sub" style="margin-bottom:0;">
+          • <code>ITemperatureBehavior.Temperature()</code> — Pre-compute thermal constants (<code>Vt = kT/q</code>) once before sweeps.<br>
+          • <code>IBiasingBehavior.Load()</code> — Hot inner Newton method: read <code>_nodeV.Value</code>, call <code>_elements.Add(g, ..., rhs)</code>.<br>
+          • <code>IConvergenceBehavior.IsConvergent()</code> — Dual check <code>|Î − I(V_new)| ≤ tol</code> on nonlinear curves.<br>
+          • <code>ITimeBehavior.InitializeStates()</code> + <code>IDerivative.Integrate()</code> — Stamp <code>dQ/dt</code> or <code>dΦ/dt</code> during <code>.TRAN</code>.<br>
+          • <code>IFrequencyBehavior.InitializeParameters()</code> &amp; <code>Load()</code> — Freeze DC slopes &amp; stamp <code>ElementSet&lt;Complex&gt;</code> in <code>.AC</code>!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvArch = document.getElementById('cvArch');
+  const codeBox = document.getElementById('codeBox');
+  let simKind = 'OP';
+  let stepIdx = 0;
+
+  const pipelines = {
+    OP: [
+      {
+        title: '1. Setup: CreateBehaviors & Cache ElementSet<double>',
+        desc: 'Runs ONCE: Each Entity creates behaviors for this simulation and looks up its SparseMatrix linked-list nodes ONCE so Load() never hashes node names!',
+        iface: 'IEntity.CreateBehaviors()', freq: 'Called: 1× per Execute()',
+        state: 'IBiasingSimulationState', stateSub: 'GetSharedVariable("n1") → Index',
+        alloc: 'Setup Allocation Only', allocSub: 'Caches ElementSet<double> handles',
+        activeBox: 'setup',
+        hl: 3,
+        code: [
+          'public CubicResistorBiasing(IComponentBindingContext ctx) {',
+          '    var state = ctx.GetState<IBiasingSimulationState>();',
+          '    _vPos = state.GetSharedVariable(ctx.Nodes[0]);',
+          '    int p = state.Map[_vPos];',
+          '    _elements = new ElementSet<double>(state.Solver, // CACHED ONCE!',
+          '        new[] { new MatrixLocation(p, p) }, new[] { p });',
+          '}'
+        ]
+      },
+      {
+        title: '2. Temperature(): Pre-Compute Constants (kT/q, R(T))',
+        desc: 'Runs ONCE (or per .TEMP step): Computes temperature-scaled saturation currents and conductances outside the Newton loop.',
+        iface: 'ITemperatureBehavior', freq: 'Called: 1× before DC solve',
+        state: 'ITemperatureSimulationState', stateSub: 'Reads Temperature = 300.15 K',
+        alloc: '0 bytes (Pure Math)', allocSub: 'Stores fields on behavior',
+        activeBox: 'temp',
+        hl: 2,
+        code: [
+          'public void Temperature() {',
+          '    double ratio = _tempState.Temperature / Constants.ReferenceTemperature;',
+          '    _vt = _tempState.Temperature * Constants.Boltzmann / Constants.Charge;',
+          '    _g1Scaled = Parameters.G1 * ratio;',
+          '}'
+        ]
+      },
+      {
+        title: '3. Newton Loop — IBiasingBehavior.Load() (Hot Path!)',
+        desc: 'Solver clears Y and b to 0.0, then every IBiasingBehavior stamps its Norton companion (G_eq, I_eq) through cached ElementSet pointers!',
+        iface: 'IBiasingBehavior.Load()', freq: 'Called: Every Newton Iteration!',
+        state: 'ElementSet<double>.Add()', stateSub: 'Direct pointer += into matrix & RHS',
+        alloc: '0 bytes (Zero GC!)', allocSub: 'Runs millions of times in .TRAN',
+        activeBox: 'load',
+        hl: 4,
+        code: [
+          'public void Load() {',
+          '    double v = _vPos.Value;               // current guess V_k',
+          '    double i = _g1Scaled * v + _g3 * v*v*v;',
+          '    double geq = _g1Scaled + 3.0 * _g3 * v*v;',
+          '    _elements.Add(geq, -(i - geq * v));   // Y += geq, b += -I_eq!',
+          '}'
+        ]
+      },
+      {
+        title: '4. Newton Loop — SparseLinearSystem.Factor() & Solve()',
+        desc: 'Markowitz pivot order is chosen on iteration 1 (OrderAndFactor) and reused on subsequent iterations (Factor + Solve)!',
+        iface: 'ISparsePivotingSolver<double>', freq: 'Called: Every Newton Iteration',
+        state: 'SparseMatrix<double>', stateSub: 'LU Factor + Forward/Back Sub',
+        alloc: '0 bytes after Fill-In', allocSub: 'Updates _vPos.Value = V_{k+1}',
+        activeBox: 'solve',
+        hl: 2,
+        code: [
+          '// Inside BiasingSimulation.Iterate():',
+          'if (needsReorder) Solver.OrderAndFactor();',
+          'else              Solver.Factor();        // Reuses Markowitz pivots!',
+          'Solver.Solve(Solution);                   // Overwrites Solution[] in-place'
+        ]
+      },
+      {
+        title: '5. IsConvergent() & EventExportData',
+        desc: 'Checks |ΔV| across all unknowns AND calls every IConvergenceBehavior. Once true, fires EventExportData so your C# code reads V(out)!',
+        iface: 'IConvergenceBehavior + Export', freq: 'Called: End of Newton Loop',
+        state: 'RealVoltageExport.Value', stateSub: 'Fires EventExportData callback',
+        alloc: '0 bytes', allocSub: 'Simulation complete!',
+        activeBox: 'export',
+        hl: 4,
+        code: [
+          'bool ok = CheckNodeVoltagesConverged() && AllBehaviorsConverged();',
+          'if (ok) {',
+          '    // Fire EventExportData so exports & .MEAS capture steady DC state!',
+          '    OnExport(exportEventArgs);            // <-- Your C# handler runs here!',
+          '}'
+        ]
+      }
+    ],
+    TRAN: [
+      {
+        title: '1. Setup + IIntegrationMethod State Allocation',
+        desc: 'Creates IBiasingBehavior + ITimeBehavior instances and allocates history ring buffers (IDerivative) for every capacitor & inductor.',
+        iface: 'IIntegrationMethod.CreateDerivative()', freq: 'Called: 1× at Setup',
+        state: 'IIntegrationMethod', stateSub: 'Trapezoidal / Gear / FixedTrap',
+        alloc: 'One-time Ring Buffer', allocSub: 'Holds Q[n], Q[n-1], dQ/dt[n-1]',
+        activeBox: 'setup',
+        hl: 2,
+        code: [
+          'public CapacitorTime(IComponentBindingContext ctx) : base(ctx) {',
+          '    var method = ctx.GetState<IIntegrationMethod>();',
+          '    _qCap = method.CreateDerivative();    // Charge history tracker!',
+          '}'
+        ]
+      },
+      {
+        title: '2. DC .OP + ITimeBehavior.InitializeStates()',
+        desc: 'Solves t = 0 operating point (or applies UIC), then seeds Q[0] = C · V(0) so t > 0 starts smoothly with zero artificial spike!',
+        iface: 'ITimeBehavior.InitializeStates()', freq: 'Called: 1× at t = 0',
+        state: 'IDerivative.Value', stateSub: 'Seeds initial charge & flux',
+        alloc: '0 bytes', allocSub: 'Transitions from DC to Time loop',
+        activeBox: 'temp',
+        hl: 2,
+        code: [
+          'public void InitializeStates() {',
+          '    double v0 = _vPos.Value - _vNeg.Value;',
+          '    _qCap.Value = Capacitance * v0;       // Seed t = 0 stored charge!',
+          '}'
+        ]
+      },
+      {
+        title: '3. Inner Newton Loop at t + dt: Integrate() & Load()',
+        desc: 'At candidate time t + dt, _qCap.Integrate() computes companion slope 2C/dt and history current, stamping into the real MNA matrix!',
+        iface: 'IDerivative.Integrate() + Load()', freq: 'Called: Every Newton × Timestep!',
+        state: 'GetContributions(C)', stateSub: 'Returns (G_eq = 2C/dt, I_eq)',
+        alloc: '0 bytes (Zero GC!)', allocSub: 'TIME FunctionExpression reads Method.Time',
+        activeBox: 'load',
+        hl: 3,
+        code: [
+          'public override void Load() {',
+          '    _qCap.Value = EvalCharge(_vPos.Value - _vNeg.Value);',
+          '    _qCap.Integrate();                    // Trapezoidal / Gear formula!',
+          '    var info = _qCap.GetContributions(dQdV);',
+          '    _elements.Add(info.Jacobian, -info.Rhs);',
+          '}'
+        ]
+      },
+      {
+        title: '4. Outer LTE Check: ITruncatable.Truncate() & Accept/Reject!',
+        desc: 'After Newton converges, Method.Evaluate() asks every capacitor how small dt must be to keep LTE within tolerance — rejecting & rolling back if needed!',
+        iface: 'ITruncatable / Accept()', freq: 'Called: 1× per converged step',
+        state: 'IBreakpointMethod', stateSub: 'Accept → Export; Reject → Rollback!',
+        alloc: '0 bytes', allocSub: 'FixedTrapezoidal skips LTE rollback',
+        activeBox: 'export',
+        hl: 2,
+        code: [
+          'if (!Method.Evaluate(maxNextDelta)) {     // Checks all capacitor LTEs!',
+          '    Method.Reject();                      // Roll back Q & retry smaller dt!',
+          '    continue;',
+          '}',
+          'Method.Accept(); OnExport(args);          // Advance history & export sample!'
+        ]
+      }
+    ],
+    AC: [
+      {
+        title: '1. Stage 1: Full Real-Valued DC .OP Bias Solve',
+        desc: 'Runs standard real Newton-Raphson on SparseMatrix<double> to find the exact DC operating point of every diode, transistor, and tube!',
+        iface: 'IBiasingBehavior.Load()', freq: 'Called: 1× before frequency sweep',
+        state: 'IBiasingSimulationState', stateSub: 'Finds DC V_GS, V_DS, V_PK',
+        alloc: 'Reuses DC Matrix', allocSub: 'Solves nonlinear DC bias',
+        activeBox: 'load',
+        hl: 1,
+        code: [
+          '// Stage 1 inside FrequencySimulation:',
+          'Op(MaxIterations);                        // Real double Newton .OP!',
+          'foreach (var fb in FrequencyBehaviors)',
+          '    fb.InitializeParameters();            // Freeze small-signal gm, gd, C!'
+        ]
+      },
+      {
+        title: '2. InitializeParameters(): Freeze Small-Signal Slopes',
+        desc: 'Snapshots tangent slopes (gm, gds, Cgs, Cgd) at the converged DC point so the frequency sweep never re-evaluates nonlinear curves!',
+        iface: 'IFrequencyBehavior.InitializeParameters()', freq: 'Called: 1× after .OP',
+        state: 'IComplexSimulationState', stateSub: 'Switches to ElementSet<Complex>',
+        alloc: '0 bytes', allocSub: 'Frozen linear small-signal model',
+        activeBox: 'temp',
+        hl: 2,
+        code: [
+          'public void InitializeParameters() {',
+          '    // Snapshot analytic derivatives computed at converged DC point:',
+          '    _frozenGm = BiasingState.Gm;',
+          '    _frozenGp = BiasingState.Gp;',
+          '}'
+        ]
+      },
+      {
+        title: '3. Frequency Sweep: Complex Load() & Single Complex LU Solve',
+        desc: 'For each frequency f, sets Laplacians s = j·2πf, stamps jωC + frozen gm into SparseMatrix<Complex>, and solves in ONE pass (0 Newton loops)!',
+        iface: 'IFrequencyBehavior.Load()', freq: 'Called: 1× per frequency point!',
+        state: 'SparseLinearSystem<Complex>', stateSub: 'Laplace = new Complex(0, 2πf)',
+        alloc: '0 bytes', allocSub: 'Exports ComplexVoltageExport (dB & Phase)',
+        activeBox: 'solve',
+        hl: 3,
+        code: [
+          'Complex s = _complexState.Laplace;        // s = 0 + j * 2 * Math.PI * freq',
+          'Complex yCap = s * Capacitance;           // jωC!',
+          '_complexElements.Add(yCap, -yCap, -yCap, yCap);',
+          '_complexSolver.Factor(); _complexSolver.Solve(ComplexSolution);'
+        ]
+      }
+    ]
+  };
+
+  function drawArch(activeBox) {
+    const ctx = cvArch.getContext('2d');
+    ctx.clearRect(0, 0, cvArch.width, cvArch.height);
+
+    function box(x, y, w, h, title, sub, key) {
+      const act = activeBox === key;
+      ctx.fillStyle = act ? '#fdf2ec' : '#edf6f7';
+      ctx.strokeStyle = act ? '#b65324' : '#087e83';
+      ctx.lineWidth = act ? 2.8 : 1.5;
+      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = act ? '#b65324' : '#17324d';
+      ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(title, x + w / 2, y + 19);
+      ctx.fillStyle = '#425d72'; ctx.font = '10.5px sans-serif';
+      ctx.fillText(sub, x + w / 2, y + 35);
+    }
+
+    function arrow(x1, y1, x2, y2) {
+      ctx.strokeStyle = '#526b7f'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2 - 7*Math.cos(ang - 0.5), y2 - 7*Math.sin(ang - 0.5));
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x2 - 7*Math.cos(ang + 0.5), y2 - 7*Math.sin(ang + 0.5));
+      ctx.stroke();
+    }
+
+    box(16, 14, 185, 46, 'Entity + ParameterSet', 'Stateless Blueprint (Circuit)', 'setup');
+    box(232, 14, 187, 46, 'Setup & ElementSet<T>', 'CreateBehaviors + Cache Ptrs', 'setup');
+    arrow(201, 37, 232, 37);
+
+    box(115, 82, 205, 44, 'Temperature / InitStates', 'Pre-loop thermal & t=0 charge', 'temp');
+    arrow(325, 60, 260, 82);
+
+    box(16, 152, 190, 50, 'Behavior.Load()', 'Stamps G_eq, I_eq, jωC (0 GC!)', 'load');
+    box(232, 152, 187, 50, 'Sparse Solver Factor/Solve', 'Markowitz LU + Back-Sub', 'solve');
+    arrow(200, 126, 120, 152);
+    arrow(206, 177, 232, 177);
+
+    // Loopback arrow Solve -> Load (Newton / Sweep)
+    ctx.strokeStyle = '#b65324'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(325, 202); ctx.lineTo(325, 218); ctx.lineTo(110, 218); ctx.lineTo(110, 202);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b65324'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(simKind === 'AC' ? '↻ Next Frequency f' : '↻ Repeat Newton / LTE Retry', 218, 214);
+
+    box(85, 234, 265, 46, 'Converge / Truncate / EventExportData', 'Accept step & fire C# Voltage/Current Exports', 'export');
+    arrow(325, 202, 270, 234);
+  }
+
+  function render() {
+    const list = pipelines[simKind];
+    if (stepIdx >= list.length) stepIdx = 0;
+    const p = list[stepIdx];
+
+    document.getElementById('phaseTitle').textContent = `${simKind} Phase ${stepIdx + 1} / ${list.length} — ${p.title}`;
+    document.getElementById('phaseDesc').textContent = p.desc;
+    document.getElementById('mIface').textContent = p.iface;
+    document.getElementById('mFreqSub').textContent = p.freq;
+    document.getElementById('mState').textContent = p.state;
+    document.getElementById('mStateSub').textContent = p.stateSub;
+    document.getElementById('mAlloc').textContent = p.alloc;
+    document.getElementById('mAllocSub').textContent = p.allocSub;
+
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    codeBox.innerHTML = p.code.map((ln, idx) =>
+      idx === p.hl ? `<span class="hl-line">▶ ${esc(ln)}</span>` : `  ${esc(ln)}`
+    ).join('\n');
+
+    drawArch(p.activeBox);
+  }
+
+  document.getElementById('btnPrev').addEventListener('click', () => {
+    const list = pipelines[simKind];
+    stepIdx = (stepIdx - 1 + list.length) % list.length;
+    render();
+  });
+  document.getElementById('btnNext').addEventListener('click', () => {
+    const list = pipelines[simKind];
+    stepIdx = (stepIdx + 1) % list.length;
+    render();
+  });
+
+  document.querySelectorAll('[data-sim]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-sim]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      simKind = btn.dataset.sim;
+      stepIdx = 0;
+      render();
+    });
+  });
+
+  const stories = {
+    op: {
+      sim: 'OP', idx: 2,
+      note: '<strong>Story 1 — Inside `.OP` Execution:</strong> Click <strong>Next Phase →</strong> to step from <code>CreateBehaviors</code> → <code>Temperature</code> → <code>Load</code> → <code>Factor/Solve</code> → <code>EventExportData</code>. Notice how <code>Load()</code> never allocates memory!'
+    },
+    tran: {
+      sim: 'TRAN', idx: 2,
+      note: '<strong>Story 2 — Inside `.TRAN` Execution:</strong> In transient mode, capacitors and inductors add an <code>ITimeBehavior</code> holding an <code>IDerivative</code> history object. At each candidate step, <code>Integrate()</code> converts <code>dQ/dt</code> into a real Norton companion stamp!'
+    },
+    ac: {
+      sim: 'AC', idx: 2,
+      note: '<strong>Story 3 — Inside `.AC` Execution:</strong> <code>FrequencySimulation</code> runs real-valued <code>.OP</code> first, calls <code>InitializeParameters()</code> to freeze DC slopes, and then stamps <code>ElementSet&lt;Complex&gt;</code> using <code>s = j·2πf</code>!'
+    },
+    custom: {
+      sim: 'OP', idx: 0,
+      note: '<strong>Story 4 — Why `ElementSet<double>` Is So Fast:</strong> Looking up <code>matrix[row, col]</code> in a sparse linked list takes pointer traversal. By constructing <code>new ElementSet&lt;double&gt;(state.Solver, ...)</code> <strong>once</strong> in the constructor, <code>_elements.Add(...)</code> writes directly to the cached matrix nodes in O(1)!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      simKind = s.sim; stepIdx = s.idx;
+      document.querySelectorAll('[data-sim]').forEach(b => b.classList.toggle('active', b.dataset.sim === simKind));
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

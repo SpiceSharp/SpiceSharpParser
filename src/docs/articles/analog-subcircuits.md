@@ -102,6 +102,12 @@ sets it to 1 when the AM terminal is unused.
 
 ### Vacuum triodes
 
+> **New to triodes?** Read the illustrated
+> [How Triodes Work — Beginner's Visual & Animated Guide](triode-junior-guide.md)
+> or open the offline [Animated Triode Junior Lab](../interactive/triode-junior-animation.html)
+> to watch live electron flow in Cutoff, Class A, and Overdrive and compare a
+> Gain Stage against a Cathode Follower.
+
 Each small-signal preset models **one section** of a warmed-up double triode
 (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`), and `300B` models a
 single directly-heated power triode. Connect the **plate (anode), grid and
@@ -232,6 +238,12 @@ How the updated triode formulation works in `SpiceSharpParser`:
 
 ### Vacuum pentodes and beam tetrodes
 
+> **New to pentodes?** Read the illustrated
+> [How Pentodes Work — Beginner's Visual & Animated Guide](pentode-junior-guide.md)
+> or open the offline [Animated Pentode Junior Lab](../interactive/pentode-junior-animation.html)
+> to watch live electron flow through `G1`, `G2`, and `G3` and compare Pentode,
+> Ultra-Linear, and Triode-strapped wiring.
+
 Power pentodes (`EL84`, `EL34`) and beam power tetrodes (`6L6GC`, `6V6GT`,
 `KT88`) expose four pins in **plate, screen grid, control grid, cathode**
 order (`P, G2, G1, K`), matching LTspice's built-in `tetrode` symbol.
@@ -356,6 +368,13 @@ added). Secondary-emission kinks, heater behavior, tube noise, aging, and
 thermal limits are omitted.
 
 ### How the Koren tube model works
+
+> **New to vacuum-tube models?** For a full visual, beginner-friendly tutorial
+> with a 60-second dictionary, amplifier story plot, 12-tube map, Softplus and
+> parameter-knob plots, C# quickstart, and runnable starter experiments, read
+> the [Beginner's Visual Guide to the Koren Vacuum-Tube Model](koren-tube-model-guide.md)
+> or drag live knobs in the offline
+> [Koren Junior Interactive Playground](../interactive/koren-junior-playground.html).
 
 The formulas in [`standard-analog.lib`](../../SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib)
 look intimidating at first glance, but the idea underneath is only a few simple

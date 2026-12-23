@@ -68,3 +68,6 @@ The right source reproduces the filtered peak of about 0.354 V.
   writes two bytes for each 8-bit sample and has no sample encoder for
   other depths besides 8 and 16. Use 16-bit PCM for a consistent header
   and payload.
+
+For a hands-on stereo audio demo and guitar re-amping walkthrough using
+vacuum-tube preamps, see [Hear Your Tubes! Stereo `.WAVE` Audio Lab](tube-audio-wave-lab.md).

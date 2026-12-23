@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 3: Controlled Sources (E, F, G, H) &amp; Asymmetric Feedback — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 450px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 7px 0; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 3: Controlled Sources (<code>G, E, F, H</code>) &amp; Asymmetric Matrices</h1>
+      <p>Passive resistors always keep <code>Y = Yᵀ</code> symmetric. Active amplifiers sense one port and drive another — breaking matrix symmetry and unlocking feedback!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-02-voltage-branch-mna.html">← Lab 2: Voltage Branches</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-03-controlled-sources-junior-guide.md">Read Lab 3 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-04-sparse-lu-pivoting.html">Lab 4: Sparse LU &amp; Fill-In →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="vccs">1. G (VCCS): Unilateral Tube/MOSFET Stamp (Y ≠ Yᵀ)</button>
+      <button class="btn" data-story="opamp">2. E (VCVS): Op-Amp Negative Feedback (A=10⁴ → 10.00×)</button>
+      <button class="btn" data-story="cccs">3. F &amp; H: Current-Controlled Stamps (Reuse i_sense!)</button>
+      <button class="btn" data-story="posfb">4. Break It! Swap Op-Amp +/− Pins (Positive Feedback!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Why Amplifiers Break Matrix Symmetry:</strong> A transistor or tube transconductance <code>G1 out 0 in 0 gm</code> injects current at <code>out</code> proportional to <code>V(in)</code>, stamping <code>+gm</code> into <code>Y[out, in]</code> — while <code>Y[in, out] = 0</code> because the output does not push current backward into the input! That's why SPICE uses general <code>LU</code> factorization instead of symmetric Cholesky.
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Controlled Source Atlas &amp; Feedback Circuit</h2>
+      <p class="card-sub">Switch between all 4 SPICE dependent sources (Teal = Sense Port · Orange = Driven Port):</p>
+      <div class="tabs">
+        <button class="btn active" data-kind="G">G · VCCS (gm)</button>
+        <button class="btn" data-kind="E">E · VCVS (Op-Amp)</button>
+        <button class="btn" data-kind="F">F · CCCS (β)</button>
+        <button class="btn" data-kind="H">H · CCVS (Rm)</button>
+      </div>
+      <canvas id="cvSchem" width="420" height="260"></canvas>
+
+      <label class="toggle-row on" id="lblPol">
+        <input type="checkbox" id="chkPosFb">
+        Swap Op-Amp Inputs (+ ↔ −): Positive Feedback Mode (1 − β·A &lt; 0!)
+      </label>
+
+      <div style="background:#f4f8fa;border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:0.79rem;margin-top:6px;" id="stampRule">
+        <strong>G (VCCS) Stamp Rule:</strong> Needs <strong>0 extra branch rows</strong>! Stamps <code>±gm</code> directly into rows <code>(out+, out−)</code> × columns <code>(ctrl+, ctrl−)</code>.
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Live MNA Matrix Stamp &amp; Asymmetry X-Ray</h2>
+        <p class="card-sub">Orange cells highlight unilateral off-diagonal entries where <code>M[r, c] ≠ M[c, r]</code>!</p>
+        <canvas id="cvMatrix" width="745" height="280"></canvas>
+        <div class="meters">
+          <div class="meter orange">
+            <div class="meter-lbl">Matrix Symmetry Check</div>
+            <div class="meter-val" id="mSym">Asymmetric (M ≠ Mᵀ)</div>
+            <div class="meter-sub" id="mExtraRows">+0 dependent branch rows</div>
+          </div>
+          <div class="meter teal" id="boxGain">
+            <div class="meter-lbl">Solved Output V(out)</div>
+            <div class="meter-val" id="mVout">−5.000 V</div>
+            <div class="meter-sub" id="mGainSub">Closed-Loop Gain = −10.00 V/V</div>
+          </div>
+          <div class="meter">
+            <div class="meter-lbl">Feedback Error V(+) − V(−)</div>
+            <div class="meter-val" id="mErr">0.50 mV</div>
+            <div class="meter-sub" id="mErrSub">Virtual short shrinks as 1 / A!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gain &amp; Feedback Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span id="lblGainTitle">Transconductance gm (mA/V)</span><span id="lblGain">10.0 mS</span></div>
+            <div class="ctrl-hint" id="hintGain">Off-diagonal stamp magnitude</div>
+            <input type="range" id="slGain" min="0.5" max="50" step="0.5" value="10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Signal Vin</span><span id="lblVin">0.50 V</span></div>
+            <div class="ctrl-hint">Applied to sense port / op-amp input</div>
+            <input type="range" id="slVin" min="0.1" max="2.0" step="0.05" value="0.50">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Feedback Factor β = Rg/(Rg+Rf)</span><span id="lblBeta">0.100 (Ideal 1/β = 10×)</span></div>
+            <div class="ctrl-hint">Used in E (VCVS Op-Amp) closed-loop divider</div>
+            <input type="range" id="slBeta" min="0.05" max="0.50" step="0.05" value="0.10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Load Resistor Rload (out → 0)</span><span id="lblRL">1.0 kΩ</span></div>
+            <div class="ctrl-hint">Converts output current into V(out)</div>
+            <input type="range" id="slRL" min="0.5" max="10" step="0.5" value="1.0">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvSchem = document.getElementById('cvSchem');
+  const cvMatrix = document.getElementById('cvMatrix');
+  const slGain = document.getElementById('slGain');
+  const slVin = document.getElementById('slVin');
+  const slBeta = document.getElementById('slBeta');
+  const slRL = document.getElementById('slRL');
+  const chkPosFb = document.getElementById('chkPosFb');
+  let kind = 'G';
+
+  function solveGauss(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let k = 0; k < n; k++) {
+      let piv = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[piv][k])) piv = i;
+      if (Math.abs(M[piv][k]) < 1e-12) return null;
+      const t = M[k]; M[k] = M[piv]; M[piv] = t;
+      for (let i = k + 1; i < n; i++) {
+        const f = M[i][k] / M[k][k];
+        for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+      let s = M[i][n];
+      for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+      x[i] = s / M[i][i];
+    }
+    return x;
+  }
+
+  function configureSliderForKind(k, defaultVal) {
+    if (k === 'E') {
+      slGain.min = 1; slGain.max = 4; slGain.step = 0.1; // log10(A): 10 to 10,000
+      slGain.value = defaultVal !== undefined ? defaultVal : 3.0;
+    } else if (k === 'G') {
+      slGain.min = 1; slGain.max = 25; slGain.step = 0.5;
+      slGain.value = defaultVal !== undefined ? defaultVal : 10;
+    } else if (k === 'F') {
+      slGain.min = 1; slGain.max = 50; slGain.step = 1;
+      slGain.value = defaultVal !== undefined ? defaultVal : 10;
+    } else {
+      slGain.min = 0.5; slGain.max = 15; slGain.step = 0.5;
+      slGain.value = defaultVal !== undefined ? defaultVal : 5;
+    }
+  }
+
+  function render() {
+    const Vin = parseFloat(slVin.value);
+    const beta = parseFloat(slBeta.value);
+    const RL = parseFloat(slRL.value); // kOhm -> gL in mS
+    const gL = 1 / RL;
+    const posFb = chkPosFb.checked;
+
+    document.getElementById('lblVin').textContent = `${Vin.toFixed(2)} V`;
+    document.getElementById('lblBeta').textContent = `${beta.toFixed(3)} (Ideal 1/β = ${(1/beta).toFixed(1)}×)`;
+    document.getElementById('lblRL').textContent = `${RL.toFixed(1)} kΩ`;
+    document.getElementById('lblPol').className = 'toggle-row ' + (posFb ? 'off' : 'on');
+
+    let names = [], A = [], b = [], gainVal = 0, extraDesc = '', ruleHtml = '';
+
+    if (kind === 'G') {
+      gainVal = parseFloat(slGain.value); // mS
+      document.getElementById('lblGainTitle').textContent = 'Transconductance gm (mA/V)';
+      document.getElementById('lblGain').textContent = `${gainVal.toFixed(1)} mS`;
+      document.getElementById('hintGain').textContent = 'Stamps +gm into KCL[out, in] (inverting common-cathode/source)';
+      // Nodes: v(in), v(out), i(Vin). Rin = 1 kOhm from in to 0
+      names = ['v(in)', 'v(out)', 'i(Vin)'];
+      A = [
+        [1.0,     0,   1],
+        [gainVal, gL,  0],
+        [1,       0,   0]
+      ];
+      b = [0, 0, Vin];
+      extraDesc = '+0 extra rows for G1 (pure node stamp!)';
+      ruleHtml = '<strong>G (VCCS) Stamp:</strong> <code>I_out = gm · V(in)</code> leaving <code>out</code> into <code>0</code> adds <code>+gm</code> at <code>M[out, in]</code> while <code>M[in, out] = 0</code>! Zero extra branch variables needed.';
+    } else if (kind === 'E') {
+      const logA = parseFloat(slGain.value);
+      gainVal = Math.pow(10, logA);
+      document.getElementById('lblGainTitle').textContent = 'Op-Amp Open-Loop Gain A (log scale)';
+      document.getElementById('lblGain').textContent = `A = ${Math.round(gainVal).toLocaleString()} V/V`;
+      document.getElementById('hintGain').textContent = 'Watch closed-loop V(out)/V(in) lock onto 1/β as A grows!';
+      // Non-inverting op-amp with feedback divider Rf, Rg on node fb:
+      // Let Rg = 1 kOhm (g_g = 1 mS), Rf = (1/beta - 1) kOhm -> g_f = beta / (1 - beta) mS so g_f / (g_f + g_g) = beta!
+      const gg = 1.0;
+      const gf = beta / (1.0 - beta);
+      // Nodes: v(in), v(fb), v(out), i(Vin), i(E1)
+      // Normal neg feedback: V(out) - A*(V(in) - V(fb)) = 0 => -A*v(in) + A*v(fb) + 1*v(out) = 0
+      // Swapped pos feedback: V(out) - A*(V(fb) - V(in)) = 0 => +A*v(in) - A*v(fb) + 1*v(out) = 0
+      const sgn = posFb ? 1 : -1;
+      names = ['v(in)', 'v(fb)', 'v(out)', 'i(Vin)', 'i(E1)'];
+      A = [
+        [0,        0,         0,          1,  0],
+        [0,        gg + gf,  -gf,         0,  0],
+        [0,       -gf,        gf + gL,    0,  1],
+        [1,        0,         0,          0,  0],
+        [sgn*gainVal, -sgn*gainVal, 1,    0,  0]
+      ];
+      b = [0, 0, 0, Vin, 0];
+      extraDesc = '+1 extra branch row i(E1) for VCVS output';
+      ruleHtml = '<strong>E (VCVS) Op-Amp Stamp:</strong> Allocates branch current <code>i(E1)</code> and stamps equation <code>v(out) − A·v(+) + A·v(−) = 0</code>. Negative feedback makes the matrix solve <code>v(out) ≈ (1/β)·v(in)</code> automatically!';
+    } else if (kind === 'F') {
+      gainVal = parseFloat(slGain.value); // beta current gain
+      document.getElementById('lblGainTitle').textContent = 'Current Gain β (I_out / I_sense)';
+      document.getElementById('lblGain').textContent = `β = ${gainVal.toFixed(0)} A/A`;
+      document.getElementById('hintGain').textContent = 'Reuses 0 V sense source branch column i(Vsense)!';
+      // Vin drives Rsense=1k into Vsense(0V) to 0 -> I(Vsense) = +Vin/1k mA. F1 pulls beta*I(Vsense) from out to 0.
+      names = ['v(in)', 'v(out)', 'i(Vin)', 'i(Vsns)'];
+      A = [
+        [1.0,  0,   1,  1], // Wait: Vin fixes v(in), Rs=1k from in to sns? Simpler: Vin from n1 to 0, Rs=1k from n1 to n_sns, Vsns=0V from n_sns to 0 => at n_sns=0, current through Vsns is (v(in)-0)/1k! Let's include n1=in with Rs=1k to Vsns: wait if Vsns connects in to 0 directly through Rs: let node 1 be after Vin, Rs=1k to node 2, Vsns from node 2 to 0 -> or just Vin in series with Rs=1k: let's use v(in) driven by Vin with Rs=1k to Vsns node? Even simpler: I_sense is i(Vin) itself! Wait: in SPICE F1 out 0 Vin beta senses i(Vin)! Since i(Vin) = -v(in)/1k, let's put +beta in KCL[out, col i(Vin)]!
+        [0,    gL,  gainVal, 0],
+        [1,    0,   0,  0]
+      ];
+      // Let's keep 3x3 clean: Vin drives Rin=1k to ground, F1 senses i(Vin)!
+      names = ['v(in)', 'v(out)', 'i(Vin)'];
+      A = [
+        [1.0,  0,   1],
+        [0,    gL, -gainVal], // i(Vin) is negative (-Vin*1mS), so -beta*i(Vin) = +beta*I_in leaving out? Let's stamp +gainVal so V(out) = -gainVal * i(Vin) * RL = +beta * I_in * RL!
+        [1,    0,   0]
+      ];
+      b = [0, 0, Vin];
+      extraDesc = '+0 extra rows (reuses sense V-source column i(Vin)!)';
+      ruleHtml = '<strong>F (CCCS) Stamp:</strong> In SPICE, <code>F1 out 0 Vin β</code> reads an existing voltage source\'s branch-current column <code>i(Vin)</code> and stamps <code>±β</code> into KCL at <code>out</code>!';
+    } else {
+      gainVal = parseFloat(slGain.value); // Rm in kOhm (V / mA)
+      document.getElementById('lblGainTitle').textContent = 'Transresistance Rm (kΩ = V/mA)';
+      document.getElementById('lblGain').textContent = `${gainVal.toFixed(1)} kΩ`;
+      document.getElementById('hintGain').textContent = 'Couples two branch columns: v(out) + Rm·i(Vin) = 0';
+      names = ['v(in)', 'v(out)', 'i(Vin)', 'i(H1)'];
+      A = [
+        [1.0,  0,   1,       0],
+        [0,    gL,  0,       1],
+        [1,    0,   0,       0],
+        [0,    1,   gainVal, 0]
+      ];
+      b = [0, 0, Vin, 0];
+      extraDesc = '+1 extra branch row i(H1) coupled to i(Vin)';
+      ruleHtml = '<strong>H (CCVS) Stamp:</strong> Allocates output branch <code>i(H1)</code> and couples it to sense current <code>i(Vin)</code> via <code>v(out) + Rm · i(Vin) = 0</code>!';
+    }
+
+    document.getElementById('stampRule').innerHTML = ruleHtml;
+    const sol = solveGauss(A, b);
+
+    // Draw Schematic Canvas
+    const ctxS = cvSchem.getContext('2d');
+    ctxS.clearRect(0, 0, cvSchem.width, cvSchem.height);
+
+    // Sense side box (Teal) and Driven side box (Orange)
+    ctxS.fillStyle = '#edf6f7'; ctxS.strokeStyle = '#9fd3d7'; ctxS.lineWidth = 1.4;
+    ctxS.fillRect(14, 18, 168, 222); ctxS.strokeRect(14, 18, 168, 222);
+    ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 11.5px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText('SENSE PORT (Control)', 98, 36);
+
+    ctxS.fillStyle = '#fdf2ec'; ctxS.strokeStyle = '#e7bfa9';
+    ctxS.fillRect(212, 18, 194, 222); ctxS.strokeRect(212, 18, 194, 222);
+    ctxS.fillStyle = '#b65324';
+    ctxS.fillText('DRIVEN PORT (Output)', 309, 36);
+
+    // Unilateral arrow from Sense to Driven
+    ctxS.strokeStyle = '#b65324'; ctxS.lineWidth = 2.6;
+    ctxS.beginPath();
+    ctxS.moveTo(174, 126); ctxS.lineTo(222, 126);
+    ctxS.moveTo(214, 120); ctxS.lineTo(222, 126); ctxS.lineTo(214, 132);
+    ctxS.stroke();
+
+    // Sense schematic inside left box
+    ctxS.strokeStyle = '#087e83'; ctxS.lineWidth = 2;
+    ctxS.beginPath(); ctxS.arc(62, 134, 20, 0, Math.PI * 2); ctxS.stroke();
+    ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 11px sans-serif';
+    ctxS.fillText(`Vin`, 62, 131); ctxS.fillText(`${Vin.toFixed(2)}V`, 62, 144);
+    ctxS.fillStyle = '#17324d'; ctxS.font = '11px sans-serif';
+    ctxS.fillText(kind === 'G' || kind === 'E' ? 'Senses Voltage V(in)' : 'Senses Current i(Vin)', 98, 215);
+
+    // Driven diamond / op-amp triangle inside right box
+    const dx = 276, dy = 132;
+    ctxS.fillStyle = '#ffffff'; ctxS.strokeStyle = '#b65324'; ctxS.lineWidth = 2.4;
+    if (kind === 'E') {
+      // Op-amp triangle
+      ctxS.beginPath();
+      ctxS.moveTo(dx - 28, dy - 32); ctxS.lineTo(dx - 28, dy + 32); ctxS.lineTo(dx + 30, dy); ctxS.closePath();
+      ctxS.fill(); ctxS.stroke();
+      ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 12px sans-serif';
+      ctxS.fillText(posFb ? '−' : '+', dx - 18, dy - 11);
+      ctxS.fillText(posFb ? '+' : '−', dx - 18, dy + 17);
+      ctxS.font = 'bold 10.5px sans-serif';
+      ctxS.fillText(`A=${Math.round(gainVal)}`, dx - 2, dy + 4);
+      ctxS.fillStyle = '#17324d';
+      ctxS.fillText(`Feedback β = ${beta.toFixed(2)} ${posFb ? '(POS FB!)' : '(NEG FB)'}`, 309, 215);
+    } else {
+      // Diamond source
+      ctxS.beginPath();
+      ctxS.moveTo(dx, dy - 28); ctxS.lineTo(dx + 24, dy); ctxS.lineTo(dx, dy + 28); ctxS.lineTo(dx - 24, dy); ctxS.closePath();
+      ctxS.fill(); ctxS.stroke();
+      ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 12px sans-serif';
+      ctxS.fillText(kind === 'H' ? '+ / −' : '↓', dx, dy + 5);
+      ctxS.fillStyle = '#17324d'; ctxS.font = '11px sans-serif';
+      ctxS.fillText(`${kind}1 drives Rload = ${RL.toFixed(1)} kΩ`, 309, 215);
+    }
+
+    // Load resistor on far right
+    ctxS.strokeStyle = '#17324d'; ctxS.lineWidth = 2;
+    ctxS.fillStyle = '#ffffff';
+    ctxS.fillRect(354, 108, 22, 48); ctxS.strokeRect(354, 108, 22, 48);
+    ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 10.5px sans-serif';
+    ctxS.fillText('RL', 365, 135);
+
+    // Draw Matrix Canvas
+    const ctxM = cvMatrix.getContext('2d');
+    ctxM.clearRect(0, 0, cvMatrix.width, cvMatrix.height);
+    const n = names.length;
+    const ox = 72, oy = 42;
+    const cw = Math.min(115, Math.floor(460 / n));
+    const ch = Math.min(52, Math.floor(215 / n));
+
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72'; ctxM.textAlign = 'center';
+    for (let c = 0; c < n; c++) ctxM.fillText(names[c], ox + c * cw + cw / 2, oy - 10);
+    ctxM.textAlign = 'right';
+    for (let r = 0; r < n; r++) ctxM.fillText(`Row ${r+1}`, ox - 8, oy + r * ch + ch / 2 + 4);
+
+    let asymCount = 0;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const x = ox + c * cw, y = oy + r * ch;
+        const val = A[r][c];
+        const isAsym = Math.abs(A[r][c] - A[c][r]) > 1e-9;
+        if (isAsym) asymCount++;
+        const isZero = Math.abs(val) < 1e-12;
+
+        ctxM.fillStyle = isAsym && !isZero ? '#fdf2ec' : (isZero ? '#f8fafc' : '#edf6f7');
+        ctxM.strokeStyle = isAsym && !isZero ? '#b65324' : '#cbd9e2';
+        ctxM.lineWidth = isAsym && !isZero ? 2.3 : 1.1;
+        ctxM.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctxM.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+
+        ctxM.textAlign = 'center';
+        ctxM.font = 'bold 12.5px monospace';
+        ctxM.fillStyle = isZero ? '#a3b5c4' : (isAsym ? '#b65324' : '#087e83');
+        let txt = '0';
+        if (!isZero) {
+          txt = Math.abs(val) >= 100 ? val.toFixed(0) : val.toFixed(2);
+          if (val > 0) txt = '+' + txt;
+        }
+        ctxM.fillText(txt, x + cw / 2, y + ch / 2 + 4);
+      }
+    }
+
+    // Solution & RHS
+    const mxEnd = ox + n * cw;
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 17px sans-serif'; ctxM.textAlign = 'center';
+    ctxM.fillText('·', mxEnd + 13, oy + (n * ch) / 2 + 5);
+    const vx = mxEnd + 25, vw = 104;
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('Solved x', vx + vw / 2, oy - 10);
+    for (let r = 0; r < n; r++) {
+      const y = oy + r * ch;
+      ctxM.fillStyle = sol ? '#ffffff' : '#fee4e2';
+      ctxM.strokeStyle = '#cbd9e2';
+      ctxM.fillRect(vx, y + 2, vw, ch - 4); ctxM.strokeRect(vx, y + 2, vw, ch - 4);
+      ctxM.fillStyle = sol ? '#17324d' : '#b42318';
+      ctxM.font = 'bold 12px monospace';
+      const isCurr = names[r].startsWith('i(');
+      ctxM.fillText(sol ? `${sol[r].toFixed(3)} ${isCurr ? 'mA' : 'V'}` : 'SINGULAR', vx + vw / 2, y + ch / 2 + 4);
+    }
+
+    ctxM.fillStyle = '#17324d'; ctxM.font = 'bold 17px sans-serif';
+    ctxM.fillText('=', vx + vw + 13, oy + (n * ch) / 2 + 5);
+    const bx = vx + vw + 25, bw = 80;
+    ctxM.font = 'bold 11.5px sans-serif'; ctxM.fillStyle = '#425d72';
+    ctxM.fillText('RHS b', bx + bw / 2, oy - 10);
+    for (let r = 0; r < n; r++) {
+      const y = oy + r * ch;
+      ctxM.fillStyle = b[r] !== 0 ? '#edf6f7' : '#f8fafc';
+      ctxM.strokeStyle = '#cbd9e2';
+      ctxM.fillRect(bx, y + 2, bw, ch - 4); ctxM.strokeRect(bx, y + 2, bw, ch - 4);
+      ctxM.fillStyle = b[r] !== 0 ? '#087e83' : '#a3b5c4';
+      ctxM.font = 'bold 12px monospace';
+      ctxM.fillText(b[r] !== 0 ? `${b[r].toFixed(2)}` : '0', bx + bw / 2, y + ch / 2 + 4);
+    }
+
+    ctxM.fillStyle = '#425d72'; ctxM.font = 'bold 11.5px sans-serif'; ctxM.textAlign = 'left';
+    ctxM.fillText(`Asymmetric cell pairs (M[r,c] ≠ M[c,r]): ${asymCount / 2} pair(s) highlighted in orange → General Sparse LU required!`, ox, oy + n * ch + 22);
+
+    // Meters
+    document.getElementById('mSym').textContent = asymCount > 0 ? 'Asymmetric (M ≠ Mᵀ)' : 'Symmetric';
+    document.getElementById('mExtraRows').textContent = extraDesc;
+    const boxGain = document.getElementById('boxGain');
+    if (!sol) {
+      boxGain.className = 'meter danger';
+      document.getElementById('mVout').textContent = 'SINGULAR (1−βA=0)';
+      document.getElementById('mGainSub').textContent = 'Loop gain βA = +1 → infinite gain!';
+      document.getElementById('mErr').textContent = 'Runaway';
+      document.getElementById('mErrSub').textContent = 'Positive feedback pole hit';
+    } else {
+      const vout = kind === 'E' ? sol[2] : sol[1];
+      const clGain = vout / Vin;
+      const warnPos = kind === 'E' && posFb;
+      boxGain.className = warnPos ? 'meter danger' : 'meter teal';
+      document.getElementById('mVout').textContent = `${vout.toFixed(3)} V`;
+      document.getElementById('mGainSub').textContent = `Closed-Loop V(out)/V(in) = ${clGain.toFixed(3)}×`;
+      if (kind === 'E') {
+        const diff = posFb ? (sol[1] - sol[0]) : (sol[0] - sol[1]);
+        document.getElementById('mErr').textContent = `${(diff * 1000).toFixed(2)} mV`;
+        document.getElementById('mErrSub').textContent = warnPos ? '⚠ Positive FB inverted output sign! (Rails in real life)' : `Ideal 1/β = ${(1/beta).toFixed(2)}× (Error ${(Math.abs(clGain - 1/beta)/(1/beta)*100).toFixed(2)}%)`;
+      } else {
+        document.getElementById('mErr').textContent = 'Open-Loop Stage';
+        document.getElementById('mErrSub').textContent = 'Switch to E (VCVS) to test feedback';
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-kind]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-kind]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      kind = btn.dataset.kind;
+      configureSliderForKind(kind);
+      render();
+    });
+  });
+
+  const stories = {
+    vccs: {
+      kind: 'G', gain: 10, Vin: 0.5, beta: 0.1, RL: 1.0, pos: false,
+      note: '<strong>Story 1 — G (VCCS) Breaks Symmetry:</strong> Notice <code>+10.00</code> at Row 2, Col 1 while Row 1, Col 2 is <code>0</code>! Every BJT, MOSFET, JFET, and Koren tube stamps this exact unilateral transconductance pattern inside <code>SpiceSharp</code>.'
+    },
+    opamp: {
+      kind: 'E', gain: 4.0, Vin: 0.5, beta: 0.1, RL: 1.0, pos: false,
+      note: '<strong>Story 2 — Op-Amp Negative Feedback From Pure Matrix Algebra:</strong> With <code>A = 10,000</code> and <code>β = 0.100</code>, solving the <code>5×5</code> linear matrix yields <code>V(out) = 4.995 V</code> (<code>9.990×</code> gain) and <code>V(+) − V(−) = 0.50 mV</code>! Drag <code>A</code> down and up to watch the virtual short form.'
+    },
+    cccs: {
+      kind: 'F', gain: 20, Vin: 0.5, beta: 0.1, RL: 1.0, pos: false,
+      note: '<strong>Story 3 — Current-Controlled Sources Reuse Branch Columns:</strong> Because MNA already created column <code>i(Vin)</code> for the voltage source, <code>F1</code> (CCCS) doesn\'t even allocate a new row — it just drops <code>−β = −20</code> directly into column <code>i(Vin)</code>!'
+    },
+    posfb: {
+      kind: 'E', gain: 3.0, Vin: 0.5, beta: 0.1, RL: 1.0, pos: true,
+      note: '<strong>Story 4 — Swapping Op-Amp + and − Pins:</strong> Flipping the signs of <code>A</code> in Row 5 turns negative feedback <code>A / (1 + βA)</code> into positive feedback <code>A / (1 − βA)</code>! In a linear ideal matrix it solves an inverted mathematical unstable equilibrium (<code>−5.05 V</code>); in a real nonlinear op-amp it slams hard into the power rail!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      kind = s.kind;
+      document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('active', b.dataset.kind === kind));
+      configureSliderForKind(kind, s.gain);
+      slVin.value = s.Vin; slBeta.value = s.beta; slRL.value = s.RL; chkPosFb.checked = s.pos;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slGain, slVin, slBeta, slRL, chkPosFb].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

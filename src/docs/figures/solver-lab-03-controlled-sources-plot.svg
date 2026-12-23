@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 3: Controlled sources (G, E, F, H) — how gain makes Y asymmetric</title>
+<desc id="description">Comparison of symmetric passive resistor matrix stamps versus asymmetric VCCS/VCVS stamps on the left, and closed-loop feedback gain versus open-loop gain A on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 3: Controlled sources (G, E, F, H) — how gain makes Y asymmetric</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">Passive resistors stamp symmetric mirrors (Y[i,j] = Y[j,i]); amplifiers stamp control columns without back-loading inputs!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. The 4 SPICE Controlled Sources at a Glance</text>
+<text x="46.00" y="99.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Which ones expand the MNA matrix with an extra branch row?</text>
+<rect x="46" y="118" width="344" height="52" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="58.00" y="139.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#087e83">G  (VCCS)</text>
+<text x="162.00" y="139.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">I = gm · V_ctrl</text>
+<text x="58.00" y="158.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">No extra row! (+gm in [out, ctrl])</text>
+<rect x="46" y="178" width="344" height="52" rx="6" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="58.00" y="199.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#4d5e91">E  (VCVS)</text>
+<text x="162.00" y="199.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">V_out = A · V_ctrl</text>
+<text x="58.00" y="218.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">+1 branch row (+1 out, −A ctrl)</text>
+<rect x="46" y="238" width="344" height="52" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="58.00" y="259.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#087e83">F  (CCCS)</text>
+<text x="162.00" y="259.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">I_out = β · I_sense</text>
+<text x="58.00" y="278.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">Reads V-source branch (+β in KCL)</text>
+<rect x="46" y="298" width="344" height="52" rx="6" fill="#fff4e5" stroke="#b65324"/>
+<text x="58.00" y="319.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#b65324">H  (CCVS)</text>
+<text x="162.00" y="319.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">V_out = r_m · I_sense</text>
+<text x="58.00" y="338.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">+1 branch row (−r_m on I_sense)</text>
+<text x="456.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. VCVS Op-Amp Feedback:  A / (1 + β·A)</text>
+<text x="456.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Log10(Open-Loop Gain A):  1 = 10×, 3 = 1,000×, 5 = 100,000×</text>
+<path d="M456.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="449.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M456.00,279.83 L774.00,279.83" stroke="#dce6ec" stroke-width="1"/>
+<text x="449.00" y="283.83" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M456.00,243.65 L774.00,243.65" stroke="#dce6ec" stroke-width="1"/>
+<text x="449.00" y="247.65" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M456.00,207.48 L774.00,207.48" stroke="#dce6ec" stroke-width="1"/>
+<text x="449.00" y="211.48" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M456.00,171.30 L774.00,171.30" stroke="#dce6ec" stroke-width="1"/>
+<text x="449.00" y="175.30" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M456.00,135.13 L774.00,135.13" stroke="#dce6ec" stroke-width="1"/>
+<text x="449.00" y="139.13" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M456.00,108.00 L456.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="456.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M519.60,108.00 L519.60,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="519.60" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M583.20,108.00 L583.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="583.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M646.80,108.00 L646.80,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="646.80" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M710.40,108.00 L710.40,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="710.40" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M456.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M456.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M456.00,108.00 L456.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="615.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">log10(Open-Loop VCVS Gain A)  ·  Closed-Loop Gain (×)</text>
+<polyline points="456.00,299.56 458.65,298.07 461.30,296.46 463.95,294.72 466.60,292.85 469.25,290.84 471.90,288.69 474.55,286.39 477.20,283.94 479.85,281.33 482.50,278.56 485.15,275.63 487.80,272.55 490.45,269.30 493.10,265.90 495.75,262.35 498.40,258.66 501.05,254.84 503.70,250.90 506.35,246.85 509.00,242.71 511.65,238.49 514.30,234.22 516.95,229.90 519.60,225.57 522.25,221.23 524.90,216.92 527.55,212.64 530.20,208.42 532.85,204.28 535.50,200.23 538.15,196.29 540.80,192.47 543.45,188.78 546.10,185.23 548.75,181.83 551.40,178.58 554.05,175.50 556.70,172.57 559.35,169.80 562.00,167.19 564.65,164.74 567.30,162.44 569.95,160.29 572.60,158.28 575.25,156.41 577.90,154.68 580.55,153.06 583.20,151.57 585.85,150.19 588.50,148.92 591.15,147.75 593.80,146.67 596.45,145.67 599.10,144.76 601.75,143.92 604.40,143.15 607.05,142.45 609.70,141.80 612.35,141.21 615.00,140.67 617.65,140.18 620.30,139.73 622.95,139.32 625.60,138.94 628.25,138.60 630.90,138.29 633.55,138.01 636.20,137.75 638.85,137.51 641.50,137.30 644.15,137.10 646.80,136.92 649.45,136.76 652.10,136.61 654.75,136.48 657.40,136.35 660.05,136.24 662.70,136.14 665.35,136.05 668.00,135.97 670.65,135.89 673.30,135.82 675.95,135.76 678.60,135.70 681.25,135.65 683.90,135.60 686.55,135.56 689.20,135.52 691.85,135.48 694.50,135.45 697.15,135.42 699.80,135.40 702.45,135.37 705.10,135.35 707.75,135.33 710.40,135.31 713.05,135.29 715.70,135.28 718.35,135.27 721.00,135.25 723.65,135.24 726.30,135.23 728.95,135.22 731.60,135.21 734.25,135.21 736.90,135.20 739.55,135.19 742.20,135.19 744.85,135.18 747.50,135.18 750.15,135.17 752.80,135.17 755.45,135.17 758.10,135.16 760.75,135.16 763.40,135.16 766.05,135.15 768.70,135.15 771.35,135.15 774.00,135.15" fill="none" stroke="#087e83" stroke-width="2.7" stroke-linejoin="round"/>
+<polyline points="456.00,300.93 458.65,299.68 461.30,298.36 463.95,296.96 466.60,295.48 469.25,293.91 471.90,292.27 474.55,290.56 477.20,288.77 479.85,286.91 482.50,284.98 485.15,283.00 487.80,280.96 490.45,278.88 493.10,276.77 495.75,274.62 498.40,272.46 501.05,270.30 503.70,268.13 506.35,265.98 509.00,263.84 511.65,261.74 514.30,259.68 516.95,257.67 519.60,255.71 522.25,253.81 524.90,251.98 527.55,250.23 530.20,248.54 532.85,246.94 535.50,245.41 538.15,243.97 540.80,242.60 543.45,241.31 546.10,240.10 548.75,238.97 551.40,237.91 554.05,236.92 556.70,236.01 559.35,235.15 562.00,234.36 564.65,233.63 567.30,232.95 569.95,232.32 572.60,231.75 575.25,231.22 577.90,230.73 580.55,230.28 583.20,229.87 585.85,229.49 588.50,229.15 591.15,228.83 593.80,228.54 596.45,228.28 599.10,228.04 601.75,227.82 604.40,227.62 607.05,227.43 609.70,227.27 612.35,227.11 615.00,226.97 617.65,226.85 620.30,226.73 622.95,226.62 625.60,226.53 628.25,226.44 630.90,226.36 633.55,226.29 636.20,226.22 638.85,226.16 641.50,226.11 644.15,226.06 646.80,226.02 649.45,225.97 652.10,225.94 654.75,225.90 657.40,225.87 660.05,225.84 662.70,225.82 665.35,225.80 668.00,225.77 670.65,225.76 673.30,225.74 675.95,225.72 678.60,225.71 681.25,225.69 683.90,225.68 686.55,225.67 689.20,225.66 691.85,225.65 694.50,225.65 697.15,225.64 699.80,225.63 702.45,225.63 705.10,225.62 707.75,225.61 710.40,225.61 713.05,225.61 715.70,225.60 718.35,225.60 721.00,225.60 723.65,225.59 726.30,225.59 728.95,225.59 731.60,225.59 734.25,225.58 736.90,225.58 739.55,225.58 742.20,225.58 744.85,225.58 747.50,225.58 750.15,225.58 752.80,225.57 755.45,225.57 758.10,225.57 760.75,225.57 763.40,225.57 766.05,225.57 768.70,225.57 771.35,225.57 774.00,225.57" fill="none" stroke="#4d5e91" stroke-width="2.7" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="456.00,303.94 458.65,303.16 461.30,302.35 463.95,301.53 466.60,300.69 469.25,299.84 471.90,298.97 474.55,298.11 477.20,297.24 479.85,296.38 482.50,295.52 485.15,294.67 487.80,293.84 490.45,293.03 493.10,292.23 495.75,291.46 498.40,290.72 501.05,290.00 503.70,289.32 506.35,288.66 509.00,288.04 511.65,287.44 514.30,286.88 516.95,286.35 519.60,285.86 522.25,285.39 524.90,284.95 527.55,284.54 530.20,284.16 532.85,283.81 535.50,283.48 538.15,283.18 540.80,282.90 543.45,282.64 546.10,282.40 548.75,282.18 551.40,281.98 554.05,281.79 556.70,281.62 559.35,281.46 562.00,281.32 564.65,281.19 567.30,281.07 569.95,280.96 572.60,280.86 575.25,280.77 577.90,280.68 580.55,280.61 583.20,280.54 585.85,280.47 588.50,280.41 591.15,280.36 593.80,280.31 596.45,280.27 599.10,280.23 601.75,280.19 604.40,280.16 607.05,280.13 609.70,280.10 612.35,280.08 615.00,280.05 617.65,280.03 620.30,280.01 622.95,280.00 625.60,279.98 628.25,279.97 630.90,279.95 633.55,279.94 636.20,279.93 638.85,279.92 641.50,279.91 644.15,279.91 646.80,279.90 649.45,279.89 652.10,279.89 654.75,279.88 657.40,279.88 660.05,279.87 662.70,279.87 665.35,279.86 668.00,279.86 670.65,279.86 673.30,279.85 675.95,279.85 678.60,279.85 681.25,279.85 683.90,279.84 686.55,279.84 689.20,279.84 691.85,279.84 694.50,279.84 697.15,279.84 699.80,279.84 702.45,279.84 705.10,279.83 707.75,279.83 710.40,279.83 713.05,279.83 715.70,279.83 718.35,279.83 721.00,279.83 723.65,279.83 726.30,279.83 728.95,279.83 731.60,279.83 734.25,279.83 736.90,279.83 739.55,279.83 742.20,279.83 744.85,279.83 747.50,279.83 750.15,279.83 752.80,279.83 755.45,279.83 758.10,279.83 760.75,279.83 763.40,279.83 766.05,279.83 768.70,279.83 771.35,279.83 774.00,279.83" fill="none" stroke="#b65324" stroke-width="2.7" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="615.00" y="128.80" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">β = 0.10 → 10.0×</text>
+<text x="615.00" y="217.43" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">β = 0.20 → 5.0×</text>
+<text x="615.00" y="271.69" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">β = 0.50 → 2.0×</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="406" viewBox="0 0 800 406" role="img" aria-labelledby="title description">
+<title id="title">One triode, two classic jobs: Gain Stage vs. Cathode Follower</title>
+<desc id="description">Comparing an inverting ECC83 common-cathode voltage gain stage against a non-inverting 12BH7A cathode follower buffer.</desc>
+<rect width="800" height="406" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One triode, two classic jobs: Gain Stage vs. Cathode Follower</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Take output from the Plate (P) to boost voltage loudly — or from the Cathode (K) to buffer &amp; drive heavy loads!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Gain Stage (output on Plate P)</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">ECC83 · Rp = 100 kΩ · Steep downward slope = −59× boost!</text>
+<rect x="172.48" y="108.00" width="101.76" height="222.00" rx="0" fill="#edf6f7" stroke="none"/>
+<text x="223.36" y="127.98" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Class A</text>
+<path d="M58.00,330.00 L376.00,330.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="334.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,287.31 L376.00,287.31" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="291.31" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">50</text>
+<path d="M58.00,244.62 L376.00,244.62" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="248.62" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M58.00,201.92 L376.00,201.92" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="205.92" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">150</text>
+<path d="M58.00,159.23 L376.00,159.23" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="163.23" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">200</text>
+<path d="M58.00,116.54 L376.00,116.54" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="120.54" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">250</text>
+<path d="M58.00,108.00 L58.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="58.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">−4</text>
+<path d="M121.60,108.00 L121.60,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="121.60" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">−3</text>
+<path d="M185.20,108.00 L185.20,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="185.20" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">−2</text>
+<path d="M248.80,108.00 L248.80,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="248.80" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">−1</text>
+<path d="M312.40,108.00 L312.40,330.00" stroke="#425d72" stroke-width="1"/>
+<text x="312.40" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M376.00,108.00 L376.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="376.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,108.00 L376.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,330.00 L376.00,330.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M376.00,108.00 L376.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="217.00" y="365.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Input Grid Voltage Vin (V)  ·  Vertical: Plate Vout (V)</text>
+<polyline points="58.00,117.08 59.99,117.14 61.98,117.20 63.96,117.27 65.95,117.35 67.94,117.44 69.92,117.53 71.91,117.64 73.90,117.75 75.89,117.88 77.88,118.02 79.86,118.17 81.85,118.33 83.84,118.51 85.83,118.70 87.81,118.91 89.80,119.14 91.79,119.38 93.78,119.65 95.76,119.93 97.75,120.23 99.74,120.56 101.72,120.91 103.71,121.28 105.70,121.68 107.69,122.10 109.67,122.55 111.66,123.02 113.65,123.52 115.64,124.05 117.62,124.60 119.61,125.19 121.60,125.80 123.59,126.44 125.58,127.10 127.56,127.80 129.55,128.52 131.54,129.27 133.53,130.05 135.51,130.85 137.50,131.69 139.49,132.55 141.47,133.44 143.46,134.35 145.45,135.29 147.44,136.26 149.43,137.25 151.41,138.27 153.40,139.31 155.39,140.38 157.38,141.47 159.36,142.58 161.35,143.72 163.34,144.88 165.32,146.06 167.31,147.26 169.30,148.48 171.29,149.73 173.28,150.99 175.26,152.27 177.25,153.57 179.24,154.89 181.22,156.23 183.21,157.59 185.20,158.96 187.19,160.35 189.18,161.75 191.16,163.17 193.15,164.61 195.14,166.06 197.12,167.53 199.11,169.00 201.10,170.50 203.09,172.00 205.07,173.52 207.06,175.05 209.05,176.59 211.04,178.14 213.03,179.71 215.01,181.28 217.00,182.87 218.99,184.46 220.97,186.06 222.96,187.67 224.95,189.29 226.94,190.92 228.93,192.55 230.91,194.19 232.90,195.84 234.89,197.49 236.88,199.15 238.86,200.81 240.85,202.48 242.84,204.15 244.82,205.82 246.81,207.50 248.80,209.18 250.79,210.86 252.78,212.54 254.76,214.23 256.75,215.91 258.74,217.59 260.73,219.27 262.71,220.95 264.70,222.63 266.69,224.30 268.68,225.97 270.66,227.64 272.65,229.30 274.64,230.96 276.62,232.61 278.61,234.25 280.60,235.88 282.59,237.51 284.57,239.13 286.56,240.73 288.55,242.33 290.54,243.91 292.52,245.48 294.51,247.04 296.50,248.58 298.49,250.11 300.48,251.62 302.46,253.12 304.45,254.59 306.44,256.05 308.43,257.49 310.41,258.91 312.40,260.30 314.39,261.68 316.38,263.03 318.36,264.36 320.35,265.66 322.34,266.94 324.32,268.19 326.31,269.42 328.30,270.63 330.29,271.80 332.27,272.96 334.26,274.08 336.25,275.18 338.24,276.25 340.23,277.30 342.21,278.32 344.20,279.31 346.19,280.27 348.18,281.22 350.16,282.13 352.15,283.02 354.14,283.89 356.12,284.73 358.11,285.55 360.10,286.34 362.09,287.12 364.07,287.87 366.06,288.60 368.05,289.31 370.04,289.99 372.02,290.66 374.01,291.31 376.00,291.94" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="217.00" cy="182.87" r="5.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<text x="67.54" y="131.91" text-anchor="start" font-size="9.5" font-weight="700" fill="#425d72" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Cutoff (hits B+)</text>
+<text x="226.54" y="169.20" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Q (−1.5 V → 172 V)</text>
+<text x="366.46" y="239.49" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Overdrive</text>
+<text x="366.46" y="253.15" text-anchor="end" font-size="9.0" font-weight="400" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">(clips low)</text>
+<text x="67.54" y="297.55" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Inverted (−59×) · Cin ≈ 97 pF</text>
+<text x="454.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Cathode Follower (output on Cathode K)</text>
+<text x="454.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">12BH7A · Rk = 18 kΩ · Follows Vin right-side-up (+0.93×)!</text>
+<path d="M454.00,330.00 L772.00,330.00" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="334.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M454.00,274.50 L772.00,274.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="278.50" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">50</text>
+<path d="M454.00,219.00 L772.00,219.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="223.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M454.00,163.50 L772.00,163.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="167.50" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">150</text>
+<path d="M454.00,108.00 L772.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="112.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">200</text>
+<path d="M454.00,108.00 L454.00,330.00" stroke="#425d72" stroke-width="1"/>
+<text x="454.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M507.00,108.00 L507.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="507.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">30</text>
+<path d="M560.00,108.00 L560.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="560.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">60</text>
+<path d="M613.00,108.00 L613.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="613.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">90</text>
+<path d="M666.00,108.00 L666.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="666.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">120</text>
+<path d="M719.00,108.00 L719.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="719.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">150</text>
+<path d="M772.00,108.00 L772.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="772.00" y="347.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">180</text>
+<path d="M454.00,108.00 L772.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,330.00 L772.00,330.00" stroke="#425d72" stroke-width="1"/>
+<path d="M454.00,108.00 L454.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M772.00,108.00 L772.00,330.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="613.00" y="365.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Input Grid Voltage Vin (V)  ·  Vertical: Cathode Vout (V)</text>
+<polyline points="454.00,330.00 772.00,130.20" fill="none" stroke="#9eb6c4" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="454.00,312.03 456.65,310.63 459.30,309.23 461.95,307.82 464.60,306.40 467.25,304.98 469.90,303.54 472.55,302.10 475.20,300.66 477.85,299.21 480.50,297.75 483.15,296.29 485.80,294.83 488.45,293.36 491.10,291.89 493.75,290.42 496.40,288.94 499.05,287.46 501.70,285.97 504.35,284.49 507.00,283.00 509.65,281.51 512.30,280.01 514.95,278.52 517.60,277.02 520.25,275.52 522.90,274.01 525.55,272.51 528.20,271.00 530.85,269.50 533.50,267.99 536.15,266.48 538.80,264.96 541.45,263.45 544.10,261.94 546.75,260.42 549.40,258.90 552.05,257.38 554.70,255.86 557.35,254.34 560.00,252.82 562.65,251.29 565.30,249.77 567.95,248.24 570.60,246.72 573.25,245.19 575.90,243.66 578.55,242.13 581.20,240.60 583.85,239.07 586.50,237.53 589.15,236.00 591.80,234.46 594.45,232.93 597.10,231.39 599.75,229.86 602.40,228.32 605.05,226.78 607.70,225.24 610.35,223.70 613.00,222.16 615.65,220.62 618.30,219.08 620.95,217.54 623.60,215.99 626.25,214.45 628.90,212.91 631.55,211.36 634.20,209.82 636.85,208.27 639.50,206.72 642.15,205.18 644.80,203.63 647.45,202.08 650.10,200.53 652.75,198.98 655.40,197.43 658.05,195.88 660.70,194.33 663.35,192.78 666.00,191.23 668.65,189.68 671.30,188.13 673.95,186.57 676.60,185.02 679.25,183.47 681.90,181.91 684.55,180.36 687.20,178.81 689.85,177.25 692.50,175.69 695.15,174.14 697.80,172.58 700.45,171.03 703.10,169.47 705.75,167.91 708.40,166.36 711.05,164.80 713.70,163.24 716.35,161.68 719.00,160.12 721.65,158.56 724.30,157.01 726.95,155.45 729.60,153.89 732.25,152.33 734.90,150.77 737.55,149.21 740.20,147.65 742.85,146.09 745.50,144.53 748.15,142.97 750.80,141.41 753.45,139.85 756.10,138.29 758.75,136.73 761.40,135.17 764.05,133.61 766.70,132.05 769.35,130.49 772.00,128.93" fill="none" stroke="#b65324" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="630.67" cy="211.88" r="5.2" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="621.83" y="183.48" text-anchor="end" font-size="9.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Cathode follows Grid!</text>
+<text x="621.83" y="201.24" text-anchor="end" font-size="9.2" font-weight="400" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">(100 V → 106.4 V)</text>
+<text x="750.80" y="174.60" text-anchor="end" font-size="9.2" font-weight="400" fill="#425d72" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Ideal 1:1 line</text>
+<rect x="588.3" y="259.0" width="176.7" height="62.2" rx="6" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="676.60" y="274.96" text-anchor="middle" font-size="9.8" font-weight="700" fill="#17324d">Why use a Follower?</text>
+<text x="676.60" y="289.96" text-anchor="middle" font-size="9.2" font-weight="400" fill="#425d72">No inversion (+0.93×)</text>
+<text x="676.60" y="302.96" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Tiny Rout (~300 Ω) &amp; ~0 pF Miller!</text>
+<rect x="26" y="376" width="748" height="22" rx="5" fill="#fdf2ec" stroke="#eccbb9"/>
+<text x="400.00" y="391.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b65324">Classic combo (in circuits/vacuum-tubes/ecc83-12bh7a.cir): ECC83 Gain Stage boosts the signal → 12BH7A Follower drives the output cleanly!</text>
+<text x="424.00" y="391.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

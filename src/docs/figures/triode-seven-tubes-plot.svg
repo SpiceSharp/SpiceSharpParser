@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Meet all 7 built-in triodes: Gain (μ) vs. Miller capacitance</title>
+<desc id="description">Side-by-side comparison of amplification factor μ, plate resistance rp, current Ip, and typical Miller input capacitance across all seven built-in triodes.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Meet all 7 built-in triodes: Gain (μ) vs. Miller capacitance</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.5" font-weight="400" fill="#425d72">Notice the classic triode trade-off: high gain (μ) comes with high resistance (rp) and larger Miller input capacitance!</text>
+<text x="26.00" y="86.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. Gain (μ) vs. Resistance (rp) &amp; Current (Ip)</text>
+<text x="26.00" y="101.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Ordered from highest voltage gain (ECC83) to lowest-rp powerhouse (300B)</text>
+<text x="84.00" y="132.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC83</text>
+<rect x="92.0" y="120.0" width="168.9" height="17" rx="4" fill="#087e83" stroke="none"/>
+<text x="265.95" y="132.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=100</text>
+<text x="328.00" y="132.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 61.3k · 1.2mA</text>
+<text x="84.00" y="166.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC81</text>
+<rect x="92.0" y="154.0" width="102.6" height="17" rx="4" fill="#2f7d5b" stroke="none"/>
+<text x="199.57" y="166.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#2f7d5b" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=61</text>
+<text x="328.00" y="166.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 11.1k · 10mA</text>
+<text x="84.00" y="200.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC88</text>
+<rect x="92.0" y="188.0" width="56.4" height="17" rx="4" fill="#4d5e91" stroke="none"/>
+<text x="153.43" y="200.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=34</text>
+<text x="328.00" y="200.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 2.7k · 15mA</text>
+<text x="84.00" y="234.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">6SN7GT</text>
+<rect x="92.0" y="222.0" width="34.3" height="17" rx="4" fill="#5c869c" stroke="none"/>
+<text x="131.35" y="234.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#5c869c" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=20</text>
+<text x="328.00" y="234.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 7.7k · 9.0mA</text>
+<text x="84.00" y="268.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC82</text>
+<rect x="92.0" y="256.0" width="29.3" height="17" rx="4" fill="#507c8f" stroke="none"/>
+<text x="126.34" y="268.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#507c8f" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=17</text>
+<text x="328.00" y="268.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 7.7k · 10mA</text>
+<text x="84.00" y="302.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">12BH7A</text>
+<rect x="92.0" y="290.0" width="29.2" height="17" rx="4" fill="#3f6982" stroke="none"/>
+<text x="126.15" y="302.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#3f6982" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=17</text>
+<text x="328.00" y="302.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 5.4k · 12mA</text>
+<text x="84.00" y="336.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">300B</text>
+<rect x="92.0" y="324.0" width="8.0" height="17" rx="4" fill="#b65324" stroke="none"/>
+<text x="105.00" y="336.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">μ=3.9</text>
+<text x="328.00" y="336.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">rp 709Ω · 59mA</text>
+<path d="M430.00,78.00 L430.00,360.00" stroke="#dce6ec" stroke-width="1.2"/>
+<text x="448.00" y="86.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">2. The Miller Effect (why CGP multiplies!)</text>
+<text x="448.00" y="101.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Bare CGP (navy) vs. effective input Cin = CGK + CGP·(1 + Av)</text>
+<text x="504.00" y="132.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC83</text>
+<rect x="512.0" y="120.0" width="184.5" height="17" rx="4" fill="#b65324" stroke="none"/>
+<rect x="512.0" y="120.0" width="3.0" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="702.51" y="132.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100 pF (CGP 1.6p)</text>
+<text x="504.00" y="166.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC81</text>
+<rect x="512.0" y="154.0" width="108.5" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="154.0" width="3.0" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="626.50" y="166.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">59 pF (CGP 1.5p)</text>
+<text x="504.00" y="200.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC88</text>
+<rect x="512.0" y="188.0" width="60.9" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="188.0" width="3.0" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="578.89" y="200.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">33 pF (CGP 1.4p)</text>
+<text x="504.00" y="234.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">6SN7GT</text>
+<rect x="512.0" y="222.0" width="103.7" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="222.0" width="7.4" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="621.73" y="234.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">56 pF (CGP 4p)</text>
+<text x="504.00" y="268.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">ECC82</text>
+<rect x="512.0" y="256.0" width="34.8" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="256.0" width="3.0" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="552.81" y="268.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">19 pF (CGP 1.5p)</text>
+<text x="504.00" y="302.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">12BH7A</text>
+<rect x="512.0" y="290.0" width="60.8" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="290.0" width="4.8" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="578.82" y="302.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">33 pF (CGP 2.6p)</text>
+<text x="504.00" y="336.00" text-anchor="end" font-size="11.0" font-weight="700" fill="#17324d">300B</text>
+<rect x="512.0" y="324.0" width="109.0" height="17" rx="4" fill="#087e83" stroke="none"/>
+<rect x="512.0" y="324.0" width="27.8" height="17" rx="3" fill="#17324d" stroke="none"/>
+<text x="626.96" y="336.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">59 pF (CGP 15p)</text>
+<rect x="26" y="372" width="748" height="28" rx="6" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">ECC83 has only 1.6 pF of CGP inside the glass — but 60× inverting gain multiplies it into ~100 pF at the input! (Pentodes fix this with G2.)</text>
+<text x="424.00" y="397.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

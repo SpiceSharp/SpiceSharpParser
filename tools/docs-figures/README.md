@@ -46,12 +46,18 @@ interpolates between adjacent samples at the edges of a zoomed interval.
 The nonlinear examples use the linear RC and RL runs as references.
 [characteristics.py](characteristics.py) reads the noise columns directly
 from `.PRINT NOISE` and the harmonic magnitudes and THD from `.FOUR`.
-[TubeCapture.cs](TubeCapture.cs), [tubes.py](tubes.py) and
-[html_explorer.py](html_explorer.py) sweep all twelve built-in vacuum tubes
-(`AnalogSubcircuitLibrary.LoadBuiltIn()`) and run the two checked-in
-amplifier netlists in `circuits/vacuum-tubes/` to generate the nine SVG
-figure suites in [Analog Special-Function Subcircuit Library](../../src/docs/articles/analog-subcircuits.md)
-and [Vacuum Tube Characteristics and Curves](../../src/docs/articles/vacuum-tube-characteristics.md),
+[TubeCapture.cs](TubeCapture.cs), [tubes.py](tubes.py), [koren_guide.py](koren_guide.py),
+[triode_guide.py](triode_guide.py), [pentode_guide.py](pentode_guide.py),
+[tube_labs_guide.py](tube_labs_guide.py) and [html_explorer.py](html_explorer.py)
+sweep all twelve built-in vacuum tubes (`AnalogSubcircuitLibrary.LoadBuiltIn()`)
+and run the two checked-in amplifier netlists in `circuits/vacuum-tubes/` to
+generate the SVG figure suites in
+[Analog Special-Function Subcircuit Library](../../src/docs/articles/analog-subcircuits.md),
+[Vacuum Tube Characteristics and Curves](../../src/docs/articles/vacuum-tube-characteristics.md),
+[Beginner's Visual Guide to the Koren Vacuum-Tube Model](../../src/docs/articles/koren-tube-model-guide.md),
+[How Triodes Work](../../src/docs/articles/triode-junior-guide.md),
+[How Pentodes Work](../../src/docs/articles/pentode-junior-guide.md)
+and [Eleven Hands-On Junior Tube Labs](../../src/docs/articles/tube-circuits-junior-labs.md),
 as well as the self-contained animated HTML explorer at
 [`src/docs/interactive/vacuum-tubes-explorer.html`](../../src/docs/interactive/vacuum-tubes-explorer.html).
 Both use [plotting.py](plotting.py) for axes, labels and SVG output.

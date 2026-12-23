@@ -1,0 +1,57 @@
+Dual-ECC83 passive RIAA vinyl phono preamplifier
+.include "../../../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (270 V B+) and Moving-Magnet (MM) phono cartridge source (5 mVpk, 1 kHz)
+VBPLUS bplus 0 270
+VIN source 0 DC 0 AC 1 SIN(0 5m 1k)
+RS source in1 1k
+RIN in1 0 47k
+
+* Stage 1: ECC83 low-noise input stage (full cathode bypass for flat deep bass)
+RP1 bplus p1 100k
+RK1 k1 0 1.5k
+CK1 k1 0 100u
+X1 p1 in1 k1 ECC83
+
+* Precision 4-part passive RIAA equalization network (3180 us / 318 us / 75 us)
+CC1 p1 riaa_in 1u
+R1 riaa_in g2 249k
+R2 g2 riaa_mid 31.6k
+C1 riaa_mid 0 10n
+C2 g2 0 3.3n
+RG2 g2 0 1Meg
+
+* Stage 2: ECC83 recovery stage with local cathode feedback (unbypassed RK2)
+RP2 bplus p2 100k
+RK2 k2 0 1.5k
+X2 p2 g2 k2 ECC83
+
+* Line-level output coupling into 100 kOhm preamplifier load
+CC2 p2 out 1u
+RLOAD out 0 100k
+
+.OP
+.AC DEC 40 10 100k
+.TRAN 2u 20m 0 2u
+
+.MEAS OP stage1_plate_bias FIND V(p1) AT=0
+.MEAS OP stage1_cathode_bias FIND V(k1) AT=0
+.MEAS OP stage1_plate_current FIND I(RP1) AT=0
+.MEAS OP stage2_plate_bias FIND V(p2) AT=0
+.MEAS OP stage2_cathode_bias FIND V(k2) AT=0
+.MEAS OP stage2_plate_current FIND I(RP2) AT=0
+.MEAS AC gain_20hz FIND VM(out) AT=20
+.MEAS AC gain_50hz FIND VM(out) AT=50
+.MEAS AC gain_100hz FIND VM(out) AT=100
+.MEAS AC gain_500hz FIND VM(out) AT=500
+.MEAS AC gain_1khz FIND VM(out) AT=1k
+.MEAS AC gain_2122hz FIND VM(out) AT=2122
+.MEAS AC gain_10khz FIND VM(out) AT=10k
+.MEAS AC gain_20khz FIND VM(out) AT=20k
+.MEAS TRAN out_pp PP V(out) FROM=16m TO=20m
+.MEAS TRAN out_avg AVG V(out) FROM=16m TO=20m
+
+.FOUR 1k V(out)
+.SAVE V(source) V(in1) V(p1) V(g2) V(p2) V(out)
+.PLOT AC VDB(out)
+.END

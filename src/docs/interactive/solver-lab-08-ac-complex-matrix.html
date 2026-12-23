@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 8: .AC Small-Signal Linearization &amp; Complex Matrices — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 8: <code>.AC</code> Small-Signal Linearization &amp; <code>Complex</code> Matrices</h1>
+      <p>Stage 1 solves real Newton <code>.OP</code> once to freeze slopes <code>gm, gd</code>. Stage 2 stamps <code>jωC</code> into <code>SparseMatrix&lt;Complex&gt;</code> — zero Newton loops per frequency!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-07-homotopy-rescues.html">← Lab 7: Homotopy Rescues</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-08-ac-complex-matrix-junior-guide.md">Read Lab 8 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-09-adaptive-lte-timesteps.html">Lab 9: Adaptive LTE Timesteps →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="midband">1. Midband (1 kHz): Real gm Dominates, Phase ≈ 180°</button>
+      <button class="btn" data-story="pole">2. −3 dB Pole: Re(Y) == Im(jωC) → Phase Rotates 45°!</button>
+      <button class="btn" data-story="miller">3. Miller Effect X-Ray: C_gd Feedback Stamps 4 Complex Cells!</button>
+      <button class="btn" data-story="ac1000">4. Classic Trap: Why "AC 1000" Outputs 15,000 V Without Clipping!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Two Matrices Inside SpiceSharp:</strong> First, <code>Frequency</code> analysis runs a real-valued Newton <code>.OP</code> on <code>ElementSet&lt;double&gt;</code> to find DC bias and freeze tangent slopes (<code>gm = 3.0 mS</code>). Then it switches to <code>ElementSet&lt;Complex&gt;</code> and solves <strong>one</strong> complex linear matrix per frequency!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live <code>2×2 Complex</code> Matrix &amp; Argand Phasor Wheel</h2>
+      <p class="card-sub">Inverting amplifier stage (<code>Rs = 10 kΩ</code> driving Gate/Grid, <code>gm</code>, <code>RL = 5 kΩ</code>, <code>C_load</code> &amp; feedback <code>C_gd</code>):</p>
+      <canvas id="cvComplex" width="425" height="335"></canvas>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Bode Magnitude (dB) &amp; Phase (°) From <code>Y(jω) · v = b</code></h2>
+        <p class="card-sub">Top = Gain <code>20·log₁₀|V(out)/V(in)|</code> · Bottom = Phase <code>atan2(Im, Re)</code> · Orange Cursor = Active Frequency <code>f</code></p>
+        <canvas id="cvBode" width="750" height="275"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Complex Output Phasor V(out)</div>
+            <div class="meter-val" id="mPhasor">−14.98 − j0.47 V</div>
+            <div class="meter-sub" id="mMagPhase">|Vout| = 14.99 V · ∠ −178.2°</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Gain V(out) / V(src)</div>
+            <div class="meter-val" id="mGainDb">+23.51 dB (14.99×)</div>
+            <div class="meter-sub" id="mNewtonCnt">0 Newton iterations (1 Complex LU!)</div>
+          </div>
+          <div class="meter" id="boxClip">
+            <div class="meter-lbl">.AC Linearity Warning</div>
+            <div class="meter-val" id="mClip">AC 1.0 V (Standard)</div>
+            <div class="meter-sub" id="mClipSub">Tip: AC=1 makes V(out) equal gain directly!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Frequency, Frozen Bias &amp; Miller Capacitance Sliders</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Test Frequency f (Log Scale)</span><span id="lblFreq">1.00 kHz</span></div>
+            <div class="ctrl-hint">Multiplies every jωC stamp inside SparseMatrix&lt;Complex&gt;</div>
+            <input type="range" id="slFreq" min="2" max="7" step="0.02" value="3">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Frozen .OP Transconductance gm</span><span id="lblGm">3.0 mS</span></div>
+            <div class="ctrl-hint">Computed during Stage 1 DC .OP from device derivative</div>
+            <input type="range" id="slGm" min="0.5" max="8.0" step="0.5" value="3.0">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Feedback Miller Cap C_gd / C_gp</span><span id="lblCgd">5.0 pF</span></div>
+            <div class="ctrl-hint">Stamps ±jωC_gd across ALL 4 cells — rolls off input bandwidth!</div>
+            <input type="range" id="slCgd" min="0" max="50" step="1" value="5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Source "AC" Magnitude</span><span id="lblAcMag">1.0 V</span></div>
+            <div class="ctrl-hint">Crank to 1000 V to see why .AC NEVER clips at VDD!</div>
+            <input type="range" id="slAcMag" min="0" max="3" step="0.5" value="0">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvComplex = document.getElementById('cvComplex');
+  const cvBode = document.getElementById('cvBode');
+  const slFreq = document.getElementById('slFreq');
+  const slGm = document.getElementById('slGm');
+  const slCgd = document.getElementById('slCgd');
+  const slAcMag = document.getElementById('slAcMag');
+
+  const Rs = 10000; // 10 kOhm source resistance driving node 1 (gate/grid)
+  const RL = 5000;  // 5 kOhm drain/plate load on node 2
+  const Cgs = 15e-12; // 15 pF input cap
+  const Cload = 100e-12; // 100 pF output load cap
+
+  function cAdd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
+  function cSub(a, b) { return { re: a.re - b.re, im: a.im - b.im }; }
+  function cMul(a, b) { return { re: a.re*b.re - a.im*b.im, im: a.re*b.im + a.im*b.re }; }
+  function cDiv(a, b) {
+    const d = b.re*b.re + b.im*b.im;
+    return { re: (a.re*b.re + a.im*b.im)/d, im: (a.im*b.re - a.re*b.im)/d };
+  }
+
+  function solve2x2Complex(f, gmS, cgdF, acMag) {
+    const w = 2 * Math.PI * f;
+    const gs = 1 / Rs;
+    const gL = 1 / RL;
+    const Y11 = { re: gs, im: w * (Cgs + cgdF) };
+    const Y12 = { re: 0,  im: -w * cgdF };
+    const Y21 = { re: gmS, im: -w * cgdF };
+    const Y22 = { re: gL, im: w * (Cload + cgdF) };
+    const b1 = { re: acMag * gs, im: 0 };
+    const b2 = { re: 0, im: 0 };
+
+    const det = cSub(cMul(Y11, Y22), cMul(Y12, Y21));
+    const v1 = cDiv(cSub(cMul(b1, Y22), cMul(b2, Y12)), det);
+    const v2 = cDiv(cSub(cMul(Y11, b2), cMul(Y21, b1)), det);
+    return { Y: [[Y11, Y12], [Y21, Y22]], v1, v2 };
+  }
+
+  function fmtC(z, scale) {
+    const r = z.re * scale, im = z.im * scale;
+    const sgn = im >= 0 ? '+j' : '−j';
+    return `${r.toFixed(2)} ${sgn}${Math.abs(im).toFixed(2)}`;
+  }
+
+  function render() {
+    const f = Math.pow(10, parseFloat(slFreq.value));
+    const gmMs = parseFloat(slGm.value);
+    const cgdPf = parseFloat(slCgd.value);
+    const acMag = Math.pow(10, parseFloat(slAcMag.value));
+
+    const fDisp = f >= 1e6 ? `${(f/1e6).toFixed(2)} MHz` : (f >= 1e3 ? `${(f/1e3).toFixed(2)} kHz` : `${f.toFixed(0)} Hz`);
+    document.getElementById('lblFreq').textContent = fDisp;
+    document.getElementById('lblGm').textContent = `${gmMs.toFixed(1)} mS`;
+    document.getElementById('lblCgd').textContent = `${cgdPf.toFixed(0)} pF`;
+    document.getElementById('lblAcMag').textContent = `${acMag.toFixed(acMag >= 10 ? 0 : 1)} V`;
+
+    const res = solve2x2Complex(f, gmMs * 1e-3, cgdPf * 1e-12, acMag);
+
+    // Left Canvas: 2x2 Complex Matrix + Argand Phasor Wheel
+    const ctxC = cvComplex.getContext('2d');
+    ctxC.clearRect(0, 0, cvComplex.width, cvComplex.height);
+
+    ctxC.fillStyle = '#17324d'; ctxC.font = 'bold 12px sans-serif'; ctxC.textAlign = 'left';
+    ctxC.fillText(`Y(j2π·${fDisp}) in mS  [Real = Conductance, j·Imag = Susceptance]`, 14, 20);
+
+    const ox = 56, oy = 34, cw = 172, ch = 52;
+    const syms = [
+      ['gs + jω(Cgs+Cgd)', '−jω·Cgd (Miller)'],
+      ['+gm − jω·Cgd',     'gL + jω(CL+Cgd)']
+    ];
+    for (let r = 0; r < 2; r++) {
+      ctxC.fillStyle = '#425d72'; ctxC.font = 'bold 11px sans-serif'; ctxC.textAlign = 'right';
+      ctxC.fillText(r === 0 ? 'Node 1' : 'Node 2', ox - 7, oy + r * ch + 30);
+      for (let c = 0; c < 2; c++) {
+        const x = ox + c * cw, y = oy + r * ch;
+        const z = res.Y[r][c];
+        const hasIm = Math.abs(z.im) > 1e-9;
+        ctxC.fillStyle = r === 1 && c === 0 ? '#fdf2ec' : '#edf6f7';
+        ctxC.strokeStyle = hasIm ? '#087e83' : '#cbd9e2';
+        ctxC.lineWidth = 1.4;
+        ctxC.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctxC.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+
+        ctxC.textAlign = 'center';
+        ctxC.fillStyle = r === 1 && c === 0 ? '#b65324' : '#087e83';
+        ctxC.font = 'bold 12.5px monospace';
+        ctxC.fillText(`${fmtC(z, 1e3)} mS`, x + cw / 2, y + 23);
+        ctxC.fillStyle = '#526b7f'; ctxC.font = '10.5px sans-serif';
+        ctxC.fillText(syms[r][c], x + cw / 2, y + 41);
+      }
+    }
+
+    // Argand Complex Plane Wheel below matrix
+    const wx = 212, wy = 236, wr = 74;
+    ctxC.fillStyle = '#17324d'; ctxC.font = 'bold 11.5px sans-serif'; ctxC.textAlign = 'center';
+    ctxC.fillText('Complex Phasor Plane: V(out) / V(src) Rotation', wx, 154);
+
+    ctxC.strokeStyle = '#cbd9e2'; ctxC.lineWidth = 1.2;
+    ctxC.beginPath(); ctxC.arc(wx, wy, wr, 0, Math.PI * 2); ctxC.stroke();
+    ctxC.beginPath();
+    ctxC.moveTo(wx - wr - 14, wy); ctxC.lineTo(wx + wr + 14, wy);
+    ctxC.moveTo(wx, wy - wr - 12); ctxC.lineTo(wx, wy + wr + 12);
+    ctxC.stroke();
+    ctxC.fillStyle = '#425d72'; ctxC.font = '10.5px sans-serif';
+    ctxC.textAlign = 'left'; ctxC.fillText('+Re (0°)', wx + wr + 16, wy + 4);
+    ctxC.textAlign = 'right'; ctxC.fillText('−Re (180°)', wx - wr - 16, wy + 4);
+    ctxC.textAlign = 'center'; ctxC.fillText('+j·Im (+90°)', wx, wy - wr - 15);
+
+    const dcGain = (gmMs * 1e-3) * RL;
+    const gainC = { re: res.v2.re / acMag, im: res.v2.im / acMag };
+    const normRe = (gainC.re / Math.max(dcGain, 0.01)) * wr;
+    const normIm = (gainC.im / Math.max(dcGain, 0.01)) * wr;
+
+    // Input reference vector (+1, 0)
+    ctxC.strokeStyle = '#087e83'; ctxC.lineWidth = 2.2;
+    ctxC.beginPath(); ctxC.moveTo(wx, wy); ctxC.lineTo(wx + wr * 0.45, wy); ctxC.stroke();
+
+    // Output phasor vector
+    ctxC.strokeStyle = '#b65324'; ctxC.lineWidth = 3.0;
+    ctxC.beginPath(); ctxC.moveTo(wx, wy); ctxC.lineTo(wx + normRe, wy - normIm); ctxC.stroke();
+    ctxC.fillStyle = '#b65324';
+    ctxC.beginPath(); ctxC.arc(wx + normRe, wy - normIm, 5.5, 0, Math.PI * 2); ctxC.fill();
+
+    // Right Canvas: Bode Magnitude & Phase
+    const ctxB = cvBode.getContext('2d');
+    ctxB.clearRect(0, 0, cvBode.width, cvBode.height);
+    const pL = 56, pR = 24;
+    const W = cvBode.width - pL - pR;
+    const magT = 16, magH = 104, phT = 148, phH = 96;
+    const fx = lg => pL + ((lg - 2) / 5) * W;
+    const my = db => magT + magH - ((db - (-25)) / (35 - (-25))) * magH;
+    const py = deg => phT + phH - ((deg - 0) / (200 - 0)) * phH; // wrap phase into [0..180] or [-180..0]: let's plot [-270..-90] or [0..180]! Standard inverting starts at 180 deg and lags toward 0 deg (or -180 -> -360). Let's plot -180° to -360° (or +180° down to 0°)!
+    const pyDeg = deg => phT + phH - ((deg - 0) / 190) * phH; // 180° at top, 0° at bottom!
+
+    // Grids
+    ctxB.strokeStyle = '#e5edf2'; ctxB.lineWidth = 1;
+    for (let lg = 2; lg <= 7; lg++) {
+      const x = fx(lg);
+      ctxB.beginPath(); ctxB.moveTo(x, magT); ctxB.lineTo(x, magT + magH); ctxB.stroke();
+      ctxB.beginPath(); ctxB.moveTo(x, phT); ctxB.lineTo(x, phT + phH); ctxB.stroke();
+      const lbls = { 2:'100Hz', 3:'1kHz', 4:'10kHz', 5:'100kHz', 6:'1MHz', 7:'10MHz' };
+      ctxB.fillStyle = '#425d72'; ctxB.font = '11px sans-serif'; ctxB.textAlign = 'center';
+      ctxB.fillText(lbls[lg], x, phT + phH + 17);
+    }
+    [-20, 0, 20].forEach(db => {
+      ctxB.beginPath(); ctxB.moveTo(pL, my(db)); ctxB.lineTo(pL + W, my(db)); ctxB.stroke();
+      ctxB.fillStyle = '#425d72'; ctxB.font = '10.5px sans-serif'; ctxB.textAlign = 'right';
+      ctxB.fillText(`${db} dB`, pL - 6, my(db) + 4);
+    });
+    [0, 90, 135, 180].forEach(dg => {
+      ctxB.beginPath(); ctxB.moveTo(pL, pyDeg(dg)); ctxB.lineTo(pL + W, pyDeg(dg)); ctxB.stroke();
+      ctxB.fillStyle = '#425d72'; ctxB.font = '10.5px sans-serif'; ctxB.textAlign = 'right';
+      ctxB.fillText(`−${360 - dg === 360 ? 360 : (180 + (180 - dg) <= 180 ? 180 : 360 - dg)}°`.replace('−360°','0°').replace('−225°','135°').replace('−270°','90°').replace('−180°','180°'), pL - 6, pyDeg(dg) + 4);
+    });
+
+    // Bode curves
+    ctxB.save();
+    ctxB.strokeStyle = '#087e83'; ctxB.lineWidth = 2.7;
+    ctxB.beginPath();
+    const phPts = [];
+    for (let s = 0; s <= 220; s++) {
+      const lg = 2 + (s / 220) * 5;
+      const r = solve2x2Complex(Math.pow(10, lg), gmMs * 1e-3, cgdPf * 1e-12, 1.0);
+      const mag = Math.hypot(r.v2.re, r.v2.im);
+      const db = Math.max(-25, Math.min(35, 20 * Math.log10(Math.max(mag, 1e-6))));
+      let ang = Math.atan2(r.v2.im, r.v2.re) * 180 / Math.PI;
+      if (ang < 0) ang += 360; // starts at 180° and drops toward 0°
+      if (s === 0) ctxB.moveTo(fx(lg), my(db)); else ctxB.lineTo(fx(lg), my(db));
+      phPts.push({ x: fx(lg), y: pyDeg(Math.max(0, Math.min(190, ang))) });
+    }
+    ctxB.stroke();
+
+    ctxB.strokeStyle = '#4d5e91'; ctxB.lineWidth = 2.4;
+    ctxB.beginPath();
+    phPts.forEach((pt, i) => { if (i === 0) ctxB.moveTo(pt.x, pt.y); else ctxB.lineTo(pt.x, pt.y); });
+    ctxB.stroke();
+    ctxB.restore();
+
+    // Frequency cursor
+    const curLg = parseFloat(slFreq.value);
+    const magOut = Math.hypot(res.v2.re, res.v2.im);
+    const gainMag = magOut / acMag;
+    const gainDb = 20 * Math.log10(Math.max(gainMag, 1e-8));
+    let phDeg = Math.atan2(res.v2.im, res.v2.re) * 180 / Math.PI;
+    let phWrap = phDeg < 0 ? phDeg + 360 : phDeg;
+
+    ctxB.strokeStyle = '#b65324'; ctxB.lineWidth = 1.6; ctxB.setLineDash([4, 3]);
+    ctxB.beginPath(); ctxB.moveTo(fx(curLg), magT); ctxB.lineTo(fx(curLg), phT + phH); ctxB.stroke();
+    ctxB.setLineDash([]);
+    ctxB.fillStyle = '#b65324';
+    ctxB.beginPath(); ctxB.arc(fx(curLg), my(Math.max(-25, Math.min(35, gainDb))), 5.5, 0, Math.PI * 2); ctxB.fill();
+    ctxB.beginPath(); ctxB.arc(fx(curLg), pyDeg(Math.max(0, Math.min(190, phWrap))), 5.5, 0, Math.PI * 2); ctxB.fill();
+
+    // Meters
+    const sgnIm = res.v2.im >= 0 ? '+ j' : '− j';
+    document.getElementById('mPhasor').textContent = `${res.v2.re.toFixed(2)} ${sgnIm}${Math.abs(res.v2.im).toFixed(2)} V`;
+    document.getElementById('mMagPhase').textContent = `|Vout| = ${magOut.toFixed(2)} V · ∠ ${phDeg.toFixed(1)}°`;
+    document.getElementById('mGainDb').textContent = `${gainDb >= 0 ? '+' : ''}${gainDb.toFixed(2)} dB (${gainMag.toFixed(2)}×)`;
+
+    const boxClip = document.getElementById('boxClip');
+    if (magOut > 15.1) {
+      boxClip.className = 'meter danger';
+      document.getElementById('mClip').textContent = `Vout = ${magOut.toFixed(0)} V (NO CLIP!)`;
+      document.getElementById('mClipSub').textContent = '.AC is 100% linear! Use .TRAN for clipping!';
+    } else {
+      boxClip.className = 'meter';
+      document.getElementById('mClip').textContent = `AC ${acMag.toFixed(1)} V (Linear Probe)`;
+      document.getElementById('mClipSub').textContent = 'AC=1 makes |V(out)| equal voltage gain';
+    }
+  }
+
+  const stories = {
+    midband: {
+      freq: 3.0, gm: 3.0, cgd: 5, ac: 0,
+      note: '<strong>Story 1 — Midband (1 kHz):</strong> Look at the <code>2×2 Complex</code> matrix on the left: at <code>1 kHz</code>, imaginary susceptances <code>jωC</code> are tiny compared to real <code>gs, gm, gL</code>, so output gain sits flat at <code>−gm·RL = −15.0× (+23.52 dB, 180°)</code>!'
+    },
+    pole: {
+      freq: 5.28, gm: 3.0, cgd: 5, ac: 0,
+      note: '<strong>Story 2 — The −3 dB Cutoff Pole:</strong> Around <code>190 kHz</code>, imaginary capacitor susceptance catches up to real resistor conductance! Watch the orange phasor rotate <code>45°</code> away from <code>180°</code> to <code>135°</code> while magnitude drops by <code>3.01 dB</code>.'
+    },
+    miller: {
+      freq: 4.7, gm: 3.0, cgd: 40, ac: 0,
+      note: '<strong>Story 3 — Miller Effect Inside the Matrix:</strong> Cranking feedback <code>C_gd = 40 pF</code> stamps <code>−jωC_gd</code> into off-diagonals <code>Y[1,2]</code> and <code>Y[2,1]</code>! Because Node 2 swings <code>−15×</code> opposite to Node 1, Node 1 feels <code>(1 + 15) × 40 pF = 640 pF</code> — slashing bandwidth!'
+    },
+    ac1000: {
+      freq: 3.0, gm: 3.0, cgd: 5, ac: 3.0,
+      note: '<strong>Story 4 — Why `V1 in 0 AC 1000` Reports 15,000 V on a 5 V Chip!</strong> Setting <code>AC = 1000 V</code> simply multiplies the RHS vector <code>b</code> of the <em>already-linearized</em> complex matrix by <code>1,000</code>! <code>.AC</code> never re-runs Newton or checks power rails — always use <code>AC 1</code> for transfer functions and <code>.TRAN</code> for saturation!'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slFreq.value = s.freq; slGm.value = s.gm; slCgd.value = s.cgd; slAcMag.value = s.ac;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slFreq, slGm, slCgd, slAcMag].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

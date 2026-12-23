@@ -1,0 +1,645 @@
+<Window x:Class="TubeAudioStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SpiceSharpParser — Vacuum-Tube Audio Studio (.MP3 / .WAVE Lab)"
+        Width="1320" Height="840" MinWidth="1060" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgChassis}"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        Closing="Window_Closing">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Studio Header Bar -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Glowing Tube Filament Icon -->
+                <Border Width="42" Height="42" CornerRadius="21" Background="#281D16"
+                        BorderBrush="{StaticResource AccentAmber}" BorderThickness="1.5" Margin="0,0,14,0">
+                    <Grid>
+                        <Ellipse Width="18" Height="18" Fill="#E88B3E" Opacity="0.35"/>
+                        <Ellipse x:Name="FilamentDot" Width="10" Height="10" Fill="{StaticResource AccentAmber}"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="SpiceSharpParser Tube Audio Studio" FontSize="19" FontWeight="Bold"/>
+                    <TextBlock Text="Real Koren vacuum-tube SPICE simulation (.OP · .AC · .TRAN · .FOUR · .WAVE) — audition &amp; re-amp live!"
+                               Foreground="{StaticResource InkMuted}" FontSize="12" Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <!-- Quick Preset Chips -->
+                <WrapPanel Grid.Column="2" VerticalAlignment="Center" MaxWidth="620">
+                    <TextBlock Text="Presets:" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="11.5"/>
+                    <Button Style="{StaticResource ChipButton}" Content="Plexi ECC83" Padding="8,4" Margin="0,2,5,2" Click="PresetGuitarCrunch_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="Tweed 6V6" Padding="8,4" Margin="0,2,5,2" Click="PresetTweed6V6_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="Vox EL84" Padding="8,4" Margin="0,2,5,2" Click="PresetVoxEl84_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="Twin 6L6" Padding="8,4" Margin="0,2,5,2" Click="PresetBlackface6L6_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="Console EQ" Padding="8,4" Margin="0,2,5,2" Click="PresetEcc82Console_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="ECC88 OTL" Padding="8,4" Margin="0,2,5,2" Click="PresetEcc88Srpp_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="300B SET" Padding="8,4" Margin="0,2,5,2" Click="Preset300B_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="KT88 UL" Padding="8,4" Margin="0,2,5,2" Click="PresetKt88Ul_Click"/>
+                    <Button Style="{StaticResource ChipButton}" Content="RIAA" Padding="8,4" Margin="0,2,0,2" Click="PresetRiaa_Click"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Workspace: Left Control Rack + Right Plots & Transport -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="345"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Control Rack -->
+            <Border Grid.Column="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1" CornerRadius="10" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="1. AMPLIFIER VOICE (REAL SPICE)" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentAmber}" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbVoice" Height="32" FontSize="12.5" SelectionChanged="CmbVoice_SelectionChanged"/>
+                        <TextBlock x:Name="TxtVoiceHint" TextWrapping="Wrap" FontSize="11.5"
+                                   Foreground="{StaticResource InkMuted}" Margin="0,6,0,14"/>
+
+                        <TextBlock Text="2. AUDIO INPUT SOURCE" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentTeal}" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbInput" Height="32" FontSize="12.5" SelectionChanged="CmbInput_SelectionChanged"/>
+                        <Grid x:Name="PanelCustomWav" Margin="0,8,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtWavPath" IsReadOnly="True" Height="28" VerticalContentAlignment="Center"
+                                     Background="#141B23" Foreground="{StaticResource InkPrimary}"
+                                     BorderBrush="{StaticResource BorderSubtle}" Padding="6,0" FontSize="11.5"
+                                     Text="(Drop or browse .mp3 / .wav)"/>
+                            <Button Grid.Column="1" Style="{StaticResource StudioButton}" Content="Browse…"
+                                    Padding="10,4" Margin="6,0,0,0" Click="BtnBrowseWav_Click"/>
+                        </Grid>
+
+                        <Separator Background="{StaticResource BorderSubtle}" Margin="0,14,0,12"/>
+
+                        <TextBlock Text="3. LIVE CIRCUIT KNOBS" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentAmber}" Margin="0,0,0,8"/>
+
+                        <!-- Input Drive -->
+                        <DockPanel Margin="0,0,0,2">
+                            <TextBlock x:Name="LblDrive" DockPanel.Dock="Right" Text="150 mVpk"
+                                       Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
+                            <TextBlock Text="Input Drive (Pickup / Line)" FontSize="12"/>
+                        </DockPanel>
+                        <Slider x:Name="SlDrive" Minimum="5" Maximum="300" Value="150" TickFrequency="5"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,10"/>
+
+                        <!-- Preamp Gain -->
+                        <DockPanel Margin="0,0,0,2">
+                            <TextBlock x:Name="LblGain" DockPanel.Dock="Right" Text="22%"
+                                       Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
+                            <TextBlock Text="Preamp Gain / Drive Pot" FontSize="12"/>
+                        </DockPanel>
+                        <Slider x:Name="SlGain" Minimum="10" Maximum="90" Value="22" TickFrequency="2"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,10"/>
+
+                        <!-- Interactive Tone Stack / Baxandall EQ Panel -->
+                        <Border x:Name="PanelToneStack" Background="#161D26" BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,2,0,10">
+                            <StackPanel>
+                                <TextBlock x:Name="LblToneStackTitle" Text="FMV PASSIVE TONE STACK (GUITAR)" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource InkMuted}" Margin="0,0,0,6"/>
+                                <DockPanel>
+                                    <TextBlock x:Name="LblBass" DockPanel.Dock="Right" Text="50%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
+                                    <TextBlock Text="Bass" FontSize="11.5"/>
+                                </DockPanel>
+                                <Slider x:Name="SlBass" Minimum="5" Maximum="100" Value="50" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
+
+                                <StackPanel x:Name="PanelMidSlider">
+                                    <DockPanel>
+                                        <TextBlock x:Name="LblMid" DockPanel.Dock="Right" Text="15%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
+                                        <TextBlock Text="Mid (Scoop)" FontSize="11.5"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SlMid" Minimum="5" Maximum="100" Value="15" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
+                                </StackPanel>
+
+                                <DockPanel>
+                                    <TextBlock x:Name="LblTreble" DockPanel.Dock="Right" Text="50%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
+                                    <TextBlock Text="Treble" FontSize="11.5"/>
+                                </DockPanel>
+                                <Slider x:Name="SlTreble" Minimum="5" Maximum="100" Value="50" ValueChanged="Knob_ValueChanged"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Circuit Switches -->
+                        <CheckBox x:Name="ChkCabFilter" Content="4.5 kHz Guitar Speaker Cab Filter" IsChecked="True"
+                                  Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,2,0,6"/>
+                        <CheckBox x:Name="ChkCathodeBypass" Content="Cathode Bypass Cap (CK) — On = Max Gain" IsChecked="True"
+                                  Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,0,0,12"/>
+
+                        <Separator Background="{StaticResource BorderSubtle}" Margin="0,2,0,12"/>
+
+                        <TextBlock Text="4. ENGINE &amp; AUDIO EXPORT (UP TO 5 MIN)" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentTeal}" Margin="0,0,0,6"/>
+                        <TextBlock Text="Simulation Engine" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                        <ComboBox x:Name="CmbEngine" Height="30" FontSize="12" Margin="0,0,0,8"/>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Song Length" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="CmbDuration" Height="30" FontSize="12"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Sample Rate" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="CmbSampleRate" Height="30" FontSize="12"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BtnSimulate" Style="{StaticResource PrimaryButton}" Height="42"
+                                    FontSize="13.5" Content="⚡ Simulate &amp; Render Music" Click="BtnSimulate_Click"/>
+                            <Button x:Name="BtnCancelSim" Grid.Column="1" Style="{StaticResource StudioButton}" Height="42"
+                                    Margin="6,0,0,0" Content="✕" ToolTip="Cancel Simulation"
+                                    Visibility="Collapsed" Click="BtnCancelSim_Click"/>
+                        </Grid>
+                        <ProgressBar x:Name="SimProgress" Height="6" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="0"
+                                     Visibility="Collapsed" Foreground="{StaticResource AccentAmber}" Background="#263342"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right Studio Display Deck -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Full Interactive Music Player Transport Deck -->
+                <Border Grid.Row="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="1" CornerRadius="10" Padding="14,11" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 1: Play/Pause, Stop, Loop, Live A/B Mode Switcher, Volume & Export -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Primary Transport -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnPlayPause" Style="{StaticResource PrimaryButton}" Width="96" Height="34"
+                                        Content="▶ Play" Margin="0,0,6,0" IsEnabled="False" Click="BtnPlayPause_Click"/>
+                                <Button x:Name="BtnStop" Style="{StaticResource StudioButton}" Width="66" Height="34"
+                                        Content="■ Stop" Margin="0,0,12,0" IsEnabled="False" Click="BtnStop_Click"/>
+                                <CheckBox x:Name="ChkLoop" Content="🔁 Loop" IsChecked="True" VerticalAlignment="Center"
+                                          Margin="0,0,14,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+
+                            <!-- Live Instant A/B Monitor Selector (switches seamlessly mid-song!) -->
+                            <Border Grid.Column="1" Background="#131922" BorderBrush="{StaticResource BorderSubtle}"
+                                    BorderThickness="1" CornerRadius="7" Padding="3" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Monitor:" FontSize="11" Foreground="{StaticResource InkMuted}"
+                                               VerticalAlignment="Center" Margin="6,0,6,0"/>
+                                    <Button x:Name="BtnModeDry" Style="{StaticResource StudioButton}" Padding="11,5"
+                                            Content="Dry Clean" Margin="0,0,3,0" IsEnabled="False" Click="BtnModeDry_Click"/>
+                                    <Button x:Name="BtnModeTube" Style="{StaticResource PrimaryButton}" Padding="11,5"
+                                            Content="🔥 Tube Amp" Margin="0,0,3,0" IsEnabled="False" Click="BtnModeTube_Click"/>
+                                    <Button x:Name="BtnModeStereo" Style="{StaticResource TealButton}" Padding="11,5"
+                                            Content="Stereo A/B" IsEnabled="False" Click="BtnModeStereo_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Volume & Export -->
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🔊" FontSize="13" VerticalAlignment="Center" Margin="10,0,5,0"/>
+                                <Slider x:Name="SlVolume" Width="85" Minimum="0" Maximum="100" Value="90"
+                                        VerticalAlignment="Center" ValueChanged="SlVolume_ValueChanged" Margin="0,0,12,0"/>
+                                <Button x:Name="BtnExportWav" Style="{StaticResource StudioButton}" Height="32"
+                                        Content="💾 Export .wav…" IsEnabled="False" Click="BtnExportWav_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 2: Wide Scrubbable Music Timeline -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="64"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="64"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtPlayCur" Grid.Column="0" Text="00:00.0" FontFamily="Consolas"
+                                       FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentTeal}"
+                                       VerticalAlignment="Center"/>
+                            <Slider x:Name="SlSeek" Grid.Column="1" Minimum="0" Maximum="100" Value="0"
+                                    VerticalAlignment="Center" Margin="6,0" IsEnabled="False"
+                                    IsMoveToPointEnabled="True"
+                                    PreviewMouseLeftButtonDown="SlSeek_MouseDown"
+                                    PreviewMouseLeftButtonUp="SlSeek_MouseUp"
+                                    ValueChanged="SlSeek_ValueChanged"/>
+                            <TextBlock x:Name="TxtPlayTotal" Grid.Column="2" Text="00:03.0" FontFamily="Consolas"
+                                       FontSize="12" Foreground="{StaticResource InkMuted}" TextAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtPlayMode" Grid.Column="3" Text="Ready — click Play"
+                                       FontSize="11.5" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"
+                                       Margin="14,0,0,0" MaxWidth="230" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 4 Live KPI Telemetry Cards -->
+                <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,10">
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="1 kHz DISTORTION (.FOUR)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                            <TextBlock x:Name="KpiThd" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" Margin="0,2,0,1"/>
+                            <TextBlock x:Name="KpiH2H3" Text="H2 — · H3 —" FontSize="11" Foreground="{StaticResource InkMuted}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="TUBE SUSTAIN &amp; RMS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                            <TextBlock x:Name="KpiSustain" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentTeal}" Margin="0,2,0,1"/>
+                            <TextBlock x:Name="KpiRmsDetail" Text="Dry — → Tube —" FontSize="11" Foreground="{StaticResource InkMuted}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="CardSoa" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="PLATE HEAT / SOA (.OP)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                            <TextBlock x:Name="KpiSoa" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentSafe}" Margin="0,2,0,1"/>
+                            <TextBlock x:Name="KpiBias" Text="Vp — · Ia —" FontSize="11" Foreground="{StaticResource InkMuted}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,9">
+                        <StackPanel>
+                            <TextBlock Text="SPICE ENGINE RUN" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                            <TextBlock x:Name="KpiElapsed" Text="—" FontSize="20" FontWeight="Bold" Foreground="{StaticResource InkPrimary}" Margin="0,2,0,1"/>
+                            <TextBlock x:Name="KpiAudioInfo" Text="16-bit PCM Stereo" FontSize="11" Foreground="{StaticResource InkMuted}"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Live Visual Analysis Tabs -->
+                <TabControl Grid.Row="2" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1" Padding="10">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Background" Value="#1B232D"/>
+                            <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="14,7"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TabItem">
+                                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                                BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1,1,1,0"
+                                                CornerRadius="6,6,0,0" Padding="{TemplateBinding Padding}" Margin="0,0,4,0">
+                                            <ContentPresenter ContentSource="Header"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="#263342"/>
+                                                <Setter Property="Foreground" Value="{StaticResource InkPrimary}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TabControl.Resources>
+
+                    <!-- TAB 1: Live Animated Circuit Schematic -->
+                    <TabItem x:Name="TabCircuit" Header="🔌 Circuit">
+                        <Border Background="#0F151C" BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="10,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Canvas x:Name="CvCircuit" Grid.Row="0" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                <DockPanel Grid.Row="1" Margin="4,6,4,0">
+                                    <TextBlock DockPanel.Dock="Right" Text="Turn knobs or flip switches to watch live resistor/cap values update!"
+                                               FontSize="11" Foreground="{StaticResource AccentTeal}"/>
+                                    <TextBlock Text="Live Audio-Reactive Schematic · Glowing bulbs &amp; VU meters pulse in sync with playback"
+                                               FontSize="11" Foreground="{StaticResource InkMuted}"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- TAB: Live WASAPI Real-Time Engine -->
+                    <TabItem x:Name="TabLive" Header="🎛 Live (WASAPI)">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Live controls -->
+                            <Border Grid.Column="0" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                    BorderThickness="1" CornerRadius="8" Padding="12,10">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="LIVE INPUT SOURCE" FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentTeal}" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbLiveInput" Height="29" FontSize="11.5" SelectionChanged="CmbLiveInput_SelectionChanged"/>
+
+                                        <TextBlock Text="OUTPUT DEVICE" FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentTeal}" Margin="0,8,0,3"/>
+                                        <ComboBox x:Name="CmbLiveOutput" Height="29" FontSize="11.5"/>
+
+                                        <TextBlock Text="LIVE SPICE ENGINE" FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentAmber}" Margin="0,8,0,3"/>
+                                        <ComboBox x:Name="CmbLiveEngine" Height="29" FontSize="11.5"
+                                                  SelectionChanged="CmbLiveEngine_SelectionChanged"/>
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Buffer / Latency" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                                                <ComboBox x:Name="CmbLiveBuffer" Height="29" FontSize="11.5"
+                                                          ToolTip="Lowest = IAudioClient3 minimum shared-mode engine period supported by your driver"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock x:Name="LblLiveRateMode" Text="Oversampling" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                                                <ComboBox x:Name="CmbLiveOversampling" Height="29" FontSize="11.5"
+                                                          SelectionChanged="CmbLiveOversampling_SelectionChanged"/>
+                                                <ComboBox x:Name="CmbLiveTranRate" Height="29" FontSize="11.5" Visibility="Collapsed"
+                                                          SelectionChanged="CmbLiveTranRate_SelectionChanged"
+                                                          ToolTip="Auto runs 1–3 tube circuits at 1× (48 kHz) and 5-tube Blackface at ½× (24 kHz cubic-upsampled)"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <DockPanel Margin="0,9,0,2">
+                                            <TextBlock x:Name="LblLiveTrim" DockPanel.Dock="Right" Text="+0.0 dB"
+                                                       Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12"/>
+                                            <TextBlock Text="Input Trim (match guitar / mic level)" FontSize="11.5"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SlLiveTrim" Minimum="-24" Maximum="36" Value="0" TickFrequency="0.5"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged"/>
+
+                                        <DockPanel Margin="0,6,0,2">
+                                            <TextBlock x:Name="LblLiveOut" DockPanel.Dock="Right" Text="-6.0 dB"
+                                                       Foreground="{StaticResource AccentAmber}" FontWeight="Bold" FontSize="12"/>
+                                            <TextBlock Text="Output Level" FontSize="11.5"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SlLiveOut" Minimum="-60" Maximum="6" Value="-6" TickFrequency="0.5"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged"/>
+
+                                        <CheckBox x:Name="ChkLiveBypass" Content="Bypass tube (hear dry input — live A/B)"
+                                                  Margin="0,8,0,8" Checked="ChkLiveBypass_Changed" Unchecked="ChkLiveBypass_Changed"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="BtnLiveStart" Style="{StaticResource PrimaryButton}" Height="40" FontSize="13"
+                                                    Content="▶ Start Live Engine" Click="BtnLiveStart_Click"/>
+                                            <Button x:Name="BtnLiveRefresh" Grid.Column="1" Style="{StaticResource StudioButton}" Height="40"
+                                                    Margin="6,0,0,0" Content="⟳" ToolTip="Refresh audio devices" Click="BtnLiveRefresh_Click"/>
+                                        </Grid>
+
+                                        <TextBlock x:Name="TxtLiveHint" TextWrapping="Wrap" FontSize="11" Margin="0,10,0,0"
+                                                   Foreground="{StaticResource InkMuted}"
+                                                   Text="Turn any amplifier knob or switch on the left while live: SpiceSharpParser re-solves the circuit (.OP/.AC/.DC) in the background and crossfades the new model in glitch-free."/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+
+                            <!-- Live telemetry, meters & scope -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                            CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="WASAPI STREAM" FontSize="10" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                                            <TextBlock x:Name="TxtLiveEngine" Text="Stopped" FontSize="16" FontWeight="Bold" Margin="0,2,0,1"/>
+                                            <TextBlock x:Name="TxtLiveEngineSub" Text="Shared mode · event-driven" FontSize="10.5"
+                                                       Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                            CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="LATENCY" FontSize="10" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                                            <TextBlock x:Name="TxtLiveLatency" Text="—" FontSize="16" FontWeight="Bold"
+                                                       Foreground="{StaticResource AccentTeal}" Margin="0,2,0,1"/>
+                                            <TextBlock x:Name="TxtLiveLatencySub" Text="input → output" FontSize="10.5"
+                                                       Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                            CornerRadius="8" Padding="10,7" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="DSP LOAD" FontSize="10" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                                            <TextBlock x:Name="TxtLiveCpu" Text="—" FontSize="16" FontWeight="Bold"
+                                                       Foreground="{StaticResource AccentSafe}" Margin="0,2,0,1"/>
+                                            <TextBlock x:Name="TxtLiveCpuSub" Text="Xruns: 0 under · 0 over" FontSize="10.5"
+                                                       Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                            CornerRadius="8" Padding="10,7">
+                                        <StackPanel>
+                                            <TextBlock Text="LIVE SPICE MODEL" FontSize="10" FontWeight="Bold" Foreground="{StaticResource InkMuted}"/>
+                                            <TextBlock x:Name="TxtLiveModel" Text="—" FontSize="16" FontWeight="Bold"
+                                                       Foreground="{StaticResource AccentAmber}" Margin="0,2,0,1" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="TxtLiveModelSub" Text="Re-solves on every knob turn" FontSize="10.5"
+                                                       Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <Border Grid.Row="1" Background="#121820" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
+                                    <Canvas x:Name="CvLiveMeters" Height="58" ClipToBounds="True" SizeChanged="CvLiveMeters_SizeChanged"/>
+                                </Border>
+
+                                <Border Grid.Row="2" Background="#121820" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10,8">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="LIVE SCOPE (≈21 ms · Dashed Slate = Input after trim · Amber = Tube Output)"
+                                                   FontSize="11" FontWeight="Bold" Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <Canvas x:Name="CvLiveScope" Grid.Row="1" ClipToBounds="True"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- TAB 2: Scope + Bode + Harmonics -->
+                    <TabItem Header="📈 Scope &amp; Harmonics">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="1.15*"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="1*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Zoomed Waveform Scope -->
+                            <Border Grid.Row="0" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                    BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                                            <TextBlock Text="Scrub window:" FontSize="11" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Slider x:Name="SlZoomOffset" Width="160" Minimum="0" Maximum="100" Value="5"
+                                                    VerticalAlignment="Center" ValueChanged="SlZoomOffset_ValueChanged"/>
+                                            <TextBlock x:Name="LblZoomWindow" Text="15–40 ms" FontSize="11" FontFamily="Consolas"
+                                                       Foreground="{StaticResource AccentTeal}" VerticalAlignment="Center" Margin="8,0,0,0" Width="76"/>
+                                        </StackPanel>
+                                        <TextBlock Text="LIVE OSCILLOSCOPE ZOOM (25 ms Window · Dashed Slate = Dry · Amber = Tube)"
+                                                   FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <Canvas x:Name="CvScope" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Bottom Row: .AC Bode + .FOUR Harmonics -->
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="FREQUENCY RESPONSE (.AC · 20 Hz – 25 kHz)" FontSize="11.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"/>
+                                        <Canvas x:Name="CvBode" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Column="2" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="HARMONIC SPECTRUM (.FOUR · Teal = Even H2/H4 · Amber = Odd H3/H5)" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"/>
+                                        <Canvas x:Name="CvHarmonics" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- TAB 2: Full Clip Envelope -->
+                    <TabItem Header="🌊 Envelope">
+                        <Border Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="FULL SONG ENVELOPE (Top: Dry Clean · Bottom: Tube Processed — Click anywhere to seek!)"
+                                           FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}" Margin="0,0,0,8"/>
+                                <Canvas x:Name="CvEnvelope" Grid.Row="1" ClipToBounds="True" Cursor="Hand"
+                                        Background="Transparent"
+                                        MouseLeftButtonDown="CvEnvelope_MouseLeftButtonDown"
+                                        SizeChanged="PlotCanvas_SizeChanged"/>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- TAB 3: Generated SPICE Netlist -->
+                    <TabItem Header="📜 Netlist (.cir)">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Style="{StaticResource StudioButton}" Content="📋 Copy Netlist" Margin="0,0,8,0" Click="BtnCopyNetlist_Click"/>
+                                <Button Style="{StaticResource StudioButton}" Content="💾 Save .cir…" Click="BtnSaveCir_Click"/>
+                                <TextBlock Text="Every knob turn builds and runs this exact SpiceSharpParser netlist!"
+                                           Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"/>
+                            </StackPanel>
+                            <TextBox x:Name="TxtNetlist" Grid.Row="1" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5"
+                                     Background="#0F141B" Foreground="#CFE5F5" BorderBrush="{StaticResource BorderSubtle}"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="10"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2" Background="#151C24" BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,10,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="Powered by SpiceSharpParser + Koren Vacuum-Tube Library"
+                           FontSize="11.5" Foreground="#60768C" Margin="12,0,0,0"/>
+                <TextBlock x:Name="TxtStatus" Text="Starting studio and simulating default A5 guitar chord through ECC83…"
+                           FontSize="12" Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

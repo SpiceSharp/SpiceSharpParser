@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 5: Nonlinear Devices &amp; Norton Companion Models (G_eq + I_eq) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 445px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0 4px; padding: 8px 11px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 5: Nonlinear Devices &amp; The Norton Companion (<code>G_eq + I_eq</code>)</h1>
+      <p>Matrices can only solve straight lines! Watch SPICE replace any curved device at guess <code>V_k</code> with a tangent resistor <code>G_eq</code> + intercept source <code>I_eq</code>.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-04-sparse-lu-pivoting.html">← Lab 4: Sparse LU</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-05-nonlinear-companion-junior-guide.md">Read Lab 5 Guide</a>
+      <a class="pill pill-orange" href="solver-lab-06-pnjlim-convergence.html">Lab 6: Newton &amp; pnjlim →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="diode">1. Silicon Diode Tangent = Resistor G_eq || Source I_eq</button>
+      <button class="btn" data-story="noIeq">2. Break It! Forget RHS Intercept I_eq (Wrong Voltage!)</button>
+      <button class="btn" data-story="mosfet">3. NMOS Square-Law Drain Companion</button>
+      <button class="btn" data-story="ideal">4. Smooth IdealDiode Knee (Ron / Roff)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Why Every Nonlinear Device Needs TWO Stamps:</strong> The tangent line at guess <code>V_k</code> is <code>I(V) ≈ I(V_k) + G_eq·(V − V_k) = G_eq·V + I_eq</code>. Slope <code>G_eq = dI/dV</code> stamps into matrix <code>Y</code>, and Y-axis intercept <code>I_eq = I(V_k) − G_eq·V_k</code> stamps into RHS vector <code>b</code>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Nonlinear Device → Linear Norton Companion</h2>
+      <div class="tabs">
+        <button class="btn active" data-dev="diode">Shockley Diode</button>
+        <button class="btn" data-dev="mos">NMOS Square-Law</button>
+        <button class="btn" data-dev="ideal">Custom IdealDiode</button>
+      </div>
+      <canvas id="cvSchem" width="415" height="275"></canvas>
+
+      <label class="toggle-row on" id="lblIeq">
+        <input type="checkbox" id="chkIeq" checked>
+        Stamp RHS Intercept I_eq = I(V_k) − G_eq·V_k (Uncheck to Break Newton!)
+      </label>
+
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn" id="btnStep" style="flex:1;background:var(--teal);color:#fff;border-color:var(--teal);">⚡ Take 1 Newton Step (V_k ← V_{k+1})</button>
+        <button class="btn" id="btnResetV">↺ Reset V_k = 0.78 V</button>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Tangent Linearization &amp; Y-Intercept <code>I_eq</code> on <code>I–V</code> Plane</h2>
+        <p class="card-sub">Teal = True Nonlinear Curve <code>I(V)</code> · Navy Dashed = Resistor Load Line · Orange = Linear Companion <code>G_eq·V + I_eq</code></p>
+        <canvas id="cvPlot" width="750" height="290"></canvas>
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Matrix Stamp G_eq = dI/dV</div>
+            <div class="meter-val" id="mGeq">92.4 mS (10.8 Ω)</div>
+            <div class="meter-sub" id="mAtVk">Evaluated at V_k = 0.740 V</div>
+          </div>
+          <div class="meter orange" id="boxIeq">
+            <div class="meter-lbl">RHS Stamp I_eq (V=0 Intercept)</div>
+            <div class="meter-val" id="mIeq">−65.98 mA</div>
+            <div class="meter-sub" id="mIeqSub">Stamps −I_eq = +65.98 mA into b!</div>
+          </div>
+          <div class="meter" id="boxNext">
+            <div class="meter-lbl">Solved Next Guess V_{k+1}</div>
+            <div class="meter-val" id="mVnext">0.7152 V</div>
+            <div class="meter-sub" id="mTrueOp">True Operating Point = 0.7065 V</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Experiment Sliders</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Current Voltage Guess V_k</span><span id="lblVk">0.740 V</span></div>
+            <div class="ctrl-hint">Drag V_k to watch the orange tangent roll along the curve!</div>
+            <input type="range" id="slVk" min="0.10" max="0.95" step="0.005" value="0.74">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Supply Voltage Vs</span><span id="lblVs">2.50 V</span></div>
+            <div class="ctrl-hint">Shifts the resistor load line horizontally</div>
+            <input type="range" id="slVs" min="1.0" max="4.0" step="0.1" value="2.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Series Load Resistor R_load</span><span id="lblRL">500 Ω</span></div>
+            <div class="ctrl-hint">Sets load line slope −1 / R_load</div>
+            <input type="range" id="slRL" min="150" max="1500" step="50" value="500">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Why Is I_eq Negative?</span><span>Tangent Crosses V=0 Below 0!</span></div>
+            <div class="ctrl-hint">Extend the steep orange tangent left to V=0: it plunges below 0 mA!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const cvSchem = document.getElementById('cvSchem');
+  const cvPlot = document.getElementById('cvPlot');
+  const slVk = document.getElementById('slVk');
+  const slVs = document.getElementById('slVs');
+  const slRL = document.getElementById('slRL');
+  const chkIeq = document.getElementById('chkIeq');
+  let dev = 'diode';
+
+  // Returns I in mA, G in mS (mA/V)
+  function evalDevice(v) {
+    if (dev === 'diode') {
+      const Is = 1e-9; // mA (1e-12 A)
+      const nVt = 0.038; // ~1.47 * 25.85 mV so curve spans nicely across 0..1 V
+      const ev = Math.exp(Math.min(v / nVt, 40));
+      const I = Is * (ev - 1) + 1e-6 * v;
+      const G = (Is / nVt) * ev + 1e-6;
+      return { I, G, vmax: 1.0, imax: 10.0 };
+    } else if (dev === 'mos') {
+      // Nonlinear diode-connected NMOS: Vth = 0.35 V, k = 18 mA/V^2
+      const Vth = 0.35, k = 18.0;
+      if (v <= Vth) return { I: 0.01 * v, G: 0.01, vmax: 1.1, imax: 10.0 };
+      const dv = v - Vth;
+      return { I: 0.01 * v + k * dv * dv, G: 0.01 + 2 * k * dv, vmax: 1.1, imax: 10.0 };
+    } else {
+      // Smooth IdealDiode: Vfwd = 0.45 V, Ron = 45 Ohm (22.2 mS), Roff = 50 kOhm (0.02 mS), knee eps = 0.05 V
+      const Vfwd = 0.45, Gon = 22.0, Goff = 0.02, eps = 0.04;
+      const z = (v - Vfwd) / eps;
+      const sig = 1 / (1 + Math.exp(-z));
+      const softplus = z > 20 ? z : Math.log(1 + Math.exp(z));
+      const I = Goff * v + (Gon - Goff) * eps * softplus;
+      const G = Goff + (Gon - Goff) * sig;
+      return { I, G, vmax: 1.0, imax: 10.0 };
+    }
+  }
+
+  function findTrueOp(Vs, gL) {
+    let v = 0.55;
+    for (let k = 0; k < 40; k++) {
+      const d = evalDevice(v);
+      const ieq = d.I - d.G * v;
+      v = (Vs * gL - ieq) / (gL + d.G);
+    }
+    return v;
+  }
+
+  function render() {
+    const Vk = parseFloat(slVk.value);
+    const Vs = parseFloat(slVs.value);
+    const RL_ohm = parseFloat(slRL.value);
+    const gL = 1000.0 / RL_ohm; // mS
+    const useIeq = chkIeq.checked;
+
+    document.getElementById('lblVk').textContent = `${Vk.toFixed(3)} V`;
+    document.getElementById('lblVs').textContent = `${Vs.toFixed(2)} V`;
+    document.getElementById('lblRL').textContent = `${RL_ohm.toFixed(0)} Ω (${gL.toFixed(2)} mS)`;
+    document.getElementById('lblIeq').className = 'toggle-row ' + (useIeq ? 'on' : 'off');
+
+    const d = evalDevice(Vk);
+    const Geq = d.G;
+    const Ieq = d.I - Geq * Vk; // mA
+    const stampedIeq = useIeq ? Ieq : 0.0;
+    const Vnext = (Vs * gL - stampedIeq) / (gL + Geq);
+    const Vtrue = findTrueOp(Vs, gL);
+
+    // Draw Schematic Comparison (Top: Nonlinear, Bottom: Norton Companion)
+    const ctxS = cvSchem.getContext('2d');
+    ctxS.clearRect(0, 0, cvSchem.width, cvSchem.height);
+
+    // Top Box: Actual Nonlinear Device
+    ctxS.fillStyle = '#edf6f7'; ctxS.strokeStyle = '#a8d6da'; ctxS.lineWidth = 1.3;
+    ctxS.fillRect(10, 10, 395, 105); ctxS.strokeRect(10, 10, 395, 105);
+    ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 11.5px sans-serif'; ctxS.textAlign = 'left';
+    ctxS.fillText('1. Nonlinear Circuit: I = f(V) Cannot Go Into Matrix Y Directly!', 20, 28);
+
+    ctxS.strokeStyle = '#17324d'; ctxS.lineWidth = 2;
+    ctxS.beginPath();
+    ctxS.moveTo(46, 54); ctxS.lineTo(130, 54);
+    ctxS.moveTo(190, 54); ctxS.lineTo(295, 54);
+    ctxS.moveTo(46, 98); ctxS.lineTo(315, 98);
+    ctxS.stroke();
+    ctxS.fillStyle = '#ffffff'; ctxS.fillRect(130, 45, 60, 18); ctxS.strokeRect(130, 45, 60, 18);
+    ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 10.5px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText(`R=${RL_ohm}Ω`, 160, 58);
+    ctxS.fillText(`Vs=${Vs.toFixed(1)}V`, 46, 80);
+    // Diode triangle at x=295
+    ctxS.fillStyle = '#087e83';
+    ctxS.beginPath(); ctxS.moveTo(283, 64); ctxS.lineTo(307, 64); ctxS.lineTo(295, 84); ctxS.closePath(); ctxS.fill();
+    ctxS.strokeStyle = '#087e83'; ctxS.lineWidth = 2.4;
+    ctxS.beginPath(); ctxS.moveTo(283, 85); ctxS.lineTo(307, 85);
+    ctxS.moveTo(295, 54); ctxS.lineTo(295, 64); ctxS.moveTo(295, 85); ctxS.lineTo(295, 98); ctxS.stroke();
+    ctxS.font = 'bold 11px sans-serif'; ctxS.textAlign = 'left';
+    ctxS.fillText(`I(V_k) = ${d.I.toFixed(2)} mA`, 314, 77);
+
+    // Arrow down
+    ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 11.5px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText(`↓ Linearize around V_k = ${Vk.toFixed(3)} V ↓`, 207, 131);
+
+    // Bottom Box: Norton Companion Model
+    ctxS.fillStyle = '#fdf2ec'; ctxS.strokeStyle = '#e7bfa9'; ctxS.lineWidth = 1.4;
+    ctxS.fillRect(10, 140, 395, 126); ctxS.strokeRect(10, 140, 395, 126);
+    ctxS.fillStyle = '#b65324'; ctxS.font = 'bold 11.5px sans-serif'; ctxS.textAlign = 'left';
+    ctxS.fillText('2. Linear Norton Companion Stamped Into Y · v = b:', 20, 158);
+
+    ctxS.strokeStyle = '#17324d'; ctxS.lineWidth = 2;
+    ctxS.beginPath();
+    ctxS.moveTo(46, 180); ctxS.lineTo(120, 180);
+    ctxS.moveTo(176, 180); ctxS.lineTo(335, 180);
+    ctxS.moveTo(46, 236); ctxS.lineTo(350, 236);
+    ctxS.stroke();
+    ctxS.fillStyle = '#ffffff'; ctxS.fillRect(120, 171, 56, 18); ctxS.strokeRect(120, 171, 56, 18);
+    ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 10px sans-serif'; ctxS.textAlign = 'center';
+    ctxS.fillText(`gL=${gL.toFixed(1)}mS`, 148, 184);
+
+    // G_eq resistor branch at x=240
+    ctxS.strokeStyle = '#087e83';
+    ctxS.fillStyle = '#ffffff'; ctxS.fillRect(230, 192, 20, 32); ctxS.strokeRect(230, 192, 20, 32);
+    ctxS.beginPath(); ctxS.moveTo(240, 180); ctxS.lineTo(240, 192); ctxS.moveTo(240, 224); ctxS.lineTo(240, 236); ctxS.stroke();
+    ctxS.fillStyle = '#087e83'; ctxS.font = 'bold 10.5px sans-serif'; ctxS.textAlign = 'right';
+    ctxS.fillText(`G_eq=${Geq.toFixed(2)}mS`, 226, 212);
+
+    // I_eq current source branch at x=335
+    ctxS.strokeStyle = useIeq ? '#b65324' : '#b42318';
+    ctxS.fillStyle = '#ffffff';
+    ctxS.beginPath(); ctxS.arc(335, 208, 16, 0, Math.PI * 2); ctxS.fill(); ctxS.stroke();
+    ctxS.beginPath();
+    ctxS.moveTo(335, 180); ctxS.lineTo(335, 192); ctxS.moveTo(335, 224); ctxS.lineTo(335, 236);
+    ctxS.moveTo(335, 198); ctxS.lineTo(335, 218);
+    ctxS.moveTo(331, 213); ctxS.lineTo(335, 218); ctxS.lineTo(339, 213);
+    ctxS.stroke();
+    ctxS.fillStyle = useIeq ? '#b65324' : '#b42318'; ctxS.textAlign = 'right';
+    ctxS.fillText(useIeq ? `I_eq=${Ieq.toFixed(2)}mA` : 'I_eq = OMITTED!', 315, 212);
+
+    ctxS.fillStyle = '#17324d'; ctxS.font = 'bold 11px monospace'; ctxS.textAlign = 'left';
+    ctxS.fillText(`(${gL.toFixed(2)} + ${Geq.toFixed(2)}) · V_{k+1} = ${(Vs*gL).toFixed(2)} − (${stampedIeq.toFixed(2)})  ⇒  ${Vnext.toFixed(4)} V`, 20, 257);
+
+    // Draw I-V Plot
+    const ctxP = cvPlot.getContext('2d');
+    ctxP.clearRect(0, 0, cvPlot.width, cvPlot.height);
+    const padL = 62, padR = 24, padT = 22, padB = 38;
+    const W = cvPlot.width - padL - padR, H = cvPlot.height - padT - padB;
+    const vmin = -0.1, vmax = d.vmax;
+    const imin = -4.0, imax = d.imax;
+    const px = v => padL + ((v - vmin) / (vmax - vmin)) * W;
+    const py = i => padT + H - ((i - imin) / (imax - imin)) * H;
+
+    // Grid & axes
+    ctxP.strokeStyle = '#e5edf2'; ctxP.lineWidth = 1;
+    for (let v = 0; v <= vmax + 0.001; v += 0.2) {
+      ctxP.beginPath(); ctxP.moveTo(px(v), padT); ctxP.lineTo(px(v), padT + H); ctxP.stroke();
+      ctxP.fillStyle = '#425d72'; ctxP.font = '11px sans-serif'; ctxP.textAlign = 'center';
+      ctxP.fillText(`${v.toFixed(1)} V`, px(v), padT + H + 16);
+    }
+    for (let i = -4; i <= imax; i += 2) {
+      ctxP.beginPath(); ctxP.moveTo(padL, py(i)); ctxP.lineTo(padL + W, py(i)); ctxP.stroke();
+      ctxP.fillStyle = '#425d72'; ctxP.font = '11px sans-serif'; ctxP.textAlign = 'right';
+      ctxP.fillText(`${i} mA`, padL - 7, py(i) + 4);
+    }
+    // Zero axes
+    ctxP.strokeStyle = '#8fa6b8'; ctxP.lineWidth = 1.5;
+    ctxP.beginPath();
+    ctxP.moveTo(padL, py(0)); ctxP.lineTo(padL + W, py(0));
+    ctxP.moveTo(px(0), padT); ctxP.lineTo(px(0), padT + H);
+    ctxP.stroke();
+
+    // Load line: I = (Vs - V) * gL
+    ctxP.save();
+    ctxP.beginPath(); ctxP.rect(padL, padT, W, H); ctxP.clip();
+    ctxP.strokeStyle = '#17324d'; ctxP.lineWidth = 2.1; ctxP.setLineDash([6, 4]);
+    ctxP.beginPath();
+    ctxP.moveTo(px(vmin), py((Vs - vmin) * gL));
+    ctxP.lineTo(px(vmax), py((Vs - vmax) * gL));
+    ctxP.stroke();
+    ctxP.setLineDash([]);
+
+    // True nonlinear curve I(V)
+    ctxP.strokeStyle = '#087e83'; ctxP.lineWidth = 3.0;
+    ctxP.beginPath();
+    for (let s = 0; s <= 220; s++) {
+      const v = vmin + (s / 220) * (vmax - vmin);
+      const iv = evalDevice(v).I;
+      if (s === 0) ctxP.moveTo(px(v), py(iv)); else ctxP.lineTo(px(v), py(iv));
+    }
+    ctxP.stroke();
+
+    // Companion Tangent Line: I_comp(V) = Geq * V + stampedIeq
+    ctxP.strokeStyle = useIeq ? '#b65324' : '#b42318';
+    ctxP.lineWidth = 2.5;
+    ctxP.beginPath();
+    ctxP.moveTo(px(vmin), py(Geq * vmin + stampedIeq));
+    ctxP.lineTo(px(vmax), py(Geq * vmax + stampedIeq));
+    ctxP.stroke();
+
+    // Highlight Y-axis intercept (0, stampedIeq)
+    const yInt = Math.max(imin, Math.min(imax, stampedIeq));
+    ctxP.fillStyle = useIeq ? '#b65324' : '#b42318';
+    ctxP.beginPath(); ctxP.arc(px(0), py(yInt), 5.5, 0, Math.PI * 2); ctxP.fill();
+    ctxP.font = 'bold 11.5px sans-serif'; ctxP.textAlign = 'left';
+    ctxP.fillText(
+      useIeq ? `V=0 Intercept: I_eq = ${Ieq.toFixed(2)} mA` : 'BROKEN: Secant forced through (0, 0)!',
+      px(0) + 9,
+      Math.max(padT + 16, Math.min(padT + H - 10, py(yInt) + 4))
+    );
+
+    // Current guess point (Vk, I(Vk))
+    ctxP.fillStyle = '#b65324';
+    ctxP.beginPath(); ctxP.arc(px(Vk), py(d.I), 6, 0, Math.PI * 2); ctxP.fill();
+    ctxP.fillText(`(V_k=${Vk.toFixed(2)}V, ${d.I.toFixed(2)}mA)`, px(Vk) + 9, py(d.I) - 8);
+
+    // True operating point
+    const iTrue = (Vs - Vtrue) * gL;
+    ctxP.fillStyle = '#087e83';
+    ctxP.beginPath(); ctxP.arc(px(Vtrue), py(iTrue), 6, 0, Math.PI * 2); ctxP.fill();
+
+    // Next guess V_{k+1} on load line
+    const iNext = (Vs - Vnext) * gL;
+    ctxP.strokeStyle = useIeq ? '#4d5e91' : '#b42318';
+    ctxP.lineWidth = 2.2;
+    ctxP.beginPath(); ctxP.arc(px(Vnext), py(iNext), 7, 0, Math.PI * 2); ctxP.stroke();
+    ctxP.fillStyle = useIeq ? '#4d5e91' : '#b42318';
+    ctxP.textAlign = 'right';
+    ctxP.fillText(`Solved V_{k+1} = ${Vnext.toFixed(4)} V`, px(Vnext) - 10, py(iNext) - 10);
+    ctxP.restore();
+
+    // Meters
+    document.getElementById('mGeq').textContent = `${Geq.toFixed(2)} mS (${(1000/Geq).toFixed(1)} Ω)`;
+    document.getElementById('mAtVk').textContent = `Evaluated at V_k = ${Vk.toFixed(3)} V`;
+    const boxIeq = document.getElementById('boxIeq');
+    boxIeq.className = useIeq ? 'meter orange' : 'meter danger';
+    document.getElementById('mIeq').textContent = useIeq ? `${Ieq.toFixed(2)} mA` : '0.00 mA (OMITTED!)';
+    document.getElementById('mIeqSub').textContent = useIeq
+      ? `Stamps −I_eq = ${(-Ieq).toFixed(2)} mA into RHS b`
+      : 'Line forced through origin — misses curve!';
+
+    const boxNext = document.getElementById('boxNext');
+    const errMv = Math.abs(Vnext - Vtrue) * 1000;
+    boxNext.className = useIeq ? 'meter teal' : 'meter danger';
+    document.getElementById('mVnext').textContent = `${Vnext.toFixed(4)} V`;
+    document.getElementById('mTrueOp').textContent = `True OP = ${Vtrue.toFixed(4)} V (err = ${errMv.toFixed(2)} mV)`;
+  }
+
+  document.getElementById('btnStep').addEventListener('click', () => {
+    const Vk = parseFloat(slVk.value);
+    const Vs = parseFloat(slVs.value);
+    const gL = 1000.0 / parseFloat(slRL.value);
+    const d = evalDevice(Vk);
+    const ieq = chkIeq.checked ? (d.I - d.G * Vk) : 0;
+    const vNext = Math.max(0.10, Math.min(0.95, (Vs * gL - ieq) / (gL + d.G)));
+    slVk.value = vNext;
+    render();
+  });
+  document.getElementById('btnResetV').addEventListener('click', () => {
+    slVk.value = 0.78;
+    render();
+  });
+
+  document.querySelectorAll('[data-dev]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-dev]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      dev = btn.dataset.dev;
+      render();
+    });
+  });
+
+  const stories = {
+    diode: {
+      dev: 'diode', Vk: 0.74, Vs: 2.5, RL: 500, ieq: true,
+      note: '<strong>Story 1 — Norton Companion = Conductance + Offset Current:</strong> At <code>V_k = 0.740 V</code>, the diode tangent crosses <code>V = 0</code> far below zero (<code>I_eq &lt; 0</code>). Click <strong>⚡ Take 1 Newton Step</strong> 3 times to watch <code>V_k</code> snap onto the true operating point to 4 decimal places!'
+    },
+    noIeq: {
+      dev: 'diode', Vk: 0.74, Vs: 2.5, RL: 500, ieq: false,
+      note: '<strong>Story 2 — What Happens If You Forget RHS I_eq?</strong> Without <code>I_eq</code>, stamping only <code>G_eq</code> models a plain resistor through <code>(0, 0)</code>! Notice the red line completely misses <code>(V_k, I(V_k))</code> and solves the wrong voltage even if you already stand right on the exact answer!'
+    },
+    mosfet: {
+      dev: 'mos', Vk: 0.82, Vs: 2.5, RL: 500, ieq: true,
+      note: '<strong>Story 3 — NMOS Square-Law Drain Companion:</strong> Above threshold <code>V_th = 0.35 V</code>, MOSFET current grows quadratically <code>k·(V − V_th)²</code>. Its exact same <code>G_eq = 2k(V_k − V_th)</code> + <code>I_eq</code> Norton formula converges in 3 steps!'
+    },
+    ideal: {
+      dev: 'ideal', Vk: 0.65, Vs: 2.5, RL: 500, ieq: true,
+      note: '<strong>Story 4 — CustomComponents.IdealDiode Smooth Knee:</strong> Why doesn\'t <code>IdealDiode</code> use a sharp <code>if (V &gt; Vfwd)</code> switch? A sharp corner has discontinuous derivative <code>G_eq</code>, which makes Newton chatter back and forth! Smoothing the knee keeps <code>G_eq</code> continuous.'
+    }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      dev = s.dev;
+      document.querySelectorAll('[data-dev]').forEach(b => b.classList.toggle('active', b.dataset.dev === dev));
+      slVk.value = s.Vk; slVs.value = s.Vs; slRL.value = s.RL; chkIeq.checked = s.ieq;
+      document.getElementById('storyNote').innerHTML = s.note;
+      render();
+    });
+  });
+
+  [slVk, slVs, slRL, chkIeq].forEach(el => el.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>

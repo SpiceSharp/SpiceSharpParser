@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 1: How resistors &amp; current sources stamp into Y · v = b</title>
+<desc id="description">Four-corner conductance stamp (+g, -g, -g, +g) of a resistor between nodes 1 and 2 on the left, and nodal voltage solution versus R2 resistance on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 1: How resistors &amp; current sources stamp into Y · v = b</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Every resistor R between node i and node j simply adds +g to diagonals (i,i),(j,j) and −g to (i,j),(j,i)!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Color-Coded 4-Corner Stamp (Y · v = b)</text>
+<text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">I1=6 mA→n1 · R1(1↔2)=1 kΩ (1 mS) · R2(2↔0)=2 kΩ (0.5 mS)</text>
+<text x="132.00" y="124.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">Col v₁</text>
+<text x="248.00" y="124.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">Col v₂</text>
+<text x="344.00" y="124.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b65324">RHS b</text>
+<text x="70.00" y="156.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">n1</text>
+<rect x="78.0" y="134.0" width="108.0" height="52.0" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="132.00" y="155.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#087e83">+g₁ + g₃</text>
+<text x="132.00" y="173.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#17324d">1.33 mS</text>
+<rect x="194.0" y="134.0" width="108.0" height="52.0" rx="6" fill="#fdf2ec" stroke="#b65324"/>
+<text x="248.00" y="155.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b65324">−g₁</text>
+<text x="248.00" y="173.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#17324d">−1.00 mS</text>
+<rect x="314.0" y="134.0" width="62.0" height="52.0" rx="6" fill="#fff4e5" stroke="#dce6ec"/>
+<text x="345.00" y="164.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">+6.0 mA</text>
+<text x="70.00" y="218.00" text-anchor="end" font-size="11.5" font-weight="700" fill="#17324d">n2</text>
+<rect x="78.0" y="196.0" width="108.0" height="52.0" rx="6" fill="#fdf2ec" stroke="#b65324"/>
+<text x="132.00" y="217.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b65324">−g₁</text>
+<text x="132.00" y="235.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#17324d">−1.00 mS</text>
+<rect x="194.0" y="196.0" width="108.0" height="52.0" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="248.00" y="217.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#087e83">+g₁ + g₂</text>
+<text x="248.00" y="235.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#17324d">1.50 mS</text>
+<rect x="314.0" y="196.0" width="62.0" height="52.0" rx="6" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="345.00" y="226.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">0.0 mA</text>
+<rect x="46" y="268" width="344" height="86" rx="7" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="218.00" y="288.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Solved in 1 Matrix Step:  v₁ = 9.00 V,  v₂ = 6.00 V</text>
+<text x="218.00" y="308.00" text-anchor="middle" font-size="9.8" font-weight="400" fill="#17324d">• Ground '0' is omitted because V(0) = 0 V is already known!</text>
+<text x="218.00" y="325.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#b65324">• Cut all paths to Ground → rows sum to 0 → det(Y) = 0 (Floating!)</text>
+<text x="218.00" y="342.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">• SpiceSharp's ElementSet&lt;double&gt; stamps all 4 corners in 1 call.</text>
+<text x="454.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Live MNA Solution vs. Load Resistor R₂</text>
+<text x="454.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Sweeping R₂ from 0.5 kΩ to 10 kΩ updates Y[2,2] = g₁ + 1/R₂</text>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M454.00,264.00 L774.00,264.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="268.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M454.00,212.00 L774.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="216.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M454.00,160.00 L774.00,160.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="164.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">12</text>
+<path d="M454.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="112.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">16</text>
+<path d="M470.84,108.00 L470.84,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="470.84" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M504.53,108.00 L504.53,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="504.53" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M571.89,108.00 L571.89,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="571.89" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M639.26,108.00 L639.26,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="639.26" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M706.63,108.00 L706.63,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="706.63" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M454.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="614.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Load Resistor R₂ (kΩ)  ·  Solved Node Voltage (V)</text>
+<polyline points="454.00,238.00 457.23,234.74 460.46,231.62 463.70,228.62 466.93,225.74 470.16,222.97 473.39,220.30 476.63,217.74 479.86,215.27 483.09,212.88 486.32,210.58 489.56,208.36 492.79,206.21 496.02,204.14 499.25,202.13 502.48,200.19 505.72,198.31 508.95,196.49 512.18,194.73 515.41,193.02 518.65,191.36 521.88,189.75 525.11,188.18 528.34,186.67 531.58,185.19 534.81,183.75 538.04,182.36 541.27,181.00 544.51,179.68 547.74,178.39 550.97,177.14 554.20,175.92 557.43,174.73 560.67,173.57 563.90,172.43 567.13,171.33 570.36,170.25 573.60,169.20 576.83,168.17 580.06,167.17 583.29,166.19 586.53,165.23 589.76,164.29 592.99,163.38 596.22,162.48 599.45,161.61 602.69,160.75 605.92,159.91 609.15,159.09 612.38,158.29 615.62,157.50 618.85,156.73 622.08,155.97 625.31,155.23 628.55,154.51 631.78,153.80 635.01,153.10 638.24,152.41 641.47,151.74 644.71,151.08 647.94,150.44 651.17,149.80 654.40,149.18 657.64,148.57 660.87,147.97 664.10,147.38 667.33,146.80 670.57,146.23 673.80,145.67 677.03,145.12 680.26,144.58 683.49,144.05 686.73,143.53 689.96,143.02 693.19,142.51 696.42,142.02 699.66,141.53 702.89,141.05 706.12,140.57 709.35,140.11 712.59,139.65 715.82,139.20 719.05,138.76 722.28,138.32 725.52,137.89 728.75,137.47 731.98,137.05 735.21,136.64 738.44,136.23 741.68,135.83 744.91,135.44 748.14,135.05 751.37,134.67 754.61,134.29 757.84,133.92 761.07,133.56 764.30,133.20 767.54,132.84 770.77,132.49 774.00,132.14" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<polyline points="454.00,290.00 457.23,285.66 460.46,281.49 463.70,277.49 466.93,273.65 470.16,269.96 473.39,266.41 476.63,262.98 479.86,259.69 483.09,256.51 486.32,253.44 489.56,250.48 492.79,247.62 496.02,244.85 499.25,242.18 502.48,239.59 505.72,237.09 508.95,234.66 512.18,232.31 515.41,230.03 518.65,227.81 521.88,225.67 525.11,223.58 528.34,221.55 531.58,219.59 534.81,217.67 538.04,215.81 541.27,214.00 544.51,212.24 547.74,210.52 550.97,208.85 554.20,207.22 557.43,205.63 560.67,204.09 563.90,202.58 567.13,201.11 570.36,199.67 573.60,198.27 576.83,196.90 580.06,195.56 583.29,194.25 586.53,192.97 589.76,191.73 592.99,190.51 596.22,189.31 599.45,188.14 602.69,187.00 605.92,185.88 609.15,184.79 612.38,183.72 615.62,182.67 618.85,181.64 622.08,180.63 625.31,179.64 628.55,178.68 631.78,177.73 635.01,176.80 638.24,175.88 641.47,174.99 644.71,174.11 647.94,173.25 651.17,172.40 654.40,171.57 657.64,170.76 660.87,169.96 664.10,169.17 667.33,168.40 670.57,167.64 673.80,166.90 677.03,166.16 680.26,165.44 683.49,164.74 686.73,164.04 689.96,163.36 693.19,162.68 696.42,162.02 699.66,161.37 702.89,160.73 706.12,160.10 709.35,159.48 712.59,158.87 715.82,158.27 719.05,157.67 722.28,157.09 725.52,156.52 728.75,155.95 731.98,155.40 735.21,154.85 738.44,154.31 741.68,153.78 744.91,153.25 748.14,152.74 751.37,152.23 754.61,151.72 757.84,151.23 761.07,150.74 764.30,150.26 767.54,149.79 770.77,149.32 774.00,148.86" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="504.53" cy="199.00" r="4.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="504.53" cy="238.00" r="4.60" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="598.84" y="139.20" text-anchor="start" font-size="9.6" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">V(n1) (Top Node)</text>
+<text x="598.84" y="186.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">V(n2) (Divider Out)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koren Tube Model — Interactive Junior Playground (SpiceSharpParser)</title>
+<style>
+  :root {
+    --ink: #17324d;
+    --muted: #425d72;
+    --grid: #dce6ec;
+    --teal: #087e83;
+    --teal-soft: #edf6f7;
+    --orange: #b65324;
+    --orange-soft: #fdf2ec;
+    --slate: #5c869c;
+    --bg: #f6f9fb;
+    --card: #ffffff;
+    --warn: #fff4e5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 36px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.55rem; color: var(--ink); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+  .badge-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-block; padding: 4px 11px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 700; text-decoration: none;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .missions {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .missions-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .missions-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); margin-right: 4px; }
+  .btn {
+    cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.12s ease;
+  }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-orange.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .mission-note {
+    background: var(--teal-soft); border-left: 4px solid var(--teal);
+    padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; color: var(--ink);
+  }
+
+  .presets {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px;
+  }
+  .presets-label { font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+  .preset-btn {
+    cursor: pointer; border: 1px solid var(--grid); background: var(--card);
+    color: var(--ink); padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  }
+  .preset-btn:hover { border-color: var(--teal); }
+  .preset-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .preset-btn.pent.active { background: var(--orange); border-color: var(--orange); }
+
+  /* 4-step live pipeline */
+  .pipeline {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 900px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+  .step-card {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 10px 12px; position: relative;
+  }
+  .step-card.final { background: var(--teal-soft); border-color: #9ecfd4; }
+  .step-num { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .step-name { font-size: 0.96rem; font-weight: 700; color: var(--ink); margin: 2px 0; }
+  .step-val { font-size: 1.32rem; font-weight: 800; color: var(--ink); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .step-card.final .step-val { color: var(--teal); }
+  .step-sub { font-size: 0.78rem; color: var(--muted); }
+  .state-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+    margin-left: 6px; vertical-align: middle;
+  }
+  .tag-on { background: #d6f1f2; color: var(--teal); }
+  .tag-knee { background: var(--warn); color: var(--orange); }
+  .tag-off { background: #e8eef2; color: var(--muted); }
+
+  .main-grid {
+    display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 14px;
+  }
+  .panel h2 { margin: 0 0 8px; font-size: 1rem; color: var(--ink); }
+  .section-lbl {
+    font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--teal); margin: 12px 0 6px; border-top: 1px solid var(--grid); padding-top: 10px;
+  }
+  .section-lbl:first-of-type { margin-top: 2px; border-top: none; padding-top: 0; }
+
+  .ctrl { margin-bottom: 9px; }
+  .ctrl-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.84rem; }
+  .ctrl-name { font-weight: 700; color: var(--ink); }
+  .ctrl-val { font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; margin: 2px 0; }
+  .ctrl.highlight { background: var(--warn); padding: 6px 8px; border-radius: 8px; border: 1px solid #f0cba0; }
+
+  .toggle-row {
+    display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 7px 9px;
+    background: var(--orange-soft); border: 1px solid #ecc6b0; border-radius: 8px;
+    font-size: 0.84rem; font-weight: 700; color: var(--orange);
+  }
+  .toggle-row input { transform: scale(1.15); cursor: pointer; }
+
+  .charts-col { display: flex; flex-direction: column; gap: 14px; }
+  .charts-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .charts-top { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px;
+  }
+  .chart-hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .chart-hdr h3 { margin: 0; font-size: 0.96rem; color: var(--ink); }
+  .chart-hdr span { font-size: 0.78rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 6px; }
+
+  .metrics-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid var(--grid); font-size: 0.82rem;
+  }
+  .metric { background: #f3f7fa; padding: 4px 10px; border-radius: 8px; }
+  .metric strong { color: var(--ink); }
+
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  @media (max-width: 820px) { .code-grid { grid-template-columns: 1fr; } }
+  pre {
+    margin: 6px 0 0; padding: 10px 12px; background: #13283d; color: #e8f1f6;
+    border-radius: 8px; font-size: 0.78rem; overflow-x: auto; line-height: 1.45;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Koren Vacuum-Tube Model — Junior Interactive Playground</h1>
+      <p>Drag any knob to watch the 4-step Koren math, Softplus bend, load line, and live amplified waveform react in real time. Works 100% offline.</p>
+    </div>
+    <div class="badge-bar">
+      <span class="pill pill-teal">SpiceSharpParser</span>
+      <a class="pill pill-orange" href="vacuum-tubes-explorer.html">Full 12-Tube Explorer →</a>
+    </div>
+  </header>
+
+  <div class="missions">
+    <div class="missions-head">
+      <span class="missions-title">Guided Beginner Missions:</span>
+      <button class="btn active" data-mission="amplify">1. Watch it amplify (59×)</button>
+      <button class="btn" data-mission="clip">2. Make warm tube clipping</button>
+      <button class="btn" data-mission="kg1">3. The KG1 gotcha (2× KG1)</button>
+      <button class="btn" data-mission="kp">4. Soft vs. sharp cutoff (KP)</button>
+      <button class="btn btn-orange" data-mission="pentode">5. Pentode vs. Triode-strapped</button>
+    </div>
+    <div class="mission-note" id="missionNote">
+      <strong>Mission 1:</strong> Look at the bottom waveform — a tiny <strong>±0.5 V</strong> wiggle on the grid becomes a giant <strong>~59 Vpp</strong> upside-down output on the plate! Drag <em>Grid bias (Vg)</em> left and right to slide the orange dot along the load line.
+    </div>
+  </div>
+
+  <div class="presets" id="presetBar">
+    <span class="presets-label">Pick any built-in tube:</span>
+  </div>
+
+  <div class="pipeline">
+    <div class="step-card">
+      <div class="step-num">Step 1 · SPICE line BX</div>
+      <div class="step-name">ON / OFF Score (x) <span class="state-tag tag-on" id="stateTag">ON</span></div>
+      <div class="step-val" id="valX">+2.20</div>
+      <div class="step-sub" id="subX">Positive = ON · near 0 = knee · negative = OFF</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">Step 2 · Smooth ReLU</div>
+      <div class="step-name">Softplus sp(x)</div>
+      <div class="step-val" id="valSp">2.31</div>
+      <div class="step-sub" id="subSp">Sharp max(x, 0) would be 2.20</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">Step 3 · Back to Volts</div>
+      <div class="step-name">Effective Voltage E1</div>
+      <div class="step-val" id="valE1">0.868 V</div>
+      <div class="step-sub" id="subE1">E1 = Vp × sp(x) / KP (KP cancels when ON!)</div>
+    </div>
+    <div class="step-card final">
+      <div class="step-num">Step 4 · SPICE line BPLATE</div>
+      <div class="step-name">Plate Current Ip</div>
+      <div class="step-val" id="valIp">1.20 mA</div>
+      <div class="step-sub" id="subIp">gm = 1.64 mS · rp = 61.3 kΩ</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <h2>Controls &amp; Koren Knobs</h2>
+
+      <div class="section-lbl">Circuit &amp; Signal Voltages</div>
+      <div class="ctrl" id="wrapBplus">
+        <div class="ctrl-top"><span class="ctrl-name">Supply B+ (V)</span><span class="ctrl-val" id="lblBplus">250 V</span></div>
+        <div class="ctrl-hint">Power supply feeding the plate resistor</div>
+        <input type="range" id="slBplus" min="60" max="420" step="5" value="250">
+      </div>
+      <div class="ctrl" id="wrapRl">
+        <div class="ctrl-top"><span class="ctrl-name">Plate Resistor Rp (kΩ)</span><span class="ctrl-val" id="lblRl">100 kΩ</span></div>
+        <div class="ctrl-hint">Turns plate current into output voltage (Ohm's law)</div>
+        <input type="range" id="slRl" min="0.5" max="250" step="0.5" value="100">
+      </div>
+      <div class="ctrl" id="wrapVg">
+        <div class="ctrl-top"><span class="ctrl-name">Grid Bias Vg (V)</span><span class="ctrl-val" id="lblVg">−1.50 V</span></div>
+        <div class="ctrl-hint">Resting gate voltage (more negative = closes faucet)</div>
+        <input type="range" id="slVg" min="-80" max="2" step="0.1" value="-1.5">
+      </div>
+      <div class="ctrl" id="wrapDrive">
+        <div class="ctrl-top"><span class="ctrl-name">Input Signal Drive (±V)</span><span class="ctrl-val" id="lblDrive">0.50 V</span></div>
+        <div class="ctrl-hint">Size of the incoming sine wave on the grid</div>
+        <input type="range" id="slDrive" min="0.05" max="30" step="0.05" value="0.5">
+      </div>
+
+      <div id="pentodeExtras" class="hidden">
+        <div class="ctrl" id="wrapVg2">
+          <div class="ctrl-top"><span class="ctrl-name">Screen Grid Vg2 (V)</span><span class="ctrl-val" id="lblVg2">250 V</span></div>
+          <div class="ctrl-hint">Steady voltage on the 2nd mesh (shields cathode from P)</div>
+          <input type="range" id="slVg2" min="50" max="380" step="5" value="250">
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="chkTriodeStrap">
+          Wire G2 → Plate (Triode-strapped mode!)
+        </label>
+      </div>
+
+      <div class="section-lbl">Koren Model Knobs (Try dragging one!)</div>
+      <div class="ctrl" id="wrapMu">
+        <div class="ctrl-top"><span class="ctrl-name">MU (Grid leverage)</span><span class="ctrl-val" id="lblMu">105.6</span></div>
+        <div class="ctrl-hint">Higher MU = stronger grid / higher voltage gain</div>
+        <input type="range" id="slMu" min="3" max="160" step="0.5" value="105.6">
+      </div>
+      <div class="ctrl" id="wrapKg1">
+        <div class="ctrl-top"><span class="ctrl-name">KG1 (Current divider)</span><span class="ctrl-val" id="lblKg1">1381</span></div>
+        <div class="ctrl-hint">In denominator! Bigger KG1 = LESS current</div>
+        <input type="range" id="slKg1" min="80" max="5000" step="10" value="1381">
+      </div>
+      <div class="ctrl" id="wrapEx">
+        <div class="ctrl-top"><span class="ctrl-name">EX (Power exponent)</span><span class="ctrl-val" id="lblEx">1.356</span></div>
+        <div class="ctrl-hint">Curve steepness (classic physics ≈ 1.5)</div>
+        <input type="range" id="slEx" min="1.0" max="1.9" step="0.01" value="1.356">
+      </div>
+      <div class="ctrl" id="wrapKp">
+        <div class="ctrl-top"><span class="ctrl-name">KP (Cutoff sharpness)</span><span class="ctrl-val" id="lblKp">665</span></div>
+        <div class="ctrl-hint">Smaller KP = softer, wider cutoff tail</div>
+        <input type="range" id="slKp" min="30" max="2000" step="5" value="665">
+      </div>
+      <div class="ctrl" id="wrapKvb">
+        <div class="ctrl-top"><span class="ctrl-name">KVB (Low-V bend / knee)</span><span class="ctrl-val" id="lblKvb">3288</span></div>
+        <div class="ctrl-hint" id="hintKvb">Triode: softens low-Vp curves</div>
+        <input type="range" id="slKvb" min="15" max="15000" step="5" value="3288">
+      </div>
+      <div class="ctrl" id="wrapVct">
+        <div class="ctrl-top"><span class="ctrl-name">VCT (Horizontal nudge)</span><span class="ctrl-val" id="lblVct">+0.42 V</span></div>
+        <div class="ctrl-hint">Slides all curves left (+) or right (−)</div>
+        <input type="range" id="slVct" min="-8" max="4" step="0.05" value="0.421">
+      </div>
+      <button class="btn" id="btnReset" style="width:100%; margin-top:6px;">Reset to datasheet defaults</button>
+    </div>
+
+    <div class="charts-col">
+      <div class="charts-top">
+        <div class="chart-card">
+          <div class="chart-hdr">
+            <h3>Plate Curves + Load Line</h3>
+            <span id="plateSub">Orange dot = resting Q-point</span>
+          </div>
+          <canvas id="cvPlate" width="480" height="270"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-hdr">
+            <h3>Live Softplus Marble</h3>
+            <span>Your current x rolls along ln(1+eˣ)</span>
+          </div>
+          <canvas id="cvSoftplus" width="360" height="270"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <h3>Live Amplifier: Tiny Input Wave (Grid) → Giant Inverted Output (Plate)</h3>
+          <span>
+            <button class="btn" id="btnAnim" style="padding:3px 9px; font-size:0.76rem;">Pause wave</button>
+          </span>
+        </div>
+        <canvas id="cvWave" width="860" height="225"></canvas>
+        <div class="metrics-bar">
+          <div class="metric"><strong>Q-point:</strong> <span id="mQ">172 V, 0.78 mA</span></div>
+          <div class="metric"><strong>Voltage gain:</strong> <span id="mGain">58.8×</span></div>
+          <div class="metric"><strong>Output swing:</strong> <span id="mVpp">58.8 Vpp</span></div>
+          <div class="metric"><strong>Warm H2:</strong> <span id="mH2">2.4%</span></div>
+          <div class="metric"><strong>Buzzy H3:</strong> <span id="mH3">0.3%</span></div>
+          <div class="metric"><strong>Total THD:</strong> <span id="mThd">2.4%</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Copy Your Custom Tube into SpiceSharpParser</h2>
+        <div class="code-grid">
+          <div>
+            <strong style="font-size:0.82rem; color:var(--muted);">SPICE netlist snippet</strong>
+            <pre id="codeSpice"></pre>
+          </div>
+          <div>
+            <strong style="font-size:0.82rem; color:var(--muted);">C# snippet (CustomComponents)</strong>
+            <pre id="codeCsharp"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TUBES = {
+  ECC83:  { type:'triode',  mu:105.6, ex:1.356, kg1:1381, kp:665,  kvb:3288, vct:0.421, bplus:250, rl:100, vg:-1.5, drive:0.5,  vmax:300, imax:3.5, vgSteps:[0,-0.5,-1,-1.5,-2,-2.5,-3], vgMin:-5, vgMax:1,  dMax:2.5, csharp:'AddEcc83' },
+  ECC81:  { type:'triode',  mu:95.0,  ex:1.66,  kg1:720,  kp:143,  kvb:266,  vct:0.97,  bplus:250, rl:22,  vg:-2.0, drive:0.6,  vmax:320, imax:18,  vgSteps:[0,-1,-2,-3,-4,-5],          vgMin:-7, vgMax:1,  dMax:3.5, csharp:'AddEcc81' },
+  ECC88:  { type:'triode',  mu:43.8,  ex:1.15,  kg1:115,  kp:124,  kvb:1500, vct:-0.27, bplus:180, rl:6.8, vg:-1.5, drive:0.6,  vmax:220, imax:30,  vgSteps:[0,-0.5,-1,-1.5,-2,-3,-4],   vgMin:-6, vgMax:1,  dMax:3,   csharp:'AddEcc88' },
+  '6SN7GT':{type:'triode',  mu:21.2,  ex:1.29,  kg1:1345, kp:160,  kvb:100,  vct:0.12,  bplus:300, rl:22,  vg:-6.0, drive:2.5,  vmax:350, imax:20,  vgSteps:[0,-2,-4,-6,-8,-10,-12],     vgMin:-18,vgMax:2,  dMax:8,   csharp:'Add6Sn7Gt' },
+  ECC82:  { type:'triode',  mu:20.5,  ex:1.20,  kg1:1075, kp:84.6, kvb:100,  vct:-0.29, bplus:300, rl:22,  vg:-7.0, drive:3.0,  vmax:350, imax:20,  vgSteps:[0,-2,-4,-6,-8,-10,-12],     vgMin:-20,vgMax:2,  dMax:9,   csharp:'AddEcc82' },
+  '12BH7A':{type:'triode',  mu:20.2,  ex:1.70,  kg1:2500, kp:80,   kvb:300,  vct:2.2,   bplus:300, rl:15,  vg:-8.0, drive:3.0,  vmax:350, imax:26,  vgSteps:[0,-3,-6,-9,-12,-15],        vgMin:-22,vgMax:2,  dMax:10,  csharp:'Add12Bh7A' },
+  '300B': { type:'triode',  mu:4.07,  ex:1.23,  kg1:573,  kp:43.5, kvb:4000, vct:-6.0,  bplus:360, rl:3.0, vg:-55,  drive:20,   vmax:450, imax:160, vgSteps:[0,-20,-40,-60,-80,-100],    vgMin:-110,vgMax:5, dMax:45,  csharp:'Add300B' },
+  '6V6GT':{ type:'pentode', mu:9.0,   ex:1.266, kg1:1757, kg2:6279,  kp:92,  kvb:39.9, vct:-1.26, bplus:320, rl:5.0, vg:-12.5, vg2:250, drive:5.0, vmax:400, imax:110, vgSteps:[0,-5,-10,-15,-20,-25], vgMin:-32, vgMax:2, dMax:16, csharp:'Add6V6Gt' },
+  EL84:   { type:'pentode', mu:19.1,  ex:1.328, kg1:567,  kg2:1795,  kp:238, kvb:49.0, vct:-0.17, bplus:320, rl:5.2, vg:-7.3,  vg2:250, drive:3.0, vmax:400, imax:110, vgSteps:[0,-2,-4,-6,-8,-10,-12],vgMin:-18, vgMax:2, dMax:9,  csharp:'AddEl84' },
+  '6L6GC':{ type:'pentode', mu:8.0,   ex:1.60,  kg1:4368, kg2:23405, kp:85,  kvb:54.3, vct:2.31,  bplus:340, rl:3.5, vg:-14.0, vg2:250, drive:6.0, vmax:420, imax:180, vgSteps:[0,-5,-10,-15,-20,-25], vgMin:-35, vgMax:2, dMax:18, csharp:'Add6L6Gc' },
+  EL34:   { type:'pentode', mu:10.8,  ex:1.296, kg1:650,  kg2:1629,  kp:114, kvb:58.9, vct:2.1,   bplus:340, rl:2.5, vg:-13.5, vg2:250, drive:6.0, vmax:420, imax:220, vgSteps:[0,-5,-10,-15,-20,-25], vgMin:-35, vgMax:2, dMax:18, csharp:'AddEl34' },
+  KT88:   { type:'pentode', mu:8.0,   ex:1.345, kg1:832,  kg2:14244, kp:89,  kvb:52.9, vct:0.08,  bplus:360, rl:2.0, vg:-15.0, vg2:250, drive:7.0, vmax:440, imax:280, vgSteps:[0,-5,-10,-15,-20,-25,-30], vgMin:-40, vgMax:2, dMax:20, csharp:'AddKt88' },
+};
+
+let state = { tube: 'ECC83', ...TUBES.ECC83, triodeStrap: false, anim: true, phase: 0 };
+
+const $ = id => document.getElementById(id);
+function softplus(x) { return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0); }
+
+function evalTube(vp, vg, p) {
+  if (p.type === 'triode') {
+    const denom = Math.sqrt(p.kvb + vp * vp);
+    const x = p.kp * (1 / p.mu + (vg + p.vct) / denom);
+    const sp = softplus(x);
+    const e1 = Math.max(vp, 0) * sp / p.kp;
+    const ip = (2 / p.kg1) * Math.pow(Math.max(e1, 0), p.ex);
+    return { x, sp, e1, ip, ig2: 0, atanF: 1 };
+  } else {
+    const vg2 = p.triodeStrap ? Math.max(vp, 0) : p.vg2;
+    const x = p.kp * (1 / p.mu + vg / Math.sqrt(1 + vg2 * vg2) + p.vct * vg2 / (1 + p.kvb * p.kvb + vg2 * vg2));
+    const sp = softplus(x);
+    const e1 = Math.max(vg2, 0) * sp / p.kp;
+    const stream = Math.pow(Math.max(e1, 0), p.ex);
+    const atanF = Math.atan(Math.max(vp, 0) / p.kvb);
+    const ip = (2 / p.kg1) * stream * atanF;
+    const ig2 = (1 / (p.kg2 || 1629)) * stream;
+    return { x, sp, e1, ip, ig2, atanF };
+  }
+}
+
+function solveLoadLineVp(vg, p) {
+  // Include positive-grid clipper via 100k stopper effect when vg > 0 for realistic overdrive demo
+  const vgEff = vg > 0 ? vg / (1 + 0.35 * Math.pow(vg, 0.5)) : vg;
+  let lo = 0, hi = p.bplus;
+  const rOhms = p.rl * 1000;
+  for (let i = 0; i < 42; i++) {
+    const mid = 0.5 * (lo + hi);
+    const res = evalTube(mid, vgEff, p);
+    const iTot = p.type === 'pentode' && p.triodeStrap ? (res.ip + res.ig2) : res.ip;
+    if (mid + iTot * rOhms > p.bplus) hi = mid; else lo = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function computeHarmonics(samples) {
+  const N = samples.length;
+  const mags = [];
+  for (let h = 1; h <= 5; h++) {
+    let re = 0, im = 0;
+    for (let k = 0; k < N; k++) {
+      const ang = 2 * Math.PI * h * k / N;
+      re += samples[k] * Math.cos(ang);
+      im -= samples[k] * Math.sin(ang);
+    }
+    mags.push(Math.hypot(re, im) * 2 / N);
+  }
+  const f1 = Math.max(mags[0], 1e-9);
+  const h2 = mags[1] / f1 * 100;
+  const h3 = mags[2] / f1 * 100;
+  const thd = Math.hypot(mags[1], mags[2], mags[3], mags[4]) / f1 * 100;
+  return { h2, h3, thd };
+}
+
+function loadTube(name) {
+  const t = TUBES[name];
+  state = { tube: name, ...t, triodeStrap: false, anim: state.anim, phase: state.phase };
+  $('slVg').min = t.vgMin; $('slVg').max = t.vgMax; $('slVg').step = t.vgMin < -30 ? 0.5 : 0.1;
+  $('slDrive').max = t.dMax; $('slDrive').step = t.dMax > 10 ? 0.5 : 0.05;
+  $('slRl').max = t.type === 'pentode' ? 20 : (name === '300B' ? 15 : 250);
+  $('slRl').step = t.type === 'pentode' || name === '300B' ? 0.1 : 1;
+  $('slKvb').max = t.type === 'pentode' ? 250 : 12000;
+  $('slKvb').step = t.type === 'pentode' ? 1 : 25;
+  $('slMu').max = t.type === 'pentode' ? 40 : 160;
+  $('slMu').step = t.type === 'pentode' ? 0.2 : 0.5;
+  $('pentodeExtras').classList.toggle('hidden', t.type !== 'pentode');
+  $('hintKvb').textContent = t.type === 'pentode'
+    ? 'Pentode knee voltage (flat above Vp >> KVB)'
+    : 'Triode: softens low-Vp curve bend';
+  syncSlidersFromState();
+  updatePresetButtons();
+  renderAll();
+}
+
+function syncSlidersFromState() {
+  $('slBplus').value = state.bplus;
+  $('slRl').value = state.rl;
+  $('slVg').value = state.vg;
+  $('slDrive').value = state.drive;
+  if (state.type === 'pentode') {
+    $('slVg2').value = state.vg2;
+    $('chkTriodeStrap').checked = state.triodeStrap;
+  }
+  $('slMu').value = state.mu;
+  $('slKg1').value = state.kg1;
+  $('slEx').value = state.ex;
+  $('slKp').value = state.kp;
+  $('slKvb').value = state.kvb;
+  $('slVct').value = state.vct;
+}
+
+function updatePresetButtons() {
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tube === state.tube);
+  });
+}
+
+function clearHighlights() {
+  document.querySelectorAll('.ctrl.highlight').forEach(el => el.classList.remove('highlight'));
+}
+
+function runMission(key) {
+  document.querySelectorAll('.missions .btn').forEach(b => b.classList.toggle('active', b.dataset.mission === key));
+  clearHighlights();
+  if (key === 'amplify') {
+    loadTube('ECC83');
+    $('wrapVg').classList.add('highlight');
+    $('wrapDrive').classList.add('highlight');
+    $('missionNote').innerHTML = '<strong>Mission 1 — Watch it amplify:</strong> An ECC83 with B+ = 250 V and Rp = 100 kΩ turns a tiny <strong>±0.5 V</strong> wiggle on the grid into a giant <strong>~59 Vpp</strong> upside-down output on the plate! Drag <em>Grid Bias (Vg)</em> to slide the orange resting dot along the load line.';
+  } else if (key === 'clip') {
+    loadTube('ECC83');
+    state.drive = 1.8;
+    syncSlidersFromState();
+    $('wrapDrive').classList.add('highlight');
+    $('missionNote').innerHTML = '<strong>Mission 2 — Warm tube overdrive:</strong> Cranked input drive to <strong>±1.8 V</strong>! Watch the top half compress gently as the tube nears cutoff (warm <strong>H2</strong>), while the bottom flattens gently when the grid goes positive (crunchy <strong>H3</strong>).';
+  } else if (key === 'kg1') {
+    loadTube('ECC83');
+    state.vg = -2.0; state.bplus = 250; state.rl = 0.5; state.kg1 = 2762;
+    syncSlidersFromState();
+    $('wrapKg1').classList.add('highlight');
+    $('missionNote').innerHTML = '<strong>Mission 3 — The KG1 gotcha:</strong> We doubled <strong>KG1</strong> from 1381 to <strong>2762</strong> — and plate current dropped cleanly in HALF (from 1.20 mA to <strong>0.60 mA</strong>)! Because KG1 sits in the denominator (<code>2 / KG1</code>), bigger KG1 always means <em>less</em> current.';
+  } else if (key === 'kp') {
+    loadTube('ECC83');
+    state.vg = -2.8; state.kp = 140;
+    syncSlidersFromState();
+    $('wrapKp').classList.add('highlight');
+    $('missionNote').innerHTML = '<strong>Mission 4 — What KP actually does:</strong> Sitting near cutoff (Vg = −2.8 V) with low <strong>KP = 140</strong> creates a wide, gentle cutoff tail. Look at the Softplus marble, then drag <strong>KP</strong> up toward 1500 to watch the cutoff corner snap sharp!';
+  } else if (key === 'pentode') {
+    loadTube('EL34');
+    $('wrapVg2').classList.add('highlight');
+    $('missionNote').innerHTML = '<strong>Mission 5 — Pentode plateau vs. Triode-strapped:</strong> Look at the flat horizontal EL34 curves caused by <code>atan(Vp / KVB)</code> and fixed <code>Vg2 = 250 V</code>. Now tick <strong>"Wire G2 → Plate (Triode-strapped)"</strong> on the left and watch the flat curves tilt into triode slopes!';
+  }
+  renderAll();
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawPlateChart(vpQ, ipQma) {
+  const { ctx, w, h } = setupCanvas($('cvPlate'));
+  const pad = { l: 44, r: 16, t: 14, b: 32 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const vmax = Math.max(state.vmax, state.bplus * 1.08);
+  const imax = Math.max(state.imax, state.bplus / state.rl * 1.15);
+  const fx = v => pad.l + pw * (v / vmax);
+  const fy = i => pad.t + ph * (1 - i / imax);
+
+  ctx.font = '11px -apple-system, Arial, sans-serif';
+  // Grid
+  ctx.strokeStyle = '#e2ebf0'; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const y = pad.t + ph * k / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    const iv = imax * (1 - k / 4);
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right';
+    ctx.fillText(iv >= 10 ? iv.toFixed(0) : iv.toFixed(1), pad.l - 6, y + 4);
+  }
+  for (let k = 0; k <= 4; k++) {
+    const x = pad.l + pw * k / 4;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText((vmax * k / 4).toFixed(0), x, pad.t + ph + 16);
+  }
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('Plate Voltage Vp (V)  ·  Vertical: Ip (mA)', pad.l + pw / 2, h - 4);
+
+  // Plate curves for preset vgSteps
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  for (const vg of state.vgSteps) {
+    ctx.beginPath();
+    for (let s = 0; s <= 90; s++) {
+      const vp = vmax * s / 90;
+      const ipMa = evalTube(vp, vg, state).ip * 1000;
+      const x = fx(vp), y = fy(ipMa);
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#8eb0c2'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  // Active current Vg curve in bright teal
+  ctx.beginPath();
+  for (let s = 0; s <= 90; s++) {
+    const vp = vmax * s / 90;
+    const ipMa = evalTube(vp, state.vg, state).ip * 1000;
+    const x = fx(vp), y = fy(ipMa);
+    if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  // Straight DC Load Line
+  ctx.beginPath();
+  ctx.setLineDash([6, 4]);
+  ctx.moveTo(fx(0), fy(state.bplus / state.rl));
+  ctx.lineTo(fx(state.bplus), fy(0));
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Active swing segment along load line
+  const vpHi = solveLoadLineVp(state.vg + state.drive, state);
+  const vpLo = solveLoadLineVp(state.vg - state.drive, state);
+  ctx.beginPath();
+  ctx.moveTo(fx(vpHi), fy((state.bplus - vpHi) / state.rl));
+  ctx.lineTo(fx(vpLo), fy((state.bplus - vpLo) / state.rl));
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 4.2; ctx.stroke();
+
+  // Glowing Q-point dot
+  ctx.beginPath();
+  ctx.arc(fx(vpQ), fy(ipQma), 6, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b65324'; ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+function drawSoftplusChart(curX, curSp) {
+  const { ctx, w, h } = setupCanvas($('cvSoftplus'));
+  const pad = { l: 36, r: 14, t: 14, b: 32 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const xmin = -6, xmax = 8, ymin = 0, ymax = 8.5;
+  const fx = x => pad.l + pw * (x - xmin) / (xmax - xmin);
+  const fy = y => pad.t + ph * (1 - (y - ymin) / (ymax - ymin));
+
+  // Shaded zones
+  ctx.fillStyle = '#f3f7fa'; ctx.fillRect(fx(-6), pad.t, fx(-1.5) - fx(-6), ph);
+  ctx.fillStyle = '#fff4e5'; ctx.fillRect(fx(-1.5), pad.t, fx(1.5) - fx(-1.5), ph);
+  ctx.fillStyle = '#edf6f7'; ctx.fillRect(fx(1.5), pad.t, fx(8) - fx(1.5), ph);
+
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('OFF', (fx(-6) + fx(-1.5)) / 2, pad.t + 14);
+  ctx.fillStyle = '#b65324'; ctx.fillText('Knee', fx(0), pad.t + 14);
+  ctx.fillStyle = '#087e83'; ctx.fillText('ON', (fx(1.5) + fx(8)) / 2, pad.t + 14);
+
+  // Axes
+  ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+  for (const xv of [-4, -2, 0, 2, 4, 6]) {
+    ctx.beginPath(); ctx.moveTo(fx(xv), pad.t); ctx.lineTo(fx(xv), pad.t + ph);
+    ctx.strokeStyle = xv === 0 ? '#7d99aa' : '#dce6ec'; ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.fillText(String(xv).replace('-', '−'), fx(xv), pad.t + ph + 16);
+  }
+  for (const yv of [0, 2, 4, 6, 8]) {
+    ctx.beginPath(); ctx.moveTo(pad.l, fy(yv)); ctx.lineTo(pad.l + pw, fy(yv));
+    ctx.strokeStyle = yv === 0 ? '#425d72' : '#dce6ec'; ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText(String(yv), pad.l - 6, fy(yv) + 4);
+  }
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('Score x (marble shows your tube)', pad.l + pw / 2, h - 4);
+
+  // Sharp max(x,0)
+  ctx.beginPath(); ctx.setLineDash([5, 4]);
+  ctx.moveTo(fx(xmin), fy(0)); ctx.lineTo(fx(0), fy(0)); ctx.lineTo(fx(xmax), fy(xmax));
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+
+  // Smooth Softplus
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const x = xmin + (xmax - xmin) * i / 120;
+    const y = softplus(x);
+    if (i === 0) ctx.moveTo(fx(x), fy(y)); else ctx.lineTo(fx(x), fy(y));
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  // Moving marble clamped cleanly to visible domain
+  const cx = Math.max(xmin + 0.2, Math.min(xmax - 0.2, curX));
+  const cy = Math.min(ymax - 0.2, softplus(cx));
+  ctx.beginPath();
+  ctx.arc(fx(cx), fy(cy), 6.5, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b65324'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.textAlign = cx > 2 ? 'right' : 'left';
+  ctx.fillText(`x = ${curX >= 0 ? '+' : '−'}${Math.abs(curX).toFixed(2)}`, fx(cx) + (cx > 2 ? -10 : 10), fy(cy) - 8);
+}
+
+function drawWaveChart(vpQ) {
+  const { ctx, w, h } = setupCanvas($('cvWave'));
+  const N = 128;
+  const vgs = [], vps = [];
+  for (let i = 0; i < N; i++) {
+    const th = 2 * Math.PI * (2 * i / N) + state.phase;
+    const vg = state.vg + state.drive * Math.sin(th);
+    vgs.push(vg);
+    vps.push(solveLoadLineVp(vg, state));
+  }
+  // Compute harmonics on one clean stationary period (phase=0)
+  const onePeriod = [];
+  for (let i = 0; i < 64; i++) {
+    onePeriod.push(solveLoadLineVp(state.vg + state.drive * Math.sin(2 * Math.PI * i / 64), state));
+  }
+  const vMin = Math.min(...onePeriod), vMax = Math.max(...onePeriod);
+  const vpp = vMax - vMin;
+  const gain = vpp / (2 * state.drive);
+  const harm = computeHarmonics(onePeriod);
+
+  $('mGain').textContent = `${gain.toFixed(1)}×`;
+  $('mVpp').textContent = `${vpp.toFixed(1)} Vpp`;
+  $('mH2').textContent = `${harm.h2.toFixed(2)}%`;
+  $('mH3').textContent = `${harm.h3.toFixed(2)}%`;
+  $('mThd').textContent = `${harm.thd.toFixed(2)}%`;
+
+  // Two stacked lanes: top = input Vg, bottom = output Vp
+  const padL = 56, padR = 16, pw = w - padL - padR;
+  const topY = 14, topH = 68, botY = 104, botH = 96;
+
+  // Top lane (Input Grid)
+  ctx.fillStyle = '#fdf8f5'; ctx.fillRect(padL, topY, pw, topH);
+  ctx.strokeStyle = '#e7d6cb'; ctx.strokeRect(padL, topY, pw, topH);
+  const gSpan = Math.max(state.drive * 1.25, 0.2);
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const x = padL + pw * i / (N - 1);
+    const y = topY + topH * (0.5 - (vgs[i] - state.vg) / (2 * gSpan));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Input Grid Vg (±${state.drive.toFixed(2)} V around ${state.vg.toFixed(1)} V)`, padL + 8, topY + 15);
+
+  // Bottom lane (Output Plate)
+  ctx.fillStyle = '#f3fafb'; ctx.fillRect(padL, botY, pw, botH);
+  ctx.strokeStyle = '#cde2e5'; ctx.strokeRect(padL, botY, pw, botH);
+  const pMin = Math.max(0, Math.min(vMin, vpQ - 10) - 10);
+  const pMax = Math.min(state.bplus + 5, Math.max(vMax, vpQ + 10) + 10);
+  const fyP = v => botY + botH * (1 - (v - pMin) / Math.max(pMax - pMin, 1));
+
+  // Center resting line
+  ctx.beginPath(); ctx.setLineDash([4, 4]);
+  ctx.moveTo(padL, fyP(vpQ)); ctx.lineTo(padL + pw, fyP(vpQ));
+  ctx.strokeStyle = '#7d99aa'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const x = padL + pw * i / (N - 1);
+    const y = fyP(vps[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.8; ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Output Plate Vp (${vpp.toFixed(1)} Vpp — ${gain.toFixed(1)}× louder & inverted!)`, padL + 8, botY + 15);
+
+  ctx.fillStyle = '#425d72'; ctx.font = '10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`${pMax.toFixed(0)} V`, padL - 6, botY + 12);
+  ctx.fillText(`${vpQ.toFixed(0)} V`, padL - 6, fyP(vpQ) + 4);
+  ctx.fillText(`${pMin.toFixed(0)} V`, padL - 6, botY + botH - 2);
+}
+
+function updateCodeSnippets() {
+  const base = TUBES[state.tube];
+  const diffs = [];
+  const csDict = [];
+  const check = (k, label, digits = 3) => {
+    if (Math.abs(state[k] - base[k]) > 1e-6) {
+      const val = Number(state[k].toFixed(digits));
+      diffs.push(`${label}=${val}`);
+      csDict.push(`["${label}"] = "${val}"`);
+    }
+  };
+  check('mu', 'MU', 2); check('kg1', 'KG1', 1); check('ex', 'EX', 3);
+  check('kp', 'KP', 1); check('kvb', 'KVB', 1); check('vct', 'VCT', 3);
+
+  const paramSpice = diffs.length ? ' ' + diffs.join(' ') : '';
+  const isPent = state.type === 'pentode';
+  const pins = isPent ? (state.triodeStrap ? 'p p g 0' : 'p s g 0') : 'p g 0';
+  const vsLine = isPent && !state.triodeStrap ? `\nVS s 0 ${state.vg2}` : '';
+  $('codeSpice').textContent =
+`${state.tube} Playground Check
+.INCLUDE "standard-analog.lib"
+VB bplus 0 ${state.bplus}
+RP bplus p ${state.rl}k${vsLine}
+VG g 0 ${state.vg}
+X1 ${pins} ${state.tube}${paramSpice}
+.OP
+.SAVE V(p) I(VB)
+.END`;
+
+  const csPins = isPent
+    ? (state.triodeStrap ? '"p", "p", "g", "0"' : '"p", "s", "g", "0"')
+    : '"p", "g", "0"';
+  const csParamArg = csDict.length
+    ? `,\n    new Dictionary<string, string> { ${csDict.join(', ')} }`
+    : '';
+  $('codeCsharp').textContent =
+`var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+analog.${state.csharp}(circuit, "X1", ${csPins}${csParamArg});`;
+}
+
+function renderAll() {
+  // Update slider labels
+  $('lblBplus').textContent = `${state.bplus} V`;
+  $('lblRl').textContent = `${state.rl} kΩ`;
+  $('lblVg').textContent = `${state.vg >= 0 ? '+' : '−'}${Math.abs(state.vg).toFixed(2)} V`;
+  $('lblDrive').textContent = `±${state.drive.toFixed(2)} V`;
+  if (state.type === 'pentode') $('lblVg2').textContent = state.triodeStrap ? 'Tied to Plate' : `${state.vg2} V`;
+  $('lblMu').textContent = state.mu.toFixed(1);
+  $('lblKg1').textContent = state.kg1.toFixed(0);
+  $('lblEx').textContent = state.ex.toFixed(3);
+  $('lblKp').textContent = state.kp.toFixed(0);
+  $('lblKvb').textContent = state.kvb.toFixed(1);
+  $('lblVct').textContent = `${state.vct >= 0 ? '+' : '−'}${Math.abs(state.vct).toFixed(2)} V`;
+
+  const vpQ = solveLoadLineVp(state.vg, state);
+  const res = evalTube(vpQ, state.vg, state);
+  const ipMa = res.ip * 1000;
+
+  // Small-signal gm & rp at Q-point
+  const gm = (evalTube(vpQ, state.vg + 1e-3, state).ip - evalTube(vpQ, state.vg - 1e-3, state).ip) / 2e-3 * 1e3;
+  const gp = (evalTube(vpQ + 1e-2, state.vg, state).ip - evalTube(vpQ - 1e-2, state.vg, state).ip) / 2e-2;
+  const rpK = gp > 1e-9 ? (1 / gp / 1000) : 9999;
+
+  // Pipeline cards
+  $('valX').textContent = `${res.x >= 0 ? '+' : '−'}${Math.abs(res.x).toFixed(2)}`;
+  const tag = $('stateTag');
+  if (res.x > 1.5) { tag.textContent = 'ON'; tag.className = 'state-tag tag-on'; }
+  else if (res.x > -1.5) { tag.textContent = 'KNEE'; tag.className = 'state-tag tag-knee'; }
+  else { tag.textContent = 'OFF'; tag.className = 'state-tag tag-off'; }
+
+  $('valSp').textContent = res.sp.toFixed(3);
+  $('subSp').textContent = `Sharp max(x, 0) would be ${Math.max(res.x, 0).toFixed(2)}`;
+  $('valE1').textContent = `${res.e1.toFixed(3)} V`;
+  $('subE1').textContent = state.type === 'pentode'
+    ? `Uses ${state.triodeStrap ? 'Vp (triode-strapped!)' : 'screen Vg2 = ' + state.vg2 + ' V'}`
+    : `Vp (${vpQ.toFixed(0)} V) × sp / KP`;
+  $('valIp').textContent = `${ipMa >= 10 ? ipMa.toFixed(1) : ipMa.toFixed(2)} mA`;
+  $('subIp').textContent = state.type === 'pentode'
+    ? `atan=${res.atanF.toFixed(2)} · Ig2=${(res.ig2*1000).toFixed(1)} mA · gm=${gm.toFixed(1)} mS`
+    : `gm = ${gm.toFixed(2)} mS · rp = ${rpK < 999 ? rpK.toFixed(1) + ' kΩ' : '>1 MΩ'}`;
+
+  $('mQ').textContent = `${vpQ.toFixed(1)} V, ${ipMa.toFixed(2)} mA`;
+
+  drawPlateChart(vpQ, ipMa);
+  drawSoftplusChart(res.x, res.sp);
+  drawWaveChart(vpQ);
+  updateCodeSnippets();
+}
+
+// Build tube preset bar
+const bar = $('presetBar');
+Object.keys(TUBES).forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'preset-btn' + (TUBES[name].type === 'pentode' ? ' pent' : '');
+  b.dataset.tube = name;
+  b.textContent = name;
+  b.onclick = () => { clearHighlights(); loadTube(name); };
+  bar.appendChild(b);
+});
+
+// Wire sliders
+const bind = (id, key) => {
+  $(id).addEventListener('input', e => {
+    state[key] = parseFloat(e.target.value);
+    renderAll();
+  });
+};
+bind('slBplus', 'bplus'); bind('slRl', 'rl'); bind('slVg', 'vg'); bind('slDrive', 'drive');
+bind('slVg2', 'vg2'); bind('slMu', 'mu'); bind('slKg1', 'kg1'); bind('slEx', 'ex');
+bind('slKp', 'kp'); bind('slKvb', 'kvb'); bind('slVct', 'vct');
+$('chkTriodeStrap').addEventListener('change', e => { state.triodeStrap = e.target.checked; renderAll(); });
+$('btnReset').addEventListener('click', () => loadTube(state.tube));
+$('btnAnim').addEventListener('click', () => {
+  state.anim = !state.anim;
+  $('btnAnim').textContent = state.anim ? 'Pause wave' : 'Play wave';
+});
+document.querySelectorAll('.missions .btn').forEach(b => b.addEventListener('click', () => runMission(b.dataset.mission)));
+window.addEventListener('resize', renderAll);
+
+function tick() {
+  if (state.anim) {
+    state.phase = (state.phase + 0.045) % (2 * Math.PI);
+    drawWaveChart(solveLoadLineVp(state.vg, state));
+  }
+  requestAnimationFrame(tick);
+}
+
+loadTube('ECC83');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

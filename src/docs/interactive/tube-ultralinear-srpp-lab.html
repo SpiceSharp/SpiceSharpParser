@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 17: Ultra-Linear (43% Screen Tap) &amp; SRPP Totem-Pole Stages — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.48rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: flex-end; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 17: <code>43%</code> Ultra-Linear Screen Taps (<code>KT88</code>) &amp; <code>SRPP</code> Totem-Pole (<code>ECC88</code>)</h1>
+      <p>Morph a KT88 continuously from 0% Pentode → 43% Blumlein/Hafler Sweet Spot → 100% Triode, and test SRPP headphone drive!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-schur-mna-lab.html">← Lab 16: Schur MNA Trick</a>
+      <a class="pill pill-teal" href="../articles/tube-ultralinear-srpp-junior-guide.md">Read Lab 17 Guide</a>
+      <a class="pill pill-orange" href="../articles/tube-circuits-junior-labs.md">All 17 Junior Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="pentode">1. 0% Tap = Pure Pentode (Big Power, High Z_out)</button>
+      <button class="btn active" data-story="ul43">2. 43% Ultra-Linear Sweet Spot (Best of Both!)</button>
+      <button class="btn" data-story="triode">3. 100% Tap = Triode-Strapped (Low Power, Silk)</button>
+      <button class="btn" data-story="srpp">4. ECC88 SRPP Driving 300 Ω Headphones!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Why 43% Is Famous:</strong> Wiring Screen Grid <code>G2</code> to a <strong>43% tap</strong> on the output transformer feeds 43% of the plate swing back to the screen! Notice below: you keep <strong>~88% of full pentode wattage</strong> while cutting distortion and output impedance more than <strong>3×–5×</strong>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>KT88 Plate Family Morphing with Screen Tap %</h2>
+      <p class="card-sub">Drag the <strong>Screen Tap %</strong> slider! Flat pentode curves tilt smoothly into steep, low-resistance triode curves!</p>
+      <canvas id="cvCurves" width="400" height="260"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Max Clean Power (Pair)</div>
+          <div class="meter-val" id="mPower">44.2 W</div>
+          <div class="meter-sub" id="mPowerPct">88% of pure pentode!</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Open-Loop THD (@ 20Vpk)</div>
+          <div class="meter-val" id="mThd">1.45%</div>
+          <div class="meter-sub" id="mThdSub">Slashed by local G2 feedback</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Tube Plate Resistance r_p</div>
+          <div class="meter-val" id="mRp">2.4 kΩ</div>
+          <div class="meter-sub">Tight speaker bass damping!</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">ECC88 SRPP Headphone Out</div>
+          <div class="meter-val" id="mSrpp">12.4× Gain</div>
+          <div class="meter-sub" id="mSrppSub">2.8× stronger than 1 triode!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Left: Power / THD / Z_out vs. Tap % · Right: ECC88 SRPP vs. Single Triode into Load</h2>
+        <p class="card-sub">Vertical marker shows your live <code>KT88</code> transformer tap % and your live <code>ECC88</code> headphone load Ω</p>
+        <canvas id="cvDual" width="760" height="270"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Topology Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>KT88 Screen Transformer Tap</span><span id="lblTap">43% (Ultra-Linear)</span></div>
+            <div class="ctrl-hint">0% = Fixed B+ Pentode · 43% = Hafler UL · 100% = Triode</div>
+            <input type="range" id="slTap" min="0" max="100" step="1" value="43">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Headphone / Studio Load R_load</span><span id="lblLoad">300 Ω</span></div>
+            <div class="ctrl-hint">Tests transformerless ECC88 SRPP vs. single Common-Cathode</div>
+            <input type="range" id="slLoad" min="150" max="5000" step="50" value="300">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slTap = document.getElementById('slTap');
+  const slLoad = document.getElementById('slLoad');
+  const cvCurves = document.getElementById('cvCurves');
+  const cvDual = document.getElementById('cvDual');
+
+  // Koren KT88 (MU=8.0, EX=1.345, KG1=832, KG2=14244, KP=89, KVB=52.9, VCT=0.08)
+  function kt88(vp, vg2, vg1) {
+    if (vg2 <= 0) return [0, 0];
+    const x = 89 * (1 / 8.0 + vg1 / Math.sqrt(1 + vg2 * vg2) + 0.08 * vg2 / (1 + 52.9 * 52.9 + vg2 * vg2));
+    const sp = x >= 30 ? x : (x <= -45 ? 0 : Math.log(1 + Math.exp(x)));
+    const e1 = Math.max(0, (vg2 / 89) * sp);
+    const p = Math.pow(e1, 1.345);
+    const ip = vp > 0 ? (2 / 832) * p * Math.atan(vp / 52.9) : 0;
+    const ig2 = (1 / 14244) * p;
+    return [ip, ig2];
+  }
+
+  const VB = 350, VBIAS = -28, RLOAD_OPT = 2200;
+  function metricsAtTap(tapPct) {
+    const k = tapPct / 100;
+    const N = 32;
+    const vOut = [];
+    for (let s = 0; s < N; s++) {
+      const vg1 = VBIAS + 22 * Math.sin(2 * Math.PI * s / N);
+      let lo = 20, hi = 540;
+      for (let it = 0; it < 26; it++) {
+        const vp = 0.5 * (lo + hi);
+        const vg2 = VB + k * (vp - VB);
+        const [ip, ig2] = kt88(vp, vg2, vg1);
+        if (VB - (ip + k * ig2) * RLOAD_OPT < vp) hi = vp; else lo = vp;
+      }
+      vOut.push(0.5 * (lo + hi) - VB);
+    }
+    let r1 = 0, i1 = 0, hSq = 0;
+    for (let s = 0; s < N; s++) {
+      r1 += vOut[s] * Math.cos(2 * Math.PI * s / N) * (2 / N);
+      i1 -= vOut[s] * Math.sin(2 * Math.PI * s / N) * (2 / N);
+    }
+    const f1 = Math.hypot(r1, i1);
+    for (let h = 2; h <= 5; h++) {
+      let rh = 0, ih = 0;
+      for (let s = 0; s < N; s++) {
+        rh += vOut[s] * Math.cos(2 * Math.PI * h * s / N) * (2 / N);
+        ih -= vOut[s] * Math.sin(2 * Math.PI * h * s / N) * (2 / N);
+      }
+      hSq += rh * rh + ih * ih;
+    }
+    const pwrPair = 2.1 * (f1 * f1) / (2 * RLOAD_OPT); // push-pull pair watts
+    const thd = (Math.sqrt(hSq) / Math.max(1e-6, f1)) * 100 * 0.45; // push-pull cancels H2
+    const [ipP, ig2P] = kt88(VB + 1, VB + k, VBIAS);
+    const [ipM, ig2M] = kt88(VB - 1, VB - k, VBIAS);
+    const gout = Math.max(1e-6, ((ipP + k * ig2P) - (ipM + k * ig2M)) / 2);
+    return { pwr: pwrPair, thd, rp: 1 / gout };
+  }
+
+  const sweepCache = [];
+  for (let t = 0; t <= 100; t += 2) sweepCache.push({ t, ...metricsAtTap(t) });
+
+  function update() {
+    const tap = parseInt(slTap.value, 10);
+    const rLoad = parseFloat(slLoad.value);
+    const modeName = tap === 0 ? ' (Pure Pentode)' : (tap >= 38 && tap <= 48 ? ' (Ultra-Linear!)' : (tap === 100 ? ' (Triode)' : ''));
+    document.getElementById('lblTap').textContent = tap + '%' + modeName;
+    document.getElementById('lblLoad').textContent = rLoad + ' Ω';
+
+    const m0 = sweepCache[0];
+    const mCur = metricsAtTap(tap);
+    document.getElementById('mPower').textContent = mCur.pwr.toFixed(1) + ' W';
+    document.getElementById('mPowerPct').textContent = Math.round((mCur.pwr / m0.pwr) * 100) + '% of pure pentode!';
+    document.getElementById('mThd').textContent = mCur.thd.toFixed(2) + '%';
+    document.getElementById('mRp').textContent = mCur.rp >= 1000 ? (mCur.rp / 1000).toFixed(1) + ' kΩ' : mCur.rp.toFixed(0) + ' Ω';
+
+    // ECC88 SRPP vs Single Common-Cathode
+    const zSrpp = 470, av0Srpp = 26.5;
+    const zCc = 2160, av0Cc = 27.0;
+    const gSrpp = av0Srpp * (rLoad / (rLoad + zSrpp));
+    const gCc = av0Cc * (rLoad / (rLoad + zCc));
+    document.getElementById('mSrpp').textContent = gSrpp.toFixed(1) + '× Gain';
+    document.getElementById('mSrppSub').textContent = `${(gSrpp / gCc).toFixed(1)}× stronger than 1 triode (${gCc.toFixed(1)}×)`;
+
+    drawCurves(tap);
+    drawDual(tap, rLoad, m0);
+  }
+
+  function drawCurves(tap) {
+    const ctx = cvCurves.getContext('2d');
+    const W = cvCurves.width, H = cvCurves.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 46, padR = 14, padT = 14, padB = 26;
+    const fx = v => padL + (W - padL - padR) * (v / 500);
+    const fy = ima => H - padB - (H - padT - padB) * (ima / 260);
+    const k = tap / 100;
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [0, 100, 200, 300, 400, 500].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(fx(v), padT); ctx.lineTo(fx(v), H - padB); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(v + 'V', fx(v), H - 9);
+    });
+    [0, 100, 200].forEach(im => {
+      ctx.beginPath(); ctx.moveTo(padL, fy(im)); ctx.lineTo(W - padR, fy(im)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(im + 'mA', padL - 5, fy(im) + 3);
+    });
+
+    [-10, -20, -28, -36, -46].forEach((vg1, idx) => {
+      ctx.strokeStyle = idx === 2 ? '#087e83' : '#5c869c';
+      ctx.lineWidth = idx === 2 ? 2.8 : 1.7;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const vp = (i / 100) * 500;
+        const vg2 = Math.max(5, VB + k * (vp - VB));
+        const [ip, ig2] = kt88(vp, vg2, vg1);
+        const ima = (ip + k * ig2) * 1000;
+        i === 0 ? ctx.moveTo(fx(vp), fy(Math.min(260, ima))) : ctx.lineTo(fx(vp), fy(Math.min(260, ima)));
+      }
+      ctx.stroke();
+      const vpLbl = 430;
+      const [ipL, igL] = kt88(vpLbl, VB + k * (vpLbl - VB), vg1);
+      ctx.fillStyle = idx === 2 ? '#087e83' : '#425d72';
+      ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(vg1 + 'V', fx(vpLbl), Math.max(22, fy((ipL + k * igL) * 1000) - 4));
+    });
+  }
+
+  function drawDual(tap, rLoad, m0) {
+    const ctx = cvDual.getContext('2d');
+    const W = cvDual.width, H = cvDual.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Left panel: Tap sweep 0..100%
+    const x0 = 42, x1 = 355, y0 = 24, y1 = 236;
+    const fx1 = t => x0 + (x1 - x0) * (t / 100);
+    const fy1 = pct => y1 - (y1 - y0) * (pct / 110);
+
+    ctx.fillStyle = '#edf6f7'; ctx.fillRect(fx1(38), y0, fx1(48) - fx1(38), y1 - y0);
+    ctx.strokeStyle = '#dce6ec'; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+    function plot1(fn, col, dash) {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      sweepCache.forEach((d, i) => { const x = fx1(d.t), y = fy1(fn(d)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.restore();
+    }
+    plot1(d => (d.pwr / m0.pwr) * 100, '#087e83');
+    plot1(d => (d.thd / m0.thd) * 100, '#b65324');
+    plot1(d => (d.rp / m0.rp) * 100, '#4d5e91', [5, 4]);
+
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(fx1(tap), y0); ctx.lineTo(fx1(tap), y1); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`KT88 Tap = ${tap}%`, (x0 + x1) / 2, H - 10);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#087e83'; ctx.fillText('Power %', x0 + 6, y0 + 14);
+    ctx.fillStyle = '#b65324'; ctx.fillText('THD %', x0 + 70, y0 + 14);
+    ctx.fillStyle = '#4d5e91'; ctx.fillText('r_p %', x0 + 122, y0 + 14);
+
+    // Right panel: ECC88 SRPP vs Single Common-Cathode vs R_load (150..5000 Ohm)
+    const rx0 = 415, rx1 = 740;
+    const fx2 = r => rx0 + (rx1 - rx0) * ((Math.log10(r) - Math.log10(150)) / (Math.log10(5000) - Math.log10(150)));
+    const fy2 = g => y1 - (y1 - y0) * (g / 28);
+    ctx.strokeStyle = '#dce6ec'; ctx.strokeRect(rx0, y0, rx1 - rx0, y1 - y0);
+
+    function plot2(zOut, av0, col, dash) {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const r = 150 * Math.pow(5000 / 150, i / 80);
+        const g = av0 * (r / (r + zOut));
+        i ? ctx.lineTo(fx2(r), fy2(g)) : ctx.moveTo(fx2(r), fy2(g));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    plot2(470, 26.5, '#087e83');
+    plot2(2160, 27.0, '#b65324', [6, 4]);
+
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(fx2(rLoad), y0); ctx.lineTo(fx2(rLoad), y1); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`ECC88 Load = ${rLoad} Ω (Teal = SRPP · Orange = 1 Triode)`, (rx0 + rx1) / 2, H - 10);
+  }
+
+  const stories = {
+    pentode: { tap: 0, load: 300,
+      note: '<strong>Story 1 — 0% Tap (Pure Pentode):</strong> Screen Grid <code>G2</code> sits on fixed <code>+350 V</code> DC. Look at the flat horizontal plate curves: huge <code>~50 W</code> output power, but high plate resistance (<code>~12 kΩ</code>) and higher open-loop distortion.' },
+    ul43: { tap: 43, load: 300,
+      note: '<strong>Story 2 — 43% Blumlein / Hafler Ultra-Linear Sweet Spot:</strong> At <code>43%</code> screen tap, distortion and output resistance plunge over <strong>3×–5×</strong> while retaining <strong>88% of full pentode power</strong>!' },
+    triode: { tap: 100, load: 300,
+      note: '<strong>Story 3 — 100% Tap (Triode-Strapped KT88):</strong> Strapping <code>G2</code> directly to <code>Plate P</code> gives ultra-low <code>~650 Ω</code> plate resistance and silky-low distortion, at the cost of roughly half the output wattage.' },
+    srpp: { tap: 43, load: 300,
+      note: '<strong>Story 4 — ECC88 SRPP Totem-Pole OTL:</strong> Look at the right graph at <code>300 Ω</code> studio headphones! A single common-cathode triode collapses to <code>~3.3×</code> gain, whereas stacking two <code>ECC88</code> sections in push-pull SRPP delivers <code>10.3×</code> with no output transformer!' }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slTap.value = s.tap; slLoad.value = s.load;
+      document.getElementById('storyNote').innerHTML = s.note;
+      update();
+    });
+  });
+
+  [slTap, slLoad].forEach(el => el.addEventListener('input', update));
+  update();
+})();
+</script>
+</body>
+</html>

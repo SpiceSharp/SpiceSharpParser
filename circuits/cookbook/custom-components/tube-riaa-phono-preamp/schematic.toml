@@ -1,0 +1,367 @@
+version = 1
+
+[schematic]
+netlist = "tube-riaa-phono-preamp.cir"
+output = "schematic.svg"
+title = "Dual-ECC83 passive RIAA vinyl phono preamplifier"
+description = "A 270 volt two-stage ECC83 vacuum-tube phono preamplifier with a 47 kilohm moving-magnet cartridge load, a four-part passive RIAA equalization network (3180, 318, and 75 microseconds) between stages, and an unbypassed second-stage cathode for clean 38.9 dB gain at 1 kHz."
+subtitle = "47 kΩ MM Input · ECC83 Stage 1 · Passive RIAA (3180 / 318 / 75 µs) · ECC83 Recovery Stage"
+
+[theme]
+font_size = 9.5
+unit = 2.0
+line_width = 1.8
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 5]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 5]
+end = [2.6, 5]
+
+[[elements]]
+id = "RIN"
+start = [3.4, 5]
+end = [3.4, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "X1"
+kind = "triode"
+start = [6, 3.5]
+end = [6, 6.5]
+terminals = ["k1", "p1"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP1"
+start = [6, 12]
+end = [6, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK1"
+start = [6, 3.5]
+end = [6, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CK1"
+kind = "capacitor-polarized"
+start = [8, 3.5]
+end = [8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC1"
+start = [6, 6.5]
+end = [10, 6.5]
+
+[[elements]]
+id = "R1"
+start = [10, 6.5]
+end = [14, 6.5]
+color = "#087e83"
+
+[[elements]]
+id = "R2"
+start = [14, 6.5]
+end = [14, 3.2]
+color = "#087e83"
+label = ""
+value = ""
+
+[[elements]]
+id = "C1"
+start = [14, 3.2]
+end = [14, 0]
+color = "#087e83"
+label = ""
+value = ""
+
+[[elements]]
+id = "C2"
+start = [16.2, 6.5]
+end = [16.2, 0]
+color = "#087e83"
+label = ""
+value = ""
+
+[[elements]]
+id = "RG2"
+start = [18.2, 6.5]
+end = [18.2, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "X2"
+kind = "triode"
+start = [21, 3.5]
+end = [21, 6.5]
+terminals = ["k2", "p2"]
+label = ""
+value = ""
+
+[[elements]]
+id = "RP2"
+start = [21, 12]
+end = [21, 6.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RK2"
+start = [21, 3.5]
+end = [21, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CC2"
+start = [21, 6.5]
+end = [25.5, 6.5]
+
+[[elements]]
+id = "RLOAD"
+start = [25.5, 6.5]
+end = [25.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VBPLUS"
+start = [28, 0]
+end = [28, 12]
+terminals = ["0", "bplus"]
+label = ""
+value = ""
+
+[[wires]]
+node = "in1"
+points = [[2.6, 5], [5.1, 5]]
+
+[[wires]]
+node = "k1"
+points = [[6, 3.5], [8, 3.5]]
+
+[[wires]]
+node = "g2"
+points = [[14, 6.5], [19.4, 6.5], [19.4, 5], [20.1, 5]]
+
+[[wires]]
+node = "bplus"
+points = [[6, 12], [28, 12]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [28, 0]]
+
+[[junctions]]
+node = "in1"
+at = [3.4, 5]
+
+[[junctions]]
+node = "k1"
+at = [6, 3.5]
+
+[[junctions]]
+node = "p1"
+at = [6, 6.5]
+
+[[junctions]]
+node = "g2"
+at = [14, 6.5]
+
+[[junctions]]
+node = "g2"
+at = [16.2, 6.5]
+
+[[junctions]]
+node = "g2"
+at = [18.2, 6.5]
+
+[[junctions]]
+node = "p2"
+at = [21, 6.5]
+
+[[junctions]]
+node = "bplus"
+at = [21, 12]
+
+[[junctions]]
+node = "0"
+at = [3.4, 0]
+
+[[junctions]]
+node = "0"
+at = [6, 0]
+
+[[junctions]]
+node = "0"
+at = [8, 0]
+
+[[junctions]]
+node = "0"
+at = [14, 0]
+
+[[junctions]]
+node = "0"
+at = [16.2, 0]
+
+[[junctions]]
+node = "0"
+at = [18.2, 0]
+
+[[junctions]]
+node = "0"
+at = [21, 0]
+
+[[junctions]]
+node = "0"
+at = [25.5, 0]
+
+[[node_labels]]
+node = "in1"
+at = [3.4, 5.55]
+
+[[node_labels]]
+node = "p1"
+at = [7.1, 7.1]
+
+[[node_labels]]
+node = "riaa_in"
+at = [10, 7.15]
+
+[[node_labels]]
+node = "g2"
+at = [15.1, 7.15]
+
+[[node_labels]]
+node = "p2"
+at = [22.1, 7.1]
+
+[[node_labels]]
+node = "out"
+at = [25.5, 7.15]
+
+[[node_labels]]
+node = "bplus"
+at = [24.5, 12.55]
+text = "+270 V B+"
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [28, 0]
+
+[[texts]]
+text = "VIN\n5 mVpk MM\n1 kHz"
+at = [0.55, 2.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RIN\n47k"
+at = [3.8, 2.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "X1\nECC83"
+at = [6.9, 5.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RP1 100k"
+at = [6.45, 9.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RK1\n1.5k"
+at = [6.35, 1.7]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "CK1\n100 µF"
+at = [8.45, 1.7]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "R2\n31.6k"
+at = [14.4, 4.8]
+location = "right"
+size = 8.5
+color = "#087e83"
+
+[[texts]]
+text = "C1\n10 nF"
+at = [14.4, 1.6]
+location = "right"
+size = 8.5
+color = "#087e83"
+
+[[texts]]
+text = "C2\n3.3 nF"
+at = [16.6, 3.2]
+location = "right"
+size = 8.5
+color = "#087e83"
+
+[[texts]]
+text = "RG2\n1 MΩ"
+at = [18.55, 2.6]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "X2\nECC83"
+at = [21.9, 5.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RP2 100k"
+at = [21.45, 9.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RK2 1.5k\n(unbypassed)"
+at = [21.4, 1.7]
+location = "right"
+size = 8.2
+
+[[texts]]
+text = "RLOAD\n100k"
+at = [25.9, 3.2]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "VBPLUS\n270 V"
+at = [28.75, 6.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "Passive RIAA EQ (3180 / 318 / 75 µs)"
+at = [14.2, -1.2]
+location = "center"
+size = 9
+color = "#087e83"

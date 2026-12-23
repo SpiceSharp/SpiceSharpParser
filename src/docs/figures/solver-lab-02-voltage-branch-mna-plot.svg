@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 2: The 'Modified' in MNA — why V-sources &amp; inductors add a branch row</title>
+<desc id="description">Augmented MNA matrix with extra branch-current unknown i_V avoiding division by zero on R=0 on the left, and branch current plus zero-diagonal pivot structure on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 2: The 'Modified' in MNA — why V-sources &amp; inductors add a branch row</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">An ideal voltage source has R = 0 Ω (g = 1/0 = ∞!) — so MNA adds branch current i_V as an extra matrix unknown!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Augmented MNA Matrix (Nodes + Branch Row)</text>
+<text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">V1(n1→0) = 10 V · R1(n1→n2) = 1 kΩ · R2(n2→0) = 2 kΩ</text>
+<text x="109.00" y="122.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17324d">v₁</text>
+<text x="188.00" y="122.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17324d">v₂</text>
+<text x="267.00" y="122.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">i_V1</text>
+<text x="337.00" y="122.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4d5e91">RHS</text>
+<text x="66.00" y="155.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">KCL n1</text>
+<rect x="72.0" y="130.0" width="74.0" height="40.0" rx="4" fill="#edf6f7" stroke="#dce6ec"/>
+<text x="109.00" y="155.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087e83">+g₁</text>
+<rect x="151.0" y="130.0" width="74.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="188.00" y="155.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17324d">−g₁</text>
+<rect x="230.0" y="130.0" width="74.0" height="40.0" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="267.00" y="155.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">+1</text>
+<rect x="312.0" y="130.0" width="52.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="338.00" y="155.20" text-anchor="middle" font-size="10.2" font-weight="700" fill="#425d72">0</text>
+<text x="66.00" y="201.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">KCL n2</text>
+<rect x="72.0" y="176.0" width="74.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="109.00" y="201.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17324d">−g₁</text>
+<rect x="151.0" y="176.0" width="74.0" height="40.0" rx="4" fill="#edf6f7" stroke="#dce6ec"/>
+<text x="188.00" y="201.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087e83">g₁+g₂</text>
+<rect x="230.0" y="176.0" width="74.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#425d72"/>
+<text x="267.00" y="201.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">0</text>
+<rect x="312.0" y="176.0" width="52.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="338.00" y="201.20" text-anchor="middle" font-size="10.2" font-weight="700" fill="#425d72">0</text>
+<text x="66.00" y="247.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#b65324">V1 Eqn</text>
+<rect x="72.0" y="222.0" width="74.0" height="40.0" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="109.00" y="247.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">+1</text>
+<rect x="151.0" y="222.0" width="74.0" height="40.0" rx="4" fill="#f3f7fa" stroke="#425d72"/>
+<text x="188.00" y="247.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">0</text>
+<rect x="230.0" y="222.0" width="74.0" height="40.0" rx="4" fill="#fde8e8" stroke="#b65324"/>
+<text x="267.00" y="247.20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">0 !</text>
+<rect x="312.0" y="222.0" width="52.0" height="40.0" rx="4" fill="#edf6f7" stroke="#dce6ec"/>
+<text x="338.00" y="247.20" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">10 V</text>
+<rect x="46" y="276" width="344" height="78" rx="7" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="218.00" y="295.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#b65324">Look at Bottom-Right Cell A[3,3] = 0 !</text>
+<text x="218.00" y="313.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#17324d">• Row 3 says:  +1·v₁ + 0·v₂ + 0·i_V1 = 10 V  (enforces v₁ = 10 V!)</text>
+<text x="218.00" y="329.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#17324d">• DC Inductor L also stamps +1/−1 with 0 Ω (v_L = 0 at DC)!</text>
+<text x="218.00" y="345.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">• Two V-sources in parallel create 2 identical '+1' rows → Singular!</text>
+<text x="442.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Bonus: You Get Source Current i_V1 for Free!</text>
+<text x="442.00" y="99.00" text-anchor="start" font-size="10.5" font-weight="400" fill="#425d72">In SPICE, V(1)=10 V and I(V1)=−3.33 mA (negative = leaves + pin!)</text>
+<text x="462.00" y="122.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d"></text>
+<path d="M462.00,316.00 L772.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="455.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−12</text>
+<path d="M462.00,270.00 L772.00,270.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="455.00" y="274.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−8</text>
+<path d="M462.00,224.00 L772.00,224.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="455.00" y="228.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−4</text>
+<path d="M462.00,178.00 L772.00,178.00" stroke="#425d72" stroke-width="1"/>
+<text x="455.00" y="182.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M462.00,132.00 L772.00,132.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="455.00" y="136.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M462.00,132.00 L462.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="462.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M539.50,132.00 L539.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="539.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M617.00,132.00 L617.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="617.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M694.50,132.00 L694.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="694.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">9</text>
+<path d="M772.00,132.00 L772.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="772.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">12</text>
+<path d="M462.00,132.00 L772.00,132.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M462.00,316.00 L772.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M462.00,132.00 L462.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M772.00,132.00 L772.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="617.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Supply Voltage V1 (V)  ·  Solved V(n2) (V) &amp; I(V1) (mA)</text>
+<polyline points="462.00,178.00 467.17,176.47 472.33,174.93 477.50,173.40 482.67,171.87 487.83,170.33 493.00,168.80 498.17,167.27 503.33,165.73 508.50,164.20 513.67,162.67 518.83,161.13 524.00,159.60 529.17,158.07 534.33,156.53 539.50,155.00 544.67,153.47 549.83,151.93 555.00,150.40 560.17,148.87 565.33,147.33 570.50,145.80 575.67,144.27 580.83,142.73 586.00,141.20 591.17,139.67 596.33,138.13 601.50,136.60 606.67,135.07 611.83,133.53 617.00,132.00" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<polyline points="462.00,178.00 467.17,178.77 472.33,179.53 477.50,180.30 482.67,181.07 487.83,181.83 493.00,182.60 498.17,183.37 503.33,184.13 508.50,184.90 513.67,185.67 518.83,186.43 524.00,187.20 529.17,187.97 534.33,188.73 539.50,189.50 544.67,190.27 549.83,191.03 555.00,191.80 560.17,192.57 565.33,193.33 570.50,194.10 575.67,194.87 580.83,195.63 586.00,196.40 591.17,197.17 596.33,197.93 601.50,198.70 606.67,199.47 611.83,200.23 617.00,201.00 622.17,201.77 627.33,202.53 632.50,203.30 637.67,204.07 642.83,204.83 648.00,205.60 653.17,206.37 658.33,207.13 663.50,207.90 668.67,208.67 673.83,209.43 679.00,210.20 684.17,210.97 689.33,211.73 694.50,212.50 699.67,213.27 704.83,214.03 710.00,214.80 715.17,215.57 720.33,216.33 725.50,217.10 730.67,217.87 735.83,218.63 741.00,219.40 746.17,220.17 751.33,220.93 756.50,221.70 761.67,222.47 766.83,223.23 772.00,224.00" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="462.00,178.00 772.00,178.00" fill="none" stroke="#425d72" stroke-width="1.0" stroke-linejoin="round"/>
+<text x="622.17" y="141.20" text-anchor="start" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">V(n2) = ⅔·V1 (Volts)</text>
+<text x="622.17" y="221.70" text-anchor="start" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">I(V1) = −V1 / 3 kΩ (mA)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

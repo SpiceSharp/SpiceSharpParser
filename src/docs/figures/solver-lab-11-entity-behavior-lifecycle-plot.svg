@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 11: Anatomy of a SpiceSharp component &amp; simulation lifecycle</title>
+<desc id="description">Separation of Entity, ParameterSet, and simulation Behaviors on the left, and the exact execution loop from CreateBehaviors through Load, Solve, IsConvergent, and Accept on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 11: Anatomy of a SpiceSharp component &amp; simulation lifecycle</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">An Entity is just a blueprint — when sim.Run(circuit) starts, it spawns specialized Behaviors for OP, AC, or TRAN!</text>
+<text x="46.00" y="84.00" text-anchor="start" font-size="13.3" font-weight="700" fill="#17324d">1. Blueprint (Entity) vs. Active Workers (Behaviors)</text>
+<rect x="86" y="102" width="250" height="50" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="211.00" y="123.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4d5e91">Entity  (e.g. KorenTriode / IdealDiode)</text>
+<text x="211.00" y="141.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">Holds Pin Names + ParameterSet (MU, RON...)</text>
+<text x="211.00" y="171.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087e83">CreateBehaviors(ISimulation)  ⇓</text>
+<rect x="46" y="182" width="338" height="32" rx="5" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="56.00" y="202.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#4d5e91">ITemperatureBehavior</text>
+<text x="204.00" y="202.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#17324d">Precomputes thermal constants once</text>
+<rect x="46" y="218" width="338" height="32" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="56.00" y="238.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#087e83">IBiasingBehavior</text>
+<text x="204.00" y="238.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#17324d">Stamps DC/Newton ElementSet&lt;double&gt;</text>
+<rect x="46" y="254" width="338" height="32" rx="5" fill="#fff4e5" stroke="#b65324"/>
+<text x="56.00" y="274.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#b65324">IConvergenceBehavior</text>
+<text x="204.00" y="274.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#17324d">Checks |I_hat − I| ≤ tol after Solve</text>
+<rect x="46" y="290" width="338" height="32" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="56.00" y="310.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#087e83">ITimeBehavior</text>
+<text x="204.00" y="310.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#17324d">Integrates IDerivative Q/Flux in .TRAN</text>
+<rect x="46" y="326" width="338" height="32" rx="5" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="56.00" y="346.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#4d5e91">IFrequencyBehavior</text>
+<text x="204.00" y="346.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#17324d">Stamps ElementSet&lt;Complex&gt; in .AC</text>
+<text x="432.00" y="84.00" text-anchor="start" font-size="13.3" font-weight="700" fill="#17324d">2. Exact Execution Order Inside sim.Run(circuit)</text>
+<rect x="432" y="104" width="344" height="38" rx="6" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="444.00" y="120.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91">1. Setup &amp; Bind</text>
+<text x="444.00" y="135.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Allocate node indices + MatrixLocations</text>
+<rect x="432" y="147" width="344" height="38" rx="6" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="444.00" y="163.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91">2. Temperature()</text>
+<text x="444.00" y="178.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Run ITemperatureBehavior once before sweep</text>
+<rect x="432" y="190" width="344" height="38" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="444.00" y="206.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83">3. InitializeStates()</text>
+<text x="444.00" y="221.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Seed capacitor Q(0) / inductor Flux(0) from .OP</text>
+<rect x="432" y="233" width="344" height="38" rx="6" fill="#fff4e5" stroke="#b65324"/>
+<text x="444.00" y="249.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324">4. Newton Loop: Load()</text>
+<text x="444.00" y="264.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">Clear matrix → every IBiasingBehavior stamps Y &amp; b</text>
+<rect x="432" y="276" width="344" height="38" rx="6" fill="#fff4e5" stroke="#b65324"/>
+<text x="444.00" y="292.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324">5. LU Factor &amp; Solve()</text>
+<text x="444.00" y="307.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">SparseLinearSystem solves Y · v_next = b</text>
+<rect x="432" y="319" width="344" height="38" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="444.00" y="335.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83">6. IsConvergent()?</text>
+<text x="444.00" y="350.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#17324d">No → loop to #4  |  Yes → Accept() &amp; Export!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

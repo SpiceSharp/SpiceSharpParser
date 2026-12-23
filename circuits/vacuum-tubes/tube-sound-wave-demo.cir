@@ -1,0 +1,57 @@
+Stereo .WAVE tube audio demo: Dry A5 guitar chord (Left) vs. ECC83 tube crunch + cab (Right)
+.include "../../src/SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib"
+
+* Power supply (280 V B+)
+VBPLUS bplus 0 280
+
+* Plucked A5 power chord (A3=220 Hz + E4=330 Hz + A4=440 Hz) with natural string decay!
+* Peak starts ~180 mV (crunchy attack) and decays smoothly into warm clean sustain.
+VA3 n1 0 SIN(0 90m 220 0 3.5)
+VE4 n2 n1 SIN(0 65m 330 0 4.0)
+VA4 source n2 SIN(0 45m 440 0 4.8)
+RS source in1 10k
+RG1 in1 0 1Meg
+
+* Stage 1: ECC83 input stage with classic 2.2 uF guitar bass shelf
+RP1 bplus p1 100k
+RK1 k1 0 1.5k
+CK1 k1 0 2.2u
+X1 p1 in1 k1 ECC83
+
+* Interstage coupling, Gain divider (~22%), and 68 kOhm grid stopper
+CC1 p1 gain_in 22n
+RGAIN1 gain_in g2a 390k
+RGAIN2 g2a 0 110k
+RSTOP2 g2a g2 68k
+
+* Stage 2: ECC83 asymmetric overdrive stage (soft cutoff + positive grid clamping)
+RP2 bplus p2 100k
+RK2 k2 0 1.5k
+CK2 k2 0 22u
+X2 p2 g2 k2 ECC83
+
+* Stage 3: Direct-coupled 12BH7A cathode follower + 4.5 kHz guitar speaker cab roll-off
+RK3 k3 0 100k
+X3 bplus p2 k3 12BH7A
+CCOUT k3 cab_in 47n
+RCAB cab_in cab_out 10k
+CCAB cab_out 0 3.3n
+RLOAD cab_out 0 470k
+
+* Normalize both channels safely inside [-0.95, +0.95] for 16-bit PCM .WAVE export
+BDRY dry_wav 0 V=max(-0.95, min(0.95, V(source) * 4.0))
+BTUBE tube_wav 0 V=max(-0.95, min(0.95, V(cab_out) / 85.0))
+RDRY dry_wav 0 100k
+RTUBE tube_wav 0 100k
+
+* 500 ms transient (~0.5 s stereo chord; change 500m to 2 for a full 2-second strum!)
+.TRAN 22u 500m 0 22u
+
+.MEAS TRAN dry_peak MAX V(dry_wav) FROM=5m TO=500m
+.MEAS TRAN dry_rms RMS V(dry_wav) FROM=5m TO=500m
+.MEAS TRAN tube_peak MAX V(tube_wav) FROM=5m TO=500m
+.MEAS TRAN tube_rms RMS V(tube_wav) FROM=5m TO=500m
+
+.SAVE V(dry_wav) V(tube_wav)
+.WAVE "tube-dry-vs-crunch.wav" 16 44100 V(dry_wav) V(tube_wav)
+.END

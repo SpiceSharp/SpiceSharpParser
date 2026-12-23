@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 5: Coupling Capacitor &amp; Audio Bandwidth (20 Hz – 20 kHz) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .stage2-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 14px; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 5: Coupling Capacitor &amp; Audio Bandwidth (20 Hz – 20 kHz)</h1>
+      <p>How Cc blocks +172 V DC while passing music cleanly to Stage 2 — and how Cc/Rg sets the bass cutoff while Miller Cin sets the treble ceiling!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-guitar-overdrive-lab.html">← Lab 4: Overdrive</a>
+      <a class="pill pill-orange" href="tube-nfb-damping-lab.html">Lab 6: Negative Feedback →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="hifi">1. HiFi Flat 20 Hz – 20 kHz</button>
+      <button class="btn warn-btn" data-story="nobass">2. Tiny Cc = 2.2 nF (Thin Radio Bass!)</button>
+      <button class="btn warn-btn" data-story="notreble">3. Big R_stopper + ECC83 Miller (Dull Treble!)</button>
+      <button class="btn" data-story="follower">4. Swap Stage 2 to Cathode Follower (&gt;150 kHz!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — HiFi Flat Bandwidth:</strong> Stage 1's plate rides way up at <strong>+172 V DC</strong>! Coupling cap <strong>Cc = 47 nF</strong> blocks that +172 V wall completely while passing the pure AC music wiggle down to <strong>6.7 Hz</strong> — and keeping treble flat past <strong>35 kHz</strong>!
+    </div>
+  </div>
+
+  <div class="stage2-bar">
+    <strong style="font-size:0.82rem; color:var(--muted);">Stage 2 Tube (Sets Miller Input Cap Cin):</strong>
+    <button class="chip active" data-s2="ecc83">ECC83 Gain Stage (Cin = 99 pF)</button>
+    <button class="chip" data-s2="ecc82">ECC82 Gain Stage (Cin = 19 pF)</button>
+    <button class="chip" data-s2="follower">12BH7A Cathode Follower (Cin = 3 pF)</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live DC-Blocking Bridge (Stage 1 → Cc → Stage 2)</h2>
+      <p class="card-sub">Left side rides on +172 V DC · Cc strips DC away · Right side sits centered cleanly on 0 V!</p>
+      <canvas id="cvBridge" width="400" height="335"></canvas>
+
+      <div class="meters">
+        <div class="meter orange">
+          <div class="meter-lbl">Bass Cutoff (−3 dB)</div>
+          <div class="meter-val" id="mFlow">6.7 Hz</div>
+          <div class="meter-sub" id="mFlowSub">Set by Cc &amp; Rg</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Treble Cutoff (−3 dB)</div>
+          <div class="meter-val" id="mFhigh">34.8 kHz</div>
+          <div class="meter-sub" id="mFhighSub">Set by R_drive &amp; Miller Cin</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">20 Hz Bass Loss</div>
+          <div class="meter-val" id="mLoss20">−0.5 dB</div>
+          <div class="meter-sub">Target: &gt; −1 dB for HiFi</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">20 kHz Treble Loss</div>
+          <div class="meter-val" id="mLoss20k">−1.2 dB</div>
+          <div class="meter-sub">Target: &gt; −1 dB for HiFi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Full Audio Bandwidth Bode Plot (2 Hz – 200 kHz)</h2>
+        <p class="card-sub">Shaded teal band = Human Hearing (20 Hz – 20 kHz) · Orange dot = Bass cutoff · Teal dot = Treble cutoff</p>
+        <canvas id="cvBode" width="760" height="230"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Coupling &amp; High-Frequency Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Coupling Capacitor Cc</span><span id="lblCc">47 nF</span></div>
+            <div class="ctrl-hint">Blocks DC; bigger Cc lets deeper bass pass through</div>
+            <input type="range" id="slCc" min="1" max="220" step="1" value="47">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Stage-2 Grid-Leak Rg</span><span id="lblRg">470 kΩ</span></div>
+            <div class="ctrl-hint">References Stage 2 grid to 0 V DC; bigger Rg lowers bass cutoff</div>
+            <input type="range" id="slRg" min="47" max="1000" step="10" value="470">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid Stopper R_stopper</span><span id="lblRstop">10 kΩ</span></div>
+            <div class="ctrl-hint">Combines with Stage-2 Miller Cin to form the treble low-pass filter</div>
+            <input type="range" id="slRstop" min="0" max="220" step="5" value="10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Test Signal Frequency</span><span id="lblFreq">1000 Hz</span></div>
+            <div class="ctrl-hint">Watch the Stage-2 wave shrink when you slide outside the bandwidth!</div>
+            <input type="range" id="slFreq" min="1" max="4.7" step="0.05" value="3.0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Interstage RC Coupling Netlist</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STAGE2 = {
+  ecc83:    { label: 'ECC83 Gain Stage', cinPf: 99.6 },
+  ecc82:    { label: 'ECC82 Gain Stage', cinPf: 18.8 },
+  follower: { label: '12BH7A Follower',  cinPf: 3.1  },
+};
+
+// Stage 1 is an ECC83 (rp = 61.3 kΩ || RP = 100 kΩ -> Rout1 = 38.0 kΩ)
+const ROUT1 = 38000;
+let st = { ccNf: 47, rgK: 470, rStopK: 10, s2: 'ecc83', logFreq: 3.0, phase: 0 };
+
+function calcCorners() {
+  const cc = st.ccNf * 1e-9;
+  const rg = st.rgK * 1000;
+  const rStop = st.rStopK * 1000;
+  const cin = STAGE2[st.s2].cinPf * 1e-12;
+  const fLow = 1 / (2 * Math.PI * (ROUT1 + rg) * cc);
+  const rHighDrive = (ROUT1 * rg) / (ROUT1 + rg) + rStop;
+  const fHigh = 1 / (2 * Math.PI * rHighDrive * cin);
+  return { fLow, fHigh, rg, cin };
+}
+
+function bandResponseDb(freq) {
+  const { fLow, fHigh } = calcCorners();
+  const magLow = (freq / fLow) / Math.hypot(1, freq / fLow);
+  const magHigh = 1 / Math.hypot(1, freq / fHigh);
+  return 20 * Math.log10(Math.max(magLow * magHigh, 1e-4));
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawBridge(testFreq) {
+  const { ctx, w, h } = setupCanvas($('cvBridge'));
+  ctx.save(); ctx.scale(w / 400, h / 335);
+
+  const mag = Math.pow(10, bandResponseDb(testFreq) / 20);
+
+  // Left box: Stage 1 Plate wave riding high on +172 V DC!
+  ctx.fillStyle = '#fdf8f5'; ctx.strokeStyle = '#e7bfa9'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(12, 22, 134, 152, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Stage 1 Plate', 79, 39);
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  ctx.fillText('+172 V DC + AC!', 79, 53);
+
+  // 0 V ground reference near bottom of left box
+  ctx.strokeStyle = '#9bb2c0'; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(20, 156); ctx.lineTo(138, 156); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'left'; ctx.fillText('0 V', 22, 152);
+
+  // Animated sine riding high near y = 84!
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const x = 22 + 114 * i / 60;
+    const y = 86 - 18 * Math.sin(2 * Math.PI * (2 * i / 60) + st.phase);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.6; ctx.stroke();
+
+  // Middle: Coupling Capacitor Cc (DC Wall / AC Window!)
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(146, 98); ctx.lineTo(186, 98); ctx.moveTo(208, 98); ctx.lineTo(252, 98); ctx.stroke();
+  // Capacitor plates
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(186, 68); ctx.lineTo(186, 128); ctx.moveTo(208, 68); ctx.lineTo(208, 128); ctx.stroke();
+  // Animated AC pulse dots jumping across the gap when mag > 0.2
+  if (mag > 0.15) {
+    const px = 197 + 6 * Math.sin(st.phase);
+    ctx.beginPath(); ctx.arc(px, 98, 4 * Math.min(1, mag + 0.2), 0, 2 * Math.PI);
+    ctx.fillStyle = '#087e83'; ctx.fill();
+  }
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Cc = ${st.ccNf} nF`, 197, 56);
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 9.5px -apple-system, Arial, sans-serif';
+  ctx.fillText('Blocks +172 V DC!', 197, 146);
+  ctx.fillStyle = '#087e83';
+  ctx.fillText('Passes AC music!', 197, 160);
+
+  // Rg grid-leak resistor down to ground + Miller Cin shunt!
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(226, 98); ctx.lineTo(226, 196); ctx.stroke();
+  ctx.fillStyle = '#eef4f8'; ctx.fillRect(216, 196, 20, 34); ctx.strokeRect(216, 196, 20, 34);
+  ctx.beginPath(); ctx.moveTo(226, 230); ctx.lineTo(226, 256); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(208, 256); ctx.lineTo(244, 256); ctx.stroke();
+  ctx.fillStyle = '#425d72'; ctx.font = 'bold 10px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`Rg ${st.rgK}k`, 211, 217);
+  ctx.textAlign = 'center'; ctx.fillText('0 V DC ref', 226, 271);
+
+  // Right box: Stage 2 Grid wave centered cleanly on 0 V!
+  ctx.fillStyle = '#f3fafb'; ctx.strokeStyle = '#a8d6da'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(252, 22, 136, 152, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Stage 2 Grid', 320, 39);
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  ctx.fillText(`0 V DC ± ${(mag * 100).toFixed(0)}% AC`, 320, 53);
+
+  ctx.strokeStyle = '#9bb2c0'; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(260, 114); ctx.lineTo(380, 114); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'left'; ctx.fillText('0 V', 262, 110);
+
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const x = 262 + 114 * i / 60;
+    const y = 114 - 24 * mag * Math.sin(2 * Math.PI * (2 * i / 60) + st.phase);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.8; ctx.stroke();
+
+  // Miller Cin callout on bottom right
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(252, 188, 136, 82, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(STAGE2[st.s2].label, 320, 206);
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(`Cin = ${STAGE2[st.s2].cinPf} pF`, 320, 226);
+  ctx.fillStyle = '#425d72'; ctx.font = '9.8px -apple-system, Arial, sans-serif';
+  ctx.fillText(`R_stop = ${st.rStopK} kΩ`, 320, 244);
+  ctx.fillText('Rolls off high treble!', 320, 259);
+
+  // Bottom status bar
+  const fStr = testFreq >= 1000 ? `${(testFreq / 1000).toFixed(1)} kHz` : `${testFreq.toFixed(0)} Hz`;
+  ctx.fillStyle = mag < 0.707 ? '#fdf2ec' : '#edf6f7';
+  ctx.beginPath(); ctx.roundRect(12, 290, 376, 34, 7); ctx.fill();
+  ctx.fillStyle = mag < 0.707 ? '#b65324' : '#087e83';
+  ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(
+    mag < 0.707
+      ? `At ${fStr}: signal dropped to ${(mag * 100).toFixed(0)}% (${bandResponseDb(testFreq).toFixed(1)} dB) — rolled off!`
+      : `At ${fStr}: ${(mag * 100).toFixed(0)}% passes cleanly (${bandResponseDb(testFreq).toFixed(2)} dB) with zero DC!`,
+    200, 311
+  );
+  ctx.restore();
+}
+
+function drawBode(testFreq) {
+  const { ctx, w, h } = setupCanvas($('cvBode'));
+  const pad = { l: 46, r: 18, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const minLog = Math.log10(2), maxLog = Math.log10(200000);
+  const fx = f => pad.l + pw * (Math.log10(f) - minLog) / (maxLog - minLog);
+  const fy = db => pad.t + ph * (1 - (db - (-24)) / 26); // -24 dB .. +2 dB
+
+  // Shaded human hearing band 20 Hz .. 20 kHz
+  ctx.fillStyle = 'rgba(237, 246, 247, 0.85)';
+  ctx.fillRect(fx(20), pad.t, fx(20000) - fx(20), ph);
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Human Hearing Window (20 Hz – 20 kHz)', (fx(20) + fx(20000)) / 2, pad.t + 14);
+
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  for (const db of [-24, -18, -12, -6, -3, 0]) {
+    ctx.strokeStyle = db === -3 ? '#e7bfa9' : '#e2ebf0';
+    if (db === -3) ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, fy(db)); ctx.lineTo(pad.l + pw, fy(db)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = db === -3 ? '#b65324' : '#425d72'; ctx.textAlign = 'right';
+    ctx.fillText(`${db} dB`, pad.l - 5, fy(db) + 4);
+  }
+  for (const f of [2, 10, 20, 100, 1000, 10000, 20000, 100000, 200000]) {
+    ctx.strokeStyle = (f === 20 || f === 20000) ? '#98ccd1' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(fx(f), pad.t); ctx.lineTo(fx(f), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), fx(f), pad.t + ph + 16);
+  }
+
+  // Bode Curve
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  ctx.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const f = Math.pow(10, minLog + (maxLog - minLog) * i / 160);
+    const db = bandResponseDb(f);
+    if (i === 0) ctx.moveTo(fx(f), fy(db)); else ctx.lineTo(fx(f), fy(db));
+  }
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 3.0; ctx.stroke();
+
+  const { fLow, fHigh } = calcCorners();
+  if (fLow >= 2 && fLow <= 200000) {
+    ctx.beginPath(); ctx.arc(fx(fLow), fy(bandResponseDb(fLow)), 6, 0, 2 * Math.PI);
+    ctx.fillStyle = '#b65324'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (fHigh >= 2 && fHigh <= 200000) {
+    ctx.beginPath(); ctx.arc(fx(fHigh), fy(bandResponseDb(fHigh)), 6, 0, 2 * Math.PI);
+    ctx.fillStyle = '#087e83'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  // Test frequency cursor
+  ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(fx(testFreq), pad.t); ctx.lineTo(fx(testFreq), pad.t + ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function updateCode() {
+  const s2Sub = st.s2 === 'follower' ? '12BH7A' : (st.s2 === 'ecc82' ? 'ECC82' : 'ECC83');
+  const s2Line = st.s2 === 'follower' ? 'X2 b g2 k2 12BH7A\nRK2 k2 0 18k' : `RP2 b p2 100k\nX2 p2 g2 0 ${s2Sub}`;
+  $('codeSpice').textContent =
+`RC-Coupled Interstage (${st.ccNf} nF + ${st.rgK} kΩ -> ${s2Sub})
+.INCLUDE "standard-analog.lib"
+VB b 0 250
+RP1 b p1 100k
+VG1 g1 0 DC -1.5 AC 1
+X1 p1 g1 0 ECC83
+* Coupling capacitor strips +172 V DC; Rg sets 0 V DC reference
+CC p1 g2a ${st.ccNf}n
+RG g2a 0 ${st.rgK}k
+RSTOP g2a g2 ${Math.max(1, st.rStopK)}k
+${s2Line}
+.AC DEC 25 2 200k
+.SAVE VM(g2)
+.END`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'hifi') {
+    st = { ...st, ccNf: 47, rgK: 470, rStopK: 10, s2: 'ecc83', logFreq: 3.0 };
+    $('storyNote').innerHTML = '<strong>Story 1 — HiFi Flat 20 Hz – 20 kHz:</strong> <code>Cc = 47 nF</code> + <code>Rg = 470 kΩ</code> sets the bass cutoff way down at <strong>6.7 Hz</strong>, while low stopper resistance keeps treble open past <strong>34 kHz</strong>!';
+  } else if (key === 'nobass') {
+    st = { ...st, ccNf: 2, rgK: 220, rStopK: 10, s2: 'ecc83', logFreq: 1.7 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Tiny Cc = 2 nF (Thin Radio Bass!):</strong> Shrinking Cc pushes the orange bass cutoff up past <strong>300 Hz</strong>! Watch the test wave at 50 Hz collapse on Stage 2 — all deep bass vanished!';
+  } else if (key === 'notreble') {
+    st = { ...st, ccNf: 47, rgK: 470, rStopK: 120, s2: 'ecc83', logFreq: 4.3 };
+    $('storyNote').innerHTML = '<strong>Story 3 — Big R_stopper (120 kΩ) + ECC83 Miller (99 pF):</strong> Look at the teal treble dot drop to <strong>~10 kHz</strong>! At 20 kHz, Stage 2 loses over 6 dB — dull, muffled highs!';
+  } else if (key === 'follower') {
+    st = { ...st, ccNf: 47, rgK: 470, rStopK: 120, s2: 'follower', logFreq: 4.3 };
+    $('storyNote').innerHTML = '<strong>Story 4 — Swap Stage 2 to 12BH7A Cathode Follower:</strong> Same 120 kΩ stopper, yet replacing ECC83 (99 pF) with a Cathode Follower (<strong>3.1 pF</strong>) blasts the treble cutoff past <strong>200 kHz</strong>!';
+  }
+  syncUI();
+}
+
+function syncUI() {
+  $('slCc').value = st.ccNf; $('slRg').value = st.rgK; $('slRstop').value = st.rStopK; $('slFreq').value = st.logFreq;
+  document.querySelectorAll('.stage2-bar .chip').forEach(b => b.classList.toggle('active', b.dataset.s2 === st.s2));
+  updateCode();
+}
+
+function tick() {
+  st.phase = (st.phase + 0.055) % (2 * Math.PI);
+  const testFreq = Math.pow(10, st.logFreq);
+  const { fLow, fHigh } = calcCorners();
+
+  $('lblCc').textContent = `${st.ccNf} nF`;
+  $('lblRg').textContent = `${st.rgK} kΩ`;
+  $('lblRstop').textContent = `${st.rStopK} kΩ`;
+  $('lblFreq').textContent = testFreq >= 1000 ? `${(testFreq / 1000).toFixed(1)} kHz` : `${testFreq.toFixed(0)} Hz`;
+
+  $('mFlow').textContent = fLow >= 1000 ? `${(fLow / 1000).toFixed(2)} kHz` : `${fLow.toFixed(1)} Hz`;
+  $('mFhigh').textContent = fHigh >= 1000 ? `${(fHigh / 1000).toFixed(1)} kHz` : `${fHigh.toFixed(0)} Hz`;
+  $('mLoss20').textContent = `${bandResponseDb(20).toFixed(2)} dB`;
+  $('mLoss20k').textContent = `${bandResponseDb(20000).toFixed(2)} dB`;
+
+  drawBridge(testFreq);
+  drawBode(testFreq);
+  requestAnimationFrame(tick);
+}
+
+$('slCc').addEventListener('input', e => { st.ccNf = parseFloat(e.target.value); updateCode(); });
+$('slRg').addEventListener('input', e => { st.rgK = parseFloat(e.target.value); updateCode(); });
+$('slRstop').addEventListener('input', e => { st.rStopK = parseFloat(e.target.value); updateCode(); });
+$('slFreq').addEventListener('input', e => { st.logFreq = parseFloat(e.target.value); });
+document.querySelectorAll('.stage2-bar .chip').forEach(b => b.addEventListener('click', () => { st.s2 = b.dataset.s2; syncUI(); }));
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+syncUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

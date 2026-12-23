@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 12: Real-Time SPICE .TRAN (FixedTrapezoidal &amp; Breakpoint-Free Wave) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.48rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-audio { background: var(--orange-soft); border-color: #e7bfa9; color: var(--orange); font-weight: 700; }
+  .btn-audio:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .toggle-row { display: flex; align-items: center; gap: 9px; margin: 8px 0; padding: 8px 11px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+  .toggle-row.on { background: var(--teal-soft); border: 1px solid #a8d6da; color: var(--teal); }
+  .toggle-row.off { background: var(--orange-soft); border: 1px solid #e7bfa9; color: var(--orange); }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.76rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 12: Real-Time SPICE <code>.TRAN</code> (<code>FixedTrapezoidal</code> &amp; Breakpoint-Free <code>Wave</code>)</h1>
+      <p>How SPICE turns capacitors into plain resistors 48,000 times/sec — and why removing PWL breakpoints sped up audio 6.5×.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-riaa-phono-lab.html">← Lab 11: RIAA Phono</a>
+      <a class="pill pill-teal" href="../articles/tube-realtime-tran-junior-guide.md">Read Lab 12 Guide</a>
+      <a class="pill pill-orange" href="tube-newton-koren-lab.html">Lab 13: Newton &amp; Koren →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="companion">1. Capacitor = Resistor + Memory!</button>
+      <button class="btn" data-story="pwl">2. Old PWL Breakpoint Traffic Jam</button>
+      <button class="btn" data-story="euler">3. Backward Euler Dulls Treble</button>
+      <button class="btn" data-story="realtime">4. 96 kHz Hi-Res FixedTrap Sweet Spot</button>
+      <button class="btn btn-audio" id="btnHearTrap">🔊 Hear FixedTrap Chime</button>
+      <button class="btn btn-audio" id="btnHearEuler">🔊 Hear Euler (Damped!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — No Calculus at Runtime:</strong> At fixed timestep <code>dt = 1 / 48,000 s = 20.8 µs</code>, <code>FixedTrapezoidal</code> replaces every capacitor <code>C</code> with an ordinary resistor <code>R_eq = dt / (2C)</code> in parallel with one memory current source <code>I_hist</code> from the previous sample!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Discrete Companion Model X-Ray</h2>
+      <p class="card-sub">Left: Analog Capacitor <code>i = C·dV/dt</code> · Right: Exact SPICE Stamp at each audio tick!</p>
+      <canvas id="cvCompanion" width="400" height="270"></canvas>
+
+      <label class="toggle-row on" id="lblMethod">
+        <input type="checkbox" id="chkFixedTrap" checked>
+        Integration: METHOD=FIXEDTRAP (2nd-Order Bilinear, Exact Q)
+      </label>
+      <label class="toggle-row on" id="lblWave">
+        <input type="checkbox" id="chkFastWave" checked>
+        Audio Source: Breakpoint-Free O(1) Wave (Zero Order-Drops)
+      </label>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Companion Resistor R_eq</div>
+          <div class="meter-val" id="mReq">473 Ω</div>
+          <div class="meter-sub" id="mGeq">G_eq = 2C/dt = 2.11 mS</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Timestep dt</div>
+          <div class="meter-val" id="mDt">20.83 µs</div>
+          <div class="meter-sub" id="mFsSub">48,000 audio ticks/sec</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Treble Ringing Loss</div>
+          <div class="meter-val" id="mLoss">0.0 dB</div>
+          <div class="meter-sub" id="mLossSub">Preserves analog Q!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">SPICE Steps / Second</div>
+          <div class="meter-val" id="mSteps">48,000</div>
+          <div class="meter-sub" id="mStepsSub">1.0× (1 step per sample)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Audio Resonance Response &amp; Solver Step Timeline</h2>
+        <p class="card-sub">Top: Dashed Navy = True Analog · Solid Teal = FixedTrap · Dashed Orange = Backward Euler · Bottom: Solver time-step ticks</p>
+        <canvas id="cvRing" width="760" height="205"></canvas>
+        <canvas id="cvTicks" width="760" height="86" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Solver &amp; Circuit Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>SPICE Sample Rate (1/dt)</span><span id="lblFs">48 kHz</span></div>
+            <div class="ctrl-hint">24 kHz (½×) · 48 kHz (1×) · 96 kHz (2×) · 192 kHz (4×)</div>
+            <input type="range" id="slFs" min="16" max="192" step="8" value="48">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Resonant Treble Peak f₀</span><span id="lblF0">4.5 kHz</span></div>
+            <div class="ctrl-hint">Guitar presence / transformer resonance frequency</div>
+            <input type="range" id="slF0" min="1.0" max="9.0" step="0.25" value="4.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Analog Filter Q (Chime)</span><span id="lblQ">6.5</span></div>
+            <div class="ctrl-hint">Higher Q rings longer like a chimey Vox / transformer peak</div>
+            <input type="range" id="slQ" min="1.5" max="14.0" step="0.5" value="6.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Capacitor Value C</span><span id="lblCap">22 nF</span></div>
+            <div class="ctrl-hint">Watch R_eq = dt / (2C) update immediately!</div>
+            <input type="range" id="slCap" min="2" max="100" step="1" value="22">
+          </div>
+        </div>
+        <pre id="spiceBox">.OPTIONS METHOD=FIXEDTRAP
+VIN in 0 wavefile="guitar.wav" chan=0 amplitude=0.15
+.TRAN 20.83u 1.0</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slFs = document.getElementById('slFs');
+  const slF0 = document.getElementById('slF0');
+  const slQ = document.getElementById('slQ');
+  const slCap = document.getElementById('slCap');
+  const chkFixedTrap = document.getElementById('chkFixedTrap');
+  const chkFastWave = document.getElementById('chkFastWave');
+  const cvComp = document.getElementById('cvCompanion');
+  const cvRing = document.getElementById('cvRing');
+  const cvTicks = document.getElementById('cvTicks');
+  let phase = 0;
+
+  function simulate() {
+    const fs = parseFloat(slFs.value) * 1000;
+    const f0 = parseFloat(slF0.value) * 1000;
+    const Q = parseFloat(slQ.value);
+    const C = parseFloat(slCap.value) * 1e-9;
+    const useTrap = chkFixedTrap.checked;
+    const fastWave = chkFastWave.checked;
+
+    const dt = 1.0 / fs;
+    const w0 = 2 * Math.PI * f0;
+    const zeta = 1.0 / (2 * Q);
+    const L = 1.0 / (C * w0 * w0);
+    const R = 2 * zeta * Math.sqrt(L / C);
+
+    const geq = useTrap ? (2 * C / dt) : (C / dt);
+    const req = 1.0 / geq;
+
+    document.getElementById('lblFs').textContent = (fs / 1000).toFixed(0) + ' kHz';
+    document.getElementById('lblF0').textContent = (f0 / 1000).toFixed(2) + ' kHz';
+    document.getElementById('lblQ').textContent = Q.toFixed(1);
+    document.getElementById('lblCap').textContent = (C * 1e9).toFixed(0) + ' nF';
+
+    document.getElementById('mReq').textContent = req >= 1000 ? (req / 1000).toFixed(2) + ' kΩ' : req.toFixed(0) + ' Ω';
+    document.getElementById('mGeq').textContent = (useTrap ? 'G = 2C/dt = ' : 'G = C/dt = ') + (geq * 1000).toFixed(2) + ' mS';
+    document.getElementById('mDt').textContent = (dt * 1e6).toFixed(2) + ' µs';
+    document.getElementById('mFsSub').textContent = fs.toLocaleString() + ' audio ticks/sec';
+
+    const lblM = document.getElementById('lblMethod');
+    lblM.className = 'toggle-row ' + (useTrap ? 'on' : 'off');
+    lblM.lastChild.textContent = useTrap
+      ? ' Integration: METHOD=FIXEDTRAP (2nd-Order Bilinear, Exact Q)'
+      : ' Integration: METHOD=EULER (1st-Order Backward Euler — Artificial Damping!)';
+
+    const lblW = document.getElementById('lblWave');
+    lblW.className = 'toggle-row ' + (fastWave ? 'on' : 'off');
+    lblW.lastChild.textContent = fastWave
+      ? ' Audio Source: Breakpoint-Free O(1) Wave (Zero Order-Drops)'
+      : ' Audio Source: Legacy PWL (48k Breakpoints/s → 3.5× Sub-Stepping!)';
+
+    const stepsPerSec = fastWave ? fs : Math.round(fs * 3.5);
+    document.getElementById('mSteps').textContent = stepsPerSec.toLocaleString();
+    document.getElementById('mStepsSub').textContent = fastWave ? '1.0× (exact 1 step/sample)' : '3.5× wasted breakpoint steps!';
+
+    const tMax = 1.2e-3;
+    const exact = [];
+    const wd = w0 * Math.sqrt(Math.max(0.001, 1 - zeta * zeta));
+    for (let i = 0; i <= 240; i++) {
+      const t = (i / 240) * tMax;
+      const env = Math.exp(-zeta * w0 * t);
+      const y = 1 - env * (Math.cos(wd * t) + (zeta / Math.sqrt(Math.max(0.001, 1 - zeta * zeta))) * Math.sin(wd * t));
+      exact.push([t, y]);
+    }
+
+    const nSteps = Math.max(8, Math.round(tMax / dt));
+    const trap = [[0, 0]], euler = [[0, 0]];
+    let vcT = 0, icT = 0, vlT = 0, ilT = 0;
+    const gcT = 2 * C / dt, glT = dt / (2 * L);
+    for (let k = 1; k <= nSteps; k++) {
+      const sc = gcT * vcT + icT;
+      const sl = -(glT * vlT + ilT);
+      const den = gcT * (1 + glT * R) + glT;
+      const vcN = (sc * (1 + glT * R) + glT - sl) / den;
+      const icN = gcT * vcN - sc;
+      const vlN = 1 - R * icN - vcN;
+      vcT = vcN; icT = icN; vlT = vlN; ilT = icN;
+      trap.push([k * dt, vcT]);
+    }
+
+    let vcE = 0, ilE = 0;
+    const gcE = C / dt, glE = dt / L;
+    for (let k = 1; k <= nSteps; k++) {
+      const sc = gcE * vcE, sl = -ilE;
+      const den = gcE * (1 + glE * R) + glE;
+      const vcN = (sc * (1 + glE * R) + glE - sl) / den;
+      ilE = gcE * vcN - sc;
+      vcE = vcN;
+      euler.push([k * dt, vcE]);
+    }
+
+    // Measure peak swing around 1.0 after 2nd peak
+    const peakExact = Math.max(...exact.filter(p => p[0] > 1.3 / f0).map(p => Math.abs(p[1] - 1)));
+    const activeArr = useTrap ? trap : euler;
+    const peakAct = Math.max(1e-4, ...activeArr.filter(p => p[0] > 1.3 / f0).map(p => Math.abs(p[1] - 1)));
+    const lossDb = 20 * Math.log10(peakAct / Math.max(1e-4, peakExact));
+    document.getElementById('mLoss').textContent = (lossDb >= -0.15 ? '0.0' : lossDb.toFixed(1)) + ' dB';
+    document.getElementById('mLossSub').textContent = useTrap ? 'Exact energy conservation!' : 'Euler kills treble ring!';
+
+    document.getElementById('spiceBox').textContent =
+      `.OPTIONS METHOD=${useTrap ? 'FIXEDTRAP' : 'EULER'}\n` +
+      `VIN in 0 wavefile="guitar.wav" chan=0 amplitude=0.15  ; ${fastWave ? 'O(1) Wave (0 breakpoints)' : 'Old PWL (breakpoints!)'}\n` +
+      `.TRAN ${(dt * 1e6).toFixed(2)}u 1.0`;
+
+    drawRing(exact, trap, euler, useTrap, tMax);
+    drawTicks(dt, fastWave, tMax);
+    drawCompanion(req, useTrap);
+  }
+
+  function drawRing(exact, trap, euler, useTrap, tMax) {
+    const ctx = cvRing.getContext('2d');
+    const W = cvRing.width, H = cvRing.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 44, padR = 16, padT = 14, padB = 26;
+    const fx = t => padL + (W - padL - padR) * (t / tMax);
+    const fy = y => H - padB - (H - padT - padB) * (y / 1.9);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1;
+    [0, 0.5, 1.0, 1.5].forEach(yv => {
+      ctx.beginPath(); ctx.moveTo(padL, fy(yv)); ctx.lineTo(W - padR, fy(yv)); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(yv.toFixed(1) + ' V', padL - 6, fy(yv) + 4);
+    });
+
+    function plot(pts, col, w, dash) {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      pts.forEach((p, i) => { const x = fx(p[0]), y = fy(p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.restore();
+    }
+    plot(exact, '#17324d', 1.8, [4, 4]);
+    plot(euler, '#b65324', useTrap ? 1.8 : 3.0, [6, 4]);
+    plot(trap, '#087e83', useTrap ? 3.0 : 1.8, []);
+
+    const activePts = useTrap ? trap : euler;
+    ctx.fillStyle = useTrap ? '#087e83' : '#b65324';
+    activePts.forEach(p => {
+      if (p[0] <= tMax) { ctx.beginPath(); ctx.arc(fx(p[0]), fy(p[1]), 2.7, 0, Math.PI * 2); ctx.fill(); }
+    });
+  }
+
+  function drawTicks(dt, fastWave, tMax) {
+    const ctx = cvTicks.getContext('2d');
+    const W = cvTicks.width, H = cvTicks.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 44, padR = 16;
+    const fx = t => padL + (W - padL - padR) * (t / tMax);
+
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(fastWave
+      ? 'Uniform FixedTrap Audio Clock: 1 Clean Newton Solve per Audio Sample (Zero Breakpoints)'
+      : 'Legacy PWL Breakpoints: Forced Order-1 Reset + Sub-Steps at Every Single Audio Sample!', padL, 18);
+
+    ctx.strokeStyle = '#dce6ec'; ctx.beginPath(); ctx.moveTo(padL, 52); ctx.lineTo(W - padR, 52); ctx.stroke();
+
+    for (let t = 0; t <= tMax + 1e-9; t += dt) {
+      const x = fx(t);
+      ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, 34); ctx.lineTo(x, 68); ctx.stroke();
+      if (!fastWave && t + dt <= tMax) {
+        [0.18, 0.42, 0.72].forEach(frac => {
+          const xs = fx(t + frac * dt);
+          ctx.strokeStyle = '#b65324'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(xs, 40); ctx.lineTo(xs, 63); ctx.stroke();
+        });
+      }
+    }
+  }
+
+  function drawCompanion(req, useTrap) {
+    const ctx = cvComp.getContext('2d');
+    const W = cvComp.width, H = cvComp.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Left box: Analog Capacitor C
+    ctx.fillStyle = '#f3f7fa'; ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1.5;
+    ctx.fillRect(14, 16, 145, 238); ctx.strokeRect(14, 16, 145, 238);
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Analog Capacitor', 86, 38);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#425d72';
+    ctx.fillText('i(t) = C · dV/dt', 86, 55);
+
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(86, 75); ctx.lineTo(86, 125); ctx.moveTo(60, 125); ctx.lineTo(112, 125);
+    ctx.moveTo(60, 141); ctx.lineTo(112, 141); ctx.moveTo(86, 141); ctx.lineTo(86, 195); ctx.stroke();
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('Needs Calculus?', 86, 222);
+
+    // Arrow
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('⇒', 178, 138);
+
+    // Right box: Companion Resistor + History Current Source
+    ctx.fillStyle = useTrap ? '#edf6f7' : '#fdf2ec';
+    ctx.strokeStyle = useTrap ? '#087e83' : '#b65324';
+    ctx.fillRect(198, 16, 188, 238); ctx.strokeRect(198, 16, 188, 238);
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(useTrap ? 'FixedTrap Companion' : 'Backward Euler Companion', 292, 38);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#425d72';
+    ctx.fillText('Pure Ohm\'s Law Algebra!', 292, 55);
+
+    // Top & bottom buses
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(292, 70); ctx.lineTo(292, 85);
+    ctx.moveTo(248, 85); ctx.lineTo(336, 85);
+    ctx.moveTo(248, 190); ctx.lineTo(336, 190);
+    ctx.moveTo(292, 190); ctx.lineTo(292, 205);
+    // Resistor zig-zag on left branch (x=248)
+    ctx.moveTo(248, 85); ctx.lineTo(248, 108);
+    for (let i = 0; i < 5; i++) {
+      ctx.lineTo(i % 2 === 0 ? 238 : 258, 114 + i * 11);
+    }
+    ctx.lineTo(248, 168); ctx.lineTo(248, 190);
+    // Current source on right branch (x=336)
+    ctx.moveTo(336, 85); ctx.lineTo(336, 118);
+    ctx.moveTo(336, 158); ctx.lineTo(336, 190);
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(336, 138, 19, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = useTrap ? '#087e83' : '#b65324'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Animated pulse dot for history current
+    const pulse = 0.5 + 0.5 * Math.sin(phase);
+    ctx.strokeStyle = useTrap ? '#087e83' : '#b65324'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(336, 148); ctx.lineTo(336, 127);
+    ctx.lineTo(331, 133); ctx.moveTo(336, 127); ctx.lineTo(341, 133); ctx.stroke();
+
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px sans-serif';
+    const rTxt = req >= 1000 ? (req / 1000).toFixed(1) + 'kΩ' : req.toFixed(0) + 'Ω';
+    ctx.fillText('R_eq=' + rTxt, 248, 224);
+    ctx.fillStyle = useTrap ? '#087e83' : '#b65324';
+    ctx.fillText(useTrap ? 'I_hist = G·v + i' : 'I_hist = G·v', 336, 224);
+    ctx.globalAlpha = 0.35 + 0.65 * pulse;
+    ctx.fillText(useTrap ? '(2nd-order memory)' : '(forgets prev i!)', 292, 242);
+    ctx.globalAlpha = 1.0;
+  }
+
+  function playChime(useTrap) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const actx = new AudioCtx();
+    const sr = actx.sampleRate;
+    const dur = 0.45;
+    const buf = actx.createBuffer(1, Math.floor(sr * dur), sr);
+    const data = buf.getChannelData(0);
+
+    const fsSim = parseFloat(slFs.value) * 1000;
+    const f0 = Math.min(3200, parseFloat(slF0.value) * 600); // audible chime pitch mapping
+    const Q = parseFloat(slQ.value) * 2.2;
+    const C = 22e-9;
+    const w0 = 2 * Math.PI * f0;
+    const zeta = 1.0 / (2 * Q);
+    const L = 1.0 / (C * w0 * w0);
+    const R = 2 * zeta * Math.sqrt(L / C);
+    const dt = 1.0 / fsSim;
+
+    let vc = 0, ic = 0, vl = 0, il = 0, tAcc = 0;
+    const gc = useTrap ? (2 * C / dt) : (C / dt);
+    const gl = useTrap ? (dt / (2 * L)) : (dt / L);
+
+    for (let i = 0; i < data.length; i++) {
+      tAcc += 1.0 / sr;
+      while (tAcc >= dt) {
+        tAcc -= dt;
+        const sc = useTrap ? (gc * vc + ic) : (gc * vc);
+        const sl = useTrap ? -(gl * vl + il) : -il;
+        const den = gc * (1 + gl * R) + gl;
+        const vcN = (sc * (1 + gl * R) + gl - sl) / den;
+        const icN = gc * vcN - sc;
+        vl = 1 - R * icN - vcN;
+        vc = vcN; ic = icN; il = icN;
+      }
+      data[i] = (vc - 1.0) * 0.45;
+    }
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    src.connect(actx.destination);
+    src.start();
+    src.onended = () => actx.close();
+  }
+
+  document.getElementById('btnHearTrap').addEventListener('click', () => playChime(true));
+  document.getElementById('btnHearEuler').addEventListener('click', () => playChime(false));
+
+  const stories = {
+    companion: { fs: 48, f0: 4.5, q: 6.5, c: 22, trap: true, wave: true,
+      note: '<strong>Story 1 — No Calculus at Runtime:</strong> At fixed timestep <code>dt = 1 / 48,000 s = 20.8 µs</code>, <code>FixedTrapezoidal</code> replaces every capacitor <code>C</code> with an ordinary resistor <code>R_eq = dt / (2C)</code> in parallel with one memory current source <code>I_hist</code> from the previous sample!' },
+    pwl: { fs: 48, f0: 4.5, q: 6.5, c: 22, trap: true, wave: false,
+      note: '<strong>Story 2 — Why Old PWL Audio Was Slow:</strong> Turning 48,000 WAV samples/sec into 48,000 PWL breakpoints forced SPICE to hit every corner, drop to 1st-order Euler, and take ~3.5× extra sub-steps! Our new <code>Wave</code> class interpolates in <code>O(1)</code> with <strong>zero breakpoints</strong> (6.5× faster).' },
+    euler: { fs: 32, f0: 5.5, q: 9.0, c: 22, trap: false, wave: true,
+      note: '<strong>Story 3 — Backward Euler Dulls Treble:</strong> Click <strong>🔊 Hear Euler</strong> vs <strong>🔊 Hear FixedTrap</strong>! Backward Euler forgets previous current <code>i[n−1]</code>, acting like an invisible damper resistor across your tone stack and killing chimey treble peaks.' },
+    realtime: { fs: 96, f0: 6.0, q: 8.0, c: 22, trap: true, wave: true,
+      note: '<strong>Story 4 — 96 kHz (2× Hi-Res) FixedTrap Sweet Spot:</strong> At <code>dt = 10.42 µs</code> with <code>.OPTIONS METHOD=FIXEDTRAP</code>, the discrete curve sits dead-on the exact analog differential equation across the entire 20 Hz–20 kHz audio band!' }
+  };
+
+  document.querySelectorAll('[data-story]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stories[btn.dataset.story];
+      slFs.value = s.fs; slF0.value = s.f0; slQ.value = s.q; slCap.value = s.c;
+      chkFixedTrap.checked = s.trap; chkFastWave.checked = s.wave;
+      document.getElementById('storyNote').innerHTML = s.note;
+      simulate();
+    });
+  });
+
+  [slFs, slF0, slQ, slCap, chkFixedTrap, chkFastWave].forEach(el => el.addEventListener('input', simulate));
+  setInterval(() => { phase += 0.14; drawCompanion(1.0 / ((chkFixedTrap.checked ? 2 : 1) * parseFloat(slCap.value) * 1e-9 * parseFloat(slFs.value) * 1000), chkFixedTrap.checked); }, 50);
+  simulate();
+})();
+</script>
+</body>
+</html>

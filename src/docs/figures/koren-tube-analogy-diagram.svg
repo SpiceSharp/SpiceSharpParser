@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="506" viewBox="0 0 800 506" role="img" aria-labelledby="title description">
+<title id="title">Inside a vacuum tube — and Koren's 4-step pipeline</title>
+<desc id="description">Visual comparison of a triode and pentode alongside the 4-step Koren calculation using ECC83 numbers.</desc>
+<rect width="800" height="506" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Inside a vacuum tube — and Koren's 4-step pipeline</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="13" font-weight="400" fill="#425d72">Think of a vacuum tube as an electron faucet controlled by a wire mesh near the hot emitter</text>
+<rect x="26" y="72" width="362" height="212" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="42.00" y="95.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Triode (3 pins: P, G, K)</text>
+<text x="374.00" y="95.00" text-anchor="end" font-size="12" font-weight="700" fill="#087e83">e.g. ECC83</text>
+<rect x="48" y="108" width="118" height="142" rx="54" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="74" y="126" width="66" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="107.00" y="135.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="white">P</text>
+<line x1="72" y1="184" x2="142" y2="184" stroke="#b65324" stroke-width="4" stroke-dasharray="10 6"/>
+<rect x="76" y="218" width="62" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="107.00" y="228.00" text-anchor="middle" font-size="10" font-weight="700" fill="white">K (hot)</text>
+<path d="M88.00,214.00 L88.00,153.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="88,144 93.00,153.00 83.00,153.00" fill="#087e83"/>
+<path d="M107.00,214.00 L107.00,153.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="107,144 112.00,153.00 102.00,153.00" fill="#087e83"/>
+<path d="M126.00,214.00 L126.00,153.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="126,144 131.00,153.00 121.00,153.00" fill="#087e83"/>
+<text x="180.00" y="127.00" text-anchor="start" font-size="12" font-weight="700" fill="#17324d">Plate (P): +250 V</text>
+<text x="180.00" y="142.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Pulls electrons upward</text>
+<text x="180.00" y="178.00" text-anchor="start" font-size="12" font-weight="700" fill="#b65324">Grid (G): −2 V</text>
+<text x="180.00" y="193.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Sits very close to K, so 1 V on G</text>
+<text x="180.00" y="207.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">has MU (≈100×) more leverage!</text>
+<text x="180.00" y="232.00" text-anchor="start" font-size="12" font-weight="700" fill="#17324d">Cathode (K): 0 V</text>
+<text x="180.00" y="247.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Heated metal boils off electrons</text>
+<rect x="42" y="256" width="330" height="20" rx="5" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="207.00" y="270.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">Plate pull (+Vp/MU) fights grid push (Vg)</text>
+<rect x="412" y="72" width="362" height="212" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="428.00" y="95.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Pentode (4 pins: P, G2, G1, K)</text>
+<text x="760.00" y="95.00" text-anchor="end" font-size="12" font-weight="700" fill="#087e83">e.g. EL34</text>
+<rect x="434" y="108" width="118" height="142" rx="54" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="460" y="122" width="66" height="11" rx="3" fill="#17324d" stroke="none"/>
+<text x="493.00" y="131.00" text-anchor="middle" font-size="10" font-weight="700" fill="white">P</text>
+<line x1="458" y1="158" x2="528" y2="158" stroke="#087e83" stroke-width="3.6" stroke-dasharray="9 6"/>
+<line x1="458" y1="191" x2="528" y2="191" stroke="#b65324" stroke-width="3.6" stroke-dasharray="9 6"/>
+<rect x="462" y="220" width="62" height="12" rx="4" fill="#b65324" stroke="none"/>
+<text x="493.00" y="229.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="white">K (hot)</text>
+<path d="M474.00,216.00 L474.00,147.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="474,138 479.00,147.00 469.00,147.00" fill="#087e83"/>
+<path d="M493.00,216.00 L493.00,147.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="493,138 498.00,147.00 488.00,147.00" fill="#087e83"/>
+<path d="M512.00,216.00 L512.00,147.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="512,138 517.00,147.00 507.00,147.00" fill="#087e83"/>
+<text x="566.00" y="124.00" text-anchor="start" font-size="12" font-weight="700" fill="#17324d">Plate (P): +250 V</text>
+<text x="566.00" y="138.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Collects electrons via atan(Vp/KVB)</text>
+<text x="566.00" y="158.00" text-anchor="start" font-size="12" font-weight="700" fill="#087e83">Screen (G2): +250 V</text>
+<text x="566.00" y="172.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Shields K from P &amp; pulls electrons</text>
+<text x="566.00" y="193.00" text-anchor="start" font-size="12" font-weight="700" fill="#b65324">Control Grid (G1): −13.5 V</text>
+<text x="566.00" y="207.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Throttles flow just like triode G</text>
+<text x="566.00" y="228.00" text-anchor="start" font-size="12" font-weight="700" fill="#17324d">Cathode (K): 0 V</text>
+<text x="566.00" y="242.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Emits electron stream</text>
+<rect x="428" y="256" width="330" height="20" rx="5" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="593.00" y="270.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">G2 shields K from P → flat pentode plateau!</text>
+<text x="26.00" y="314.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Koren's 4-step calculation (worked ECC83 example: Vp = 250 V, Vg = −2 V)</text>
+<rect x="26" y="326" width="168" height="130" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="110.00" y="347.00" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">1. Score x</text>
+<text x="110.00" y="363.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">BX node</text>
+<text x="110.00" y="383.00" text-anchor="middle" font-size="10.8" font-weight="400" fill="#17324d">ON (+), knee (0), OFF (−)</text>
+<text x="110.00" y="402.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">KP·(1/MU + (Vg+VCT)/√(KVB+Vp²))</text>
+<rect x="50" y="417" width="120" height="26" rx="13" fill="#17324d" stroke="none"/>
+<text x="110.00" y="434.00" text-anchor="middle" font-size="12" font-weight="700" fill="white">x = +2.20</text>
+<path d="M197.00,391.00 L206.00,391.00" stroke="#b65324" stroke-width="2.4"/>
+<polygon points="215,391 206.00,396.00 206.00,386.00" fill="#b65324"/>
+<rect x="218" y="326" width="168" height="130" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="302.00" y="347.00" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">2. Softplus sp(x)</text>
+<text x="302.00" y="363.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">Smooth ReLU</text>
+<text x="302.00" y="383.00" text-anchor="middle" font-size="10.8" font-weight="400" fill="#17324d">Rounds the hard 0 corner</text>
+<text x="302.00" y="402.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">ln(1 + exp(x))</text>
+<rect x="242" y="417" width="120" height="26" rx="13" fill="#17324d" stroke="none"/>
+<text x="302.00" y="434.00" text-anchor="middle" font-size="12" font-weight="700" fill="white">sp = 2.31</text>
+<path d="M389.00,391.00 L398.00,391.00" stroke="#b65324" stroke-width="2.4"/>
+<polygon points="407,391 398.00,396.00 398.00,386.00" fill="#b65324"/>
+<rect x="410" y="326" width="168" height="130" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="494.00" y="347.00" text-anchor="middle" font-size="13" font-weight="700" fill="#17324d">3. Effective E1</text>
+<text x="494.00" y="363.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">Back to volts</text>
+<text x="494.00" y="383.00" text-anchor="middle" font-size="10.8" font-weight="400" fill="#17324d">Cancels KP when ON</text>
+<text x="494.00" y="402.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">Vp · sp / KP</text>
+<rect x="434" y="417" width="120" height="26" rx="13" fill="#17324d" stroke="none"/>
+<text x="494.00" y="434.00" text-anchor="middle" font-size="12" font-weight="700" fill="white">E1 = 0.868 V</text>
+<path d="M581.00,391.00 L590.00,391.00" stroke="#b65324" stroke-width="2.4"/>
+<polygon points="599,391 590.00,396.00 590.00,386.00" fill="#b65324"/>
+<rect x="602" y="326" width="172" height="130" rx="10" fill="#edf6f7" stroke="#8ec5ca"/>
+<text x="688.00" y="347.00" text-anchor="middle" font-size="13" font-weight="700" fill="#087e83">4. Current Ip</text>
+<text x="688.00" y="363.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">BPLATE source</text>
+<text x="688.00" y="383.00" text-anchor="middle" font-size="10.8" font-weight="400" fill="#17324d">Child–Langmuir curve</text>
+<text x="688.00" y="402.00" text-anchor="middle" font-size="10.5" font-weight="400" fill="#425d72">(2 / KG1) · E1^EX</text>
+<rect x="626" y="417" width="124" height="26" rx="13" fill="#087e83" stroke="none"/>
+<text x="688.00" y="434.00" text-anchor="middle" font-size="12" font-weight="700" fill="white">Ip = 1.20 mA</text>
+<rect x="26" y="468" width="748" height="26" rx="6" fill="#fdf2ec" stroke="#eccbb9"/>
+<text x="400.00" y="485.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#b65324">Pentode shortcut: run the exact same Steps 1–3 using Vg2 instead of Vp, then multiply Step 4 by atan(Vp / KVB).</text>
+</g>
+</svg>

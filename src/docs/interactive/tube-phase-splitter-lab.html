@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7: Phase Splitters (Cathodyne vs. Long-Tailed Pair) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 7: Phase Splitters (Cathodyne vs. Long-Tailed Pair)</h1>
+      <p>How real push-pull tube amps split ONE audio wire into TWO exact mirror-image waves (+ and −) using only ECC83 triodes!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-nfb-damping-lab.html">← Lab 6: Negative Feedback</a>
+      <a class="pill pill-orange" href="tube-power-supply-sag-lab.html">Lab 8: Power Supply &amp; Sag →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Circuits:</strong>
+      <button class="btn active" data-story="cathodyne">1. Cathodyne (1 Tube: Perfect Balance, 1× Gain)</button>
+      <button class="btn" data-story="ltp_raw">2. Long-Tailed Pair (2 Tubes: Big Gain, Slight Imbalance)</button>
+      <button class="btn" data-story="ltp_bal">3. Balanced LTP (Bigger Rp2 = 108 kΩ → Perfect Mirror!)</button>
+      <button class="btn" data-story="ltp_tail">4. Huge Tail Resistor (R_tail = 82 kΩ → Auto-Balances!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Circuit 1 — Cathodyne (Split-Load):</strong> Uses just <strong>ONE ECC83</strong> with equal resistors above Plate (<code>56 kΩ</code>) and below Cathode (<code>56 kΩ</code>). Because the exact same current flows through both, Plate goes DOWN by the exact amount Cathode goes UP — <strong>0.0% imbalance</strong>, but gain is under 1×!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="diagTitle">Cathodyne (Split-Load) Phase Splitter</h2>
+      <p class="card-sub">Watch the two outputs move in exact opposite directions (teal = +, orange = −)</p>
+      <canvas id="cvDiag" width="390" height="325"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Output A (Normal)</div>
+          <div class="meter-val" id="mOutA">+0.97×</div>
+          <div class="meter-sub" id="mVppA">19.4 Vpp</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Output B (Inverted)</div>
+          <div class="meter-val" id="mOutB">−0.97×</div>
+          <div class="meter-sub" id="mVppB">19.4 Vpp</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Balance Error</div>
+          <div class="meter-val" id="mImb">0.0%</div>
+          <div class="meter-sub" id="mImbSub">Perfect mirror image!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Max Clean Drive</div>
+          <div class="meter-val" id="mHead">~45 Vpp</div>
+          <div class="meter-sub" id="mRole">Great for EL84 / 6V6</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Live Mirror-Image Outputs (Out A vs. Out B) &amp; Sum Error</h2>
+        <p class="card-sub">When Out A (teal) and Out B (orange) are perfect mirrors, their sum (Out A + Out B, gray dashed) stays dead flat at 0 V!</p>
+        <canvas id="cvWave" width="760" height="225"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Splitter Tuning Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Input Signal (±V)</span><span id="lblIn">10.0 V</span></div>
+            <div class="ctrl-hint">Cathodyne needs big input; LTP amplifies tiny 1 V inputs!</div>
+            <input type="range" id="slIn" min="0.2" max="20" step="0.2" value="10">
+          </div>
+          <div>
+            <div class="ctrl-top"><span id="nameTail">Tail Resistor R_tail</span><span id="lblTail">22 kΩ</span></div>
+            <div class="ctrl-hint" id="hintTail">In LTP, larger R_tail makes both halves balance automatically!</div>
+            <input type="range" id="slTail" min="4.7" max="100" step="1" value="22">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Plate B Resistor Rp2 (Balance Trim)</span><span id="lblRp2">100 kΩ</span></div>
+            <div class="ctrl-hint">In LTP, making Rp2 ~6–10% larger than Rp1 (100k) nails 0% error!</div>
+            <input type="range" id="slRp2" min="80" max="125" step="1" value="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Phase Splitter Netlist</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Small-signal exact gains for ECC83 (mu=100, rp=62k):
+const MU = 100, RP_TUBE = 62000;
+let st = { mode: 'cathodyne', vin: 10.0, rTailK: 22, rp2K: 100, phase: 0 };
+
+function calcGains() {
+  if (st.mode === 'cathodyne') {
+    const r = 56000;
+    // Same current flows through Rp=r and Rk=r: gain = mu*r / (rp + (mu+2)*r)
+    const g = (MU * r) / (RP_TUBE + (MU + 2) * r);
+    return { gA: g, gB: -g, headVpp: 48, role: 'Simple 1-tube (EL84 / 6V6)' };
+  }
+  // Exact Long-Tailed Pair (Differential Amplifier) with Rp1 = 100k, Rp2 = rp2K, shared tail R_tail!
+  // Small-signal exact solution of 2-triode LTP (Tube 1 driven by Vin, Tube 2 grid AC-grounded):
+  const rp1 = 100000, rp2 = st.rp2K * 1000, rt = st.rTailK * 1000;
+  // i1 = (mu*(vin - vk) - i1*rp1 - vk)/rp_tube -> i1*(rp_tube + rp1) = mu*vin - (mu+1)*vk
+  // i2*(rp_tube + rp2) = -(mu+1)*vk,  vk = (i1 + i2)*rt
+  const d1 = RP_TUBE + rp1, d2 = RP_TUBE + rp2;
+  const g1 = (MU + 1) / d1, g2 = (MU + 1) / d2;
+  // vk * (1/rt + g1 + g2) = (mu/d1) * vin
+  const vkPerVin = (MU / d1) / (1 / rt + g1 + g2);
+  const i1PerVin = (MU - (MU + 1) * vkPerVin) / d1;
+  const i2PerVin = -((MU + 1) * vkPerVin) / d2;
+  // Out B (Plate 1, inverted) = -i1 * rp1; Out A (Plate 2, non-inverted) = -i2 * rp2 (positive!)
+  return { gA: -i2PerVin * rp2, gB: -i1PerVin * rp1, headVpp: 140, role: 'Big drive (EL34 / KT88 / Marshall)' };
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawDiagram(vInNow, outA, outB) {
+  const { ctx, w, h } = setupCanvas($('cvDiag'));
+  ctx.save(); ctx.scale(w / 390, h / 325);
+
+  if (st.mode === 'cathodyne') {
+    const cx = 175;
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(120, 26); ctx.lineTo(230, 26); ctx.moveTo(cx, 26); ctx.lineTo(cx, 120);
+    ctx.moveTo(cx, 196); ctx.lineTo(cx, 286); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('B+ = 250 V', cx, 18);
+    // Rp = 56k & Rk = 56k
+    ctx.fillStyle = '#eef4f8';
+    ctx.fillRect(cx - 12, 42, 24, 38); ctx.strokeRect(cx - 12, 42, 24, 38);
+    ctx.fillRect(cx - 12, 224, 24, 38); ctx.strokeRect(cx - 12, 224, 24, 38);
+    ctx.fillStyle = '#17324d'; ctx.textAlign = 'right';
+    ctx.fillText('Rp = 56k', cx - 18, 66); ctx.fillText('Rk = 56k', cx - 18, 247);
+
+    // Single ECC83 bulb
+    ctx.fillStyle = '#fafdff'; ctx.strokeStyle = '#7d99aa';
+    ctx.beginPath(); ctx.arc(cx, 158, 42, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.fillRect(cx - 18, 134, 36, 6);
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(cx - 20, 158); ctx.lineTo(cx + 20, 158); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#b65324'; ctx.fillRect(cx - 16, 178, 32, 6);
+
+    // Input wire left
+    ctx.strokeStyle = '#425d72'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(46, 158); ctx.lineTo(cx - 20, 158); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'left'; ctx.fillText('In', 24, 162);
+
+    // Out B (Plate, inverted orange) & Out A (Cathode, normal teal)
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, 100); ctx.lineTo(256, 100); ctx.stroke();
+    ctx.fillStyle = '#fdf2ec'; ctx.beginPath(); ctx.roundRect(256, 80, 120, 40, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b65324'; ctx.textAlign = 'center'; ctx.fillText('Out B (Plate −)', 316, 97);
+    ctx.fillText(`${outB >= 0 ? '+' : '−'}${Math.abs(outB).toFixed(1)} V`, 316, 113);
+
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, 206); ctx.lineTo(256, 206); ctx.stroke();
+    ctx.fillStyle = '#edf6f7'; ctx.beginPath(); ctx.roundRect(256, 186, 120, 40, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#087e83'; ctx.textAlign = 'center'; ctx.fillText('Out A (Cath +)', 316, 203);
+    ctx.fillText(`${outA >= 0 ? '+' : '−'}${Math.abs(outA).toFixed(1)} V`, 316, 219);
+  } else {
+    // Long-Tailed Pair (2 coupled triodes sharing R_tail!)
+    const x1 = 118, x2 = 272;
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(70, 24); ctx.lineTo(320, 24);
+    ctx.moveTo(x1, 24); ctx.lineTo(x1, 118); ctx.moveTo(x2, 24); ctx.lineTo(x2, 118);
+    ctx.moveTo(x1, 188); ctx.lineTo(x1, 216); ctx.lineTo(x2, 216); ctx.lineTo(x2, 188);
+    ctx.moveTo(195, 216); ctx.lineTo(195, 290); ctx.stroke();
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('B+ = 300 V', 195, 16);
+
+    // Rp1 (100k), Rp2 (adjustable), shared R_tail!
+    ctx.fillStyle = '#eef4f8';
+    ctx.fillRect(x1 - 11, 38, 22, 34); ctx.strokeRect(x1 - 11, 38, 22, 34);
+    ctx.fillRect(x2 - 11, 38, 22, 34); ctx.strokeRect(x2 - 11, 38, 22, 34);
+    ctx.fillRect(184, 232, 22, 38); ctx.strokeRect(184, 232, 22, 38);
+    ctx.fillStyle = '#17324d'; ctx.textAlign = 'right'; ctx.fillText('100k', x1 - 15, 59);
+    ctx.textAlign = 'left'; ctx.fillText(`${st.rp2K}k`, x2 + 15, 59);
+    ctx.fillText(`R_tail = ${st.rTailK}k`, 212, 255);
+
+    // Two triodes
+    for (const [tx, lbl] of [[x1, 'V1'], [x2, 'V2']]) {
+      ctx.fillStyle = '#fafdff'; ctx.strokeStyle = '#7d99aa';
+      ctx.beginPath(); ctx.arc(tx, 152, 36, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#17324d'; ctx.fillRect(tx - 15, 132, 30, 5);
+      ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.6; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(tx - 17, 152); ctx.lineTo(tx + 17, 152); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#b65324'; ctx.fillRect(tx - 14, 168, 28, 5);
+      ctx.fillStyle = '#425d72'; ctx.textAlign = 'center'; ctx.fillText(lbl, tx, 156);
+    }
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'left'; ctx.fillText('In →', 44, 156);
+    ctx.fillText('← AC GND', 312, 156);
+
+    // Output pills
+    ctx.fillStyle = '#fdf2ec'; ctx.strokeStyle = '#b65324'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(14, 82, 92, 34, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b65324'; ctx.textAlign = 'center'; ctx.fillText(`Out B (−)`, 60, 96);
+    ctx.fillText(`${outB >= 0 ? '+' : '−'}${Math.abs(outB).toFixed(1)} V`, 60, 111);
+
+    ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83';
+    ctx.beginPath(); ctx.roundRect(284, 82, 92, 34, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#087e83'; ctx.fillText(`Out A (+)`, 330, 96);
+    ctx.fillText(`${outA >= 0 ? '+' : '−'}${Math.abs(outA).toFixed(1)} V`, 330, 111);
+  }
+
+  ctx.fillStyle = '#edf6f7'; ctx.beginPath(); ctx.roundRect(14, 298, 362, 22, 5); ctx.fill();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(st.mode === 'cathodyne' ? 'Same current in Rp & Rk → guaranteed equal amplitude!' : 'Shared tail couples V1 → V2 like a seesaw!', 195, 313);
+  ctx.restore();
+}
+
+function drawWaves(g) {
+  const { ctx, w, h } = setupCanvas($('cvWave'));
+  const padL = 48, padR = 16, pw = w - padL - padR, mid = h / 2;
+  ctx.fillStyle = '#f8fbfd'; ctx.fillRect(padL, 10, pw, h - 24);
+  ctx.strokeStyle = '#dce6ec'; ctx.strokeRect(padL, 10, pw, h - 24);
+  ctx.strokeStyle = '#c5d6e0'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, mid); ctx.lineTo(padL + pw, mid); ctx.stroke(); ctx.setLineDash([]);
+
+  const ampMax = Math.max(Math.abs(g.gA), Math.abs(g.gB)) * st.vin;
+  const clipLim = g.headVpp / 2;
+  const scale = Math.max(12, Math.min(ampMax, clipLim * 1.1)) * 1.2;
+  const clip = v => Math.max(-clipLim, Math.min(clipLim, v));
+
+  const plot = (fn, col, lw, dash) => {
+    ctx.beginPath(); if (dash) ctx.setLineDash([5, 4]);
+    for (let i = 0; i <= 140; i++) {
+      const th = 2 * Math.PI * (2 * i / 140) + st.phase;
+      const x = padL + pw * i / 140;
+      const y = mid - (fn(Math.sin(th)) / scale) * (h * 0.40);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]);
+  };
+  plot(s => clip(g.gA * st.vin * s) + clip(g.gB * st.vin * s), '#7d99aa', 1.8, true);
+  plot(s => clip(g.gA * st.vin * s), '#087e83', 2.8, false);
+  plot(s => clip(g.gB * st.vin * s), '#b65324', 2.8, false);
+
+  ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#087e83'; ctx.fillText('Teal = Out A (+)', padL + 8, 25);
+  ctx.fillStyle = '#b65324'; ctx.fillText('Orange = Out B (−)', padL + 122, 25);
+  ctx.fillStyle = '#425d72'; ctx.fillText('Gray dashed = Sum Error (0 V = perfect mirror!)', padL + 248, 25);
+}
+
+function updateCode() {
+  if (st.mode === 'cathodyne') {
+    $('codeSpice').textContent =
+`ECC83 Cathodyne (Split-Load) Phase Splitter
+.INCLUDE "standard-analog.lib"
+VB b 0 250
+RP b out_b 56k
+RK out_a 0 56k
+VIN g 0 DC 125 SIN(125 5 1k)
+X1 out_b g out_a ECC83
+.TRAN 5u 4m 2m 5u
+.SAVE V(out_a) V(out_b)
+.END`;
+  } else {
+    $('codeSpice').textContent =
+`ECC83 Long-Tailed Pair (Differential Phase Splitter)
+.INCLUDE "standard-analog.lib"
+VB b 0 300
+RP1 b out_b 100k
+RP2 b out_a ${st.rp2K}k
+RTAIL k 0 ${st.rTailK}k
+VIN g1 0 DC 40 SIN(40 1 1k)
+VG2 g2 0 40
+X1 out_b g1 k ECC83
+X2 out_a g2 k ECC83
+.TRAN 5u 4m 2m 5u
+.SAVE V(out_a) V(out_b)
+.END`;
+  }
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'cathodyne') {
+    st = { ...st, mode: 'cathodyne', vin: 10, rTailK: 22, rp2K: 100 };
+    $('storyNote').innerHTML = '<strong>Circuit 1 — Cathodyne:</strong> One ECC83 with equal 56 kΩ plate &amp; cathode resistors gives <strong>0.0% balance error</strong> automatically, with ~0.97× gain!';
+  } else if (key === 'ltp_raw') {
+    st = { ...st, mode: 'ltp', vin: 1.0, rTailK: 15, rp2K: 100 };
+    $('storyNote').innerHTML = '<strong>Circuit 2 — Long-Tailed Pair (Equal 100 kΩ plates):</strong> Massive ~28× gain and huge headroom — but notice the small gray <strong>Sum Error (~5% imbalance)</strong> because V2 is driven only through the shared cathode tail!';
+  } else if (key === 'ltp_bal') {
+    st = { ...st, mode: 'ltp', vin: 1.0, rTailK: 15, rp2K: 109 };
+    $('storyNote').innerHTML = '<strong>Circuit 3 — Balanced LTP (Marshall / Mullard trick!):</strong> Making <code>Rp2 = 109 kΩ</code> (~9% larger than Rp1 = 100 kΩ) flattens the gray Sum Error dead to <strong>0.0%</strong> — classic real-world amp craft!';
+  } else if (key === 'ltp_tail') {
+    st = { ...st, mode: 'ltp', vin: 1.0, rTailK: 90, rp2K: 100 };
+    $('storyNote').innerHTML = '<strong>Circuit 4 — Huge Tail Resistor (90 kΩ, like a constant-current source!):</strong> Increasing <code>R_tail</code> forces <code>I1 + I2 ≈ constant</code>, shrinking imbalance below <strong>1%</strong> even with identical 100 kΩ plate resistors!';
+  }
+  $('slIn').value = st.vin; $('slTail').value = st.rTailK; $('slRp2').value = st.rp2K;
+  $('diagTitle').textContent = st.mode === 'cathodyne' ? 'Cathodyne (Split-Load) Phase Splitter' : 'Long-Tailed Pair (Differential Phase Splitter)';
+  updateCode();
+}
+
+function tick() {
+  st.phase = (st.phase + 0.045) % (2 * Math.PI);
+  const g = calcGains();
+  const s = Math.sin(st.phase);
+  const outA = g.gA * st.vin * s, outB = g.gB * st.vin * s;
+  const imb = Math.abs(Math.abs(g.gA) - Math.abs(g.gB)) / Math.max(Math.abs(g.gA), Math.abs(g.gB)) * 100;
+
+  $('lblIn').textContent = `±${st.vin.toFixed(1)} V`;
+  $('lblTail').textContent = `${st.rTailK} kΩ`;
+  $('lblRp2').textContent = `${st.rp2K} kΩ`;
+  $('mOutA').textContent = `+${g.gA.toFixed(2)}×`;
+  $('mVppA').textContent = `${(Math.min(g.headVpp, Math.abs(g.gA) * st.vin * 2)).toFixed(1)} Vpp`;
+  $('mOutB').textContent = `−${Math.abs(g.gB).toFixed(2)}×`;
+  $('mVppB').textContent = `${(Math.min(g.headVpp, Math.abs(g.gB) * st.vin * 2)).toFixed(1)} Vpp`;
+  $('mImb').textContent = `${imb.toFixed(1)}%`;
+  $('mImbSub').textContent = imb < 1.0 ? 'Perfect mirror image!' : 'Trim Rp2 or raise R_tail!';
+  $('mHead').textContent = `~${g.headVpp} Vpp`;
+  $('mRole').textContent = g.role;
+
+  drawDiagram(st.vin * s, outA, outB);
+  drawWaves(g);
+  requestAnimationFrame(tick);
+}
+
+$('slIn').addEventListener('input', e => { st.vin = parseFloat(e.target.value); });
+$('slTail').addEventListener('input', e => { st.rTailK = parseFloat(e.target.value); if (st.mode === 'cathodyne') loadStory('ltp_raw'); updateCode(); });
+$('slRp2').addEventListener('input', e => { st.rp2K = parseFloat(e.target.value); if (st.mode === 'cathodyne') loadStory('ltp_raw'); updateCode(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+updateCode();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

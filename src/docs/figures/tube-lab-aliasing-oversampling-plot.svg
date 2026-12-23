@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</title>
+<desc id="description">Spectrum of a 3.5 kHz high guitar note clipped by an ECC83 at 48 kHz showing folded red alias spikes on the left, and aliased fizz suppression at 1x, 2x, and 4x oversampling on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Tube harmonics above Nyquist (24 kHz) bounce backward into the audible band as out-of-tune metallic fizz!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Clipped 3.5 kHz Note @ 1× (48 kHz, Nyquist = 24 kHz)</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Teal = True Tube Harmonics · Orange = Folded Aliases!</text>
+<rect x="339.67" y="108.00" width="56.33" height="208.00" rx="0" fill="#f3f7fa" stroke="none"/>
+<text x="367.83" y="128.80" text-anchor="middle" font-size="8.8" font-weight="700" fill="#425d72">20–24k</text>
+<path d="M58.00,286.29 L396.00,286.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="290.29" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−60</text>
+<path d="M58.00,241.71 L396.00,241.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="245.71" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−45</text>
+<path d="M58.00,197.14 L396.00,197.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="201.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−30</text>
+<path d="M58.00,152.57 L396.00,152.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="156.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−15</text>
+<path d="M58.00,108.00 L396.00,108.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="112.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M128.42,108.00 L128.42,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="128.42" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M198.83,108.00 L198.83,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="198.83" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M269.25,108.00 L269.25,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="269.25" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M339.67,108.00 L339.67,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="339.67" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M396.00,108.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="396.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">24</text>
+<path d="M58.00,108.00 L396.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M396.00,108.00 L396.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="227.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Audible Frequency (kHz)  ·  Level (dBc)</text>
+<path d="M107.29,316.00 L107.29,108.00" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="107.29" cy="108.00" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="107.29" y="102.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H1</text>
+<path d="M156.58,316.00 L156.58,145.61" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="156.58" cy="145.61" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="156.58" y="139.61" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H2</text>
+<path d="M205.88,316.00 L205.88,156.58" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="205.88" cy="156.58" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="205.88" y="150.58" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H3</text>
+<path d="M255.17,316.00 L255.17,169.87" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="255.17" cy="169.87" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="255.17" y="163.87" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H4</text>
+<path d="M304.46,316.00 L304.46,199.08" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="304.46" cy="199.08" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<path d="M353.75,316.00 L353.75,195.18" stroke="#087e83" stroke-width="3.2"/>
+<circle cx="353.75" cy="195.18" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<path d="M388.96,316.00 L388.96,237.02" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="388.96" cy="237.02" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="388.96" y="231.02" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H7↓</text>
+<path d="M339.67,316.00 L339.67,303.59" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="339.67" cy="303.59" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="339.67" y="297.59" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H8↓</text>
+<path d="M290.38,316.00 L290.38,238.29" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="290.38" cy="238.29" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="290.38" y="232.29" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H9↓</text>
+<path d="M241.08,316.00 L241.08,226.34" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="241.08" cy="226.34" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="241.08" y="220.34" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H10↓</text>
+<path d="M191.79,316.00 L191.79,264.32" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="191.79" cy="264.32" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<path d="M142.50,316.00 L142.50,239.87" stroke="#b65324" stroke-width="2.6"/>
+<circle cx="142.50" cy="239.87" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="229.82" y="143.66" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Inharmonic folded fizz!</text>
+<text x="442.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Audible Aliasing Fizz vs. Oversampling Rate</text>
+<text x="442.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Higher SPICE .TRAN sample rate pushes Nyquist way out!</text>
+<text x="442.00" y="140.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">1× Native (48 kHz)  ·  Nyquist = 24 kHz</text>
+<rect x="442" y="148" width="199.0" height="20" rx="4" fill="#b65324" stroke="none"/>
+<text x="649.04" y="162.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-27.5 dBc  (Audible fizz on high bends)</text>
+<text x="442.00" y="198.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">2× Hi-Res (96 kHz)  ·  Nyquist = 48 kHz</text>
+<rect x="442" y="206" width="117.7" height="20" rx="4" fill="#4d5e91" stroke="none"/>
+<text x="567.69" y="220.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-51.0 dBc  (−23.5 dB cleaner (Studio default))</text>
+<text x="442.00" y="256.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">4× Ultra (192 kHz)  ·  Nyquist = 96 kHz</text>
+<rect x="442" y="264" width="38.1" height="20" rx="4" fill="#087e83" stroke="none"/>
+<text x="488.08" y="278.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-74.0 dBc  (−46.5 dB (Virtually alias-free!))</text>
+<rect x="442" y="310" width="334" height="48" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="609.00" y="328.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Real-Time Performance in TubeAudioStudio:</text>
+<text x="609.00" y="345.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#17324d">Even 4× Ultra (192,000 SPICE steps/s!) uses only 35.8% CPU!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

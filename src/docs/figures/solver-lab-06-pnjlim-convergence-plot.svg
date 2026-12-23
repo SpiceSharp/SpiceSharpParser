@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 6: Why naive Newton explodes on diodes — and how pnjlim saves it</title>
+<desc id="description">Iteration count and voltage trajectory comparing undamped Newton shooting to +5 V (10^64 A overflow / 150+ crawl steps) versus SPICE pnjlim logarithmic damping converging in 5 steps.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 6: Why naive Newton explodes on diodes — and how pnjlim saves it</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">From Vd = 0 V, an undamped tangent shoots straight to +5.0 V (exp(5/0.026) ≈ 10⁸³ A!) — pnjlim tames it to 5 steps!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Diode Voltage Guess V_d vs. Iteration #</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">5 V + 1 kΩ + Silicon Diode (true answer = 0.659 V)</text>
+<path d="M58.00,316.00 L402.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,259.78 L402.00,259.78" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="263.78" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M58.00,203.57 L402.00,203.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="207.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,147.35 L402.00,147.35" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="151.35" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1.5</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M126.80,108.00 L126.80,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="126.80" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M195.60,108.00 L195.60,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="195.60" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M264.40,108.00 L264.40,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="264.40" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M333.20,108.00 L333.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="333.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M402.00,108.00 L402.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="402.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M58.00,108.00 L402.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L402.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M402.00,108.00 L402.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="230.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Newton Iteration #  ·  Diode Voltage Guess V_d (V)</text>
+<polyline points="58.00,316.00 71.76,111.37 85.52,111.37 99.28,111.37 113.04,111.37 126.80,111.37 140.56,111.37 154.32,111.37 168.08,111.37 181.84,111.37 195.60,111.37 209.36,111.37 223.12,111.37 236.88,111.37 250.64,111.37 264.40,111.37 278.16,111.37 291.92,111.37 305.68,111.37 319.44,111.37 333.20,111.37 346.96,111.37 360.72,111.37 374.48,111.37 388.24,111.37 402.00,111.37" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="58.00,316.00 71.76,300.70 85.52,285.46 99.28,270.31 113.04,255.24 126.80,241.36 140.56,235.51 154.32,237.24 168.08,238.02 181.84,238.14 195.60,238.14 209.36,238.14 223.12,238.14 236.88,238.14 250.64,238.14 264.40,238.14 278.16,238.14 291.92,238.14 305.68,238.14 319.44,238.14 333.20,238.14 346.96,238.14 360.72,238.14 374.48,238.14 388.24,238.14 402.00,238.14" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="126.80" cy="241.36" r="4.80" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="85.52" y="127.11" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Undamped shoots to 5.0 V (10⁸³ A!)</text>
+<text x="143.31" y="259.78" text-anchor="start" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">pnjlim: Converged in 5 steps (0.659 V)!</text>
+<text x="442.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. SpiceSharp's Dual Convergence Check</text>
+<text x="442.00" y="99.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Both voltage step AND predicted current must agree!</text>
+<rect x="442" y="118" width="334" height="72" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="609.00" y="139.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#087e83">Check 1: Node Voltage Tolerance</text>
+<text x="609.00" y="159.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">|v[k] − v[k−1]|  ≤  Reltol · max(|v[k]|, |v[k−1]|) + Vntol</text>
+<text x="609.00" y="177.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">Defaults:  Reltol = 1e−3 (0.1%),   Vntol = 1 µV</text>
+<rect x="442" y="202" width="334" height="74" rx="7" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="609.00" y="223.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#4d5e91">Check 2: IConvergenceBehavior Current Hat Check</text>
+<text x="609.00" y="243.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">|I_tangent(v[k]) − I_true(v[k])|  ≤  Reltol · |I| + Abstol</text>
+<text x="609.00" y="261.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">Catches steep exponential errors even when Δv looks tiny!</text>
+<rect x="442" y="288" width="334" height="66" rx="7" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="609.00" y="308.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65324">How pnjlim Works Above V_crit (~0.61 V):</text>
+<text x="609.00" y="326.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">V_limited  =  V_old  +  V_t · ln(1 + (V_raw − V_old) / V_t)</text>
+<text x="609.00" y="343.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">Turns a reckless +4.3 V leap into a safe +0.14 V step!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

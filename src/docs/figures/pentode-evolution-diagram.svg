@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="452" viewBox="0 0 800 452" role="img" aria-labelledby="title description">
+<title id="title">Why engineers invented the pentode (3-step evolution)</title>
+<desc id="description">Three side-by-side glass-tube diagrams showing how adding the screen grid G2 and suppressor grid G3 solves triode Miller feedback and tetrode secondary-emission kinks.</desc>
+<rect width="800" height="452" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why engineers invented the pentode (3-step evolution)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Each extra mesh inside the glass solves one real-world problem — and explains why a 5-part pentode has 4 SPICE pins</text>
+<rect x="26" y="72" width="236" height="314" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="144.00" y="95.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">1. Triode (3 parts)</text>
+<text x="144.00" y="112.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#425d72">P · G · K</text>
+<rect x="74" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="108" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="144.00" y="147.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="white">P (Plate)</text>
+<rect x="110" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="144.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<line x1="106" y1="216" x2="182" y2="216" stroke="#b65324" stroke-width="3.6" stroke-dasharray="9 6"/>
+<text x="188.00" y="220.00" text-anchor="start" font-size="10.5" font-weight="700" fill="#b65324">G</text>
+<path d="M126.00,248.00 L126.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="126,155 131.00,164.00 121.00,164.00" fill="#087e83"/>
+<path d="M144.00,248.00 L144.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="144,155 149.00,164.00 139.00,164.00" fill="#087e83"/>
+<path d="M162.00,248.00 L162.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="162,155 167.00,164.00 157.00,164.00" fill="#087e83"/>
+<path d="M100.00,148.00 L100.00,203.00" stroke="#b65324" stroke-width="1.6"/>
+<polygon points="100,212 95.00,203.00 105.00,203.00" fill="#b65324"/>
+<text x="96.00" y="184.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#b65324">CGP</text>
+<rect x="40" y="294" width="208" height="22" rx="11" fill="#e7eff4" stroke="none"/>
+<text x="144.00" y="309.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#17324d">Problem: Plate fights itself!</text>
+<text x="144.00" y="336.00" text-anchor="middle" font-size="10.2" font-weight="400" fill="#17324d">• Plate swings down as current rises</text>
+<text x="144.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• High CGP blurs treble (Miller effect)</text>
+<path d="M264.00,224.00 L271.00,224.00" stroke="#b65324" stroke-width="2.4"/>
+<polygon points="280,224 271.00,229.00 271.00,219.00" fill="#b65324"/>
+<rect x="282" y="72" width="236" height="314" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="400.00" y="95.00" text-anchor="middle" font-size="14" font-weight="700" fill="#b65324">2. Tetrode (4 parts)</text>
+<text x="400.00" y="112.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#425d72">P · G2 · G1 · K</text>
+<rect x="330" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="364" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="400.00" y="147.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="white">P (Plate)</text>
+<rect x="366" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="400.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<line x1="362" y1="224" x2="438" y2="224" stroke="#b65324" stroke-width="3.4" stroke-dasharray="9 6"/>
+<text x="442.00" y="228.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#b65324">G1</text>
+<line x1="362" y1="190" x2="438" y2="190" stroke="#087e83" stroke-width="3.4" stroke-dasharray="9 6"/>
+<text x="442.00" y="194.00" text-anchor="start" font-size="9.8" font-weight="700" fill="#087e83">G2</text>
+<path d="M384.00,248.00 L384.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="384,155 389.00,164.00 379.00,164.00" fill="#087e83"/>
+<path d="M416.00,248.00 L416.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="416,155 421.00,164.00 411.00,164.00" fill="#087e83"/>
+<path d="M400.00,152.00 L400.00,176.00" stroke="#b65324" stroke-width="2.2"/>
+<polygon points="400,185 395.00,176.00 405.00,176.00" fill="#b65324"/>
+<text x="400.00" y="173.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">splash!</text>
+<rect x="296" y="294" width="208" height="22" rx="11" fill="#fdf2ec" stroke="none"/>
+<text x="400.00" y="309.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#b65324">Catch: Splash-back kink!</text>
+<text x="400.00" y="336.00" text-anchor="middle" font-size="10.2" font-weight="400" fill="#17324d">• Steady G2 shields K → flat curves!</text>
+<text x="400.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• Electrons bounce off P back to G2!</text>
+<path d="M520.00,224.00 L527.00,224.00" stroke="#b65324" stroke-width="2.4"/>
+<polygon points="536,224 527.00,229.00 527.00,219.00" fill="#b65324"/>
+<rect x="538" y="72" width="236" height="314" rx="10" fill="#edf6f7" stroke="#8ec5ca"/>
+<text x="656.00" y="95.00" text-anchor="middle" font-size="14" font-weight="700" fill="#087e83">3. Pentode (5 parts)</text>
+<text x="656.00" y="112.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#425d72">P · G3 · G2 · G1 · K</text>
+<rect x="586" y="122" width="140" height="162" rx="64" fill="white" stroke="#9bb2c0" stroke-width="2"/>
+<rect x="620" y="138" width="72" height="12" rx="3" fill="#17324d" stroke="none"/>
+<text x="656.00" y="147.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="white">P (Plate)</text>
+<rect x="622" y="252" width="68" height="13" rx="4" fill="#b65324" stroke="none"/>
+<text x="656.00" y="262.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="white">K (hot 0 V)</text>
+<line x1="618" y1="228" x2="694" y2="228" stroke="#b65324" stroke-width="3.2" stroke-dasharray="9 6"/>
+<text x="698.00" y="232.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324">G1</text>
+<line x1="618" y1="200" x2="694" y2="200" stroke="#087e83" stroke-width="3.2" stroke-dasharray="9 6"/>
+<text x="698.00" y="204.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#087e83">G2</text>
+<line x1="618" y1="173" x2="694" y2="173" stroke="#4d5e91" stroke-width="3.0" stroke-dasharray="12 8"/>
+<text x="698.00" y="177.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#4d5e91">G3</text>
+<polyline points="618,173 602,173 602,258 622,258" fill="none" stroke="#4d5e91" stroke-width="1.8"/>
+<path d="M633.00,248.00 L633.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="633,155 638.00,164.00 628.00,164.00" fill="#087e83"/>
+<path d="M679.00,248.00 L679.00,164.00" stroke="#087e83" stroke-width="1.7"/>
+<polygon points="679,155 684.00,164.00 674.00,164.00" fill="#087e83"/>
+<path d="M656.00,170.00 L656.00,162.00" stroke="#4d5e91" stroke-width="2.0"/>
+<polygon points="656,153 661.00,162.00 651.00,162.00" fill="#4d5e91"/>
+<text x="656.00" y="165.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">bounce!</text>
+<rect x="552" y="294" width="208" height="22" rx="11" fill="#edf6f7" stroke="none"/>
+<text x="656.00" y="309.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Fixed: Clean knee &amp; power!</text>
+<text x="656.00" y="336.00" text-anchor="middle" font-size="10.2" font-weight="400" fill="#17324d">• G3 (at 0 V) bounces splash back to P</text>
+<text x="656.00" y="355.00" text-anchor="middle" font-size="10.0" font-weight="400" fill="#425d72">• High power + tiny CGP (0.5–1.2 pF)</text>
+<rect x="26" y="400" width="748" height="36" rx="7" fill="#fdf2ec" stroke="#eccbb9"/>
+<text x="400.00" y="415.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#b65324">Why does a 5-electrode pentode only have 4 pins (P, G2, G1, K) in SpiceSharpParser?</text>
+<text x="400.00" y="430.00" text-anchor="middle" font-size="10.8" font-weight="400" fill="#17324d">Because the 5th electrode (Suppressor G3, or beam-forming plates in 6L6GC/6V6GT/KT88) is permanently wired to K inside the tube!</text>
+</g>
+</svg>

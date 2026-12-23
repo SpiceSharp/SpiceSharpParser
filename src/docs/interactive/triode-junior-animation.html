@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Triodes Work — Animated Junior Lab (SpiceSharpParser)</title>
+<style>
+  :root {
+    --ink: #17324d;
+    --muted: #425d72;
+    --grid: #dce6ec;
+    --teal: #087e83;
+    --teal-soft: #edf6f7;
+    --orange: #b65324;
+    --orange-soft: #fdf2ec;
+    --indigo: #4d5e91;
+    --indigo-soft: #eef0f8;
+    --warn: #fff4e5;
+    --bg: #f6f9fb;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.55rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .story-lbl { font-weight: 700; font-size: 0.9rem; margin-right: 4px; }
+  .btn {
+    cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink);
+    padding: 6px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note {
+    background: var(--teal-soft); border-left: 4px solid var(--teal);
+    padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .grp-lbl { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .chip {
+    cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink);
+    padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .mode-btn {
+    cursor: pointer; border: 1px solid #c5d6e0; background: var(--card); color: var(--ink);
+    padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+  }
+  .mode-btn.active[data-mode="gain"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .mode-btn.active[data-mode="follower"] { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .mode-btn.active[data-mode="tracer"] { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .main-grid {
+    display: grid; grid-template-columns: 430px 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 1rem; color: var(--ink); }
+  .card-sub { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .toggle-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .toggle-pill {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+    border: 1px solid var(--grid); background: #f8fbfd;
+  }
+  .toggle-pill input { transform: scale(1.15); cursor: pointer; }
+
+  .meters {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .meter {
+    background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px;
+  }
+  .meter-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.73rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.warn { background: var(--orange-soft); border-color: #e7bfa9; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin-top: 6px;
+  }
+  @media (max-width: 640px) { .sliders-grid { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.74rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; margin: 2px 0; }
+
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
+  pre {
+    margin: 5px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6;
+    border-radius: 8px; font-size: 0.77rem; overflow-x: auto; line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>How Triodes Work — Animated Junior Lab</h1>
+      <p>Watch live electrons bounce off cutoff, flow cleanly in Class A, get captured by a positive grid, and see Gain Stage vs. Cathode Follower + Miller capacitance live.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="pentode-junior-animation.html">Pentode Animation →</a>
+      <a class="pill pill-orange" href="koren-junior-playground.html">Koren Knob Playground →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <span class="story-lbl">Guided Stories:</span>
+      <button class="btn active" data-story="gain">1. Class A Gain (ECC83, 59×)</button>
+      <button class="btn" data-story="cutoff">2. Cutoff (Shut the Faucet!)</button>
+      <button class="btn warn-btn" data-story="overdrive">3. Positive Grid (+1 V Diode!)</button>
+      <button class="btn" data-story="follower">4. Cathode Follower (12BH7A)</button>
+      <button class="btn" data-story="power300b">5. Power Triode (300B SET)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Class A Gain Stage:</strong> Watch the live audio wave gently wiggle <strong>Grid G</strong> by <strong>±0.5 V</strong> around −1.5 V. Electrons pulse cleanly from <strong>K</strong> to <strong>P</strong>, zero electrons touch <strong>G</strong> (<code>Ig = 0</code>), and the Plate swings by <strong>~59 Vpp upside down</strong>!
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="group" id="tubeBar">
+      <span class="grp-lbl">Triode:</span>
+    </div>
+    <div class="group">
+      <span class="grp-lbl">Circuit Mode:</span>
+      <button class="mode-btn active" data-mode="gain">Gain Stage (out = P)</button>
+      <button class="mode-btn" data-mode="follower">Cathode Follower (out = K)</button>
+      <button class="mode-btn" data-mode="tracer">Curve Tracer (direct Vp, Vg)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left column: Live Animated Glass Triode -->
+    <div class="card">
+      <h2>Live Electron Flow Inside the Glass Triode</h2>
+      <p class="card-sub">Teal = plate stream (Ip) · Orange = positive-grid diode current (Ig) · Slate = blocked in cutoff</p>
+      <canvas id="cvTube" width="400" height="430"></canvas>
+
+      <div class="toggle-bar">
+        <label class="toggle-pill">
+          <input type="checkbox" id="chkWave" checked>
+          Animate live audio wave on Grid G
+        </label>
+        <label class="toggle-pill">
+          <input type="checkbox" id="chkMiller" checked>
+          Show Miller CGP arc
+        </label>
+      </div>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Plate Current Ip</div>
+          <div class="meter-val" id="mIp">0.78 mA</div>
+          <div class="meter-sub" id="mVout">Vout = 172.3 V</div>
+        </div>
+        <div class="meter" id="boxIg">
+          <div class="meter-lbl">Grid Current Ig</div>
+          <div class="meter-val" id="mIg">0.0 µA</div>
+          <div class="meter-sub" id="mIgHint">Zero when Vgk ≤ 0 (high Z!)</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Golden Triangle (μ = gm·rp)</div>
+          <div class="meter-val" id="mMu">μ = 100.5</div>
+          <div class="meter-sub" id="mGmRp">gm = 1.64 mS · rp = 61 kΩ</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Miller Input Cap (Cin)</div>
+          <div class="meter-val" id="mCin">97 pF</div>
+          <div class="meter-sub" id="mCgpSub">Bare CGP = 1.6 pF × (1 + 59)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Live Curves + Controls + Code -->
+    <div class="right-col">
+      <div class="card">
+        <h2 id="plotTitle">Plate Curves, DC Load Line &amp; Operating Point</h2>
+        <p class="card-sub" id="plotSub">Orange dot slides along the straight Ohm's-law resistor line as the grid wiggles</p>
+        <canvas id="cvCurves" width="760" height="295"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Voltages &amp; Circuit Controls</h2>
+        <div class="sliders-grid">
+          <div>
+            <div class="ctrl-top"><span id="nameV1">Supply B+ (V)</span><span id="lblV1">250 V</span></div>
+            <div class="ctrl-hint" id="hintV1">Power supply feeding plate resistor Rp</div>
+            <input type="range" id="slV1" min="40" max="420" step="5" value="250">
+          </div>
+          <div>
+            <div class="ctrl-top"><span id="nameR">Plate Resistor Rp (kΩ)</span><span id="lblR">100 kΩ</span></div>
+            <div class="ctrl-hint" id="hintR">Converts plate current into output voltage</div>
+            <input type="range" id="slR" min="1" max="250" step="1" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span id="nameVg">Grid Voltage Vg (V)</span><span id="lblVg">−1.50 V</span></div>
+            <div class="ctrl-hint" id="hintVg">Drag negative for cutoff, positive for grid diode!</div>
+            <input type="range" id="slVg" min="-5" max="1.5" step="0.1" value="-1.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Audio Drive (±V)</span><span id="lblDrive">0.50 V</span></div>
+            <div class="ctrl-hint">Used when "Animate live audio wave" is checked</div>
+            <input type="range" id="slDrive" min="0.05" max="30" step="0.05" value="0.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Run This Exact Triode Circuit in SpiceSharpParser</h2>
+        <div class="code-grid">
+          <div>
+            <strong style="font-size:0.8rem; color:var(--muted);">SPICE netlist</strong>
+            <pre id="codeSpice"></pre>
+          </div>
+          <div>
+            <strong style="font-size:0.8rem; color:var(--muted);">C# API</strong>
+            <pre id="codeCsharp"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TUBES = {
+  ECC83:  { mu:105.6, ex:1.356, kg1:1381, kp:665,  kvb:3288, vct:0.421, ig1:500e-6, cgk:1.6, cgp:1.6,  bplus:250, rp:100, rk:47,  vg:-1.5, vinCf:100, drive:0.5,  vmax:300, imax:3.5,  vgSteps:[0,-0.5,-1,-1.5,-2,-2.5,-3], vgMin:-5,   vgMax:1.5, dMax:2.5, csharp:'AddEcc83' },
+  ECC81:  { mu:95.0,  ex:1.66,  kg1:720,  kp:143,  kvb:266,  vct:0.97,  ig1:500e-6, cgk:2.2, cgp:1.5,  bplus:250, rp:22,  rk:22,  vg:-2.0, vinCf:100, drive:0.6,  vmax:320, imax:18,   vgSteps:[0,-1,-2,-3,-4,-5],          vgMin:-7,   vgMax:1.5, dMax:3.5, csharp:'AddEcc81' },
+  ECC88:  { mu:43.8,  ex:1.15,  kg1:115,  kp:124,  kvb:1500, vct:-0.27, ig1:800e-6, cgk:3.3, cgp:1.4,  bplus:180, rp:6.8, rk:10,  vg:-1.5, vinCf:80,  drive:0.6,  vmax:220, imax:30,   vgSteps:[0,-0.5,-1,-1.5,-2,-3,-4],   vgMin:-6,   vgMax:1.5, dMax:3.0, csharp:'AddEcc88' },
+  '6SN7GT':{mu:21.2,  ex:1.29,  kg1:1345, kp:160,  kvb:100,  vct:0.12,  ig1:600e-6, cgk:3.0, cgp:4.0,  bplus:300, rp:22,  rk:18,  vg:-6.0, vinCf:110, drive:2.5,  vmax:350, imax:22,   vgSteps:[0,-2,-4,-6,-8,-10,-12],     vgMin:-18,  vgMax:2.0, dMax:8.0, csharp:'Add6Sn7Gt' },
+  ECC82:  { mu:20.5,  ex:1.20,  kg1:1075, kp:84.6, kvb:100,  vct:-0.29, ig1:500e-6, cgk:1.6, cgp:1.5,  bplus:300, rp:22,  rk:18,  vg:-7.0, vinCf:110, drive:3.0,  vmax:350, imax:22,   vgSteps:[0,-2,-4,-6,-8,-10,-12],     vgMin:-20,  vgMax:2.0, dMax:9.0, csharp:'AddEcc82' },
+  '12BH7A':{mu:20.2,  ex:1.70,  kg1:2500, kp:80,   kvb:300,  vct:2.2,   ig1:650e-6, cgk:3.2, cgp:2.6,  bplus:250, rp:15,  rk:18,  vg:-8.0, vinCf:100, drive:3.0,  vmax:340, imax:26,   vgSteps:[0,-3,-6,-9,-12,-15],        vgMin:-22,  vgMax:2.0, dMax:10,  csharp:'Add12Bh7A' },
+  '300B': { mu:4.07,  ex:1.23,  kg1:573,  kp:43.5, kvb:4000, vct:-6.0,  ig1:1000e-6,cgk:9.0, cgp:15.0, bplus:360, rp:3.0, rk:4.0, vg:-55,  vinCf:120, drive:20,   vmax:450, imax:160,  vgSteps:[0,-20,-40,-60,-80,-100],    vgMin:-110, vgMax:4.0, dMax:45,  csharp:'Add300B' },
+};
+
+const $ = id => document.getElementById(id);
+let st = {
+  tube: 'ECC83',
+  mode: 'gain', // 'gain' | 'follower' | 'tracer'
+  v1: 250,      // B+ in gain/follower, direct Vp in tracer
+  rKohm: 100,   // Rp in gain, Rk in follower
+  vg: -1.5,     // Vg in gain/tracer, Vin (DC grid) in follower
+  drive: 0.5,
+  waveOn: true,
+  showMiller: true,
+  phase: 0,
+};
+
+function softplus(x) {
+  return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0);
+}
+
+function evalTriode(vpk, vgk, tubeName) {
+  const t = TUBES[tubeName];
+  const x = t.kp * (1 / t.mu + (vgk + t.vct) / Math.sqrt(t.kvb + vpk * vpk));
+  const sp = softplus(x);
+  const e1 = Math.max(vpk, 0) * sp / t.kp;
+  const ip = (2 / t.kg1) * Math.pow(Math.max(e1, 0), t.ex);
+  const ig = vgk > 0 ? t.ig1 * Math.pow(vgk, 1.5) : 0;
+  return { x, sp, e1, ip, ig };
+}
+
+function solveGainStageVp(vg, bplus, rpKohm, tubeName) {
+  let lo = 0, hi = bplus;
+  const rOhms = rpKohm * 1000;
+  for (let i = 0; i < 40; i++) {
+    const mid = 0.5 * (lo + hi);
+    const ip = evalTriode(mid, vg, tubeName).ip;
+    if (mid + ip * rOhms > bplus) hi = mid; else lo = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function solveFollowerVk(vin, bplus, rkKohm, tubeName) {
+  let lo = 0, hi = bplus;
+  const rOhms = rkKohm * 1000;
+  for (let i = 0; i < 40; i++) {
+    const vk = 0.5 * (lo + hi);
+    const res = evalTriode(bplus - vk, vin - vk, tubeName);
+    if ((res.ip + res.ig) * rOhms > vk) lo = vk; else hi = vk;
+  }
+  return 0.5 * (lo + hi);
+}
+
+// ---- Live Electron Particles ----
+const particles = [];
+function initParticles() {
+  particles.length = 0;
+  for (let i = 0; i < 115; i++) {
+    particles.push({
+      x: 132 + Math.random() * 136,
+      y: 356 - Math.random() * 270,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -(2.0 + Math.random() * 1.3),
+      state: 'normal', // 'normal' | 'gridHit' | 'bounced'
+    });
+  }
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawTubeAnim(vpNode, vgNode, vkNode, res, avAbs, cinPf) {
+  const { ctx, w, h } = setupCanvas($('cvTube'));
+  const sx = w / 400, sy = h / 430;
+  ctx.save();
+  ctx.scale(sx, sy);
+
+  const t = TUBES[st.tube];
+  const vpk = vpNode - vkNode;
+  const vgk = vgNode - vkNode;
+  const yP = 86, yG = 264, yK = 354, cx = 200;
+
+  // Glass bulb
+  ctx.fillStyle = '#fafdff';
+  ctx.strokeStyle = '#9bb2c0';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(78, 36, 244, 354, 112);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cathode thermal glow
+  const grd = ctx.createRadialGradient(cx, yK, 8, cx, yK, 66);
+  grd.addColorStop(0, 'rgba(235, 115, 45, 0.35)');
+  grd.addColorStop(1, 'rgba(235, 115, 45, 0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(100, yK - 58, 200, 76);
+
+  // Electric field halo around Grid G (orange barrier when negative, teal attract when positive!)
+  const haloAlpha = Math.min(0.45, Math.abs(vgk) / (st.tube === '300B' ? 80 : 6));
+  ctx.fillStyle = vgk > 0
+    ? `rgba(8, 126, 131, ${0.15 + haloAlpha * 0.4})`
+    : `rgba(182, 83, 36, ${0.08 + haloAlpha * 0.55})`;
+  ctx.beginPath();
+  ctx.roundRect(114, yG - 15, 172, 30, 15);
+  ctx.fill();
+
+  // Optional Miller CGP feedback arc between Plate P and Grid G
+  if (st.showMiller) {
+    const millerStrong = st.mode === 'gain' && avAbs > 4;
+    ctx.strokeStyle = millerStrong ? 'rgba(182, 83, 36, 0.72)' : 'rgba(125, 153, 170, 0.45)';
+    ctx.lineWidth = millerStrong ? 2.4 : 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(278, yP + 6);
+    ctx.quadraticCurveTo(356, (yP + yG) / 2, 278, yG - 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = millerStrong ? '#b65324' : '#5c869c';
+    ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Miller CGP', 322, 166);
+    ctx.fillText(`Cin ≈ ${cinPf.toFixed(0)} pF`, 322, 180);
+  }
+
+  // External leads (P top, G left, K bottom)
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx, yP - 10); ctx.lineTo(cx, 16); ctx.stroke();
+  ctx.strokeStyle = vgk > 0 ? '#087e83' : '#b65324'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(122, yG); ctx.lineTo(14, yG); ctx.stroke();
+
+  // Plate P
+  ctx.fillStyle = '#17324d';
+  ctx.beginPath(); ctx.roundRect(122, yP - 10, 156, 20, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Plate P  (${vpNode.toFixed(0)} V)`, cx, yP + 4);
+
+  // Control Grid G (sits close to K!)
+  ctx.strokeStyle = vgk > 0 ? '#087e83' : '#b65324';
+  ctx.lineWidth = 4.2; ctx.setLineDash([12, 9]);
+  ctx.beginPath(); ctx.moveTo(122, yG); ctx.lineTo(278, yG); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = vgk > 0 ? '#087e83' : '#b65324';
+  ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`G (${vgk >= 0 ? '+' : '−'}${Math.abs(vgk).toFixed(1)} V)`, 10, yG - 8);
+
+  // Cathode K
+  ctx.fillStyle = '#b65324';
+  ctx.beginPath(); ctx.roundRect(130, yK - 10, 140, 20, 6); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Cathode K (${vkNode.toFixed(0)} V)`, cx, yK + 4);
+
+  // Particle simulation driven by real Koren Ip & Ig!
+  const ipMa = res.ip * 1000;
+  const igMa = res.ig * 1000;
+  const passCount = Math.min(particles.length, Math.round(ipMa / t.imax * particles.length * 1.45));
+  const cutoffMode = ipMa < t.imax * 0.025;
+  const gridShare = (ipMa + igMa) > 1e-4 ? igMa / (ipMa + igMa) : 0;
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    const shouldPass = i < passCount;
+    const showBlocked = !shouldPass && i < Math.min(particles.length, passCount + 26);
+
+    if (p.state === 'gridHit') {
+      p.y += (yG - p.y) * 0.25;
+      p.x -= 3.8;
+      if (p.x < 18) {
+        p.x = 136 + Math.random() * 128;
+        p.y = yK - 10;
+        p.state = 'normal';
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.3, 0, 2 * Math.PI);
+      ctx.fillStyle = '#e0601e'; ctx.fill();
+      continue;
+    }
+
+    if (shouldPass) {
+      p.y += p.vy * (p.y < yG ? 1.35 : 0.9);
+      p.x += p.vx;
+      if (p.x < 126) p.x = 126;
+      if (p.x > 274) p.x = 274;
+      // Positive grid diode capture!
+      if (vgk > 0.02 && Math.abs(p.y - yG) < 5 && Math.random() < Math.min(0.45, gridShare * 3.5 + 0.08)) {
+        p.state = 'gridHit';
+      }
+      if (p.y <= yP + 12) {
+        p.y = yK - 10;
+        p.x = 136 + Math.random() * 128;
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.0, 0, 2 * Math.PI);
+      ctx.fillStyle = '#087e83'; ctx.fill();
+    } else if (showBlocked) {
+      // Blocked electron bounces right beneath Grid G back down to Cathode K!
+      if (p.state !== 'bounced') {
+        p.y -= 1.5;
+        if (p.y <= yG + 16) p.state = 'bounced';
+      } else {
+        p.y += 1.6;
+        if (p.y >= yK - 10) {
+          p.y = yK - 10;
+          p.x = 136 + Math.random() * 128;
+          p.state = 'normal';
+        }
+      }
+      if (p.y < yG + 10) p.y = yK - 12;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 2 * Math.PI);
+      ctx.fillStyle = '#7d99aa'; ctx.fill();
+    }
+  }
+
+  // Top & left current readouts
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Ip = ${ipMa < 10 ? ipMa.toFixed(2) : ipMa.toFixed(1)} mA ↑`, cx + 10, 27);
+  if (igMa > 0.001) {
+    ctx.fillStyle = '#b65324';
+    ctx.fillText(`← Ig = ${(igMa * 1000).toFixed(0)} µA!`, 10, yG + 17);
+  } else {
+    ctx.fillStyle = '#5c869c';
+    ctx.fillText('Ig = 0 (no load!)', 10, yG + 17);
+  }
+
+  // Bottom status bar
+  let msg = 'Class A Sweet Spot: Smooth voltage control, zero grid current!';
+  let bg = '#edf6f7', fg = '#087e83';
+  if (cutoffMode) {
+    msg = 'CUTOFF: Negative grid repels electrons back down to K!';
+    bg = '#eef3f7'; fg = '#425d72';
+  } else if (vgk > 0.02) {
+    msg = 'OVERDRIVE (Vgk > 0): Grid steals electrons like a small diode!';
+    bg = '#fdf2ec'; fg = '#b65324';
+  } else if (st.mode === 'follower') {
+    msg = 'CATHODE FOLLOWER: Output on K tracks Grid right-side-up (+0.9×)!';
+    bg = '#fff4e5'; fg = '#b65324';
+  }
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(14, 400, 372, 24, 6); ctx.fill();
+  ctx.fillStyle = fg; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(msg, 200, 416);
+
+  ctx.restore();
+}
+
+function drawRightChart(vpNode, vgNode, vkNode, curRes) {
+  const { ctx, w, h } = setupCanvas($('cvCurves'));
+  const t = TUBES[st.tube];
+  const pad = { l: 50, r: 22, t: 18, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  if (st.mode === 'follower') {
+    // Plot Vout (Cathode Vk) vs Vin (Grid) transfer curve!
+    const vmax = st.v1;
+    const fx = v => pad.l + pw * (v / vmax);
+    const fy = v => pad.t + ph * (1 - v / vmax);
+    ctx.font = '11px -apple-system, Arial, sans-serif';
+    for (let k = 0; k <= 4; k++) {
+      const y = pad.t + ph * k / 4;
+      ctx.strokeStyle = k === 4 ? '#425d72' : '#e2ebf0';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.textAlign = 'right';
+      ctx.fillText((vmax * (1 - k / 4)).toFixed(0), pad.l - 7, y + 4);
+      const x = pad.l + pw * k / 4;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText((vmax * k / 4).toFixed(0), x, pad.t + ph + 16);
+    }
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText('Input Grid Voltage Vin (V)  ·  Vertical: Output Cathode Vk (V)', pad.l + pw / 2, h - 4);
+
+    // 1:1 dashed ideal line
+    ctx.beginPath(); ctx.setLineDash([5, 4]);
+    ctx.moveTo(fx(0), fy(0)); ctx.lineTo(fx(vmax), fy(vmax));
+    ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.setLineDash([]);
+
+    // Actual Follower transfer curve
+    ctx.beginPath();
+    for (let s = 0; s <= 100; s++) {
+      const vin = vmax * 0.88 * s / 100;
+      const vk = solveFollowerVk(vin, st.v1, st.rKohm, st.tube);
+      if (s === 0) ctx.moveTo(fx(vin), fy(vk)); else ctx.lineTo(fx(vin), fy(vk));
+    }
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 3.0; ctx.stroke();
+
+    // Moving dot
+    ctx.beginPath(); ctx.arc(fx(vgNode), fy(vkNode), 6.5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#087e83'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Vin ${vgNode.toFixed(1)} V → Vk ${vkNode.toFixed(1)} V`, fx(vgNode) + 10, fy(vkNode) + 16);
+    return;
+  }
+
+  // Plate curves (Ip vs Vp) for Gain Stage & Curve Tracer
+  const vmax = Math.max(t.vmax, st.v1 * 1.05);
+  const imax = st.mode === 'gain' ? Math.max(t.imax, st.v1 / st.rKohm * 1.15) : t.imax * 1.15;
+  const fx = v => pad.l + pw * (v / vmax);
+  const fy = i => pad.t + ph * (1 - i / imax);
+
+  ctx.font = '11px -apple-system, Arial, sans-serif';
+  for (let k = 0; k <= 4; k++) {
+    const y = pad.t + ph * k / 4;
+    ctx.strokeStyle = k === 4 ? '#425d72' : '#e2ebf0';
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right';
+    const iv = imax * (1 - k / 4);
+    ctx.fillText(iv >= 10 ? iv.toFixed(0) : iv.toFixed(1), pad.l - 7, y + 4);
+  }
+  for (let k = 0; k <= 5; k++) {
+    const x = pad.l + pw * k / 5;
+    ctx.strokeStyle = k === 0 ? '#425d72' : '#e2ebf0';
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText((vmax * k / 5).toFixed(0), x, pad.t + ph + 16);
+  }
+  ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+  ctx.fillText('Plate Voltage Vp (V)  ·  Vertical: Plate Current Ip (mA)', pad.l + pw / 2, h - 4);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+  for (const vg of t.vgSteps) {
+    ctx.beginPath();
+    for (let s = 0; s <= 100; s++) {
+      const vp = vmax * s / 100;
+      const ipMa = evalTriode(vp, vg, st.tube).ip * 1000;
+      if (s === 0) ctx.moveTo(fx(vp), fy(ipMa)); else ctx.lineTo(fx(vp), fy(ipMa));
+    }
+    ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // Active Vg curve
+  ctx.beginPath();
+  for (let s = 0; s <= 100; s++) {
+    const vp = vmax * s / 100;
+    const ipMa = evalTriode(vp, vgNode - vkNode, st.tube).ip * 1000;
+    if (s === 0) ctx.moveTo(fx(vp), fy(ipMa)); else ctx.lineTo(fx(vp), fy(ipMa));
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3.0; ctx.stroke();
+
+  // Straight DC Load Line in Gain Stage mode
+  if (st.mode === 'gain') {
+    ctx.beginPath(); ctx.setLineDash([6, 4]);
+    ctx.moveTo(fx(0), fy(st.v1 / st.rKohm));
+    ctx.lineTo(fx(st.v1), fy(0));
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Glowing Operating Dot
+  const ipMa = curRes.ip * 1000;
+  ctx.beginPath();
+  ctx.arc(fx(vpNode - vkNode), fy(ipMa), 6.5, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b65324'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.textAlign = (vpNode - vkNode) > vmax * 0.65 ? 'right' : 'left';
+  ctx.fillText(`(${(vpNode - vkNode).toFixed(0)} V, ${ipMa < 10 ? ipMa.toFixed(2) : ipMa.toFixed(1)} mA)`,
+               fx(vpNode - vkNode) + ((vpNode - vkNode) > vmax * 0.65 ? -10 : 10), Math.max(pad.t + 16, fy(ipMa) - 10));
+  ctx.restore();
+}
+
+function updateCode() {
+  const t = TUBES[st.tube];
+  if (st.mode === 'gain') {
+    $('codeSpice').textContent =
+`${st.tube} Common-Cathode Gain Stage
+.INCLUDE "standard-analog.lib"
+VB bplus 0 ${st.v1}
+RP bplus p ${st.rKohm}k
+VG g 0 ${st.vg}
+X1 p g 0 ${st.tube}
+.OP
+.SAVE V(p) I(VB)
+.END`;
+    $('codeCsharp').textContent =
+`var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+analog.${t.csharp}(circuit, "X1", "p", "g", "0");`;
+  } else if (st.mode === 'follower') {
+    $('codeSpice').textContent =
+`${st.tube} Cathode Follower Buffer
+.INCLUDE "standard-analog.lib"
+VB bplus 0 ${st.v1}
+VIN g 0 ${st.vg}
+RK k 0 ${st.rKohm}k
+X1 bplus g k ${st.tube}
+.OP
+.SAVE V(k) I(VB)
+.END`;
+    $('codeCsharp').textContent =
+`// Plate tied to B+, output taken from Cathode "k"!
+analog.${t.csharp}(circuit, "X1", "bplus", "g", "k");`;
+  } else {
+    $('codeSpice').textContent =
+`${st.tube} Direct Operating Point Check
+.INCLUDE "standard-analog.lib"
+VP p 0 ${st.v1}
+VG g 0 ${st.vg}
+X1 p g 0 ${st.tube}
+.OP
+.SAVE I(VP) I(VG)
+.END`;
+    $('codeCsharp').textContent =
+`var analog = AnalogSubcircuitLibrary.LoadBuiltIn();
+analog.${t.csharp}(circuit, "X1", "p", "g", "0");`;
+  }
+}
+
+function configureSliders() {
+  const t = TUBES[st.tube];
+  if (st.mode === 'follower') {
+    $('nameV1').textContent = 'Supply B+ (V)';
+    $('hintV1').textContent = 'Plate ties directly to B+ in a follower';
+    $('nameR').textContent = 'Cathode Resistor Rk (kΩ)';
+    $('hintR').textContent = 'Output voltage appears across Rk!';
+    $('slR').min = 1; $('slR').max = 100; $('slR').step = 1;
+    $('nameVg').textContent = 'Input Voltage Vin (V)';
+    $('hintVg').textContent = 'Watch Cathode K follow Vin right-side-up!';
+    $('slVg').min = 10; $('slVg').max = Math.max(150, st.v1 - 40); $('slVg').step = 2;
+    $('slDrive').max = 40; $('slDrive').step = 1;
+    $('plotTitle').textContent = 'Cathode Follower Transfer Curve (Vk vs. Vin)';
+    $('plotSub').textContent = 'Follows the 1:1 diagonal right-side-up (+0.9×) with ~0 Miller capacitance!';
+  } else if (st.mode === 'gain') {
+    $('nameV1').textContent = 'Supply B+ (V)';
+    $('hintV1').textContent = 'Power supply feeding plate resistor Rp';
+    $('nameR').textContent = 'Plate Resistor Rp (kΩ)';
+    $('hintR').textContent = 'Turns plate current into inverted output voltage';
+    $('slR').min = 1; $('slR').max = 250; $('slR').step = st.tube === '300B' ? 0.5 : 1;
+    $('nameVg').textContent = 'Grid Bias Vg (V)';
+    $('hintVg').textContent = 'More negative = cutoff · Positive = grid diode!';
+    $('slVg').min = t.vgMin; $('slVg').max = t.vgMax; $('slVg').step = t.vgMin < -30 ? 0.5 : 0.1;
+    $('slDrive').max = t.dMax; $('slDrive').step = t.dMax > 10 ? 0.5 : 0.05;
+    $('plotTitle').textContent = 'Plate Curves, DC Load Line & Operating Point';
+    $('plotSub').textContent = 'Orange dot slides along the straight Ohm\'s-law resistor line as Vg wiggles';
+  } else {
+    $('nameV1').textContent = 'Direct Plate Voltage Vp (V)';
+    $('hintV1').textContent = 'Fixed voltage straight on Plate P';
+    $('nameR').textContent = 'Load Resistor (unused in tracer)';
+    $('hintR').textContent = 'Direct curve-tracer mode bypasses Rp';
+    $('nameVg').textContent = 'Direct Grid Voltage Vg (V)';
+    $('hintVg').textContent = 'Explore cutoff (−4 V), Class A (−2 V), and overdrive (+1 V)!';
+    $('slVg').min = t.vgMin; $('slVg').max = t.vgMax; $('slVg').step = t.vgMin < -30 ? 0.5 : 0.1;
+    $('slDrive').max = t.dMax; $('slDrive').step = t.dMax > 10 ? 0.5 : 0.05;
+    $('plotTitle').textContent = 'Direct Plate Curves (Curve Tracer Mode)';
+    $('plotSub').textContent = 'Move Vp and Vg freely anywhere on the tube map!';
+  }
+  $('slV1').value = st.v1;
+  $('slR').value = st.rKohm;
+  $('slVg').value = st.vg;
+  $('slDrive').value = st.drive;
+  $('chkWave').checked = st.waveOn;
+  $('chkMiller').checked = st.showMiller;
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === st.mode));
+  updateCode();
+}
+
+function loadTube(name) {
+  const t = TUBES[name];
+  st.tube = name;
+  st.v1 = t.bplus;
+  st.rKohm = st.mode === 'follower' ? t.rk : t.rp;
+  st.vg = st.mode === 'follower' ? t.vinCf : t.vg;
+  st.drive = st.mode === 'follower' ? 20 : t.drive;
+  configureSliders();
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'gain') {
+    st = { ...st, tube: 'ECC83', mode: 'gain', v1: 250, rKohm: 100, vg: -1.5, drive: 0.5, waveOn: true, showMiller: true };
+    $('storyNote').innerHTML = '<strong>Story 1 — Class A Gain Stage (ECC83):</strong> A tiny <strong>±0.5 V</strong> wave on Grid G swings Plate P by <strong>~59 Vpp upside down</strong>! Notice <code>Ig = 0</code> (infinite input resistance) and how 60× gain multiplies bare 1.6 pF <code>CGP</code> into <strong>~97 pF Miller input capacitance</strong>.';
+  } else if (key === 'cutoff') {
+    st = { ...st, tube: 'ECC83', mode: 'tracer', v1: 250, rKohm: 100, vg: -4.0, drive: 0.5, waveOn: false, showMiller: false };
+    $('storyNote').innerHTML = '<strong>Story 2 — Cutoff (Faucet Shut!):</strong> At <code>Vg = −4.0 V</code>, the grid creates a strong negative barrier right above the cathode. Watch the rising electrons stop underneath G and bounce straight back down to K — only <strong>~6.5 µA</strong> slips past!';
+  } else if (key === 'overdrive') {
+    st = { ...st, tube: 'ECC83', mode: 'tracer', v1: 250, rKohm: 100, vg: 1.0, drive: 0.5, waveOn: false, showMiller: false };
+    $('storyNote').innerHTML = '<strong>Story 3 — Positive Grid Overdrive (+1 V):</strong> When <code>Vg &gt; 0</code>, the grid turns positive and starts acting like a small diode! Watch orange electrons get captured right into the grid wire (<strong>Ig = 500 µA</strong>) — that grid current clips loud guitar signals cleanly!';
+  } else if (key === 'follower') {
+    st = { ...st, tube: '12BH7A', mode: 'follower', v1: 250, rKohm: 18, vg: 100, drive: 25, waveOn: true, showMiller: true };
+    $('storyNote').innerHTML = '<strong>Story 4 — Cathode Follower (12BH7A):</strong> Tie Plate straight to B+ and take output from Cathode K! Watch K track Vin right-side-up (<strong>+0.93×</strong>) with super-low output impedance (~300 Ω) — and notice <strong>Miller Cin drops to ~3 pF</strong>!';
+  } else if (key === 'power300b') {
+    st = { ...st, tube: '300B', mode: 'gain', v1: 360, rKohm: 3.0, vg: -55, drive: 20, waveOn: true, showMiller: true };
+    $('storyNote').innerHTML = '<strong>Story 5 — Iconic 300B Power Triode:</strong> Compare 300B against ECC83! Instead of high gain (μ = 100), 300B has low gain (<strong>μ = 3.9</strong>), ultra-low plate resistance (<strong>rp ≈ 700 Ω</strong>), and a dense <strong>~60 mA</strong> river of electrons ready to drive a loudspeaker directly!';
+  }
+  configureSliders();
+}
+
+function renderFrame() {
+  const t = TUBES[st.tube];
+  let curVg = st.vg;
+  if (st.waveOn) {
+    st.phase = (st.phase + 0.045) % (2 * Math.PI);
+    curVg = st.vg + st.drive * Math.sin(st.phase);
+  }
+
+  let vpNode = st.v1, vgNode = curVg, vkNode = 0;
+  if (st.mode === 'gain') {
+    vpNode = solveGainStageVp(curVg, st.v1, st.rKohm, st.tube);
+  } else if (st.mode === 'follower') {
+    vpNode = st.v1;
+    vkNode = solveFollowerVk(curVg, st.v1, st.rKohm, st.tube);
+  }
+
+  const vpk = vpNode - vkNode;
+  const vgk = vgNode - vkNode;
+  const res = evalTriode(vpk, vgk, st.tube);
+  const ipMa = res.ip * 1000;
+  const igUa = res.ig * 1e6;
+
+  // Small-signal gm, rp, mu, gain, Miller Cin
+  const gm = (evalTriode(vpk, vgk + 1e-3, st.tube).ip - evalTriode(vpk, vgk - 1e-3, st.tube).ip) / 2e-3 * 1e3; // mS
+  const gp = (evalTriode(vpk + 1e-2, vgk, st.tube).ip - evalTriode(Math.max(0.1, vpk - 1e-2), vgk, st.tube).ip) / 2e-2;
+  const rpK = gp > 1e-8 ? 1 / gp / 1000 : 999;
+  const lmu = (gm * 1e-3) / Math.max(gp, 1e-9);
+
+  let avAbs = 0;
+  let cinPf = t.cgk + t.cgp;
+  if (st.mode === 'gain') {
+    const rLoadK = st.rKohm;
+    avAbs = lmu * rLoadK / (rpK + rLoadK);
+    cinPf = t.cgk + t.cgp * (1 + avAbs);
+  } else if (st.mode === 'follower') {
+    const avCf = (gm * st.rKohm) / (1 + (gm + 1 / rpK) * st.rKohm);
+    avAbs = avCf;
+    cinPf = t.cgp + t.cgk * (1 - avCf);
+  }
+
+  $('lblV1').textContent = `${st.v1} V`;
+  $('lblR').textContent = `${st.rKohm} kΩ`;
+  $('lblVg').textContent = st.mode === 'follower'
+    ? `${curVg.toFixed(1)} V`
+    : `${curVg >= 0 ? '+' : '−'}${Math.abs(curVg).toFixed(2)} V`;
+  $('lblDrive').textContent = `±${st.drive.toFixed(2)} V`;
+
+  $('mIp').textContent = `${ipMa < 10 ? ipMa.toFixed(2) : ipMa.toFixed(1)} mA`;
+  $('mVout').textContent = st.mode === 'follower'
+    ? `Vk = ${vkNode.toFixed(1)} V (+${avAbs.toFixed(2)}×)`
+    : (st.mode === 'gain' ? `Vp = ${vpNode.toFixed(1)} V (−${avAbs.toFixed(1)}×)` : `Vp = ${vpNode.toFixed(0)} V`);
+
+  $('mIg').textContent = igUa >= 1000 ? `${(igUa / 1000).toFixed(2)} mA` : `${igUa.toFixed(1)} µA`;
+  $('boxIg').className = 'meter' + (igUa > 1 ? ' warn orange' : '');
+  $('mIgHint').textContent = igUa > 1 ? 'Positive grid diode active!' : 'Zero when Vgk ≤ 0 (high Z!)';
+
+  $('mMu').textContent = `μ = ${lmu >= 10 ? lmu.toFixed(1) : lmu.toFixed(2)}`;
+  $('mGmRp').textContent = `gm = ${gm.toFixed(2)} mS · rp = ${rpK < 1 ? (rpK * 1000).toFixed(0) + ' Ω' : rpK.toFixed(1) + ' kΩ'}`;
+
+  $('mCin').textContent = `${cinPf.toFixed(1)} pF`;
+  $('mCgpSub').textContent = st.mode === 'follower'
+    ? `Follower kills Miller! (bare CGP=${t.cgp}p)`
+    : (st.mode === 'gain' ? `Bare CGP=${t.cgp}p × (1 + ${avAbs.toFixed(0)})` : `Bare CGK+CGP = ${(t.cgk + t.cgp).toFixed(1)} pF`);
+
+  drawTubeAnim(vpNode, vgNode, vkNode, res, avAbs, cinPf);
+  drawRightChart(vpNode, vgNode, vkNode, res);
+  requestAnimationFrame(renderFrame);
+}
+
+// Build tube selector chips
+const tbar = $('tubeBar');
+Object.keys(TUBES).forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.dataset.tube = name;
+  b.textContent = name;
+  b.onclick = () => loadTube(name);
+  tbar.appendChild(b);
+});
+
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+  st.mode = b.dataset.mode;
+  const t = TUBES[st.tube];
+  if (st.mode === 'follower') { st.rKohm = t.rk; st.vg = t.vinCf; st.drive = 20; }
+  else { st.rKohm = t.rp; st.vg = t.vg; st.drive = t.drive; }
+  configureSliders();
+}));
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+$('slV1').addEventListener('input', e => { st.v1 = parseFloat(e.target.value); updateCode(); });
+$('slR').addEventListener('input', e => { st.rKohm = parseFloat(e.target.value); updateCode(); });
+$('slVg').addEventListener('input', e => { st.waveOn = false; $('chkWave').checked = false; st.vg = parseFloat(e.target.value); updateCode(); });
+$('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); });
+$('chkWave').addEventListener('change', e => { st.waveOn = e.target.checked; });
+$('chkMiller').addEventListener('change', e => { st.showMiller = e.target.checked; });
+
+initParticles();
+configureSliders();
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>

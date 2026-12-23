@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 9: Signal Levels, Volume Pots &amp; Bright Cap — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.06rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .lad-item { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 6px 8px; text-align: center; font-size: 0.76rem; }
+  .lad-item strong { display: block; color: var(--ink); font-size: 0.82rem; }
+  .lad-item span { color: var(--teal); font-weight: 700; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 9: Signal Levels, Volume Pots &amp; Treble Bleed ("Bright Cap")</h1>
+      <p>Why turning a 1 MΩ volume knob halfway down kills your treble — and how a tiny 120 pF Bright Cap brings crisp sparkle right back!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-power-supply-sag-lab.html">← Lab 8: Power Supply</a>
+      <a class="pill pill-orange" href="tube-soa-dissipation-lab.html">Lab 10: Safe Area (SOA) →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="full">1. Volume on 10 (Wide Open — Full Sparkle)</button>
+      <button class="btn warn-btn active" data-story="halfmud">2. Volume Halfway (1 MΩ Pot → Muddy Treble Loss!)</button>
+      <button class="btn" data-story="bleed">3. Add 120 pF Treble Bleed (Flat at Half Volume!)</button>
+      <button class="btn" data-story="bright">4. Fender "Bright Switch" (1000 pF Treble Boost!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Halfway Muddy Treble Loss:</strong> At 50% rotation, a 1 MΩ volume pot puts <strong>250 kΩ</strong> of source resistance in front of the ECC83's <strong>100 pF Miller capacitance</strong> — rolling off treble right at <strong>6.4 kHz</strong>! Now click Story 3 to add a tiny 120 pF bright cap!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Volume Pot &amp; Bright Cap Schematic</h2>
+      <p class="card-sub">Pot splits into R_top &amp; R_bot · Bright Cap bypasses R_top for treble only!</p>
+      <canvas id="cvPot" width="390" height="275"></canvas>
+
+      <div class="meters">
+        <div class="meter orange">
+          <div class="meter-lbl">Pot Output Resistance</div>
+          <div class="meter-val" id="mRth">250 kΩ</div>
+          <div class="meter-sub">Peaks right at 50% volume!</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">10 kHz Treble Shift</div>
+          <div class="meter-val" id="mTreb">−5.4 dB</div>
+          <div class="meter-sub" id="mFeel">Dark / muffled!</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; font-size:0.78rem; font-weight:700; color:var(--muted);">AUDIO SIGNAL LADDER (Stages needed to hit ~15 V power-tube drive):</div>
+      <div class="ladder">
+        <div class="lad-item"><strong>Phono</strong>5 mV<br><span>2–3 stages</span></div>
+        <div class="lad-item"><strong>Mic</strong>10 mV<br><span>2 stages</span></div>
+        <div class="lad-item"><strong>Guitar</strong>150 mV<br><span>1–2 stages</span></div>
+        <div class="lad-item"><strong>HiFi Line</strong>1.0 V<br><span>1 stage</span></div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Normalized Treble Response vs. Frequency (20 Hz – 40 kHz)</h2>
+        <p class="card-sub">Normalized to 100 Hz (0 dB) so you immediately see whether treble drops (dark) or boosts (bright) as you turn Volume!</p>
+        <canvas id="cvBode" width="760" height="215"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Volume Pot, Load Cap &amp; Bright Cap Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Volume Knob Position</span><span id="lblVol">50%</span></div>
+            <div class="ctrl-hint">Worst treble loss happens right around 50% (R_top ∥ R_bot peaks!)</div>
+            <input type="range" id="slVol" min="5" max="100" step="1" value="50">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Potentiometer Value R_pot</span><span id="lblPot">1000 kΩ (1 MΩ)</span></div>
+            <div class="ctrl-hint">HiFi uses 50–100 kΩ (clean); guitar amps use 500 kΩ–1 MΩ</div>
+            <input type="range" id="slPot" min="50" max="1000" step="50" value="1000">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Next Stage / Cable Cap C_load</span><span id="lblCload">100 pF</span></div>
+            <div class="ctrl-hint">ECC83 Miller input (~100 pF) or guitar cable (~250 pF)</div>
+            <input type="range" id="slCload" min="20" max="400" step="10" value="100">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Bright / Treble-Bleed Cap C_bright</span><span id="lblCb">0 pF (Off)</span></div>
+            <div class="ctrl-hint">100 pF = flat neutral · 500–1000 pF = classic Fender Bright sparkle!</div>
+            <input type="range" id="slCb" min="0" max="1000" step="10" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Volume Pot + Bright Cap Netlist</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let st = { volPct: 50, potK: 1000, cLoadPf: 100, cBrightPf: 0 };
+
+// Exact complex transfer function H(f) of volume pot with C_bright across R_top and C_load across R_bot:
+// Y_top = 1/R_top + j*w*C_bright,  Y_bot = 1/R_bot + j*w*C_load
+// H(f) = Y_top / (Y_top + Y_bot)
+function potMag(freq) {
+  const a = Math.max(0.01, Math.min(0.999, st.volPct / 100));
+  const rpot = st.potK * 1000;
+  const rTop = Math.max(10, (1 - a) * rpot);
+  const rBot = Math.max(10, a * rpot);
+  const w = 2 * Math.PI * freq;
+  const ytR = 1 / rTop, ytI = w * st.cBrightPf * 1e-12;
+  const ybR = 1 / rBot, ybI = w * st.cLoadPf * 1e-12;
+  const num = Math.hypot(ytR, ytI);
+  const den = Math.hypot(ytR + ybR, ytI + ybI);
+  return num / Math.max(den, 1e-12);
+}
+
+function normDb(freq) {
+  return 20 * Math.log10(potMag(freq) / Math.max(potMag(100), 1e-9));
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawPotDiagram() {
+  const { ctx, w, h } = setupCanvas($('cvPot'));
+  ctx.save(); ctx.scale(w / 390, h / 275);
+  const a = st.volPct / 100;
+  const rTopK = (1 - a) * st.potK, rBotK = a * st.potK;
+
+  // Input left -> Pot body vertical -> Ground bottom
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(26, 56); ctx.lineTo(156, 56); ctx.lineTo(156, 224); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(136, 224); ctx.lineTo(176, 224); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Signal In', 20, 48);
+
+  // Pot resistor track
+  ctx.fillStyle = '#eef4f8'; ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.fillRect(142, 68, 28, 130); ctx.strokeRect(142, 68, 28, 130);
+
+  // Moving wiper arrow at position a (100% = top y=76, 0% = bottom y=190)
+  const wy = 190 - a * 114;
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(174, wy); ctx.lineTo(310, wy); ctx.stroke();
+  ctx.fillStyle = '#087e83';
+  ctx.beginPath(); ctx.moveTo(170, wy); ctx.lineTo(182, wy - 6); ctx.lineTo(182, wy + 6); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = '#425d72'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`R_top = ${rTopK.toFixed(0)}k`, 134, (68 + wy) / 2 + 4);
+  ctx.fillText(`R_bot = ${rBotK.toFixed(0)}k`, 134, (wy + 198) / 2 + 4);
+
+  // Bright Cap arcing across R_top (from Input top down to Wiper!)
+  const hasCb = st.cBrightPf > 0;
+  ctx.strokeStyle = hasCb ? '#b65324' : '#cfdbe3'; ctx.lineWidth = hasCb ? 2.4 : 1.5;
+  if (!hasCb) ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(156, 56); ctx.lineTo(234, 56); ctx.lineTo(234, Math.max(70, wy - 20));
+  ctx.moveTo(222, Math.max(70, wy - 20)); ctx.lineTo(246, Math.max(70, wy - 20));
+  ctx.moveTo(222, Math.max(78, wy - 12)); ctx.lineTo(246, Math.max(78, wy - 12));
+  ctx.moveTo(234, Math.max(78, wy - 12)); ctx.lineTo(234, wy);
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = hasCb ? '#b65324' : '#9aaab5'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(hasCb ? `Bright ${st.cBrightPf} pF` : 'No Bright Cap', 250, 62);
+
+  // C_load (Miller + Cable) shunting output to ground on far right!
+  ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(290, wy); ctx.lineTo(290, 174);
+  ctx.moveTo(276, 174); ctx.lineTo(304, 174);
+  ctx.moveTo(276, 184); ctx.lineTo(304, 184);
+  ctx.moveTo(290, 184); ctx.lineTo(290, 224);
+  ctx.moveTo(272, 224); ctx.lineTo(308, 224);
+  ctx.stroke();
+  ctx.fillStyle = '#4d5e91'; ctx.textAlign = 'left';
+  ctx.fillText(`C_load`, 312, 176);
+  ctx.fillText(`${st.cLoadPf} pF`, 312, 190);
+  ctx.fillStyle = '#087e83'; ctx.fillText('To Tube Grid →', 280, Math.max(26, wy - 8));
+
+  ctx.fillStyle = '#edf6f7'; ctx.beginPath(); ctx.roundRect(12, 240, 366, 26, 6); ctx.fill();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Perfect flat treble balance occurs when:  C_bright ≈ C_load × (α / (1 − α))', 195, 257);
+  ctx.restore();
+}
+
+function drawBode() {
+  const { ctx, w, h } = setupCanvas($('cvBode'));
+  const pad = { l: 46, r: 16, t: 14, b: 28 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const minL = Math.log10(20), maxL = Math.log10(40000);
+  const fx = f => pad.l + pw * (Math.log10(f) - minL) / (maxL - minL);
+  const fy = db => pad.t + ph * (1 - (db - (-15)) / 30); // -15 .. +15 dB
+
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  for (const db of [-12, -6, 0, 6, 12]) {
+    ctx.strokeStyle = db === 0 ? '#7d99aa' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(pad.l, fy(db)); ctx.lineTo(pad.l + pw, fy(db)); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText(`${db > 0 ? '+' : ''}${db} dB`, pad.l - 5, fy(db) + 3);
+  }
+  for (const f of [20, 100, 500, 1000, 5000, 10000, 20000, 40000]) {
+    ctx.strokeStyle = f === 10000 ? '#f0d4c2' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(fx(f), pad.t); ctx.lineTo(fx(f), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), fx(f), pad.t + ph + 15);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  // Reference curve WITHOUT bright cap (dashed gray)
+  const savedCb = st.cBrightPf; st.cBrightPf = 0;
+  ctx.beginPath(); ctx.setLineDash([5, 4]);
+  for (let i = 0; i <= 120; i++) {
+    const f = Math.pow(10, minL + (maxL - minL) * i / 120);
+    const y = fy(normDb(f));
+    if (i === 0) ctx.moveTo(fx(f), y); else ctx.lineTo(fx(f), y);
+  }
+  ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.9; ctx.stroke(); ctx.setLineDash([]);
+  st.cBrightPf = savedCb;
+
+  // Actual curve WITH current bright cap
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const f = Math.pow(10, minL + (maxL - minL) * i / 120);
+    const y = fy(normDb(f));
+    if (i === 0) ctx.moveTo(fx(f), y); else ctx.lineTo(fx(f), y);
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3.0; ctx.stroke();
+
+  // Dot at 10 kHz
+  const db10k = normDb(10000);
+  ctx.beginPath(); ctx.arc(fx(10000), fy(db10k), 5.5, 0, 2 * Math.PI);
+  ctx.fillStyle = '#b65324'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+function updateAll() {
+  const a = st.volPct / 100;
+  const rThK = a * (1 - a) * st.potK;
+  const db10k = normDb(10000);
+
+  $('lblVol').textContent = `${st.volPct}%`;
+  $('lblPot').textContent = st.potK >= 1000 ? '1000 kΩ (1 MΩ)' : `${st.potK} kΩ`;
+  $('lblCload').textContent = `${st.cLoadPf} pF`;
+  $('lblCb').textContent = st.cBrightPf === 0 ? '0 pF (Off)' : `${st.cBrightPf} pF`;
+  $('mRth').textContent = `${rThK.toFixed(0)} kΩ`;
+  $('mTreb').textContent = `${db10k >= 0 ? '+' : ''}${db10k.toFixed(1)} dB`;
+  $('mFeel').textContent = db10k < -2 ? 'Dark / muffled highs!' : (db10k > 2 ? 'Sparkling bright boost!' : 'Balanced & crisp!');
+
+  const rTop = Math.max(1, ((1 - a) * st.potK)).toFixed(1);
+  const rBot = Math.max(1, (a * st.potK)).toFixed(1);
+  const cbLine = st.cBrightPf > 0 ? `\nCBRIGHT in wiper ${st.cBrightPf}p ; Treble bleed!` : '\n* No bright cap';
+  $('codeSpice').textContent =
+`Volume Pot (${st.potK}k at ${st.volPct}%) + Bright Cap (${st.cBrightPf}pF) -> ECC83
+VIN in 0 AC 1
+RTOP in wiper ${rTop}k
+RBOT wiper 0 ${rBot}k${cbLine}
+CLOAD wiper 0 ${st.cLoadPf}p ; Cable + ECC83 Miller Cin
+.AC DEC 25 20 40k
+.SAVE VM(wiper)
+.END`;
+
+  drawPotDiagram();
+  drawBode();
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'full') {
+    st = { volPct: 100, potK: 1000, cLoadPf: 100, cBrightPf: 0 };
+    $('storyNote').innerHTML = '<strong>Story 1 — Volume on 10 (Wide Open):</strong> At 100%, R_top = 0 Ω so the source drives the tube straight through — zero treble loss!';
+  } else if (key === 'halfmud') {
+    st = { volPct: 50, potK: 1000, cLoadPf: 100, cBrightPf: 0 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Volume Halfway (1 MΩ Pot):</strong> Output resistance peaks at <strong>250 kΩ</strong>! Combined with 100 pF Miller capacitance, 10 kHz drops by <strong>−5.4 dB</strong> — turning a bright amp muddy as you turn down!';
+  } else if (key === 'bleed') {
+    st = { volPct: 50, potK: 1000, cLoadPf: 100, cBrightPf: 100 };
+    $('storyNote').innerHTML = '<strong>Story 3 — Add 100 pF Treble Bleed Cap:</strong> Because <code>C_bright = C_load = 100 pF</code> matches the 50/50 divider, the curve snaps <strong>dead flat (0.0 dB)</strong> across the entire audio band!';
+  } else if (key === 'bright') {
+    st = { volPct: 30, potK: 1000, cLoadPf: 100, cBrightPf: 680 };
+    $('storyNote').innerHTML = '<strong>Story 4 — Classic Fender "Bright Switch" (680 pF at Low Volume):</strong> At 30% volume, 680 pF bypasses R_top strongly for high frequencies — adding <strong>+8 dB</strong> of sparkling jangle at bedroom volumes!';
+  }
+  $('slVol').value = st.volPct; $('slPot').value = st.potK; $('slCload').value = st.cLoadPf; $('slCb').value = st.cBrightPf;
+  updateAll();
+}
+
+['slVol','slPot','slCload','slCb'].forEach((id, i) => {
+  const keys = ['volPct','potK','cLoadPf','cBrightPf'];
+  $(id).addEventListener('input', e => { st[keys[i]] = parseFloat(e.target.value); updateAll(); });
+});
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+window.addEventListener('resize', updateAll);
+
+updateAll();
+</script>
+</body>
+</html>

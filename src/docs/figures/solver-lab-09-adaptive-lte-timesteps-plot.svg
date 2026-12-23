@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 9: Adaptive .TRAN — Local Truncation Error (LTE) &amp; rejected steps</title>
+<desc id="description">Adaptive timestep sizing shrinking on sharp pulse edges and expanding on flat plateaus on the left, and an LTE rejection rollback and retry on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 9: Adaptive .TRAN — Local Truncation Error (LTE) &amp; rejected steps</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Adaptive Trapezoidal stretches dt 50× during quiet stretches and automatically rejects, rolls back, and shrinks dt on fast edges!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Adaptive Steps Cluster Only Where Needed</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Dense nanosecond dots on the 2 ms edge → huge strides after!</text>
+<rect x="121.84" y="108.00" width="43.68" height="208.00" rx="0" fill="#fff4e5" stroke="none"/>
+<text x="143.68" y="128.80" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Fast Edge</text>
+<path d="M58.00,299.36 L394.00,299.36" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="303.36" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,216.16 L394.00,216.16" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="220.16" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M58.00,132.96 L394.00,132.96" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="136.96" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M125.20,108.00 L125.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="125.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M192.40,108.00 L192.40,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="192.40" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M259.60,108.00 L259.60,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="259.60" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M326.80,108.00 L326.80,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="326.80" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M394.00,108.00 L394.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="394.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M58.00,108.00 L394.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L394.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M394.00,108.00 L394.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="226.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Time (ms)  ·  Capacitor Voltage V(out) (V)</text>
+<polyline points="58.00,299.36 59.34,299.36 60.69,299.36 62.03,299.36 63.38,299.36 64.72,299.36 66.06,299.36 67.41,299.36 68.75,299.36 70.10,299.36 71.44,299.36 72.78,299.36 74.13,299.36 75.47,299.36 76.82,299.36 78.16,299.36 79.50,299.36 80.85,299.36 82.19,299.36 83.54,299.36 84.88,299.36 86.22,299.36 87.57,299.36 88.91,299.36 90.26,299.36 91.60,299.36 92.94,299.36 94.29,299.36 95.63,299.36 96.98,299.36 98.32,299.36 99.66,299.36 101.01,299.36 102.35,299.36 103.70,299.36 105.04,299.36 106.38,299.36 107.73,299.36 109.07,299.36 110.42,299.36 111.76,299.36 113.10,299.36 114.45,299.36 115.79,299.36 117.14,299.36 118.48,299.36 119.82,299.36 121.17,299.36 122.51,299.36 123.86,299.36 125.20,299.36 126.54,291.24 127.89,283.52 129.23,276.18 130.58,269.20 131.92,262.55 133.26,256.23 134.61,250.22 135.95,244.50 137.30,239.06 138.64,233.89 139.98,228.96 141.33,224.28 142.67,219.83 144.02,215.59 145.36,211.56 146.70,207.73 148.05,204.08 149.39,200.61 150.74,197.31 152.08,194.18 153.42,191.19 154.77,188.35 156.11,185.65 157.46,183.08 158.80,180.63 160.14,178.31 161.49,176.10 162.83,173.99 164.18,171.99 165.52,170.09 166.86,168.28 168.21,166.56 169.55,164.92 170.90,163.36 172.24,161.88 173.58,160.47 174.93,159.12 176.27,157.85 177.62,156.63 178.96,155.48 180.30,154.38 181.65,153.34 182.99,152.34 184.34,151.40 185.68,150.50 187.02,149.64 188.37,148.83 189.71,148.06 191.06,147.32 192.40,146.62 193.74,145.95 195.09,145.32 196.43,144.72 197.78,144.14 199.12,143.60 200.46,143.08 201.81,142.59 203.15,142.12 204.50,141.67 205.84,141.24 207.18,140.84 208.53,140.46 209.87,140.09 211.22,139.74 212.56,139.41 213.90,139.10 215.25,138.80 216.59,138.51 217.94,138.24 219.28,137.98 220.62,137.74 221.97,137.51 223.31,137.28 224.66,137.07 226.00,136.87 227.34,136.68 228.69,136.50 230.03,136.33 231.38,136.16 232.72,136.01 234.06,135.86 235.41,135.72 236.75,135.58 238.10,135.46 239.44,135.33 240.78,135.22 242.13,135.11 243.47,135.00 244.82,134.90 246.16,134.81 247.50,134.72 248.85,134.63 250.19,134.55 251.54,134.47 252.88,134.40 254.22,134.33 255.57,134.26 256.91,134.20 258.26,134.14 259.60,134.08 260.94,134.03 262.29,133.97 263.63,133.93 264.98,133.88 266.32,133.83 267.66,133.79 269.01,133.75 270.35,133.71 271.70,133.67 273.04,133.64 274.38,133.61 275.73,133.58 277.07,133.55 278.42,133.52 279.76,133.49 281.10,133.46 282.45,133.44 283.79,133.42 285.14,133.39 286.48,133.37 287.82,133.35 289.17,133.33 290.51,133.32 291.86,133.30 293.20,133.28 294.54,133.27 295.89,133.25 297.23,133.24 298.58,133.22 299.92,133.21 301.26,133.20 302.61,133.19 303.95,133.18 305.30,133.16 306.64,133.15 307.98,133.15 309.33,133.14 310.67,133.13 312.02,133.12 313.36,133.11 314.70,133.10 316.05,133.10 317.39,133.09 318.74,133.08 320.08,133.08 321.42,133.07 322.77,133.07 324.11,133.06 325.46,133.06 326.80,133.05 328.14,133.05 329.49,133.04 330.83,133.04 332.18,133.04 333.52,133.03 334.86,133.03 336.21,133.02 337.55,133.02 338.90,133.02 340.24,133.02 341.58,133.01 342.93,133.01 344.27,133.01 345.62,133.01 346.96,133.00 348.30,133.00 349.65,133.00 350.99,133.00 352.34,133.00 353.68,132.99 355.02,132.99 356.37,132.99 357.71,132.99 359.06,132.99 360.40,132.99 361.74,132.99 363.09,132.98 364.43,132.98 365.78,132.98 367.12,132.98 368.46,132.98 369.81,132.98 371.15,132.98 372.50,132.98 373.84,132.98 375.18,132.98 376.53,132.97 377.87,132.97 379.22,132.97 380.56,132.97 381.90,132.97 383.25,132.97 384.59,132.97 385.94,132.97 387.28,132.97 388.62,132.97 389.97,132.97 391.31,132.97 392.66,132.97 394.00,132.97" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="58.00" cy="299.36" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="78.16" cy="299.36" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="111.76" cy="299.36" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="125.20" cy="299.36" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="126.54" cy="291.24" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="128.56" cy="279.81" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="131.25" cy="265.83" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="135.28" cy="247.32" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="141.33" cy="224.28" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="150.40" cy="198.12" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="163.84" cy="172.48" r="3.60" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
+<circle cx="184.00" cy="151.63" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="214.24" cy="139.02" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="257.92" cy="134.15" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="320.08" cy="133.08" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<circle cx="394.00" cy="132.97" r="3.60" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="202.48" y="159.58" text-anchor="start" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">dt doubles when curve flattens!</text>
+<text x="454.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Inside an LTE Step Rejection &amp; Rollback</text>
+<text x="454.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Cubic divided-difference predicts error &gt; Reltol → Retry!</text>
+<path d="M454.00,306.55 L774.00,306.55" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="310.55" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M454.00,259.27 L774.00,259.27" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="263.27" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.25</text>
+<path d="M454.00,212.00 L774.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="216.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M454.00,164.73 L774.00,164.73" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="168.73" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.75</text>
+<path d="M454.00,117.45 L774.00,117.45" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="121.45" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="454.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1.8</text>
+<path d="M534.00,108.00 L534.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="534.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2.1</text>
+<path d="M614.00,108.00 L614.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="614.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2.4</text>
+<path d="M694.00,108.00 L694.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="694.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2.7</text>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M454.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="614.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Zoomed Time (ms)  ·  Accepted vs. Rejected Trial</text>
+<polyline points="454.00,306.55 456.67,306.55 459.33,306.55 462.00,306.55 464.67,306.55 467.33,306.55 470.00,306.55 472.67,306.55 475.33,306.55 478.00,306.55 480.67,306.55 483.33,306.55 486.00,306.55 488.67,306.55 491.33,306.55 494.00,306.55 496.67,306.55 499.33,306.55 502.00,306.55 504.67,306.55 507.33,306.55 510.00,304.20 512.67,301.88 515.33,299.59 518.00,297.32 520.67,295.09 523.33,292.88 526.00,290.70 528.67,288.55 531.33,286.43 534.00,284.33 536.67,282.25 539.33,280.21 542.00,278.18 544.67,276.19 547.33,274.22 550.00,272.27 552.67,270.35 555.33,268.45 558.00,266.57 560.67,264.72 563.33,262.89 566.00,261.08 568.67,259.30 571.33,257.54 574.00,255.80 576.67,254.08 579.33,252.38 582.00,250.70 584.67,249.05 587.33,247.41 590.00,245.80 592.67,244.21 595.33,242.63 598.00,241.08 600.67,239.54 603.33,238.02 606.00,236.53 608.67,235.05 611.33,233.59 614.00,232.14 616.67,230.72 619.33,229.31 622.00,227.92 624.67,226.55 627.33,225.20 630.00,223.86 632.67,222.54 635.33,221.23 638.00,219.94 640.67,218.67 643.33,217.41 646.00,216.17 648.67,214.94 651.33,213.73 654.00,212.54 656.67,211.35 659.33,210.19 662.00,209.04 664.67,207.90 667.33,206.77 670.00,205.67 672.67,204.57 675.33,203.49 678.00,202.42 680.67,201.36 683.33,200.32 686.00,199.29 688.67,198.27 691.33,197.27 694.00,196.28 696.67,195.30 699.33,194.33 702.00,193.38 704.67,192.44 707.33,191.50 710.00,190.58 712.67,189.68 715.33,188.78 718.00,187.89 720.67,187.02 723.33,186.15 726.00,185.30 728.67,184.46 731.33,183.62 734.00,182.80 736.67,181.99 739.33,181.19 742.00,180.40 744.67,179.62 747.33,178.84 750.00,178.08 752.67,177.33 755.33,176.58 758.00,175.85 760.67,175.12 763.33,174.41 766.00,173.70 768.67,173.00 771.33,172.31 774.00,171.63" fill="none" stroke="#087e83" stroke-width="2.7" stroke-linejoin="round"/>
+<polyline points="507.33,306.55 707.33,151.49" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="707.33" cy="151.49" r="5.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="566.00" cy="261.08" r="4.80" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="702.00" y="136.36" text-anchor="end" font-size="9.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">✗ Rejected (LTE &gt; tol!)</text>
+<text x="576.67" y="272.51" text-anchor="start" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">✓ Shrunk dt retry accepted!</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 11: Vinyl Phono Preamp &amp; RIAA Equalization — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .main-grid { display: grid; grid-template-columns: 390px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.06rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 11: Vinyl Phono Preamp &amp; RIAA Equalization (Dual ECC83)</h1>
+      <p>Why vinyl records cut bass by −20 dB and boost treble by +20 dB — and how a 4-part RC network between two ECC83 tubes restores dead-flat HiFi music!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-soa-dissipation-lab.html">← Lab 10: Safe Area</a>
+      <a class="pill pill-orange" href="tube-realtime-tran-lab.html">Lab 12: Real-Time .TRAN →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="exact">1. Exact RIAA Match (±0.0 dB Flat HiFi!)</button>
+      <button class="btn warn-btn" data-story="noeq">2. Plug Turntable Into Line Input (No RIAA → Tinny!)</button>
+      <button class="btn" data-story="bass">3. Wrong Bass Cap C1 (+50% → Boomy Bass!)</button>
+      <button class="btn" data-story="treb">4. Wrong Treble Cap C2 (2× → Dull Highs!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Exact RIAA Mirror Image:</strong> Vinyl grooves shrink bass by <strong>−20 dB</strong> so the stylus doesn't jump out of the groove, and boost treble by <strong>+20 dB</strong> above surface hiss. Your ECC83 RIAA network applies the exact inverse — producing a <strong>dead-flat 0.0 dB</strong> output!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Turntable → Dual ECC83 RIAA Chain</h2>
+      <p class="card-sub">5 mV cartridge → ECC83 #1 (+35 dB) → Passive RIAA EQ → ECC83 #2 → 0.5 V Line Out!</p>
+      <canvas id="cvVinyl" width="360" height="305"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Max RIAA Error</div>
+          <div class="meter-val" id="mErr">±0.0 dB</div>
+          <div class="meter-sub" id="mGrade">Audiophile exact!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">50 Hz / 20 kHz Error</div>
+          <div class="meter-val" id="mEnds">0.0 / 0.0 dB</div>
+          <div class="meter-sub">Target: within ±0.5 dB</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Time Constants (T1/T2/T3)</div>
+          <div class="meter-val" id="mTaus">3180 / 318 / 75 µs</div>
+          <div class="meter-sub">Corners: 50 / 500 / 2122 Hz</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">1 kHz Phono Gain</div>
+          <div class="meter-val">~40 dB (100×)</div>
+          <div class="meter-sub">5 mV cartridge → 0.5 V line</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Vinyl Cut (Orange) + Preamp RIAA (Teal) = Flat Music (Navy)!</h2>
+        <p class="card-sub">Normalized to 0 dB at 1 kHz · Watch the navy combined output tilt whenever you detune T1, T2, or T3!</p>
+        <canvas id="cvRiaa" width="760" height="245"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Tune the 3 Official RIAA Time Constants</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Bass Pole T1 (Target: 3180 µs / 50 Hz)</span><span id="lblT1">3180 µs</span></div>
+            <div class="ctrl-hint">Sets where bass boost levels off at 50 Hz</div>
+            <input type="range" id="slT1" min="1000" max="6000" step="20" value="3180">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Mid Zero T2 (Target: 318 µs / 500 Hz)</span><span id="lblT2">318 µs</span></div>
+            <div class="ctrl-hint">Flattens the midband shelf between 500 Hz and 2.1 kHz</div>
+            <input type="range" id="slT2" min="100" max="800" step="2" value="318">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Treble Pole T3 (Target: 75 µs / 2122 Hz)</span><span id="lblT3">75 µs</span></div>
+            <div class="ctrl-hint">Rolls treble back down above 2.1 kHz (cuts vinyl crackle!)</div>
+            <input type="range" id="slT3" min="20" max="200" step="1" value="75">
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:var(--orange); cursor:pointer;">
+            <input type="checkbox" id="chkBypass" style="transform:scale(1.2);">
+            Bypass RIAA EQ (Hear raw tinny vinyl groove!)
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Dual-ECC83 Passive RIAA Phono Netlist</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Exact standard RIAA playback transfer magnitude: |H(jw)| = |1 + jw*T2| / (|1 + jw*T1| * |1 + jw*T3|)
+const T1_STD = 3180e-6, T2_STD = 318e-6, T3_STD = 75e-6;
+let st = { t1Us: 3180, t2Us: 318, t3Us: 75, bypass: false, angle: 0 };
+
+function riaaMag(freq, t1, t2, t3) {
+  const w = 2 * Math.PI * freq;
+  return Math.hypot(1, w * t2) / (Math.hypot(1, w * t1) * Math.hypot(1, w * t3));
+}
+function riaaDb(freq, t1, t2, t3) {
+  return 20 * Math.log10(riaaMag(freq, t1, t2, t3) / riaaMag(1000, t1, t2, t3));
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(240, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawVinyl() {
+  const { ctx, w, h } = setupCanvas($('cvVinyl'));
+  ctx.save(); ctx.scale(w / 360, h / 305);
+
+  // Spinning vinyl platter
+  const cx = 112, cy = 116;
+  ctx.fillStyle = '#1b2836'; ctx.beginPath(); ctx.arc(cx, cy, 86, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = '#33485c'; ctx.lineWidth = 1.2;
+  for (let r = 34; r <= 78; r += 9) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+  }
+  // Spinning sheen line
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(cx, cy, 60, st.angle, st.angle + 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 60, st.angle + Math.PI, st.angle + Math.PI + 0.6); ctx.stroke();
+
+  // Center orange label
+  ctx.fillStyle = '#b65324'; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = 'bold 8px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('33 RPM', cx, cy - 10);
+
+  // Tonearm
+  ctx.strokeStyle = '#7d99aa'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(214, 42); ctx.lineTo(176, 140); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.beginPath(); ctx.arc(214, 42, 10, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#087e83'; ctx.fillRect(168, 134, 14, 18);
+
+  // Signal chain boxes on right
+  const step = (y, title, sub, col, bg) => {
+    ctx.fillStyle = bg; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(228, y, 120, 42, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, 288, y + 17);
+    ctx.fillStyle = '#425d72'; ctx.font = '9.8px -apple-system, Arial, sans-serif';
+    ctx.fillText(sub, 288, y + 32);
+  };
+  step(66, '1. ECC83 #1', '5 mV → 250 mV', '#087e83', '#edf6f7');
+  step(126, st.bypass ? '2. RIAA OFF!' : '2. RIAA RC EQ', st.bypass ? 'Raw tinny!' : '−20 dB @ 1 kHz', st.bypass ? '#b65324' : '#4d5e91', st.bypass ? '#fdf2ec' : '#eef0f8');
+  step(186, '3. ECC83 #2', '→ 0.5 V Line Out!', '#087e83', '#edf6f7');
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(288, 108); ctx.lineTo(288, 126); ctx.moveTo(288, 168); ctx.lineTo(288, 186); ctx.stroke();
+
+  // Bottom insight ribbon
+  ctx.fillStyle = st.bypass ? '#fdf2ec' : '#edf6f7';
+  ctx.beginPath(); ctx.roundRect(12, 248, 336, 44, 7); ctx.fill();
+  ctx.fillStyle = st.bypass ? '#b65324' : '#087e83'; ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(st.bypass ? 'Without RIAA EQ: −20 dB missing bass & +20 dB shrill highs!' : '50 Hz (+17 dB) · 500 Hz (shelf) · 2122 Hz (−19 dB @ 20 kHz)', 180, 267);
+  ctx.fillStyle = '#425d72'; ctx.font = '9.8px -apple-system, Arial, sans-serif';
+  ctx.fillText('Exact mirror of the vinyl lathe cut → flat HiFi playback!', 180, 283);
+  ctx.restore();
+}
+
+function drawRiaaChart() {
+  const { ctx, w, h } = setupCanvas($('cvRiaa'));
+  const pad = { l: 48, r: 16, t: 16, b: 30 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const minL = Math.log10(20), maxL = Math.log10(20000);
+  const fx = f => pad.l + pw * (Math.log10(f) - minL) / (maxL - minL);
+  const fy = db => pad.t + ph * (1 - (db - (-24)) / 48); // -24 .. +24 dB
+
+  ctx.font = '10px -apple-system, Arial, sans-serif';
+  for (const db of [-20, -10, 0, 10, 20]) {
+    ctx.strokeStyle = db === 0 ? '#7d99aa' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(pad.l, fy(db)); ctx.lineTo(pad.l + pw, fy(db)); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText(`${db > 0 ? '+' : ''}${db} dB`, pad.l - 5, fy(db) + 3);
+  }
+  for (const f of [20, 50, 100, 500, 1000, 2122, 5000, 10000, 20000]) {
+    ctx.strokeStyle = (f === 50 || f === 500 || f === 2122) ? '#f0d4c2' : '#edf2f5';
+    ctx.beginPath(); ctx.moveTo(fx(f), pad.t); ctx.lineTo(fx(f), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center';
+    const lbl = f === 2122 ? '2.1k' : (f >= 1000 ? (f / 1000) + 'k' : String(f));
+    ctx.fillText(lbl, fx(f), pad.t + ph + 16);
+  }
+
+  const t1 = st.t1Us * 1e-6, t2 = st.t2Us * 1e-6, t3 = st.t3Us * 1e-6;
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+  // 1) Vinyl Recording Cut Curve (inverse of standard RIAA, dashed orange)
+  ctx.beginPath(); ctx.setLineDash([6, 4]);
+  for (let i = 0; i <= 140; i++) {
+    const f = Math.pow(10, minL + (maxL - minL) * i / 140);
+    const dbCut = -riaaDb(f, T1_STD, T2_STD, T3_STD);
+    if (i === 0) ctx.moveTo(fx(f), fy(dbCut)); else ctx.lineTo(fx(f), fy(dbCut));
+  }
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.setLineDash([]);
+
+  // 2) Preamp RIAA Playback Curve (teal)
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const f = Math.pow(10, minL + (maxL - minL) * i / 140);
+    const dbPlay = st.bypass ? 0 : riaaDb(f, t1, t2, t3);
+    if (i === 0) ctx.moveTo(fx(f), fy(dbPlay)); else ctx.lineTo(fx(f), fy(dbPlay));
+  }
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // 3) Combined Final Output (Cut + Preamp, bold navy!)
+  ctx.beginPath();
+  for (let i = 0; i <= 140; i++) {
+    const f = Math.pow(10, minL + (maxL - minL) * i / 140);
+    const dbCut = -riaaDb(f, T1_STD, T2_STD, T3_STD);
+    const dbPlay = st.bypass ? 0 : riaaDb(f, t1, t2, t3);
+    const dbTot = dbCut + dbPlay;
+    if (i === 0) ctx.moveTo(fx(f), fy(dbTot)); else ctx.lineTo(fx(f), fy(dbTot));
+  }
+  ctx.strokeStyle = '#17324d'; ctx.lineWidth = 3.2; ctx.stroke();
+  ctx.restore();
+
+  ctx.font = 'bold 10.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#b65324'; ctx.fillText('Orange dashed = Vinyl Cut', pad.l + 8, pad.t + 14);
+  ctx.fillStyle = '#087e83'; ctx.fillText('Teal = ECC83 RIAA EQ', pad.l + 180, pad.t + 14);
+  ctx.fillStyle = '#17324d'; ctx.fillText('Navy bold = Combined Output', pad.l + 336, pad.t + 14);
+}
+
+function updateReadoutsAndCode() {
+  const t1 = st.t1Us * 1e-6, t2 = st.t2Us * 1e-6, t3 = st.t3Us * 1e-6;
+  let maxErr = 0;
+  for (let i = 0; i <= 60; i++) {
+    const f = Math.pow(10, Math.log10(20) + 3 * i / 60);
+    const err = Math.abs(-riaaDb(f, T1_STD, T2_STD, T3_STD) + (st.bypass ? 0 : riaaDb(f, t1, t2, t3)));
+    maxErr = Math.max(maxErr, err);
+  }
+  const e50 = -riaaDb(50, T1_STD, T2_STD, T3_STD) + (st.bypass ? 0 : riaaDb(50, t1, t2, t3));
+  const e20k = -riaaDb(20000, T1_STD, T2_STD, T3_STD) + (st.bypass ? 0 : riaaDb(20000, t1, t2, t3));
+
+  $('lblT1').textContent = `${st.t1Us} µs`;
+  $('lblT2').textContent = `${st.t2Us} µs`;
+  $('lblT3').textContent = `${st.t3Us} µs`;
+  $('mErr').textContent = `±${maxErr.toFixed(1)} dB`;
+  $('mGrade').textContent = maxErr < 0.3 ? 'Audiophile exact!' : (maxErr < 2 ? 'Slight tonal tilt' : 'Way off RIAA spec!');
+  $('mEnds').textContent = `${e50 >= 0 ? '+' : ''}${e50.toFixed(1)} / ${e20k >= 0 ? '+' : ''}${e20k.toFixed(1)} dB`;
+  $('mTaus').textContent = `${st.t1Us} / ${st.t2Us} / ${st.t3Us} µs`;
+
+  // Passive RC component values roughly realizing T1, T2, T3 (R1 = 100k series):
+  const c1Nf = (st.t1Us / 100).toFixed(1);
+  const r2K = (st.t2Us / parseFloat(c1Nf)).toFixed(1);
+  const c2Nf = (st.t3Us / 10).toFixed(2);
+  $('codeSpice').textContent =
+`Passive RIAA Network Between Two ECC83 Stages
+* Standard values (50 Hz / 500 Hz / 2122 Hz):
+* R1 + Rout1 ≈ 100k, C1 ≈ ${c1Nf}nF, R2 ≈ ${r2K}k, C2 ≈ ${c2Nf}nF
+R1 stg1_out riaa_out 62k
+C1 riaa_out mid_n ${c1Nf}n
+R2 mid_n 0 ${r2K}k
+C2 riaa_out 0 ${c2Nf}n
+.AC DEC 30 20 20k
+.SAVE VDB(riaa_out)
+.END`;
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'exact') {
+    st = { ...st, t1Us: 3180, t2Us: 318, t3Us: 75, bypass: false };
+    $('storyNote').innerHTML = '<strong>Story 1 — Exact RIAA Match:</strong> The teal ECC83 playback curve is the exact mirror of the orange vinyl groove cut — making the bold navy output <strong>ruler-flat ±0.0 dB</strong> from 20 Hz to 20 kHz!';
+  } else if (key === 'noeq') {
+    st = { ...st, t1Us: 3180, t2Us: 318, t3Us: 75, bypass: true };
+    $('storyNote').innerHTML = '<strong>Story 2 — No RIAA (Turntable into Line Input):</strong> Without RIAA EQ, the navy line matches the raw vinyl cut: <strong>−20 dB missing bass</strong> and <strong>+20 dB piercing shrill treble</strong>!';
+  } else if (key === 'bass') {
+    st = { ...st, t1Us: 4800, t2Us: 318, t3Us: 75, bypass: false };
+    $('storyNote').innerHTML = '<strong>Story 3 — Wrong Bass Cap (T1 = 4800 µs):</strong> Too large a bass cap drops the bass shelf too low, tilting 50 Hz down by <strong>−3 dB</strong>!';
+  } else if (key === 'treb') {
+    st = { ...st, t1Us: 3180, t2Us: 318, t3Us: 150, bypass: false };
+    $('storyNote').innerHTML = '<strong>Story 4 — Too Large Treble Cap (T3 = 150 µs):</strong> Doubling C2 rolls treble off an octave too early — losing <strong>−6 dB at 20 kHz</strong> (dull, veiled cymbals)!';
+  }
+  $('slT1').value = st.t1Us; $('slT2').value = st.t2Us; $('slT3').value = st.t3Us; $('chkBypass').checked = st.bypass;
+  updateReadoutsAndCode();
+}
+
+function tick() {
+  st.angle = (st.angle + 0.04) % (2 * Math.PI);
+  drawVinyl();
+  drawRiaaChart();
+  requestAnimationFrame(tick);
+}
+
+$('slT1').addEventListener('input', e => { st.t1Us = parseFloat(e.target.value); updateReadoutsAndCode(); });
+$('slT2').addEventListener('input', e => { st.t2Us = parseFloat(e.target.value); updateReadoutsAndCode(); });
+$('slT3').addEventListener('input', e => { st.t3Us = parseFloat(e.target.value); updateReadoutsAndCode(); });
+$('chkBypass').addEventListener('change', e => { st.bypass = e.target.checked; updateReadoutsAndCode(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+updateReadoutsAndCode();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

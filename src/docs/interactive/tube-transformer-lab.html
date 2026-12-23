@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3: Output Transformer &amp; Speaker Matching — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --warn: #fff4e5;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.76rem; overflow-x: auto; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 3: Output Transformer &amp; Speaker Matching (Z = N² × R_speaker)</h1>
+      <p>Why you can't plug an 8 Ω speaker straight into a tube plate — tilt the load line with turns ratio N and hunt the EL34 H2 null!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-push-pull-lab.html">← Lab 2: Push-Pull</a>
+      <a class="pill pill-orange" href="tube-guitar-overdrive-lab.html">Lab 4: Overdrive &amp; Tone →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn warn-btn" data-story="direct">1. Direct 8 Ω (N = 1 → 0.01 W fail!)</button>
+      <button class="btn active" data-story="el84opt">2. Matched EL84 (N = 25.5 → 5.2 kΩ)</button>
+      <button class="btn" data-story="h2null">3. Hunt the EL34 H2 Null (1.45 kΩ!)</button>
+      <button class="btn" data-story="tri300b">4. 300B Triode (N = 19.4 → 3.0 kΩ)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Matched EL84 (5.2 kΩ : 8 Ω):</strong> With turns ratio <strong>N = 25.5 : 1</strong>, the 8 Ω speaker looks like <code>25.5² × 8 = 5.2 kΩ</code> to the EL84 plate! Voltage steps down 25.5× while current steps UP 25.5× — delivering clean ~4–5 W into the speaker!
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div id="tubeBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.82rem; color:var(--muted);">Output Tube:</strong>
+    </div>
+    <div id="spkBar" style="display:flex; gap:6px; align-items:center;">
+      <strong style="font-size:0.82rem; color:var(--muted);">Speaker:</strong>
+      <button class="chip" data-spk="4">4 Ω</button>
+      <button class="chip active" data-spk="8">8 Ω</button>
+      <button class="chip" data-spk="16">16 Ω</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Live Output Transformer &amp; Speaker Cone</h2>
+      <p class="card-sub">Turns ratio N transforms both Voltage (÷N) and Current (×N) → Impedance scales by N²!</p>
+      <canvas id="cvOpt" width="390" height="310"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Reflected Load Zp</div>
+          <div class="meter-val" id="mZp">5.20 kΩ</div>
+          <div class="meter-sub" id="mFormula">25.5² × 8 Ω</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Speaker Power</div>
+          <div class="meter-val" id="mWatts">4.1 W</div>
+          <div class="meter-sub" id="mSpkV">5.7 Vrms · 0.72 Arms</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Warm H2 Distortion</div>
+          <div class="meter-val" id="mH2">3.4%</div>
+          <div class="meter-sub" id="mH2Hint">Watch H2 dip near 1.5 kΩ on EL34!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Buzzy H3 / THD</div>
+          <div class="meter-val" id="mH3">1.2% / 3.6%</div>
+          <div class="meter-sub" id="mPlateSwing">Plate swing: 280 Vpp</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Pivoting Load Line &amp; Power / H2 vs. Reflected Impedance</h2>
+        <p class="card-sub">Top: Load line pivots around Q as you change N · Bottom: Output Power (teal) &amp; H2 % (orange) across 0.2–8 kΩ</p>
+        <canvas id="cvLoad" width="760" height="170"></canvas>
+        <canvas id="cvSweep" width="760" height="145" style="margin-top:8px;"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Transformer &amp; Drive Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Turns Ratio N (Primary : Secondary)</span><span id="lblN">25.5 : 1</span></div>
+            <div class="ctrl-hint">N = 1 is direct 8 Ω speaker · N = 18–26 is typical tube amp</div>
+            <input type="range" id="slN" min="1" max="34" step="0.5" value="25.5">
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid Audio Drive (±V)</span><span id="lblDrive">5.5 V</span></div>
+            <div class="ctrl-hint">Signal amplitude on control grid</div>
+            <input type="range" id="slDrive" min="1" max="50" step="0.5" value="5.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SpiceSharpParser Transformer Netlist (Coupled Inductors K1)</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TUBES = {
+  EL84:  { type:'pentode', mu:19.1, ex:1.328, kg1:567,  kp:238, kvb:49.0, vct:-0.17, bplus:250, vg2:250, bias:-7.3,  drive:5.5,  nOpt:25.5, imax:130, dMax:7.0,  vgSteps:[0,-3,-6,-9,-12] },
+  EL34:  { type:'pentode', mu:10.8, ex:1.296, kg1:650,  kp:114, kvb:58.9, vct:2.1,   bplus:250, vg2:250, bias:-13.5, drive:8.0,  nOpt:17.5, imax:230, dMax:13.0, vgSteps:[0,-5,-10,-15,-20] },
+  '6L6GC':{type:'pentode', mu:8.0,  ex:1.60,  kg1:4368, kp:85,  kvb:54.3, vct:2.31,  bplus:250, vg2:250, bias:-14.0, drive:9.0,  nOpt:20.0, imax:180, dMax:13.5, vgSteps:[0,-5,-10,-15,-20] },
+  KT88:  { type:'pentode', mu:8.0,  ex:1.345, kg1:832,  kp:89,  kvb:52.9, vct:0.08,  bplus:250, vg2:250, bias:-15.0, drive:10.0, nOpt:15.5, imax:290, dMax:14.5, vgSteps:[0,-5,-10,-15,-20,-25] },
+  '300B':{ type:'triode',  mu:4.07, ex:1.23,  kg1:573,  kp:43.5,kvb:4000, vct:-6.0,  bplus:300, vg2:300, bias:-61.0, drive:40.0, nOpt:19.4, imax:160, dMax:55.0, vgSteps:[0,-20,-40,-60,-80,-100] },
+};
+
+let st = { tube: 'EL84', n: 25.5, rSpk: 8, drive: 5.5, phase: 0 };
+function softplus(x) { return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0); }
+
+function tubeIp(vp, vg, name) {
+  const t = TUBES[name];
+  if (t.type === 'triode') {
+    const x = t.kp * (1 / t.mu + (vg + t.vct) / Math.sqrt(t.kvb + vp * vp));
+    return (2 / t.kg1) * Math.pow(Math.max(vp, 0) * softplus(x) / t.kp, t.ex);
+  }
+  const vg2 = t.vg2;
+  const x = t.kp * (1 / t.mu + vg / Math.sqrt(1 + vg2 * vg2) + t.vct * vg2 / (1 + t.kvb * t.kvb + vg2 * vg2));
+  const e1 = Math.max(vg2, 0) * softplus(x) / t.kp;
+  return (2 / t.kg1) * Math.pow(Math.max(e1, 0), t.ex) * Math.atan(Math.max(vp, 0) / t.kvb);
+}
+
+// AC transformer load line centered on Q=(B+, Iq): Ip(Vp) = Iq - (Vp - B+) / Zp
+function solveAcPoint(vg, zpOhms, name) {
+  const t = TUBES[name];
+  const iq = tubeIp(t.bplus, t.bias, name);
+  let lo = 1, hi = t.bplus * 2.2;
+  for (let i = 0; i < 36; i++) {
+    const mid = 0.5 * (lo + hi);
+    const ip = tubeIp(mid, vg, name);
+    const loadI = iq - (mid - t.bplus) / zpOhms;
+    if (ip > loadI) hi = mid; else lo = mid;
+  }
+  const vp = 0.5 * (lo + hi);
+  return { vp, ip: tubeIp(vp, vg, name) };
+}
+
+function evalLoadMetrics(zpOhms, name, drive) {
+  const t = TUBES[name];
+  const N = 48;
+  const vps = [];
+  for (let k = 0; k < N; k++) {
+    const vg = t.bias + drive * Math.sin(2 * Math.PI * k / N);
+    vps.push(solveAcPoint(vg, zpOhms, name).vp);
+  }
+  const mags = [];
+  for (let h = 1; h <= 4; h++) {
+    let re = 0, im = 0;
+    for (let k = 0; k < N; k++) {
+      const a = 2 * Math.PI * h * k / N;
+      re += vps[k] * Math.cos(a); im -= vps[k] * Math.sin(a);
+    }
+    mags.push(Math.hypot(re, im) * 2 / N);
+  }
+  const vpk1 = mags[0];
+  const watts = (vpk1 * vpk1) / (2 * zpOhms);
+  const f1 = Math.max(vpk1, 1e-6);
+  const h2 = mags[1] / f1 * 100;
+  const h3 = mags[2] / f1 * 100;
+  const thd = Math.hypot(mags[1], mags[2], mags[3]) / f1 * 100;
+  return { watts, h2, h3, thd, vpp: Math.max(...vps) - Math.min(...vps), vrmsP: vpk1 / Math.SQRT2 };
+}
+
+let sweepCache = null;
+function getSweepCache() {
+  const key = `${st.tube}_${st.drive.toFixed(1)}`;
+  if (sweepCache && sweepCache.key === key) return sweepCache;
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const zK = 0.2 + 7.8 * i / 50;
+    pts.push({ zK, ...evalLoadMetrics(zK * 1000, st.tube, st.drive) });
+  }
+  sweepCache = { key, pts };
+  return sweepCache;
+}
+
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(260, Math.round(rect.width));
+  const h = Math.round(cv.height / cv.width * w);
+  if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    cv._w = w; cv._h = h; cv._dpr = dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawOptDiagram(zpOhms, met) {
+  const { ctx, w, h } = setupCanvas($('cvOpt'));
+  ctx.save(); ctx.scale(w / 390, h / 310);
+
+  // Tube box on left
+  ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(14, 72, 92, 136, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 13px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(st.tube, 60, 102);
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px -apple-system, Arial, sans-serif';
+  ctx.fillText('High V,', 60, 132);
+  ctx.fillText('Low I', 60, 148);
+  ctx.fillStyle = '#425d72'; ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(`${met.vrmsP.toFixed(0)} Vrms`, 60, 174);
+  ctx.fillText(`${(met.vrmsP / zpOhms * 1000).toFixed(0)} mA`, 60, 190);
+
+  // Primary coil (loops scale visually with N!)
+  const pLoops = Math.min(10, Math.max(2, Math.round(st.n / 3.2)));
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(106, 98); ctx.lineTo(148, 98); ctx.moveTo(106, 182); ctx.lineTo(148, 182); ctx.stroke();
+  for (let i = 0; i < pLoops; i++) {
+    const cy = 98 + (i + 0.5) * (84 / pLoops);
+    ctx.beginPath(); ctx.arc(148, cy, Math.min(11, 40 / pLoops), -Math.PI / 2, Math.PI / 2); ctx.stroke();
+  }
+
+  // Iron core bars
+  ctx.fillStyle = '#17324d';
+  ctx.fillRect(172, 86, 6, 108);
+  ctx.fillRect(184, 86, 6, 108);
+
+  // Secondary coil (always 3 thick turns!)
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 3.2;
+  for (let i = 0; i < 3; i++) {
+    const cy = 104 + i * 36;
+    ctx.beginPath(); ctx.arc(212, cy, 13, Math.PI / 2, -Math.PI / 2); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(212, 91); ctx.lineTo(268, 91); ctx.moveTo(212, 189); ctx.lineTo(268, 189); ctx.stroke();
+
+  // Animated Speaker Cone vibrating proportionally to sqrt(watts)!
+  const amp = Math.min(16, Math.sqrt(Math.max(0, met.watts)) * 5.2);
+  const dx = amp * Math.sin(st.phase);
+  ctx.fillStyle = '#17324d'; ctx.fillRect(268, 106, 16, 68);
+  ctx.fillStyle = '#fdf2ec'; ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(284, 114); ctx.lineTo(334 + dx, 78); ctx.lineTo(334 + dx, 202); ctx.lineTo(284, 166);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Sound wave arcs when power > 0.3 W!
+  if (met.watts > 0.3) {
+    const alpha = Math.min(0.85, met.watts / 6);
+    ctx.strokeStyle = `rgba(8, 126, 131, ${alpha})`; ctx.lineWidth = 2.2;
+    for (let k = 0; k < 2; k++) {
+      const r = 16 + ((st.phase * 14 + k * 20) % 36);
+      ctx.beginPath(); ctx.arc(336, 140, r, -0.55, 0.55); ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`${st.rSpk} Ω Speaker`, 312, 224);
+  ctx.fillStyle = '#425d72'; ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  const vSpk = met.vrmsP / st.n;
+  ctx.fillText(`Low V (${vSpk.toFixed(1)} Vrms), High I (${(vSpk / st.rSpk).toFixed(2)} A)`, 295, 240);
+
+  // Turns ratio pill above core
+  ctx.fillStyle = '#17324d'; ctx.beginPath(); ctx.roundRect(128, 30, 116, 26, 13); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px -apple-system, Arial, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`N = ${st.n.toFixed(1)} : 1`, 186, 47);
+
+  // Bottom equation pill
+  ctx.fillStyle = met.watts < 0.3 ? '#fdf2ec' : '#edf6f7';
+  ctx.beginPath(); ctx.roundRect(14, 266, 362, 32, 8); ctx.fill();
+  ctx.fillStyle = met.watts < 0.3 ? '#b65324' : '#087e83';
+  ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif';
+  ctx.fillText(
+    met.watts < 0.3
+      ? `Mismatch! Zp = ${zpOhms.toFixed(0)} Ω is way too low → only ${met.watts.toFixed(3)} W!`
+      : `Zp = ${st.n.toFixed(1)}² × ${st.rSpk} Ω = ${(zpOhms / 1000).toFixed(2)} kΩ  →  ${met.watts.toFixed(2)} W!`,
+    195, 286
+  );
+  ctx.restore();
+}
+
+function drawLoadAndSweep(zpOhms, met) {
+  const t = TUBES[st.tube];
+  const { ctx, w, h } = setupCanvas($('cvLoad'));
+  const pad = { l: 46, r: 16, t: 12, b: 26 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const vmax = 500, imax = t.imax;
+  const fx = v => pad.l + pw * (v / vmax);
+  const fy = i => pad.t + ph * (1 - i / imax);
+
+  ctx.font = '10.5px -apple-system, Arial, sans-serif';
+  for (let k = 0; k <= 3; k++) {
+    const y = pad.t + ph * k / 3;
+    ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'right'; ctx.fillText((imax * (1 - k / 3)).toFixed(0), pad.l - 6, y + 4);
+  }
+  for (const xv of [0, 100, 200, 300, 400, 500]) {
+    ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(fx(xv), pad.t); ctx.lineTo(fx(xv), pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#425d72'; ctx.textAlign = 'center'; ctx.fillText(String(xv), fx(xv), pad.t + ph + 15);
+  }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  for (const vg of t.vgSteps) {
+    ctx.beginPath();
+    for (let s = 0; s <= 100; s++) {
+      const v = vmax * s / 100;
+      const im = tubeIp(v, vg, st.tube) * 1000;
+      if (s === 0) ctx.moveTo(fx(v), fy(im)); else ctx.lineTo(fx(v), fy(im));
+    }
+    ctx.strokeStyle = '#9bb5c4'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // Pivoting AC load line through Q=(B+, Iq)
+  const iqMa = tubeIp(t.bplus, t.bias, st.tube) * 1000;
+  const i0 = iqMa + (t.bplus / zpOhms) * 1000;
+  const i500 = iqMa - ((500 - t.bplus) / zpOhms) * 1000;
+  ctx.beginPath(); ctx.moveTo(fx(0), fy(i0)); ctx.lineTo(fx(500), fy(i500));
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.6; ctx.stroke();
+
+  // Animated dot sliding along load line!
+  const curVg = t.bias + st.drive * Math.sin(st.phase);
+  const pt = solveAcPoint(curVg, zpOhms, st.tube);
+  ctx.beginPath(); ctx.arc(fx(t.bplus), fy(iqMa), 4.5, 0, 2 * Math.PI); ctx.fillStyle = '#17324d'; ctx.fill();
+  ctx.beginPath(); ctx.arc(fx(pt.vp), fy(pt.ip * 1000), 6, 0, 2 * Math.PI);
+  ctx.fillStyle = '#087e83'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  // Sweep chart: Power (teal) and H2% (orange) vs Reflected Impedance Zp (0.2 .. 8 kOhm)
+  const { ctx: sctx, w: sw, h: sh } = setupCanvas($('cvSweep'));
+  const sp = { l: 46, r: 44, t: 16, b: 26 };
+  const spw = sw - sp.l - sp.r, sph = sh - sp.t - sp.b;
+  const cache = getSweepCache().pts;
+  const maxW = Math.max(1, ...cache.map(p => p.watts)) * 1.15;
+  const maxH = Math.max(12, ...cache.map(p => p.h2)) * 1.15;
+  const sx = zK => sp.l + spw * (zK - 0.2) / 7.8;
+  const syW = wv => sp.t + sph * (1 - wv / maxW);
+  const syH = hv => sp.t + sph * (1 - hv / maxH);
+
+  sctx.font = '10px -apple-system, Arial, sans-serif';
+  for (const zk of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    sctx.strokeStyle = '#edf2f5'; sctx.beginPath(); sctx.moveTo(sx(zk), sp.t); sctx.lineTo(sx(zk), sp.t + sph); sctx.stroke();
+    sctx.fillStyle = '#425d72'; sctx.textAlign = 'center'; sctx.fillText(`${zk}k`, sx(zk), sp.t + sph + 14);
+  }
+  sctx.strokeStyle = '#dce6ec'; sctx.strokeRect(sp.l, sp.t, spw, sph);
+
+  // Power curve (teal)
+  sctx.beginPath();
+  cache.forEach((p, i) => { if (i === 0) sctx.moveTo(sx(p.zK), syW(p.watts)); else sctx.lineTo(sx(p.zK), syW(p.watts)); });
+  sctx.strokeStyle = '#087e83'; sctx.lineWidth = 2.6; sctx.stroke();
+  // H2 curve (orange dashed)
+  sctx.beginPath(); sctx.setLineDash([5, 4]);
+  cache.forEach((p, i) => { if (i === 0) sctx.moveTo(sx(p.zK), syH(p.h2)); else sctx.lineTo(sx(p.zK), syH(p.h2)); });
+  sctx.strokeStyle = '#b65324'; sctx.lineWidth = 2.2; sctx.stroke(); sctx.setLineDash([]);
+
+  // Current Zp marker line
+  const zK = zpOhms / 1000;
+  if (zK >= 0.2 && zK <= 8.0) {
+    sctx.strokeStyle = '#17324d'; sctx.lineWidth = 1.6;
+    sctx.beginPath(); sctx.moveTo(sx(zK), sp.t); sctx.lineTo(sx(zK), sp.t + sph); sctx.stroke();
+    sctx.beginPath(); sctx.arc(sx(zK), syW(met.watts), 5, 0, 2 * Math.PI); sctx.fillStyle = '#087e83'; sctx.fill();
+    sctx.beginPath(); sctx.arc(sx(zK), syH(met.h2), 5, 0, 2 * Math.PI); sctx.fillStyle = '#b65324'; sctx.fill();
+  }
+  sctx.fillStyle = '#087e83'; sctx.textAlign = 'left'; sctx.font = 'bold 10px -apple-system, Arial, sans-serif';
+  sctx.fillText(`Power (max ${maxW.toFixed(1)} W)`, sp.l + 6, sp.t + 12);
+  sctx.fillStyle = '#b65324'; sctx.textAlign = 'right';
+  sctx.fillText(`H2 % (dashed orange)`, sp.l + spw - 6, sp.t + 12);
+}
+
+function updateCode() {
+  const t = TUBES[st.tube];
+  const lp = 15.0;
+  const ls = lp / (st.n * st.n);
+  const zpK = (st.n * st.n * st.rSpk / 1000).toFixed(2);
+  const vsLine = t.type === 'pentode' ? `\nVS s 0 ${t.vg2}` : '';
+  const pins = t.type === 'pentode' ? 'p s g 0' : 'p g 0';
+  $('codeSpice').textContent =
+`${st.tube} + Output Transformer (${zpK} kΩ : ${st.rSpk} Ω, N = ${st.n.toFixed(1)})
+.INCLUDE "standard-analog.lib"
+VB b 0 ${t.bplus}${vsLine}
+VG g 0 DC ${t.bias} SIN(${t.bias} ${st.drive} 1k)
+X1 ${pins} ${st.tube}
+LPRI b p ${lp}
+LSEC spk 0 ${ls.toFixed(4)}
+K1 LPRI LSEC 0.998
+RSPK spk 0 ${st.rSpk}
+.TRAN 5u 4m 2m 5u
+.FOUR 1k V(spk)
+.END`;
+}
+
+function loadTube(name) {
+  st.tube = name;
+  const t = TUBES[name];
+  st.n = t.nOpt;
+  st.drive = t.drive;
+  $('slDrive').max = t.dMax;
+  syncUI();
+}
+
+function loadStory(key) {
+  document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+  if (key === 'direct') {
+    st = { ...st, tube: 'EL84', n: 1.0, rSpk: 8, drive: 5.5 };
+    $('storyNote').innerHTML = '<strong>Story 1 — Direct 8 Ω Speaker (N = 1):</strong> Without a transformer, the load line stands almost straight vertical! The plate can barely swing 0.4 V, producing only <strong>~0.01 W</strong> — barely a whisper!';
+  } else if (key === 'el84opt') {
+    st = { ...st, tube: 'EL84', n: 25.5, rSpk: 8, drive: 5.5 };
+    $('storyNote').innerHTML = '<strong>Story 2 — Matched EL84 (5.2 kΩ : 8 Ω):</strong> Setting <strong>N = 25.5 : 1</strong> reflects 8 Ω as <code>5.2 kΩ</code>! Watch the speaker cone come alive with ~4+ W of clean power!';
+  } else if (key === 'h2null') {
+    st = { ...st, tube: 'EL34', n: 13.5, rSpk: 8, drive: 8.0 };
+    $('storyNote').innerHTML = '<strong>Story 3 — The Famous EL34 H2 Null (~1.45 kΩ!):</strong> Look at the dashed orange H2 curve in the bottom chart! Near <strong>Zp ≈ 1.45 kΩ (N ≈ 13.5)</strong>, pentode knee compression balances cutoff rounding so <strong>H2 plunges nearly to 0%!</strong>';
+  } else if (key === 'tri300b') {
+    st = { ...st, tube: '300B', n: 19.4, rSpk: 8, drive: 40.0 };
+    $('storyNote').innerHTML = '<strong>Story 4 — 300B Power Triode (3.0 kΩ):</strong> Because 300B has super-low plate resistance (709 Ω), it loves a ~3 kΩ transformer (N = 19.4) and produces smooth, low-H3 audiophile curves across the entire sweep!';
+  }
+  $('slDrive').max = TUBES[st.tube].dMax;
+  syncUI();
+}
+
+function syncUI() {
+  $('slN').value = st.n; $('slDrive').value = st.drive;
+  document.querySelectorAll('#tubeBar .chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
+  document.querySelectorAll('#spkBar .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.spk) === st.rSpk));
+  updateCode();
+}
+
+function tick() {
+  st.phase = (st.phase + 0.06) % (2 * Math.PI);
+  const zpOhms = st.n * st.n * st.rSpk;
+  const met = evalLoadMetrics(zpOhms, st.tube, st.drive);
+
+  $('lblN').textContent = `${st.n.toFixed(1)} : 1`;
+  $('lblDrive').textContent = `±${st.drive.toFixed(1)} V`;
+  $('mZp').textContent = zpOhms >= 1000 ? `${(zpOhms / 1000).toFixed(2)} kΩ` : `${zpOhms.toFixed(0)} Ω`;
+  $('mFormula').textContent = `${st.n.toFixed(1)}² × ${st.rSpk} Ω`;
+  $('mWatts').textContent = met.watts < 0.1 ? `${(met.watts * 1000).toFixed(1)} mW` : `${met.watts.toFixed(2)} W`;
+  const vSpk = met.vrmsP / st.n;
+  $('mSpkV').textContent = `${vSpk.toFixed(2)} Vrms · ${(vSpk / st.rSpk).toFixed(2)} Arms`;
+  $('mH2').textContent = `${met.h2.toFixed(2)}%`;
+  $('mH3').textContent = `${met.h3.toFixed(2)}% / ${met.thd.toFixed(2)}%`;
+  $('mPlateSwing').textContent = `Plate swing: ${met.vpp.toFixed(0)} Vpp`;
+
+  drawOptDiagram(zpOhms, met);
+  drawLoadAndSweep(zpOhms, met);
+  requestAnimationFrame(tick);
+}
+
+const tbar = $('tubeBar');
+Object.keys(TUBES).forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.dataset.tube = name; b.textContent = name;
+  b.onclick = () => loadTube(name);
+  tbar.appendChild(b);
+});
+document.querySelectorAll('#spkBar .chip').forEach(b => b.addEventListener('click', () => {
+  st.rSpk = Number(b.dataset.spk); syncUI();
+}));
+$('slN').addEventListener('input', e => { st.n = parseFloat(e.target.value); updateCode(); });
+$('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); updateCode(); });
+document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
+
+syncUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

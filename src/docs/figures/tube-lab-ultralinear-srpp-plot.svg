@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Lab 17: 43% Ultra-Linear screen taps (KT88) &amp; SRPP totem-pole stages (ECC88)</title>
+<desc id="description">Sweeping screen transformer tap from 0% pentode through the 43% Blumlein/Hafler sweet spot to 100% triode on the left, and ECC88 SRPP versus common-cathode headphone/line drive on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 17: 43% Ultra-Linear screen taps (KT88) &amp; SRPP totem-pole stages (ECC88)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">43% screen feedback gives pentode power with triode damping — while SRPP stacks two triodes for transformerless drive!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. KT88 Screen Tap: 0% Pentode → 43% UL → 100% Triode</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Normalized to 0% Pentode = 100% (watch the 43% sweet spot!)</text>
+<rect x="184.92" y="108.00" width="33.40" height="208.00" rx="0" fill="#edf6f7" stroke="none"/>
+<text x="201.62" y="126.72" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">43% UL</text>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,269.57 L392.00,269.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="273.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M58.00,223.14 L392.00,223.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="227.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">50</text>
+<path d="M58.00,176.71 L392.00,176.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="180.71" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">75</text>
+<path d="M58.00,130.29 L392.00,130.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="134.29" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M141.50,108.00 L141.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="141.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M201.62,108.00 L201.62,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="201.62" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">43</text>
+<path d="M308.50,108.00 L308.50,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="308.50" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">75</text>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="392.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M58.00,108.00 L392.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Transformer Screen Tap (%)  ·  Normalized Metric (%)</text>
+<polyline points="58.00,130.29 64.68,130.77 71.36,131.44 78.04,132.29 84.72,133.31 91.40,134.50 98.08,135.86 104.76,137.39 111.44,139.08 118.12,140.93 124.80,142.93 131.48,145.08 138.16,147.38 144.84,149.82 151.52,152.39 158.20,155.08 164.88,157.90 171.56,160.82 178.24,163.84 184.92,166.96 191.60,170.15 198.28,173.41 204.96,176.73 211.64,180.09 218.32,183.48 225.00,186.89 231.68,190.31 238.36,193.71 245.04,197.09 251.72,200.44 258.40,203.74 265.08,206.99 271.76,210.18 278.44,213.30 285.12,216.34 291.80,219.31 298.48,222.19 305.16,224.98 311.84,227.69 318.52,230.30 325.20,232.84 331.88,235.28 338.56,237.64 345.24,239.91 351.92,242.11 358.60,244.22 365.28,246.25 371.96,248.21 378.64,250.10 385.32,251.92 392.00,253.67" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<polyline points="58.00,130.29 64.68,138.99 71.36,147.43 78.04,155.60 84.72,163.50 91.40,171.12 98.08,178.44 104.76,185.45 111.44,192.13 118.12,198.45 124.80,204.40 131.48,209.93 138.16,215.03 144.84,219.66 151.52,223.81 158.20,227.45 164.88,230.58 171.56,233.20 178.24,235.31 184.92,236.93 191.60,238.10 198.28,238.86 204.96,239.26 211.64,239.35 218.32,239.19 225.00,238.83 231.68,238.32 238.36,237.71 245.04,237.03 251.72,236.32 258.40,235.60 265.08,234.90 271.76,234.22 278.44,233.59 285.12,233.00 291.80,232.46 298.48,231.98 305.16,231.54 311.84,231.16 318.52,230.82 325.20,230.53 331.88,230.28 338.56,230.07 345.24,229.89 351.92,229.75 358.60,229.64 365.28,229.56 371.96,229.50 378.64,229.46 385.32,229.44 392.00,229.44" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="58.00,130.29 64.68,207.09 71.36,238.98 78.04,256.43 84.72,267.44 91.40,275.02 98.08,280.56 104.76,284.78 111.44,288.11 118.12,290.80 124.80,293.01 131.48,294.87 138.16,296.45 144.84,297.82 151.52,299.00 158.20,300.04 164.88,300.97 171.56,301.79 178.24,302.53 184.92,303.19 191.60,303.79 198.28,304.34 204.96,304.85 211.64,305.31 218.32,305.73 225.00,306.12 231.68,306.49 238.36,306.83 245.04,307.14 251.72,307.44 258.40,307.71 265.08,307.97 271.76,308.22 278.44,308.44 285.12,308.66 291.80,308.87 298.48,309.06 305.16,309.24 311.84,309.42 318.52,309.58 325.20,309.74 331.88,309.89 338.56,310.03 345.24,310.17 351.92,310.30 358.60,310.42 365.28,310.54 371.96,310.66 378.64,310.77 385.32,310.88 392.00,310.98" fill="none" stroke="#4d5e91" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="231.68" y="152.57" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Max Power (stays high @ 43%!)</text>
+<text x="231.68" y="232.43" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Distortion THD (plunges!)</text>
+<text x="231.68" y="286.29" text-anchor="start" font-size="9.0" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Output Z_out (5× tighter bass!)</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. ECC88 SRPP vs. Common-Cathode into Heavy Loads</text>
+<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">2.5 = 316 Ω headphones · 3.0 = 1 kΩ studio line · 4.0 = 10 kΩ</text>
+<rect x="452.00" y="108.00" width="112.70" height="208.00" rx="0" fill="#fff4e5" stroke="none"/>
+<text x="508.35" y="126.72" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">Headphones</text>
+<path d="M452.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="445.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M452.00,264.00 L774.00,264.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="268.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M452.00,212.00 L774.00,212.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="216.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">16</text>
+<path d="M452.00,160.00 L774.00,160.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="164.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">24</text>
+<path d="M452.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="112.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">32</text>
+<path d="M484.20,108.00 L484.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="484.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2.5</text>
+<path d="M564.70,108.00 L564.70,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="564.70" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M645.20,108.00 L645.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="645.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3.5</text>
+<path d="M725.70,108.00 L725.70,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="725.70" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M452.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M452.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M452.00,108.00 L452.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="613.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">log10(Load Impedance in Ω)  ·  Delivered Gain (×)</text>
+<polyline points="452.00,295.36 455.22,294.48 458.44,293.56 461.66,292.60 464.88,291.62 468.10,290.59 471.32,289.53 474.54,288.42 477.76,287.28 480.98,286.10 484.20,284.87 487.42,283.61 490.64,282.30 493.86,280.94 497.08,279.54 500.30,278.10 503.52,276.61 506.74,275.08 509.96,273.49 513.18,271.86 516.40,270.18 519.62,268.46 522.84,266.68 526.06,264.86 529.28,262.99 532.50,261.07 535.72,259.10 538.94,257.08 542.16,255.02 545.38,252.91 548.60,250.76 551.82,248.56 555.04,246.31 558.26,244.02 561.48,241.69 564.70,239.32 567.92,236.91 571.14,234.47 574.36,231.99 577.58,229.47 580.80,226.92 584.02,224.35 587.24,221.75 590.46,219.12 593.68,216.47 596.90,213.80 600.12,211.11 603.34,208.41 606.56,205.70 609.78,202.97 613.00,200.25 616.22,197.52 619.44,194.79 622.66,192.06 625.88,189.34 629.10,186.62 632.32,183.92 635.54,181.23 638.76,178.56 641.98,175.91 645.20,173.28 648.42,170.67 651.64,168.09 654.86,165.54 658.08,163.02 661.30,160.54 664.52,158.09 667.74,155.68 670.96,153.30 674.18,150.97 677.40,148.68 680.62,146.43 683.84,144.23 687.06,142.07 690.28,139.95 693.50,137.88 696.72,135.86 699.94,133.89 703.16,131.97 706.38,130.09 709.60,128.26 712.82,126.48 716.04,124.75 719.26,123.07 722.48,121.44 725.70,119.85 728.92,118.31 732.14,116.81 735.36,115.37 738.58,113.96 741.80,112.61 745.02,111.29 748.24,110.02 751.46,108.79 753.61,108.00" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<polyline points="452.00,301.16 455.22,300.52 458.44,299.86 461.66,299.17 464.88,298.45 468.10,297.71 471.32,296.95 474.54,296.15 477.76,295.32 480.98,294.47 484.20,293.58 487.42,292.67 490.64,291.72 493.86,290.74 497.08,289.73 500.30,288.68 503.52,287.60 506.74,286.49 509.96,285.34 513.18,284.15 516.40,282.94 519.62,281.68 522.84,280.39 526.06,279.07 529.28,277.71 532.50,276.31 535.72,274.87 538.94,273.41 542.16,271.90 545.38,270.36 548.60,268.79 551.82,267.18 555.04,265.54 558.26,263.87 561.48,262.17 564.70,260.43 567.92,258.67 571.14,256.87 574.36,255.05 577.58,253.20 580.80,251.33 584.02,249.44 587.24,247.52 590.46,245.59 593.68,243.64 596.90,241.67 600.12,239.69 603.34,237.69 606.56,235.69 609.78,233.67 613.00,231.66 616.22,229.63 619.44,227.61 622.66,225.59 625.88,223.56 629.10,221.55 632.32,219.54 635.54,217.54 638.76,215.55 641.98,213.57 645.20,211.61 648.42,209.67 651.64,207.74 654.86,205.84 658.08,203.95 661.30,202.09 664.52,200.26 667.74,198.45 670.96,196.67 674.18,194.92 677.40,193.20 680.62,191.51 683.84,189.85 687.06,188.23 690.28,186.64 693.50,185.08 696.72,183.56 699.94,182.07 703.16,180.62 706.38,179.20 709.60,177.82 712.82,176.48 716.04,175.17 719.26,173.90 722.48,172.66 725.70,171.46 728.92,170.29 732.14,169.16 735.36,168.06 738.58,167.00 741.80,165.97 745.02,164.97 748.24,164.01 751.46,163.07 754.68,162.17 757.90,161.30 761.12,160.46 764.34,159.65 767.56,158.87 770.78,158.11 774.00,157.38" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="492.25" y="208.75" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">ECC88 SRPP (push-pull totem-pole!)</text>
+<text x="556.65" y="262.70" text-anchor="start" font-size="9.1" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Single Triode (collapses on low-Z)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>
