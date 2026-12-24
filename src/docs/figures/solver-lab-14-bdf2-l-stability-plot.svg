@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 14: FixedTrap vs. Gear/BDF2 vs. FixedEuler — A-Stability &amp; L-Stability</title>
+<desc id="description">Stiff switch step response showing FixedTrapezoidal Nyquist zigzag ringing versus L-stable Gear/BDF2 and FixedEuler on the left, and amplification factor |R(z)| as stiffness grows on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 14: FixedTrap vs. Gear/BDF2 vs. FixedEuler — A-Stability &amp; L-Stability</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">When Δt ≫ τ (stiff switches/chokes), FixedTrap bounces +−+− (R → −1); Gear/BDF2 damps stiff ringing to 0 AND keeps treble crisp!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Stiff Switch Flip (Δt / τ = 12): Trap Ringing!</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Exact solution drops to 0 in &lt; 1 step — watch FixedTrap zigzag!</text>
+<rect x="58.0" y="227.6" width="334.0" height="88.4" rx="0" fill="#fff4e5" stroke="none"/>
+<path d="M58.00,310.80 L392.00,310.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="314.80" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−0.8</text>
+<path d="M58.00,269.20 L392.00,269.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="273.20" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−0.4</text>
+<path d="M58.00,227.60 L392.00,227.60" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="231.60" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,186.00 L392.00,186.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="190.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.4</text>
+<path d="M58.00,144.40 L392.00,144.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="148.40" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.8</text>
+<path d="M58.00,123.60 L392.00,123.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="127.60" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="58.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M124.80,108.00 L124.80,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="124.80" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M191.60,108.00 L191.60,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="191.60" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M258.40,108.00 L258.40,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="258.40" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M325.20,108.00 L325.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="325.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="392.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M58.00,108.00 L392.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Discrete Audio Step Index n  ·  State Voltage y(n) (V)</text>
+<text x="265.08" y="298.32" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Unphysical Negative Ringing!</text>
+<polyline points="58.00,227.60 392.00,227.60" fill="none" stroke="#425d72" stroke-width="1.0" stroke-linejoin="round"/>
+<polyline points="58.00,123.60 61.34,196.28 64.68,218.17 68.02,224.76 71.36,226.74 74.70,227.34 78.04,227.52 81.38,227.58 84.72,227.59 88.06,227.60 91.40,227.60 94.74,227.60 98.08,227.60 101.42,227.60 104.76,227.60 108.10,227.60 111.44,227.60 114.78,227.60 118.12,227.60 121.46,227.60 124.80,227.60 128.14,227.60 131.48,227.60 134.82,227.60 138.16,227.60 141.50,227.60 144.84,227.60 148.18,227.60 151.52,227.60 154.86,227.60 158.20,227.60 161.54,227.60 164.88,227.60 168.22,227.60 171.56,227.60 174.90,227.60 178.24,227.60 181.58,227.60 184.92,227.60 188.26,227.60 191.60,227.60 194.94,227.60 198.28,227.60 201.62,227.60 204.96,227.60 208.30,227.60 211.64,227.60 214.98,227.60 218.32,227.60 221.66,227.60 225.00,227.60 228.34,227.60 231.68,227.60 235.02,227.60 238.36,227.60 241.70,227.60 245.04,227.60 248.38,227.60 251.72,227.60 255.06,227.60 258.40,227.60 261.74,227.60 265.08,227.60 268.42,227.60 271.76,227.60 275.10,227.60 278.44,227.60 281.78,227.60 285.12,227.60 288.46,227.60 291.80,227.60 295.14,227.60 298.48,227.60 301.82,227.60 305.16,227.60 308.50,227.60 311.84,227.60 315.18,227.60 318.52,227.60 321.86,227.60 325.20,227.60 328.54,227.60 331.88,227.60 335.22,227.60 338.56,227.60 341.90,227.60 345.24,227.60 348.58,227.60 351.92,227.60 355.26,227.60 358.60,227.60 361.94,227.60 365.28,227.60 368.62,227.60 371.96,227.60 375.30,227.60 378.64,227.60 381.98,227.60 385.32,227.60 388.66,227.60 392.00,227.60" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="58.00,123.60 91.40,301.89 124.80,174.54 158.20,265.50 191.60,200.53 225.00,246.94 258.40,213.79 291.80,237.47 325.20,220.55 358.60,232.63 392.00,224.00" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="58.00,123.60 91.40,219.60 124.80,226.98 158.20,227.55 191.60,227.60 225.00,227.60 258.40,227.60 291.80,227.60 325.20,227.60 358.60,227.60 392.00,227.60" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="58.00,123.60 91.40,219.60 124.80,230.27 158.20,228.29 191.60,227.60 225.00,227.57 258.40,227.60 291.80,227.60 325.20,227.60 358.60,227.60 392.00,227.60" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="91.40" cy="301.89" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="124.80" cy="174.54" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="158.20" cy="265.50" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="191.60" cy="200.53" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="225.00" cy="246.94" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="258.40" cy="213.79" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="291.80" cy="237.47" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<circle cx="325.20" cy="220.55" r="3.00" fill="#b65324" stroke="white" stroke-width="1.2"/>
+<text x="164.88" y="156.88" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">FixedTrap (+−+− zigzag!)</text>
+<text x="134.82" y="210.96" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Gear / BDF2 &amp; Euler → 0.00 V!</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Stiff Damping |R(z)| as Δt / τ → ∞ (L-Stability)</text>
+<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">A-stable needs |R| ≤ 1 · L-stable demands |R(∞)| → 0!</text>
+<path d="M452.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="445.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M452.00,269.57 L774.00,269.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="273.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.25</text>
+<path d="M452.00,223.14 L774.00,223.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="227.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M452.00,176.71 L774.00,176.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="180.71" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.75</text>
+<path d="M452.00,130.29 L774.00,130.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="134.29" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M452.00,108.00 L452.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="452.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M516.40,108.00 L516.40,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="516.40" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M580.80,108.00 L580.80,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="580.80" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M645.20,108.00 L645.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="645.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M709.60,108.00 L709.60,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="709.60" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M452.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M452.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M452.00,108.00 L452.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="613.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Stiffness Ratio s = Δt / τ  ·  Amplification Factor |R(−s)|</text>
+<polyline points="452.00,130.29 774.00,130.29" fill="none" stroke="#425d72" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<polyline points="452.00,130.29 454.58,164.05 457.15,192.19 459.73,216.00 462.30,236.41 464.88,254.10 467.46,269.57 470.03,283.23 472.61,295.37 475.18,306.23 477.76,316.00 480.34,307.16 482.91,299.12 485.49,291.78 488.06,285.05 490.64,278.86 493.22,273.14 495.79,267.85 498.37,262.94 500.94,258.36 503.52,254.10 506.10,250.10 508.67,246.36 511.25,242.84 513.82,239.53 516.40,236.41 518.98,233.46 521.55,230.67 524.13,228.03 526.70,225.52 529.28,223.14 531.86,220.88 534.43,218.72 537.01,216.66 539.58,214.70 542.16,212.83 544.74,211.03 547.31,209.31 549.89,207.67 552.46,206.09 555.04,204.57 557.62,203.11 560.19,201.71 562.77,200.37 565.34,199.07 567.92,197.82 570.50,196.61 573.07,195.45 575.65,194.33 578.22,193.24 580.80,192.19 583.38,191.18 585.95,190.19 588.53,189.24 591.10,188.32 593.68,187.43 596.26,186.56 598.83,185.72 601.41,184.91 603.98,184.12 606.56,183.35 609.14,182.60 611.71,181.87 614.29,181.17 616.86,180.48 619.44,179.81 622.02,179.16 624.59,178.52 627.17,177.90 629.74,177.30 632.32,176.71 634.90,176.14 637.47,175.58 640.05,175.04 642.62,174.50 645.20,173.98 647.78,173.48 650.35,172.98 652.93,172.49 655.50,172.02 658.08,171.56 660.66,171.10 663.23,170.66 665.81,170.22 668.38,169.80 670.96,169.38 673.54,168.98 676.11,168.58 678.69,168.19 681.26,167.80 683.84,167.43 686.42,167.06 688.99,166.70 691.57,166.35 694.14,166.00 696.72,165.66 699.30,165.33 701.87,165.00 704.45,164.68 707.02,164.36 709.60,164.05 712.18,163.75 714.75,163.45 717.33,163.16 719.90,162.87 722.48,162.58 725.06,162.31 727.63,162.03 730.21,161.76 732.78,161.50 735.36,161.24 737.94,160.98 740.51,160.73 743.09,160.48 745.66,160.24 748.24,160.00 750.82,159.76 753.39,159.53 755.97,159.30 758.54,159.08 761.12,158.86 763.70,158.64 766.27,158.42 768.85,158.21 771.42,158.00 774.00,157.80" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="452.00,130.29 454.58,161.24 457.15,183.35 459.73,199.93 462.30,212.83 464.88,223.14 467.46,231.58 470.03,238.62 472.61,244.57 475.18,249.67 477.76,254.10 480.34,257.96 482.91,261.38 485.49,264.41 488.06,267.13 490.64,269.57 493.22,271.78 495.79,273.79 498.37,275.63 500.94,277.31 503.52,278.86 506.10,280.29 508.67,281.61 511.25,282.84 513.82,283.98 516.40,285.05 518.98,286.05 521.55,286.98 524.13,287.86 526.70,288.69 529.28,289.47 531.86,290.21 534.43,290.90 537.01,291.56 539.58,292.19 542.16,292.79 544.74,293.35 547.31,293.89 549.89,294.41 552.46,294.90 555.04,295.37 557.62,295.81 560.19,296.24 562.77,296.65 565.34,297.05 567.92,297.43 570.50,297.79 573.07,298.14 575.65,298.48 578.22,298.80 580.80,299.12 583.38,299.42 585.95,299.71 588.53,299.99 591.10,300.26 593.68,300.52 596.26,300.78 598.83,301.02 601.41,301.26 603.98,301.49 606.56,301.71 609.14,301.93 611.71,302.14 614.29,302.34 616.86,302.54 619.44,302.73 622.02,302.92 624.59,303.10 627.17,303.28 629.74,303.45 632.32,303.62 634.90,303.78 637.47,303.94 640.05,304.10 642.62,304.25 645.20,304.39 647.78,304.54 650.35,304.68 652.93,304.81 655.50,304.95 658.08,305.08 660.66,305.20 663.23,305.33 665.81,305.45 668.38,305.57 670.96,305.68 673.54,305.80 676.11,305.91 678.69,306.02 681.26,306.12 683.84,306.23 686.42,306.33 688.99,306.43 691.57,306.52 694.14,306.62 696.72,306.71 699.30,306.81 701.87,306.90 704.45,306.98 707.02,307.07 709.60,307.16 712.18,307.24 714.75,307.32 717.33,307.40 719.90,307.48 722.48,307.56 725.06,307.63 727.63,307.71 730.21,307.78 732.78,307.85 735.36,307.93 737.94,308.00 740.51,308.06 743.09,308.13 745.66,308.20 748.24,308.26 750.82,308.33 753.39,308.39 755.97,308.45 758.54,308.51 761.12,308.57 763.70,308.63 766.27,308.69 768.85,308.75 771.42,308.80 774.00,308.86" fill="none" stroke="#4d5e91" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="452.00,130.29 454.58,164.45 457.15,196.40 459.73,225.38 462.30,229.41 464.88,232.95 467.46,236.08 470.03,238.89 472.61,241.42 475.18,243.71 477.76,245.81 480.34,247.73 482.91,249.50 485.49,251.15 488.06,252.67 490.64,254.10 493.22,255.43 495.79,256.68 498.37,257.85 500.94,258.96 503.52,260.01 506.10,261.00 508.67,261.94 511.25,262.83 513.82,263.68 516.40,264.49 518.98,265.27 521.55,266.01 524.13,266.72 526.70,267.40 529.28,268.05 531.86,268.68 534.43,269.28 537.01,269.86 539.58,270.42 542.16,270.96 544.74,271.48 547.31,271.98 549.89,272.47 552.46,272.94 555.04,273.39 557.62,273.84 560.19,274.26 562.77,274.68 565.34,275.08 567.92,275.47 570.50,275.85 573.07,276.22 575.65,276.58 578.22,276.93 580.80,277.28 583.38,277.61 585.95,277.93 588.53,278.25 591.10,278.56 593.68,278.86 596.26,279.15 598.83,279.44 601.41,279.72 603.98,279.99 606.56,280.26 609.14,280.52 611.71,280.78 614.29,281.03 616.86,281.27 619.44,281.51 622.02,281.75 624.59,281.98 627.17,282.21 629.74,282.43 632.32,282.64 634.90,282.86 637.47,283.07 640.05,283.27 642.62,283.47 645.20,283.67 647.78,283.87 650.35,284.06 652.93,284.24 655.50,284.43 658.08,284.61 660.66,284.79 663.23,284.96 665.81,285.13 668.38,285.30 670.96,285.47 673.54,285.63 676.11,285.79 678.69,285.95 681.26,286.11 683.84,286.26 686.42,286.41 688.99,286.56 691.57,286.71 694.14,286.85 696.72,287.00 699.30,287.14 701.87,287.28 704.45,287.41 707.02,287.55 709.60,287.68 712.18,287.81 714.75,287.94 717.33,288.07 719.90,288.19 722.48,288.32 725.06,288.44 727.63,288.56 730.21,288.68 732.78,288.79 735.36,288.91 737.94,289.03 740.51,289.14 743.09,289.25 745.66,289.36 748.24,289.47 750.82,289.58 753.39,289.68 755.97,289.79 758.54,289.89 761.12,289.99 763.70,290.10 766.27,290.20 768.85,290.30 771.42,290.39 774.00,290.49" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<text x="632.32" y="145.14" text-anchor="middle" font-size="8.9" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">FixedTrap → |R| = 1.0 (NOT L-stable!)</text>
+<text x="625.88" y="256.57" text-anchor="middle" font-size="8.9" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Gear / BDF2 → 0 (L-stable + 2nd-order!)</text>
+<text x="638.76" y="295.57" text-anchor="middle" font-size="8.7" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">FixedEuler → 0 (1st-order dulls treble)</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

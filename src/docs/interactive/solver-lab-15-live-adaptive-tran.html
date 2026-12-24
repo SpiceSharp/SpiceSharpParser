@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 15: Running Adaptive LTE .TRAN Live on a Locked 48 kHz Audio Clock — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.96rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.71rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+  .code-strip { margin-top: 10px; background: #14283c; color: #e8f1f8; border-radius: 8px; padding: 9px 11px; font-family: Consolas, monospace; font-size: 0.76rem; line-height: 1.48; }
+  .code-strip .t { color: #5ce1e6; font-weight: 700; }
+  .code-strip .o { color: #ffb38a; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 15: Running Adaptive LTE <code>.TRAN</code> Live on a Locked <code>48 kHz</code> Audio Clock</h1>
+      <p>See how 1-sample lookahead (<code>20.8 µs</code>), a 64-sample zero-breakpoint ring buffer, bounded substeps, and <code>¼×</code> Catmull-Rom upsampling let unmodified <code>SpiceSharp</code> stream live!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-14-bdf2-l-stability.html">← Lab 14: BDF2 &amp; L-Stability</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-15-live-adaptive-tran-junior-guide.md">Read Lab 15 Guide</a>
+      <a class="pill pill-orange" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 15 Solver Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="calm">1. Smooth Guitar Note (1.01 Steps/Sample)</button>
+      <button class="btn active" data-story="switch">2. Flip CK Switch Mid-Note! (LTE Rollbacks + Safe Substeps)</button>
+      <button class="btn" data-story="break">3. Break It! Disable 1-Sample Lookahead (Future Clamp Glitch!)</button>
+      <button class="btn" data-story="rate">4. 5-Tube Amp @ ¼× Catmull-Rom vs. 1× Native CPU Budget</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — Live Switch Flip With Zero WASAPI Xruns:</strong> Flipping <code>RSW_CK</code> from <code>10 MΩ → 0.05 Ω</code> mid-buffer triggers <strong>Local Truncation Error (LTE) rollbacks</strong> (red <code>✕</code>)! <code>LiveAdaptiveWaveform.Probe()</code> seamlessly evaluates <code>method.Time</code> backward and forward inside the 64-sample ring buffer, caps bursts at <code>MaxSubSteps = 24</code>, and linearly interpolates <code>V(out)</code> onto the exact <code>48 kHz</code> tick!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>64-Sample Ring Buffer &amp; 1-Sample Lookahead Window</h2>
+      <p class="card-sub">Every candidate <code>Probe(method.Time)</code> stays strictly inside <code>[oldest, latest]</code> when <code>MaxStep = Δt</code>!</p>
+      <canvas id="cvRing" width="415" height="240"></canvas>
+
+      <div class="code-strip" id="codeStrip"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Dual Timeline: Locked 48 kHz Audio Ticks vs. Adaptive LTE Substeps &amp; Output</h2>
+        <p class="card-sub">Top: Uniform WASAPI clock + 1-sample lookahead · Bottom: Live adaptive <code>V(out)</code> with red <code>✕</code> LTE rollbacks</p>
+        <canvas id="cvTime" width="760" height="270"></canvas>
+
+        <div class="meters">
+          <div class="meter teal">
+            <div class="meter-lbl">Accepted / Rejected LTE</div>
+            <div class="meter-val" id="mSteps">14 acc / 3 rej</div>
+            <div class="meter-sub" id="mStepsSub">Avg 1.75 steps/audio sample</div>
+          </div>
+          <div class="meter orange" id="boxErr">
+            <div class="meter-lbl">Interpolation Fidelity</div>
+            <div class="meter-val" id="mFid">0.00 mV clamp err</div>
+            <div class="meter-sub" id="mFidSub">1-sample lookahead (+20.8 µs)</div>
+          </div>
+          <div class="meter teal">
+            <div class="meter-lbl">WASAPI Audio Budget (2.67 ms)</div>
+            <div class="meter-val" id="mCpu">31.8% CPU</div>
+            <div class="meter-sub" id="mCpuSub">0/0 xruns · 3.1× real-time!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Adaptive Streaming Controls</h2>
+        <div class="toggle-row" style="margin-top:0; margin-bottom:10px;">
+          <strong style="font-size:0.80rem;">1-Sample Lookahead:</strong>
+          <button class="btn active" id="btnLookOn">ON (+20.8 µs, Safe)</button>
+          <button class="btn" id="btnLookOff">OFF (Break It!)</button>
+          <strong style="font-size:0.80rem; margin-left:8px;">Solver Rate:</strong>
+          <button class="btn active" data-rate="1">1× Native (48k)</button>
+          <button class="btn" data-rate="-2">½× Cubic (24k)</button>
+          <button class="btn" data-rate="-4">¼× Catmull-Rom (12k)</button>
+        </div>
+
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>CK Switch Transient Severity</span><span id="vFlip">Strong Flip (0.05 Ω)</span></div>
+            <input type="range" id="sFlip" min="0" max="100" step="5" value="80">
+            <div class="ctrl-hint">0% = smooth sine note · 80–100% = live cathode-cap switch slam causing LTE rollbacks!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>MaxSubSteps Per Sample Cap</span><span id="vCap">24 steps</span></div>
+            <input type="range" id="sCap" min="2" max="32" step="1" value="24">
+            <div class="ctrl-hint">Protects the real-time WASAPI audio thread from stalling on stiff transients</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const state = { lookahead: true, rateCode: 1, flipPct: 80, maxSub: 24 };
+  const cvRing = document.getElementById("cvRing"), ctxG = cvRing.getContext("2d");
+  const cvTime = document.getElementById("cvTime"), ctxT = cvTime.getContext("2d");
+
+  function trueSignal(tUs, flipPct) {
+    // 1.8 kHz guitar wave + sharp RC switch transient at t = 68 us
+    let y = 0.65 * Math.sin(2 * Math.PI * 0.0042 * tUs);
+    if (flipPct > 0 && tUs >= 68.0) {
+      const dt = tUs - 68.0;
+      const amp = (flipPct / 100.0) * 0.85;
+      y += amp * (1.0 - Math.exp(-dt / 4.2)) * Math.exp(-dt / 32.0);
+    }
+    return y;
+  }
+
+  function simulateWindow() {
+    const baseDtUs = 20.833;
+    const solverDtUs = state.rateCode === 1 ? baseDtUs : (state.rateCode === -2 ? baseDtUs * 2 : baseDtUs * 4);
+    const totalUs = 166.67; // 8 samples @ 48 kHz
+    const nTicks = Math.round(totalUs / solverDtUs);
+
+    // Uniform input samples pushed into ring buffer
+    const ring = [];
+    for (let k = 0; k <= nTicks + 1; k++) {
+      ring.push({ idx: k, t: k * solverDtUs, v: trueSignal(k * solverDtUs, state.flipPct) });
+    }
+
+    // Simulated adaptive LTE solver marching with MaxStep = solverDtUs
+    const accepted = [{ t: 0, y: trueSignal(0, state.flipPct), yClamped: trueSignal(0, state.flipPct) }];
+    const rejected = [];
+    const outputs = [];
+
+    let currT = 0, currY = trueSignal(0, state.flipPct);
+    let stepDt = solverDtUs;
+    let maxBurst = 1;
+    let clampErrMax = 0;
+
+    for (let wIdx = 1; wIdx <= nTicks; wIdx++) {
+      const latestT = wIdx * solverDtUs;
+      const targetT = state.lookahead ? (wIdx - 1) * solverDtUs : latestT;
+      let prevT = currT, prevY = currY;
+      let sub = 0;
+
+      while (currT < targetT - 1e-6 && sub < state.maxSub) {
+        const candT = currT + Math.min(stepDt, solverDtUs);
+        // Check whether candidate crosses the switch flip at t = 68 us with too big a step!
+        const crossesFlip = state.flipPct >= 25 && currT < 74.0 && candT > 67.5 && (candT - currT) > (solverDtUs * (0.22 + 0.55 * (1 - state.flipPct / 100)));
+        if (crossesFlip) {
+          rejected.push({ fromT: currT, toT: candT });
+          stepDt = Math.max(solverDtUs * 0.14, stepDt * 0.45);
+          sub++;
+          continue;
+        }
+
+        // If lookahead is OFF and solver peeks past latestT (or probes ahead), sample clamps flat!
+        const probeOutOfBounds = !state.lookahead && candT > latestT - solverDtUs * 0.15;
+        const evalT = probeOutOfBounds ? Math.max(0, latestT - solverDtUs) : candT;
+        const yExact = trueSignal(candT, state.flipPct);
+        const yUsed = probeOutOfBounds ? trueSignal(evalT, state.flipPct) : yExact;
+        clampErrMax = Math.max(clampErrMax, Math.abs(yUsed - yExact));
+
+        prevT = currT; prevY = currY;
+        currT = candT; currY = yUsed;
+        accepted.push({ t: currT, y: yUsed, yExact });
+        stepDt = Math.min(solverDtUs, stepDt * 1.45);
+        sub++;
+      }
+
+      maxBurst = Math.max(maxBurst, sub);
+      // Linearly interpolate output onto exact targetT
+      let outY = currY;
+      if (currT > prevT && targetT >= prevT && targetT <= currT) {
+        const alpha = (targetT - prevT) / (currT - prevT);
+        outY = prevY + (currY - prevY) * alpha;
+      }
+      outputs.push({ t: targetT, y: outY });
+    }
+
+    return { ring, accepted, rejected, outputs, solverDtUs, totalUs, maxBurst, clampErrMax };
+  }
+
+  function render() {
+    const sim = simulateWindow();
+    const nTicks = Math.max(1, sim.outputs.length);
+    const avgSteps = (sim.accepted.length - 1) / nTicks;
+
+    // CPU estimate based on real TubeAudioStudio measurements for 3-tube crunch
+    const baseCpu = state.rateCode === 1 ? 31.8 : (state.rateCode === -2 ? 17.6 : 10.4);
+    const estCpu = Math.min(95, baseCpu * (0.85 + 0.15 * avgSteps));
+    const rtf = 100.0 / estCpu;
+
+    document.getElementById("mSteps").textContent = `${sim.accepted.length - 1} acc / ${sim.rejected.length} rej`;
+    document.getElementById("mStepsSub").textContent = `Avg ${avgSteps.toFixed(2)} steps/smp (burst ≤ ${sim.maxBurst}/${state.maxSub})`;
+
+    const boxErr = document.getElementById("boxErr");
+    if (state.lookahead) {
+      boxErr.className = "meter teal";
+      document.getElementById("mFid").textContent = "0.00 mV clamp err";
+      document.getElementById("mFidSub").textContent = `1-sample lookahead (+${sim.solverDtUs.toFixed(1)} µs)`;
+    } else {
+      boxErr.className = "meter danger";
+      document.getElementById("mFid").textContent = `${(sim.clampErrMax * 1000).toFixed(0)} mV GLITCH!`;
+      document.getElementById("mFidSub").textContent = "Probed past latest ring index!";
+    }
+
+    document.getElementById("mCpu").textContent = `${estCpu.toFixed(1)}% CPU`;
+    document.getElementById("mCpuSub").textContent = `0/0 xruns · ${rtf.toFixed(1)}× real-time (${state.rateCode === 1 ? "1×" : (state.rateCode === -2 ? "½× Cubic" : "¼× Catmull")})`;
+
+    document.getElementById("codeStrip").innerHTML =
+      `<span class="t">double</span> targetTime = (writeIndex ${state.lookahead ? "<span class=\"t\">- 1</span>" : "<span class=\"o\">- 0 /* UNSAFE! */</span>"}) * solverDt;<br>` +
+      `<span class="t">while</span> (currExportTime &lt; targetTime &amp;&amp; subSteps &lt; <span class="o">${state.maxSub}</span>)<br>` +
+      `&nbsp;&nbsp;enumerator.MoveNext(); <span class="t">// Probe() reads ring[method.Time]</span><br>` +
+      `vOut = prevOut + (currOut - prevOut) * ((targetTime - prevT) / (currT - prevT));`;
+
+    drawRing(sim);
+    drawTimeline(sim);
+  }
+
+  function drawRing(sim) {
+    const W = cvRing.width, H = cvRing.height;
+    ctxG.clearRect(0, 0, W, H);
+
+    // Draw 16 visible slots of the 64-sample ring buffer
+    const slots = 16, sx0 = 18, sw = (W - 36) / slots, sy = 52, sh = 46;
+    ctxG.fillStyle = "#17324d"; ctxG.font = "700 11px sans-serif";
+    ctxG.fillText("Ring Buffer Slots (64-Sample Power-of-Two Mask)", 18, 24);
+    ctxG.fillStyle = "#425d72"; ctxG.font = "10px sans-serif";
+    ctxG.fillText("Continuous linear lookup: s0 + (s1 − s0) · frac", 18, 40);
+
+    const latestSlot = 12;
+    const targetSlot = state.lookahead ? 11 : 12;
+
+    for (let i = 0; i < slots; i++) {
+      const x = sx0 + i * sw;
+      let fill = "#f4f8fa", stroke = "#dce6ec", txt = "#425d72";
+      if (i <= latestSlot && i >= 2) { fill = "#edf6f7"; stroke = "#b5dce0"; txt = "#087e83"; }
+      if (i === targetSlot) { fill = "#087e83"; stroke = "#087e83"; txt = "#ffffff"; }
+      if (i === latestSlot && state.lookahead) { fill = "#fdf2ec"; stroke = "#b65324"; txt = "#b65324"; }
+      if (!state.lookahead && i === latestSlot + 1) { fill = "#fde8e8"; stroke = "#b42318"; txt = "#b42318"; }
+      ctxG.fillStyle = fill; ctxG.strokeStyle = stroke; ctxG.lineWidth = 1.5;
+      ctxG.fillRect(x + 1.5, sy, sw - 3, sh);
+      ctxG.strokeRect(x + 1.5, sy, sw - 3, sh);
+      ctxG.fillStyle = txt; ctxG.font = "700 9.5px sans-serif"; ctxG.textAlign = "center";
+      ctxG.fillText(i === targetSlot ? "TGT" : (i === latestSlot ? "NEW" : `${i}`), x + sw / 2, sy + 27);
+    }
+    ctxG.textAlign = "left";
+
+    // Draw Probe bracket arrow
+    const pLeft = sx0 + (targetSlot - 1) * sw + sw / 2;
+    const pRight = sx0 + (state.lookahead ? latestSlot : latestSlot + 1) * sw + sw / 2;
+    ctxG.strokeStyle = state.lookahead ? "#087e83" : "#b42318"; ctxG.lineWidth = 2.2;
+    ctxG.beginPath(); ctxG.moveTo(pLeft, sy + sh + 16); ctxG.lineTo(pRight, sy + sh + 16); ctxG.stroke();
+    ctxG.fillStyle = state.lookahead ? "#087e83" : "#b42318"; ctxG.font = "700 10px sans-serif"; ctxG.textAlign = "center";
+    ctxG.fillText(
+      state.lookahead ? "MaxStep = Δt keeps Probe(t) strictly inside [n−2, NEW]!" : "DANGER: Probe(t) overflows past NEW → flat clamp glitch!",
+      (pLeft + pRight) / 2, sy + sh + 34
+    );
+    ctxG.textAlign = "left";
+
+    // Bottom comparison bars: Rate Modes (1x, 1/2x, 1/4x Catmull-Rom)
+    const by0 = 152;
+    ctxG.fillStyle = "#17324d"; ctxG.font = "700 10.5px sans-serif";
+    ctxG.fillText("Multi-Rate Scaling (Pure SpiceSharp, No DK-MNA):", 18, by0);
+    const rates = [
+      ["1× Native (48k)", 31.8, 1, "#087e83"],
+      ["½× Cubic (24k)", 17.6, -2, "#4d5e91"],
+      ["¼× Catmull (12k)", 10.4, -4, "#b65324"],
+    ];
+    rates.forEach(([lbl, cpu, rc, col], idx) => {
+      const y = by0 + 14 + idx * 24;
+      const active = state.rateCode === rc;
+      ctxG.fillStyle = active ? "#17324d" : "#425d72"; ctxG.font = active ? "700 9.5px sans-serif" : "9.5px sans-serif";
+      ctxG.fillText(lbl, 18, y + 11);
+      ctxG.fillStyle = "#eef4f7"; ctxG.fillRect(130, y, 180, 14);
+      ctxG.fillStyle = col; ctxG.fillRect(130, y, (cpu / 50) * 180, 14);
+      ctxG.fillStyle = col; ctxG.font = "700 9.5px sans-serif";
+      ctxG.fillText(`${cpu.toFixed(1)}% CPU${active ? " ◀" : ""}`, 316, y + 11);
+    });
+  }
+
+  function drawTimeline(sim) {
+    const W = cvTime.width, H = cvTime.height;
+    ctxT.clearRect(0, 0, W, H);
+    const x0 = 46, x1 = W - 18, yTop = 30, yMid = 100, yBot = H - 30;
+    const fx = t => x0 + (t / sim.totalUs) * (x1 - x0);
+    const fy = v => yBot - ((v + 1.05) / 2.2) * (yBot - (yMid + 14));
+
+    // Top track: uniform solver ticks
+    ctxT.fillStyle = "#087e83"; ctxT.font = "700 10px sans-serif";
+    ctxT.fillText(`Uniform Audio Ticks (Δt = ${sim.solverDtUs.toFixed(1)} µs)  ·  Shaded = 1-Sample Lookahead`, x0, 16);
+    ctxT.strokeStyle = "#087e83"; ctxT.lineWidth = 2;
+    ctxT.beginPath(); ctxT.moveTo(x0, yTop + 18); ctxT.lineTo(x1, yTop + 18); ctxT.stroke();
+
+    sim.ring.forEach((pt, idx) => {
+      if (pt.t > sim.totalUs + 0.1) return;
+      const x = fx(pt.t);
+      if (state.lookahead && idx === sim.ring.length - 2) {
+        ctxT.fillStyle = "rgba(8, 126, 131, 0.16)";
+        ctxT.fillRect(fx(pt.t - sim.solverDtUs), yTop + 5, fx(pt.t) - fx(pt.t - sim.solverDtUs), 26);
+      }
+      ctxT.beginPath(); ctxT.arc(x, yTop + 18, 4, 0, 2 * Math.PI);
+      ctxT.fillStyle = "#087e83"; ctxT.fill();
+      ctxT.strokeStyle = "#e6eef3"; ctxT.lineWidth = 1; ctxT.setLineDash([2, 3]);
+      ctxT.beginPath(); ctxT.moveTo(x, yTop + 22); ctxT.lineTo(x, yBot); ctxT.stroke();
+      ctxT.setLineDash([]);
+    });
+
+    // Switch event marker
+    if (state.flipPct > 0) {
+      const xs = fx(68.0);
+      ctxT.strokeStyle = "#b65324"; ctxT.lineWidth = 1.6; ctxT.setLineDash([4, 3]);
+      ctxT.beginPath(); ctxT.moveTo(xs, yTop + 34); ctxT.lineTo(xs, yBot); ctxT.stroke();
+      ctxT.setLineDash([]);
+      ctxT.fillStyle = "#b65324"; ctxT.font = "700 9.5px sans-serif";
+      ctxT.fillText("⚡ Live RSW_CK Flip!", xs + 4, yTop + 46);
+    }
+
+    // Rejected LTE rollbacks
+    sim.rejected.forEach((r, idx) => {
+      const xA = fx(r.fromT), xB = fx(r.toT), ry = yTop + 62 + (idx % 2) * 12;
+      ctxT.strokeStyle = "#b42318"; ctxT.lineWidth = 1.5; ctxT.setLineDash([3, 2]);
+      ctxT.beginPath(); ctxT.moveTo(xA, yTop + 54); ctxT.lineTo(xB, ry); ctxT.stroke();
+      ctxT.setLineDash([]);
+      ctxT.fillStyle = "#b42318"; ctxT.font = "700 11px sans-serif"; ctxT.textAlign = "center";
+      ctxT.fillText("✕", xB, ry + 4);
+    });
+    ctxT.textAlign = "left";
+
+    // Bottom waveform: true continuous curve (dashed) + adaptive accepted points + interpolated audio output
+    ctxT.strokeStyle = "#dce6ec"; ctxT.lineWidth = 1;
+    ctxT.beginPath(); ctxT.moveTo(x0, fy(0)); ctxT.lineTo(x1, fy(0)); ctxT.stroke();
+
+    ctxT.strokeStyle = "#9fb3c2"; ctxT.lineWidth = 1.8; ctxT.setLineDash([4, 3]);
+    ctxT.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const t = (sim.totalUs * i) / 180;
+      const y = trueSignal(t, state.flipPct);
+      i ? ctxT.lineTo(fx(t), fy(y)) : ctxT.moveTo(fx(t), fy(y));
+    }
+    ctxT.stroke(); ctxT.setLineDash([]);
+
+    // Accepted solver polyline + indigo dots
+    ctxT.strokeStyle = "#4d5e91"; ctxT.lineWidth = 2.4;
+    ctxT.beginPath();
+    sim.accepted.forEach((p, i) => i ? ctxT.lineTo(fx(p.t), fy(p.y)) : ctxT.moveTo(fx(p.t), fy(p.y)));
+    ctxT.stroke();
+    sim.accepted.forEach(p => {
+      ctxT.fillStyle = "#4d5e91"; ctxT.beginPath(); ctxT.arc(fx(p.t), fy(p.y), 3.3, 0, 2 * Math.PI); ctxT.fill();
+    });
+
+    // Interpolated WASAPI output dots (teal rings)
+    sim.outputs.forEach(p => {
+      ctxT.strokeStyle = state.lookahead ? "#087e83" : "#b42318"; ctxT.lineWidth = 2.2;
+      ctxT.beginPath(); ctxT.arc(fx(p.t), fy(p.y), 5.0, 0, 2 * Math.PI); ctxT.stroke();
+    });
+
+    ctxT.fillStyle = "#425d72"; ctxT.font = "600 10.5px sans-serif"; ctxT.textAlign = "center";
+    ctxT.fillText("Time (0 to 167 µs)  ·  Indigo Dots = Uneven LTE Steps · Teal Rings = Interpolated 48 kHz Output · Red ✕ = LTE Rollbacks", (x0 + x1) / 2, H - 8);
+    ctxT.textAlign = "left";
+  }
+
+  function syncUi() {
+    document.getElementById("sFlip").value = state.flipPct;
+    document.getElementById("vFlip").textContent = state.flipPct === 0 ? "Smooth Note (0%)" : (state.flipPct < 40 ? `Gentle (${state.flipPct}%)` : `Strong Flip (${state.flipPct}%)`);
+    document.getElementById("sCap").value = state.maxSub;
+    document.getElementById("vCap").textContent = `${state.maxSub} steps`;
+    document.getElementById("btnLookOn").classList.toggle("active", state.lookahead);
+    document.getElementById("btnLookOff").classList.toggle("danger", !state.lookahead);
+    document.getElementById("btnLookOff").classList.toggle("active", false);
+    document.querySelectorAll("[data-rate]").forEach(b => b.classList.toggle("active", +b.dataset.rate === state.rateCode));
+    render();
+  }
+
+  document.getElementById("sFlip").addEventListener("input", e => { state.flipPct = +e.target.value; syncUi(); });
+  document.getElementById("sCap").addEventListener("input", e => { state.maxSub = +e.target.value; syncUi(); });
+  document.getElementById("btnLookOn").addEventListener("click", () => { state.lookahead = true; syncUi(); });
+  document.getElementById("btnLookOff").addEventListener("click", () => { state.lookahead = false; syncUi(); });
+  document.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => { state.rateCode = +b.dataset.rate; syncUi(); }));
+
+  const stories = {
+    calm: { lookahead: true, rateCode: 1, flipPct: 0, maxSub: 24,
+      note: "<strong>Story 1 — Smooth Audio Note:</strong> With no abrupt switch jump, adaptive LTE cruises effortlessly at <code>MaxStep = 20.83 µs</code> — taking just <strong>1.00–1.01 steps per audio sample</strong> (zero rollbacks, <code>~11%</code> CPU on ECC83)!" },
+    switch: { lookahead: true, rateCode: 1, flipPct: 80, maxSub: 24,
+      note: "<strong>Story 2 — Live CK Switch Flip (LTE Rollbacks + Safe Substeps):</strong> Flipping <code>RSW_CK</code> triggers red <code>✕</code> LTE rejections that shrink <code>Δt</code> to trace the sharp transient accurately, capped at <code>MaxSubSteps = 24</code> so WASAPI never drops a frame!" },
+    break: { lookahead: false, rateCode: 1, flipPct: 50, maxSub: 24,
+      note: "<strong>Story 3 — Break It! Why 1-Sample Lookahead Is Mandatory:</strong> Without the 1-sample lookahead delay (<code>targetTime = (writeIndex − 1)·dt</code>), probing forward hits the right edge of the ring buffer and clamps flat — causing instant staircase distortion!" },
+    rate: { lookahead: true, rateCode: -4, flipPct: 40, maxSub: 24,
+      note: "<strong>Story 4 — ¼× Catmull-Rom Rate Scaling:</strong> Heavy 5-tube amps or behavioral <code>B</code>-source netlists step SPICE at <code>12 kHz</code> (<code>Δt = 83.3 µs</code>) and reconstruct silky <code>C¹</code> <code>48 kHz</code> audio via 4-point Catmull-Rom cubic interpolation — cutting CPU by <code>3×</code>!" },
+  };
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = stories[btn.dataset.story];
+      Object.assign(state, { lookahead: s.lookahead, rateCode: s.rateCode, flipPct: s.flipPct, maxSub: s.maxSub });
+      document.getElementById("storyNote").innerHTML = s.note;
+      syncUi();
+    });
+  });
+
+  syncUi();
+})();
+</script>
+</body>
+</html>

@@ -46,6 +46,10 @@ public partial class MainWindow : Window
     private double liveOutLevel;
     private double liveInHold;
     private double liveOutHold;
+    private StudioSettings? snapshotA;
+    private StudioSettings? snapshotB;
+    private bool activeSnapshotIsB;
+    private readonly Random presetRng = new();
 
     public MainWindow()
     {
@@ -59,7 +63,10 @@ public partial class MainWindow : Window
         PopulateComboBoxes();
         PopulateLiveComboBoxes();
         isInitializing = false;
-        UpdateControlStateForVoice();
+        ApplyPresetObject(StudioPresets.All[4], triggerRun: false); // Default: British Plexi ECC83 Classic Crunch
+        snapshotA = GatherSettings();
+        snapshotB = BuildSettingsFromPreset(StudioPresets.All[10]); // Default B: SLO 4-Stage Modern Metal!
+        UpdateSnapshotButtons();
         UpdateMonitorButtonStyles();
         ApplyLiveGains();
 
@@ -86,16 +93,28 @@ public partial class MainWindow : Window
 
     private void PopulateComboBoxes()
     {
+        CmbPreset.ItemsSource = StudioPresets.All;
+        CmbPreset.SelectedIndex = 4;
+
         CmbVoice.ItemsSource = new[]
         {
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Ecc83GuitarCrunch, "[Guitar] ECC83 Crunch + 12BH7A + FMV Stack"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.TweedChamp6V6, "[Guitar] 5F1 Tweed Champ SE (ECC83 → 6V6GT)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.VoxAc30El84Chime, "[Guitar] British Class A EL84 Top-Boost Chime"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Blackface6L6Clean, "[Guitar] American Blackface 6L6GC Clean/Blues PP"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.HighGainSloMetal, "[Metal] SLO 4-Stage Cascaded ECC83 (39k Cold Clip)"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.TweedBassman5F6A, "[Guitar] 5F6-A Tweed Bassman (56k Stack → 6L6GC PP)"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.BritishJtm45El34, "[Guitar] JTM45 / Plexi 50W Head (Dual ECC83 → EL34 PP)"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.DumbleOverdriveSpecial, "[Boutique] Pre-EQ Fusion Lead (Snubbed OD → 6L6GC SE)"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.StarvedPlateTubeFuzz, "[Fuzz] 42V Starved-Plate Dual-ECC83 Velcro Fuzz"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.AmpegSvtBassTube, "[Bass] SVT All-Tube Bass Rig (KT88/6550 PP + Mid EQ)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Ecc83CleanPreamp, "[Studio] ECC83 Clean Preamp (CK Local NFB)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Ecc82StudioConsole, "[Studio] ECC82 (12AU7) Mastering Console + Baxandall EQ"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.PultecTubeProgramEq, "[Studio] Pultec Passive LC Program EQ + 6SN7GT"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.Octal6Sn7MicPreamp, "[Studio] 1950s Broadcast Mic Preamp (6SN7GT → 12BH7A)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Ecc88SrppHeadphone, "[Headphone] ECC88 (6DJ8) SRPP Totem-Pole 300 Ω OTL"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Triode300BSet, "[HiFi] 300B Single-Ended Triode Class A (Warm H2)"),
+            new ComboItem<TubeVoiceKind>(TubeVoiceKind.TriodeEl84SingleEndedHifi, "[HiFi] Triode-Strapped EL84 Micro-SET (ECC81 → EL84)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.PentodeEl34PushPull, "[HiFi] EL34 Balanced Push-Pull (H2 Cancelled)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Kt88UltralinearHifi, "[HiFi] KT88 43% Ultra-Linear PP (6SN7GT → KT88)"),
             new ComboItem<TubeVoiceKind>(TubeVoiceKind.Ecc83RiaaPhono, "[Phono] Dual-ECC83 Passive RIAA Vinyl Preamp"),
@@ -106,11 +125,28 @@ public partial class MainWindow : Window
         {
             new ComboItem<InputSignalKind>(InputSignalKind.RockProgression, "Rock Chord Progression (A5 → G5 → D5 → E5)"),
             new ComboItem<InputSignalKind>(InputSignalKind.BluesRiffGroove, "A-Minor Blues Riff Groove (8-Note + Bass)"),
-            new ComboItem<InputSignalKind>(InputSignalKind.HifiAcousticArpeggio, "Warm HiFi Arpeggio (Am → F → C → G)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.MetalPalmMuteRiff, "Metal Palm-Mute Chug & Power Riff (Drop-D)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.FunkSlapBass, "Funky Fingered & Slap Bass Groove (E1 41 Hz)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.JazzChordMelody, "Warm Jazz Chord Melody (Cmaj7 → Am7 → Dm9 → G13)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.HifiAcousticArpeggio, "Warm HiFi Acoustic Arpeggio (Am → F → C → G)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.StudioDrumBus, "Punchy Studio Drum Bus (Kick + Snare + Hat)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.AnalogSynthPad, "Rich Analog Poly-Synth Pad (Detuned Saw)"),
+            new ComboItem<InputSignalKind>(InputSignalKind.DynamicPickSweep, "Dynamic Touch Sweep (Whisper → Full Slam!)"),
             new ComboItem<InputSignalKind>(InputSignalKind.Pure440HzTone, "Sustained 440 Hz Tone (Hear H2 vs. H3!)"),
             new ComboItem<InputSignalKind>(InputSignalKind.CustomWavFile, "Custom Audio (.mp3 / .wav · Up to 5 Min!)"),
         };
         CmbInput.SelectedIndex = 0;
+
+        CmbCabVoicing.ItemsSource = new[]
+        {
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.BypassFlat, "Bypass (Direct / HiFi Flat)"),
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.Combo1x8Tweed, "1×8\" Vintage Tweed Combo (3.4 kHz)"),
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.Open2x12British, "2×12\" British Open-Back (2.9 kHz Chime)"),
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.Closed4x12Rock, "4×12\" Classic Rock Cab (4.5 kHz)"),
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.Modern4x12Metal, "4×12\" Modern Metal Tight (3.4 kHz Bite)"),
+            new ComboItem<SpeakerCabVoicing>(SpeakerCabVoicing.Bass4x10Cab, "4×10\" Deep Bass Rig (2.2 kHz)"),
+        };
+        CmbCabVoicing.SelectedIndex = 3;
 
         CmbEngine.ItemsSource = new[]
         {
@@ -163,6 +199,7 @@ public partial class MainWindow : Window
         var engine = ((ComboItem<SimulationEngineMode>)CmbEngine.SelectedItem).Value;
         var dur = ((ComboItem<double>)CmbDuration.SelectedItem).Value;
         var sr = ((ComboItem<int>)CmbSampleRate.SelectedItem).Value;
+        var cab = (CmbCabVoicing.SelectedItem as ComboItem<SpeakerCabVoicing>)?.Value ?? SpeakerCabVoicing.Closed4x12Rock;
 
         return new StudioSettings(
             Voice: voice,
@@ -174,10 +211,15 @@ public partial class MainWindow : Window
             BassPercent: SlBass.Value,
             MidPercent: SlMid.Value,
             TreblePercent: SlTreble.Value,
-            CabFilterEnabled: ChkCabFilter.IsChecked == true,
+            CabFilterEnabled: cab != SpeakerCabVoicing.BypassFlat,
             CathodeBypassEnabled: ChkCathodeBypass.IsChecked == true,
             DurationSeconds: dur,
-            SampleRateHz: sr);
+            SampleRateHz: sr,
+            VariacPercent: SlVariac.Value,
+            PresencePercent: SlPresence.Value,
+            BrightCapEnabled: ChkBrightCap.IsChecked == true,
+            CabVoicing: cab,
+            ReverbMixPercent: SlReverb.Value);
     }
 
     private async Task RunSimulationAsync()
@@ -825,39 +867,65 @@ public partial class MainWindow : Window
 
         var voice = ((ComboItem<TubeVoiceKind>)CmbVoice.SelectedItem).Value;
         bool hasToneStack = voice is TubeVoiceKind.Ecc83GuitarCrunch
+            or TubeVoiceKind.HighGainSloMetal
+            or TubeVoiceKind.TweedBassman5F6A
+            or TubeVoiceKind.BritishJtm45El34
+            or TubeVoiceKind.DumbleOverdriveSpecial
+            or TubeVoiceKind.StarvedPlateTubeFuzz
+            or TubeVoiceKind.AmpegSvtBassTube
             or TubeVoiceKind.VoxAc30El84Chime
             or TubeVoiceKind.Blackface6L6Clean
-            or TubeVoiceKind.Ecc82StudioConsole;
-        bool hasCabFilter = voice is TubeVoiceKind.Ecc83GuitarCrunch
-            or TubeVoiceKind.TweedChamp6V6
-            or TubeVoiceKind.VoxAc30El84Chime
-            or TubeVoiceKind.Blackface6L6Clean;
+            or TubeVoiceKind.Ecc82StudioConsole
+            or TubeVoiceKind.PultecTubeProgramEq
+            or TubeVoiceKind.Octal6Sn7MicPreamp;
+        bool hasMidSlider = voice is not (TubeVoiceKind.Ecc82StudioConsole or TubeVoiceKind.Octal6Sn7MicPreamp);
+        bool hasBrightCap = voice is not (TubeVoiceKind.Triode300BSet
+            or TubeVoiceKind.PentodeEl34PushPull
+            or TubeVoiceKind.Kt88UltralinearHifi
+            or TubeVoiceKind.Ecc83RiaaPhono);
 
         PanelToneStack.Visibility = hasToneStack ? Visibility.Visible : Visibility.Collapsed;
-        PanelMidSlider.Visibility = voice == TubeVoiceKind.Ecc82StudioConsole ? Visibility.Collapsed : Visibility.Visible;
+        PanelMidSlider.Visibility = hasMidSlider ? Visibility.Visible : Visibility.Collapsed;
         LblToneStackTitle.Text = voice switch
         {
+            TubeVoiceKind.HighGainSloMetal => "SLO HIGH-GAIN FMV TONE STACK",
+            TubeVoiceKind.TweedBassman5F6A => "5F6-A TWEED MID-FORWARD STACK (56k)",
+            TubeVoiceKind.BritishJtm45El34 => "BRITISH JTM45 / PLEXI FMV STACK",
+            TubeVoiceKind.DumbleOverdriveSpecial => "PRE-DISTORTION BOUTIQUE EQ (SHAPES OD!)",
+            TubeVoiceKind.StarvedPlateTubeFuzz => "BIG-MUFF TILT & MID-SCOOP FUZZ EQ",
+            TubeVoiceKind.AmpegSvtBassTube => "SVT DEEP BASS BAXANDALL + MID CONTOUR",
             TubeVoiceKind.VoxAc30El84Chime => "VOX TOP-BOOST TONE STACK (50p CHIME)",
             TubeVoiceKind.Blackface6L6Clean => "FENDER BLACKFACE SCOOP EQ (250p/100n)",
             TubeVoiceKind.Ecc82StudioConsole => "PASSIVE BAXANDALL CONSOLE EQ (±12 dB)",
+            TubeVoiceKind.PultecTubeProgramEq => "PULTEC LC EQ (80 Hz · 600 Hz DIP · 8 kHz L)",
+            TubeVoiceKind.Octal6Sn7MicPreamp => "1950s BROADCAST BASS / TREBLE CONTOUR",
             _ => "FMV PASSIVE TONE STACK (GUITAR)",
         };
-        ChkCabFilter.Visibility = hasCabFilter ? Visibility.Visible : Visibility.Collapsed;
         ChkCathodeBypass.IsEnabled = voice != TubeVoiceKind.PentodeEl34PushPull;
+        ChkBrightCap.IsEnabled = hasBrightCap;
 
         TxtVoiceHint.Text = voice switch
         {
             TubeVoiceKind.Ecc83GuitarCrunch => "Dual ECC83 British crunch + 12BH7A follower + passive FMV tone stack.",
-            TubeVoiceKind.TweedChamp6V6 => "Classic 1950s 5F1 Tweed Champ: ECC83 driving single-ended Class A 6V6GT power-tube breakup!",
+            TubeVoiceKind.TweedChamp6V6 => "Classic 1950s 5F1 Tweed Champ: ECC83 driving single-ended Class A 6V6GT breakup!",
             TubeVoiceKind.VoxAc30El84Chime => "Sparkly British Class A jangle: ECC83 → 12BH7A CF → 50p Top-Boost EQ → EL84 pentode!",
-            TubeVoiceKind.Blackface6L6Clean => "American bell-like clean & blues headroom: ECC83 → Blackface scoop → ECC81 LTP → 6L6GC push-pull!",
-            TubeVoiceKind.Ecc83CleanPreamp => "Single ECC83 stage. Toggle Cathode Bypass (CK) to hear Lab 1's local NFB tradeoff live!",
-            TubeVoiceKind.Ecc82StudioConsole => "Mastering bus warmer using dual ECC82 (12AU7) triodes + dead-flat-at-50% Baxandall Bass/Treble EQ!",
+            TubeVoiceKind.Blackface6L6Clean => "American bell-like clean & blues: ECC83 → Blackface scoop → ECC81 LTP → 6L6GC PP!",
+            TubeVoiceKind.HighGainSloMetal => "4-stage cascaded ECC83 modern metal with iconic 39 kΩ asymmetric cold-clipper & tight lows!",
+            TubeVoiceKind.TweedBassman5F6A => "Woody, punchy 5F6-A Tweed Bassman: dual ECC83 → 12BH7A CF → 56k Tweed EQ → 6L6GC PP!",
+            TubeVoiceKind.BritishJtm45El34 => "Full 50W British head: dual ECC83 preamp pushing matched EL34 push-pull power tubes into roar!",
+            TubeVoiceKind.DumbleOverdriveSpecial => "Pre-distortion tone stack + 180 pF Miller snubber on ECC83 OD → 6L6GC SE for vocal fusion sustain!",
+            TubeVoiceKind.StarvedPlateTubeFuzz => "Experimental 42 V starved-plate dual ECC83 + 100 kΩ grid blocking — woolly, sputtery tube fuzz!",
+            TubeVoiceKind.AmpegSvtBassTube => "All-tube SVT bass monster: ECC83 → deep 100n Baxandall/Mid EQ → ECC82 → matched KT88/6550 PP!",
+            TubeVoiceKind.Ecc83CleanPreamp => "Single ECC83 stage. Toggle Cathode Bypass (CK) to hear local NFB live!",
+            TubeVoiceKind.Ecc82StudioConsole => "Mastering bus warmer: dual low-µ ECC82 triodes + dead-flat-at-50% Baxandall shelving EQ!",
+            TubeVoiceKind.PultecTubeProgramEq => "Passive LC studio program EQ (real 0.22 H 8 kHz air inductor + 600 Hz dip) + 6SN7GT/12BH7A!",
+            TubeVoiceKind.Octal6Sn7MicPreamp => "1950s octal broadcast mic preamp: 6SN7GT → Baxandall contour → 15 H parafeed 12BH7A output!",
             TubeVoiceKind.Ecc88SrppHeadphone => "Stacked totem-pole ECC88 (6DJ8) SRPP OTL stage driving 300 Ω audiophile headphones directly!",
-            TubeVoiceKind.Triode300BSet => "Zero-feedback 300B Class A triode. Drop in a full song or try HiFi Arpeggio for warm golden H2 richness!",
+            TubeVoiceKind.Triode300BSet => "Zero-feedback 300B Class A directly-heated triode for warm golden H2 audiophile glow!",
+            TubeVoiceKind.TriodeEl84SingleEndedHifi => "ECC81 driving a triode-strapped EL84 (G2 tied to plate via 100 Ω) — sweet intimate Class A SET!",
             TubeVoiceKind.PentodeEl34PushPull => "Matched EL34 push-pull pair. Even harmonics (H2, H4) cancel cleanly to near 0.00%!",
-            TubeVoiceKind.Kt88UltralinearHifi => "Octal 6SN7GT driver + matched KT88 pair with 43% Ultra-Linear screen tap feedback!",
-            TubeVoiceKind.Ecc83RiaaPhono => "Dual-ECC83 passive RIAA equalizer (3180/318/75 µs). Full 5-minute vinyl EQ processing!",
+            TubeVoiceKind.Kt88UltralinearHifi => "Octal 6SN7GT driver + matched KT88 pair with 43% Ultra-Linear screen-tap local feedback!",
+            TubeVoiceKind.Ecc83RiaaPhono => "Dual-ECC83 passive RIAA equalizer (3180/318/75 µs) for full vinyl equalization!",
             _ => string.Empty,
         };
     }
@@ -865,11 +933,34 @@ public partial class MainWindow : Window
     private void Knob_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (isInitializing) return;
+        UpdateKnobLabels();
+        if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleLiveResolve();
+    }
+
+    private void UpdateKnobLabels()
+    {
         LblDrive.Text = $"{SlDrive.Value:F0} mVpk";
         LblGain.Text = $"{SlGain.Value:F0}%";
         LblBass.Text = $"{SlBass.Value:F0}%";
         LblMid.Text = $"{SlMid.Value:F0}%";
         LblTreble.Text = $"{SlTreble.Value:F0}%";
+        LblVariac.Text = $"{SlVariac.Value:F0}% B+";
+        LblPresence.Text = $"{SlPresence.Value:F0}%";
+        LblReverb.Text = SlReverb.Value <= 0.5 ? "0% Dry" : $"{SlReverb.Value:F0}% Room";
+    }
+
+    private void Reverb_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (isInitializing) return;
+        UpdateKnobLabels();
+        liveEngine.Processor.ReverbMixPercent = (float)SlReverb.Value;
+        if (TabCircuit.IsSelected) DrawCircuit();
+    }
+
+    private void CmbCabVoicing_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (isInitializing) return;
         if (TabCircuit.IsSelected) DrawCircuit();
         ScheduleLiveResolve();
     }
@@ -1071,78 +1162,153 @@ public partial class MainWindow : Window
 
     private void PlotCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => RedrawAllPlots();
 
-    private async void PresetGuitarCrunch_Click(object sender, RoutedEventArgs e)
+    private async void CmbPreset_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Ecc83GuitarCrunch, InputSignalKind.RockProgression, 150, 24, 50, 15, 55, true, true);
-        await RunSimulationAsync();
+        if (isInitializing || CmbPreset.SelectedItem is not StudioPreset preset) return;
+        ApplyPresetObject(preset, triggerRun: !liveEngine.IsRunning);
+        if (!liveEngine.IsRunning)
+        {
+            await RunSimulationAsync();
+        }
     }
 
-    private async void PresetTweed6V6_Click(object sender, RoutedEventArgs e)
+    private async void BtnPrevPreset_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.TweedChamp6V6, InputSignalKind.BluesRiffGroove, 160, 68, 50, 50, 50, true, true);
-        await RunSimulationAsync();
+        int idx = CmbPreset.SelectedIndex;
+        CmbPreset.SelectedIndex = idx <= 0 ? StudioPresets.All.Length - 1 : idx - 1;
+        await Task.CompletedTask;
     }
 
-    private async void PresetVoxEl84_Click(object sender, RoutedEventArgs e)
+    private async void BtnNextPreset_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.VoxAc30El84Chime, InputSignalKind.RockProgression, 140, 55, 45, 55, 72, true, true);
-        await RunSimulationAsync();
+        int idx = CmbPreset.SelectedIndex;
+        CmbPreset.SelectedIndex = (idx + 1) % StudioPresets.All.Length;
+        await Task.CompletedTask;
     }
 
-    private async void PresetBlackface6L6_Click(object sender, RoutedEventArgs e)
+    private void BtnRandomPreset_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Blackface6L6Clean, InputSignalKind.BluesRiffGroove, 130, 52, 60, 30, 68, true, true);
-        await RunSimulationAsync();
+        int cur = CmbPreset.SelectedIndex;
+        int next = cur;
+        for (int tries = 0; tries < 8 && next == cur; tries++)
+        {
+            next = presetRng.Next(StudioPresets.All.Length);
+        }
+
+        CmbPreset.SelectedIndex = next;
     }
 
-    private async void PresetEcc82Console_Click(object sender, RoutedEventArgs e)
+    private void QuickPreset_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Ecc82StudioConsole, InputSignalKind.HifiAcousticArpeggio, 150, 62, 62, 50, 58, false, true);
-        await RunSimulationAsync();
+        if (sender is Button btn && btn.Tag is string name)
+        {
+            int idx = Array.FindIndex(StudioPresets.All, p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (idx >= 0)
+            {
+                if (CmbPreset.SelectedIndex == idx)
+                {
+                    ApplyPresetObject(StudioPresets.All[idx], triggerRun: false);
+                    if (!liveEngine.IsRunning) _ = RunSimulationAsync();
+                }
+                else
+                {
+                    CmbPreset.SelectedIndex = idx;
+                }
+            }
+        }
     }
 
-    private async void PresetEcc88Srpp_Click(object sender, RoutedEventArgs e)
+    private void BtnSaveSnapA_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Ecc88SrppHeadphone, InputSignalKind.HifiAcousticArpeggio, 150, 70, 50, 50, 50, false, true);
-        await RunSimulationAsync();
+        snapshotA = GatherSettings();
+        activeSnapshotIsB = false;
+        UpdateSnapshotButtons();
+        TxtStatus.Text = $"Saved Snapshot A: {TubeAudioEngine.GetVoiceDisplayName(snapshotA.Voice)} (Variac {snapshotA.VariacPercent:F0}%, Gain {snapshotA.GainPercent:F0}%).";
     }
 
-    private async void Preset300B_Click(object sender, RoutedEventArgs e)
+    private void BtnSaveSnapB_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Triode300BSet, InputSignalKind.HifiAcousticArpeggio, 160, 80, 50, 50, 50, false, true);
-        await RunSimulationAsync();
+        snapshotB = GatherSettings();
+        activeSnapshotIsB = true;
+        UpdateSnapshotButtons();
+        TxtStatus.Text = $"Saved Snapshot B: {TubeAudioEngine.GetVoiceDisplayName(snapshotB.Voice)} (Variac {snapshotB.VariacPercent:F0}%, Gain {snapshotB.GainPercent:F0}%).";
     }
 
-    private async void PresetKt88Ul_Click(object sender, RoutedEventArgs e)
+    private async void BtnToggleAB_Click(object sender, RoutedEventArgs e)
     {
-        ApplyPreset(TubeVoiceKind.Kt88UltralinearHifi, InputSignalKind.HifiAcousticArpeggio, 150, 72, 50, 50, 50, false, true);
-        await RunSimulationAsync();
+        snapshotA ??= GatherSettings();
+        snapshotB ??= GatherSettings();
+        activeSnapshotIsB = !activeSnapshotIsB;
+        var target = activeSnapshotIsB ? snapshotB : snapshotA;
+        ApplySettingsToUi(target);
+        UpdateSnapshotButtons();
+        TxtStatus.Text = $"Switched to Snapshot {(activeSnapshotIsB ? "B" : "A")}: {TubeAudioEngine.GetVoiceDisplayName(target.Voice)}!";
+        if (!liveEngine.IsRunning)
+        {
+            await RunSimulationAsync();
+        }
     }
 
-    private async void PresetRiaa_Click(object sender, RoutedEventArgs e)
+    private void UpdateSnapshotButtons()
     {
-        ApplyPreset(TubeVoiceKind.Ecc83RiaaPhono, InputSignalKind.HifiAcousticArpeggio, 5, 50, 50, 50, 50, false, false);
-        await RunSimulationAsync();
+        BtnToggleAB.Content = activeSnapshotIsB ? "B ↔ A (B)" : "A ↔ B (A)";
+        if (snapshotA != null) BtnSaveA.ToolTip = $"Snapshot A: {TubeAudioEngine.GetVoiceDisplayName(snapshotA.Voice)} · Gain {snapshotA.GainPercent:F0}% · Variac {snapshotA.VariacPercent:F0}%";
+        if (snapshotB != null) BtnSaveB.ToolTip = $"Snapshot B: {TubeAudioEngine.GetVoiceDisplayName(snapshotB.Voice)} · Gain {snapshotB.GainPercent:F0}% · Variac {snapshotB.VariacPercent:F0}%";
     }
 
-    private void ApplyPreset(
-        TubeVoiceKind voice, InputSignalKind input, double drive, double gain,
-        double bass, double mid, double treb, bool cab, bool bypass)
+    private StudioSettings BuildSettingsFromPreset(StudioPreset p) => GatherSettings() with
+    {
+        Voice = p.Voice,
+        InputKind = p.InputKind,
+        DriveMv = p.DriveMv,
+        GainPercent = p.GainPercent,
+        BassPercent = p.BassPercent,
+        MidPercent = p.MidPercent,
+        TreblePercent = p.TreblePercent,
+        CabFilterEnabled = p.CabVoicing != SpeakerCabVoicing.BypassFlat,
+        CathodeBypassEnabled = p.CathodeBypassEnabled,
+        VariacPercent = p.VariacPercent,
+        PresencePercent = p.PresencePercent,
+        BrightCapEnabled = p.BrightCapEnabled,
+        CabVoicing = p.CabVoicing,
+        ReverbMixPercent = p.ReverbMixPercent,
+    };
+
+    private void ApplyPresetObject(StudioPreset p, bool triggerRun)
+    {
+        ApplySettingsToUi(BuildSettingsFromPreset(p));
+        TxtStatus.Text = $"Loaded preset '{p.Name}': {p.Description}";
+        _ = triggerRun;
+    }
+
+    private void ApplySettingsToUi(StudioSettings s)
     {
         isInitializing = true;
-        CmbVoice.SelectedItem = CmbVoice.Items.Cast<ComboItem<TubeVoiceKind>>().First(x => x.Value == voice);
-        CmbInput.SelectedItem = CmbInput.Items.Cast<ComboItem<InputSignalKind>>().First(x => x.Value == input);
-        SlDrive.Value = drive;
-        SlGain.Value = gain;
-        SlBass.Value = bass;
-        SlMid.Value = mid;
-        SlTreble.Value = treb;
-        ChkCabFilter.IsChecked = cab;
-        ChkCathodeBypass.IsChecked = bypass;
+        CmbVoice.SelectedItem = CmbVoice.Items.Cast<ComboItem<TubeVoiceKind>>().First(x => x.Value == s.Voice);
+        if (!liveEngine.IsRunning && s.InputKind != InputSignalKind.CustomWavFile)
+        {
+            CmbInput.SelectedItem = CmbInput.Items.Cast<ComboItem<InputSignalKind>>().First(x => x.Value == s.InputKind);
+            PanelCustomWav.Visibility = Visibility.Collapsed;
+        }
+
+        CmbCabVoicing.SelectedItem = CmbCabVoicing.Items.Cast<ComboItem<SpeakerCabVoicing>>().First(x => x.Value == s.EffectiveCabVoicing);
+        SlDrive.Value = Math.Clamp(s.DriveMv, SlDrive.Minimum, SlDrive.Maximum);
+        SlGain.Value = Math.Clamp(s.GainPercent, SlGain.Minimum, SlGain.Maximum);
+        SlBass.Value = Math.Clamp(s.BassPercent, SlBass.Minimum, SlBass.Maximum);
+        SlMid.Value = Math.Clamp(s.MidPercent, SlMid.Minimum, SlMid.Maximum);
+        SlTreble.Value = Math.Clamp(s.TreblePercent, SlTreble.Minimum, SlTreble.Maximum);
+        SlVariac.Value = Math.Clamp(s.VariacPercent, SlVariac.Minimum, SlVariac.Maximum);
+        SlPresence.Value = Math.Clamp(s.PresencePercent, SlPresence.Minimum, SlPresence.Maximum);
+        SlReverb.Value = Math.Clamp(s.ReverbMixPercent, SlReverb.Minimum, SlReverb.Maximum);
+        ChkCathodeBypass.IsChecked = s.CathodeBypassEnabled;
+        ChkBrightCap.IsChecked = s.BrightCapEnabled;
         isInitializing = false;
-        Knob_ValueChanged(this, new RoutedPropertyChangedEventArgs<double>(0, 0));
+
+        UpdateKnobLabels();
         UpdateControlStateForVoice();
-        PanelCustomWav.Visibility = input == InputSignalKind.CustomWavFile ? Visibility.Visible : Visibility.Collapsed;
+        liveEngine.Processor.ReverbMixPercent = (float)SlReverb.Value;
+        if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleLiveResolve();
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -1357,6 +1523,7 @@ public partial class MainWindow : Window
         liveEngine.Processor.InputGainDb = (float)SlLiveTrim.Value;
         liveEngine.Processor.OutputGainDb = (float)SlLiveOut.Value;
         liveEngine.Processor.Bypass = ChkLiveBypass.IsChecked == true;
+        liveEngine.Processor.ReverbMixPercent = (float)SlReverb.Value;
     }
 
     private async void BtnLiveRefresh_Click(object sender, RoutedEventArgs e) => await RefreshLiveDevicesAsync();

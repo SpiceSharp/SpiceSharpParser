@@ -23,26 +23,52 @@ dotnet run --project tools/tube-audio-studio -- --smoke-test
 
 ## Features
 
-- **11 Real Vacuum-Tube Amplifier Voices** covering **all 12 vacuum tubes** in `standard-analog.lib` (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`, `EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`):
-  1. **`ECC83` Guitar Crunch + FMV Tone Stack** (Dual `ECC83` + direct-coupled `12BH7A` cathode follower + interactive Gain, Bass, Mid Scoop, Treble & `4.5 kHz` speaker cab filter)
-  2. **`5F1` Tweed Champ Single-Ended Combo** (`ECC83` → single-ended Class A `6V6GT` power-tube breakup + `8"` speaker cab filter)
-  3. **British Class A `EL84` Top-Boost Chime** (`ECC83` → `12BH7A` follower → `100 kΩ / 50 pF` Top-Boost sparkle EQ → Class A `EL84` pentode)
-  4. **American Blackface `6L6GC` Clean / Blues Push-Pull** (`ECC83` → `250 pF / 100 nF / 47 nF` Blackface scoop EQ → dual `ECC81` Long-Tailed Pair phase inverter → matched `6L6GC` push-pull)
-  5. **`ECC83` Clean Studio Preamp** (with live Cathode Bypass `CK` switch to hear local negative feedback!)
-  6. **`ECC82` (`12AU7`) Studio Mastering Console Warmer** (dual low-µ `ECC82` triodes + dead-flat-at-50% passive Baxandall `±12 dB` Bass/Treble shelving EQ)
-  7. **`ECC88` (`6DJ8`) SRPP Totem-Pole OTL Headphone Amp** (stacked active-load Class A totem-pole driving `300 Ω` audiophile headphones directly!)
-  8. **`300B` Single-Ended Triode (SET) HiFi** (zero-feedback warm `H2` glow)
-  9. **`EL34` Balanced Push-Pull HiFi** (matched pair cancelling `H2` / `H4`)
-  10. **`KT88` 43% Ultra-Linear HiFi Power Amp** (octal `6SN7GT` driver + matched `KT88` pair with true 43% screen-tap local feedback)
-  11. **Dual-`ECC83` Passive RIAA Vinyl Phono** (`3180 / 318 / 75 µs` EQ)
-- **Multi-Bar Built-In Music + Full 5-Minute `.mp3` / `.wav` Re-Amping:**
-  Audition a 4-bar Rock power-chord progression (`A5 → G5 → D5 → E5`), an
-  8-note A-Minor Blues groove with bass pedal, a warm HiFi acoustic arpeggio
-  (`Am → F → C → G`), a sustained `440 Hz` reference tone, or browse /
-  **drag-and-drop** any local **`.mp3`, `.wav` (8/16/24/32-bit/float), `.m4a`,
-  `.flac`, or `.wma`** song (**up to 5:00 / 300 seconds at 44.1 kHz!**) decoded
-  natively via Windows Media Foundation (`IMFSourceReader`, zero extra NuGet
-  packages).
+- **20 Real Vacuum-Tube Amplifier Circuits** covering **all 12 vacuum tubes** in `standard-analog.lib` (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`, `EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`):
+  1. **`ECC83` Guitar Crunch + FMV Tone Stack** (Dual `ECC83` + direct-coupled `12BH7A` cathode follower + FMV stack)
+  2. **`5F1` Tweed Champ Single-Ended Combo** (`ECC83` → single-ended Class A `6V6GT` breakup)
+  3. **British Class A `EL84` Top-Boost Chime** (`ECC83` → `12BH7A` follower → `100 kΩ / 50 pF` Top-Boost EQ → Class A `EL84`)
+  4. **American Blackface `6L6GC` Clean / Blues Push-Pull** (`ECC83` → Blackface scoop EQ → dual `ECC81` LTP → matched `6L6GC` PP)
+  5. **`SLO` 4-Stage Cascaded `ECC83` High-Gain Metal** (4 triode stages including iconic `39 kΩ` asymmetric cold-clipper + `12BH7A` CF + tight FMV)
+  6. **`5F6-A` Tweed Bassman** (Dual `ECC83` → `12BH7A` CF → mid-forward `56 kΩ` Tweed stack → matched `6L6GC` push-pull)
+  7. **`JTM45` / Plexi 50W Full Power Head** (Dual `ECC83` preamp → British FMV → matched `EL34` push-pull power roar)
+  8. **Boutique Pre-EQ Fusion Lead** (`ECC83` → **pre-distortion** tone stack → `180 pF` Miller-snubbed `ECC83` OD → `6L6GC` SE)
+  9. **42 V Starved-Plate Dual-`ECC83` Tube Fuzz** (`42 V` starved B+ rail + `100 kΩ` grid blocking + Big-Muff-style tilt/scoop fuzz EQ)
+  10. **`SVT` All-Tube Bass Rig** (`ECC83` → deep `100 nF` Baxandall + mid contour → `ECC82` → matched `KT88/6550` push-pull)
+  11. **`ECC83` Clean Studio Preamp** (with live Cathode Bypass `CK` switch to hear local negative feedback)
+  12. **`ECC82` (`12AU7`) Studio Mastering Console Warmer** (dual low-µ `ECC82` + dead-flat-at-50% passive Baxandall EQ)
+  13. **Pultec-Style Passive LC Program EQ + `6SN7GT`** (`80 Hz` shelf + `600 Hz` RLC dip + real `0.22 H` `8 kHz` resonant inductor air peak + `6SN7GT`/`12BH7A` makeup)
+  14. **1950s Broadcast Mic Preamp** (octal `6SN7GT` → Baxandall contour → `15 H` parafeed transformer-coupled `12BH7A`)
+  15. **`ECC88` (`6DJ8`) SRPP Totem-Pole OTL Headphone Amp** (stacked active-load Class A totem-pole driving `300 Ω` headphones directly)
+  16. **`300B` Single-Ended Triode (SET) HiFi** (zero-feedback warm `H2` glow)
+  17. **Triode-Strapped `EL84` Micro-SET HiFi** (`ECC81` driving an `EL84` with screen `G2` strapped to plate via `100 Ω`)
+  18. **`EL34` Balanced Push-Pull HiFi** (matched pair cancelling `H2` / `H4`)
+  19. **`KT88` 43% Ultra-Linear HiFi Power Amp** (octal `6SN7GT` driver + matched `KT88` pair with true 43% screen-tap feedback)
+  20. **Dual-`ECC83` Passive RIAA Vinyl Phono** (`3180 / 318 / 75 µs` EQ)
+- **31 Curated Presets + `🎲 Surprise` + Instant `A ↔ B` Rig Compare:** Browse
+  31 signature presets across Clean, Crunch, High-Gain Metal, Fuzz & Lo-Fi,
+  Bass, Studio Mastering, and Audiophile HiFi; step with `◀` / `▶`, roll a random
+  rig with `🎲 Surprise`, or store any two rigs into **Snapshot A / B** and
+  toggle instantaneously (including mid-stream in Live WASAPI!).
+- **Real SPICE Tone & Power Controls:**
+  - **⚡ Variac (`50% – 115%` B+):** Scales every high-voltage B+ / screen rail in
+    SPICE — dial down to `~72%` for spongy *Brown Sound* compression and watch
+    the live `.OP` plate voltage and SOA heat drop!
+  - **✨ Presence / Brilliance (`0% – 100%`):** Passive real-SPICE `2.3 kHz`
+    `±6 dB` shelf (dead flat at `50%`, `0 ms` live MNA updates).
+  - **🔊 6 Real SPICE Speaker Cabinet Voicings:** `Bypass (Direct Flat)`,
+    `1×8" Tweed Combo`, `2×12" British Open-Back (2.9 kHz RLC Chime)`,
+    `4×12" Classic Rock`, `4×12" Modern Metal Tight (3.4 kHz Bite + 72 Hz Tight Cut)`,
+    and `4×10" Deep Bass Rig (2.2 kHz)`.
+  - **✨ Bright Cap Switch & `CK` Cathode Bypass Switch:** `0 ms` live MNA toggle
+    switches (`RSW_BRT` / `RSW_CK`).
+  - **🌊 Studio Room / Spring Reverb (`0% – 60%`):** Zero-allocation stereo
+    room / vintage amp spring reverb tail (completely bypassed at `0%`).
+- **10 Built-In Musical Audition Tracks + Full 5-Minute `.mp3` / `.wav` Re-Amping:**
+  Audition Rock Chords, Blues Groove, **Drop-D Metal Palm-Mute Chug**, **Funk
+  Slap Bass (`41 Hz`)**, **Jazz Chord Melody**, Acoustic Arpeggio, **Studio Drum
+  Bus (Kick + Snare + Hat)**, **Analog Poly-Synth Pad**, **Dynamic Touch-Attack
+  Sweep**, a `440 Hz` reference tone, or browse / **drag-and-drop** any local
+  **`.mp3`, `.wav`, `.m4a`, `.flac`, or `.wma`** song (up to 5:00).
 - **Two Real SPICE Engines:**
   - **Fast Song Mode (`SPICE .OP/.AC/.DC + FFT`):** Characterizes the live
     circuit in SpiceSharpParser (`.OP` bias/SOA, `.AC` complex response, `.DC`

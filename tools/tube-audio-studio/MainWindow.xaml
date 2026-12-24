@@ -35,31 +35,44 @@
                 </Border>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="SpiceSharpParser Tube Audio Studio" FontSize="19" FontWeight="Bold"/>
-                    <TextBlock Text="Real Koren vacuum-tube SPICE simulation (.OP · .AC · .TRAN · .FOUR · .WAVE) — audition &amp; re-amp live!"
-                               Foreground="{StaticResource InkMuted}" FontSize="12" Margin="0,2,0,0"/>
+                    <TextBlock Text="SpiceSharpParser Tube Audio Studio" FontSize="18.5" FontWeight="Bold"/>
+                    <TextBlock Text="20 Real Koren Tube Circuits · 31 Presets · 9 Live SPICE Engines · Variac, Bright, Cabs &amp; Reverb"
+                               Foreground="{StaticResource InkMuted}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
-                <!-- Quick Preset Chips -->
-                <WrapPanel Grid.Column="2" VerticalAlignment="Center" MaxWidth="620">
-                    <TextBlock Text="Presets:" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="11.5"/>
-                    <Button Style="{StaticResource ChipButton}" Content="Plexi ECC83" Padding="8,4" Margin="0,2,5,2" Click="PresetGuitarCrunch_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="Tweed 6V6" Padding="8,4" Margin="0,2,5,2" Click="PresetTweed6V6_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="Vox EL84" Padding="8,4" Margin="0,2,5,2" Click="PresetVoxEl84_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="Twin 6L6" Padding="8,4" Margin="0,2,5,2" Click="PresetBlackface6L6_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="Console EQ" Padding="8,4" Margin="0,2,5,2" Click="PresetEcc82Console_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="ECC88 OTL" Padding="8,4" Margin="0,2,5,2" Click="PresetEcc88Srpp_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="300B SET" Padding="8,4" Margin="0,2,5,2" Click="Preset300B_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="KT88 UL" Padding="8,4" Margin="0,2,5,2" Click="PresetKt88Ul_Click"/>
-                    <Button Style="{StaticResource ChipButton}" Content="RIAA" Padding="8,4" Margin="0,2,0,2" Click="PresetRiaa_Click"/>
-                </WrapPanel>
+                <!-- Curated Preset Browser + Instant A/B Snapshot Compare -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,5">
+                        <TextBlock Text="Preset:" Foreground="{StaticResource AccentAmber}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="11.5" FontWeight="Bold"/>
+                        <ComboBox x:Name="CmbPreset" Width="320" Height="28" FontSize="11.5" SelectionChanged="CmbPreset_SelectionChanged"/>
+                        <Button Style="{StaticResource ChipButton}" Content="◀" Padding="7,3" Margin="5,0,0,0" ToolTip="Previous Preset" Click="BtnPrevPreset_Click"/>
+                        <Button Style="{StaticResource ChipButton}" Content="▶" Padding="7,3" Margin="3,0,0,0" ToolTip="Next Preset" Click="BtnNextPreset_Click"/>
+                        <Button Style="{StaticResource ChipButton}" Content="🎲 Surprise" Padding="8,3" Margin="5,0,0,0" ToolTip="Jump to a random tube rig preset" Click="BtnRandomPreset_Click"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource ChipButton}" Content="Plexi" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="British Plexi ECC83 Classic Crunch"/>
+                        <Button Style="{StaticResource ChipButton}" Content="SLO Metal" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="SLO 4-Stage Modern Metal Tight Chug"/>
+                        <Button Style="{StaticResource ChipButton}" Content="Brown 72%" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="Brown Sound Variac 72% (Sag &amp; Chew!)"/>
+                        <Button Style="{StaticResource ChipButton}" Content="42V Fuzz" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="42V Starved-Plate Velcro Fuzz"/>
+                        <Button Style="{StaticResource ChipButton}" Content="SVT Bass" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="SVT KT88 Motown Warm Deep Bass"/>
+                        <Button Style="{StaticResource ChipButton}" Content="Pultec EQ" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="Pultec 60 Hz Sub-Punch + 8 kHz Air"/>
+                        <Button Style="{StaticResource ChipButton}" Content="300B SET" Padding="7,3" Margin="0,0,8,0" Click="QuickPreset_Click" Tag="300B SET Golden H2 Audiophile"/>
+                        <Border Background="#131922" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="3,1">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnSaveA" Style="{StaticResource ChipButton}" Content="Set A" Padding="6,2" Margin="0,0,3,0" ToolTip="Store current amp &amp; knobs into Snapshot A" Click="BtnSaveSnapA_Click"/>
+                                <Button x:Name="BtnSaveB" Style="{StaticResource ChipButton}" Content="Set B" Padding="6,2" Margin="0,0,3,0" ToolTip="Store current amp &amp; knobs into Snapshot B" Click="BtnSaveSnapB_Click"/>
+                                <Button x:Name="BtnToggleAB" Style="{StaticResource TealButton}" Content="A ↔ B" Padding="7,2" FontSize="11" ToolTip="Instantly compare Snapshot A and Snapshot B (works live!)" Click="BtnToggleAB_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
             </Grid>
         </Border>
 
         <!-- Main Workspace: Left Control Rack + Right Plots & Transport -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="345"/>
+                <ColumnDefinition Width="355"/>
                 <ColumnDefinition Width="14"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
@@ -68,16 +81,16 @@
             <Border Grid.Column="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}"
                     BorderThickness="1" CornerRadius="10" Padding="14">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock Text="1. AMPLIFIER VOICE (REAL SPICE)" FontSize="11" FontWeight="Bold"
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="1. AMPLIFIER VOICE (20 REAL SPICE CIRCUITS)" FontSize="11" FontWeight="Bold"
                                    Foreground="{StaticResource AccentAmber}" Margin="0,0,0,6"/>
-                        <ComboBox x:Name="CmbVoice" Height="32" FontSize="12.5" SelectionChanged="CmbVoice_SelectionChanged"/>
-                        <TextBlock x:Name="TxtVoiceHint" TextWrapping="Wrap" FontSize="11.5"
-                                   Foreground="{StaticResource InkMuted}" Margin="0,6,0,14"/>
+                        <ComboBox x:Name="CmbVoice" Height="32" FontSize="12" SelectionChanged="CmbVoice_SelectionChanged"/>
+                        <TextBlock x:Name="TxtVoiceHint" TextWrapping="Wrap" FontSize="11.2"
+                                   Foreground="{StaticResource InkMuted}" Margin="0,6,0,12"/>
 
-                        <TextBlock Text="2. AUDIO INPUT SOURCE" FontSize="11" FontWeight="Bold"
+                        <TextBlock Text="2. AUDIO INPUT SOURCE (10 TRACKS + .MP3/.WAV)" FontSize="11" FontWeight="Bold"
                                    Foreground="{StaticResource AccentTeal}" Margin="0,0,0,6"/>
-                        <ComboBox x:Name="CmbInput" Height="32" FontSize="12.5" SelectionChanged="CmbInput_SelectionChanged"/>
+                        <ComboBox x:Name="CmbInput" Height="32" FontSize="12" SelectionChanged="CmbInput_SelectionChanged"/>
                         <Grid x:Name="PanelCustomWav" Margin="0,8,0,0" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -102,21 +115,21 @@
                                        Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
                             <TextBlock Text="Input Drive (Pickup / Line)" FontSize="12"/>
                         </DockPanel>
-                        <Slider x:Name="SlDrive" Minimum="5" Maximum="300" Value="150" TickFrequency="5"
-                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,10"/>
+                        <Slider x:Name="SlDrive" Minimum="5" Maximum="350" Value="150" TickFrequency="5"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,8"/>
 
                         <!-- Preamp Gain -->
                         <DockPanel Margin="0,0,0,2">
-                            <TextBlock x:Name="LblGain" DockPanel.Dock="Right" Text="22%"
+                            <TextBlock x:Name="LblGain" DockPanel.Dock="Right" Text="28%"
                                        Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
                             <TextBlock Text="Preamp Gain / Drive Pot" FontSize="12"/>
                         </DockPanel>
-                        <Slider x:Name="SlGain" Minimum="10" Maximum="90" Value="22" TickFrequency="2"
-                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,10"/>
+                        <Slider x:Name="SlGain" Minimum="10" Maximum="95" Value="28" TickFrequency="2"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,8"/>
 
-                        <!-- Interactive Tone Stack / Baxandall EQ Panel -->
+                        <!-- Interactive Tone Stack / Baxandall / Pultec EQ Panel -->
                         <Border x:Name="PanelToneStack" Background="#161D26" BorderBrush="{StaticResource BorderSubtle}"
-                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,2,0,10">
+                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,2,0,8">
                             <StackPanel>
                                 <TextBlock x:Name="LblToneStackTitle" Text="FMV PASSIVE TONE STACK (GUITAR)" FontSize="10.5" FontWeight="Bold"
                                            Foreground="{StaticResource InkMuted}" Margin="0,0,0,6"/>
@@ -128,25 +141,64 @@
 
                                 <StackPanel x:Name="PanelMidSlider">
                                     <DockPanel>
-                                        <TextBlock x:Name="LblMid" DockPanel.Dock="Right" Text="15%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
-                                        <TextBlock Text="Mid (Scoop)" FontSize="11.5"/>
+                                        <TextBlock x:Name="LblMid" DockPanel.Dock="Right" Text="18%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
+                                        <TextBlock Text="Mid (Scoop / Contour)" FontSize="11.5"/>
                                     </DockPanel>
-                                    <Slider x:Name="SlMid" Minimum="5" Maximum="100" Value="15" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
+                                    <Slider x:Name="SlMid" Minimum="5" Maximum="100" Value="18" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
                                 </StackPanel>
 
                                 <DockPanel>
-                                    <TextBlock x:Name="LblTreble" DockPanel.Dock="Right" Text="50%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
+                                    <TextBlock x:Name="LblTreble" DockPanel.Dock="Right" Text="56%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
                                     <TextBlock Text="Treble" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlTreble" Minimum="5" Maximum="100" Value="50" ValueChanged="Knob_ValueChanged"/>
+                                <Slider x:Name="SlTreble" Minimum="5" Maximum="100" Value="56" ValueChanged="Knob_ValueChanged"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Circuit Switches -->
-                        <CheckBox x:Name="ChkCabFilter" Content="4.5 kHz Guitar Speaker Cab Filter" IsChecked="True"
-                                  Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,2,0,6"/>
-                        <CheckBox x:Name="ChkCathodeBypass" Content="Cathode Bypass Cap (CK) — On = Max Gain" IsChecked="True"
-                                  Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,0,0,12"/>
+                        <!-- Power & Output Voicing Panel: Variac, Presence, Speaker Cab, Switches, Reverb -->
+                        <Border Background="#161D26" BorderBrush="{StaticResource BorderSubtle}"
+                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="POWER, VOICING &amp; ROOM SPACE" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentTeal}" Margin="0,0,0,6"/>
+
+                                <DockPanel Margin="0,0,0,1">
+                                    <TextBlock x:Name="LblVariac" DockPanel.Dock="Right" Text="100% B+"
+                                               Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5"/>
+                                    <TextBlock Text="⚡ Variac (B+ Voltage / Sag)" FontSize="11.5"/>
+                                </DockPanel>
+                                <Slider x:Name="SlVariac" Minimum="50" Maximum="115" Value="100" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,6"
+                                        ToolTip="Scale B+ power rail voltage (50–115%). Lower to ~70% for spongy Brown Sound sag; raise to 110% for stiff clean headroom!"/>
+
+                                <DockPanel Margin="0,0,0,1">
+                                    <TextBlock x:Name="LblPresence" DockPanel.Dock="Right" Text="50%"
+                                               Foreground="{StaticResource AccentTeal}" FontWeight="SemiBold" FontSize="11.5"/>
+                                    <TextBlock Text="✨ Presence / Brilliance (±6 dB)" FontSize="11.5"/>
+                                </DockPanel>
+                                <Slider x:Name="SlPresence" Minimum="0" Maximum="100" Value="50" TickFrequency="2"
+                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,7"
+                                        ToolTip="Real SPICE 2.3 kHz passive Presence shelf (50% = dead flat; 0% = dark velvet; 100% = biting sparkle)"/>
+
+                                <TextBlock Text="🔊 Speaker Cabinet Voicing (Real SPICE RLC)" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
+                                <ComboBox x:Name="CmbCabVoicing" Height="29" FontSize="11.5" Margin="0,0,0,8"
+                                          SelectionChanged="CmbCabVoicing_SelectionChanged"/>
+
+                                <CheckBox x:Name="ChkCathodeBypass" Content="Cathode Bypass Cap (CK) — Max Gain" IsChecked="True"
+                                          Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkBrightCap" Content="Bright Cap — Sparkle Boost on Gain Pot" IsChecked="False"
+                                          Checked="Switch_Changed" Unchecked="Switch_Changed" Margin="0,0,0,7"/>
+
+                                <DockPanel Margin="0,0,0,1">
+                                    <TextBlock x:Name="LblReverb" DockPanel.Dock="Right" Text="0% Dry"
+                                               Foreground="{StaticResource AccentTeal}" FontWeight="SemiBold" FontSize="11.5"/>
+                                    <TextBlock Text="🌊 Studio Room / Spring Reverb" FontSize="11.5"/>
+                                </DockPanel>
+                                <Slider x:Name="SlReverb" Minimum="0" Maximum="60" Value="0" TickFrequency="2"
+                                        IsSnapToTickEnabled="True" ValueChanged="Reverb_ValueChanged"
+                                        ToolTip="Post-amp stereo room / vintage spring reverb tail (0% = pure untouched SPICE output)"/>
+                            </StackPanel>
+                        </Border>
 
                         <Separator Background="{StaticResource BorderSubtle}" Margin="0,2,0,12"/>
 

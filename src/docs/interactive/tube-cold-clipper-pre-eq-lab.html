@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 18: Cold-Clippers (SLO 39 kΩ) &amp; Pre-EQ + Dumble Miller Snubbers — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 450px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 18: Cold-Clippers (<code>SLO 39 kΩ</code>) &amp; Pre-EQ vs. Post-EQ (<code>Dumble</code> Snubbers)</h1>
+      <p>Sweep <code>RK3</code> from a hot <code>1.5 kΩ</code> stage to an iconic <code>39 kΩ</code> asymmetric cold-clipper, flip EQ before/after clipping, and hear Miller snubbers melt away fizz!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-ultralinear-srpp-lab.html">← Lab 17: Ultra-Linear &amp; SRPP</a>
+      <a class="pill pill-teal" href="../articles/tube-cold-clipper-pre-eq-junior-guide.md">Read Lab 18 Guide</a>
+      <a class="pill pill-orange" href="../articles/tube-circuits-junior-labs.md">All 18 Junior Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn" data-story="hot">1. Hot Stage (RK3 = 1.5 kΩ, Symmetrical Clip)</button>
+      <button class="btn active" data-story="slo">2. SLO-100 Cold-Clipper (RK3 = 39 kΩ Asymmetric!)</button>
+      <button class="btn" data-story="dumble">3. Dumble Pre-EQ + Miller P-G Snubber (Vocal Sustain)</button>
+      <button class="btn" data-story="pkvspg">4. Why 22 pF Plate-to-Grid Cuts 5× Lower Than 330 pF P-K!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 2 — The Soldano SLO-100 39 kΩ Secret:</strong> Putting an unbypassed <code>39 kΩ</code> resistor under Stage 3's cathode lifts <code>Vk</code> to <code>~+3.1 V</code>, starving idle plate current down to <code>~0.08 mA</code> (right next to the <code>300 V</code> cutoff rail!). Negative swings slam flat into cutoff immediately while positive swings crunch downward — carving tight, even-harmonic-rich high-gain sustain!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>ECC83 Stage 3 Koren Plate Waveform &amp; Cutoff Rail</h2>
+      <p class="card-sub">Teal = live <code>V(p3)</code> with your <code>RK3</code> &amp; drive · Dashed orange = standard <code>1.5 kΩ</code> reference</p>
+      <canvas id="cvWave" width="420" height="255"></canvas>
+
+      <div class="meters">
+        <div class="meter teal">
+          <div class="meter-lbl">Idle Bias Vgk / Plate Vp</div>
+          <div class="meter-val" id="mBias">−3.10 V / 292 V</div>
+          <div class="meter-sub" id="mBiasSub">Cold! Parked near 300 V cutoff</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Asymmetry Ratio (H2 / H3)</div>
+          <div class="meter-val" id="mAsym">2.40× (H2 rich)</div>
+          <div class="meter-sub" id="mAsymSub">Cutoff shelf boosts even H2!</div>
+        </div>
+        <div class="meter">
+          <div class="meter-lbl">Snubber −3 dB Cutoff</div>
+          <div class="meter-val" id="mFc">2.52 kHz</div>
+          <div class="meter-sub" id="mFcSub">Miller C_eff = 1.40 nF</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">10 kHz Fizz Attenuation</div>
+          <div class="meter-val" id="mFizz">−12.2 dB</div>
+          <div class="meter-sub" id="mFizzSub">Tames harsh bee-hive buzz</div>
+        </div>
+      </div>
+
+      <div class="toggle-row" style="margin-top:10px;">
+        <button class="btn warn" id="btnPlay">▶ Audition Current Voicing (2s Guitar Note)</button>
+        <span style="font-size:0.75rem;color:var(--muted);" id="audioStatus">100% offline WebAudio synth</span>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Left: Miller P-G vs. P-K Snubber Response · Right: Harmonic Content (H2–H7)</h2>
+        <p class="card-sub">Compare how <code>CSNUB</code> kills &gt; 5 kHz fizz and how <strong>Pre-EQ</strong> vs. <strong>Post-EQ</strong> shifts which harmonics saturate!</p>
+        <canvas id="cvDual" width="760" height="270"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Interactive High-Gain &amp; Boutique Voicing Workbench</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Stage 3 Cathode RK3</span><span id="vRk">39.0 kΩ</span></div>
+            <input type="range" id="sRk" min="1.5" max="47" step="0.5" value="39">
+            <div class="ctrl-hint">1.5 kΩ = hot Marshall · 10 kΩ = warm crunch · 39 kΩ = SLO cold-clipper!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Stage 2 → 3 Drive Swing</span><span id="vDrive">6.0 Vpk</span></div>
+            <input type="range" id="sDrive" min="0.8" max="10.0" step="0.2" value="6.0">
+            <div class="ctrl-hint">Cascaded preamp overdrive hitting Stage 3 grid through 68 kΩ stopper</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Snubber Capacitor CSNUB</span><span id="vSnub">22 pF</span></div>
+            <input type="range" id="sSnub" min="0" max="330" step="2" value="22">
+            <div class="ctrl-hint">0 pF = raw bright · 22 pF P-G = smooth rock · 180 pF P-G = Dumble violin</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Tone Mid / Bass Voicing</span><span id="vMid">Mid Boost (+6 dB)</span></div>
+            <input type="range" id="sMid" min="-10" max="10" step="1" value="0">
+            <div class="ctrl-hint">Negative = scooped metal lows · Positive = singing Dumble vocal mids</div>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-top:12px;">
+          <strong style="font-size:0.80rem;">Tone Stack Placement:</strong>
+          <button class="btn active" id="btnPostEq">Post-EQ (SLO / Marshall)</button>
+          <button class="btn" id="btnPreEq">Pre-EQ (Dumble / Mesa)</button>
+          <strong style="font-size:0.80rem; margin-left:10px;">Snubber Wiring:</strong>
+          <button class="btn active" id="btnPg">Plate-to-Grid (Miller 59×)</button>
+          <button class="btn" id="btnPk">Plate-to-Cathode (No Miller)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const VB = 300.0, RP = 100e3, RSTOP = 68e3, IG1 = 500e-6;
+  const RDRIVE = 45e3, RPLATE_AC = 38e3, AV2 = 58.0, CGP0 = 1.7e-12, CGK0 = 1.6e-12;
+
+  const state = { rk_k: 39.0, drive: 6.0, snub_pf: 22.0, midDb: 0, eqPre: false, snubPg: true };
+
+  // Koren ECC83 plate current (mA)
+  function ecc83IpMa(vpk, vgk) {
+    if (vpk <= 0.1) return 0;
+    const mu = 105.6, ex = 1.37, kg1 = 1230.0, kp = 600.0, kvb = 300.0, vct = 0.0;
+    const rad = Math.sqrt(kvb + vpk * vpk);
+    const x = kp * (1.0 / mu + (vgk + vct) / rad);
+    const lp = x > 30 ? x : Math.log(1.0 + Math.exp(x));
+    const e1 = (vpk / kp) * lp;
+    if (e1 <= 0) return 0;
+    return (2.0 / kg1) * Math.pow(e1, ex) * 1000.0;
+  }
+
+  function solveStage3(vin, rkOhms) {
+    let lo = 0, hi = (VB / (RP + rkOhms)) * 1.15;
+    let vgLast = vin, vkLast = 0;
+    for (let it = 0; it < 30; it++) {
+      const ip = 0.5 * (lo + hi);
+      const vp = VB - ip * RP;
+      const vkEst = ip * rkOhms;
+      let vg = vin;
+      if (vg > vkEst) {
+        let glo = vkEst, ghi = vin;
+        for (let g = 0; g < 16; g++) {
+          const gm = 0.5 * (glo + ghi);
+          const ig = IG1 * Math.pow(gm - vkEst, 1.5);
+          if ((vin - gm) / RSTOP > ig) glo = gm; else ghi = gm;
+        }
+        vg = 0.5 * (glo + ghi);
+      }
+      const ig = vg > vkEst ? IG1 * Math.pow(vg - vkEst, 1.5) : 0;
+      const vk = (ip + ig) * rkOhms;
+      const vpk = Math.max(0.5, vp - vk);
+      const ipTube = ecc83IpMa(vpk, vg - vk) * 1e-3;
+      if (ipTube > ip) lo = ip; else hi = ip;
+      vgLast = vg; vkLast = vk;
+    }
+    const ipF = 0.5 * (lo + hi);
+    return { vp: VB - ipF * RP, vk: vkLast, vg: vgLast, ipMa: ipF * 1e3 };
+  }
+
+  function snubberMag(freq, pf, isPg) {
+    const cIn = CGK0 + (1.0 + AV2) * (CGP0 + (isPg ? pf * 1e-12 : 0));
+    const cOut = isPg ? 0 : pf * 1e-12;
+    const w = 2 * Math.PI * freq;
+    return (1.0 / Math.hypot(1.0, w * RDRIVE * cIn)) * (1.0 / Math.hypot(1.0, w * RPLATE_AC * cOut));
+  }
+
+  function snubberFc(pf, isPg) {
+    if (isPg) {
+      const cIn = CGK0 + (1.0 + AV2) * (CGP0 + pf * 1e-12);
+      return { fc: 1.0 / (2 * Math.PI * RDRIVE * cIn), ceffPf: cIn * 1e12 };
+    }
+    const cIn = CGK0 + (1.0 + AV2) * CGP0;
+    const f1 = 1.0 / (2 * Math.PI * RDRIVE * cIn);
+    const f2 = pf > 0.5 ? 1.0 / (2 * Math.PI * RPLATE_AC * pf * 1e-12) : 1e9;
+    return { fc: Math.min(f1, f2), ceffPf: pf };
+  }
+
+  function dftHarmonics(samples) {
+    const N = samples.length, mags = [];
+    for (let h = 1; h <= 7; h++) {
+      let re = 0, im = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = (2 * Math.PI * h * k) / N;
+        re += samples[k] * Math.cos(ang);
+        im -= samples[k] * Math.sin(ang);
+      }
+      mags.push(Math.hypot(re, im));
+    }
+    const f1 = Math.max(1e-6, mags[0]);
+    return mags.map(m => (m / f1) * 100.0);
+  }
+
+  const cvWave = document.getElementById("cvWave"), ctxW = cvWave.getContext("2d");
+  const cvDual = document.getElementById("cvDual"), ctxD = cvDual.getContext("2d");
+
+  function render() {
+    const rkOhms = state.rk_k * 1e3;
+    const midGain = Math.pow(10, state.midDb / 20.0);
+    // Pre-EQ boosts/cuts fundamental drive BEFORE clipping; Post-EQ leaves Stage 3 drive untouched & tilts harmonics after!
+    const effDrive = state.eqPre ? state.drive * Math.max(0.45, Math.min(1.8, 0.75 + 0.25 * midGain)) : state.drive;
+    const dc = solveStage3(0, rkOhms);
+
+    const N = 128;
+    const wave = [], refWave = [];
+    for (let k = 0; k < N; k++) {
+      const s = Math.sin((2 * Math.PI * k) / N);
+      wave.push(solveStage3(effDrive * s, rkOhms).vp);
+      refWave.push(solveStage3(effDrive * s, 1500.0).vp);
+    }
+
+    // Apply snubber attenuation to upper harmonics for displayed spectrum (base note 800 Hz -> H2=1.6k, H3=2.4k...)
+    const rawH = dftHarmonics(wave);
+    const outH = rawH.map((pct, idx) => {
+      const h = idx + 1;
+      if (h === 1) return 100.0;
+      const fHarm = h * 800.0;
+      const sAtt = snubberMag(fHarm, state.snub_pf, state.snubPg) / Math.max(1e-6, snubberMag(800.0, state.snub_pf, state.snubPg));
+      // Post-EQ tilts upper harmonics directly; Pre-EQ already changed saturation depth!
+      const postTilt = state.eqPre ? 1.0 : Math.pow(10, (-state.midDb * 0.18 * (h - 1)) / 20.0);
+      return pct * sAtt * Math.max(0.25, Math.min(2.2, postTilt));
+    });
+
+    // Update KPI meters
+    const vgk0 = dc.vg - dc.vk;
+    document.getElementById("mBias").textContent = `${vgk0.toFixed(2)} V / ${dc.vp.toFixed(0)} V`;
+    document.getElementById("mBiasSub").textContent = state.rk_k >= 20
+      ? `Cold! Ip = ${dc.ipMa.toFixed(2)} mA (near 300 V cutoff)`
+      : (state.rk_k <= 3 ? `Hot! Ip = ${dc.ipMa.toFixed(2)} mA (centered swing)` : `Warm asymmetric! Ip = ${dc.ipMa.toFixed(2)} mA`);
+
+    const h2h3 = outH[1] / Math.max(0.1, outH[2]);
+    document.getElementById("mAsym").textContent = `${h2h3.toFixed(2)}× (H2 ${outH[1].toFixed(0)}% / H3 ${outH[2].toFixed(0)}%)`;
+    document.getElementById("mAsymSub").textContent = h2h3 >= 1.3 ? "Strong asymmetric even-H2 crunch!" : "Balanced odd/even clipping";
+
+    const info = snubberFc(state.snub_pf, state.snubPg);
+    document.getElementById("mFc").textContent = info.fc >= 1000 ? `${(info.fc / 1000).toFixed(2)} kHz` : `${info.fc.toFixed(0)} Hz`;
+    document.getElementById("mFcSub").textContent = state.snubPg
+      ? `Miller C_eff = ${info.ceffPf >= 1000 ? (info.ceffPf / 1000).toFixed(2) + " nF" : info.ceffPf.toFixed(0) + " pF"} (59×!)`
+      : `Direct P-K C = ${state.snub_pf.toFixed(0)} pF (no Miller)`;
+
+    const db10k = 20 * Math.log10(snubberMag(10000.0, state.snub_pf, state.snubPg));
+    document.getElementById("mFizz").textContent = `${db10k.toFixed(1)} dB`;
+    document.getElementById("mFizzSub").textContent = db10k < -10 ? "Silky vocal lead (fizz melted!)" : (db10k < -3 ? "Polished rock upper edge" : "Raw aggressive upper harmonics");
+
+    drawWave(wave, refWave, dc.vp);
+    drawDual(outH);
+  }
+
+  function drawWave(wave, refWave, vpDc) {
+    const W = cvWave.width, H = cvWave.height;
+    ctxW.clearRect(0, 0, W, H);
+    const x0 = 46, x1 = W - 14, y0 = 18, y1 = H - 30;
+    const fx = i => x0 + (i / (wave.length - 1)) * (x1 - x0);
+    const fy = v => y1 - ((v - 90) / (315 - 90)) * (y1 - y0);
+
+    // Cutoff rail shade
+    ctxW.fillStyle = "#fff4e5";
+    ctxW.fillRect(x0, fy(315), x1 - x0, fy(295) - fy(315));
+    ctxW.fillStyle = "#b65324";
+    ctxW.font = "700 10px sans-serif";
+    ctxW.fillText("300 V Cutoff Rail (Flat Asymmetric Shelf!)", x0 + 6, fy(304) + 3);
+
+    // Grid
+    ctxW.strokeStyle = "#dce6ec"; ctxW.lineWidth = 1;
+    [120, 180, 240, 300].forEach(v => {
+      const y = fy(v);
+      ctxW.beginPath(); ctxW.moveTo(x0, y); ctxW.lineTo(x1, y); ctxW.stroke();
+      ctxW.fillStyle = "#425d72"; ctxW.font = "10px sans-serif"; ctxW.textAlign = "right";
+      ctxW.fillText(`${v}V`, x0 - 6, y + 3);
+    });
+    ctxW.textAlign = "left";
+
+    // Idle DC dashed line
+    ctxW.strokeStyle = "#4d5e91"; ctxW.setLineDash([4, 4]);
+    ctxW.beginPath(); ctxW.moveTo(x0, fy(vpDc)); ctxW.lineTo(x1, fy(vpDc)); ctxW.stroke();
+
+    // 1.5k reference wave
+    ctxW.strokeStyle = "#b65324"; ctxW.lineWidth = 2; ctxW.setLineDash([5, 4]);
+    ctxW.beginPath();
+    refWave.forEach((v, i) => i ? ctxW.lineTo(fx(i), fy(v)) : ctxW.moveTo(fx(i), fy(v)));
+    ctxW.stroke();
+
+    // Active RK3 wave
+    ctxW.strokeStyle = "#087e83"; ctxW.lineWidth = 3; ctxW.setLineDash([]);
+    ctxW.beginPath();
+    wave.forEach((v, i) => i ? ctxW.lineTo(fx(i), fy(v)) : ctxW.moveTo(fx(i), fy(v)));
+    ctxW.stroke();
+
+    // Bottom axis label
+    ctxW.fillStyle = "#425d72"; ctxW.font = "600 10.5px sans-serif"; ctxW.textAlign = "center";
+    ctxW.fillText("1 Audio Cycle  ·  Teal = Active RK3  ·  Dashed Orange = 1.5 kΩ Ref", (x0 + x1) / 2, H - 9);
+    ctxW.textAlign = "left";
+  }
+
+  function drawDual(outH) {
+    const W = cvDual.width, H = cvDual.height;
+    ctxD.clearRect(0, 0, W, H);
+
+    // Left sub-plot: Snubber Frequency Response (100 Hz .. 30 kHz)
+    const lx0 = 46, lx1 = 385, ly0 = 26, ly1 = H - 34;
+    const fxL = lf => lx0 + ((lf - 2.0) / 2.48) * (lx1 - lx0);
+    const fyL = db => ly1 - ((Math.max(-24, Math.min(3, db)) + 24) / 27) * (ly1 - ly0);
+
+    ctxD.fillStyle = "#fff4e5";
+    ctxD.fillRect(fxL(3.7), ly0, lx1 - fxL(3.7), ly1 - ly0);
+    ctxD.fillStyle = "#b65324"; ctxD.font = "700 9.5px sans-serif";
+    ctxD.fillText("Fizz > 5 kHz", fxL(3.74), ly0 + 12);
+
+    ctxD.strokeStyle = "#dce6ec"; ctxD.lineWidth = 1;
+    [-24, -18, -12, -6, 0].forEach(db => {
+      const y = fyL(db);
+      ctxD.beginPath(); ctxD.moveTo(lx0, y); ctxD.lineTo(lx1, y); ctxD.stroke();
+      ctxD.fillStyle = "#425d72"; ctxD.font = "10px sans-serif"; ctxD.textAlign = "right";
+      ctxD.fillText(`${db}`, lx0 - 5, y + 3);
+    });
+    [[2, "100"], [3, "1k"], [4, "10k"]].forEach(([lf, lbl]) => {
+      const x = fxL(lf);
+      ctxD.beginPath(); ctxD.moveTo(x, ly0); ctxD.lineTo(x, ly1); ctxD.stroke();
+      ctxD.fillStyle = "#425d72"; ctxD.textAlign = "center";
+      ctxD.fillText(lbl, x, ly1 + 14);
+    });
+    ctxD.fillStyle = "#17324d"; ctxD.font = "700 11px sans-serif"; ctxD.textAlign = "center";
+    ctxD.fillText("Stage 2 Snubber Bode (dB vs. Hz)", (lx0 + lx1) / 2, 14);
+
+    // 0 pF reference
+    ctxD.strokeStyle = "#b65324"; ctxD.lineWidth = 1.8; ctxD.setLineDash([5, 4]);
+    ctxD.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const lf = 2.0 + 2.48 * i / 80;
+      const db = 20 * Math.log10(snubberMag(Math.pow(10, lf), 0, true));
+      i ? ctxD.lineTo(fxL(lf), fyL(db)) : ctxD.moveTo(fxL(lf), fyL(db));
+    }
+    ctxD.stroke();
+
+    // Active snubber curve
+    ctxD.strokeStyle = "#087e83"; ctxD.lineWidth = 2.8; ctxD.setLineDash([]);
+    ctxD.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const lf = 2.0 + 2.48 * i / 80;
+      const db = 20 * Math.log10(snubberMag(Math.pow(10, lf), state.snub_pf, state.snubPg));
+      i ? ctxD.lineTo(fxL(lf), fyL(db)) : ctxD.moveTo(fxL(lf), fyL(db));
+    }
+    ctxD.stroke();
+
+    // Right sub-plot: Harmonic Bar Chart (H2..H7)
+    const rx0 = 435, rx1 = W - 18, ry0 = 26, ry1 = H - 34;
+    ctxD.fillStyle = "#17324d"; ctxD.font = "700 11px sans-serif"; ctxD.textAlign = "center";
+    ctxD.fillText(`Output Overtones H2–H7 (${state.eqPre ? "Pre-EQ" : "Post-EQ"})`, (rx0 + rx1) / 2, 14);
+    ctxD.strokeStyle = "#dce6ec"; ctxD.lineWidth = 1;
+    ctxD.beginPath(); ctxD.moveTo(rx0, ry1); ctxD.lineTo(rx1, ry1); ctxD.stroke();
+
+    const maxPct = Math.max(45, ...outH.slice(1)) * 1.15;
+    const bw = (rx1 - rx0) / 6;
+    for (let idx = 1; idx <= 6; idx++) {
+      const h = idx + 1;
+      const pct = outH[idx];
+      const bh = Math.max(2, (pct / maxPct) * (ry1 - ry0 - 16));
+      const bx = rx0 + (idx - 1) * bw + 8;
+      const isEven = (h % 2 === 0);
+      ctxD.fillStyle = isEven ? "#087e83" : "#b65324";
+      ctxD.fillRect(bx, ry1 - bh, bw - 16, bh);
+      ctxD.fillStyle = isEven ? "#087e83" : "#b65324";
+      ctxD.font = "700 10px sans-serif"; ctxD.textAlign = "center";
+      ctxD.fillText(`${pct.toFixed(0)}%`, bx + (bw - 16) / 2, ry1 - bh - 5);
+      ctxD.fillStyle = "#425d72";
+      ctxD.fillText(`H${h}`, bx + (bw - 16) / 2, ry1 + 14);
+    }
+    ctxD.fillStyle = "#425d72"; ctxD.font = "600 10px sans-serif";
+    ctxD.fillText("Teal = Warm Even (H2, H4, H6) · Orange = Crunchy Odd (H3, H5, H7)", (rx0 + rx1) / 2, H - 6);
+    ctxD.textAlign = "left";
+  }
+
+  // Offline WebAudio audition using the exact active Koren RK3 & Snubber physics
+  let audioCtx = null;
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const sr = audioCtx.sampleRate, len = Math.floor(sr * 1.9);
+      const buf = audioCtx.createBuffer(1, len, sr);
+      const out = buf.getChannelData(0);
+      const rkOhms = state.rk_k * 1e3;
+      const dcVp = solveStage3(0, rkOhms).vp;
+      const info = snubberFc(state.snub_pf, state.snubPg);
+      const alpha = 1.0 - Math.exp((-2 * Math.PI * Math.min(18000, info.fc)) / sr);
+      const midBoost = Math.pow(10, state.midDb / 20.0);
+      const effDrive = state.eqPre ? state.drive * Math.max(0.5, Math.min(1.6, 0.8 + 0.2 * midBoost)) : state.drive;
+
+      // Precompute 256-pt transfer table for smooth real-time playback
+      const lut = new Float32Array(257);
+      for (let i = 0; i <= 256; i++) {
+        const vin = -12.0 + (24.0 * i) / 256.0;
+        lut[i] = (dcVp - solveStage3(vin, rkOhms).vp) / 140.0;
+      }
+
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.min(1, t / 0.015) * Math.exp(-t * 1.35);
+        // Guitar power chord + bend (E3=164.8, B3=246.9, G#4=415.3 with gentle vibrato)
+        const vib = 1.0 + 0.006 * Math.sin(2 * Math.PI * 5.5 * t);
+        const dry = (0.55 * Math.sin(2 * Math.PI * 164.8 * t) +
+                     0.38 * Math.sin(2 * Math.PI * 246.9 * t) +
+                     0.30 * Math.sin(2 * Math.PI * 329.6 * vib * t)) * env;
+        const x = Math.max(-11.9, Math.min(11.9, dry * effDrive));
+        const pos = ((x + 12.0) / 24.0) * 256.0;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const yRaw = lut[idx] + (lut[idx + 1] - lut[idx]) * frac;
+        lp += alpha * (yRaw - lp);
+        out[i] = Math.tanh(lp * 0.85) * 0.42;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start();
+      document.getElementById("audioStatus").textContent = `Playing RK3=${state.rk_k}kΩ, CSNUB=${state.snub_pf}pF (${state.snubPg ? "Miller" : "P-K"})`;
+    } catch (e) {
+      document.getElementById("audioStatus").textContent = "WebAudio blocked by browser policy";
+    }
+  });
+
+  function syncUi() {
+    document.getElementById("sRk").value = state.rk_k;
+    document.getElementById("vRk").textContent = `${state.rk_k.toFixed(1)} kΩ`;
+    document.getElementById("sDrive").value = state.drive;
+    document.getElementById("vDrive").textContent = `${state.drive.toFixed(1)} Vpk`;
+    document.getElementById("sSnub").value = state.snub_pf;
+    document.getElementById("vSnub").textContent = `${state.snub_pf.toFixed(0)} pF`;
+    document.getElementById("sMid").value = state.midDb;
+    document.getElementById("vMid").textContent = state.midDb === 0 ? "Flat (0 dB)" : (state.midDb > 0 ? `Mid Boost (+${state.midDb} dB)` : `Mid Scoop (${state.midDb} dB)`);
+    document.getElementById("btnPreEq").classList.toggle("active", state.eqPre);
+    document.getElementById("btnPostEq").classList.toggle("active", !state.eqPre);
+    document.getElementById("btnPg").classList.toggle("active", state.snubPg);
+    document.getElementById("btnPk").classList.toggle("active", !state.snubPg);
+    render();
+  }
+
+  document.getElementById("sRk").addEventListener("input", e => { state.rk_k = +e.target.value; syncUi(); });
+  document.getElementById("sDrive").addEventListener("input", e => { state.drive = +e.target.value; syncUi(); });
+  document.getElementById("sSnub").addEventListener("input", e => { state.snub_pf = +e.target.value; syncUi(); });
+  document.getElementById("sMid").addEventListener("input", e => { state.midDb = +e.target.value; syncUi(); });
+  document.getElementById("btnPostEq").addEventListener("click", () => { state.eqPre = false; syncUi(); });
+  document.getElementById("btnPreEq").addEventListener("click", () => { state.eqPre = true; syncUi(); });
+  document.getElementById("btnPg").addEventListener("click", () => { state.snubPg = true; syncUi(); });
+  document.getElementById("btnPk").addEventListener("click", () => { state.snubPg = false; syncUi(); });
+
+  const stories = {
+    hot: { rk_k: 1.5, drive: 5.5, snub_pf: 0, midDb: -4, eqPre: false, snubPg: true,
+      note: "<strong>Story 1 — Hot Symmetrical Stage (1.5 kΩ):</strong> With a standard <code>1.5 kΩ</code> cathode, Stage 3 sits comfortably centered around <code>~190 V</code> DC. Positive and negative peaks compress more evenly, producing classic crunch with strong odd <code>H3</code> — and raw un-snubbed highs!" },
+    slo: { rk_k: 39.0, drive: 6.0, snub_pf: 22, midDb: -4, eqPre: false, snubPg: true,
+      note: "<strong>Story 2 — Soldano SLO-100 39 kΩ Cold-Clipper:</strong> Unbypassed <code>39 kΩ</code> shifts idle bias down to <code>−3.1 V</code> right under the <code>300 V</code> cutoff rail! Negative swings hit cutoff flat while positive swings punch downward — skyrocketing tight even-order <code>H2</code> punch!" },
+    dumble: { rk_k: 4.5, drive: 6.5, snub_pf: 180, midDb: 7, eqPre: true, snubPg: true,
+      note: "<strong>Story 3 — Dumble Pre-EQ + 180 pF Miller Snubber:</strong> Putting EQ <em>before</em> Stage 2 drives singing midrange frequencies into smooth saturation first, while the <code>180 pF</code> plate-to-grid Miller cap multiplies by <code>59×</code> into <code>~10.7 nF</code> — melting away fizz for violin-like fusion sustain!" },
+    pkvspg: { rk_k: 10.0, drive: 5.5, snub_pf: 330, midDb: 4, eqPre: true, snubPg: false,
+      note: "<strong>Story 4 — Plate-to-Cathode (330 pF) vs. Plate-to-Grid (22 pF):</strong> Right now you're viewing a big <code>330 pF</code> Plate-to-Cathode cap (<code>−3 dB @ 12.7 kHz</code>). Click <strong>Plate-to-Grid (Miller 59×)</strong> and drop the slider to <code>22 pF</code> — it's <code>15×</code> smaller physically, yet rolls off <code>5×</code> lower at <code>2.5 kHz</code>!" },
+  };
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = stories[btn.dataset.story];
+      Object.assign(state, { rk_k: s.rk_k, drive: s.drive, snub_pf: s.snub_pf, midDb: s.midDb, eqPre: s.eqPre, snubPg: s.snubPg });
+      document.getElementById("storyNote").innerHTML = s.note;
+      syncUi();
+    });
+  });
+
+  syncUi();
+})();
+</script>
+</body>
+</html>

@@ -6,9 +6,9 @@ using System.Windows.Shapes;
 namespace TubeAudioStudio;
 
 /// <summary>
-/// Renders high-DPI interactive vector schematics for all 5 SpiceSharpParser vacuum-tube circuits,
-/// showing real-time knob component values, live .OP DC bias/SOA telemetry badges, interactive switches
-/// (CK bypass, 4.5 kHz cab filter), and audio-reactive signal pulses & tube electron streams!
+/// Renders high-DPI interactive vector schematics for all 20 SpiceSharpParser vacuum-tube circuits,
+/// showing real-time knob component values, Variac B+ voltage, Bright/CK switches, Speaker Cab voicing,
+/// live .OP DC bias/SOA telemetry badges, and audio-reactive signal pulses &amp; tube electron streams!
 /// </summary>
 public static class CircuitVisualizer
 {
@@ -91,17 +91,44 @@ public static class CircuitVisualizer
             case TubeVoiceKind.Blackface6L6Clean:
                 DrawBlackface6L6Clean(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
+            case TubeVoiceKind.HighGainSloMetal:
+                DrawHighGainSloMetal(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.TweedBassman5F6A:
+                DrawTweedBassman5F6A(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.BritishJtm45El34:
+                DrawBritishJtm45El34(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.DumbleOverdriveSpecial:
+                DrawDumbleOverdriveSpecial(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.StarvedPlateTubeFuzz:
+                DrawStarvedPlateTubeFuzz(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.AmpegSvtBassTube:
+                DrawAmpegSvtBassTube(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
             case TubeVoiceKind.Ecc83CleanPreamp:
                 DrawCleanEcc83(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Ecc82StudioConsole:
                 DrawEcc82StudioConsole(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
+            case TubeVoiceKind.PultecTubeProgramEq:
+                DrawPultecTubeProgramEq(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.Octal6Sn7MicPreamp:
+                DrawOctal6Sn7MicPreamp(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
             case TubeVoiceKind.Ecc88SrppHeadphone:
                 DrawEcc88SrppHeadphone(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Triode300BSet:
                 Draw300BSet(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                break;
+            case TubeVoiceKind.TriodeEl84SingleEndedHifi:
+                DrawTriodeEl84SingleEndedHifi(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.PentodeEl34PushPull:
                 DrawEl34PushPull(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
@@ -113,6 +140,12 @@ public static class CircuitVisualizer
                 DrawRiaaPhono(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
         }
+
+        // Compact live modifier badge (Variac, Bright, Presence, Cab Voicing, Reverb) along bottom-left!
+        string modText = $"Variac {settings.VariacPercent:F0}% · Pres {settings.PresencePercent:F0}% · {TubeAudioEngine.GetCabVoicingShortTag(settings.EffectiveCabVoicing)}" +
+            (settings.BrightCapEnabled ? " · BRT" : string.Empty) +
+            (settings.ReverbMixPercent > 0.5 ? $" · Rev {settings.ReverbMixPercent:F0}%" : string.Empty);
+        DrawBadge(g: root, cx: 235, cy: 406, text: modText, accent: settings.VariacPercent < 95 ? AmberBrush : TealBrush);
 
         // Input & Output live audio VU meters pinned cleanly to left & right ports!
         DrawVuMeter(root, 18, 282, "IN (DRY)", dLvl, TealBrush);
@@ -281,8 +314,8 @@ public static class CircuitVisualizer
         if (res != null)
         {
             DrawBadge(g, 265, 114, $"Vp = {res.PlateVolts:F1} V · Ia = {res.PlateCurrentMa:F2} mA · {res.PlateWatts:F2} W", TealBrush);
-            string nfbNote = s.CathodeBypassEnabled ? "CK ON: Max ~60× Gain (Warm H2)" : "CK OFF: Local NFB (~30× Gain, 2× Cleaner!)";
-            DrawBadge(g, 545, 400, nfbNote, s.CathodeBypassEnabled ? AmberBrush : SafeBrush);
+            string nfbNote = s.CathodeBypassEnabled ? "CK ON: Max ~60× Gain (Warm H2)" : "CK OFF: Local NFB (~30× Gain)";
+            DrawBadge(g, 690, 406, nfbNote, s.CathodeBypassEnabled ? AmberBrush : SafeBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -332,7 +365,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             double h2 = res.Harmonics.FirstOrDefault(b => b.Number == 2)?.Percent ?? 0;
-            DrawBadge(g, 478, 400, $"300B Idle: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W / 40 W · H2 = {h2:F2}%", AmberBrush);
+            DrawBadge(g, 675, 406, $"300B: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W · H2 {h2:F2}%", AmberBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -412,7 +445,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             double h2 = res.Harmonics.FirstOrDefault(b => b.Number == 2)?.Percent ?? 0;
-            DrawBadge(g, 600, 406, $"EL34 Each: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W · H2 = {h2:F3}%", TealBrush);
+            DrawBadge(g, 680, 406, $"EL34: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W · H2 {h2:F3}%", TealBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -488,7 +521,7 @@ public static class CircuitVisualizer
         DrawResistorV(g, 838, 180, yGnd, "RLOAD", "100k", WireBrush);
         DrawOutputPort(g, 888, 180, "RIAA OUT");
 
-        DrawBadge(g, 520, 402, "Passive RIAA: 50 Hz (+17 dB) · 500 Hz (+2.6 dB) · 2122 Hz (−3 dB)", TealBrush);
+        DrawBadge(g, 680, 406, "Passive RIAA: 50 Hz (+17 dB) · 2122 Hz (−3 dB)", TealBrush);
         if (res != null)
         {
             DrawBadge(g, 456, 110, $"Vp = {res.PlateVolts:F1} V · {res.PlateCurrentMa:F2} mA · THD {res.ThdPercent:F3}%", AmberBrush);
@@ -573,7 +606,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             DrawBadge(g, 382, 108, $"6V6GT: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W / 12 W", AmberBrush);
-            DrawBadge(g, 520, 402, $"Single-Ended Class A Tweed · THD {res.ThdPercent:F1}% · {(s.CabFilterEnabled ? "8\" Speaker Cab ON" : "Direct Raw Out")}", TealBrush);
+            DrawBadge(g, 690, 406, $"Class A Tweed · THD {res.ThdPercent:F1}% · {TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing)}", TealBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -667,7 +700,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             DrawBadge(g, 466, 106, $"EL84 Class A: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W / 12 W", AmberBrush);
-            DrawBadge(g, 520, 404, $"Top-Boost Chime · Treble {s.TreblePercent:F0}% · Bass {s.BassPercent:F0}% · THD {res.ThdPercent:F1}%", TealBrush);
+            DrawBadge(g, 690, 406, $"Top-Boost · T{s.TreblePercent:F0} B{s.BassPercent:F0} · THD {res.ThdPercent:F1}%", TealBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -763,7 +796,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             DrawBadge(g, 355, 110, $"6L6GC Each: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W", TealBrush);
-            DrawBadge(g, 600, 406, $"American Push-Pull Headroom · THD {res.ThdPercent:F2}%", AmberBrush);
+            DrawBadge(g, 690, 406, $"American Push-Pull · THD {res.ThdPercent:F2}%", AmberBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -850,7 +883,7 @@ public static class CircuitVisualizer
         DrawResistorV(g, 836, 180, yGnd, "RLOAD", "100k", WireBrush);
         DrawOutputPort(g, 888, 180, "BUS OUT");
 
-        DrawBadge(g, 495, 402, "Baxandall Console EQ: 50% / 50% = Dead Flat · Warm Low-µ ECC82 H2", TealBrush);
+        DrawBadge(g, 690, 406, "Baxandall Console EQ · Warm Low-µ ECC82 H2", TealBrush);
         if (res != null)
         {
             DrawBadge(g, 466, 94, $"ECC82: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F2} W · THD {res.ThdPercent:F2}%", AmberBrush);
@@ -921,7 +954,7 @@ public static class CircuitVisualizer
         if (res != null)
         {
             DrawBadge(g, 240, 118, $"ECC88 Each: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F2} W", TealBrush);
-            DrawBadge(g, 505, 402, $"OTL Totem-Pole SRPP · Drives 300 Ω Direct · THD {res.ThdPercent:F3}%", AmberBrush);
+            DrawBadge(g, 690, 406, $"OTL SRPP · 300 Ω Direct · THD {res.ThdPercent:F3}%", AmberBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -1017,7 +1050,7 @@ public static class CircuitVisualizer
         {
             double h2 = res.Harmonics.FirstOrDefault(b => b.Number == 2)?.Percent ?? 0;
             DrawBadge(g, 340, 108, $"KT88 UL Each: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · {res.PlateWatts:F1} W", TealBrush);
-            DrawBadge(g, 610, 406, $"43% Ultra-Linear Feedback · THD {res.ThdPercent:F2}% · H2 {h2:F3}%", SafeBrush);
+            DrawBadge(g, 690, 406, $"43% UL Feedback · THD {res.ThdPercent:F2}% · H2 {h2:F3}%", SafeBrush);
         }
 
         double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
@@ -1028,6 +1061,571 @@ public static class CircuitVisualizer
         DrawAnimatedSignalPath(g, new[] { new Point(412, 242), new Point(444, 242), new Point(444, yBot + 4), new Point(478, yBot + 4) }, phase + 0.5, sigLvl, AmberBrush);
         DrawAnimatedSignalPath(g, new[] { new Point(512, yBot - 34), new Point(720, yBot - 34), new Point(720, 246) }, phase + 0.5, sigLvl, AmberBrush);
         DrawAnimatedSignalPath(g, new[] { new Point(842, 220), new Point(882, 220) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. SLO 4-Stage Cascaded ECC83 High-Gain Metal (39k Cold Clipper + 12BH7A CF)
+    // -------------------------------------------------------------------------
+    private static void DrawHighGainSloMetal(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 300.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "SLO 4-Stage Cascaded High-Gain Metal — 39 kΩ Cold Clipper + 12BH7A Follower + FMV", $"+{vB:F0} V B+");
+
+        double yB = 64, yGnd = 376, ySig = 205;
+        DrawRail(g, 148, 845, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 52, 872, yGnd);
+
+        // Input -> X1 ECC83
+        DrawInputPort(g, 52, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 68, 120, ySig, "RS", "10k", WireBrush);
+        DrawWire(g, 120, ySig, 134, ySig, WireBrush);
+        DrawTriode(g, 164, ySig, "X1", "ECC83", dLvl, 0.14, phase, playing);
+        DrawResistorV(g, 164, yB, 175, "RP1", "100k", WireBrush);
+        DrawResistorV(g, 164, 235, yGnd, "RK1", "1.5k", WireBrush);
+
+        // Gain Pot + Bright Cap -> X2 ECC83
+        DrawWire(g, 164, 175, 224, 175, AmberBrush);
+        DrawJunction(g, 164, 175);
+        DrawBlock(g, 224, 152, 96, 46, "GAIN + BRT", $"{s.GainPercent:F0}%{(s.BrightCapEnabled ? " · 470p" : "")}", AmberBrush);
+        DrawWire(g, 320, 175, 330, 175, AmberBrush);
+        DrawWire(g, 330, 175, 330, ySig, AmberBrush);
+        DrawWire(g, 330, ySig, 342, ySig, AmberBrush);
+
+        DrawTriode(g, 372, ySig, "X2", "ECC83 OD", tLvl, soa, phase, playing);
+        DrawResistorV(g, 372, yB, 175, "RP2", "100k", WireBrush);
+        DrawResistorV(g, 372, 235, yGnd, "RK2", s.CathodeBypassEnabled ? "1.8k/1µ" : "1.8k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        // Stage 3: Iconic 39 kOhm Cold-Clipper ECC83!
+        DrawWire(g, 372, 175, 434, 175, WireBrush);
+        DrawJunction(g, 372, 175);
+        DrawCapH(g, 434, 480, 175, "CC2", "22n", WireBrush);
+        DrawWire(g, 480, 175, 496, 175, WireBrush);
+        DrawWire(g, 496, 175, 496, ySig, WireBrush);
+        DrawWire(g, 496, ySig, 506, ySig, WireBrush);
+
+        DrawTriode(g, 536, ySig, "X3", "COLD CLIP", tLvl, 0.08, phase, playing);
+        DrawResistorV(g, 536, yB, 175, "RP3", "100k", WireBrush);
+        DrawResistorV(g, 536, 235, yGnd, "RK3", "39 kΩ!", DangerBrush);
+
+        // Stage 4: Direct-Coupled 12BH7A CF -> FMV Tone Stack -> Cab
+        DrawWire(g, 536, 175, 620, 175, TealBrush);
+        DrawJunction(g, 536, 175);
+        DrawTriode(g, 650, 175, "", "", tLvl, 0.14, phase, playing);
+        AddText(g, "X4 12BH7A", 656, 118, AmberBrush, 9.5, bold: true);
+        DrawWire(g, 650, yB, 650, 145, RailBrush);
+        DrawJunction(g, 650, yB);
+        DrawResistorV(g, 650, 205, yGnd, "RK4", "100k", WireBrush);
+
+        DrawWire(g, 650, 218, 702, 218, AmberBrush);
+        DrawJunction(g, 650, 218);
+        DrawBlock(g, 702, 174, 146, 86, "FMV + CAB", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", AmberBrush);
+        AddText(g, TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), 712, 224, TealBrush, 9.5, bold: true);
+        DrawWire(g, 848, 212, 886, 212, WireBrush);
+        DrawOutputPort(g, 892, 212, "METAL OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 692, 406, $"4-Stage Cold-Clip · Vp2={res.PlateVolts:F0} V · THD {res.ThdPercent:F1}%", DangerBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(60, ySig), new Point(134, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(164, 175), new Point(224, 175) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(372, 175), new Point(496, 175), new Point(496, ySig), new Point(506, ySig) }, phase, sigLvl, DangerBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(536, 175), new Point(620, 175) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(650, 218), new Point(702, 218) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(848, 212), new Point(884, 212) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. 5F6-A Tweed Bassman (ECC83 -> 12BH7A CF -> Tweed 56k Stack -> 6L6GC PP)
+    // -------------------------------------------------------------------------
+    private static void DrawTweedBassman5F6A(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 410.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "5F6-A Tweed Bassman — Dual ECC83 → 12BH7A CF → Tweed 56k Stack → Matched 6L6GC PP", $"+{vB:F0} V B+");
+
+        double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
+        DrawRail(g, 146, 750, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 54, 868, yGnd);
+
+        DrawInputPort(g, 54, 220, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 72, 126, 220, "RS", "34k", WireBrush);
+        DrawTriode(g, 162, 220, "X1/X2", "2×ECC83", dLvl, 0.16, phase, playing);
+        DrawResistorV(g, 162, yB, 190, "RP1/2", "100k", WireBrush);
+        DrawResistorV(g, 162, 250, yGnd, "RK1", s.CathodeBypassEnabled ? "820/25µ" : "820 Ω", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 162, 190, 232, 190, AmberBrush);
+        DrawJunction(g, 162, 190);
+        DrawWire(g, 232, 190, 232, 220, AmberBrush);
+        DrawBlock(g, 232, 182, 124, 76, "CF + 5F6A EQ", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", AmberBrush);
+        AddText(g, $"56k/250p · V{s.GainPercent:F0}%", 240, 234, InkMuted, 9.0, bold: true);
+
+        DrawWire(g, 356, 220, 382, 220, TealBrush);
+        DrawBlock(g, 382, 184, 102, 72, "PHASE SPLIT", "+A  /  −B", TealBrush);
+
+        DrawWire(g, 484, 198, 514, 198, TealBrush);
+        DrawWire(g, 514, 198, 514, yTop + 4, TealBrush);
+        DrawWire(g, 514, yTop + 4, 540, yTop + 4, TealBrush);
+        DrawWire(g, 484, 242, 514, 242, AmberBrush);
+        DrawWire(g, 514, 242, 514, yBot + 4, AmberBrush);
+        DrawWire(g, 514, yBot + 4, 540, yBot + 4, AmberBrush);
+
+        DrawPentode(g, 574, yTop, "X3", "6L6GC (A)", tLvl, soa, phase, playing);
+        DrawPentode(g, 574, yBot, "X4", "6L6GC (B)", tLvl, soa, phase + 0.5, playing);
+        DrawInductorV(g, 574, yB, yTop - 34, "LCH1", "20 H", WireBrush);
+        DrawResistorV(g, 574, yBot + 34, yGnd, "RKOUT", "260 Ω", WireBrush);
+
+        DrawWire(g, 574, yTop - 34, 738, yTop - 34, TealBrush);
+        DrawWire(g, 738, yTop - 34, 738, 194, TealBrush);
+        DrawWire(g, 574, yBot - 34, 738, yBot - 34, AmberBrush);
+        DrawWire(g, 738, yBot - 34, 738, 246, AmberBrush);
+
+        DrawBlock(g, 738, 182, 110, 76, "TWEED OT", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), AmberBrush);
+        DrawWire(g, 848, 220, 886, 220, WireBrush);
+        DrawOutputPort(g, 892, 220, "5F6A OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"6L6GC Tweed PP: {res.PlateVolts:F0} V · {res.PlateWatts:F1} W · THD {res.ThdPercent:F1}%", AmberBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(62, 220), new Point(132, 220) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yTop - 34), new Point(738, yTop - 34), new Point(738, 194) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yBot - 34), new Point(738, yBot - 34), new Point(738, 246) }, phase + 0.5, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(848, 220), new Point(884, 220) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. JTM45 / Plexi 50W Full Power Head (Dual ECC83 -> FMV -> Matched EL34 PP)
+    // -------------------------------------------------------------------------
+    private static void DrawBritishJtm45El34(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 390.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "JTM45 / Plexi 50W Full Power Head — Dual ECC83 → FMV Stack → Matched EL34 Push-Pull", $"+{vB:F0} V B+");
+
+        double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
+        DrawRail(g, 146, 750, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 54, 868, yGnd);
+
+        DrawInputPort(g, 54, 220, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 72, 126, 220, "RS", "34k", WireBrush);
+        DrawTriode(g, 162, 220, "X1/X2", "2×ECC83", dLvl, 0.16, phase, playing);
+        DrawResistorV(g, 162, yB, 190, "RP1/2", "100k", WireBrush);
+        DrawResistorV(g, 162, 250, yGnd, "RK1", s.CathodeBypassEnabled ? "820/22µ" : "820 Ω", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 162, 190, 232, 190, AmberBrush);
+        DrawJunction(g, 162, 190);
+        DrawWire(g, 232, 190, 232, 220, AmberBrush);
+        DrawBlock(g, 232, 182, 124, 76, "BRITISH FMV", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", AmberBrush);
+        AddText(g, $"Gain {s.GainPercent:F0}%{(s.BrightCapEnabled ? " BRT" : "")}", 240, 234, TealBrush, 9.2, bold: true);
+
+        DrawWire(g, 356, 220, 382, 220, TealBrush);
+        DrawBlock(g, 382, 184, 102, 72, "PHASE SPLIT", "+A  /  −B", TealBrush);
+
+        DrawWire(g, 484, 198, 514, 198, TealBrush);
+        DrawWire(g, 514, 198, 514, yTop + 4, TealBrush);
+        DrawWire(g, 514, yTop + 4, 540, yTop + 4, TealBrush);
+        DrawWire(g, 484, 242, 514, 242, AmberBrush);
+        DrawWire(g, 514, 242, 514, yBot + 4, AmberBrush);
+        DrawWire(g, 514, yBot + 4, 540, yBot + 4, AmberBrush);
+
+        DrawPentode(g, 574, yTop, "X3", "EL34 (A)", tLvl, soa, phase, playing);
+        DrawPentode(g, 574, yBot, "X4", "EL34 (B)", tLvl, soa, phase + 0.5, playing);
+        DrawInductorV(g, 574, yB, yTop - 34, "LCH1", "20 H", WireBrush);
+        DrawResistorV(g, 574, yBot + 34, yGnd, "RKOUT", "140 Ω", WireBrush);
+
+        DrawWire(g, 574, yTop - 34, 738, yTop - 34, TealBrush);
+        DrawWire(g, 738, yTop - 34, 738, 194, TealBrush);
+        DrawWire(g, 574, yBot - 34, 738, yBot - 34, AmberBrush);
+        DrawWire(g, 738, yBot - 34, 738, 246, AmberBrush);
+
+        DrawBlock(g, 738, 182, 110, 76, "50W EL34 OT", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), AmberBrush);
+        DrawWire(g, 848, 220, 886, 220, WireBrush);
+        DrawOutputPort(g, 892, 220, "PLEXI OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"EL34 50W PP: {res.PlateVolts:F0} V · {res.PlateWatts:F1} W · THD {res.ThdPercent:F1}%", AmberBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(62, 220), new Point(132, 220) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yTop - 34), new Point(738, yTop - 34), new Point(738, 194) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yBot - 34), new Point(738, yBot - 34), new Point(738, 246) }, phase + 0.5, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(848, 220), new Point(884, 220) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. Boutique Pre-EQ Fusion Lead (ECC83 -> Pre-EQ -> Snubbed OD -> 6L6GC SE)
+    // -------------------------------------------------------------------------
+    private static void DrawDumbleOverdriveSpecial(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 360.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "Boutique Pre-EQ Fusion Lead — Pre-Distortion Tone Stack → 180 pF Snubbed ECC83 → 6L6GC SE", $"+{vB:F0} V B+");
+
+        double yB = 66, yGnd = 374, ySig = 212;
+        DrawRail(g, 165, 720, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 54, 872, yGnd);
+
+        DrawInputPort(g, 54, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 72, 128, ySig, "RS", "22k", WireBrush);
+        DrawTriode(g, 162, ySig, "X1", "ECC83", dLvl, 0.14, phase, playing);
+        DrawResistorV(g, 162, yB, 182, "RP1", "100k", WireBrush);
+        DrawResistorV(g, 162, 242, yGnd, "RK1", "1.5k/5µ", WireBrush);
+
+        // Pre-Distortion Tone Stack!
+        DrawWire(g, 162, 182, 232, 182, TealBrush);
+        DrawJunction(g, 162, 182);
+        DrawBlock(g, 232, 152, 140, 68, "PRE-DISTORT EQ", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", TealBrush);
+        AddText(g, $"OD Drive: {s.GainPercent:F0}%", 242, 198, AmberBrush, 9.4, bold: true);
+
+        // Stage 2: Snubbed ECC83 Overdrive (180p plate-to-grid snubber!)
+        DrawWire(g, 372, 186, 404, 186, AmberBrush);
+        DrawWire(g, 404, 186, 404, ySig, AmberBrush);
+        DrawWire(g, 404, ySig, 424, ySig, AmberBrush);
+        DrawTriode(g, 456, ySig, "X2", "ECC83 OD", tLvl, 0.16, phase, playing);
+        DrawResistorV(g, 456, yB, 182, "RP2", "100k", WireBrush);
+        DrawResistorV(g, 456, 242, yGnd, "RK2", s.CathodeBypassEnabled ? "1.5k/5µ" : "1.5k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+        DrawBadge(g, 562, 136, "CSNUB 180p (P↔G)", SafeBrush);
+
+        // Stage 3: Single-Ended 6L6GC Class A
+        DrawWire(g, 456, 182, 540, 182, WireBrush);
+        DrawJunction(g, 456, 182);
+        DrawCapH(g, 540, 588, 182, "CC2", "47n", WireBrush);
+        DrawWire(g, 588, 182, 606, 182, WireBrush);
+        DrawWire(g, 606, 182, 606, ySig + 4, WireBrush);
+        DrawWire(g, 606, ySig + 4, 634, ySig + 4, WireBrush);
+
+        DrawPentode(g, 668, ySig, "X3", "6L6GC SE", tLvl, soa, phase, playing);
+        DrawInductorV(g, 668, yB, ySig - 34, "LCH", "20 H", AmberBrush);
+        DrawResistorV(g, 668, ySig + 34, yGnd, "RK3", "470 Ω", WireBrush);
+
+        DrawWire(g, 668, ySig - 34, 756, ySig - 34, AmberBrush);
+        DrawJunction(g, 668, ySig - 34);
+        DrawBlock(g, 756, 152, 104, 58, "SE OT + CAB", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), AmberBrush);
+        DrawWire(g, 860, 180, 888, 180, WireBrush);
+        DrawOutputPort(g, 894, 180, "LEAD OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"6L6GC SE: {res.PlateVolts:F0} V · {res.PlateWatts:F1} W · THD {res.ThdPercent:F1}%", AmberBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(60, ySig), new Point(132, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(162, 182), new Point(232, 182) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(372, 186), new Point(404, 186), new Point(404, ySig), new Point(424, ySig) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(456, 182), new Point(606, 182), new Point(606, ySig + 4), new Point(634, ySig + 4) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(668, ySig - 34), new Point(756, ySig - 34) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 16. 42V Starved-Plate Dual-ECC83 Velcro Tube Fuzz + Tilt/Scoop EQ
+    // -------------------------------------------------------------------------
+    private static void DrawStarvedPlateTubeFuzz(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 42.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "Starved-Plate Dual-ECC83 Tube Fuzz — Ultra-Low B+ Velcro Sputter + Tilt/Scoop Stack", $"+{vB:F1} V LOW-B+");
+
+        double yB = 68, yGnd = 374, ySig = 212;
+        DrawRail(g, 195, 760, yB, $"+{vB:F1} V STARVED");
+        DrawGroundRail(g, 62, 862, yGnd);
+
+        DrawInputPort(g, 62, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 80, 146, ySig, "RS", "10k", WireBrush);
+        DrawWire(g, 146, ySig, 198, ySig, WireBrush);
+
+        DrawTriode(g, 230, ySig, "X1", "ECC83 (42V)", dLvl, 0.08, phase, playing);
+        DrawResistorV(g, 230, yB, 182, "RP1", "100k", DangerBrush);
+        DrawResistorV(g, 230, 242, yGnd, "RK1", s.CathodeBypassEnabled ? "1k/22µ" : "1k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        // Heavy 100k Grid Blocking Fuzz Interstage
+        DrawWire(g, 230, 182, 294, 182, AmberBrush);
+        DrawJunction(g, 230, 182);
+        DrawCapH(g, 294, 344, 182, "CC1", "47n", AmberBrush);
+        DrawResistorH(g, 344, 434, 182, "RSTOP2", "100k BLK", DangerBrush);
+        DrawWire(g, 434, 182, 448, 182, AmberBrush);
+        DrawWire(g, 448, 182, 448, ySig, AmberBrush);
+        DrawWire(g, 448, ySig, 466, ySig, AmberBrush);
+
+        DrawTriode(g, 498, ySig, "X2", "ECC83 FUZZ", tLvl, 0.12, phase, playing);
+        DrawResistorV(g, 498, yB, 182, "RP2", "100k", DangerBrush);
+        DrawResistorV(g, 498, 242, yGnd, "RK2", "820/22µ", WireBrush);
+
+        // Passive Tilt / Big-Muff Scoop Tone Stack
+        DrawWire(g, 498, 182, 578, 182, AmberBrush);
+        DrawJunction(g, 498, 182);
+        DrawCapH(g, 578, 628, 182, "CC2", "47n", WireBrush);
+        DrawBlock(g, 628, 148, 196, 86, "FUZZ TILT / SCOOP", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", DangerBrush);
+        AddText(g, $"Fuzz {s.GainPercent:F0}% · {TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing)}", 638, 204, AmberBrush, 9.4, bold: true);
+        DrawWire(g, 824, 190, 880, 190, WireBrush);
+        DrawOutputPort(g, 886, 190, "FUZZ OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"Starved Vp={res.PlateVolts:F1} V · {res.PlateCurrentMa:F2} mA · THD {res.ThdPercent:F1}%", DangerBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(68, ySig), new Point(198, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(230, 182), new Point(448, 182), new Point(448, ySig), new Point(466, ySig) }, phase, sigLvl, DangerBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(498, 182), new Point(628, 182) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(824, 190), new Point(878, 190) }, phase, sigLvl, DangerBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. SVT All-Tube Bass Rig (ECC83 -> Deep Bass EQ -> ECC82 -> KT88/6550 PP)
+    // -------------------------------------------------------------------------
+    private static void DrawAmpegSvtBassTube(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 430.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "SVT All-Tube Bass Rig — ECC83 → Deep Baxandall + Mid Contour → ECC82 → KT88/6550 PP", $"+{vB:F0} V B+");
+
+        double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
+        DrawRail(g, 146, 750, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 54, 868, yGnd);
+
+        DrawInputPort(g, 54, 220, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 72, 126, 220, "RS", "10k", WireBrush);
+        DrawTriode(g, 162, 220, "X1", "ECC83", dLvl, 0.14, phase, playing);
+        DrawResistorV(g, 162, yB, 190, "RP1", "100k", WireBrush);
+        DrawResistorV(g, 162, 250, yGnd, "RK1", s.CathodeBypassEnabled ? "1.5k/47µ" : "1.5k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 162, 190, 232, 190, TealBrush);
+        DrawJunction(g, 162, 190);
+        DrawWire(g, 232, 190, 232, 220, TealBrush);
+        DrawBlock(g, 232, 180, 128, 80, "BASS EQ + MID", $"B{s.BassPercent:F0} M{s.MidPercent:F0} T{s.TreblePercent:F0}", TealBrush);
+        AddText(g, "100n Deep Shelf", 242, 236, AmberBrush, 9.2, bold: true);
+
+        DrawWire(g, 360, 220, 382, 220, AmberBrush);
+        DrawBlock(g, 382, 184, 102, 72, "ECC82 DRV", $"Gain {s.GainPercent:F0}%", AmberBrush);
+
+        DrawWire(g, 484, 198, 514, 198, TealBrush);
+        DrawWire(g, 514, 198, 514, yTop + 4, TealBrush);
+        DrawWire(g, 514, yTop + 4, 540, yTop + 4, TealBrush);
+        DrawWire(g, 484, 242, 514, 242, AmberBrush);
+        DrawWire(g, 514, 242, 514, yBot + 4, AmberBrush);
+        DrawWire(g, 514, yBot + 4, 540, yBot + 4, AmberBrush);
+
+        DrawPentode(g, 574, yTop, "X3", "KT88 (A)", tLvl, soa, phase, playing);
+        DrawPentode(g, 574, yBot, "X4", "KT88 (B)", tLvl, soa, phase + 0.5, playing);
+        DrawInductorV(g, 574, yB, yTop - 34, "LCH1", "20 H", WireBrush);
+        DrawResistorV(g, 574, yBot + 34, yGnd, "RKOUT", "390 Ω", WireBrush);
+
+        DrawWire(g, 574, yTop - 34, 738, yTop - 34, TealBrush);
+        DrawWire(g, 738, yTop - 34, 738, 194, TealBrush);
+        DrawWire(g, 574, yBot - 34, 738, yBot - 34, AmberBrush);
+        DrawWire(g, 738, yBot - 34, 738, 246, AmberBrush);
+
+        DrawBlock(g, 738, 182, 110, 76, "BASS OT", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), TealBrush);
+        DrawWire(g, 848, 220, 886, 220, WireBrush);
+        DrawOutputPort(g, 892, 220, "BASS OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"KT88 Bass PP: {res.PlateVolts:F0} V · {res.PlateWatts:F1} W · THD {res.ThdPercent:F1}%", TealBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(62, 220), new Point(132, 220) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yTop - 34), new Point(738, yTop - 34), new Point(738, 194) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(574, yBot - 34), new Point(738, yBot - 34), new Point(738, 246) }, phase + 0.5, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(848, 220), new Point(884, 220) }, phase, sigLvl, TealBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. Pultec Passive LC Program EQ + 6SN7GT & 12BH7A Makeup Stage
+    // -------------------------------------------------------------------------
+    private static void DrawPultecTubeProgramEq(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 280.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "Pultec Passive LC Program EQ (80 Hz Shelf · 600 Hz Dip · 8 kHz Inductor Peak) + 6SN7GT", $"+{vB:F0} V B+");
+
+        double yB = 66, yGnd = 374, ySig = 212;
+        DrawRail(g, 520, 820, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 62, 868, yGnd);
+
+        DrawInputPort(g, 62, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 80, 152, ySig, "GAIN", $"{s.GainPercent:F0}%", AmberBrush);
+        DrawWire(g, 152, ySig, 184, ySig, TealBrush);
+        DrawJunction(g, 184, ySig);
+
+        // Passive LC Pultec 3-Band Network
+        DrawWire(g, 184, ySig, 184, 134, AmberBrush);
+        DrawBlock(g, 184, 112, 212, 44, "LOW SHELF (80 Hz · 100n)", $"Bass: {s.BassPercent:F0}%", AmberBrush);
+        DrawWire(g, 396, 134, 434, 134, AmberBrush);
+        DrawWire(g, 434, 134, 434, ySig, AmberBrush);
+
+        DrawBlock(g, 184, 188, 212, 46, "HIGH PEAK (8 kHz · 0.22 H LC)", $"Treble Air: {s.TreblePercent:F0}%", TealBrush);
+        DrawWire(g, 396, ySig, 434, ySig, TealBrush);
+
+        DrawWire(g, 184, ySig, 184, 290, SafeBrush);
+        DrawBlock(g, 184, 268, 212, 44, "MID DIP (600 Hz · 4.7 H RLC)", $"Mid: {s.MidPercent:F0}%", SafeBrush);
+        DrawWire(g, 396, 290, 434, 290, SafeBrush);
+        DrawWire(g, 434, 290, 434, ySig, SafeBrush);
+        DrawJunction(g, 434, ySig);
+
+        // Octal 6SN7GT Makeup Stage -> Direct-Coupled 12BH7A Output Follower
+        DrawWire(g, 434, ySig, 520, ySig, WireBrush);
+        DrawTriode(g, 552, ySig, "X1", "6SN7GT", tLvl, soa, phase, playing);
+        DrawResistorV(g, 552, yB, 182, "RP1", "47k", WireBrush);
+        DrawResistorV(g, 552, 242, yGnd, "RK1", s.CathodeBypassEnabled ? "1.2k/100µ" : "1.2k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 552, 182, 668, 182, TealBrush);
+        DrawJunction(g, 552, 182);
+        DrawTriode(g, 700, 182, "X2", "12BH7A CF", tLvl, 0.18, phase, playing);
+        DrawWire(g, 700, yB, 700, 152, RailBrush);
+        DrawJunction(g, 700, yB);
+        DrawResistorV(g, 700, 212, yGnd, "RK2", "22k", WireBrush);
+
+        DrawWire(g, 700, 224, 774, 224, AmberBrush);
+        DrawJunction(g, 700, 224);
+        DrawCapH(g, 774, 834, 224, "COUT", "4.7 µF", AmberBrush);
+        DrawWire(g, 834, 224, 882, 224, AmberBrush);
+        DrawOutputPort(g, 888, 224, "EQ OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"6SN7GT Makeup: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · THD {res.ThdPercent:F2}%", TealBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(68, ySig), new Point(184, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(434, ySig), new Point(520, ySig) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(552, 182), new Point(668, 182) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(700, 224), new Point(880, 224) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. 1950s Broadcast Mic Preamp (6SN7GT -> Contour -> 12BH7A Parafeed OT)
+    // -------------------------------------------------------------------------
+    private static void DrawOctal6Sn7MicPreamp(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 300.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "1950s Broadcast Mic Preamp — Octal 6SN7GT → Baxandall Contour → 12BH7A Parafeed OT", $"+{vB:F0} V B+");
+
+        double yB = 68, yGnd = 374, ySig = 212;
+        DrawRail(g, 210, 745, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 62, 862, yGnd);
+
+        DrawInputPort(g, 62, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 80, 170, ySig, "GAIN", $"{s.GainPercent:F0}%", AmberBrush);
+        DrawWire(g, 170, ySig, 206, ySig, WireBrush);
+
+        DrawTriode(g, 236, ySig, "X1", "6SN7GT", dLvl, 0.22, phase, playing);
+        DrawResistorV(g, 236, yB, 182, "RP1", "47k", WireBrush);
+        DrawResistorV(g, 236, 242, yGnd, "RK1", s.CathodeBypassEnabled ? "1.2k/100µ" : "1.2k", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 236, 182, 342, 182, TealBrush);
+        DrawJunction(g, 236, 182);
+        DrawBlock(g, 342, 146, 198, 76, "BROADCAST CONTOUR", $"Bass {s.BassPercent:F0}% · Treble {s.TreblePercent:F0}%", TealBrush);
+        AddText(g, "50% / 50% = Studio Flat", 352, 200, InkMuted, 9.2, bold: true);
+
+        DrawWire(g, 540, 184, 594, 184, AmberBrush);
+        DrawWire(g, 594, 184, 594, ySig, AmberBrush);
+        DrawWire(g, 594, ySig, 624, ySig, AmberBrush);
+
+        DrawTriode(g, 656, ySig, "X2", "12BH7A OT", tLvl, soa, phase, playing);
+        DrawInductorV(g, 656, yB, 182, "LCH", "15 H OT", AmberBrush);
+        DrawResistorV(g, 656, 242, yGnd, "RK2", "1.2k/100µ", WireBrush);
+
+        DrawWire(g, 656, 182, 742, 182, AmberBrush);
+        DrawJunction(g, 656, 182);
+        DrawCapH(g, 742, 804, 182, "CC2", "10 µF", AmberBrush);
+        DrawWire(g, 804, 182, 882, 182, AmberBrush);
+        DrawJunction(g, 836, 182);
+        DrawResistorV(g, 836, 182, yGnd, "RPRI", "10k", WireBrush);
+        DrawOutputPort(g, 888, 182, "MIC OUT");
+
+        if (res != null)
+        {
+            DrawBadge(g, 690, 406, $"12BH7A Parafeed: {res.PlateVolts:F0} V · {res.PlateCurrentMa:F1} mA · THD {res.ThdPercent:F2}%", AmberBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(68, ySig), new Point(206, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(236, 182), new Point(342, 182) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(540, 184), new Point(594, 184), new Point(594, ySig), new Point(624, ySig) }, phase, sigLvl, AmberBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(656, 182), new Point(880, 182) }, phase, sigLvl, AmberBrush);
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. Triode-Strapped EL84 Micro-SET HiFi (ECC81 -> EL84 G2 Tied to Plate!)
+    // -------------------------------------------------------------------------
+    private static void DrawTriodeEl84SingleEndedHifi(
+        Canvas g, StudioSettings s, StudioSimulationResult? res,
+        double dLvl, double tLvl, double soa, double phase, bool playing)
+    {
+        double vB = 275.0 * Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        DrawHeaderBanner(g, "Triode-Strapped EL84 Micro-SET HiFi — ECC81 Driver → EL84 Triode Mode (G2 Tied to Plate!)", $"+{vB:F0} V B+");
+
+        double yB = 68, yGnd = 374, ySig = 216;
+        DrawRail(g, 210, 660, yB, $"+{vB:F0} V B+");
+        DrawGroundRail(g, 74, 858, yGnd);
+
+        DrawInputPort(g, 74, ySig, $"{s.DriveMv:F0} mV");
+        DrawResistorH(g, 92, 186, ySig, "GAIN", $"{s.GainPercent:F0}%", AmberBrush);
+        DrawWire(g, 186, ySig, 224, ySig, WireBrush);
+
+        DrawTriode(g, 256, ySig, "X1", "ECC81", dLvl, 0.16, phase, playing);
+        DrawResistorV(g, 256, yB, 186, "RP1", "47k", WireBrush);
+        DrawResistorV(g, 256, 246, yGnd, "RK1", s.CathodeBypassEnabled ? "680/47µ" : "680 Ω", s.CathodeBypassEnabled ? TealBrush : WireBrush);
+
+        DrawWire(g, 256, 186, 360, 186, WireBrush);
+        DrawJunction(g, 256, 186);
+        DrawCapH(g, 360, 424, 186, "CC1", "220n", TealBrush);
+        DrawWire(g, 424, 186, 466, 186, WireBrush);
+        DrawWire(g, 466, 186, 466, ySig + 4, WireBrush);
+        DrawWire(g, 466, ySig + 4, 514, ySig + 4, WireBrush);
+
+        // Triode-Strapped EL84 (G2 connected directly to Plate via 100 Ohm RG2S!)
+        DrawPentode(g, 548, ySig, "X2", "EL84 TRIODE", tLvl, soa, phase, playing);
+        DrawResistorV(g, 548, yB, yB + 40, "RCH", "80 Ω", WireBrush);
+        DrawInductorV(g, 548, yB + 40, ySig - 34, "LCH", "20 H", AmberBrush);
+        DrawResistorV(g, 548, ySig + 34, yGnd, "RK2", "220/220µ", WireBrush);
+
+        // Triode Strap Link: G2 (582, ySig-6) -> 100 Ohm -> Plate (642, ySig-34)!
+        DrawWire(g, 582, ySig - 6, 646, ySig - 6, SafeBrush);
+        DrawWire(g, 646, ySig - 6, 646, ySig - 34, SafeBrush);
+        DrawJunction(g, 646, ySig - 34);
+        DrawBadge(g, 696, ySig + 52, "G2↔P 100Ω TRIODE STRAP", SafeBrush);
+
+        DrawWire(g, 548, ySig - 34, 710, ySig - 34, AmberBrush);
+        DrawJunction(g, 548, ySig - 34);
+        DrawCapH(g, 710, 772, ySig - 34, "CC2", "22 µF", AmberBrush);
+        DrawWire(g, 772, ySig - 34, 868, ySig - 34, AmberBrush);
+        DrawJunction(g, 810, ySig - 34);
+        DrawResistorV(g, 810, ySig - 34, yGnd, "Z_PRI", "3.5k", AmberBrush);
+        DrawOutputPort(g, 874, ySig - 34, "SET OUT");
+
+        if (res != null)
+        {
+            double h2 = res.Harmonics.FirstOrDefault(b => b.Number == 2)?.Percent ?? 0;
+            DrawBadge(g, 690, 406, $"EL84 Triode SET: {res.PlateVolts:F0} V · {res.PlateWatts:F1} W · H2={h2:F2}%", SafeBrush);
+        }
+
+        double sigLvl = playing ? Math.Max(0.25, tLvl) : 0.18;
+        DrawAnimatedSignalPath(g, new[] { new Point(80, ySig), new Point(224, ySig) }, phase, playing ? Math.Max(0.25, dLvl) : 0.18, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(256, 186), new Point(466, 186), new Point(466, ySig + 4), new Point(514, ySig + 4) }, phase, sigLvl, TealBrush);
+        DrawAnimatedSignalPath(g, new[] { new Point(548, ySig - 34), new Point(866, ySig - 34) }, phase, sigLvl, AmberBrush);
     }
 
     // -------------------------------------------------------------------------

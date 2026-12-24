@@ -1,6 +1,6 @@
 # Solver Lab 13 Guide: From SPICE Text to `Circuit` — Inside `SpiceSharpParser` & `SpiceCompiler`
 
-[Open Interactive Lab 13](../interactive/solver-lab-13-parser-compiler-pipeline.html) · [All 13 Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [← Lab 12: Behavioral Auto-Diff](solver-lab-12-behavioral-autodiff-junior-guide.md) · [Source Code Reading Map](solver/source-map.md)
+[Open Interactive Lab 13](../interactive/solver-lab-13-parser-compiler-pipeline.html) · [All 15 Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [← Lab 12: Behavioral Auto-Diff](solver-lab-12-behavioral-autodiff-junior-guide.md) · [Lab 14: BDF2 & L-Stability →](solver-lab-14-bdf2-l-stability-junior-guide.md)
 
 **How does a 50-line text string with `.INCLUDE`, out-of-order `.PARAM` formulas, `.IF` flags, and nested `X1`/`X2` `.SUBCKT` blocks turn into a flat, runnable `SpiceSharp.Circuit` — and how can you catch floating nodes in C# *before* the matrix solver ever crashes?**
 
@@ -98,6 +98,6 @@ Console.WriteLine($"SmokeCheck Pass={smoke.IsPass}, V(mid)={smoke.NodeVoltages["
 
 - **Why did `1M` give `0.001 Ω` (a near short-circuit!) when I meant `1 MΩ`?**
   Historical 1973 SPICE ran on uppercase-only punch cards, so `m` and `M` both meant `milli` (`1e-3`), while `MEG` meant `mega` (`1e6`)! Always write **`1MEG`** for megaohms or megahertz.
-- **Where do I go next now that I've completed all 13 Under-the-Hood Solver Labs?**
-  - Browse the [All 13 Under-the-Hood Solver Labs Hub](spicesharp-under-the-hood-junior-labs.md) and the 16 deep-dive chapters in [How SpiceSharp Solves Circuits](spicesharp-architecture.md#chapters).
-  - Put your solver intuition to work on real audio hardware in our [17 Vacuum-Tube & Real-Time `.TRAN` SPICE Junior Labs](tube-circuits-junior-labs.md)!
+- **Where do I go next after finishing the Compiler Pipeline in Lab 13?**
+  - Continue straight into **Track 6**: [Lab 14: `FixedTrap` vs. `Gear / BDF2` L-Stability](solver-lab-14-bdf2-l-stability-junior-guide.md) and [Lab 15: Running Adaptive LTE `.TRAN` Live on a `48 kHz` Audio Clock](solver-lab-15-live-adaptive-tran-junior-guide.md)!
+  - Browse the [All 15 Under-the-Hood Solver Labs Hub](spicesharp-under-the-hood-junior-labs.md) and our [18 Vacuum-Tube & Real-Time `.TRAN` SPICE Junior Labs](tube-circuits-junior-labs.md)!

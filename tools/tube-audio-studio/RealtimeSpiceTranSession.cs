@@ -536,10 +536,14 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         TubeVoiceKind.Ecc83CleanPreamp or TubeVoiceKind.Triode300BSet => 1,
         TubeVoiceKind.TweedChamp6V6 or TubeVoiceKind.Ecc82StudioConsole
             or TubeVoiceKind.Ecc88SrppHeadphone or TubeVoiceKind.PentodeEl34PushPull
-            or TubeVoiceKind.Ecc83RiaaPhono => 2,
+            or TubeVoiceKind.Ecc83RiaaPhono or TubeVoiceKind.StarvedPlateTubeFuzz
+            or TubeVoiceKind.PultecTubeProgramEq or TubeVoiceKind.Octal6Sn7MicPreamp
+            or TubeVoiceKind.TriodeEl84SingleEndedHifi => 2,
         TubeVoiceKind.Ecc83GuitarCrunch or TubeVoiceKind.VoxAc30El84Chime
-            or TubeVoiceKind.Kt88UltralinearHifi => 3,
-        TubeVoiceKind.Blackface6L6Clean => 5,
+            or TubeVoiceKind.Kt88UltralinearHifi or TubeVoiceKind.DumbleOverdriveSpecial
+            or TubeVoiceKind.HighGainSloMetal => 3,
+        TubeVoiceKind.BritishJtm45El34 or TubeVoiceKind.AmpegSvtBassTube => 4,
+        TubeVoiceKind.Blackface6L6Clean or TubeVoiceKind.TweedBassman5F6A => 5,
         _ => 2,
     };
 
@@ -879,20 +883,35 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     }
 
     /// <summary>
-    /// Mutates potentiometers, driver gains, and CK / Cab switches directly inside the active MNA matrix
-    /// on the audio thread in ~6 us (DK-MNA) or 0 ms (SpiceSharp) without re-compiling or losing capacitor state.
+    /// Returns true if the given settings can be applied directly in 0 ms inside the active MNA matrix
+    /// (same topology, speaker cab network, and Variac B+ rail voltage). Changes to Voice, Speaker Cab
+    /// Voicing, or Variac B+ trigger a clean background .OP re-solve and 20 ms glitch-free crossfade.
+    /// </summary>
+    public bool CanHotMutate(StudioSettings s) =>
+        s.Voice == Voice &&
+        s.EffectiveCabVoicing == Settings.EffectiveCabVoicing &&
+        Math.Abs(s.VariacPercent - Settings.VariacPercent) <= 0.25;
+
+    /// <summary>
+    /// Mutates potentiometers, driver gains, Presence shelf, Bright Cap, and CK switches directly inside
+    /// the active MNA matrix on the audio thread in ~6 us (DK-MNA) or 0 ms (SpiceSharp) without re-compiling.
     /// </summary>
     public bool TryApplyLiveSettings(StudioSettings s)
     {
-        if (s.Voice != Voice) return false;
+        if (!CanHotMutate(s)) return false;
         Settings = s;
 
         double driveV = Math.Max(0.002, s.DriveMv / 1000.0);
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
         driveScaleTarget = driveV / 0.72;
 
         bool dirty = false;
         dirty |= SetRes("RSW_CK", s.CathodeBypassEnabled ? SwitchOnOhms : SwitchOffOhms);
-        dirty |= SetRes("RSW_CAB", s.CabFilterEnabled ? SwitchOnOhms : SwitchOffOhms);
+        dirty |= SetRes("RSW_BRT", s.BrightCapEnabled ? SwitchOnOhms : SwitchOffOhms);
+
+        TubeAudioEngine.ComputePresenceResistors(s.PresencePercent, out double rPresHi, out double rPresLo);
+        dirty |= SetRes("RPRES_HI", rPresHi);
+        dirty |= SetRes("RPRES_LO", rPresLo);
 
         double tubeDivisor;
         switch (Voice)
@@ -907,7 +926,133 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
                 dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3));
                 dirty |= SetRes("RMID", Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3));
-                tubeDivisor = 28.0;
+                tubeDivisor = 15.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.HighGainSloMetal:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                dirty |= SetRes("RGAIN1", Math.Max(10e3, (1.0 - gainA) * 500e3));
+                dirty |= SetRes("RGAIN2", Math.Max(10e3, gainA * 500e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTREB1", Math.Max(5e3, (1.0 - trebA) * 250e3));
+                dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
+                dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3));
+                dirty |= SetRes("RMID", Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3));
+                tubeDivisor = 20.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.TweedBassman5F6A:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                dirty |= SetRes("RVOL1", Math.Max(10e3, (1.0 - gainA) * 1000e3));
+                dirty |= SetRes("RVOL2", Math.Max(10e3, gainA * 1000e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTREB1", Math.Max(5e3, (1.0 - trebA) * 250e3));
+                dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
+                dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3));
+                dirty |= SetRes("RMID", Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3));
+                tubeDivisor = 70.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.BritishJtm45El34:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                dirty |= SetRes("RGAIN1", Math.Max(10e3, (1.0 - gainA) * 500e3));
+                dirty |= SetRes("RGAIN2", Math.Max(10e3, gainA * 500e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTREB1", Math.Max(5e3, (1.0 - trebA) * 250e3));
+                dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
+                dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3));
+                dirty |= SetRes("RMID", Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3));
+                tubeDivisor = 78.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.DumbleOverdriveSpecial:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                dirty |= SetRes("RGAIN1", Math.Max(10e3, (1.0 - gainA) * 500e3));
+                dirty |= SetRes("RGAIN2", Math.Max(10e3, gainA * 500e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTREB1", Math.Max(5e3, (1.0 - trebA) * 250e3));
+                dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
+                dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 500e3));
+                dirty |= SetRes("RMID", Math.Max(1e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 100e3));
+                tubeDivisor = 62.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.StarvedPlateTubeFuzz:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                dirty |= SetRes("RGAIN1", Math.Max(5e3, (1.0 - gainA) * 500e3));
+                dirty |= SetRes("RGAIN2", Math.Max(10e3, gainA * 500e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTREB1", Math.Max(2e3, (1.0 - trebA) * 100e3));
+                dirty |= SetRes("RTREB2", Math.Max(2e3, trebA * 100e3));
+                dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 100e3));
+                dirty |= SetRes("RMID", Math.Max(2e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 100e3));
+                tubeDivisor = Math.Max(1.5, 4.2 * vScale);
+                break;
+            }
+
+            case TubeVoiceKind.AmpegSvtBassTube:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                dirty |= SetRes("RGAIN1", Math.Max(5e3, (1.0 - gainA) * 250e3));
+                dirty |= SetRes("RGAIN2", Math.Max(5e3, gainA * 250e3));
+                double bassA = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RBTOP", Math.Max(2e3, (1.0 - bassA) * 100e3));
+                dirty |= SetRes("RBBOT", Math.Max(2e3, bassA * 100e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTTOP", Math.Max(2e3, (1.0 - trebA) * 100e3));
+                dirty |= SetRes("RTBOT", Math.Max(2e3, trebA * 100e3));
+                dirty |= SetRes("RMID", Math.Max(4e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 150e3));
+                tubeDivisor = 85.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.PultecTubeProgramEq:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                dirty |= SetRes("RGAIN1", Math.Max(1e3, (1.0 - gainA) * 50e3));
+                dirty |= SetRes("RGAIN2", Math.Max(4e3, gainA * 50e3));
+                double bassA = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RBTOP", Math.Max(2e3, (1.0 - bassA) * 100e3));
+                dirty |= SetRes("RBBOT", Math.Max(2e3, bassA * 100e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTTOP", Math.Max(2e3, (1.0 - trebA) * 100e3));
+                dirty |= SetRes("RTBOT", Math.Max(2e3, trebA * 100e3));
+                dirty |= SetRes("RMID", Math.Max(12e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 250e3));
+                tubeDivisor = Math.Max(0.45, driveV * gainA * (s.CathodeBypassEnabled ? 6.5 : 4.2));
+                break;
+            }
+
+            case TubeVoiceKind.Octal6Sn7MicPreamp:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                dirty |= SetRes("RGAIN1", Math.Max(2e3, (1.0 - gainA) * 100e3));
+                dirty |= SetRes("RGAIN2", Math.Max(5e3, gainA * 100e3));
+                double bassA = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RBTOP", Math.Max(2e3, (1.0 - bassA) * 100e3));
+                dirty |= SetRes("RBBOT", Math.Max(2e3, bassA * 100e3));
+                double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                dirty |= SetRes("RTTOP", Math.Max(2e3, (1.0 - trebA) * 100e3));
+                dirty |= SetRes("RTBOT", Math.Max(2e3, trebA * 100e3));
+                tubeDivisor = Math.Max(1.8, driveV * gainA * (s.CathodeBypassEnabled ? 34.0 : 22.0));
+                break;
+            }
+
+            case TubeVoiceKind.TriodeEl84SingleEndedHifi:
+            {
+                double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                dirty |= SetRes("RGAIN1", Math.Max(2e3, (1.0 - gainA) * 100e3));
+                dirty |= SetRes("RGAIN2", Math.Max(5e3, gainA * 100e3));
+                tubeDivisor = 42.0 * vScale;
                 break;
             }
 
@@ -916,7 +1061,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
                 dirty |= SetRes("RVOL1", Math.Max(10e3, (1.0 - gainA) * 1000e3));
                 dirty |= SetRes("RVOL2", Math.Max(10e3, gainA * 1000e3));
-                tubeDivisor = 115.0;
+                tubeDivisor = 58.0 * vScale;
                 break;
             }
 
@@ -930,7 +1075,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 dirty |= SetRes("RTREB2", Math.Max(10e3, trebA * 1000e3));
                 dirty |= SetRes("RBASS", Math.Max(10e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3));
                 dirty |= SetRes("RMID", Math.Max(1e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 22e3));
-                tubeDivisor = 105.0;
+                tubeDivisor = 52.0 * vScale;
                 break;
             }
 
@@ -944,7 +1089,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 dirty |= SetRes("RTREB2", Math.Max(5e3, trebA * 250e3));
                 dirty |= SetRes("RBASS", Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 250e3));
                 dirty |= SetRes("RMID", Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 10e3));
-                tubeDivisor = 135.0;
+                tubeDivisor = 68.0 * vScale;
                 break;
             }
 
@@ -959,7 +1104,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double trebA = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
                 dirty |= SetRes("RTTOP", Math.Max(2e3, (1.0 - trebA) * 100e3));
                 dirty |= SetRes("RTBOT", Math.Max(2e3, trebA * 100e3));
-                tubeDivisor = Math.Max(2.5, driveV * gainA * (s.CathodeBypassEnabled ? 60.0 : 38.0));
+                tubeDivisor = Math.Max(1.4, driveV * gainA * (s.CathodeBypassEnabled ? 30.0 : 19.0));
                 break;
             }
 
@@ -968,7 +1113,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 1.0);
                 dirty |= SetRes("RGAIN1", Math.Max(1e3, (1.0 - gainA) * 50e3));
                 dirty |= SetRes("RGAIN2", Math.Max(5e3, gainA * 50e3));
-                tubeDivisor = Math.Max(1.0, driveV * gainA * (s.CathodeBypassEnabled ? 12.0 : 8.5));
+                tubeDivisor = Math.Max(0.55, driveV * gainA * (s.CathodeBypassEnabled ? 6.0 : 4.2));
                 break;
             }
 
@@ -977,7 +1122,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
                 dirty |= SetVcvs("EDRV_A", 10.0 * gainA);
                 dirty |= SetVcvs("EDRV_B", -10.0 * gainA);
-                tubeDivisor = 175.0;
+                tubeDivisor = 88.0 * vScale;
                 break;
             }
 
@@ -986,7 +1131,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 1.0);
                 dirty |= SetRes("RGAIN1", Math.Max(1e3, (1.0 - gainA) * 100e3));
                 dirty |= SetRes("RGAIN2", Math.Max(5e3, gainA * 100e3));
-                tubeDivisor = Math.Max(2.0, driveV * gainA * (s.CathodeBypassEnabled ? 65.0 : 35.0));
+                tubeDivisor = Math.Max(1.0, driveV * gainA * (s.CathodeBypassEnabled ? 32.0 : 18.0));
                 break;
             }
 
@@ -994,7 +1139,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             {
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
                 dirty |= SetVcvs("EDRV", 180.0 * gainA);
-                tubeDivisor = 120.0;
+                tubeDivisor = 60.0 * vScale;
                 break;
             }
 
@@ -1003,12 +1148,12 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 double gainA = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
                 dirty |= SetVcvs("EDRV_A", 65.0 * gainA);
                 dirty |= SetVcvs("EDRV_B", -65.0 * gainA);
-                tubeDivisor = 150.0;
+                tubeDivisor = 75.0 * vScale;
                 break;
             }
 
             case TubeVoiceKind.Ecc83RiaaPhono:
-                tubeDivisor = Math.Max(0.8, driveV * (s.CathodeBypassEnabled ? 260.0 : 140.0));
+                tubeDivisor = Math.Max(0.45, driveV * (s.CathodeBypassEnabled ? 130.0 : 70.0));
                 break;
 
             default:

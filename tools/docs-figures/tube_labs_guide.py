@@ -1384,6 +1384,117 @@ def _draw_ultralinear_srpp_plot():
     f.save("tube-lab-ultralinear-srpp", "")
 
 
+def _draw_cold_clipper_pre_eq_plot():
+    """Lab 18: Cold-Clippers (SLO 39 kOhm), Cascaded Gain & Pre-EQ + Dumble 180 pF Miller Snubber."""
+    f = Figure(
+        "Lab 18: Cold-clippers (SLO 39 kΩ) & Pre-EQ + Dumble 180 pF Miller snubber",
+        "Asymmetric SLO 39 kOhm cold-clipper plate waveform versus standard 1.5 kOhm cathode stage on the left, and Dumble 180 pF plate-to-grid Miller snubber high-frequency fizz roll-off on the right.",
+        384,
+    )
+    f.text(26, 56, "A 39 kΩ cathode parks ECC83 near cutoff for tight asymmetric metal crunch; a 180 pF Miller snubber tames lead fizz!",
+           MUTED, 12.2, "start")
+
+    # Left panel: Solve ECC83 Stage 3 (B+ = 300 V, RP = 100 kOhm) for RK = 1.5 kOhm (normal) vs RK = 39 kOhm (SLO cold-clipper)
+    vb, rp = 300.0, 100e3
+    rs_grid = 68e3  # Stage 2 -> Stage 3 grid stopper/interstage drive Z
+    ig1_koren = 500e-6
+
+    def solve_stage3_vp(vin, rk_ohms):
+        # Solve KCL at cathode (vk = ip*rk + ig*rk) and plate (vp = vb - ip*rp) with grid clamping through rs_grid
+        # Use damped fixed-point + bisection for rock-solid Koren convergence
+        lo, hi = 0.0, vb / (rp + rk_ohms) * 1.1
+        for _ in range(34):
+            ip = 0.5 * (lo + hi)
+            vp = vb - ip * rp
+            vk_est = ip * rk_ohms
+            # Solve grid node vg under positive-grid conduction: (vin - vg)/rs = ig1 * max(0, vg - vk)^1.5
+            vg = vin
+            if vg > vk_est:
+                glo, ghi = vk_est, vin
+                for _ in range(18):
+                    gm_v = 0.5 * (glo + ghi)
+                    ig_v = ig1_koren * ((gm_v - vk_est) ** 1.5)
+                    if (vin - gm_v) / rs_grid > ig_v:
+                        glo = gm_v
+                    else:
+                        ghi = gm_v
+                vg = 0.5 * (glo + ghi)
+            ig = ig1_koren * (max(0.0, vg - vk_est) ** 1.5)
+            vk = (ip + ig) * rk_ohms
+            vpk = max(0.5, vp - vk)
+            ip_tube = _triode_ip_ma(vpk, vg - vk) * 1e-3
+            if ip_tube > ip:
+                lo = ip
+            else:
+                hi = ip
+        ip_final = 0.5 * (lo + hi)
+        return vb - ip_final * rp
+
+    p1 = _Panel(
+        f, (58, 108, 392, 316), (0.0, 1.0), (110.0, 312.0),
+        [0, 0.25, 0.5, 0.75, 1.0], [120, 160, 200, 240, 280, 300],
+        "1. SLO Stage 3 Cold-Clipper (V_in = ±6 Vpk)",
+        "Teal = RK3 = 39 kΩ (cold cutoff!) · Orange = RK3 = 1.5 kΩ",
+        "One Cycle (ms @ 1 kHz)  ·  Plate Voltage V(p3) (V)",
+    )
+    f.rect(f"{p1.x0:.1f}", f"{p1.fy(312.0):.1f}", f"{p1.x1 - p1.x0:.1f}", f"{p1.fy(294.0) - p1.fy(312.0):.1f}", TINT_WARN)
+    p1.draw_grid()
+    _halo_text(f, p1.fx(0.18), p1.fy(303.0), "Cutoff Rail (300 V)", ORANGE, 8.8, "start", True)
+
+    ts = [i / 120.0 for i in range(121)]
+    norm_pts = [(t, solve_stage3_vp(6.0 * math.sin(2.0 * math.pi * t), 1500.0)) for t in ts]
+    cold_pts = [(t, solve_stage3_vp(6.0 * math.sin(2.0 * math.pi * t), 39000.0)) for t in ts]
+
+    p1.curve(norm_pts, ORANGE, 2.3, "6 4")
+    p1.curve(cold_pts, TEAL, 3.0)
+
+    _halo_text(f, p1.fx(0.74), p1.fy(284.0), "39 kΩ clips flat at 300 V!", TEAL, 9.2, "middle", True)
+    _halo_text(f, p1.fx(0.25), p1.fy(186.0), "Active downward crunch", TEAL, 9.1, "middle", True)
+    _halo_text(f, p1.fx(0.30), p1.fy(122.0), "1.5 kΩ (hot symmetrical)", ORANGE, 9.1, "start", True)
+
+    # Right panel: Dumble Snubber Comparison — Plate-to-Cathode (no Miller) vs. Plate-to-Grid (Miller 59×!)
+    # Driven through R_src = 45 kOhm (RSTOP2=22k + gain pot Thevenin ~23k) into ECC83 (Av ~ -58, rp || RP ~ 38 kOhm)
+    p2 = _Panel(
+        f, (452, 108, 774, 316), (2.0, 4.48), (-24.0, 4.0),
+        [2.0, 2.5, 3.0, 3.5, 4.0, 4.48], [-24, -18, -12, -6, 0],
+        "2. Dumble Snubber Caps: Plate-to-Cathode vs. Miller P-G",
+        "2.0 = 100 Hz · 3.0 = 1 kHz · 4.0 = 10 kHz · Miller = (1+|Av|)·C_pg",
+        "log10(Frequency in Hz)  ·  Relative Stage 2 Gain (dB)",
+    )
+    p2.shade_x(3.70, 4.48, TINT_WARN, "Fizz (5–30 kHz)", 0.91, ORANGE, 8.8)
+    p2.draw_grid()
+
+    r_drive = 45e3   # RSTOP2 (22k) + pot Thevenin (~23k)
+    r_plate_ac = 38e3  # rp (62k) || RP (100k)
+    av_stage2 = 58.0
+    c_tube_gp = 1.7e-12
+    c_gk = 1.6e-12
+
+    def stage2_db(freq, c_pg_pf, c_pk_pf):
+        c_in = c_gk + (1.0 + av_stage2) * (c_tube_gp + c_pg_pf * 1e-12)
+        w = 2.0 * math.pi * freq
+        mag_in = 1.0 / math.hypot(1.0, w * r_drive * c_in)
+        mag_out = 1.0 / math.hypot(1.0, w * r_plate_ac * (c_pk_pf * 1e-12))
+        return 20.0 * math.log10(mag_in * mag_out)
+
+    lfs = [2.0 + 2.48 * i / 120.0 for i in range(121)]
+    p2.curve([(lf, stage2_db(10 ** lf, 0.0, 0.0)) for lf in lfs], ORANGE, 2.3, "6 4")
+    p2.curve([(lf, stage2_db(10 ** lf, 0.0, 330.0)) for lf in lfs], INDIGO, 2.3, "3 2")
+    p2.curve([(lf, stage2_db(10 ** lf, 22.0, 0.0)) for lf in lfs], TEAL, 3.0)
+    p2.curve([(lf, stage2_db(10 ** lf, 180.0, 0.0)) for lf in lfs], SLATE, 2.2)
+
+    fc_22pg = 1.0 / (2.0 * math.pi * r_drive * (c_gk + (1.0 + av_stage2) * (c_tube_gp + 22e-12)))
+    fc_330pk = 1.0 / (2.0 * math.pi * r_plate_ac * 330e-12)
+    _dot(f, p2.fx(math.log10(fc_22pg)), p2.fy(-3.01), 4.4, TEAL)
+    _dot(f, p2.fx(math.log10(fc_330pk)), p2.fy(-3.01), 4.0, INDIGO)
+    _halo_text(f, p2.fx(3.05), p2.fy(1.6), "0 pF (raw fizz)", ORANGE, 8.8, "middle", True)
+    _halo_text(f, p2.fx(4.02), p2.fy(-5.8), f"330 pF P-K ({fc_330pk / 1e3:.1f} kHz)", INDIGO, 8.7, "middle", True)
+    _halo_text(f, p2.fx(3.45), p2.fy(-11.8), f"22 pF P-G Miller ({fc_22pg / 1e3:.1f} kHz!)", TEAL, 8.9, "middle", True)
+    _halo_text(f, p2.fx(2.60), p2.fy(-19.5), "180 pF P-G (violin sustain)", SLATE, 8.8, "start", True)
+
+    f.save("tube-lab-cold-clipper-pre-eq", "")
+
+
 def draw():
     _draw_self_bias_plot()
     _draw_push_pull_plot()
@@ -1402,6 +1513,7 @@ def draw():
     _draw_aliasing_oversampling_plot()
     _draw_schur_mna_plot()
     _draw_ultralinear_srpp_plot()
+    _draw_cold_clipper_pre_eq_plot()
 
 
 if __name__ == "__main__":

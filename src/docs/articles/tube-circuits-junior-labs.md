@@ -1,13 +1,13 @@
-# Seventeen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
+# Eighteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
 
-[Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [13 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
+[Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [15 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
 
 Once you know how a single triode or pentode works, **Labs 1–11** explain the
 classic analog building blocks inside every real HiFi amp, guitar amp, and vinyl
-phono preamp — and **Labs 12–17** pull back the curtain on **how real-time
+phono preamp — and **Labs 12–18** pull back the curtain on **how real-time
 48–192 kHz SPICE `.TRAN` audio, Newton-Raphson native tube stamps, blocking
-distortion bloom, oversampling, Schur matrix reduction, and Ultra-Linear / SRPP
-stages work under the hood!**
+distortion bloom, oversampling, Schur matrix reduction, Ultra-Linear / SRPP
+stages, and SLO cold-clippers / Dumble Miller snubbers work under the hood!**
 
 | Lab | Big Beginner Question | Full Junior Guide | Interactive Offline Lab |
 | --- | --- | --- | --- |
@@ -28,6 +28,7 @@ stages work under the hood!**
 | **Lab 15: Oversampling (`2×`/`4×`) & Fizz** | *"If ears stop at 20 kHz, why does `192 kHz` `.TRAN` cure metallic fizz on bends?"* | [Read Lab 15 Guide](tube-aliasing-oversampling-junior-guide.md) | [Open Lab 15 →](../interactive/tube-aliasing-oversampling-lab.html) |
 | **Lab 16: Schur-Complement MNA Reduction** | *"How do you shrink a 30-node amp into a `2×2` puzzle with `6 µs` live knob turns?"* | [Read Lab 16 Guide](tube-schur-mna-junior-guide.md) | [Open Lab 16 →](../interactive/tube-schur-mna-lab.html) |
 | **Lab 17: `43%` Ultra-Linear & `SRPP` OTL** | *"How does a `43%` tap give pentode W + triode damping, and how does `SRPP` drive headphones?"* | [Read Lab 17 Guide](tube-ultralinear-srpp-junior-guide.md) | [Open Lab 17 →](../interactive/tube-ultralinear-srpp-lab.html) |
+| **Lab 18: Cold-Clippers & Pre-EQ (`SLO`/`Dumble`)** | *"Why does a `39 kΩ` cathode tighten metal gain, and how does a `22–180 pF` Miller snubber melt fizz?"* | [Read Lab 18 Guide](tube-cold-clipper-pre-eq-junior-guide.md) | [Open Lab 18 →](../interactive/tube-cold-clipper-pre-eq-lab.html) |
 
 ---
 
@@ -389,6 +390,24 @@ while stacking two `ECC88` triodes in **`SRPP`** drives `300–600 Ω` studio
 headphones directly without an output transformer!
 
 ![Lab 17 plot sweeping KT88 screen transformer tap from 0% pentode through the 43% Ultra-Linear sweet spot to 100% triode on the left, and comparing ECC88 SRPP totem-pole gain against a single common-cathode stage into 300 Ohm headphones on the right.](../figures/tube-lab-ultralinear-srpp-plot.svg)
+
+---
+
+## Lab 18: Cold-Clippers (`SLO 39 kΩ`) & Pre-EQ vs. Post-EQ (`Dumble` Snubbers)
+
+> **Deep dive & WebAudio voicing workbench:** Read the full
+> [Lab 18 Junior Guide](tube-cold-clipper-pre-eq-junior-guide.md) (`39 kΩ`
+> asymmetric cutoff shelf, Pre-EQ vs. Post-EQ feel, and `59×` Miller snubber
+> comparison) or open
+> [tube-cold-clipper-pre-eq-lab.html](../interactive/tube-cold-clipper-pre-eq-lab.html).
+
+Parking an unbypassed **`39 kΩ`** cathode resistor under `ECC83` Stage 3 pushes
+its idle bias right next to the `300 V` cutoff rail (`Vgk ≈ −3.1 V`) for tight,
+even-harmonic-rich metal sustain — while moving the tone stack *before*
+clipping and adding a Plate-to-Grid **Miller snubber (`22–180 pF`)** turns raw
+fizz into silky vocal fusion lead!
+
+![Lab 18 plot contrasting the asymmetric SLO 39 kOhm cold-clipper plate waveform against a 1.5 kOhm hot stage on the left, and comparing Plate-to-Cathode versus Plate-to-Grid Miller snubber frequency response on the right.](../figures/tube-lab-cold-clipper-pre-eq-plot.svg)
 
 ---
 

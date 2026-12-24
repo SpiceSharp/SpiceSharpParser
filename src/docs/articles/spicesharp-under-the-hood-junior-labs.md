@@ -1,6 +1,6 @@
-# 13 Interactive Under-the-Hood `SpiceSharp` & `SpiceSharpParser` Junior Labs
+# 15 Interactive Under-the-Hood `SpiceSharp` & `SpiceSharpParser` Junior Labs
 
-[Read Architecture Overview](spicesharp-architecture.md) · [Start Lab 1 Playground →](../interactive/solver-lab-01-mna-stamps.html) · [17 Tube & Real-Time Audio SPICE Labs](tube-circuits-junior-labs.md)
+[Read Architecture Overview](spicesharp-architecture.md) · [Start Lab 1 Playground →](../interactive/solver-lab-01-mna-stamps.html) · [18 Tube & Real-Time Audio SPICE Labs](tube-circuits-junior-labs.md)
 
 Ever wondered **what actually happens inside C#** between calling `SpiceCompiler.CompileText(netlist)` and reading `V(out) = 4.00 V`?
 - How do resistors, batteries, op-amps, and inductors turn into a sparse matrix (`Y · v = b`)?
@@ -11,7 +11,7 @@ Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** 
 
 ---
 
-## Master Directory — All 13 Under-the-Hood Solver Labs
+## Master Directory — All 15 Under-the-Hood Solver Labs
 
 | # | Track | Junior Guide | Offline HTML Playground | Deep-Dive Reference | What You Can "Break & Rescue" Live |
 | :-: | :--- | :--- | :--- | :--- | :--- |
@@ -28,10 +28,12 @@ Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** 
 | **11** | **Track 4:** C# & Auto-Diff | [`SpiceSharp` C# Entities, States & Behavior Lifecycle](solver-lab-11-entity-behavior-lifecycle-junior-guide.md) | [Open Lab 11](../interactive/solver-lab-11-entity-behavior-lifecycle.html) | [Behaviors](solver/behaviors.md) · [Models](solver/models.md) | Step through `.OP/.TRAN/.AC` & zero-GC `ElementSet<double>` |
 | **12** | **Track 4:** C# & Auto-Diff | [Behavioral `B`-Sources & Symbolic AST Auto-Diff](solver-lab-12-behavioral-autodiff-junior-guide.md) | [Open Lab 12](../interactive/solver-lab-12-behavioral-autodiff.html) | [Behavioral Sources](behavioral-source.md) | Float64 finite-difference V-error curve & `if()` derivative cliffs |
 | **13** | **Track 5:** Compiler | [5-Stage `SpiceCompiler` Pipeline & Ground-BFS Linter](solver-lab-13-parser-compiler-pipeline-junior-guide.md) | [Open Lab 13](../interactive/solver-lab-13-parser-compiler-pipeline.html) | [Source Map](solver/source-map.md) · [Inspector](circuit-inspection.md) | Missing Line-1 Title bug & floating capacitive divider BFS check |
+| **14** | **Track 6:** Stiff & Live `.TRAN` | [`FixedTrapezoidal` vs. `Gear / BDF2` vs. `FixedEuler` (L-Stability)](solver-lab-14-bdf2-l-stability-junior-guide.md) | [Open Lab 14](../interactive/solver-lab-14-bdf2-l-stability.html) | [Integration Methods](transient-integration-methods.md) · [`.OPTIONS`](options.md) | Stiff `Δt/τ = 12` Trap `+−+−` ringing vs. L-stable `Gear/BDF2` & `5 kHz` audio Q |
+| **15** | **Track 6:** Stiff & Live `.TRAN` | [Running Adaptive LTE `.TRAN` Live on a `48 kHz` Audio Clock](solver-lab-15-live-adaptive-tran-junior-guide.md) | [Open Lab 15](../interactive/solver-lab-15-live-adaptive-tran.html) | [Timesteps](solver/timesteps.md) · [Audio Studio](../../../tools/tube-audio-studio/README.md) | Live `CK` switch LTE rollbacks, disable 1-sample lookahead glitch & `¼×` Catmull-Rom |
 
 ---
 
-## Visual Tour of the 5 Learning Tracks
+## Visual Tour of the 6 Learning Tracks
 
 ### Track 1 (Labs 1–4): How Circuits Become Sparse Matrices (`Y · v = b` & `L · U`)
 
@@ -74,6 +76,18 @@ Ready to write your own custom C# models or contribute to `SpiceSharp` and `Spic
 - **[Lab 13](solver-lab-13-parser-compiler-pipeline-junior-guide.md)** walks all 5 stages of `SpiceCompiler.CompileText()` from lexing and `.SUBCKT` flattening to Ground-BFS floating-node detection!
 
 ![Track 5 preview: 5-stage SpiceCompiler pipeline from raw SPICE text to flattened SpiceSharp.Circuit.](../figures/solver-lab-13-parser-compiler-pipeline-plot.svg)
+
+---
+
+### Track 6 (Labs 14–15): Stiff L-Stability (`Gear / BDF2`) & Live Adaptive LTE Streaming
+
+Ready to understand how `TubeAudioStudio` runs **all 9 live SPICE `.TRAN` engines** (including pure, unmodified adaptive `SpiceSharp` without DK-MNA!) glitch-free on a `48 kHz` WASAPI audio clock?
+- **[Lab 14](solver-lab-14-bdf2-l-stability-junior-guide.md)** contrasts A-stability vs. **L-stability** (`|R(-∞)| → 0`), demonstrating why `FixedTrapezoidal` rings `+−+−` on stiff switches/chokes while 2nd-order **`Gear / BDF2`** tames ringing without dulling `5 kHz` treble like `FixedEuler`.
+- **[Lab 15](solver-lab-15-live-adaptive-tran-junior-guide.md)** opens the hood on `RealtimeSpiceTranSession`'s **`1`-sample lookahead (`20.8 µs`)**, zero-breakpoint `64`-sample ring buffer, bounded `MaxSubSteps = 24`, and `¼×` Catmull-Rom upsampling!
+
+![Track 6 preview: FixedTrapezoidal Nyquist zigzag ringing versus L-stable Gear/BDF2 and FixedEuler on a stiff switch step.](../figures/solver-lab-14-bdf2-l-stability-plot.svg)
+
+![Track 6 preview: Dual timeline showing 1-sample lookahead ring buffer bridging a locked 48 kHz audio clock with adaptive LTE substeps and rollbacks.](../figures/solver-lab-15-live-adaptive-tran-plot.svg)
 
 ---
 

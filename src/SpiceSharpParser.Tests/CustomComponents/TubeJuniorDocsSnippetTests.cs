@@ -43,6 +43,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             "tube-aliasing-oversampling-junior-guide.md",
             "tube-schur-mna-junior-guide.md",
             "tube-ultralinear-srpp-junior-guide.md",
+            "tube-cold-clipper-pre-eq-junior-guide.md",
         };
 
         private readonly ITestOutputHelper output;
@@ -290,10 +291,42 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.Equal(4, res.Model.Circuit.Count); // VB, RP, VG, X1.XSECTION
                 Assert.InRange(res.Model.Measurements["v_plate"][0].Value, 165.0, 180.0);
             }
+
+            // Lab 18 Quickstart: SLO 39 kOhm Cold-Clipper shifts ECC83 idle V(p3) near 300 V cutoff rail vs 1.5 kOhm hot stage
+            {
+                double SolvePlate(double rk, out double vkOut)
+                {
+                    var ckt = new Circuit(
+                        new VoltageSource("VB", "b", "0", 300.0),
+                        new Resistor("RP3", "b", "p3", 100_000.0),
+                        new Resistor("RG3", "g3", "0", 470_000.0),
+                        new Resistor("RK3", "k3", "0", rk));
+                    analog.AddEcc83(ckt, "X3", "p3", "g3", "k3");
+
+                    var op = new OP("op");
+                    var vp = new RealVoltageExport(op, "p3");
+                    var vk = new RealVoltageExport(op, "k3");
+                    double vPlate = 0, vCath = 0;
+                    foreach (int _ in op.Run(ckt))
+                    {
+                        vPlate = vp.Value;
+                        vCath = vk.Value;
+                    }
+
+                    vkOut = vCath;
+                    return vPlate;
+                }
+
+                double vpHot = SolvePlate(1_500.0, out double vkHot);
+                double vpCold = SolvePlate(39_000.0, out double vkCold);
+                Assert.InRange(vpHot, 175.0, 200.0);
+                Assert.InRange(vpCold, 286.0, 297.0);
+                Assert.True(vkCold > vkHot + 1.2, $"Expected 39k cold-clipper cathode ({vkCold:F2} V) well above 1.5k ({vkHot:F2} V).");
+            }
         }
 
         [Fact]
-        public void AllSeventeenJuniorLabs_HaveMatchingGuidesInteractiveHtmlAndSvgFigures()
+        public void AllEighteenJuniorLabs_HaveMatchingGuidesInteractiveHtmlAndSvgFigures()
         {
             string articlesDir = FindRepoDirectory("src", "docs", "articles");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
@@ -307,6 +340,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 ("tube-aliasing-oversampling-junior-guide.md", "tube-aliasing-oversampling-lab.html", "tube-lab-aliasing-oversampling-plot.svg"),
                 ("tube-schur-mna-junior-guide.md", "tube-schur-mna-lab.html", "tube-lab-schur-mna-plot.svg"),
                 ("tube-ultralinear-srpp-junior-guide.md", "tube-ultralinear-srpp-lab.html", "tube-lab-ultralinear-srpp-plot.svg"),
+                ("tube-cold-clipper-pre-eq-junior-guide.md", "tube-cold-clipper-pre-eq-lab.html", "tube-lab-cold-clipper-pre-eq-plot.svg"),
             };
 
             string hubContent = File.ReadAllText(Path.Combine(articlesDir, "tube-circuits-junior-labs.md"));

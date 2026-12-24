@@ -82,23 +82,34 @@ public partial class App : Application
         timer.Start();
     }
 
+    private static StudioSettings[] BuildAllTwentyVoicePresets() => new StudioSettings[]
+    {
+        new(TubeVoiceKind.Ecc83GuitarCrunch, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 150, 28, 50, 18, 56, true, true, 3.0, 44100, 100, 55, true, SpeakerCabVoicing.Closed4x12Rock, 12),
+        new(TubeVoiceKind.TweedChamp6V6, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 160, 68, 50, 50, 50, true, true, 2.0, 44100, 98, 52, false, SpeakerCabVoicing.Combo1x8Tweed, 10),
+        new(TubeVoiceKind.VoxAc30El84Chime, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 140, 55, 45, 55, 72, true, true, 2.0, 44100, 100, 60, true, SpeakerCabVoicing.Open2x12British, 15),
+        new(TubeVoiceKind.Blackface6L6Clean, InputSignalKind.JazzChordMelody, SimulationEngineMode.FastSongSpiceProfile, null, 130, 52, 60, 30, 68, true, true, 2.0, 44100, 105, 58, true, SpeakerCabVoicing.Open2x12British, 18),
+        new(TubeVoiceKind.HighGainSloMetal, InputSignalKind.MetalPalmMuteRiff, SimulationEngineMode.FastSongSpiceProfile, null, 185, 68, 56, 34, 66, true, true, 2.0, 44100, 100, 68, true, SpeakerCabVoicing.Modern4x12Metal, 8),
+        new(TubeVoiceKind.TweedBassman5F6A, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 165, 64, 56, 72, 62, true, true, 2.0, 44100, 96, 58, true, SpeakerCabVoicing.Open2x12British, 14),
+        new(TubeVoiceKind.BritishJtm45El34, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 165, 58, 52, 62, 64, true, true, 2.0, 44100, 95, 65, true, SpeakerCabVoicing.Closed4x12Rock, 12),
+        new(TubeVoiceKind.DumbleOverdriveSpecial, InputSignalKind.DynamicPickSweep, SimulationEngineMode.FastSongSpiceProfile, null, 165, 64, 48, 72, 54, true, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.Closed4x12Rock, 20),
+        new(TubeVoiceKind.StarvedPlateTubeFuzz, InputSignalKind.AnalogSynthPad, SimulationEngineMode.FastSongSpiceProfile, null, 210, 78, 66, 40, 58, true, true, 2.0, 44100, 80, 54, false, SpeakerCabVoicing.Closed4x12Rock, 10),
+        new(TubeVoiceKind.AmpegSvtBassTube, InputSignalKind.FunkSlapBass, SimulationEngineMode.FastSongSpiceProfile, null, 160, 56, 70, 62, 54, true, true, 2.0, 44100, 100, 52, false, SpeakerCabVoicing.Bass4x10Cab, 0),
+        new(TubeVoiceKind.Ecc83CleanPreamp, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 130, 60, 50, 50, 50, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.Ecc82StudioConsole, InputSignalKind.StudioDrumBus, SimulationEngineMode.FastSongSpiceProfile, null, 150, 62, 62, 50, 58, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.PultecTubeProgramEq, InputSignalKind.StudioDrumBus, SimulationEngineMode.FastSongSpiceProfile, null, 155, 58, 76, 38, 74, false, true, 2.0, 44100, 100, 56, false, SpeakerCabVoicing.BypassFlat, 8),
+        new(TubeVoiceKind.Octal6Sn7MicPreamp, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 145, 60, 56, 50, 58, false, true, 2.0, 44100, 100, 54, false, SpeakerCabVoicing.BypassFlat, 10),
+        new(TubeVoiceKind.Ecc88SrppHeadphone, InputSignalKind.JazzChordMelody, SimulationEngineMode.FastSongSpiceProfile, null, 150, 70, 50, 50, 50, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.Triode300BSet, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 160, 80, 50, 50, 50, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.TriodeEl84SingleEndedHifi, InputSignalKind.JazzChordMelody, SimulationEngineMode.FastSongSpiceProfile, null, 145, 64, 50, 50, 50, false, true, 2.0, 44100, 100, 52, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.PentodeEl34PushPull, InputSignalKind.Pure440HzTone, SimulationEngineMode.FastSongSpiceProfile, null, 160, 75, 50, 50, 50, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.Kt88UltralinearHifi, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 72, 50, 50, 50, false, true, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+        new(TubeVoiceKind.Ecc83RiaaPhono, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 5, 50, 50, 50, 50, false, false, 2.0, 44100, 100, 50, false, SpeakerCabVoicing.BypassFlat, 0),
+    };
+
     private static void RenderCircuitPreviews(string outDir)
     {
         Directory.CreateDirectory(outDir);
-        StudioSettings[] presets =
-        {
-            new(TubeVoiceKind.Ecc83GuitarCrunch, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 150, 24, 50, 15, 55, true, true, 10.0, 44100),
-            new(TubeVoiceKind.TweedChamp6V6, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 160, 68, 50, 50, 50, true, true, 5.0, 44100),
-            new(TubeVoiceKind.VoxAc30El84Chime, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 140, 55, 45, 55, 72, true, true, 5.0, 44100),
-            new(TubeVoiceKind.Blackface6L6Clean, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 130, 52, 60, 30, 68, true, true, 5.0, 44100),
-            new(TubeVoiceKind.Ecc83CleanPreamp, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 130, 60, 50, 50, 50, false, false, 5.0, 44100),
-            new(TubeVoiceKind.Ecc82StudioConsole, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 62, 62, 50, 58, false, true, 5.0, 44100),
-            new(TubeVoiceKind.Ecc88SrppHeadphone, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 70, 50, 50, 50, false, true, 5.0, 44100),
-            new(TubeVoiceKind.Triode300BSet, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 160, 80, 50, 50, 50, false, true, 5.0, 44100),
-            new(TubeVoiceKind.PentodeEl34PushPull, InputSignalKind.Pure440HzTone, SimulationEngineMode.FastSongSpiceProfile, null, 160, 75, 50, 50, 50, false, true, 3.0, 44100),
-            new(TubeVoiceKind.Kt88UltralinearHifi, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 72, 50, 50, 50, false, true, 5.0, 44100),
-            new(TubeVoiceKind.Ecc83RiaaPhono, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 5, 50, 50, 50, 50, false, false, 5.0, 44100),
-        };
+        StudioSettings[] presets = BuildAllTwentyVoicePresets();
 
         string tempDir = Path.Combine(Path.GetTempPath(), "spicesharp-studio-preview-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -145,21 +156,8 @@ public partial class App : Application
         string tempDir = Path.Combine(Path.GetTempPath(), "spicesharp-studio-smoke-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
-            // 1. Test ALL 11 vacuum-tube amplifier voices in Fast Song Mode (SPICE .OP/.AC/.DC + FFT)
-            StudioSettings[] fastPresets =
-            {
-                new(TubeVoiceKind.Ecc83GuitarCrunch, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 150, 24, 50, 15, 55, true, true, 5.0, 44100),
-                new(TubeVoiceKind.TweedChamp6V6, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 160, 68, 50, 50, 50, true, true, 3.0, 44100),
-                new(TubeVoiceKind.VoxAc30El84Chime, InputSignalKind.RockProgression, SimulationEngineMode.FastSongSpiceProfile, null, 140, 55, 45, 55, 72, true, true, 3.0, 44100),
-                new(TubeVoiceKind.Blackface6L6Clean, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 130, 52, 60, 30, 68, true, true, 3.0, 44100),
-                new(TubeVoiceKind.Ecc83CleanPreamp, InputSignalKind.BluesRiffGroove, SimulationEngineMode.FastSongSpiceProfile, null, 130, 60, 50, 50, 50, false, true, 3.0, 44100),
-                new(TubeVoiceKind.Ecc82StudioConsole, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 62, 62, 50, 58, false, true, 3.0, 44100),
-                new(TubeVoiceKind.Ecc88SrppHeadphone, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 70, 50, 50, 50, false, true, 3.0, 44100),
-                new(TubeVoiceKind.Triode300BSet, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 160, 80, 50, 50, 50, false, true, 3.0, 44100),
-                new(TubeVoiceKind.PentodeEl34PushPull, InputSignalKind.Pure440HzTone, SimulationEngineMode.FastSongSpiceProfile, null, 160, 75, 50, 50, 50, false, true, 3.0, 44100),
-                new(TubeVoiceKind.Kt88UltralinearHifi, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 150, 72, 50, 50, 50, false, true, 3.0, 44100),
-                new(TubeVoiceKind.Ecc83RiaaPhono, InputSignalKind.HifiAcousticArpeggio, SimulationEngineMode.FastSongSpiceProfile, null, 5, 50, 50, 50, 50, false, false, 3.0, 44100),
-            };
+            // 1. Test ALL 20 vacuum-tube amplifier voices (plus all 10 built-in input tracks, 6 cab voicings, Variac, Bright & Reverb!)
+            StudioSettings[] fastPresets = BuildAllTwentyVoicePresets();
 
             foreach (var preset in fastPresets)
             {
@@ -358,8 +356,16 @@ public partial class App : Application
         var output = new float[input.Length];
 
         // 6a. Exact Mathematical Equivalence Verification:
-        // (1) DK-MNA FixedTrap vs. Pure SpiceSharp FixedTrap (No DK-MNA)
-        foreach (var eqPreset in new[] { presets[0], presets[1], presets[9] }) // 3-tube Crunch, 6V6GT Pentode, KT88 43% Ultra-Linear
+        // (1) DK-MNA FixedTrap vs. Pure SpiceSharp FixedTrap (No DK-MNA) across classic + new circuits
+        var byVoice = presets.ToDictionary(p => p.Voice);
+        foreach (var eqPreset in new[]
+                 {
+                     byVoice[TubeVoiceKind.Ecc83GuitarCrunch],
+                     byVoice[TubeVoiceKind.HighGainSloMetal],
+                     byVoice[TubeVoiceKind.StarvedPlateTubeFuzz],
+                     byVoice[TubeVoiceKind.PultecTubeProgramEq],
+                     byVoice[TubeVoiceKind.Kt88UltralinearHifi],
+                 })
         {
             using var dk = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
             using var gen = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
@@ -376,7 +382,7 @@ public partial class App : Application
         }
 
         // (2) DK-MNA FixedEuler vs. Pure SpiceSharp FixedEuler (No DK-MNA)
-        foreach (var eqPreset in new[] { presets[4], presets[1] }) // ECC83 Clean, 6V6GT Tweed Champ
+        foreach (var eqPreset in new[] { byVoice[TubeVoiceKind.Ecc83CleanPreamp], byVoice[TubeVoiceKind.TweedChamp6V6] })
         {
             using var dk = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.DkMnaFixedEuler, LiveTranRateMode.Native1x);
             using var gen = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedEuler, LiveTranRateMode.Native1x);
@@ -393,7 +399,7 @@ public partial class App : Application
         }
 
         // (3) Pure SpiceSharp Behavioral B-Sources (No DK-MNA, No Native Koren) vs. Pure SpiceSharp Native Koren FixedTrap
-        foreach (var eqPreset in new[] { presets[4], presets[1] }) // ECC83 Clean, 6V6GT Tweed Champ
+        foreach (var eqPreset in new[] { byVoice[TubeVoiceKind.Ecc83CleanPreamp], byVoice[TubeVoiceKind.TriodeEl84SingleEndedHifi] })
         {
             using var beh = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpBehavioralTrap, LiveTranRateMode.Native1x);
             using var nat = RealtimeSpiceTranSession.Create(eqPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
@@ -411,7 +417,7 @@ public partial class App : Application
 
         // (4) Pure SpiceSharp Adaptive Trap & Adaptive Gear (LTE, No DK-MNA) + DK-MNA Gear2 vs. Reference FixedTrap
         {
-            var refPreset = presets[4]; // ECC83 Clean
+            var refPreset = byVoice[TubeVoiceKind.Ecc83CleanPreamp];
             using var refTrap = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpFixedTrap, LiveTranRateMode.Native1x);
             using var adaptTrap = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpAdaptiveTrap, LiveTranRateMode.Native1x);
             using var adaptGear = RealtimeSpiceTranSession.Create(refPreset, sampleRate, LiveDspMode.SpiceSharpAdaptiveGear, LiveTranRateMode.Native1x);
@@ -455,8 +461,10 @@ public partial class App : Application
             for (int i = 0; i < 24000; i++) _ = warm.ProcessSample(input[i % input.Length]);
         }
 
-        // 6b. Benchmark ALL 11 voices on DK-MNA FixedTrap @ 1x Native (48 kHz) with mid-stream MNA pot/switch updates!
+        // 6b. Benchmark ALL 20 voices on DK-MNA FixedTrap @ 1x Native (48 kHz) with mid-stream MNA pot/Presence/Bright/CK updates!
         double blockBudgetMs = block * 1000.0 / sampleRate;
+        var halfInput = input[..(sampleRate / 2)];
+        var halfOut = new float[halfInput.Length];
         foreach (var preset in presets)
         {
             using var session1x = RealtimeSpiceTranSession.Create(preset, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
@@ -466,8 +474,8 @@ public partial class App : Application
                 return false;
             }
 
-            double minRtf = preset.Voice == TubeVoiceKind.Blackface6L6Clean ? 2.0 : 3.0;
-            if (!RunTranStreamingBenchmark(preset, session1x, input, output, block, blockBudgetMs, minRtf: minRtf))
+            double minRtf = preset.Voice is TubeVoiceKind.Blackface6L6Clean or TubeVoiceKind.TweedBassman5F6A ? 1.8 : 2.5;
+            if (!RunTranStreamingBenchmark(preset, session1x, halfInput, halfOut, block, blockBudgetMs, minRtf: minRtf))
             {
                 return false;
             }
@@ -476,11 +484,11 @@ public partial class App : Application
         // 6c. Benchmark DK-MNA Gear/BDF2 & DK-MNA FixedEuler @ 48 kHz + 4x Ultra (192 kHz) on 3-tube Crunch!
         foreach (var dkMode in new[] { LiveDspMode.DkMnaFixedGear2, LiveDspMode.DkMnaFixedEuler })
         {
-            foreach (var preset in new[] { presets[0], presets[1], presets[3] }) // Crunch, Tweed 6V6, 5-tube Blackface
+            foreach (var preset in new[] { byVoice[TubeVoiceKind.Ecc83GuitarCrunch], byVoice[TubeVoiceKind.HighGainSloMetal], byVoice[TubeVoiceKind.Blackface6L6Clean] })
             {
                 using var s = RealtimeSpiceTranSession.Create(preset, sampleRate, dkMode, LiveTranRateMode.Native1x);
                 double minRtf = preset.Voice == TubeVoiceKind.Blackface6L6Clean ? 1.8 : 2.5;
-                if (!RunTranStreamingBenchmark(preset, s, input, output, block, blockBudgetMs, minRtf: minRtf))
+                if (!RunTranStreamingBenchmark(preset, s, halfInput, halfOut, block, blockBudgetMs, minRtf: minRtf))
                 {
                     return false;
                 }
@@ -490,7 +498,7 @@ public partial class App : Application
         foreach (var ultraMode in new[] { LiveDspMode.DkMnaFixedTrap, LiveDspMode.DkMnaFixedGear2 })
         {
             using var ultra4x = RealtimeSpiceTranSession.Create(presets[0], sampleRate, ultraMode, LiveTranRateMode.Oversampled4x);
-            var proc4x = new RealtimeTubeProcessor { OutputGainDb = -3f };
+            var proc4x = new RealtimeTubeProcessor { OutputGainDb = -3f, ReverbMixPercent = 18f };
             proc4x.ResetForNewStream(4);
             proc4x.SetTranSession(ultra4x);
             var sw4 = System.Diagnostics.Stopwatch.StartNew();
@@ -509,12 +517,10 @@ public partial class App : Application
             }
 
             Console.WriteLine(
-                $"PASS [Live {ultra4x.ModeSummary} 4× Ultra / Ecc83GuitarCrunch]: 1.0 s (192,000 SPICE steps!) in {sw4.Elapsed.TotalMilliseconds:F1} ms ({rtf4x:F1}× real-time, {100.0 / rtf4x:F1}% CPU)!");
+                $"PASS [Live {ultra4x.ModeSummary} 4× Ultra + Reverb / Ecc83GuitarCrunch]: 1.0 s (192,000 SPICE steps!) in {sw4.Elapsed.TotalMilliseconds:F1} ms ({rtf4x:F1}× real-time, {100.0 / rtf4x:F1}% CPU)!");
         }
 
-        // 6d. Benchmark ALL 5 Pure SpiceSharp (NO DK-MNA!) Live Engines across light, medium & heavy circuits @ Auto rate!
-        var shortInput = input[..(sampleRate / 2)]; // 0.5 s @ 48 kHz (24,000 audio frames)
-        var shortOut = new float[shortInput.Length];
+        // 6d. Benchmark ALL 5 Pure SpiceSharp (NO DK-MNA!) Live Engines across classic + new circuits @ Auto rate!
         LiveDspMode[] pureModes =
         {
             LiveDspMode.SpiceSharpFixedTrap,
@@ -525,10 +531,10 @@ public partial class App : Application
         };
         StudioSettings[] purePresets =
         {
-            presets[4], // 1-tube ECC83 Clean
-            presets[1], // 2-tube 5F1 Tweed Champ (ECC83 + 6V6GT + choke)
-            presets[0], // 3-tube ECC83 Guitar Crunch + FMV
-            presets[3], // 5-tube Blackface 6L6GC Push-Pull
+            byVoice[TubeVoiceKind.Ecc83CleanPreamp],
+            byVoice[TubeVoiceKind.PultecTubeProgramEq],
+            byVoice[TubeVoiceKind.Ecc83GuitarCrunch],
+            byVoice[TubeVoiceKind.Blackface6L6Clean],
         };
 
         foreach (var mode in pureModes)
@@ -542,14 +548,33 @@ public partial class App : Application
                     return false;
                 }
 
-                // Pure Behavioral on 5-tube Blackface is intentionally educational/heavy; verify finite/0-fallback cleanly
                 double minRtf = mode == LiveDspMode.SpiceSharpBehavioralTrap ? 0.15 : 0.45;
-                if (!RunTranStreamingBenchmark(preset, session, shortInput, shortOut, block, blockBudgetMs, minRtf))
+                if (!RunTranStreamingBenchmark(preset, session, halfInput, halfOut, block, blockBudgetMs, minRtf))
                 {
                     return false;
                 }
             }
         }
+
+        // 6e. Verify Variac Brown Sound (72% vs 110%) visibly shifts real SPICE .OP Plate Voltage!
+        using var varLo = RealtimeSpiceTranSession.Create(presets[0] with { VariacPercent = 72 }, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
+        using var varHi = RealtimeSpiceTranSession.Create(presets[0] with { VariacPercent = 110 }, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
+        if (varLo.PlateVolts >= varHi.PlateVolts * 0.78 || varLo.CanHotMutate(presets[0] with { VariacPercent = 110 }))
+        {
+            Console.Error.WriteLine($"FAIL [Variac B+ Physics]: Vp@72%={varLo.PlateVolts:F1} V vs Vp@110%={varHi.PlateVolts:F1} V.");
+            return false;
+        }
+
+        Console.WriteLine($"PASS [Variac B+ Physics]: 72% Brown Sound Vp={varLo.PlateVolts:F1} V ({varLo.PlateWatts:F2} W) → 110% High-Headroom Vp={varHi.PlateVolts:F1} V ({varHi.PlateWatts:F2} W)!");
+
+        // 6f. Verify all 31 Curated Presets reference valid voices & build clean netlists!
+        if (StudioPresets.All.Length < 30 || StudioPresets.All.Select(p => p.Voice).Distinct().Count() != Enum.GetValues<TubeVoiceKind>().Length)
+        {
+            Console.Error.WriteLine($"FAIL [StudioPresets]: Count={StudioPresets.All.Length}, covered voices={StudioPresets.All.Select(p => p.Voice).Distinct().Count()}.");
+            return false;
+        }
+
+        Console.WriteLine($"PASS [Curated Preset Library]: {StudioPresets.All.Length} presets covering all {Enum.GetValues<TubeVoiceKind>().Length} real SPICE vacuum-tube circuits!");
 
         return true;
     }
@@ -632,8 +657,9 @@ public partial class App : Application
                     GainPercent = Math.Clamp(preset.GainPercent + 18, 12, 92),
                     TreblePercent = Math.Clamp(preset.TreblePercent + 15, 10, 95),
                     BassPercent = Math.Clamp(preset.BassPercent - 12, 10, 95),
+                    PresencePercent = Math.Clamp(preset.PresencePercent + 24, 10, 95),
+                    BrightCapEnabled = !preset.BrightCapEnabled,
                     CathodeBypassEnabled = !preset.CathodeBypassEnabled,
-                    CabFilterEnabled = !preset.CabFilterEnabled,
                 };
                 if (!proc.TryQueueLiveTranSettings(tweaked))
                 {

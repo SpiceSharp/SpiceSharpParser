@@ -7,7 +7,10 @@ using SpiceSharp;
 using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Entities;
+using SpiceSharp.ParameterSets;
 using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
 using SpiceSharpParser.Analysis;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.CustomComponents;
@@ -34,6 +37,8 @@ namespace SpiceSharpParser.Tests.CustomComponents
             ("solver-lab-11-entity-behavior-lifecycle-junior-guide.md", "solver-lab-11-entity-behavior-lifecycle.html", "solver-lab-11-entity-behavior-lifecycle-plot.svg"),
             ("solver-lab-12-behavioral-autodiff-junior-guide.md", "solver-lab-12-behavioral-autodiff.html", "solver-lab-12-behavioral-autodiff-plot.svg"),
             ("solver-lab-13-parser-compiler-pipeline-junior-guide.md", "solver-lab-13-parser-compiler-pipeline.html", "solver-lab-13-parser-compiler-pipeline-plot.svg"),
+            ("solver-lab-14-bdf2-l-stability-junior-guide.md", "solver-lab-14-bdf2-l-stability.html", "solver-lab-14-bdf2-l-stability-plot.svg"),
+            ("solver-lab-15-live-adaptive-tran-junior-guide.md", "solver-lab-15-live-adaptive-tran.html", "solver-lab-15-live-adaptive-tran-plot.svg"),
         };
 
         private static readonly string[] AllSolverArticleFiles =
@@ -114,7 +119,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
-        public void AllThirteenSolverLabs_HaveGuidesPlaygroundsSvgFiguresAndCrossLinks()
+        public void AllFifteenSolverLabs_HaveGuidesPlaygroundsSvgFiguresAndCrossLinks()
         {
             string docsDir = FindRepoDirectory("src", "docs");
             string articlesDir = Path.Combine(docsDir, "articles");
@@ -130,7 +135,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("spicesharp-under-the-hood-junior-labs.md", archContent);
             Assert.Contains("spicesharp-under-the-hood-junior-labs.md", indexContent);
 
-            Assert.Equal(13, SolverLabs.Length);
+            Assert.Equal(15, SolverLabs.Length);
 
             foreach (var (guide, html, svg) in SolverLabs)
             {
@@ -300,6 +305,81 @@ R2 b 0 2k
                 Assert.InRange(smoke.NodeVoltages["mid"], 3.0, 4.0);
                 Assert.InRange(smoke.NodeVoltages["out"], 1.5, 2.2);
             }
+
+            // 7. Lab 14 Quickstart: Stiff RC switch rings negative with FixedTrapezoidal while FixedEuler & Gear stay L-stable
+            {
+                Circuit MakeStiffRc() => new Circuit(
+                    new VoltageSource("V1", "in", "0", new Pulse(1.0, 0.0, 20e-6, 1e-9, 1e-9, 1e-3, 2e-3)),
+                    new Resistor("R1", "in", "c", 10.0),
+                    new Capacitor("C1", "c", "0", 0.2e-6));
+
+                double SampleAt60us(TimeParameters method)
+                {
+                    var tran = new Transient("tran", method);
+                    var vc = new RealVoltageExport(tran, "c");
+                    double best = 0, bestDiff = double.MaxValue;
+                    foreach (int _ in tran.Run(MakeStiffRc(), Simulation.Exports))
+                    {
+                        double diff = Math.Abs(tran.Time - 60e-6);
+                        if (diff < bestDiff)
+                        {
+                            bestDiff = diff;
+                            best = vc.Value;
+                        }
+                    }
+
+                    return best;
+                }
+
+                double vTrap = SampleAt60us(new FixedTrapezoidal { Step = 20e-6, StopTime = 120e-6 });
+                double vEuler = SampleAt60us(new FixedEuler { Step = 20e-6, StopTime = 120e-6 });
+                double vGear = SampleAt60us(new Gear { InitialStep = 20e-6, MaxStep = 20e-6, StopTime = 120e-6 });
+
+                Assert.True(vTrap < -0.09, $"Expected FixedTrapezoidal stiff negative ringing (~ -0.111 V), got {vTrap:F4} V.");
+                Assert.InRange(vEuler, 0.0, 0.02);
+                Assert.InRange(vGear, -0.005, 0.01);
+            }
+
+            // 8. Lab 15 Quickstart: Live 48 kHz adaptive LTE streaming with 64-sample ring buffer & 1-sample lookahead
+            {
+                const double fs = 48_000.0;
+                const double dt = 1.0 / fs;
+                var wave = new LiveRingWaveform(fs);
+                var ckt = new Circuit(
+                    new VoltageSource("VIN", "in", "0", wave),
+                    new Resistor("R1", "in", "out", 1_000.0),
+                    new Capacitor("C1", "out", "0", 100e-9));
+
+                var tran = new Transient("live", new Trapezoidal { InitialStep = dt, MaxStep = dt, StopTime = 1e9 });
+                var vOut = new RealVoltageExport(tran, "out");
+                using var it = tran.Run(ckt, Simulation.Exports).GetEnumerator();
+                Assert.True(it.MoveNext());
+
+                double prevT = 0, prevY = 0, currT = 0, currY = 0;
+                double maxOut = 0;
+                for (long n = 1; n <= 96; n++)
+                {
+                    wave.Push(n, Math.Sin(2.0 * Math.PI * 1000.0 * n * dt));
+                    double targetTime = (n - 1) * dt;
+                    int subs = 0;
+                    while (currT < targetTime && subs++ < 24 && it.MoveNext())
+                    {
+                        prevT = currT;
+                        prevY = currY;
+                        currT = tran.Time;
+                        currY = vOut.Value;
+                    }
+
+                    double ySample = currT > prevT
+                        ? prevY + ((currY - prevY) * ((targetTime - prevT) / (currT - prevT)))
+                        : currY;
+                    Assert.True(double.IsFinite(ySample));
+                    maxOut = Math.Max(maxOut, Math.Abs(ySample));
+                }
+
+                // 1 kHz through 1 kOhm * 100 nF (fc = 1591.5 Hz) -> theoretical gain = 1 / sqrt(1 + (1000/1591.5)^2) = 0.847
+                Assert.InRange(maxOut, 0.80, 0.90);
+            }
         }
 
         private static string FindRepoDirectory(params string[] segments)
@@ -317,6 +397,76 @@ R2 b 0 2k
             }
 
             throw new DirectoryNotFoundException("Could not locate repository directory: " + Path.Combine(segments));
+        }
+
+        private sealed class LiveRingWaveform : ParameterSet<IWaveformDescription>, IWaveformDescription
+        {
+            private readonly double[] ring = new double[64];
+            private readonly double fs;
+            private long latest;
+            private long oldest;
+
+            public LiveRingWaveform(double sampleRate)
+            {
+                this.fs = sampleRate;
+            }
+
+            public void Push(long idx, double v)
+            {
+                this.ring[idx & 63] = v;
+                this.latest = idx;
+                long minOldest = idx - 62;
+                if (minOldest > this.oldest)
+                {
+                    this.oldest = minOldest;
+                }
+            }
+
+            public double Eval(double t)
+            {
+                double pos = t * this.fs;
+                if (pos <= this.oldest)
+                {
+                    return this.ring[this.oldest & 63];
+                }
+
+                if (pos >= this.latest)
+                {
+                    return this.ring[this.latest & 63];
+                }
+
+                long i = (long)pos;
+                double frac = pos - i;
+                return this.ring[i & 63] + ((this.ring[(i + 1) & 63] - this.ring[i & 63]) * frac);
+            }
+
+            public IWaveform Create(IBindingContext ctx)
+            {
+                ctx.TryGetState<IIntegrationMethod>(out var method);
+                return new Instance(this, method);
+            }
+
+            public override IWaveformDescription Clone() => this;
+
+            private sealed class Instance : IWaveform
+            {
+                private readonly LiveRingWaveform owner;
+                private readonly IIntegrationMethod method;
+
+                public Instance(LiveRingWaveform owner, IIntegrationMethod method)
+                {
+                    this.owner = owner;
+                    this.method = method;
+                }
+
+                public double Value { get; private set; }
+
+                public void Probe() => this.Value = this.method != null ? this.owner.Eval(this.method.Time) : 0.0;
+
+                public void Accept()
+                {
+                }
+            }
         }
 
         private sealed class CubicResistor : Component

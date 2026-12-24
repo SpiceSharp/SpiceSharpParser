@@ -1,6 +1,6 @@
 # Lab 17 Guide: `43%` Ultra-Linear Screen Taps (`KT88` / `EL34`) & `SRPP` Totem-Pole Stages (`ECC88`)
 
-[Open Interactive Lab 17](../interactive/tube-ultralinear-srpp-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 16: Schur MNA Trick](tube-schur-mna-junior-guide.md) · [Hear All 11 Amps in Studio →](tube-audio-wave-lab.md)
+[Open Interactive Lab 17](../interactive/tube-ultralinear-srpp-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 16: Schur MNA Trick](tube-schur-mna-junior-guide.md) · [Lab 18: Cold-Clippers & Pre-EQ →](tube-cold-clipper-pre-eq-junior-guide.md)
 
 **Earlier in the [Pentode Guide](pentode-junior-guide.md), you met the classic
 power-tube dilemma:**

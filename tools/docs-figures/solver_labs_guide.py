@@ -782,6 +782,194 @@ def _draw_lab13_parser_compiler_pipeline():
     f.save("solver-lab-13-parser-compiler-pipeline", "")
 
 
+def _draw_lab14_bdf2_l_stability():
+    """Solver Lab 14: FixedTrapezoidal vs. Gear/BDF2 vs. FixedEuler (A-Stability vs L-Stability)."""
+    f = Figure(
+        "Solver Lab 14: FixedTrap vs. Gear/BDF2 vs. FixedEuler — A-Stability & L-Stability",
+        "Stiff switch step response showing FixedTrapezoidal Nyquist zigzag ringing versus L-stable Gear/BDF2 and FixedEuler on the left, and amplification factor |R(z)| as stiffness grows on the right.",
+        384,
+    )
+    f.text(26, 56, "When Δt ≫ τ (stiff switches/chokes), FixedTrap bounces +−+− (R → −1); Gear/BDF2 damps stiff ringing to 0 AND keeps treble crisp!",
+           MUTED, 11.9, "start")
+
+    # Left panel: Stiff RC decay dy/dt = -y/tau with step stiffness s = dt/tau = 12 (e.g. switch flips to 0.05 Ohm!)
+    # Starting from y0 = 1.0 at n = 0
+    s_stiff = 12.0
+    n_steps = 12
+    exact_pts = [(k * 0.1, math.exp(-s_stiff * k * 0.1)) for k in range(n_steps * 10 + 1)]
+
+    # FixedTrap: y_n = ((1 - s/2) / (1 + s/2)) * y_{n-1}
+    r_trap = (1.0 - 0.5 * s_stiff) / (1.0 + 0.5 * s_stiff)
+    trap_pts = [(0.0, 1.0)]
+    y = 1.0
+    for n in range(1, n_steps + 1):
+        y *= r_trap
+        trap_pts.append((float(n), y))
+
+    # FixedEuler: y_n = (1 / (1 + s)) * y_{n-1}
+    r_euler = 1.0 / (1.0 + s_stiff)
+    euler_pts = [(0.0, 1.0)]
+    y = 1.0
+    for n in range(1, n_steps + 1):
+        y *= r_euler
+        euler_pts.append((float(n), y))
+
+    # Gear / BDF2: step 1 uses Euler startup, steps n >= 2 use (3 + 2s)*y_n = 4*y_{n-1} - y_{n-2}
+    bdf2_pts = [(0.0, 1.0), (1.0, r_euler)]
+    y_m2, y_m1 = 1.0, r_euler
+    for n in range(2, n_steps + 1):
+        y_n = (4.0 * y_m1 - y_m2) / (3.0 + 2.0 * s_stiff)
+        bdf2_pts.append((float(n), y_n))
+        y_m2, y_m1 = y_m1, y_n
+
+    p1 = _Panel(
+        f, (58, 108, 392, 316), (0.0, 10.0), (-0.85, 1.15),
+        [0, 2, 4, 6, 8, 10], [-0.8, -0.4, 0.0, 0.4, 0.8, 1.0],
+        "1. Stiff Switch Flip (Δt / τ = 12): Trap Ringing!",
+        "Exact solution drops to 0 in < 1 step — watch FixedTrap zigzag!",
+        "Discrete Audio Step Index n  ·  State Voltage y(n) (V)",
+    )
+    f.rect(f"{p1.x0:.1f}", f"{p1.fy(0.0):.1f}", f"{p1.x1 - p1.x0:.1f}", f"{p1.fy(-0.85) - p1.fy(0.0):.1f}", TINT_WARN)
+    p1.draw_grid()
+    _halo_text(f, p1.fx(6.2), p1.fy(-0.68), "Unphysical Negative Ringing!", ORANGE, 8.8, "middle", True)
+    p1.curve([(0.0, 0.0), (10.0, 0.0)], MUTED, 1.0)
+    p1.curve(exact_pts, INK, 1.8, "3 3")
+    p1.curve(trap_pts[:11], ORANGE, 2.4)
+    p1.curve(euler_pts[:11], INDIGO, 2.2, "6 4")
+    p1.curve(bdf2_pts[:11], TEAL, 3.0)
+    for k in range(1, 9):
+        _dot(f, p1.fx(trap_pts[k][0]), p1.fy(trap_pts[k][1]), 3.0, ORANGE)
+
+    _halo_text(f, p1.fx(3.2), p1.fy(0.68), "FixedTrap (+−+− zigzag!)", ORANGE, 9.2, "start", True)
+    _halo_text(f, p1.fx(2.3), p1.fy(0.16), "Gear / BDF2 & Euler → 0.00 V!", TEAL, 9.2, "start", True)
+
+    # Right panel: Stiff Amplification Magnitude |R(z)| vs stiffness s = Δt / τ in [0, 25]
+    p2 = _Panel(
+        f, (452, 108, 774, 316), (0.0, 25.0), (0.0, 1.12),
+        [0, 5, 10, 15, 20, 25], [0.0, 0.25, 0.50, 0.75, 1.0],
+        "2. Stiff Damping |R(z)| as Δt / τ → ∞ (L-Stability)",
+        "A-stable needs |R| ≤ 1 · L-stable demands |R(∞)| → 0!",
+        "Stiffness Ratio s = Δt / τ  ·  Amplification Factor |R(−s)|",
+    )
+    p2.draw_grid()
+    p2.curve([(0.0, 1.0), (25.0, 1.0)], MUTED, 1.1, "4 4")
+
+    ss = [25.0 * i / 125.0 for i in range(126)]
+    p2.curve([(s, abs((1.0 - 0.5 * s) / (1.0 + 0.5 * s))) for s in ss], ORANGE, 2.6)
+    p2.curve([(s, 1.0 / (1.0 + s)) for s in ss], INDIGO, 2.3, "6 4")
+
+    bdf_mag = []
+    for s in ss:
+        # Characteristic roots of (3 + 2s)*r^2 - 4r + 1 = 0
+        disc = 1.0 - 2.0 * s
+        if disc >= 0.0:
+            rmax = (2.0 + math.sqrt(disc)) / (3.0 + 2.0 * s)
+        else:
+            rmax = math.sqrt(1.0 / (3.0 + 2.0 * s))
+        bdf_mag.append((s, rmax))
+    p2.curve(bdf_mag, TEAL, 3.0)
+
+    _halo_text(f, p2.fx(14.0), p2.fy(0.92), "FixedTrap → |R| = 1.0 (NOT L-stable!)", ORANGE, 8.9, "middle", True)
+    _halo_text(f, p2.fx(13.5), p2.fy(0.32), "Gear / BDF2 → 0 (L-stable + 2nd-order!)", TEAL, 8.9, "middle", True)
+    _halo_text(f, p2.fx(14.5), p2.fy(0.11), "FixedEuler → 0 (1st-order dulls treble)", INDIGO, 8.7, "middle", True)
+
+    f.save("solver-lab-14-bdf2-l-stability", "")
+
+
+def _draw_lab15_live_adaptive_tran():
+    """Solver Lab 15: Running Adaptive LTE .TRAN Live on a Locked 48 kHz Audio Clock."""
+    f = Figure(
+        "Solver Lab 15: Running adaptive LTE .TRAN live on a locked 48 kHz audio clock",
+        "Dual timeline showing 1-sample lookahead ring buffer bridging uniform 48 kHz WASAPI ticks with variable adaptive LTE substeps and rollbacks on the left, and live CPU load across pure SpiceSharp engines on the right.",
+        384,
+    )
+    f.text(26, 56, "1-sample lookahead (20.8 µs) + zero-breakpoint ring buffer + bounded substeps let unmodified SpiceSharp AdaptTrap/Gear stream live!",
+           MUTED, 11.7, "start")
+
+    # Left panel: Dual Timeline Diagram (0..104 us = 5 audio samples @ 48 kHz)
+    f.text(44, 84, "1. Bridging Locked 48 kHz Clock & Adaptive Substeps", INK, 13.2, "start", bold=True)
+    f.text(44, 99, "targetTime = (writeIdx − 1)·dt stays strictly inside ring [oldest, latest]!", MUTED, 10.2, "start")
+
+    lx0, lx1 = 56.0, 392.0
+    dt_us = 20.833
+    t_max = 5.0 * dt_us
+
+    def tx(t_us):
+        return lx0 + (t_us / t_max) * (lx1 - lx0)
+
+    # Track A: Uniform 48 kHz Audio Ring Buffer
+    y_aud = 142.0
+    f.text(44, y_aud - 22, "WASAPI 48 kHz Audio Clock (uniform Δt = 20.83 µs)", TEAL, 9.8, "start", bold=True)
+    # Highlight 1-sample lookahead window between sample 3 and sample 4
+    f.rect(f"{tx(3 * dt_us):.1f}", f"{y_aud - 14:.1f}", f"{tx(4 * dt_us) - tx(3 * dt_us):.1f}", "28", TINT_TEAL, TEAL, 5)
+    f.line(lx0, y_aud, lx1, y_aud, TEAL, 2.2)
+    for k in range(6):
+        xk = tx(k * dt_us)
+        f.line(xk, y_aud - 8, xk, y_aud + 8, TEAL, 2.0)
+        _dot(f, xk, y_aud, 4.0, TEAL)
+        lbl = f"n={k}" if k < 4 else ("tgt" if k == 4 else "new")
+        f.text(xk, y_aud + 20, lbl, TEAL if k >= 3 else MUTED, 8.8, "middle", bold=(k >= 3))
+    _halo_text(f, tx(3.5 * dt_us), y_aud - 19, "1-Sample Lookahead!", TEAL, 8.8, "middle", True)
+
+    # Track B: Adaptive LTE SpiceSharp Solver Timeline (with CK switch flip at t = 45 us -> 2 red rollbacks!)
+    y_sol = 236.0
+    f.text(44, y_sol - 34, "Adaptive SpiceSharp LTE Solver (MaxStep = 20.83 µs, 0 Breakpoints)", INDIGO, 9.5, "start", bold=True)
+    f.line(lx0, y_sol, lx1, y_sol, INDIGO, 2.0)
+
+    # Accepted uneven steps (in us)
+    acc_times = [0.0, 20.83, 41.67, 45.2, 49.0, 56.5, 68.0, 83.33, 98.5]
+    for t_a in acc_times:
+        xa = tx(t_a)
+        _dot(f, xa, y_sol, 4.0, INDIGO)
+
+    # Rejected LTE rollback attempts during CK switch flip around 45 us
+    for t_rej, dy in [(58.0, -14.0), (50.5, -14.0)]:
+        xr = tx(t_rej)
+        f.line(tx(41.67), y_sol, xr, y_sol + dy, ORANGE, 1.5, "3 2")
+        f.text(xr, y_sol + dy - 3, "✕", ORANGE, 10.5, "middle", bold=True)
+
+    f.arrow(tx(45.2), y_sol + 24, tx(45.2), y_sol + 7, ORANGE, 1.6)
+    _halo_text(f, tx(48.0), y_sol + 36, "Live CK Flip! 2 LTE rollbacks → tiny 3.5 µs substeps", ORANGE, 8.9, "middle", True)
+
+    # Vertical dashed interpolation projection from bracketing solver points to targetTime (n=4 = 83.33 us)
+    x_tgt = tx(4 * dt_us)
+    f.line(x_tgt, y_aud + 10, x_tgt, y_sol - 6, TEAL, 1.6, "4 3")
+
+    # Summary callout under timeline
+    f.rect(44, 294, 350, 62, TINT_SLATE, GRID, 7)
+    f.text(219, 313, "Why 1-Sample Lookahead Makes Live LTE Safe:", INK, 10.0, "middle", bold=True)
+    f.text(219, 329, "• Every Probe(method.Time) & rollback stays inside [oldest, latest]", MUTED, 9.1, "middle")
+    f.text(219, 344, "• MaxSubSteps = 24 caps violent switch spikes → 0/0 WASAPI xruns!", TEAL, 9.2, "middle", bold=True)
+
+    # Right panel: Measured Live Pure SpiceSharp (NO DK-MNA) CPU Load @ 48 kHz
+    f.text(432, 84, "2. Pure SpiceSharp Live CPU Load (No DK-MNA!)", INK, 13.2, "start", bold=True)
+    f.text(432, 99, "Measured 48 kHz WASAPI streaming in TubeAudioStudio (Release)", MUTED, 10.4, "start")
+
+    bars = [
+        ("Adapt-Trap 1× (1-Tube)",   11.1, TEAL,   "9.0× RT (1.01/smp)"),
+        ("Adapt-Gear 1× (1-Tube)",   11.3, TEAL,   "8.8× RT (L-stable)"),
+        ("SS-Trap 1× (3-Tube)",      28.4, INDIGO, "3.5× RT (Sparse LU)"),
+        ("Adapt-Trap 1× (3-Tube)",   31.8, INDIGO, "3.1× RT (Auto LTE)"),
+        ("Adapt-Gear ½× (5-Tube)",   35.4, ORANGE, "2.8× RT (Cubic 2×)"),
+        ("B-Src ¼× (5-Tube)",        43.2, ORANGE, "2.3× RT (Catmull 4×)"),
+    ]
+    y = 128
+    for lbl, cpu, col, note in bars:
+        w = max(8.0, (cpu / 60.0) * 96.0)
+        f.text(544, y + 11, lbl, INK, 9.1, "end", bold=True)
+        f.rect(550, y, "96.0", "16", TINT_SLATE, GRID, 3)
+        f.rect(550, y, f"{w:.1f}", "16", col, radius=3)
+        f.text(652, y + 11, f"{cpu:.1f}%", col, 9.1, "start", bold=True)
+        f.text(685, y + 11, note, MUTED, 8.4, "start")
+        y += 30
+
+    f.rect(432, 314, 344, 42, TINT_TEAL, "#b5dce0", 7)
+    f.text(604, 331, "Rate Scaling: ¼× (Catmull-Rom) · ½× (Cubic) · 1× · 2× · 4×", TEAL, 9.7, "middle", bold=True)
+    f.text(604, 347, "Hot-swap all 9 SPICE engines live in TubeAudioStudio with 0 clicks!", INK, 9.2, "middle")
+
+    f.save("solver-lab-15-live-adaptive-tran", "")
+
+
 def draw():
     _draw_lab01_mna_stamps()
     _draw_lab02_voltage_branch_mna()
@@ -796,6 +984,8 @@ def draw():
     _draw_lab11_entity_behavior_lifecycle()
     _draw_lab12_behavioral_autodiff()
     _draw_lab13_parser_compiler_pipeline()
+    _draw_lab14_bdf2_l_stability()
+    _draw_lab15_live_adaptive_tran()
 
 
 if __name__ == "__main__":

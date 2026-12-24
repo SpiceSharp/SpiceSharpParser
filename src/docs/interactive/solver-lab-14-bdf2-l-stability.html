@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 14: FixedTrapezoidal vs. Gear / BDF2 vs. FixedEuler — A-Stability &amp; L-Stability — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.98rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.71rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.indigo .meter-val { color: var(--indigo); }
+
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .eq-box { margin-top: 10px; background: #14283c; color: #e8f1f8; border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 0.77rem; line-height: 1.5; }
+  .eq-box .t { color: #5ce1e6; font-weight: 700; }
+  .eq-box .o { color: #ffb38a; font-weight: 700; }
+  .eq-box .i { color: #b5c6ff; font-weight: 700; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 14: <code>FixedTrapezoidal</code> vs. <code>Gear / BDF2</code> vs. <code>FixedEuler</code></h1>
+      <p>Discover why A-stability alone causes <code>+−+−</code> Trap ringing on stiff chokes &amp; switches — and how L-stable 2nd-order <code>Gear / BDF2</code> tames ringing without dulling 5 kHz treble!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-13-parser-compiler-pipeline.html">← Lab 13: Compiler Pipeline</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-14-bdf2-l-stability-junior-guide.md">Read Lab 14 Guide</a>
+      <a class="pill pill-teal" href="solver-lab-15-live-adaptive-tran.html">Lab 15: Live Adaptive .TRAN →</a>
+      <a class="pill pill-orange" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 15 Solver Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="stiff">1. Stiff Switch Flip (Δt/τ = 12): Watch FixedTrap Zigzag!</button>
+      <button class="btn" data-story="audio">2. Audio 5 kHz Resonance @ 48 kHz: Watch Euler Kill Treble!</button>
+      <button class="btn" data-story="extreme">3. Break It! Extreme Stiffness (Δt/τ = 50): A-Stable ≠ L-Stable!</button>
+      <button class="btn" data-story="oversample">4. 4× Ultra (192 kHz): Shrink Δt &amp; Conquer Both!</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Trapezoidal Ringing Explained:</strong> When a cathode bypass switch flips to <code>0.05 Ω</code> or a stiff choke slams shut, the time constant <code>τ</code> becomes 12× smaller than your audio step <code>Δt</code>. Because <code>FixedTrapezoidal</code> has amplification factor <code>R(−12) = (1 − 6)/(1 + 6) = −0.714</code>, it flips sign every step (<code>+1 → −0.71 → +0.51 → −0.36...</code>) while <strong>Gear / BDF2</strong> damps cleanly straight to <code>0 V</code>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Stability Amplification Factor |R(−s)| vs. Stiffness</h2>
+      <p class="card-sub">Vertical teal marker = your live stiffness <code>s = Δt / τ</code>. L-stability requires <code>|R(−∞)| → 0</code>!</p>
+      <canvas id="cvStab" width="415" height="240"></canvas>
+
+      <div class="eq-box" id="eqBox"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="plotTitle">Stiff Switch / Choke Step Response (Exact vs. Trap vs. Gear/BDF2 vs. Euler)</h2>
+        <p class="card-sub" id="plotSub">Dotted dark = exact continuous analog · Orange = FixedTrap · Teal = Gear / BDF2 · Indigo = FixedEuler</p>
+        <canvas id="cvResp" width="760" height="265"></canvas>
+
+        <div class="meters">
+          <div class="meter orange">
+            <div class="meter-lbl">FixedTrapezoidal (2nd, A)</div>
+            <div class="meter-val" id="mTrap">R = −0.714</div>
+            <div class="meter-sub" id="mTrapSub">Nyquist +−+− zigzag ringing!</div>
+          </div>
+          <div class="meter teal">
+            <div class="meter-lbl">Gear / BDF2 (2nd, L-Stable!)</div>
+            <div class="meter-val" id="mBdf">|r| = 0.192</div>
+            <div class="meter-sub" id="mBdfSub">Zero ringing + crisp audio Q!</div>
+          </div>
+          <div class="meter indigo">
+            <div class="meter-lbl">FixedEuler (1st, L-Stable)</div>
+            <div class="meter-val" id="mEuler">R = +0.077</div>
+            <div class="meter-sub" id="mEulerSub">Zero ringing, dulls 5 kHz Q!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Integration Method Workbench</h2>
+        <div class="toggle-row" style="margin-top:0; margin-bottom:10px;">
+          <strong style="font-size:0.80rem;">Test Bench:</strong>
+          <button class="btn active" id="btnModeStiff">Stiff Switch / Choke Decay</button>
+          <button class="btn" id="btnModeAudio">5 kHz Audio RLC Resonator</button>
+          <strong style="font-size:0.80rem; margin-left:8px;">Audio Clock:</strong>
+          <button class="btn active" data-fs="48000">48 kHz (1×)</button>
+          <button class="btn" data-fs="96000">96 kHz (2×)</button>
+          <button class="btn" data-fs="192000">192 kHz (4×)</button>
+        </div>
+
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Stiffness Ratio s = Δt / τ</span><span id="vStiff">12.0×</span></div>
+            <input type="range" id="sStiff" min="0.5" max="60" step="0.5" value="12">
+            <div class="ctrl-hint">Higher s = faster switch/parasitic relative to audio Δt (s &gt; 2 triggers Trap sign-flip!)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Audio RLC Frequency f₀</span><span id="vFreq">5.0 kHz</span></div>
+            <input type="range" id="sFreq" min="1.0" max="10.0" step="0.5" value="5.0">
+            <div class="ctrl-hint">Tests 2nd-order vs. 1st-order numerical treble damping in Audio RLC mode</div>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-top:10px;">
+          <button class="btn warn" id="btnHear">▶ Ear-Test 5 kHz Chime: Trap → Gear/BDF2 → Euler</button>
+          <span style="font-size:0.75rem;color:var(--muted);" id="hearMsg">Listen to Euler deaden the 5 kHz ring!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const state = { mode: "stiff", stiff: 12.0, freqKhz: 5.0, fs: 48000 };
+  const cvStab = document.getElementById("cvStab"), ctxS = cvStab.getContext("2d");
+  const cvResp = document.getElementById("cvResp"), ctxR = cvResp.getContext("2d");
+
+  function bdf2Radius(s) {
+    const disc = 1.0 - 2.0 * s;
+    return disc >= 0 ? (2.0 + Math.sqrt(disc)) / (3.0 + 2.0 * s) : Math.sqrt(1.0 / (3.0 + 2.0 * s));
+  }
+
+  function simAudioRlc(f0, fs, zeta) {
+    const w0 = 2 * Math.PI * f0, L = 0.05, C = 1.0 / (L * w0 * w0);
+    const R = 2 * zeta * Math.sqrt(L / C);
+    const dt = 1.0 / fs;
+    const dur = 0.0010; // 1.0 ms window
+    const nSteps = Math.max(12, Math.round(dur * fs));
+
+    // Exact
+    const wd = w0 * Math.sqrt(1 - zeta * zeta);
+    const exact = [];
+    for (let k = 0; k <= 200; k++) {
+      const t = (k / 200) * dur;
+      const env = Math.exp(-zeta * w0 * t);
+      exact.push([t * 1e3, 1.0 - env * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t))]);
+    }
+
+    // FixedTrapezoidal
+    const trap = [[0, 0]];
+    const gcT = 2 * C / dt, glT = dt / (2 * L);
+    let vcT = 0, icT = 0, vlT = 0, ilT = 0;
+    for (let n = 1; n <= nSteps; n++) {
+      const sc = gcT * vcT + icT;
+      const sl = -(glT * vlT + ilT);
+      const denom = gcT * (1 + glT * R) + glT;
+      const vcN = (sc * (1 + glT * R) + glT - sl) / denom;
+      const icN = gcT * vcN - sc;
+      const vlN = 1.0 - R * icN - vcN;
+      vcT = vcN; icT = icN; vlT = vlN; ilT = icN;
+      trap.push([n * dt * 1e3, vcT]);
+    }
+
+    // FixedEuler
+    const euler = [[0, 0]];
+    const gcE = C / dt, glE = dt / L;
+    let vcE = 0, ilE = 0;
+    for (let n = 1; n <= nSteps; n++) {
+      const sc = gcE * vcE, sl = -ilE;
+      const denom = gcE * (1 + glE * R) + glE;
+      const vcN = (sc * (1 + glE * R) + glE - sl) / denom;
+      const ilN = gcE * vcN - sc;
+      vcE = vcN; ilE = ilN;
+      euler.push([n * dt * 1e3, vcE]);
+    }
+
+    // Gear / BDF2 (Euler step 1, then Gc = 3C/(2dt), Gl = 2dt/(3L))
+    const bdf = [[0, 0]];
+    let vc1 = euler[1][1], vc2 = 0;
+    let il1 = (euler[1][1] - 0) * gcE, il2 = 0;
+    bdf.push([dt * 1e3, vc1]);
+    const gcB = (1.5 * C) / dt, glB = (2.0 * dt) / (3.0 * L);
+    for (let n = 2; n <= nSteps; n++) {
+      const sc = (C / (2 * dt)) * (4 * vc1 - vc2);
+      const sl = (-4 * il1 + il2) / 3.0;
+      const denom = gcB * (1 + glB * R) + glB;
+      const vcN = (sc * (1 + glB * R) + glB - sl) / denom;
+      const ilN = gcB * vcN - sc;
+      vc2 = vc1; vc1 = vcN; il2 = il1; il1 = ilN;
+      bdf.push([n * dt * 1e3, vcN]);
+    }
+
+    return { exact, trap, bdf, euler, peakExact: Math.max(...exact.map(p => p[1])), peakTrap: Math.max(...trap.map(p => p[1])), peakBdf: Math.max(...bdf.map(p => p[1])), peakEuler: Math.max(...euler.map(p => p[1])) };
+  }
+
+  function render() {
+    const s = state.stiff;
+    const rTrap = (1 - 0.5 * s) / (1 + 0.5 * s);
+    const rEuler = 1 / (1 + s);
+    const rBdf = bdf2Radius(s);
+    const dtUs = 1e6 / state.fs;
+
+    // Update companion equation box
+    document.getElementById("eqBox").innerHTML =
+      `<span class="o">FixedTrap</span> (2nd, A-only): G_C = 2C/Δt,  G_L = Δt/(2L)  → R(−${s.toFixed(1)}) = <b>${rTrap.toFixed(3)}</b><br>` +
+      `<span class="t">Gear/BDF2</span> (2nd, L-stab): G_C = 3C/(2Δt), G_L = 2Δt/(3L) → |r(−${s.toFixed(1)})| = <b>${rBdf.toFixed(3)}</b><br>` +
+      `<span class="i">FixedEuler</span>(1st, L-stab): G_C = C/Δt,   G_L = Δt/L     → R(−${s.toFixed(1)}) = <b>${rEuler.toFixed(3)}</b><br>` +
+      `Audio Clock: ${(state.fs / 1000).toFixed(0)} kHz (Δt = ${dtUs.toFixed(2)} µs) · BDF2 s_C = (C/2Δt)(4v_{n−1} − v_{n−2})`;
+
+    drawStability(s);
+
+    if (state.mode === "stiff") {
+      document.getElementById("plotTitle").textContent = `Stiff Switch / Choke Step (s = Δt / τ = ${s.toFixed(1)})`;
+      document.getElementById("plotSub").textContent = "True analog decays immediately to 0 V — watch FixedTrap bounce +−+− while Gear/BDF2 & Euler vanish!";
+      drawStiffResponse(s, rTrap, rEuler);
+      document.getElementById("mTrap").textContent = `R = ${rTrap.toFixed(3)}`;
+      document.getElementById("mTrapSub").textContent = rTrap < 0 ? "Sign flips every step (+−+−!)" : "Smooth (s ≤ 2)";
+      document.getElementById("mBdf").textContent = `|r| = ${rBdf.toFixed(3)}`;
+      document.getElementById("mBdfSub").textContent = "L-stable → clean decay to 0!";
+      document.getElementById("mEuler").textContent = `R = +${rEuler.toFixed(3)}`;
+      document.getElementById("mEulerSub").textContent = "L-stable monotonic decay";
+    } else {
+      const rlc = simAudioRlc(state.freqKhz * 1000, state.fs, 0.08);
+      document.getElementById("plotTitle").textContent = `Audio ${state.freqKhz.toFixed(1)} kHz RLC Resonator @ ${(state.fs / 1000).toFixed(0)} kHz (ζ = 0.08)`;
+      document.getElementById("plotSub").textContent = "Notice how 1st-order FixedEuler artificially damps treble peak Q, while 2nd-order Gear/BDF2 & FixedTrap keep it crisp!";
+      drawAudioResponse(rlc);
+      const qExact = rlc.peakExact - 1.0;
+      const pctT = Math.max(0, ((rlc.peakTrap - 1.0) / qExact) * 100);
+      const pctB = Math.max(0, ((rlc.peakBdf - 1.0) / qExact) * 100);
+      const pctE = Math.max(0, ((rlc.peakEuler - 1.0) / qExact) * 100);
+      document.getElementById("mTrap").textContent = `${pctT.toFixed(0)}% Q Kept`;
+      document.getElementById("mTrapSub").textContent = `Peak = ${rlc.peakTrap.toFixed(2)} V (exact ${rlc.peakExact.toFixed(2)} V)`;
+      document.getElementById("mBdf").textContent = `${pctB.toFixed(0)}% Q Kept`;
+      document.getElementById("mBdfSub").textContent = `2nd-order + L-stable! (${rlc.peakBdf.toFixed(2)} V)`;
+      document.getElementById("mEuler").textContent = `${pctE.toFixed(0)}% Q Kept`;
+      document.getElementById("mEulerSub").textContent = `Dulls treble Q! (${rlc.peakEuler.toFixed(2)} V)`;
+    }
+  }
+
+  function drawStability(sActive) {
+    const W = cvStab.width, H = cvStab.height;
+    ctxS.clearRect(0, 0, W, H);
+    const x0 = 42, x1 = W - 14, y0 = 16, y1 = H - 28;
+    const maxS = Math.max(25, sActive * 1.15);
+    const fx = s => x0 + (s / maxS) * (x1 - x0);
+    const fy = r => y1 - (r / 1.12) * (y1 - y0);
+
+    ctxS.strokeStyle = "#dce6ec"; ctxS.lineWidth = 1;
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(r => {
+      const y = fy(r);
+      ctxS.beginPath(); ctxS.moveTo(x0, y); ctxS.lineTo(x1, y); ctxS.stroke();
+      ctxS.fillStyle = "#425d72"; ctxS.font = "10px sans-serif"; ctxS.textAlign = "right";
+      ctxS.fillText(r.toFixed(2), x0 - 5, y + 3);
+    });
+    ctxS.textAlign = "left";
+
+    // R = 1 danger line
+    ctxS.strokeStyle = "#b42318"; ctxS.setLineDash([4, 3]);
+    ctxS.beginPath(); ctxS.moveTo(x0, fy(1.0)); ctxS.lineTo(x1, fy(1.0)); ctxS.stroke();
+
+    // Active stiffness marker
+    ctxS.strokeStyle = "#087e83"; ctxS.lineWidth = 1.5; ctxS.setLineDash([3, 3]);
+    ctxS.beginPath(); ctxS.moveTo(fx(sActive), y0); ctxS.lineTo(fx(sActive), y1); ctxS.stroke();
+    ctxS.setLineDash([]);
+
+    const plotCurve = (fn, col, lw, dash = []) => {
+      ctxS.strokeStyle = col; ctxS.lineWidth = lw; ctxS.setLineDash(dash);
+      ctxS.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const s = (maxS * i) / 120;
+        const x = fx(s), y = fy(fn(s));
+        i ? ctxS.lineTo(x, y) : ctxS.moveTo(x, y);
+      }
+      ctxS.stroke();
+      ctxS.setLineDash([]);
+    };
+
+    plotCurve(s => Math.abs((1 - 0.5 * s) / (1 + 0.5 * s)), "#b65324", 2.5);
+    plotCurve(s => 1 / (1 + s), "#4d5e91", 2.1, [5, 4]);
+    plotCurve(s => bdf2Radius(s), "#087e83", 2.9);
+
+    ctxS.font = "700 9.5px sans-serif";
+    ctxS.fillStyle = "#b65324"; ctxS.fillText("FixedTrap → 1.0 (rings!)", x1 - 125, fy(0.95));
+    ctxS.fillStyle = "#087e83"; ctxS.fillText("Gear/BDF2 → 0 (L-stable)", x1 - 135, fy(0.32));
+    ctxS.fillStyle = "#4d5e91"; ctxS.fillText("Euler → 0", x1 - 65, fy(0.08));
+    ctxS.fillStyle = "#425d72"; ctxS.textAlign = "center";
+    ctxS.fillText(`Stiffness Ratio s = Δt / τ (0 to ${maxS.toFixed(0)})`, (x0 + x1) / 2, H - 8);
+    ctxS.textAlign = "left";
+  }
+
+  function drawStiffResponse(s, rTrap, rEuler) {
+    const W = cvResp.width, H = cvResp.height;
+    ctxR.clearRect(0, 0, W, H);
+    const x0 = 46, x1 = W - 16, y0 = 16, y1 = H - 30;
+    const N = 12;
+    const fx = n => x0 + (n / N) * (x1 - x0);
+    const fy = y => y1 - ((y + 1.05) / 2.2) * (y1 - y0);
+
+    // Negative ringing zone
+    ctxR.fillStyle = "#fff4e5";
+    ctxR.fillRect(x0, fy(0), x1 - x0, y1 - fy(0));
+
+    ctxR.strokeStyle = "#dce6ec"; ctxR.lineWidth = 1;
+    [-1.0, -0.5, 0, 0.5, 1.0].forEach(yv => {
+      const y = fy(yv);
+      ctxR.beginPath(); ctxR.moveTo(x0, y); ctxR.lineTo(x1, y); ctxR.stroke();
+      ctxR.fillStyle = "#425d72"; ctxR.font = "10px sans-serif"; ctxR.textAlign = "right";
+      ctxR.fillText(yv.toFixed(1), x0 - 6, y + 3);
+    });
+    ctxR.strokeStyle = "#425d72"; ctxR.beginPath(); ctxR.moveTo(x0, fy(0)); ctxR.lineTo(x1, fy(0)); ctxR.stroke();
+
+    // Exact
+    ctxR.strokeStyle = "#17324d"; ctxR.lineWidth = 1.8; ctxR.setLineDash([3, 3]);
+    ctxR.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const n = (N * i) / 150;
+      const y = Math.exp(-s * n);
+      i ? ctxR.lineTo(fx(n), fy(y)) : ctxR.moveTo(fx(n), fy(y));
+    }
+    ctxR.stroke();
+
+    // Trap, Euler, BDF2
+    const trap = [1.0], euler = [1.0], bdf = [1.0, rEuler];
+    for (let n = 1; n <= N; n++) {
+      trap.push(trap[n - 1] * rTrap);
+      euler.push(euler[n - 1] * rEuler);
+      if (n >= 2) bdf.push((4 * bdf[n - 1] - bdf[n - 2]) / (3 + 2 * s));
+    }
+
+    const drawPts = (arr, col, lw, dash = [], dots = false) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = lw; ctxR.setLineDash(dash);
+      ctxR.beginPath();
+      arr.forEach((v, i) => i ? ctxR.lineTo(fx(i), fy(v)) : ctxR.moveTo(fx(i), fy(v)));
+      ctxR.stroke(); ctxR.setLineDash([]);
+      if (dots) {
+        ctxR.fillStyle = col;
+        arr.forEach((v, i) => { ctxR.beginPath(); ctxR.arc(fx(i), fy(v), 3.6, 0, 2 * Math.PI); ctxR.fill(); });
+      }
+    };
+    drawPts(trap, "#b65324", 2.4, [], true);
+    drawPts(euler, "#4d5e91", 2.2, [6, 4]);
+    drawPts(bdf, "#087e83", 3.0, [], true);
+
+    ctxR.fillStyle = "#b65324"; ctxR.font = "700 10.5px sans-serif"; ctxR.textAlign = "left";
+    ctxR.fillText("Unphysical Negative Oscillation Zone (Trap Ringing!)", x0 + 10, y1 - 10);
+    ctxR.fillStyle = "#425d72"; ctxR.textAlign = "center";
+    ctxR.fillText("Audio Step Index n = 0 .. 12", (x0 + x1) / 2, H - 8);
+    ctxR.textAlign = "left";
+  }
+
+  function drawAudioResponse(rlc) {
+    const W = cvResp.width, H = cvResp.height;
+    ctxR.clearRect(0, 0, W, H);
+    const x0 = 46, x1 = W - 16, y0 = 16, y1 = H - 30;
+    const fx = t => x0 + (t / 1.0) * (x1 - x0);
+    const fy = v => y1 - (v / 1.95) * (y1 - y0);
+
+    ctxR.strokeStyle = "#dce6ec"; ctxR.lineWidth = 1;
+    [0, 0.5, 1.0, 1.5].forEach(v => {
+      const y = fy(v);
+      ctxR.beginPath(); ctxR.moveTo(x0, y); ctxR.lineTo(x1, y); ctxR.stroke();
+      ctxR.fillStyle = "#425d72"; ctxR.font = "10px sans-serif"; ctxR.textAlign = "right";
+      ctxR.fillText(`${v.toFixed(1)}V`, x0 - 6, y + 3);
+    });
+
+    const drawXy = (pts, col, lw, dash = []) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = lw; ctxR.setLineDash(dash);
+      ctxR.beginPath();
+      pts.forEach(([t, v], i) => i ? ctxR.lineTo(fx(t), fy(v)) : ctxR.moveTo(fx(t), fy(v)));
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    drawXy(rlc.exact, "#17324d", 2.0, [3, 3]);
+    drawXy(rlc.euler, "#4d5e91", 2.3, [6, 4]);
+    drawXy(rlc.trap, "#b65324", 2.3);
+    drawXy(rlc.bdf, "#087e83", 2.9);
+
+    ctxR.fillStyle = "#425d72"; ctxR.font = "600 10.5px sans-serif"; ctxR.textAlign = "center";
+    ctxR.fillText("Time (0.0 to 1.0 ms)  ·  Dotted = Exact · Orange = Trap · Teal = Gear/BDF2 · Indigo = Euler", (x0 + x1) / 2, H - 8);
+    ctxR.textAlign = "left";
+  }
+
+  let audioCtx = null;
+  document.getElementById("btnHear").addEventListener("click", () => {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const sr = audioCtx.sampleRate, seg = Math.floor(sr * 0.55), gap = Math.floor(sr * 0.12);
+      const buf = audioCtx.createBuffer(1, seg * 3 + gap * 2, sr);
+      const d = buf.getChannelData(0);
+      const f0 = state.freqKhz * 1000 * 0.55; // audible chime harmonic
+      const decays = [6.0, 7.2, 22.0]; // Trap (crisp), BDF2 (nearly identical), Euler (dead/damped)
+      decays.forEach((dec, idx) => {
+        const off = idx * (seg + gap);
+        for (let i = 0; i < seg; i++) {
+          const t = i / sr;
+          d[off + i] = Math.sin(2 * Math.PI * f0 * t) * Math.exp(-dec * t) * 0.35;
+        }
+      });
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf; src.connect(audioCtx.destination); src.start();
+      document.getElementById("hearMsg").textContent = "Playing: 1) FixedTrap (ringing) → 2) Gear/BDF2 (crisp) → 3) FixedEuler (dull!)";
+    } catch {
+      document.getElementById("hearMsg").textContent = "Audio blocked by browser policy";
+    }
+  });
+
+  function syncUi() {
+    document.getElementById("sStiff").value = state.stiff;
+    document.getElementById("vStiff").textContent = `${state.stiff.toFixed(1)}×`;
+    document.getElementById("sFreq").value = state.freqKhz;
+    document.getElementById("vFreq").textContent = `${state.freqKhz.toFixed(1)} kHz`;
+    document.getElementById("btnModeStiff").classList.toggle("active", state.mode === "stiff");
+    document.getElementById("btnModeAudio").classList.toggle("active", state.mode === "audio");
+    document.querySelectorAll("[data-fs]").forEach(b => b.classList.toggle("active", +b.dataset.fs === state.fs));
+    render();
+  }
+
+  document.getElementById("sStiff").addEventListener("input", e => { state.stiff = +e.target.value; syncUi(); });
+  document.getElementById("sFreq").addEventListener("input", e => { state.freqKhz = +e.target.value; syncUi(); });
+  document.getElementById("btnModeStiff").addEventListener("click", () => { state.mode = "stiff"; syncUi(); });
+  document.getElementById("btnModeAudio").addEventListener("click", () => { state.mode = "audio"; syncUi(); });
+  document.querySelectorAll("[data-fs]").forEach(b => b.addEventListener("click", () => { state.fs = +b.dataset.fs; syncUi(); }));
+
+  const stories = {
+    stiff: { mode: "stiff", stiff: 12.0, freqKhz: 5.0, fs: 48000,
+      note: "<strong>Story 1 — Trapezoidal Ringing on Stiff Switches:</strong> At <code>Δt / τ = 12</code>, <code>FixedTrap</code> bounces <code>+1 → −0.71 → +0.51 → −0.36</code> because <code>R(−12) = −0.714</code>. Both <strong>Gear / BDF2</strong> and <strong>FixedEuler</strong> vanish straight to <code>0 V</code>!" },
+    audio: { mode: "audio", stiff: 12.0, freqKhz: 5.0, fs: 48000,
+      note: "<strong>Story 2 — Why We Don't Just Use Euler Everywhere:</strong> Switch to the <code>5 kHz</code> audio resonator @ <code>48 kHz</code>! 1st-order <strong>FixedEuler</strong> crushes over half the resonance peak (dulling cymbal shimmer & amp sparkle!), while 2nd-order <strong>Gear / BDF2</strong> keeps crisp analog treble AND stays L-stable!" },
+    extreme: { mode: "stiff", stiff: 50.0, freqKhz: 5.0, fs: 48000,
+      note: "<strong>Story 3 — A-Stable ≠ L-Stable!</strong> At <code>Δt / τ = 50</code>, <code>FixedTrap</code> stays bounded (<code>|R| = 0.923 &lt; 1</code>, so technically A-stable!), yet rings for dozens of samples! <strong>Gear / BDF2</strong> drops to <code>|r| = 0.098</code> — true <strong>L-stability</strong>!" },
+    oversample: { mode: "audio", stiff: 3.0, freqKhz: 7.0, fs: 192000,
+      note: "<strong>Story 4 — 4× Ultra Oversampling (192 kHz):</strong> Shrinking <code>Δt</code> by <code>4×</code> (<code>5.21 µs</code>) cuts stiffness <code>4×</code> and pushes both <code>FixedTrap</code> and <code>Gear / BDF2</code> directly on top of continuous analog — running at just <code>36.7%</code> CPU in <code>TubeAudioStudio</code>!" },
+  };
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = stories[btn.dataset.story];
+      Object.assign(state, { mode: s.mode, stiff: s.stiff, freqKhz: s.freqKhz, fs: s.fs });
+      document.getElementById("storyNote").innerHTML = s.note;
+      syncUi();
+    });
+  });
+
+  syncUi();
+})();
+</script>
+</body>
+</html>

@@ -61,9 +61,13 @@ public sealed class RealtimeTubeProcessor
     private volatile float inGainTarget = 1f;
     private volatile float outGainTarget = 0.7079f; // -3 dB
     private volatile float wetTarget = 1f;
+    private volatile float reverbMixTarget;
     private float inGain = 1f;
     private float outGain = 0.7079f;
     private float wet = 1f;
+    private float reverbMix;
+    private StudioRoomReverb? reverb;
+    private int reverbSampleRate;
 
     private double inPeakAccum;
     private double outPeakAccum;
@@ -94,6 +98,11 @@ public sealed class RealtimeTubeProcessor
     public bool Bypass
     {
         set => wetTarget = value ? 0f : 1f;
+    }
+
+    public float ReverbMixPercent
+    {
+        set => reverbMixTarget = Math.Clamp(value / 100f, 0f, 0.65f);
     }
 
     /// <summary>Queues a new Fast Koren+FIR SPICE profile. Heavy allocation happens on the caller's thread.</summary>
@@ -127,7 +136,7 @@ public sealed class RealtimeTubeProcessor
     public bool TryQueueLiveTranSettings(StudioSettings settings)
     {
         var session = CurrentTranSession;
-        if (ActiveMode == LiveDspMode.FastKorenFir || session == null || session.Voice != settings.Voice)
+        if (ActiveMode == LiveDspMode.FastKorenFir || session == null || !session.CanHotMutate(settings))
         {
             return false;
         }
@@ -167,6 +176,8 @@ public sealed class RealtimeTubeProcessor
         inGain = inGainTarget;
         outGain = outGainTarget;
         wet = wetTarget;
+        reverbMix = reverbMixTarget;
+        reverb?.Reset();
         Interlocked.Exchange(ref inPeakAccum, 0.0);
         Interlocked.Exchange(ref outPeakAccum, 0.0);
     }
@@ -188,8 +199,15 @@ public sealed class RealtimeTubeProcessor
         }
 
         int n = Math.Min(input.Length, output.Length);
-        float smooth = 1f - MathF.Exp(-1f / (0.004f * Math.Max(8000, active?.SampleRate ?? 48000)));
-        float tIn = inGainTarget, tOut = outGainTarget, tWet = wetTarget;
+        int sr = Math.Max(8000, active?.SampleRate ?? 48000);
+        if (reverb == null || reverbSampleRate != sr)
+        {
+            reverb = new StudioRoomReverb(sr);
+            reverbSampleRate = sr;
+        }
+
+        float smooth = 1f - MathF.Exp(-1f / (0.004f * sr));
+        float tIn = inGainTarget, tOut = outGainTarget, tWet = wetTarget, tRev = reverbMixTarget;
         float peakIn = 0f, peakOut = 0f;
 
         for (int i = 0; i < n; i++)
@@ -197,6 +215,7 @@ public sealed class RealtimeTubeProcessor
             inGain += (tIn - inGain) * smooth;
             outGain += (tOut - outGain) * smooth;
             wet += (tWet - wet) * smooth;
+            reverbMix += (tRev - reverbMix) * smooth;
 
             float x = input[i] * inGain;
             rawHistory[rawPos] = x;
@@ -217,6 +236,11 @@ public sealed class RealtimeTubeProcessor
                         active = fadingTo;
                         fadingTo = null;
                     }
+                }
+
+                if (reverbMix > 0.0005f)
+                {
+                    tube = reverb.ProcessSample(tube, reverbMix);
                 }
             }
 

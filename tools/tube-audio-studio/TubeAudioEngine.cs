@@ -16,10 +16,19 @@ public enum TubeVoiceKind
     TweedChamp6V6,
     VoxAc30El84Chime,
     Blackface6L6Clean,
+    HighGainSloMetal,
+    TweedBassman5F6A,
+    BritishJtm45El34,
+    DumbleOverdriveSpecial,
+    StarvedPlateTubeFuzz,
+    AmpegSvtBassTube,
     Ecc83CleanPreamp,
     Ecc82StudioConsole,
+    PultecTubeProgramEq,
+    Octal6Sn7MicPreamp,
     Ecc88SrppHeadphone,
     Triode300BSet,
+    TriodeEl84SingleEndedHifi,
     PentodeEl34PushPull,
     Kt88UltralinearHifi,
     Ecc83RiaaPhono,
@@ -29,9 +38,25 @@ public enum InputSignalKind
 {
     RockProgression,
     BluesRiffGroove,
+    MetalPalmMuteRiff,
+    FunkSlapBass,
+    JazzChordMelody,
     HifiAcousticArpeggio,
+    StudioDrumBus,
+    AnalogSynthPad,
+    DynamicPickSweep,
     Pure440HzTone,
     CustomWavFile,
+}
+
+public enum SpeakerCabVoicing
+{
+    BypassFlat = 0,
+    Combo1x8Tweed = 1,
+    Open2x12British = 2,
+    Closed4x12Rock = 3,
+    Modern4x12Metal = 4,
+    Bass4x10Cab = 5,
 }
 
 public enum SimulationEngineMode
@@ -53,7 +78,16 @@ public sealed record StudioSettings(
     bool CabFilterEnabled,
     bool CathodeBypassEnabled,
     double DurationSeconds,
-    int SampleRateHz);
+    int SampleRateHz,
+    double VariacPercent = 100.0,
+    double PresencePercent = 50.0,
+    bool BrightCapEnabled = false,
+    SpeakerCabVoicing CabVoicing = SpeakerCabVoicing.Closed4x12Rock,
+    double ReverbMixPercent = 0.0)
+{
+    /// <summary>Effective speaker cabinet voicing, honoring legacy CabFilterEnabled=false as BypassFlat.</summary>
+    public SpeakerCabVoicing EffectiveCabVoicing => !CabFilterEnabled ? SpeakerCabVoicing.BypassFlat : CabVoicing;
+}
 
 public sealed record HarmonicBar(int Number, double Percent);
 
@@ -242,6 +276,12 @@ public static class TubeAudioEngine
         ct.ThrowIfCancellationRequested();
         progress?.Report(0.92);
 
+        // Optional lush studio room / vintage spring reverb tail (0% = untouched pure SPICE output)
+        if (settings.ReverbMixPercent > 0.1)
+        {
+            StudioRoomReverb.ApplyInPlace(tubeFloat, sampleRate, settings.ReverbMixPercent);
+        }
+
         // 4. Compute true stats (skipping first 5 ms) + compact 1200-bin full-song envelope + stream 3 WAVs!
         int startIdx = Math.Min(totalFrames - 1, (int)(0.005 * sampleRate));
         ComputeStats(dryFloat, startIdx, out double dryPeak, out double dryRms);
@@ -352,15 +392,69 @@ public static class TubeAudioEngine
         TubeVoiceKind.TweedChamp6V6 => ("6V6GT SE", 12.0),
         TubeVoiceKind.VoxAc30El84Chime => ("EL84 Class A", 12.0),
         TubeVoiceKind.Blackface6L6Clean => ("6L6GC (each)", 30.0),
+        TubeVoiceKind.HighGainSloMetal => ("ECC83 (4-Stg SLO)", 1.2),
+        TubeVoiceKind.TweedBassman5F6A => ("6L6GC Tweed PP", 30.0),
+        TubeVoiceKind.BritishJtm45El34 => ("EL34 Plexi 50W", 25.0),
+        TubeVoiceKind.DumbleOverdriveSpecial => ("6L6GC Boutique SE", 30.0),
+        TubeVoiceKind.StarvedPlateTubeFuzz => ("ECC83 Starved 42V", 1.2),
+        TubeVoiceKind.AmpegSvtBassTube => ("KT88/6550 Bass", 42.0),
         TubeVoiceKind.Ecc83CleanPreamp => ("ECC83", 1.2),
         TubeVoiceKind.Ecc82StudioConsole => ("ECC82 Console", 2.75),
+        TubeVoiceKind.PultecTubeProgramEq => ("6SN7GT Pultec", 5.0),
+        TubeVoiceKind.Octal6Sn7MicPreamp => ("12BH7A Broadcast", 3.5),
         TubeVoiceKind.Ecc88SrppHeadphone => ("ECC88 SRPP", 1.8),
         TubeVoiceKind.Triode300BSet => ("300B SET", 40.0),
+        TubeVoiceKind.TriodeEl84SingleEndedHifi => ("EL84 Triode SET", 12.0),
         TubeVoiceKind.PentodeEl34PushPull => ("EL34 (each)", 25.0),
         TubeVoiceKind.Kt88UltralinearHifi => ("KT88 UL (each)", 42.0),
         TubeVoiceKind.Ecc83RiaaPhono => ("ECC83 Phono", 1.2),
         _ => ("ECC83", 1.2),
     };
+
+    public static string GetCabVoicingDisplayName(SpeakerCabVoicing cab) => cab switch
+    {
+        SpeakerCabVoicing.BypassFlat => "Bypass (Direct / HiFi Flat)",
+        SpeakerCabVoicing.Combo1x8Tweed => "1×8\" Vintage Tweed Combo (3.4 kHz)",
+        SpeakerCabVoicing.Open2x12British => "2×12\" British Open-Back (2.9 kHz Chime)",
+        SpeakerCabVoicing.Closed4x12Rock => "4×12\" Classic Rock Cab (4.5 kHz)",
+        SpeakerCabVoicing.Modern4x12Metal => "4×12\" Modern Metal Tight (3.4 kHz Bite)",
+        SpeakerCabVoicing.Bass4x10Cab => "4×10\" Deep Bass Rig (2.2 kHz)",
+        _ => "4×12\" Classic Rock Cab",
+    };
+
+    public static string GetCabVoicingShortTag(SpeakerCabVoicing cab) => cab switch
+    {
+        SpeakerCabVoicing.BypassFlat => "Direct Flat",
+        SpeakerCabVoicing.Combo1x8Tweed => "1×8\" Tweed",
+        SpeakerCabVoicing.Open2x12British => "2×12\" Brit",
+        SpeakerCabVoicing.Closed4x12Rock => "4×12\" Rock",
+        SpeakerCabVoicing.Modern4x12Metal => "4×12\" Metal",
+        SpeakerCabVoicing.Bass4x10Cab => "4×10\" Bass",
+        _ => "Cab",
+    };
+
+    /// <summary>Computes the passive Presence shelf resistors (dead flat at 50%, ±6 dB range around 2.3 kHz).</summary>
+    internal static void ComputePresenceResistors(double presencePercent, out double rHi, out double rLo)
+    {
+        double p = Math.Clamp(presencePercent, 0.0, 100.0);
+        if (Math.Abs(p - 50.0) < 0.5)
+        {
+            rHi = 2e6;
+            rLo = 2e6;
+        }
+        else if (p > 50.0)
+        {
+            double u = (p - 50.0) / 50.0;
+            rHi = Math.Clamp(47e3 * (1.0 - u) / Math.Max(0.03, u), 1.5e3, 2e6);
+            rLo = 2e6;
+        }
+        else
+        {
+            double d = (50.0 - p) / 50.0;
+            rHi = 2e6;
+            rLo = Math.Clamp(47e3 * (1.0 - d) / Math.Max(0.03, d), 1.5e3, 2e6);
+        }
+    }
 
     /// <summary>
     /// Solves the live circuit in SpiceSharpParser (.OP bias, .AC response, .DC Koren transfer sweep)
@@ -502,10 +596,19 @@ public static class TubeAudioEngine
         TubeVoiceKind.TweedChamp6V6 => "5F1 Tweed Champ SE Combo (ECC83 → 6V6GT)",
         TubeVoiceKind.VoxAc30El84Chime => "British Class A EL84 Top-Boost Chime",
         TubeVoiceKind.Blackface6L6Clean => "American Blackface 6L6GC Clean / Blues PP",
+        TubeVoiceKind.HighGainSloMetal => "SLO 4-Stage Cascaded ECC83 High-Gain Metal",
+        TubeVoiceKind.TweedBassman5F6A => "5F6-A Tweed Bassman (ECC83 → 12BH7A → 6L6GC PP)",
+        TubeVoiceKind.BritishJtm45El34 => "JTM45 / Plexi 50W Full Power Head (EL34 PP)",
+        TubeVoiceKind.DumbleOverdriveSpecial => "Boutique Pre-EQ Fusion Lead (Snubbed OD → 6L6GC)",
+        TubeVoiceKind.StarvedPlateTubeFuzz => "42V Starved-Plate Dual-ECC83 Tube Fuzz",
+        TubeVoiceKind.AmpegSvtBassTube => "SVT All-Tube Bass Rig (KT88/6550 PP + Mid EQ)",
         TubeVoiceKind.Ecc83CleanPreamp => "ECC83 Clean Studio Preamp (CK Switch)",
         TubeVoiceKind.Ecc82StudioConsole => "ECC82 (12AU7) Studio Console Warmer (Baxandall EQ)",
+        TubeVoiceKind.PultecTubeProgramEq => "Pultec Passive LC Program EQ + 6SN7GT Makeup",
+        TubeVoiceKind.Octal6Sn7MicPreamp => "1950s Broadcast Mic Preamp (6SN7GT → 12BH7A)",
         TubeVoiceKind.Ecc88SrppHeadphone => "ECC88 (6DJ8) SRPP Totem-Pole Headphone OTL",
         TubeVoiceKind.Triode300BSet => "300B Single-Ended Triode HiFi (Warm H2)",
+        TubeVoiceKind.TriodeEl84SingleEndedHifi => "Triode-Strapped EL84 Micro-SET HiFi (ECC81 → EL84)",
         TubeVoiceKind.PentodeEl34PushPull => "EL34 Balanced Push-Pull HiFi (H2 Cancelled)",
         TubeVoiceKind.Kt88UltralinearHifi => "KT88 43% Ultra-Linear HiFi (6SN7GT → KT88 PP)",
         TubeVoiceKind.Ecc83RiaaPhono => "Dual-ECC83 Passive RIAA Vinyl Phono",
@@ -588,6 +691,7 @@ public static class TubeAudioEngine
         ct.ThrowIfCancellationRequested();
         double driveV = Math.Max(0.002, s.DriveMv / 1000.0);
         double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.06, 0.95);
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
 
         // Compute effective peak grid swing into the saturating Koren tube stage
         double maxGridSwing;
@@ -595,60 +699,198 @@ public static class TubeAudioEngine
         switch (s.Voice)
         {
             case TubeVoiceKind.Ecc83GuitarCrunch:
-                // Stage 1 gain (~55x) * Gain pot * driveV into Stage 2 ECC83 with 68k grid stopper!
                 maxGridSwing = Math.Clamp(driveV * 55.0 * gainAlpha * 1.45, 0.15, 16.0);
                 dcNetlist = $@"DC Koren ECC83 Overdrive Curve
 .INCLUDE ""{libPath}""
-VB b 0 280
+VB b 0 {Fmt(280.0 * vScale)}
 VIN drv 0 0
 RSTOP drv g 68k
 RP b p 100k
-VK k 0 1.46
+VK k 0 {Fmt(1.46 * vScale)}
 X1 p g k ECC83
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
+            case TubeVoiceKind.HighGainSloMetal:
+                // 4-stage cascaded SLO cold-clipper transfer curve (asymmetric 39k cathode cold clipping!)
+                maxGridSwing = Math.Clamp(driveV * 140.0 * gainAlpha * 1.6, 0.6, 36.0);
+                dcNetlist = $@"DC Koren SLO Cold-Clipper Metal Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(300.0 * vScale)}
+VIN drv 0 0
+RSTOP drv g 68k
+RP b p 100k
+RK k 0 39k
+X1 p g k ECC83
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.TweedBassman5F6A:
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 95.0 : 58.0) * gainAlpha * 1.45, 2.5, 48.0);
+                dcNetlist = $@"DC Koren 5F6A Tweed Bassman 6L6GC PP Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(410.0 * vScale)}
+VS s 0 {Fmt(370.0 * vScale)}
+VIN d 0 0
+EA g1a 0 VALUE={{{Fmt(-32.5 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-32.5 * vScale)} - V(d)}}
+RL1 b pa 2.2k
+RL2 b pb 2.2k
+X1 pa s g1a 0 6L6GC
+X2 pb s g1b 0 6L6GC
+EDIF p 0 pa pb 0.5
+RLOAD p 0 100k
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.BritishJtm45El34:
+                maxGridSwing = Math.Clamp(driveV * 95.0 * gainAlpha * 1.5, 2.0, 42.0);
+                dcNetlist = $@"DC Koren JTM45 EL34 Push-Pull Roar Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(390.0 * vScale)}
+VS s 0 {Fmt(310.0 * vScale)}
+VIN d 0 0
+EA g1a 0 VALUE={{{Fmt(-19.5 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-19.5 * vScale)} - V(d)}}
+RL1 b pa 2.0k
+RL2 b pb 2.0k
+X1 pa s g1a 0 EL34
+X2 pb s g1b 0 EL34
+EDIF p 0 pa pb 0.5
+RLOAD p 0 100k
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.DumbleOverdriveSpecial:
+                maxGridSwing = Math.Clamp(driveV * 78.0 * gainAlpha * 1.5, 0.4, 22.0);
+                dcNetlist = $@"DC Koren Dumble Smooth OD Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(290.0 * vScale)}
+VIN drv 0 0
+RSTOP drv g 22k
+RP b p 100k
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(1.48 * vScale)}" : "RK k 0 1.5k")}
+X1 p g k ECC83
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.StarvedPlateTubeFuzz:
+                // Authentic 42 V starved-plate ECC83 fuzz clipping!
+                maxGridSwing = Math.Clamp(driveV * 16.0 * gainAlpha * 1.8, 0.25, 8.5);
+                dcNetlist = $@"DC Koren Starved-Plate 42V Fuzz Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(42.0 * vScale)}
+VIN drv 0 0
+RSTOP drv g 100k
+RP b p 100k
+RK k 0 820
+X1 p g k ECC83
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.AmpegSvtBassTube:
+                maxGridSwing = Math.Clamp(driveV * 95.0 * gainAlpha * 1.4, 2.5, 55.0);
+                dcNetlist = $@"DC Koren SVT KT88 Bass Push-Pull Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(430.0 * vScale)}
+VS s 0 {Fmt(360.0 * vScale)}
+VIN d 0 0
+EA g1a 0 VALUE={{{Fmt(-39.0 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-39.0 * vScale)} - V(d)}}
+RL1 b pa 2.2k
+RL2 b pb 2.2k
+X1 pa s g1a 0 KT88
+X2 pb s g1b 0 KT88
+EDIF p 0 pa pb 0.5
+RLOAD p 0 100k
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.PultecTubeProgramEq:
+                maxGridSwing = Math.Clamp(driveV * 14.0 * gainAlpha * 1.35, 0.3, 8.0);
+                dcNetlist = $@"DC Koren Pultec 6SN7GT Makeup Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(280.0 * vScale)}
+VIN drv 0 0
+RSTOP drv g 10k
+RP b p 47k
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(4.8 * vScale)}" : "RK k 0 1.2k")}
+X1 p g k 6SN7GT
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.Octal6Sn7MicPreamp:
+                maxGridSwing = Math.Clamp(driveV * 24.0 * gainAlpha * 1.4, 0.4, 11.0);
+                dcNetlist = $@"DC Koren 6SN7GT Broadcast Preamp Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(300.0 * vScale)}
+VIN drv 0 0
+RSTOP drv g 10k
+RP b p 47k
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(5.2 * vScale)}" : "RK k 0 1.2k")}
+X1 p g k 6SN7GT
+.DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
+            case TubeVoiceKind.TriodeEl84SingleEndedHifi:
+                maxGridSwing = Math.Clamp(driveV * 28.0 * gainAlpha * 1.4, 0.8, 12.0);
+                dcNetlist = $@"DC Koren Triode-Strapped EL84 SET Curve
+.INCLUDE ""{libPath}""
+VB b 0 {Fmt(275.0 * vScale)}
+VIN g 0 {Fmt(-6.8 * vScale)}
+RL b p 3.5k
+RG2S p g2 100
+X1 p g2 g 0 EL84
+.DC VIN {Fmt((-6.8 * vScale) - maxGridSwing)} {Fmt((-6.8 * vScale) + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.END";
+                break;
+
             case TubeVoiceKind.TweedChamp6V6:
-                // Single-ended 6V6GT power-tube breakup driven by ECC83 preamp!
                 maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 62.0 : 34.0) * gainAlpha * 1.4, 2.0, 28.0);
                 dcNetlist = $@"DC Koren 6V6GT Tweed Champ Curve
 .INCLUDE ""{libPath}""
-VB b 0 315
-VS s 0 270
-VIN drv 0 -17.5
+VB b 0 {Fmt(315.0 * vScale)}
+VS s 0 {Fmt(270.0 * vScale)}
+VIN drv 0 {Fmt(-17.5 * vScale)}
 RSTOP drv g 47k
 RL b p 5k
 X1 p s g 0 6V6GT
-.DC VIN {Fmt(-17.5 - maxGridSwing)} {Fmt(-17.5 + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.DC VIN {Fmt((-17.5 * vScale) - maxGridSwing)} {Fmt((-17.5 * vScale) + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
             case TubeVoiceKind.VoxAc30El84Chime:
-                // Single-ended Class A EL84 chime & compression!
                 maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 38.0 : 22.0) * gainAlpha * 1.4, 1.0, 14.0);
                 dcNetlist = $@"DC Koren EL84 Class A Chime Curve
 .INCLUDE ""{libPath}""
-VB b 0 285
-VS s 0 245
-VIN drv 0 -7.6
+VB b 0 {Fmt(285.0 * vScale)}
+VS s 0 {Fmt(245.0 * vScale)}
+VIN drv 0 {Fmt(-7.6 * vScale)}
 RSTOP drv g 22k
 RL b p 5.2k
 X1 p s g 0 EL84
-.DC VIN {Fmt(-7.6 - maxGridSwing)} {Fmt(-7.6 + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.DC VIN {Fmt((-7.6 * vScale) - maxGridSwing)} {Fmt((-7.6 * vScale) + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
             case TubeVoiceKind.Blackface6L6Clean:
-                // High-headroom matched 6L6GC Push-Pull beam tetrode stage!
                 maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 80.0 : 48.0) * gainAlpha * 1.3, 2.0, 42.0);
                 dcNetlist = $@"DC Koren 6L6GC Push-Pull Curve
 .INCLUDE ""{libPath}""
-VB b 0 410
-VS s 0 370
+VB b 0 {Fmt(410.0 * vScale)}
+VS s 0 {Fmt(370.0 * vScale)}
 VIN d 0 0
-EA g1a 0 VALUE={{-32.5 + V(d)}}
-EB g1b 0 VALUE={{-32.5 - V(d)}}
+EA g1a 0 VALUE={{{Fmt(-32.5 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-32.5 * vScale)} - V(d)}}
 RL1 b pa 2.2k
 RL2 b pb 2.2k
 X1 pa s g1a 0 6L6GC
@@ -660,26 +902,24 @@ RLOAD p 0 100k
                 break;
 
             case TubeVoiceKind.Ecc82StudioConsole:
-                // Warm low-mu ECC82 (12AU7) console saturation curve!
                 maxGridSwing = Math.Clamp(driveV * 18.0 * gainAlpha * 1.4, 0.4, 9.0);
                 dcNetlist = $@"DC Koren ECC82 Studio Console Curve
 .INCLUDE ""{libPath}""
-VB b 0 260
+VB b 0 {Fmt(260.0 * vScale)}
 VIN drv 0 0
 RSTOP drv g 10k
 RP b p 22k
-{(s.CathodeBypassEnabled ? "VK k 0 4.9" : "RK k 0 820")}
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(4.9 * vScale)}" : "RK k 0 820")}
 X1 p g k ECC82
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
             case TubeVoiceKind.Ecc88SrppHeadphone:
-                // Liquid ECC88 (6DJ8) SRPP Totem-Pole Class A curve!
                 maxGridSwing = Math.Clamp(driveV * 10.0 * gainAlpha * 1.4, 0.2, 4.2);
                 dcNetlist = $@"DC Koren ECC88 SRPP Headphone Curve
 .INCLUDE ""{libPath}""
-VB b 0 200
+VB b 0 {Fmt(200.0 * vScale)}
 VIN g 0 0
 RK1 k1 0 220
 X1 p1 g k1 ECC88
@@ -690,14 +930,13 @@ X2 b p1 p ECC88
                 break;
 
             case TubeVoiceKind.Kt88UltralinearHifi:
-                // 43% Ultra-Linear KT88 Push-Pull curve (triode-like linearity + pentode authority!)
                 maxGridSwing = Math.Clamp(driveV * 110.0 * gainAlpha * 1.35, 3.0, 52.0);
                 dcNetlist = $@"DC Koren KT88 Ultra-Linear Curve
 .INCLUDE ""{libPath}""
-VB b 0 430
+VB b 0 {Fmt(430.0 * vScale)}
 VIN d 0 0
-EA g1a 0 VALUE={{-46.5 + V(d)}}
-EB g1b 0 VALUE={{-46.5 - V(d)}}
+EA g1a 0 VALUE={{{Fmt(-46.5 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-46.5 * vScale)} - V(d)}}
 RL1 b pa 2.2k
 RL2 b pb 2.2k
 EULA g2a b pa b 0.43
@@ -714,11 +953,11 @@ RLOAD p 0 100k
                 maxGridSwing = Math.Clamp(driveV * gainAlpha * 1.4, 0.05, 4.0);
                 dcNetlist = $@"DC Koren ECC83 Clean Curve
 .INCLUDE ""{libPath}""
-VB b 0 250
+VB b 0 {Fmt(250.0 * vScale)}
 VIN drv 0 0
 RSTOP drv g 10k
 RP b p 100k
-{(s.CathodeBypassEnabled ? "VK k 0 1.32" : "RK k 0 1.5k")}
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(1.32 * vScale)}" : "RK k 0 1.5k")}
 X1 p g k ECC83
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
@@ -728,11 +967,11 @@ X1 p g k ECC83
                 maxGridSwing = Math.Clamp(driveV * 180.0 * gainAlpha * 1.4, 2.0, 85.0);
                 dcNetlist = $@"DC Koren 300B SET Curve
 .INCLUDE ""{libPath}""
-VB b 0 365
-VIN g 0 -60
+VB b 0 {Fmt(365.0 * vScale)}
+VIN g 0 {Fmt(-60.0 * vScale)}
 RP b p 3.5k
 X1 p g 0 300B
-.DC VIN {Fmt(-60.0 - maxGridSwing)} {Fmt(-60.0 + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
+.DC VIN {Fmt((-60.0 * vScale) - maxGridSwing)} {Fmt((-60.0 * vScale) + maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
@@ -740,11 +979,11 @@ X1 p g 0 300B
                 maxGridSwing = Math.Clamp(driveV * 65.0 * gainAlpha * 1.4, 1.0, 32.0);
                 dcNetlist = $@"DC Koren EL34 Push-Pull Curve
 .INCLUDE ""{libPath}""
-VB b 0 360
-VS s 0 265
+VB b 0 {Fmt(360.0 * vScale)}
+VS s 0 {Fmt(265.0 * vScale)}
 VIN d 0 0
-EA g1a 0 VALUE={{-16.5 + V(d)}}
-EB g1b 0 VALUE={{-16.5 - V(d)}}
+EA g1a 0 VALUE={{{Fmt(-16.5 * vScale)} + V(d)}}
+EB g1b 0 VALUE={{{Fmt(-16.5 * vScale)} - V(d)}}
 RL1 b pa 2k
 RL2 b pb 2k
 X1 pa s g1a 0 EL34
@@ -756,11 +995,10 @@ RLOAD p 0 100k
                 break;
 
             default:
-                // RIAA phono operates ultra-linearly (0.02% THD), minimal gentle ECC83 curve
                 maxGridSwing = Math.Clamp(driveV * 4.0, 0.02, 1.5);
                 dcNetlist = $@"DC Koren ECC83 Phono Curve
 .INCLUDE ""{libPath}""
-VB b 0 270
+VB b 0 {Fmt(270.0 * vScale)}
 VIN g 0 0
 RP b p 100k
 RK k 0 1.5k
@@ -1207,6 +1445,209 @@ X1 p g k ECC83
             return buf;
         }
 
+        if (s.InputKind == InputSignalKind.MetalPalmMuteRiff)
+        {
+            // Drop-D tight palm-muted metal chug + ringing power-chord accents (16th-note 140 BPM groove!)
+            double stepSec = 0.14;
+            (double root, bool openChord)[] pat =
+            {
+                (73.42, false), (73.42, false), (73.42, true),  (73.42, false),
+                (73.42, false), (87.31, true),  (73.42, false), (73.42, false),
+                (73.42, false), (73.42, false), (98.00, true),  (73.42, false),
+                (87.31, false), (82.41, false), (73.42, true),  (73.42, false),
+            };
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int idx = (int)(t / stepSec);
+                double dt = t - (idx * stepSec);
+                var (f1, open) = pat[idx % pat.Length];
+                double f5 = f1 * 1.4983;
+                double f8 = f1 * 2.0;
+                double decay = open ? 5.0 : 22.0;
+                double env = Math.Min(1.0, dt / 0.002) * Math.Exp(-decay * dt);
+                double pick = Math.Exp(-140.0 * dt) * Math.Sin(2 * Math.PI * 1950.0 * dt) * 0.25;
+                double body = (0.48 * Math.Sin(2 * Math.PI * f1 * dt))
+                    + (0.32 * Math.Sin(2 * Math.PI * f5 * dt))
+                    + (0.20 * Math.Sin(2 * Math.PI * f8 * dt))
+                    + (0.14 * Math.Sin(6 * Math.PI * f1 * dt));
+                buf[i] = (float)Math.Clamp(0.78 * ((env * body) + pick), -0.90, 0.90);
+            }
+
+            return buf;
+        }
+
+        if (s.InputKind == InputSignalKind.FunkSlapBass)
+        {
+            // Punchy E-minor fingered + slap/pop bass groove (E1 41.2 Hz foundation + octave pops!)
+            double stepSec = 0.20;
+            (double freq, bool pop)[] line =
+            {
+                (41.20, false), (41.20, false), (82.41, true),  (41.20, false),
+                (49.00, false), (55.00, false), (110.0, true),  (55.00, false),
+                (41.20, false), (41.20, false), (73.42, true),  (65.41, false),
+                (55.00, false), (49.00, false), (98.00, true),  (49.00, false),
+            };
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int idx = (int)(t / stepSec);
+                double dt = t - (idx * stepSec);
+                var (f, pop) = line[idx % line.Length];
+                double env = Math.Min(1.0, dt / 0.003) * Math.Exp(-(pop ? 9.5 : 5.5) * dt);
+                double tone = (0.58 * Math.Sin(2 * Math.PI * f * dt))
+                    + (0.28 * Math.Sin(4 * Math.PI * f * dt))
+                    + ((pop ? 0.24 : 0.10) * Math.Sin(6 * Math.PI * f * dt))
+                    + ((pop ? 0.16 : 0.04) * Math.Sin(10 * Math.PI * f * dt));
+                double snap = pop ? 0.28 * Math.Exp(-120.0 * dt) * Math.Sin(2 * Math.PI * 1450.0 * dt) : 0.0;
+                buf[i] = (float)Math.Clamp(0.76 * ((env * tone) + snap), -0.90, 0.90);
+            }
+
+            return buf;
+        }
+
+        if (s.InputKind == InputSignalKind.JazzChordMelody)
+        {
+            // Lush extended Jazz chord progression: Cmaj7 -> Am7 -> Dm9 -> G13 (warm neck-pickup comping)
+            double[][] chords =
+            {
+                new[] { 130.81, 196.00, 246.94, 329.63 }, // Cmaj7
+                new[] { 110.00, 196.00, 261.63, 329.63 }, // Am7
+                new[] { 146.83, 220.00, 261.63, 329.63 }, // Dm9
+                new[] { 98.00,  185.00, 246.94, 329.63 }, // G13
+            };
+            double stepSec = 0.85;
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int bar = (int)(t / stepSec);
+                double dt = t - (bar * stepSec);
+                var ch = chords[bar % chords.Length];
+                double acc = 0.0;
+                for (int k = 0; k < ch.Length; k++)
+                {
+                    double start = k * 0.018;
+                    if (dt < start) continue;
+                    double nDt = dt - start;
+                    double env = Math.Min(1.0, nDt / 0.012) * Math.Exp(-2.1 * nDt);
+                    acc += 0.26 * env * (Math.Sin(2 * Math.PI * ch[k] * nDt) + (0.12 * Math.Sin(4 * Math.PI * ch[k] * nDt)));
+                }
+
+                buf[i] = (float)Math.Clamp(0.74 * acc, -0.88, 0.88);
+            }
+
+            return buf;
+        }
+
+        if (s.InputKind == InputSignalKind.StudioDrumBus)
+        {
+            // Synthesized Studio Drum Bus (55 Hz Kick punch + Snare crack + crisp 8th Hi-Hat!)
+            double beatSec = 0.25; // 120 BPM 8th-note grid
+            uint rng = 0x12345678u;
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int step = (int)(t / beatSec);
+                double dt = t - (step * beatSec);
+                int slot = step & 7;
+
+                // Deterministic white noise for snare wires & hi-hat
+                rng ^= rng << 13;
+                rng ^= rng >> 17;
+                rng ^= rng << 5;
+                double noise = ((rng & 0xFFFF) / 32768.0) - 1.0;
+
+                double mix = 0.0;
+                // Kick on 0, 3, 4 (deep pitch-swept thump 145 Hz -> 48 Hz)
+                if (slot is 0 or 3 or 4)
+                {
+                    double fKick = 48.0 + (98.0 * Math.Exp(-26.0 * dt));
+                    double phase = (48.0 * dt) + ((98.0 / 26.0) * (1.0 - Math.Exp(-26.0 * dt)));
+                    double kEnv = Math.Min(1.0, dt / 0.002) * Math.Exp(-10.5 * dt);
+                    mix += 0.68 * kEnv * Math.Sin(2 * Math.PI * phase);
+                }
+
+                // Snare on 2, 6 (190 Hz shell resonance + snappy wire burst)
+                if (slot is 2 or 6)
+                {
+                    double sBody = Math.Exp(-18.0 * dt) * Math.Sin(2 * Math.PI * 190.0 * dt);
+                    double sWire = Math.Exp(-22.0 * dt) * noise;
+                    mix += (0.36 * sBody) + (0.34 * sWire);
+                }
+
+                // Crisp Hi-Hat tick on every 8th note
+                double hEnv = Math.Exp(-(slot % 2 == 0 ? 55.0 : 85.0) * dt);
+                mix += 0.16 * hEnv * noise * Math.Sin(2 * Math.PI * 6400.0 * dt);
+
+                buf[i] = (float)Math.Clamp(0.82 * mix, -0.92, 0.92);
+            }
+
+            return buf;
+        }
+
+        if (s.InputKind == InputSignalKind.AnalogSynthPad)
+        {
+            // Rich detuned analog poly-synth saw chord progression (Am -> F -> C -> G)
+            double[][] chords =
+            {
+                new[] { 110.0, 220.0, 261.63, 329.63 },
+                new[] { 87.31, 174.61, 220.0, 261.63 },
+                new[] { 130.81, 196.0, 261.63, 329.63 },
+                new[] { 98.0,  196.0, 246.94, 293.66 },
+            };
+            double barSec = 1.0;
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int bar = (int)(t / barSec);
+                double dt = t - (bar * barSec);
+                var ch = chords[bar % chords.Length];
+                double env = Math.Min(1.0, dt / 0.06) * (0.78 + (0.22 * Math.Sin(2 * Math.PI * 1.5 * t)));
+                double acc = 0.0;
+                for (int k = 0; k < ch.Length; k++)
+                {
+                    double f = ch[k];
+                    // Band-limited warm 5-harmonic detuned saw pair
+                    for (int h = 1; h <= 5; h++)
+                    {
+                        double w = 1.0 / (h * (1.0 + (0.18 * h)));
+                        acc += w * 0.14 * (Math.Sin(2 * Math.PI * f * 0.997 * h * t) + Math.Sin(2 * Math.PI * f * 1.003 * h * t));
+                    }
+                }
+
+                buf[i] = (float)Math.Clamp(0.72 * env * acc, -0.88, 0.88);
+            }
+
+            return buf;
+        }
+
+        if (s.InputKind == InputSignalKind.DynamicPickSweep)
+        {
+            // Dynamic touch-sensitivity test: 8 plucked A-minor notes escalating from -22 dB whisper to 0 dB slam!
+            double stepSec = 0.40;
+            double[] freqs = { 220.0, 261.63, 329.63, 220.0, 293.66, 329.63, 392.0, 220.0 };
+            for (int i = 0; i < totalFrames; i++)
+            {
+                if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+                double t = (double)i / sampleRate;
+                int step = (int)(t / stepSec);
+                double dt = t - (step * stepSec);
+                int lvlIdx = step & 7;
+                double dyn = 0.08 + (0.92 * Math.Pow(lvlIdx / 7.0, 1.5)); // smooth soft -> hard escalation
+                double f = freqs[lvlIdx];
+                double env = Math.Min(1.0, dt / 0.004) * Math.Exp(-3.4 * dt);
+                double s1 = Math.Sin(2 * Math.PI * f * dt) + (0.25 * Math.Sin(4 * Math.PI * f * dt)) + (0.10 * Math.Sin(6 * Math.PI * f * dt));
+                buf[i] = (float)Math.Clamp(0.78 * dyn * env * s1, -0.90, 0.90);
+            }
+
+            return buf;
+        }
+
         // Warm HiFi Acoustic Arpeggio (Am -> F -> C -> G, repeating smoothly across any duration!)
         double[][] arp =
         {
@@ -1406,8 +1847,10 @@ X1 p g k ECC83
         double driveV = Math.Max(0.002, s.DriveMv / 1000.0);
         dryScale = 0.72 / driveV;
         bool emitMeas = includeOpAc || includeOpOnly;
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
         string rswCk = s.CathodeBypassEnabled ? "0.05" : "10Meg";
-        string rswCab = s.CabFilterEnabled ? "0.05" : "10Meg";
+        string rswBrt = s.BrightCapEnabled ? "0.05" : "10Meg";
+        SpeakerCabVoicing cabVoicing = s.EffectiveCabVoicing;
 
         switch (s.Voice)
         {
@@ -1421,10 +1864,9 @@ X1 p g k ECC83
                 double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
                 double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3);
                 double rMid = Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3);
-                string cabCap = s.CabFilterEnabled ? "3.3n" : "10p";
 
-                sb.AppendLine("* 280 V B+ Guitar Overdrive Preamp + Direct-Coupled 12BH7A Follower + FMV Tone Stack");
-                sb.AppendLine("VBPLUS bplus 0 280");
+                sb.AppendLine($"* {280.0 * vScale:F0} V B+ (Variac {s.VariacPercent:F0}%) Guitar Overdrive Preamp + 12BH7A Follower + FMV Tone Stack");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(280.0 * vScale)}");
                 sb.AppendLine("RS source in1 10k");
                 sb.AppendLine("RG1 in1 0 1Meg");
                 sb.AppendLine("RP1 bplus p1 100k");
@@ -1434,6 +1876,8 @@ X1 p g k ECC83
                 sb.AppendLine("CC1 p1 gain_in 22n");
                 sb.AppendLine($"RGAIN1 gain_in g2a {Fmt(rGain1)}");
                 sb.AppendLine($"RGAIN2 g2a 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2a 470p");
                 sb.AppendLine("RSTOP2 g2a g2 68k");
                 sb.AppendLine("RP2 bplus p2 100k");
                 sb.AppendLine("RK2 k2 0 1.5k");
@@ -1454,30 +1898,633 @@ X1 p g k ECC83
                 sb.AppendLine("CT k3 ts_treb 470p");
                 sb.AppendLine("CB ts_top ts_bm 22n");
                 sb.AppendLine("CM ts_top ts_mid 22n");
-                sb.AppendLine($"RTREB1 ts_treb ts_out {Fmt(rTreb1)}");
-                sb.AppendLine($"RTREB2 ts_out ts_bm {Fmt(rTreb2)}");
+                sb.AppendLine($"RTREB1 ts_treb raw_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 raw_out ts_bm {Fmt(rTreb2)}");
                 sb.AppendLine($"RBASS ts_bm ts_mid {Fmt(rBass)}");
                 sb.AppendLine($"RMID ts_mid 0 {Fmt(rMid)}");
-                sb.AppendLine("RLTS ts_out 0 1Meg");
-                sb.AppendLine("RCAB ts_out ac_out 10k");
-                if (forLiveTran)
-                {
-                    sb.AppendLine($"RSW_CAB ac_out cab_sw {rswCab}");
-                    sb.AppendLine("CCAB cab_sw 0 3.3n");
-                }
-                else
-                {
-                    sb.AppendLine($"CCAB ac_out 0 {cabCap}");
-                }
-
-                sb.AppendLine("RLOAD ac_out 0 1Meg");
+                sb.AppendLine("RLTS raw_out 0 1Meg");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RP2) AT=0");
                 }
 
-                tubeDivisor = 28.0;
+                tubeDivisor = 15.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.HighGainSloMetal:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                double rGain1 = Math.Max(10e3, (1.0 - gainAlpha) * 500e3);
+                double rGain2 = Math.Max(10e3, gainAlpha * 500e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTreb1 = Math.Max(5e3, (1.0 - trebAlpha) * 250e3);
+                double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
+                double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3);
+                double rMid = Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3);
+
+                sb.AppendLine($"* {300.0 * vScale:F0} V B+ SLO 4-Stage Cascaded ECC83 High-Gain Metal (39k Cold Clipper + 12BH7A CF + FMV)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(300.0 * vScale)}");
+                sb.AppendLine("RS source in1 10k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 bplus p1 100k");
+                sb.AppendLine("RK1 k1 0 1.5k");
+                sb.AppendLine("CK1 k1 0 1u");
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("CC1 p1 gain_in 22n");
+                sb.AppendLine($"RGAIN1 gain_in g2a {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 g2a 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2a 470p");
+                sb.AppendLine("RSTOP2 g2a g2 68k");
+                sb.AppendLine("RP2 bplus p2 100k");
+                sb.AppendLine("RK2 k2 0 1.8k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k2 ck2_sw {rswCk}");
+                    sb.AppendLine("CK2 ck2_sw 0 1u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK2 k2 0 1u" : "* CK2 unbypassed");
+                }
+
+                sb.AppendLine("X2 p2 g2 k2 ECC83");
+                sb.AppendLine("CC2 p2 c3_in 22n");
+                sb.AppendLine("RINT1 c3_in g3 470k");
+                sb.AppendLine("RINT2 g3 0 470k");
+                sb.AppendLine("* Stage 3: Iconic 39 kOhm Asymmetric Cold-Clipper Triode!");
+                sb.AppendLine("RP3 bplus p3 100k");
+                sb.AppendLine("RK3 k3 0 39k");
+                sb.AppendLine("X3 p3 g3 k3 ECC83");
+                sb.AppendLine("* Stage 4: Direct-Coupled 12BH7A Cathode Follower -> High-Gain FMV Tone Stack");
+                sb.AppendLine("RK4 k4 0 100k");
+                sb.AppendLine("X4 bplus p3 k4 12BH7A");
+                sb.AppendLine("RSLOPE k4 ts_top 33k");
+                sb.AppendLine("CT k4 ts_treb 470p");
+                sb.AppendLine("CB ts_top ts_bm 22n");
+                sb.AppendLine("CM ts_top ts_mid 22n");
+                sb.AppendLine($"RTREB1 ts_treb raw_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 raw_out ts_bm {Fmt(rTreb2)}");
+                sb.AppendLine($"RBASS ts_bm ts_mid {Fmt(rBass)}");
+                sb.AppendLine($"RMID ts_mid 0 {Fmt(rMid)}");
+                sb.AppendLine("RLTS raw_out 0 1Meg");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RP2) AT=0");
+                }
+
+                tubeDivisor = 20.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.TweedBassman5F6A:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                double rVol1 = Math.Max(10e3, (1.0 - gainAlpha) * 1000e3);
+                double rVol2 = Math.Max(10e3, gainAlpha * 1000e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTreb1 = Math.Max(5e3, (1.0 - trebAlpha) * 250e3);
+                double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
+                double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3);
+                double rMid = Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3);
+
+                sb.AppendLine($"* {410.0 * vScale:F0} V B+ 5F6-A Tweed Bassman (ECC83 -> 12BH7A CF -> Tweed 56k Stack -> 6L6GC PP)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(410.0 * vScale)}");
+                sb.AppendLine($"VPRE vpre 0 {Fmt(310.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(370.0 * vScale)}");
+                sb.AppendLine("RS source in1 34k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 vpre p1 100k");
+                sb.AppendLine("RK1 k1 0 820");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 25u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 25u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("CC1 p1 vol_in 22n");
+                sb.AppendLine($"RVOL1 vol_in g2 {Fmt(rVol1)}");
+                sb.AppendLine($"RVOL2 g2 0 {Fmt(rVol2)}");
+                sb.AppendLine($"RSW_BRT vol_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2 120p");
+                sb.AppendLine("RP2 vpre p2 100k");
+                sb.AppendLine("RK2 k2 0 820");
+                sb.AppendLine("CK2 k2 0 25u");
+                sb.AppendLine("X2 p2 g2 k2 ECC83");
+                sb.AppendLine("RKCF cf_k 0 56k");
+                sb.AppendLine("XCF vpre p2 cf_k 12BH7A");
+                sb.AppendLine("* Classic 5F6-A Tweed Mid-Forward Tone Stack (56k / 250p / 20n / 20n)");
+                sb.AppendLine("RSLOPE cf_k ts_top 56k");
+                sb.AppendLine("CT cf_k ts_treb 250p");
+                sb.AppendLine("CB ts_top ts_bm 20n");
+                sb.AppendLine("CM ts_top ts_mid 20n");
+                sb.AppendLine($"RTREB1 ts_treb ts_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 ts_out ts_bm {Fmt(rTreb2)}");
+                sb.AppendLine($"RBASS ts_bm ts_mid {Fmt(rBass)}");
+                sb.AppendLine($"RMID ts_mid 0 {Fmt(rMid)}");
+                sb.AppendLine("CC_TS ts_out pi_in 47n");
+                sb.AppendLine("RPI_IN pi_in 0 470k");
+                sb.AppendLine("EDRV_A g1a 0 pi_in 0 3.2");
+                sb.AppendLine("EDRV_B g1b 0 pi_in 0 -3.2");
+                sb.AppendLine("RKOUT kout 0 260");
+                sb.AppendLine("CKOUT kout 0 470u");
+                sb.AppendLine("RCH1 bplus ch1 60");
+                sb.AppendLine("LCH1 ch1 pa 20");
+                sb.AppendLine("RCH2 bplus ch2 60");
+                sb.AppendLine("LCH2 ch2 pb 20");
+                sb.AppendLine("X3 pa screen g1a kout 6L6GC");
+                sb.AppendLine("X4 pb screen g1b kout 6L6GC");
+                sb.AppendLine("CC_OA pa la 22u");
+                sb.AppendLine("CC_OB pb lb 22u");
+                sb.AppendLine("RLA la 0 2.2k");
+                sb.AppendLine("RLB lb 0 2.2k");
+                sb.AppendLine("EDIF raw_out 0 la lb 0.5");
+                sb.AppendLine("RLRAW raw_out 0 100k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
+                }
+
+                tubeDivisor = 70.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.BritishJtm45El34:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                double rGain1 = Math.Max(10e3, (1.0 - gainAlpha) * 500e3);
+                double rGain2 = Math.Max(10e3, gainAlpha * 500e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTreb1 = Math.Max(5e3, (1.0 - trebAlpha) * 250e3);
+                double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
+                double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3);
+                double rMid = Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 25e3);
+
+                sb.AppendLine($"* {390.0 * vScale:F0} V B+ JTM45 / Plexi 50W Full Power Head (Dual ECC83 -> FMV -> Matched EL34 PP)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(390.0 * vScale)}");
+                sb.AppendLine($"VPRE vpre 0 {Fmt(290.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(310.0 * vScale)}");
+                sb.AppendLine("RS source in1 34k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 vpre p1 100k");
+                sb.AppendLine("RK1 k1 0 820");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 22u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 22u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("CC1 p1 gain_in 22n");
+                sb.AppendLine($"RGAIN1 gain_in g2a {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 g2a 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2a 470p");
+                sb.AppendLine("RSTOP2 g2a g2 68k");
+                sb.AppendLine("RP2 vpre p2 100k");
+                sb.AppendLine("RK2 k2 0 1.5k");
+                sb.AppendLine("CK2 k2 0 22u");
+                sb.AppendLine("X2 p2 g2 k2 ECC83");
+                sb.AppendLine("RSLOPE p2 ts_top 33k");
+                sb.AppendLine("CT p2 ts_treb 470p");
+                sb.AppendLine("CB ts_top ts_bm 22n");
+                sb.AppendLine("CM ts_top ts_mid 22n");
+                sb.AppendLine($"RTREB1 ts_treb ts_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 ts_out ts_bm {Fmt(rTreb2)}");
+                sb.AppendLine($"RBASS ts_bm ts_mid {Fmt(rBass)}");
+                sb.AppendLine($"RMID ts_mid 0 {Fmt(rMid)}");
+                sb.AppendLine("CC_PI ts_out pi_in 47n");
+                sb.AppendLine("RPI_IN pi_in 0 470k");
+                sb.AppendLine("EDRV_A g1a 0 pi_in 0 2.6");
+                sb.AppendLine("EDRV_B g1b 0 pi_in 0 -2.6");
+                sb.AppendLine("RKOUT kout 0 140");
+                sb.AppendLine("CKOUT kout 0 470u");
+                sb.AppendLine("RCH1 bplus ch1 50");
+                sb.AppendLine("LCH1 ch1 pa 20");
+                sb.AppendLine("RCH2 bplus ch2 50");
+                sb.AppendLine("LCH2 ch2 pb 20");
+                sb.AppendLine("X3 pa screen g1a kout EL34");
+                sb.AppendLine("X4 pb screen g1b kout EL34");
+                sb.AppendLine("CC_OA pa la 22u");
+                sb.AppendLine("CC_OB pb lb 22u");
+                sb.AppendLine("RLA la 0 2k");
+                sb.AppendLine("RLB lb 0 2k");
+                sb.AppendLine("EDIF raw_out 0 la lb 0.5");
+                sb.AppendLine("RLRAW raw_out 0 100k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
+                }
+
+                tubeDivisor = 78.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.DumbleOverdriveSpecial:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.94);
+                double rGain1 = Math.Max(10e3, (1.0 - gainAlpha) * 500e3);
+                double rGain2 = Math.Max(10e3, gainAlpha * 500e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTreb1 = Math.Max(5e3, (1.0 - trebAlpha) * 250e3);
+                double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
+                double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 500e3);
+                double rMid = Math.Max(1e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 100e3);
+
+                sb.AppendLine($"* {360.0 * vScale:F0} V B+ Boutique Pre-EQ Fusion Lead (ECC83 -> Pre-EQ -> Snubbed OD -> 6L6GC SE)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(360.0 * vScale)}");
+                sb.AppendLine($"VPRE vpre 0 {Fmt(290.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(310.0 * vScale)}");
+                sb.AppendLine("RS source in1 22k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 vpre p1 100k");
+                sb.AppendLine("RK1 k1 0 1.5k");
+                sb.AppendLine("CK1 k1 0 5u");
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("* Pre-Distortion Tone Stack shapes WHICH frequencies saturate Stage 2!");
+                sb.AppendLine("RSLOPE p1 ts_top 100k");
+                sb.AppendLine("CT p1 ts_treb 330p");
+                sb.AppendLine("CB ts_top ts_bm 47n");
+                sb.AppendLine("CM ts_top ts_mid 22n");
+                sb.AppendLine($"RTREB1 ts_treb ts_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 ts_out ts_bm {Fmt(rTreb2)}");
+                sb.AppendLine($"RBASS ts_bm ts_mid {Fmt(rBass)}");
+                sb.AppendLine($"RMID ts_mid 0 {Fmt(rMid)}");
+                sb.AppendLine("RLTS ts_out 0 1Meg");
+                sb.AppendLine("CC1 ts_out gain_in 47n");
+                sb.AppendLine($"RGAIN1 gain_in g2a {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 g2a 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2a 120p");
+                sb.AppendLine("RSTOP2 g2a g2 22k");
+                sb.AppendLine("* Stage 2: Smooth Boutique Overdrive with 180 pF Plate-to-Grid Snubber Cap!");
+                sb.AppendLine("RP2 vpre p2 100k");
+                sb.AppendLine("CSNUB p2 g2 180p");
+                sb.AppendLine("RK2 k2 0 1.5k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k2 ck2_sw {rswCk}");
+                    sb.AppendLine("CK2 ck2_sw 0 5u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK2 k2 0 5u" : "* CK2 unbypassed");
+                }
+
+                sb.AppendLine("X2 p2 g2 k2 ECC83");
+                sb.AppendLine("CC2 p2 g3 47n");
+                sb.AppendLine("RG3 g3 0 220k");
+                sb.AppendLine("RCH bplus ch 100");
+                sb.AppendLine("LCH ch p3 20");
+                sb.AppendLine("RK3 k3 0 470");
+                sb.AppendLine("CK3 k3 0 100u");
+                sb.AppendLine("X3 p3 screen g3 k3 6L6GC");
+                sb.AppendLine("CC3 p3 raw_out 22u");
+                sb.AppendLine("RPRI raw_out 0 3.5k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p3,k3) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
+                }
+
+                tubeDivisor = 62.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.StarvedPlateTubeFuzz:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                double rGain1 = Math.Max(5e3, (1.0 - gainAlpha) * 500e3);
+                double rGain2 = Math.Max(10e3, gainAlpha * 500e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTreb1 = Math.Max(2e3, (1.0 - trebAlpha) * 100e3);
+                double rTreb2 = Math.Max(2e3, trebAlpha * 100e3);
+                double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 100e3);
+                double rMid = Math.Max(2e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 100e3);
+
+                sb.AppendLine($"* {42.0 * vScale:F1} V Starved-Plate Dual-ECC83 Velcro Tube Fuzz + Tilt/Scoop Tone Stack");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(42.0 * vScale)}");
+                sb.AppendLine("RS source in1 10k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 bplus p1 100k");
+                sb.AppendLine("RK1 k1 0 1k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 22u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 22u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("CC1 p1 gain_in 47n");
+                sb.AppendLine($"RGAIN1 gain_in g2a {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 g2a 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2a 470p");
+                sb.AppendLine("RSTOP2 g2a g2 100k");
+                sb.AppendLine("RP2 bplus p2 100k");
+                sb.AppendLine("RK2 k2 0 820");
+                sb.AppendLine("CK2 k2 0 22u");
+                sb.AppendLine("X2 p2 g2 k2 ECC83");
+                sb.AppendLine("CC2 p2 fuzz_in 47n");
+                sb.AppendLine("* Big-Muff-Style Passive Tilt / Mid-Scoop Fuzz Tone Network");
+                sb.AppendLine("RBF fuzz_in f_lo 39k");
+                sb.AppendLine("CBF f_lo 0 10n");
+                sb.AppendLine("CTF fuzz_in f_hi 3.9n");
+                sb.AppendLine("RTF f_hi 0 39k");
+                sb.AppendLine($"RTREB1 f_hi raw_out {Fmt(rTreb1)}");
+                sb.AppendLine($"RTREB2 raw_out f_lo {Fmt(rTreb2)}");
+                sb.AppendLine($"RBASS f_lo f_mid {Fmt(rBass)}");
+                sb.AppendLine("CMID_F fuzz_in f_mid 4.7n");
+                sb.AppendLine($"RMID f_mid 0 {Fmt(rMid)}");
+                sb.AppendLine("RL_FUZZ raw_out 0 470k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RP2) AT=0");
+                }
+
+                tubeDivisor = Math.Max(1.5, 4.2 * vScale);
+                break;
+            }
+
+            case TubeVoiceKind.AmpegSvtBassTube:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
+                double rGain1 = Math.Max(5e3, (1.0 - gainAlpha) * 250e3);
+                double rGain2 = Math.Max(5e3, gainAlpha * 250e3);
+                double bassAlpha = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                double rBTop = Math.Max(2e3, (1.0 - bassAlpha) * 100e3);
+                double rBBot = Math.Max(2e3, bassAlpha * 100e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTTop = Math.Max(2e3, (1.0 - trebAlpha) * 100e3);
+                double rTBot = Math.Max(2e3, trebAlpha * 100e3);
+                double rMid = Math.Max(4e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 150e3);
+
+                sb.AppendLine($"* {430.0 * vScale:F0} V B+ SVT All-Tube Bass Rig (ECC83 -> Deep Bass EQ -> ECC82 -> KT88/6550 PP)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(430.0 * vScale)}");
+                sb.AppendLine($"VPRE vpre 0 {Fmt(280.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(360.0 * vScale)}");
+                sb.AppendLine("RS source in1 10k");
+                sb.AppendLine("RG1 in1 0 1Meg");
+                sb.AppendLine("RP1 vpre p1 100k");
+                sb.AppendLine("RK1 k1 0 1.5k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 47u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 47u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 ECC83");
+                sb.AppendLine("CC1 p1 gain_in 100n");
+                sb.AppendLine($"RGAIN1 gain_in eq_in {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 eq_in 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT gain_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw eq_in 220p");
+                sb.AppendLine("* Deep Bass Baxandall + Shunt Mid-Contour EQ");
+                sb.AppendLine("RB1 eq_in b_top 10k");
+                sb.AppendLine("CB1 b_top b_wip 100n");
+                sb.AppendLine($"RBTOP b_top b_wip {Fmt(rBTop)}");
+                sb.AppendLine($"RBBOT b_wip b_bot {Fmt(rBBot)}");
+                sb.AppendLine("CB2 b_wip b_bot 100n");
+                sb.AppendLine("RB2 b_bot 0 10k");
+                sb.AppendLine("CT1 eq_in t_top 2.2n");
+                sb.AppendLine($"RTTOP t_top t_wip {Fmt(rTTop)}");
+                sb.AppendLine($"RTBOT t_wip t_bot {Fmt(rTBot)}");
+                sb.AppendLine("CT2 t_bot 0 2.2n");
+                sb.AppendLine("RSUMB b_wip g2 100k");
+                sb.AppendLine("RSUMT t_wip g2 100k");
+                sb.AppendLine("CMID g2 mid_r 22n");
+                sb.AppendLine($"RMID mid_r 0 {Fmt(rMid)}");
+                sb.AppendLine("RG2 g2 0 1Meg");
+                sb.AppendLine("RP2 vpre p2 22k");
+                sb.AppendLine("RK2 k2 0 820");
+                sb.AppendLine("CK2 k2 0 100u");
+                sb.AppendLine("X2 p2 g2 k2 ECC82");
+                sb.AppendLine("CC2 p2 pi_in 220n");
+                sb.AppendLine("RPI_IN pi_in 0 470k");
+                sb.AppendLine("EDRV_A g1a 0 pi_in 0 4.5");
+                sb.AppendLine("EDRV_B g1b 0 pi_in 0 -4.5");
+                sb.AppendLine("RKOUT kout 0 390");
+                sb.AppendLine("CKOUT kout 0 470u");
+                sb.AppendLine("RCH1 bplus ch1 40");
+                sb.AppendLine("LCH1 ch1 pa 20");
+                sb.AppendLine("RCH2 bplus ch2 40");
+                sb.AppendLine("LCH2 ch2 pb 20");
+                sb.AppendLine("X3 pa screen g1a kout KT88");
+                sb.AppendLine("X4 pb screen g1b kout KT88");
+                sb.AppendLine("CC_OA pa la 22u");
+                sb.AppendLine("CC_OB pb lb 22u");
+                sb.AppendLine("RLA la 0 2.2k");
+                sb.AppendLine("RLB lb 0 2.2k");
+                sb.AppendLine("EDIF raw_out 0 la lb 0.5");
+                sb.AppendLine("RLRAW raw_out 0 100k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
+                }
+
+                tubeDivisor = 85.0 * vScale;
+                break;
+            }
+
+            case TubeVoiceKind.PultecTubeProgramEq:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                double rGain1 = Math.Max(1e3, (1.0 - gainAlpha) * 50e3);
+                double rGain2 = Math.Max(4e3, gainAlpha * 50e3);
+                double bassAlpha = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                double rBTop = Math.Max(2e3, (1.0 - bassAlpha) * 100e3);
+                double rBBot = Math.Max(2e3, bassAlpha * 100e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTTop = Math.Max(2e3, (1.0 - trebAlpha) * 100e3);
+                double rTBot = Math.Max(2e3, trebAlpha * 100e3);
+                double rMid = Math.Max(12e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 250e3);
+
+                sb.AppendLine($"* {280.0 * vScale:F0} V B+ Pultec Passive LC Program EQ (80 Hz + 8 kHz Inductor Peak) + 6SN7GT/12BH7A");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(280.0 * vScale)}");
+                sb.AppendLine($"RGAIN1 source in_eq {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 in_eq 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in_eq 150p");
+                sb.AppendLine("* Passive Low Shelf (~80 Hz)");
+                sb.AppendLine("RLO_S in_eq lo_top 10k");
+                sb.AppendLine("CLO1 lo_top lo_wip 100n");
+                sb.AppendLine($"RBTOP lo_top lo_wip {Fmt(rBTop)}");
+                sb.AppendLine($"RBBOT lo_wip lo_bot {Fmt(rBBot)}");
+                sb.AppendLine("CLO2 lo_wip lo_bot 100n");
+                sb.AppendLine("RLO_G lo_bot 0 10k");
+                sb.AppendLine("* Passive Resonant High Peak (~8 kHz via 0.22 H Inductor + 1.8 nF Cap!)");
+                sb.AppendLine("CHI1 in_eq hi_top 1.8n");
+                sb.AppendLine("LHI1 hi_top hi_r 0.22");
+                sb.AppendLine("RHI_D hi_r hi_wip 4.7k");
+                sb.AppendLine($"RTTOP hi_top hi_wip {Fmt(rTTop)}");
+                sb.AppendLine($"RTBOT hi_wip hi_bot {Fmt(rTBot)}");
+                sb.AppendLine("CHI2 hi_bot 0 1.8n");
+                sb.AppendLine("RHI_G hi_bot 0 100k");
+                sb.AppendLine("RSUM_LO lo_wip g1 68k");
+                sb.AppendLine("RSUM_HI hi_wip g1 68k");
+                sb.AppendLine("* Passive 600 Hz Mid-Band Warmth Dip (4.7 H + 15 nF)");
+                sb.AppendLine("LMID g1 mid_n1 4.7");
+                sb.AppendLine("CMID mid_n1 mid_n2 15n");
+                sb.AppendLine($"RMID mid_n2 0 {Fmt(rMid)}");
+                sb.AppendLine("RG1 g1 0 1Meg");
+                sb.AppendLine("* Octal 6SN7GT Class A Makeup Stage + Direct-Coupled 12BH7A Line Buffer");
+                sb.AppendLine("RP1 bplus p1 47k");
+                sb.AppendLine("RK1 k1 0 1.2k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 100u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 100u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 g1 k1 6SN7GT");
+                sb.AppendLine("RK2 k2 0 22k");
+                sb.AppendLine("X2 bplus p1 k2 12BH7A");
+                sb.AppendLine("COUT k2 raw_out 4.7u");
+                sb.AppendLine("RL_OUT raw_out 0 100k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p1,k1) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RP1) AT=0");
+                }
+
+                tubeDivisor = Math.Max(0.45, driveV * gainAlpha * (s.CathodeBypassEnabled ? 6.5 : 4.2));
+                break;
+            }
+
+            case TubeVoiceKind.Octal6Sn7MicPreamp:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                double rGain1 = Math.Max(2e3, (1.0 - gainAlpha) * 100e3);
+                double rGain2 = Math.Max(5e3, gainAlpha * 100e3);
+                double bassAlpha = Math.Clamp(s.BassPercent / 100.0, 0.05, 0.95);
+                double rBTop = Math.Max(2e3, (1.0 - bassAlpha) * 100e3);
+                double rBBot = Math.Max(2e3, bassAlpha * 100e3);
+                double trebAlpha = Math.Clamp(s.TreblePercent / 100.0, 0.05, 0.95);
+                double rTTop = Math.Max(2e3, (1.0 - trebAlpha) * 100e3);
+                double rTBot = Math.Max(2e3, trebAlpha * 100e3);
+
+                sb.AppendLine($"* {300.0 * vScale:F0} V B+ 1950s Broadcast Mic Preamp (6SN7GT -> Contour -> 12BH7A Parafeed OT)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(300.0 * vScale)}");
+                sb.AppendLine($"RGAIN1 source in1 {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 in1 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in1 120p");
+                sb.AppendLine("RP1 bplus p1 47k");
+                sb.AppendLine("RK1 k1 0 1.2k");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 100u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 100u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 6SN7GT");
+                sb.AppendLine("CC1 p1 eq_in 470n");
+                sb.AppendLine("RB1 eq_in b_top 10k");
+                sb.AppendLine("CB1 b_top b_wip 47n");
+                sb.AppendLine($"RBTOP b_top b_wip {Fmt(rBTop)}");
+                sb.AppendLine($"RBBOT b_wip b_bot {Fmt(rBBot)}");
+                sb.AppendLine("CB2 b_wip b_bot 47n");
+                sb.AppendLine("RB2 b_bot 0 10k");
+                sb.AppendLine("CT1 eq_in t_top 1n");
+                sb.AppendLine($"RTTOP t_top t_wip {Fmt(rTTop)}");
+                sb.AppendLine($"RTBOT t_wip t_bot {Fmt(rTBot)}");
+                sb.AppendLine("CT2 t_bot 0 1n");
+                sb.AppendLine("RSUMB b_wip g2 100k");
+                sb.AppendLine("RSUMT t_wip g2 100k");
+                sb.AppendLine("RG2 g2 0 1Meg");
+                sb.AppendLine("* Parafeed Transformer-Coupled 12BH7A Line Driver Stage");
+                sb.AppendLine("RCH bplus ch 150");
+                sb.AppendLine("LCH ch p2 15");
+                sb.AppendLine("RK2 k2 0 1.2k");
+                sb.AppendLine("CK2 k2 0 100u");
+                sb.AppendLine("X2 p2 g2 k2 12BH7A");
+                sb.AppendLine("CC2 p2 raw_out 10u");
+                sb.AppendLine("RPRI raw_out 0 10k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
+                }
+
+                tubeDivisor = Math.Max(1.8, driveV * gainAlpha * (s.CathodeBypassEnabled ? 34.0 : 22.0));
+                break;
+            }
+
+            case TubeVoiceKind.TriodeEl84SingleEndedHifi:
+            {
+                double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.10, 0.95);
+                double rGain1 = Math.Max(2e3, (1.0 - gainAlpha) * 100e3);
+                double rGain2 = Math.Max(5e3, gainAlpha * 100e3);
+
+                sb.AppendLine($"* {275.0 * vScale:F0} V B+ Triode-Strapped EL84 Micro-SET HiFi (ECC81 -> EL84 G2 tied to Plate)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(275.0 * vScale)}");
+                sb.AppendLine($"RGAIN1 source in1 {Fmt(rGain1)}");
+                sb.AppendLine($"RGAIN2 in1 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in1 100p");
+                sb.AppendLine("RP1 bplus p1 47k");
+                sb.AppendLine("RK1 k1 0 680");
+                if (forLiveTran)
+                {
+                    sb.AppendLine($"RSW_CK k1 ck1_sw {rswCk}");
+                    sb.AppendLine("CK1 ck1_sw 0 47u");
+                }
+                else
+                {
+                    sb.AppendLine(s.CathodeBypassEnabled ? "CK1 k1 0 47u" : "* CK1 unbypassed");
+                }
+
+                sb.AppendLine("X1 p1 in1 k1 ECC81");
+                sb.AppendLine("CC1 p1 g2 220n");
+                sb.AppendLine("RG2 g2 0 220k");
+                sb.AppendLine("* Triode-Connected EL84 (Screen G2 strapped directly to Plate via 100 Ohm stopper!)");
+                sb.AppendLine("RCH bplus ch 80");
+                sb.AppendLine("LCH ch p2 20");
+                sb.AppendLine("RG2S p2 scr2 100");
+                sb.AppendLine("RK2 k2 0 220");
+                sb.AppendLine("CK2 k2 0 220u");
+                sb.AppendLine("X2 p2 scr2 g2 k2 EL84");
+                sb.AppendLine("CC2 p2 raw_out 22u");
+                sb.AppendLine("RPRI raw_out 0 3.5k");
+                if (emitMeas)
+                {
+                    sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
+                    sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
+                }
+
+                tubeDivisor = 42.0 * vScale;
                 break;
             }
 
@@ -1486,11 +2533,10 @@ X1 p g k ECC83
                 double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.08, 0.95);
                 double rVol1 = Math.Max(10e3, (1.0 - gainAlpha) * 1000e3);
                 double rVol2 = Math.Max(10e3, gainAlpha * 1000e3);
-                string cabCap = s.CabFilterEnabled ? "3.3n" : "10p";
 
-                sb.AppendLine("* 315 V B+ Classic 5F1 Tweed Champ Single-Ended Combo (ECC83 -> 6V6GT Class A)");
-                sb.AppendLine("VBPLUS bplus 0 315");
-                sb.AppendLine("VSCR screen 0 270");
+                sb.AppendLine($"* {315.0 * vScale:F0} V B+ Classic 5F1 Tweed Champ Single-Ended Combo (ECC83 -> 6V6GT Class A)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(315.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(270.0 * vScale)}");
                 sb.AppendLine("RS source in1 68k");
                 sb.AppendLine("RG1 in1 0 1Meg");
                 sb.AppendLine("RP1 bplus p1 100k");
@@ -1509,6 +2555,8 @@ X1 p g k ECC83
                 sb.AppendLine("CC1 p1 vol_in 22n");
                 sb.AppendLine($"RVOL1 vol_in g2 {Fmt(rVol1)}");
                 sb.AppendLine($"RVOL2 g2 0 {Fmt(rVol2)}");
+                sb.AppendLine($"RSW_BRT vol_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2 120p");
                 sb.AppendLine("RCH bplus ch 150");
                 sb.AppendLine("LCH ch p2 20");
                 sb.AppendLine("RK2 k2 0 470");
@@ -1516,25 +2564,13 @@ X1 p g k ECC83
                 sb.AppendLine("X2 p2 screen g2 k2 6V6GT");
                 sb.AppendLine("CC2 p2 raw_out 22u");
                 sb.AppendLine("RPRI raw_out 0 5k");
-                sb.AppendLine("RCAB raw_out ac_out 10k");
-                if (forLiveTran)
-                {
-                    sb.AppendLine($"RSW_CAB ac_out cab_sw {rswCab}");
-                    sb.AppendLine("CCAB cab_sw 0 3.3n");
-                }
-                else
-                {
-                    sb.AppendLine($"CCAB ac_out 0 {cabCap}");
-                }
-
-                sb.AppendLine("RLOAD ac_out 0 1Meg");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
                 }
 
-                tubeDivisor = 115.0;
+                tubeDivisor = 58.0 * vScale;
                 break;
             }
 
@@ -1548,11 +2584,10 @@ X1 p g k ECC83
                 double rTreb2 = Math.Max(10e3, trebAlpha * 1000e3);
                 double rBass = Math.Max(10e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 1000e3);
                 double rMid = Math.Max(1e3, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 22e3);
-                string cabCap = s.CabFilterEnabled ? "3.3n" : "10p";
 
-                sb.AppendLine("* 285 V B+ British Class A EL84 Top-Boost Chime (ECC83 -> 12BH7A CF -> Top-Boost EQ -> EL84)");
-                sb.AppendLine("VBPLUS bplus 0 285");
-                sb.AppendLine("VSCR screen 0 245");
+                sb.AppendLine($"* {285.0 * vScale:F0} V B+ British Class A EL84 Top-Boost Chime (ECC83 -> 12BH7A CF -> Top-Boost EQ -> EL84)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(285.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(245.0 * vScale)}");
                 sb.AppendLine("RS source in1 68k");
                 sb.AppendLine("RG1 in1 0 1Meg");
                 sb.AppendLine("RP1 bplus p1 100k");
@@ -1582,6 +2617,8 @@ X1 p g k ECC83
                 sb.AppendLine("CC2 ts_out vol_in 22n");
                 sb.AppendLine($"RGAIN1 vol_in g2 {Fmt(rGain1)}");
                 sb.AppendLine($"RGAIN2 g2 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT vol_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw g2 120p");
                 sb.AppendLine("RCH bplus ch 100");
                 sb.AppendLine("LCH ch p2 20");
                 sb.AppendLine("RK2 k2 0 160");
@@ -1589,25 +2626,13 @@ X1 p g k ECC83
                 sb.AppendLine("X2 p2 screen g2 k2 EL84");
                 sb.AppendLine("CC3 p2 raw_out 22u");
                 sb.AppendLine("RPRI raw_out 0 5.2k");
-                sb.AppendLine("RCAB raw_out ac_out 10k");
-                if (forLiveTran)
-                {
-                    sb.AppendLine($"RSW_CAB ac_out cab_sw {rswCab}");
-                    sb.AppendLine("CCAB cab_sw 0 3.3n");
-                }
-                else
-                {
-                    sb.AppendLine($"CCAB ac_out 0 {cabCap}");
-                }
-
-                sb.AppendLine("RLOAD ac_out 0 1Meg");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
                 }
 
-                tubeDivisor = 105.0;
+                tubeDivisor = 52.0 * vScale;
                 break;
             }
 
@@ -1621,12 +2646,11 @@ X1 p g k ECC83
                 double rTreb2 = Math.Max(5e3, trebAlpha * 250e3);
                 double rBass = Math.Max(5e3, Math.Clamp(s.BassPercent / 100.0, 0.02, 1.0) * 250e3);
                 double rMid = Math.Max(500.0, Math.Clamp(s.MidPercent / 100.0, 0.02, 1.0) * 10e3);
-                string cabCap = s.CabFilterEnabled ? "3.3n" : "10p";
 
-                sb.AppendLine("* 410 V B+ American Blackface Clean/Blues (ECC83 -> Scoop EQ -> ECC81 LTP -> 6L6GC PP)");
-                sb.AppendLine("VBPLUS bplus 0 410");
-                sb.AppendLine("VPRE vpre 0 310");
-                sb.AppendLine("VSCR screen 0 370");
+                sb.AppendLine($"* {410.0 * vScale:F0} V B+ American Blackface Clean/Blues (ECC83 -> Scoop EQ -> ECC81 LTP -> 6L6GC PP)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(410.0 * vScale)}");
+                sb.AppendLine($"VPRE vpre 0 {Fmt(310.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(370.0 * vScale)}");
                 sb.AppendLine("RS source in1 34k");
                 sb.AppendLine("RG1 in1 0 1Meg");
                 sb.AppendLine("RP1 vpre p1 100k");
@@ -1654,6 +2678,8 @@ X1 p g k ECC83
                 sb.AppendLine("CC1 ts_out vol_in 47n");
                 sb.AppendLine($"RVOL1 vol_in vol_w {Fmt(rVol1)}");
                 sb.AppendLine($"RVOL2 vol_w 0 {Fmt(rVol2)}");
+                sb.AppendLine($"RSW_BRT vol_in brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw vol_w 120p");
                 sb.AppendLine("* Dual ECC81 (12AT7) Long-Tailed Pair Phase Inverter");
                 sb.AppendLine("CC_PI vol_w pi_ga 47n");
                 sb.AppendLine("RG_PIA pi_ga pi_tail 1Meg");
@@ -1683,25 +2709,14 @@ X1 p g k ECC83
                 sb.AppendLine("RLA la 0 2.2k");
                 sb.AppendLine("RLB lb 0 2.2k");
                 sb.AppendLine("EDIF raw_out 0 la lb 0.5");
-                sb.AppendLine("RCAB raw_out ac_out 10k");
-                if (forLiveTran)
-                {
-                    sb.AppendLine($"RSW_CAB ac_out cab_sw {rswCab}");
-                    sb.AppendLine("CCAB cab_sw 0 3.3n");
-                }
-                else
-                {
-                    sb.AppendLine($"CCAB ac_out 0 {cabCap}");
-                }
-
-                sb.AppendLine("RLOAD ac_out 0 1Meg");
+                sb.AppendLine("RLRAW raw_out 0 100k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
                 }
 
-                tubeDivisor = 135.0;
+                tubeDivisor = 68.0 * vScale;
                 break;
             }
 
@@ -1717,10 +2732,12 @@ X1 p g k ECC83
                 double rTTop = Math.Max(2e3, (1.0 - trebAlpha) * 100e3);
                 double rTBot = Math.Max(2e3, trebAlpha * 100e3);
 
-                sb.AppendLine("* 260 V B+ ECC82 (12AU7) Studio Mastering Console Warmer + Passive Baxandall EQ");
-                sb.AppendLine("VBPLUS bplus 0 260");
+                sb.AppendLine($"* {260.0 * vScale:F0} V B+ ECC82 (12AU7) Studio Mastering Console Warmer + Passive Baxandall EQ");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(260.0 * vScale)}");
                 sb.AppendLine($"RGAIN1 source in1 {Fmt(rGain1)}");
                 sb.AppendLine($"RGAIN2 in1 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in1 120p");
                 sb.AppendLine("RP1 bplus p1 22k");
                 sb.AppendLine("RK1 k1 0 820");
                 if (forLiveTran)
@@ -1754,15 +2771,15 @@ X1 p g k ECC83
                 sb.AppendLine("RK2 k2 0 820");
                 sb.AppendLine("CK2 k2 0 100u");
                 sb.AppendLine("X2 p2 g2 k2 ECC82");
-                sb.AppendLine("CC2 p2 ac_out 2.2u");
-                sb.AppendLine("RLOAD ac_out 0 100k");
+                sb.AppendLine("CC2 p2 raw_out 2.2u");
+                sb.AppendLine("RLOAD raw_out 0 100k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p2,k2) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RP2) AT=0");
                 }
 
-                tubeDivisor = Math.Max(2.5, driveV * gainAlpha * (s.CathodeBypassEnabled ? 60.0 : 38.0));
+                tubeDivisor = Math.Max(1.4, driveV * gainAlpha * (s.CathodeBypassEnabled ? 30.0 : 19.0));
                 break;
             }
 
@@ -1772,10 +2789,12 @@ X1 p g k ECC83
                 double rGain1 = Math.Max(1e3, (1.0 - gainAlpha) * 50e3);
                 double rGain2 = Math.Max(5e3, gainAlpha * 50e3);
 
-                sb.AppendLine("* 200 V B+ ECC88 (6DJ8 / 6922) SRPP Totem-Pole OTL Audiophile Headphone Stage (300 Ohm)");
-                sb.AppendLine("VBPLUS bplus 0 200");
+                sb.AppendLine($"* {200.0 * vScale:F0} V B+ ECC88 (6DJ8 / 6922) SRPP Totem-Pole OTL Audiophile Headphone Stage (300 Ohm)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(200.0 * vScale)}");
                 sb.AppendLine($"RGAIN1 source in1 {Fmt(rGain1)}");
                 sb.AppendLine($"RGAIN2 in1 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in1 120p");
                 sb.AppendLine("RSENSE bplus btop 10");
                 sb.AppendLine("RK1 k1 0 220");
                 if (forLiveTran)
@@ -1791,15 +2810,15 @@ X1 p g k ECC83
                 sb.AppendLine("X1 p1 in1 k1 ECC88");
                 sb.AppendLine("RK2 k2 p1 220");
                 sb.AppendLine("X2 btop p1 k2 ECC88");
-                sb.AppendLine("COUT k2 ac_out 100u");
-                sb.AppendLine("RLOAD ac_out 0 300");
+                sb.AppendLine("COUT k2 raw_out 100u");
+                sb.AppendLine("RLOAD raw_out 0 300");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(btop,k2) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RSENSE) AT=0");
                 }
 
-                tubeDivisor = Math.Max(1.0, driveV * gainAlpha * (s.CathodeBypassEnabled ? 12.0 : 8.5));
+                tubeDivisor = Math.Max(0.55, driveV * gainAlpha * (s.CathodeBypassEnabled ? 6.0 : 4.2));
                 break;
             }
 
@@ -1807,9 +2826,9 @@ X1 p g k ECC83
             {
                 double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
 
-                sb.AppendLine("* 430 V B+ 6SN7GT Driver + Matched KT88 43% Ultra-Linear Push-Pull HiFi Power Amp");
-                sb.AppendLine("VBPLUS bplus 0 430");
-                sb.AppendLine("VDRV vdrv 0 280");
+                sb.AppendLine($"* {430.0 * vScale:F0} V B+ 6SN7GT Driver + Matched KT88 43% Ultra-Linear Push-Pull HiFi Power Amp");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(430.0 * vScale)}");
+                sb.AppendLine($"VDRV vdrv 0 {Fmt(280.0 * vScale)}");
                 sb.AppendLine("RS source in1 10k");
                 sb.AppendLine("RG1 in1 0 470k");
                 sb.AppendLine("RP0 vdrv p0 47k");
@@ -1844,15 +2863,15 @@ X1 p g k ECC83
                 sb.AppendLine("CC2 pb lb 22u");
                 sb.AppendLine("RLA la 0 2.2k");
                 sb.AppendLine("RLB lb 0 2.2k");
-                sb.AppendLine("EDIF ac_out 0 la lb 0.5");
-                sb.AppendLine("RLOAD ac_out 0 100k");
+                sb.AppendLine("EDIF raw_out 0 la lb 0.5");
+                sb.AppendLine("RLOAD raw_out 0 100k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
                 }
 
-                tubeDivisor = 175.0;
+                tubeDivisor = 88.0 * vScale;
                 break;
             }
 
@@ -1861,10 +2880,12 @@ X1 p g k ECC83
                 double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.10, 1.0);
                 double rGain1 = Math.Max(1e3, (1.0 - gainAlpha) * 100e3);
                 double rGain2 = Math.Max(5e3, gainAlpha * 100e3);
-                sb.AppendLine("* 250 V B+ Self-Biased ECC83 Clean Studio Preamp (Toggle CK for Local NFB!)");
-                sb.AppendLine("VBPLUS bplus 0 250");
+                sb.AppendLine($"* {250.0 * vScale:F0} V B+ Self-Biased ECC83 Clean Studio Preamp (Toggle CK for Local NFB!)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(250.0 * vScale)}");
                 sb.AppendLine($"RGAIN1 source in1 {Fmt(rGain1)}");
                 sb.AppendLine($"RGAIN2 in1 0 {Fmt(rGain2)}");
+                sb.AppendLine($"RSW_BRT source brt_sw {rswBrt}");
+                sb.AppendLine("CBRIGHT brt_sw in1 150p");
                 sb.AppendLine("RP1 bplus p1 100k");
                 sb.AppendLine("RK1 k1 0 1.5k");
                 if (forLiveTran)
@@ -1878,23 +2899,23 @@ X1 p g k ECC83
                 }
 
                 sb.AppendLine("X1 p1 in1 k1 ECC83");
-                sb.AppendLine("CC1 p1 ac_out 220n");
-                sb.AppendLine("RLOAD ac_out 0 470k");
+                sb.AppendLine("CC1 p1 raw_out 220n");
+                sb.AppendLine("RLOAD raw_out 0 470k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p1,k1) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RP1) AT=0");
                 }
 
-                tubeDivisor = Math.Max(2.0, driveV * gainAlpha * (s.CathodeBypassEnabled ? 65.0 : 35.0));
+                tubeDivisor = Math.Max(1.0, driveV * gainAlpha * (s.CathodeBypassEnabled ? 32.0 : 18.0));
                 break;
             }
 
             case TubeVoiceKind.Triode300BSet:
             {
                 double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
-                sb.AppendLine("* Single-Ended 300B Class A Power Triode (Zero-NFB Warm H2 Glow!)");
-                sb.AppendLine("VBPLUS bplus 0 365");
+                sb.AppendLine($"* {365.0 * vScale:F0} V B+ Single-Ended 300B Class A Power Triode (Zero-NFB Warm H2 Glow!)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(365.0 * vScale)}");
                 sb.AppendLine($"EDRV g1 0 source 0 {Fmt(180.0 * gainAlpha)}");
                 sb.AppendLine("RCH bplus ch 40");
                 sb.AppendLine("LCH ch p1 20");
@@ -1910,24 +2931,24 @@ X1 p g k ECC83
                 }
 
                 sb.AppendLine("X1 p1 g1 k1 300B");
-                sb.AppendLine("CC1 p1 ac_out 22u");
-                sb.AppendLine("RLOAD ac_out 0 3.5k");
+                sb.AppendLine("CC1 p1 raw_out 22u");
+                sb.AppendLine("RLOAD raw_out 0 3.5k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p1,k1) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH) AT=0");
                 }
 
-                tubeDivisor = 120.0;
+                tubeDivisor = 60.0 * vScale;
                 break;
             }
 
             case TubeVoiceKind.PentodeEl34PushPull:
             {
                 double gainAlpha = Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
-                sb.AppendLine("* Matched Pair EL34 Class AB1 Push-Pull Output Stage (Even-Harmonic H2 Cancellation!)");
-                sb.AppendLine("VBPLUS bplus 0 360");
-                sb.AppendLine("VSCR screen 0 265");
+                sb.AppendLine($"* {360.0 * vScale:F0} V B+ Matched Pair EL34 Class AB1 Push-Pull Output Stage (Even-Harmonic H2 Cancellation!)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(360.0 * vScale)}");
+                sb.AppendLine($"VSCR screen 0 {Fmt(265.0 * vScale)}");
                 sb.AppendLine($"EDRV_A g1a 0 source 0 {Fmt(65.0 * gainAlpha)}");
                 sb.AppendLine($"EDRV_B g1b 0 source 0 {Fmt(-65.0 * gainAlpha)}");
                 sb.AppendLine("RKOUT kout 0 100");
@@ -1942,22 +2963,22 @@ X1 p g k ECC83
                 sb.AppendLine("CC2 pb lb 22u");
                 sb.AppendLine("RLA la 0 2k");
                 sb.AppendLine("RLB lb 0 2k");
-                sb.AppendLine("EDIF ac_out 0 la lb 0.5");
-                sb.AppendLine("RLOAD ac_out 0 100k");
+                sb.AppendLine("EDIF raw_out 0 la lb 0.5");
+                sb.AppendLine("RLOAD raw_out 0 100k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(pa,kout) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RCH1) AT=0");
                 }
 
-                tubeDivisor = 150.0;
+                tubeDivisor = 75.0 * vScale;
                 break;
             }
 
             case TubeVoiceKind.Ecc83RiaaPhono:
             {
-                sb.AppendLine("* 270 V B+ Dual-ECC83 Precision Passive RIAA Vinyl Phono Preamp (3180 / 318 / 75 us)");
-                sb.AppendLine("VBPLUS bplus 0 270");
+                sb.AppendLine($"* {270.0 * vScale:F0} V B+ Dual-ECC83 Precision Passive RIAA Vinyl Phono Preamp (3180 / 318 / 75 us)");
+                sb.AppendLine($"VBPLUS bplus 0 {Fmt(270.0 * vScale)}");
                 sb.AppendLine("RS source in1 1k");
                 sb.AppendLine("RIN in1 0 47k");
                 sb.AppendLine("RP1 bplus p1 100k");
@@ -1983,15 +3004,15 @@ X1 p g k ECC83
                 }
 
                 sb.AppendLine("X2 p2 g2 k2 ECC83");
-                sb.AppendLine("CC2 p2 ac_out 1u");
-                sb.AppendLine("RLOAD ac_out 0 100k");
+                sb.AppendLine("CC2 p2 raw_out 1u");
+                sb.AppendLine("RLOAD raw_out 0 100k");
                 if (emitMeas)
                 {
                     sb.AppendLine(".MEAS OP op_vp FIND V(p1,k1) AT=0");
                     sb.AppendLine(".MEAS OP op_ip FIND I(RP1) AT=0");
                 }
 
-                tubeDivisor = Math.Max(0.8, driveV * (s.CathodeBypassEnabled ? 260.0 : 140.0));
+                tubeDivisor = Math.Max(0.45, driveV * (s.CathodeBypassEnabled ? 130.0 : 70.0));
                 break;
             }
 
@@ -1999,6 +3020,9 @@ X1 p g k ECC83
                 tubeDivisor = 10.0;
                 break;
         }
+
+        // Shared Real SPICE Presence Shelf (0 ms mutable!) + 6-Way Real SPICE Analog Speaker Cabinet Network!
+        AppendPresenceAndCabNetwork(sb, s.PresencePercent, cabVoicing);
 
         if (!forLiveTran)
         {
@@ -2036,6 +3060,70 @@ X1 p g k ECC83
 
         sb.AppendLine(".END");
         return sb.ToString();
+    }
+
+    private static void AppendPresenceAndCabNetwork(StringBuilder sb, double presencePercent, SpeakerCabVoicing cab)
+    {
+        ComputePresenceResistors(presencePercent, out double rPresHi, out double rPresLo);
+        sb.AppendLine();
+        sb.AppendLine($"* Passive Presence / Brilliance Shelf ({presencePercent:F0}% · 50% = Dead Flat)");
+        sb.AppendLine("RPRES_S raw_out pres_out 47k");
+        sb.AppendLine("RPRES_L pres_out 0 47k");
+        sb.AppendLine("CPRES_HI raw_out pres_hi 1.5n");
+        sb.AppendLine($"RPRES_HI pres_hi pres_out {Fmt(rPresHi)}");
+        sb.AppendLine($"RPRES_LO pres_out pres_lo {Fmt(rPresLo)}");
+        sb.AppendLine("CPRES_LO pres_lo 0 1.5n");
+        sb.AppendLine($"* Real SPICE Speaker Cabinet Voicing: {GetCabVoicingDisplayName(cab)}");
+
+        switch (cab)
+        {
+            case SpeakerCabVoicing.Combo1x8Tweed:
+                sb.AppendLine("CCAB_HP pres_out cab_m 47n");
+                sb.AppendLine("RCAB_HP cab_m 0 22k");
+                sb.AppendLine("RCAB1 cab_m ac_out 10k");
+                sb.AppendLine("CCAB1 ac_out 0 4.7n");
+                break;
+
+            case SpeakerCabVoicing.Open2x12British:
+                sb.AppendLine("RCAB1 pres_out ac_out 10k");
+                sb.AppendLine("LCAB_P pres_out cab_r1 0.25");
+                sb.AppendLine("RCAB_R cab_r1 cab_r2 3.3k");
+                sb.AppendLine("CCAB_P cab_r2 ac_out 12n");
+                sb.AppendLine("CCAB1 ac_out 0 3.3n");
+                break;
+
+            case SpeakerCabVoicing.Closed4x12Rock:
+                sb.AppendLine("RCAB1 pres_out cab_m 10k");
+                sb.AppendLine("CCAB1 cab_m 0 3.3n");
+                sb.AppendLine("RCAB2 cab_m ac_out 10k");
+                sb.AppendLine("CCAB2 ac_out 0 2.2n");
+                break;
+
+            case SpeakerCabVoicing.Modern4x12Metal:
+                sb.AppendLine("CCAB_HP pres_out cab_hp 100n");
+                sb.AppendLine("RCAB_HP cab_hp 0 22k");
+                sb.AppendLine("RCAB1 cab_hp cab_m 10k");
+                sb.AppendLine("LCAB_P cab_hp cab_r1 0.18");
+                sb.AppendLine("RCAB_R cab_r1 cab_r2 2.7k");
+                sb.AppendLine("CCAB_P cab_r2 cab_m 12n");
+                sb.AppendLine("CCAB1 cab_m 0 3.9n");
+                sb.AppendLine("RCAB2 cab_m ac_out 10k");
+                sb.AppendLine("CCAB2 ac_out 0 3.3n");
+                break;
+
+            case SpeakerCabVoicing.Bass4x10Cab:
+                sb.AppendLine("RCAB1 pres_out cab_m 10k");
+                sb.AppendLine("CCAB1 cab_m 0 6.8n");
+                sb.AppendLine("RCAB2 cab_m ac_out 10k");
+                sb.AppendLine("CCAB2 ac_out 0 4.7n");
+                break;
+
+            default:
+                sb.AppendLine("RCAB1 pres_out ac_out 100");
+                break;
+        }
+
+        sb.AppendLine("RLOAD_OUT ac_out 0 1Meg");
     }
 
     internal static double ReadMeas(SpiceSharpModel model, string name, double fallback)
