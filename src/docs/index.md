@@ -35,7 +35,7 @@ Jump to [illustrated examples](#illustrated-examples), [analysis and output](#an
 | Check a vendor netlist | [File compilation](../../PROJECT_GUIDE.md#structured-compilation) and [LTspice compatibility](../../roadmap/ltspice-compatibility-matrix.md) |
 | Find runnable examples with assertions | [Circuit test suite](../SpiceSharpParser.AIExamples/README.md) |
 | Run a simulation for several parameter values | [Parameter sweeps](articles/step.md) |
-| Understand the solver | [How SpiceSharp solves circuits](articles/spicesharp-architecture.md), [15 interactive Under-the-Hood solver labs](articles/spicesharp-under-the-hood-junior-labs.md) and [transient integration methods](articles/transient-integration-methods.md) |
+| Understand the solver | [How SpiceSharp solves circuits](articles/spicesharp-architecture.md), [17 interactive Under-the-Hood solver labs](articles/spicesharp-under-the-hood-junior-labs.md) and [transient integration methods](articles/transient-integration-methods.md) |
 | Model a filter with a transfer function | [Laplace transform basics](articles/laplace-basics.md) and [LAPLACE syntax](articles/laplace.md) |
 
 ### Running the examples
@@ -71,7 +71,7 @@ prediction against the simulated result.
 | Which part of a signal gets through? | [Amplifier response](articles/bjt.md#typical-usage), [filter noise](articles/noise.md#example) and [Fourier spectra](articles/four.md#circuit-examples) |
 | When does a diode conduct? | [Diode current](articles/diode.md#typical-usage) and [rectifier charging pulses](articles/transient-examples.md#worked-example-5-rectifier-with-smoothing-capacitor) |
 | How do vacuum tubes behave? | [Beginner's Koren guide](articles/koren-tube-model-guide.md), [Triodes](articles/triode-junior-guide.md), [Pentodes](articles/pentode-junior-guide.md), [18 Junior Circuit & Real-Time SPICE Labs](articles/tube-circuits-junior-labs.md), [Hear Your Tubes (`.WAVE` & Live WASAPI)](articles/tube-audio-wave-lab.md), and [12-tube explorer](interactive/vacuum-tubes-explorer.html) |
-| How does SPICE find a solution? | [15 Interactive Under-the-Hood Solver Labs](articles/spicesharp-under-the-hood-junior-labs.md), [Illustrated solver examples](articles/spicesharp-architecture.md#illustrated-solver-examples), [Newton iteration](articles/solver/newton.md#a-tiny-newton-example) and [adaptive timesteps](articles/solver/timesteps.md#how-long-is-each-step) |
+| How does SPICE find a solution? | [17 Interactive Under-the-Hood Solver Labs](articles/spicesharp-under-the-hood-junior-labs.md), [Illustrated solver examples](articles/spicesharp-architecture.md#illustrated-solver-examples), [Newton iteration](articles/solver/newton.md#a-tiny-newton-example) and [adaptive timesteps](articles/solver/timesteps.md#how-long-is-each-step) |
 
 To reproduce the figures locally, see [Generating the figures](../../tools/docs-figures/README.md).
 

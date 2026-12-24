@@ -1,6 +1,6 @@
 # Eighteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
 
-[Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [15 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
+[Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [17 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
 
 Once you know how a single triode or pentode works, **Labs 1–11** explain the
 classic analog building blocks inside every real HiFi amp, guitar amp, and vinyl

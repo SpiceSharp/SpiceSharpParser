@@ -1,4 +1,4 @@
-# 15 Interactive Under-the-Hood `SpiceSharp` & `SpiceSharpParser` Junior Labs
+# 17 Interactive Under-the-Hood `SpiceSharp` & `SpiceSharpParser` Junior Labs
 
 [Read Architecture Overview](spicesharp-architecture.md) · [Start Lab 1 Playground →](../interactive/solver-lab-01-mna-stamps.html) · [18 Tube & Real-Time Audio SPICE Labs](tube-circuits-junior-labs.md)
 
@@ -11,7 +11,7 @@ Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** 
 
 ---
 
-## Master Directory — All 15 Under-the-Hood Solver Labs
+## Master Directory — All 17 Under-the-Hood Solver Labs
 
 | # | Track | Junior Guide | Offline HTML Playground | Deep-Dive Reference | What You Can "Break & Rescue" Live |
 | :-: | :--- | :--- | :--- | :--- | :--- |
@@ -30,10 +30,12 @@ Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** 
 | **13** | **Track 5:** Compiler | [5-Stage `SpiceCompiler` Pipeline & Ground-BFS Linter](solver-lab-13-parser-compiler-pipeline-junior-guide.md) | [Open Lab 13](../interactive/solver-lab-13-parser-compiler-pipeline.html) | [Source Map](solver/source-map.md) · [Inspector](circuit-inspection.md) | Missing Line-1 Title bug & floating capacitive divider BFS check |
 | **14** | **Track 6:** Stiff & Live `.TRAN` | [`FixedTrapezoidal` vs. `Gear / BDF2` vs. `FixedEuler` (L-Stability)](solver-lab-14-bdf2-l-stability-junior-guide.md) | [Open Lab 14](../interactive/solver-lab-14-bdf2-l-stability.html) | [Integration Methods](transient-integration-methods.md) · [`.OPTIONS`](options.md) | Stiff `Δt/τ = 12` Trap `+−+−` ringing vs. L-stable `Gear/BDF2` & `5 kHz` audio Q |
 | **15** | **Track 6:** Stiff & Live `.TRAN` | [Running Adaptive LTE `.TRAN` Live on a `48 kHz` Audio Clock](solver-lab-15-live-adaptive-tran-junior-guide.md) | [Open Lab 15](../interactive/solver-lab-15-live-adaptive-tran.html) | [Timesteps](solver/timesteps.md) · [Audio Studio](../../../tools/tube-audio-studio/README.md) | Live `CK` switch LTE rollbacks, disable 1-sample lookahead glitch & `¼×` Catmull-Rom |
+| **16** | **Track 7:** `.NOISE` & Custom C# | [`.NOISE` Analysis & the Adjoint Transpose Trick (`Yᵀ · z = e_out`)](solver-lab-16-noise-adjoint-matrix-junior-guide.md) | [Open Lab 16](../interactive/solver-lab-16-noise-adjoint-matrix.html) | [`.NOISE`](noise.md) · [Analyses](solver/analyses.md#noise) | Flip `Y → Yᵀ` (1 solve vs `100` naive), `100 kΩ` grid stopper `−12.6 dB` SNR & WebAudio hiss! |
+| **17** | **Track 7:** `.NOISE` & Custom C# | [Build a Complete 5-Behavior Custom `SpiceSharp` Audio Component](solver-lab-17-custom-audio-component-junior-guide.md) | [Open Lab 17](../interactive/solver-lab-17-custom-audio-component.html) | [Models](solver/models.md#custom-component-extension-points) · [Behaviors](solver/behaviors.md) | Unwire any of the 5 interfaces (`.TEMP`/`.AC`/`.TRAN`/`.NOISE`/conv) + WebAudio clipper! |
 
 ---
 
-## Visual Tour of the 6 Learning Tracks
+## Visual Tour of the 7 Learning Tracks
 
 ### Track 1 (Labs 1–4): How Circuits Become Sparse Matrices (`Y · v = b` & `L · U`)
 
@@ -88,6 +90,18 @@ Ready to understand how `TubeAudioStudio` runs **all 9 live SPICE `.TRAN` engine
 ![Track 6 preview: FixedTrapezoidal Nyquist zigzag ringing versus L-stable Gear/BDF2 and FixedEuler on a stiff switch step.](../figures/solver-lab-14-bdf2-l-stability-plot.svg)
 
 ![Track 6 preview: Dual timeline showing 1-sample lookahead ring buffer bridging a locked 48 kHz audio clock with adaptive LTE substeps and rollbacks.](../figures/solver-lab-15-live-adaptive-tran-plot.svg)
+
+---
+
+### Track 7 (Labs 16–17): `.NOISE` Adjoint Transpose (`Yᵀ · z = e_out`) & Full 5-Behavior Custom Audio Components
+
+Ready to understand how `SpiceSharp` computes audio-band hiss across 100+ parts in a single solve — and how to write your own custom C# audio component that runs in every simulation?
+- **[Lab 16](solver-lab-16-noise-adjoint-matrix-junior-guide.md)** shows how `Noise.NzIterate` flips forward signal flow `Y` into backward sensitivity `Yᵀ`, reuses `L · U` via `SolveTransposed`, and reveals why an upstream `10 kΩ` input resistor causes `90.8%` of preamp hiss while the `20 kΩ` plate load causes only `0.1%`!
+- **[Lab 17](solver-lab-17-custom-audio-component-junior-guide.md)** builds a complete **`AudioSoftClipper`** custom `Component<T>` from scratch stacking all 5 behaviors (`ITemperatureBehavior`, `IBiasingBehavior` + `IConvergenceBehavior`, `IFrequencyBehavior`, `ITimeBehavior`, and `INoiseBehavior`) — with live WebAudio preview and "Break It!" unwiring switches!
+
+![Track 7 preview: Forward matrix Y flipping into adjoint transpose Y^T for one-shot preamp noise calculation alongside 20 Hz to 20 kHz output and input-referred noise density.](../figures/solver-lab-16-noise-adjoint-matrix-plot.svg)
+
+![Track 7 preview: Five-layer SpiceSharp custom component behavior inheritance stack alongside AudioSoftClipper 27 C versus 85 C clipping waveforms.](../figures/solver-lab-17-custom-audio-component-plot.svg)
 
 ---
 

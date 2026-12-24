@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 16: .NOISE &amp; the adjoint transpose trick (Yᵀ · z = e_out)</title>
+<desc id="description">Forward admittance matrix Y flipping into upper-triangular transpose Y^T for one-shot adjoint noise calculation on the left, and preamp output versus input-referred noise density across 20 Hz to 20 kHz on the right.</desc>
+<rect width="800" height="384" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 16: .NOISE &amp; the adjoint transpose trick (Yᵀ · z = e_out)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.7" font-weight="400" fill="#425d72">Instead of solving K times for K noisy parts, SpiceSharp solves Yᵀ · z = e_out ONCE per frequency reusing LU factors!</text>
+<text x="42.00" y="84.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">1. Why Yᵀ Finds Every Part's Hiss in 1 Solve</text>
+<text x="42.00" y="99.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">Forward Y pushes g→out · Adjoint Yᵀ pulls sensitivity out→g!</text>
+<text x="112.00" y="118.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4d5e91">Forward Y (AC)</text>
+<rect x="44.0" y="124.0" width="66.0" height="26.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="77.00" y="140.38" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">Y_in</text>
+<rect x="113.0" y="124.0" width="66.0" height="26.0" rx="4" fill="#f8fbfd" stroke="#dce6ec"/>
+<text x="146.00" y="140.38" text-anchor="middle" font-size="9.2" font-weight="400" fill="#425d72">0</text>
+<rect x="44.0" y="153.0" width="66.0" height="26.0" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="77.00" y="169.38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324">+gm</text>
+<rect x="113.0" y="153.0" width="66.0" height="26.0" rx="4" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="146.00" y="169.38" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">Y_out</text>
+<path d="M186.00,151.00 L205.00,151.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="214,151 205.00,156.00 205.00,146.00" fill="#087e83"/>
+<text x="200.00" y="143.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">T</text>
+<text x="290.00" y="118.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Adjoint Yᵀ · z = [0, 1]ᵀ</text>
+<rect x="222.0" y="124.0" width="66.0" height="26.0" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="255.00" y="140.38" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Y_in</text>
+<rect x="291.0" y="124.0" width="66.0" height="26.0" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="324.00" y="140.38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324">+gm !</text>
+<rect x="222.0" y="153.0" width="66.0" height="26.0" rx="4" fill="#f8fbfd" stroke="#dce6ec"/>
+<text x="255.00" y="169.38" text-anchor="middle" font-size="9.2" font-weight="400" fill="#425d72">0</text>
+<rect x="291.0" y="153.0" width="66.0" height="26.0" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="324.00" y="169.38" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Y_out</text>
+<rect x="42" y="189" width="344" height="52" rx="6" fill="#edf6f7" stroke="#b5dce0"/>
+<text x="214.00" y="206.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">1 Transposed Back-Solve (0 extra LU!):  z_out = Z_out,  z_g = A_v · Z_in</text>
+<text x="214.00" y="223.00" text-anchor="middle" font-size="9.2" font-weight="400" fill="#17324d">Noise at Output = 4kT·G_k · |z_p − z_n|²   →   Input noise scales by |A_v|²!</text>
+<text x="214.00" y="236.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">K = 100 resistors?  Naive = 100 solves  vs.  Adjoint = 1 solve!</text>
+<text x="42.00" y="260.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">Output Noise Power Share (Rin=10 kΩ, Rg=100 kΩ, Rp=20 kΩ, gm=2 mS):</text>
+<text x="146.00" y="282.00" text-anchor="end" font-size="8.9" font-weight="700" fill="#17324d">R_in (Input 10 kΩ)</text>
+<rect x="152" y="271" width="116.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="152" y="271" width="105.3" height="15" rx="3" fill="#b65324" stroke="none"/>
+<text x="274.00" y="282.00" text-anchor="start" font-size="8.9" font-weight="700" fill="#b65324">90.8%</text>
+<text x="312.00" y="282.00" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">×|Av|² = 1,322×!</text>
+<text x="146.00" y="306.00" text-anchor="end" font-size="8.9" font-weight="700" fill="#17324d">R_g  (Grid 100 kΩ)</text>
+<rect x="152" y="295" width="116.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="152" y="295" width="10.6" height="15" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="274.00" y="306.00" text-anchor="start" font-size="8.9" font-weight="700" fill="#4d5e91">9.1%</text>
+<text x="312.00" y="306.00" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">Shunted by R_in</text>
+<text x="146.00" y="330.00" text-anchor="end" font-size="8.9" font-weight="700" fill="#17324d">R_p  (Plate 20 kΩ)</text>
+<rect x="152" y="319" width="116.0" height="15" rx="3" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="152" y="319" width="5.0" height="15" rx="3" fill="#087e83" stroke="none"/>
+<text x="274.00" y="330.00" text-anchor="start" font-size="8.9" font-weight="700" fill="#087e83">0.1%</text>
+<text x="312.00" y="330.00" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">Not amplified!</text>
+<text x="454.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Audio Preamp Noise Density (20 Hz – 20 kHz)</text>
+<text x="454.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">C_filt (5.3 kHz) cuts output hiss while input-referred noise stays flat!</text>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="447.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M454.00,266.48 L774.00,266.48" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="270.48" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">250</text>
+<path d="M454.00,216.95 L774.00,216.95" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="220.95" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">500</text>
+<path d="M454.00,167.43 L774.00,167.43" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="171.43" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">750</text>
+<path d="M454.00,117.90 L774.00,117.90" stroke="#dce6ec" stroke-width="1"/>
+<text x="447.00" y="121.90" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1000</text>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="454.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1.30103</text>
+<path d="M528.56,108.00 L528.56,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="528.56" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M635.22,108.00 L635.22,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="635.22" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M712.48,108.00 L712.48,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="712.48" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3.72428</text>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4.30103</text>
+<path d="M454.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M454.00,316.00 L774.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M454.00,108.00 L454.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="614.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Frequency (log₁₀ Hz: 1.3=20 Hz, 3=1 kHz, 4.3=20 kHz)  ·  nV / √Hz</text>
+<polyline points="454.00,133.55 456.67,133.55 459.33,133.55 462.00,133.55 464.67,133.55 467.33,133.55 470.00,133.55 472.67,133.55 475.33,133.55 478.00,133.55 480.67,133.55 483.33,133.55 486.00,133.55 488.67,133.55 491.33,133.55 494.00,133.55 496.67,133.56 499.33,133.56 502.00,133.56 504.67,133.56 507.33,133.56 510.00,133.56 512.67,133.56 515.33,133.57 518.00,133.57 520.67,133.57 523.33,133.57 526.00,133.58 528.67,133.58 531.33,133.58 534.00,133.59 536.67,133.59 539.33,133.60 542.00,133.61 544.67,133.61 547.33,133.62 550.00,133.63 552.67,133.64 555.33,133.65 558.00,133.66 560.67,133.68 563.33,133.69 566.00,133.71 568.67,133.73 571.33,133.75 574.00,133.78 576.67,133.81 579.33,133.84 582.00,133.87 584.67,133.91 587.33,133.96 590.00,134.01 592.67,134.06 595.33,134.12 598.00,134.19 600.67,134.27 603.33,134.36 606.00,134.46 608.67,134.57 611.33,134.69 614.00,134.83 616.67,134.98 619.33,135.16 622.00,135.35 624.67,135.57 627.33,135.81 630.00,136.08 632.67,136.38 635.33,136.72 638.00,137.10 640.67,137.51 643.33,137.98 646.00,138.50 648.67,139.08 651.33,139.72 654.00,140.43 656.67,141.22 659.33,142.09 662.00,143.05 664.67,144.11 667.33,145.28 670.00,146.56 672.67,147.96 675.33,149.50 678.00,151.17 680.67,152.99 683.33,154.96 686.00,157.09 688.67,159.38 691.33,161.83 694.00,164.45 696.67,167.24 699.33,170.19 702.00,173.30 704.67,176.57 707.33,179.98 710.00,183.52 712.67,187.18 715.33,190.95 718.00,194.81 720.67,198.74 723.33,202.73 726.00,206.75 728.67,210.79 731.33,214.83 734.00,218.85 736.67,222.84 739.33,226.78 742.00,230.65 744.67,234.45 747.33,238.16 750.00,241.78 752.67,245.29 755.33,248.69 758.00,251.98 760.67,255.16 763.33,258.21 766.00,261.14 768.67,263.95 771.33,266.65 774.00,269.22" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="454.00,218.66 456.67,218.66 459.33,218.66 462.00,218.66 464.67,218.66 467.33,218.66 470.00,218.66 472.67,218.66 475.33,218.66 478.00,218.67 480.67,218.67 483.33,218.67 486.00,218.67 488.67,218.67 491.33,218.67 494.00,218.67 496.67,218.67 499.33,218.67 502.00,218.67 504.67,218.67 507.33,218.67 510.00,218.67 512.67,218.67 515.33,218.67 518.00,218.67 520.67,218.68 523.33,218.68 526.00,218.68 528.67,218.68 531.33,218.68 534.00,218.69 536.67,218.69 539.33,218.69 542.00,218.69 544.67,218.70 547.33,218.70 550.00,218.71 552.67,218.71 555.33,218.72 558.00,218.72 560.67,218.73 563.33,218.74 566.00,218.75 568.67,218.76 571.33,218.77 574.00,218.79 576.67,218.80 579.33,218.82 582.00,218.84 584.67,218.86 587.33,218.88 590.00,218.91 592.67,218.94 595.33,218.97 598.00,219.01 600.67,219.05 603.33,219.10 606.00,219.15 608.67,219.21 611.33,219.27 614.00,219.35 616.67,219.43 619.33,219.52 622.00,219.63 624.67,219.74 627.33,219.87 630.00,220.01 632.67,220.18 635.33,220.36 638.00,220.56 640.67,220.78 643.33,221.03 646.00,221.31 648.67,221.61 651.33,221.96 654.00,222.33 656.67,222.75 659.33,223.22 662.00,223.73 664.67,224.30 667.33,224.92 670.00,225.60 672.67,226.35 675.33,227.17 678.00,228.06 680.67,229.03 683.33,230.09 686.00,231.22 688.67,232.44 691.33,233.75 694.00,235.15 696.67,236.64 699.33,238.21 702.00,239.87 704.67,241.61 707.33,243.43 710.00,245.32 712.67,247.28 715.33,249.29 718.00,251.35 720.67,253.45 723.33,255.57 726.00,257.72 728.67,259.87 731.33,262.03 734.00,264.17 736.67,266.30 739.33,268.40 742.00,270.47 744.67,272.49 747.33,274.47 750.00,276.40 752.67,278.28 755.33,280.09 758.00,281.85 760.67,283.54 763.33,285.17 766.00,286.73 768.67,288.23 771.33,289.67 774.00,291.04" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<polyline points="454.00,313.32 456.67,313.32 459.33,313.32 462.00,313.32 464.67,313.32 467.33,313.32 470.00,313.32 472.67,313.32 475.33,313.32 478.00,313.32 480.67,313.32 483.33,313.32 486.00,313.32 488.67,313.32 491.33,313.32 494.00,313.32 496.67,313.32 499.33,313.32 502.00,313.32 504.67,313.32 507.33,313.32 510.00,313.32 512.67,313.32 515.33,313.32 518.00,313.32 520.67,313.32 523.33,313.32 526.00,313.32 528.67,313.32 531.33,313.32 534.00,313.32 536.67,313.32 539.33,313.32 542.00,313.32 544.67,313.32 547.33,313.32 550.00,313.32 552.67,313.32 555.33,313.32 558.00,313.32 560.67,313.32 563.33,313.32 566.00,313.32 568.67,313.32 571.33,313.32 574.00,313.32 576.67,313.32 579.33,313.32 582.00,313.32 584.67,313.32 587.33,313.32 590.00,313.32 592.67,313.32 595.33,313.32 598.00,313.32 600.67,313.32 603.33,313.32 606.00,313.32 608.67,313.32 611.33,313.32 614.00,313.32 616.67,313.32 619.33,313.32 622.00,313.32 624.67,313.32 627.33,313.32 630.00,313.32 632.67,313.32 635.33,313.32 638.00,313.32 640.67,313.32 643.33,313.32 646.00,313.32 648.67,313.32 651.33,313.32 654.00,313.32 656.67,313.32 659.33,313.32 662.00,313.32 664.67,313.32 667.33,313.32 670.00,313.32 672.67,313.32 675.33,313.32 678.00,313.32 680.67,313.32 683.33,313.32 686.00,313.32 688.67,313.32 691.33,313.32 694.00,313.32 696.67,313.32 699.33,313.32 702.00,313.32 704.67,313.32 707.33,313.32 710.00,313.32 712.67,313.32 715.33,313.32 718.00,313.32 720.67,313.32 723.33,313.32 726.00,313.32 728.67,313.32 731.33,313.32 734.00,313.32 736.67,313.32 739.33,313.32 742.00,313.32 744.67,313.32 747.33,313.32 750.00,313.32 752.67,313.32 755.33,313.32 758.00,313.32 760.67,313.32 763.33,313.32 766.00,313.32 768.67,313.32 771.33,313.32 774.00,313.32" fill="none" stroke="#4d5e91" stroke-width="2.3" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="712.52" cy="247.17" r="4.20" fill="#087e83" stroke="white" stroke-width="1.2"/>
+<text x="460.29" y="121.87" text-anchor="start" font-size="8.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">R_in=47 kΩ (921 nV/√Hz · −8.0 dB SNR!)</text>
+<text x="460.29" y="206.06" text-anchor="start" font-size="8.7" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">R_in=10 kΩ Output (491 nV/√Hz)</text>
+<text x="608.56" y="300.55" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Input-Referred V_in (13.5 nV/√Hz flat!)</text>
+<text x="712.52" y="234.78" text-anchor="start" font-size="8.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">f_c = 5.3 kHz</text>
+<text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

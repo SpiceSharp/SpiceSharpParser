@@ -1,6 +1,6 @@
 # Solver Lab 15 Guide: Running Adaptive LTE `.TRAN` Live on a Locked `48 kHz` Audio Clock
 
-[Open Interactive Lab 15](../interactive/solver-lab-15-live-adaptive-tran.html) · [All 15 Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [← Lab 14: BDF2 & L-Stability](solver-lab-14-bdf2-l-stability-junior-guide.md) · [Hear All 9 Live Engines in Studio →](tube-audio-wave-lab.md)
+[Open Interactive Lab 15](../interactive/solver-lab-15-live-adaptive-tran.html) · [All 17 Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [← Lab 14: BDF2 & L-Stability](solver-lab-14-bdf2-l-stability-junior-guide.md) · [Lab 16: `.NOISE` & Adjoint `Yᵀ` →](solver-lab-16-noise-adjoint-matrix-junior-guide.md)
 
 **Up through [Lab 16](tube-schur-mna-junior-guide.md), live real-time SPICE audio relied on fixed-timestep solvers (`Δt = 20.83 µs`) and Schur-complement DK-MNA reduction.**
 

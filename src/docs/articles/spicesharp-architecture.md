@@ -1,10 +1,10 @@
 # How SpiceSharp Solves Circuits: Junior Developer Guide
 
-[15 Interactive Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [Start Lab 1: MNA Stamps Playground →](../interactive/solver-lab-01-mna-stamps.html) · [All 16 Reference Chapters](#chapters)
+[17 Interactive Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md) · [Start Lab 1: MNA Stamps Playground →](../interactive/solver-lab-01-mna-stamps.html) · [All 16 Reference Chapters](#chapters)
 
 How does a line such as `R1 IN OUT 1k` turn into a voltage on the
 screen? Follow the [6 V divider](netlist-basics.md) through one
-operating-point calculation — or jump straight into our **[15 offline interactive HTML solver playgrounds & junior guides](spicesharp-under-the-hood-junior-labs.md)** to build MNA matrices, play the Markowitz sparse `LU` fill-in game, toggle `pnjlim` ON/OFF, compare `FixedTrap` vs. L-stable `Gear / BDF2`, stream live adaptive `.TRAN` on a `48 kHz` clock, and inspect `SpiceCompiler` ASTs live!
+operating-point calculation — or jump straight into our **[17 offline interactive HTML solver playgrounds & junior guides](spicesharp-under-the-hood-junior-labs.md)** to build MNA matrices, play the Markowitz sparse `LU` fill-in game, toggle `pnjlim` ON/OFF, compare `FixedTrap` vs. L-stable `Gear / BDF2`, stream live adaptive `.TRAN` on a `48 kHz` clock, inspect `.NOISE` adjoint `Yᵀ` sweeps, and build a 5-behavior custom audio component!
 
 ![The 6 V source fixes IN. The unknown voltage OUT is at the junction of R1 and R2. The bottom rail is ground.](../figures/netlist-basics-schematic.svg)
 

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 16: .NOISE Analysis &amp; the Adjoint Transpose Trick (Yᵀ · z = e_out) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 460px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.96rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.71rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 0; margin-bottom: 10px; align-items: center; }
+  .code-strip { margin-top: 10px; background: #14283c; color: #e8f1f8; border-radius: 8px; padding: 9px 11px; font-family: Consolas, monospace; font-size: 0.75rem; line-height: 1.48; }
+  .code-strip .t { color: #5ce1e6; font-weight: 700; }
+  .code-strip .o { color: #ffb38a; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 16: <code>.NOISE</code> Analysis &amp; the Adjoint Transpose Trick (<code>Yᵀ · z = e_out</code>)</h1>
+      <p>Watch forward signal flow <code>Y</code> flip into backward noise sensitivity <code>Yᵀ</code> so <code>SpiceSharp</code> computes every resistor's &amp; device's audio hiss in <strong>one</strong> transposed back-solve!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-15-live-adaptive-tran.html">← Lab 15: Live Adaptive .TRAN</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-16-noise-adjoint-matrix-junior-guide.md">Read Lab 16 Guide</a>
+      <a class="pill pill-teal" href="solver-lab-17-custom-audio-component.html">Lab 17: Custom Component →</a>
+      <a class="pill pill-orange" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 17 Solver Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="studio">1. Studio Preamp Baseline (Rin=10 kΩ, Av=36×)</button>
+      <button class="btn" data-story="guitar">2. Break It! Huge 100 kΩ Input Stopper (−12.6 dB SNR!)</button>
+      <button class="btn" data-story="riaa">3. RIAA / Cab Treble Filter (Output Hiss Drops, Input Stays Flat!)</button>
+      <button class="btn" data-story="hot">4. Hot 120 °C Chassis + Active Shot Noise (2qI) vs. Naive K-Solves</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Forward <code>Y</code> Flips Into Backward Adjoint <code>Yᵀ</code>:</strong> In <code>Y(jω)</code>, transconductance <code>+gm</code> sits below the diagonal (pushing signal <code>g → out</code>). Taking the transpose <code>Yᵀ</code> flips <code>+gm</code> <em>above</em> the diagonal — so solving <code>Yᵀ · z = [0, 1]ᵀ</code> pulls sensitivity backward (<code>out → g</code>)! Because <code>|z_g| = 364 kΩ</code> is <code>18×</code> larger than <code>|z_out| = 20 kΩ</code>, input resistor <code>R_in</code> causes <strong>90.8%</strong> of total hiss while plate load <code>R_p</code> causes only <strong>0.1%</strong>!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Adjoint Transpose X-Ray (<code>Y</code> → <code>Yᵀ</code>) &amp; Component Noise Heat-Map</h2>
+      <p class="card-sub">Every component's output noise PSD is simply <code>S_i · |z_p − z_n|²</code> evaluated from ONE transposed solve!</p>
+      <canvas id="cvMat" width="432" height="310"></canvas>
+
+      <div class="code-strip" id="codeStrip"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Audio Preamp Noise Spectral Density (<code>20 Hz – 20 kHz</code>)</h2>
+        <p class="card-sub">Teal = Output noise <code>√S_v,out</code> · Indigo dashed = Input-referred <code>√S_v,in</code> · Orange dotted = <code>R_in</code> alone</p>
+        <canvas id="cvSpec" width="740" height="260"></canvas>
+
+        <div class="meters">
+          <div class="meter teal" id="boxRms">
+            <div class="meter-lbl">20 Hz–20 kHz Output RMS Hiss</div>
+            <div class="meter-val" id="mRms">45.2 µV rms</div>
+            <div class="meter-sub" id="mSnr">SNR vs. 1 Vrms: 86.9 dB</div>
+          </div>
+          <div class="meter orange">
+            <div class="meter-lbl">Input-Referred @ 1 kHz</div>
+            <div class="meter-val" id="mIn">13.5 nV/√Hz</div>
+            <div class="meter-sub" id="mZratio">|z_g| = 364 kΩ vs |z_out| = 20 kΩ</div>
+          </div>
+          <div class="meter teal" id="boxCost">
+            <div class="meter-lbl">100-Part Amp Solver Cost</div>
+            <div class="meter-val" id="mCost">1 Solve / freq</div>
+            <div class="meter-sub" id="mCostSub">Adjoint Yᵀ reuses L·U (100× faster!)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Preamp Noise &amp; Adjoint Controls</h2>
+        <div class="toggle-row">
+          <button class="btn" id="btnAudio">🔊 Hear Filtered Preamp Hiss (WebAudio OFF)</button>
+          <strong style="font-size:0.80rem; margin-left:6px;">Algorithm:</strong>
+          <button class="btn active" id="btnAdjoint">Adjoint Yᵀ (1 Solve)</button>
+          <button class="btn" id="btnNaive">Naive Forward Y (K Solves!)</button>
+        </div>
+
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Input / Grid Stopper R_in</span><span id="vRin">10.0 kΩ</span></div>
+            <input type="range" id="sRin" min="1" max="100" step="1" value="10">
+            <div class="ctrl-hint">Sits upstream of gain stage → noise amplified by |Av|²!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Grid-Leak Resistor R_g</span><span id="vRg">100 kΩ</span></div>
+            <input type="range" id="sRg" min="20" max="1000" step="10" value="100">
+            <div class="ctrl-hint">Shunted in parallel with R_in — larger R_g actually lowers current noise 4kT/R_g!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Output Treble Filter Cap C_filt</span><span id="vCfilt">1.5 nF</span></div>
+            <input type="range" id="sCfilt" min="0" max="10" step="0.1" value="1.5">
+            <div class="ctrl-hint">Cuts output hiss above f_c = 1/(2π·R_p·C_filt); leaves input-referred flat!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Chassis Temperature (.TEMP)</span><span id="vTemp">27 °C (300 K)</span></div>
+            <input type="range" id="sTemp" min="0" max="150" step="1" value="27">
+            <div class="ctrl-hint">Thermal PSD scales linearly with Kelvin: 4 · k_B · T · G</div>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <div class="ctrl-top"><span>Active Stage Shot-Noise Current I_bias (2qI at output)</span><span id="vIshot">0.0 mA (ideal VCCS)</span></div>
+            <input type="range" id="sIshot" min="0" max="10" step="0.5" value="0">
+            <div class="ctrl-hint">Simulates BJT/tube plate shot noise S_i = 2·q·I injected across out ↔ 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KB = 1.380649e-23;
+  const QE = 1.602176634e-19;
+  const RP = 20000.0;
+  const GM = 2.0e-3;
+
+  const state = {
+    rinK: 10,
+    rgK: 100,
+    cfiltNf: 1.5,
+    tempC: 27,
+    ishotMa: 0.0,
+    adjointMode: true,
+    audioOn: false
+  };
+
+  let audioCtx = null, noiseNode = null, filterNode = null, gainNode = null;
+
+  const cvMat = document.getElementById("cvMat"), ctxM = cvMat.getContext("2d");
+  const cvSpec = document.getElementById("cvSpec"), ctxS = cvSpec.getContext("2d");
+
+  function evalFreq(freq) {
+    const T = state.tempC + 273.15;
+    const k4t = 4.0 * KB * T;
+    const w = 2.0 * Math.PI * freq;
+    const gIn = 1.0 / (state.rinK * 1e3);
+    const gG = 1.0 / (state.rgK * 1e3);
+    const gP = 1.0 / RP;
+    const cF = state.cfiltNf * 1e-9;
+
+    const yIn = gIn + gG;
+    const zIn = 1.0 / yIn;
+    const yOutSq = gP * gP + (w * cF) * (w * cF);
+    const zOutSq = 1.0 / yOutSq;
+    const zOutMag = Math.sqrt(zOutSq);
+
+    // Adjoint solve Y^T * z = [0, 1]^T:
+    // z_out = 1 / Y_out,  z_g = -gm * z_out / Y_in
+    const zGSq = (GM * zIn) * (GM * zIn) * zOutSq;
+    const zGMag = Math.sqrt(zGSq);
+
+    // Individual output PSDs (V^2/Hz)
+    const sRin = k4t * gIn * zGSq;
+    const sRg = k4t * gG * zGSq;
+    const sRp = k4t * gP * zOutSq;
+    const sShot = 2.0 * QE * (state.ishotMa * 1e-3) * zOutSq;
+    const sOut = sRin + sRg + sRp + sShot;
+
+    // Forward transfer gain |H(jw)|^2 = |V_out / V_in|^2 = (gIn * zIn * GM)^2 * zOutSq
+    const hSq = (gIn * zIn * GM) * (gIn * zIn * GM) * zOutSq;
+    const sIn = sOut / hSq;
+    const gainMag = Math.sqrt(hSq);
+
+    return { sRin, sRg, sRp, sShot, sOut, sIn, zGMag, zOutMag, gainMag, gIn, gG, gP };
+  }
+
+  function updateAudio(rmsUv, fcHz) {
+    if (!state.audioOn || !audioCtx || !filterNode || !gainNode) return;
+    const fClamped = Math.max(200, Math.min(20000, isFinite(fcHz) ? fcHz : 20000));
+    filterNode.frequency.setTargetAtTime(fClamped, audioCtx.currentTime, 0.03);
+    // Map realistic preamp noise (20..250 uV rms) to comfortable audible preview gain (0.015..0.18)
+    const g = Math.min(0.22, Math.max(0.008, (rmsUv / 120.0) * 0.08));
+    gainNode.gain.setTargetAtTime(g, audioCtx.currentTime, 0.03);
+  }
+
+  function toggleAudio() {
+    const btn = document.getElementById("btnAudio");
+    if (!state.audioOn) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const bufLen = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1);
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = buf;
+        noiseNode.loop = true;
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = "lowpass";
+        filterNode.Q.value = 0.707;
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.02;
+        noiseNode.connect(filterNode);
+        filterNode.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        noiseNode.start();
+      } else if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      state.audioOn = true;
+      btn.textContent = "🔇 Stop Preamp Hiss Preview (WebAudio ON)";
+      btn.className = "btn warn";
+      render();
+    } else {
+      state.audioOn = false;
+      if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.02);
+      btn.textContent = "🔊 Hear Filtered Preamp Hiss (WebAudio OFF)";
+      btn.className = "btn";
+    }
+  }
+
+  function render() {
+    const fLow = 20.0, fHigh = 20000.0;
+    const pts = [];
+    let totalVarOut = 0.0;
+    const N = 160;
+    let prevF = fLow, prevS = evalFreq(fLow).sOut;
+    for (let i = 0; i <= N; i++) {
+      const lf = Math.log10(fLow) + (Math.log10(fHigh) - Math.log10(fLow)) * i / N;
+      const f = Math.pow(10, lf);
+      const r = evalFreq(f);
+      pts.push({ lf, f, ...r });
+      if (i > 0) {
+        // Trapezoidal integration over frequency band
+        totalVarOut += 0.5 * (prevS + r.sOut) * (f - prevF);
+        prevF = f;
+        prevS = r.sOut;
+      }
+    }
+
+    const r1k = evalFreq(1000.0);
+    const rmsV = Math.sqrt(totalVarOut);
+    const rmsUv = rmsV * 1e6;
+    const snrDb = 20.0 * Math.log10(1.0 / Math.max(1e-12, rmsV));
+    const fcHz = state.cfiltNf > 0.01 ? 1.0 / (2.0 * Math.PI * RP * state.cfiltNf * 1e-9) : Infinity;
+
+    // Update slider labels
+    document.getElementById("vRin").textContent = `${state.rinK.toFixed(1)} kΩ`;
+    document.getElementById("vRg").textContent = `${state.rgK} kΩ`;
+    document.getElementById("vCfilt").textContent = state.cfiltNf < 0.05 ? "0 nF (Flat 20 kHz)" : `${state.cfiltNf.toFixed(1)} nF (fc=${(fcHz / 1e3).toFixed(1)} kHz)`;
+    document.getElementById("vTemp").textContent = `${state.tempC} °C (${(state.tempC + 273.15).toFixed(0)} K)`;
+    document.getElementById("vIshot").textContent = state.ishotMa <= 0.01 ? "0.0 mA (ideal VCCS)" : `${state.ishotMa.toFixed(1)} mA (2qI active)`;
+
+    // Update meters
+    document.getElementById("mRms").textContent = `${rmsUv.toFixed(1)} µV rms`;
+    document.getElementById("mSnr").textContent = `SNR vs. 1 Vrms: ${snrDb.toFixed(1)} dB (Av=${r1k.gainMag.toFixed(1)}×)`;
+    document.getElementById("boxRms").className = snrDb < 78 ? "meter danger" : (snrDb < 84 ? "meter orange" : "meter teal");
+
+    document.getElementById("mIn").textContent = `${(Math.sqrt(r1k.sIn) * 1e9).toFixed(1)} nV/√Hz`;
+    document.getElementById("mZratio").textContent = `|z_g|=${(r1k.zGMag / 1e3).toFixed(0)} kΩ vs |z_out|=${(r1k.zOutMag / 1e3).toFixed(1)} kΩ`;
+
+    const boxCost = document.getElementById("boxCost");
+    if (state.adjointMode) {
+      boxCost.className = "meter teal";
+      document.getElementById("mCost").textContent = "1 Solve / freq";
+      document.getElementById("mCostSub").textContent = "Adjoint Yᵀ reuses L·U (100× faster!)";
+    } else {
+      boxCost.className = "meter danger";
+      document.getElementById("mCost").textContent = "100 Solves / freq!";
+      document.getElementById("mCostSub").textContent = "Naive loop solves Y·v=e_k per part!";
+    }
+
+    // Update code strip
+    document.getElementById("codeStrip").innerHTML = state.adjointMode
+      ? `<span class="t">// SpiceSharp.Simulations.Noise.NzIterate()</span><br>` +
+        `solver.Reset(); rhs[outNode] = <span class="t">1.0</span>;<br>` +
+        `solver.<span class="t">SolveTransposed</span>(z); <span class="t">// Yᵀ·z = e_out (0 extra LU!)</span><br>` +
+        `R_in.Noise = 4·k·${(state.tempC + 273.15).toFixed(0)}K·G_in · |z_g|² = <span class="o">${(Math.sqrt(r1k.sRin) * 1e9).toFixed(0)} nV/√Hz</span>`
+      : `<span class="o">// NAIVE O(K·N) LOOP — Why SPICE never does this!</span><br>` +
+        `<span class="o">foreach</span> (var part in all100Parts) { rhs[part] = 1.0;<br>` +
+        `&nbsp;&nbsp;solver.Solve(v); sum += S_i * |v[out]|²; } <span class="o">// 100× work!</span>`;
+
+    updateAudio(rmsUv, fcHz);
+    drawMatrixAndBars(r1k);
+    drawSpectrum(pts, fcHz);
+  }
+
+  function drawBox(ctx, x, y, w, h, fill, stroke, topTxt, botTxt, topCol, botCol) {
+    ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = topCol; ctx.font = "700 10.5px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(topTxt, x + w / 2, y + 16);
+    if (botTxt) {
+      ctx.fillStyle = botCol; ctx.font = "9.5px Consolas, monospace";
+      ctx.fillText(botTxt, x + w / 2, y + 30);
+    }
+    ctx.textAlign = "left";
+  }
+
+  function drawMatrixAndBars(r1k) {
+    const W = cvMat.width, H = cvMat.height;
+    ctxM.clearRect(0, 0, W, H);
+
+    const yInMs = (r1k.gIn + r1k.gG) * 1e3;
+    const yOutMs = r1k.gP * 1e3;
+
+    // Matrix 1: Forward Y (left)
+    ctxM.fillStyle = "#4d5e91"; ctxM.font = "700 10.5px sans-serif"; ctxM.textAlign = "center";
+    ctxM.fillText("Forward AC Matrix Y (g → out)", 100, 18);
+    ctxM.textAlign = "left";
+    drawBox(ctxM, 18, 26, 80, 38, "#f4f8fa", "#c5d6e0", "Y_in", `${yInMs.toFixed(2)} mS`, "#17324d", "#425d72");
+    drawBox(ctxM, 102, 26, 80, 38, "#fbfdfe", "#dce6ec", "0", "no back-flow", "#94a9b8", "#94a9b8");
+    drawBox(ctxM, 18, 68, 80, 38, "#fdf2ec", "#b65324", "+gm", "2.00 mS", "#b65324", "#17324d");
+    drawBox(ctxM, 102, 68, 80, 38, "#f4f8fa", "#c5d6e0", "Y_out", `${yOutMs.toFixed(2)} mS`, "#17324d", "#425d72");
+
+    // Transpose arrow
+    ctxM.strokeStyle = state.adjointMode ? "#087e83" : "#b42318"; ctxM.lineWidth = 2.2;
+    ctxM.beginPath(); ctxM.moveTo(190, 66); ctxM.lineTo(232, 66); ctxM.stroke();
+    ctxM.beginPath(); ctxM.moveTo(225, 61); ctxM.lineTo(233, 66); ctxM.lineTo(225, 71); ctxM.stroke();
+    ctxM.fillStyle = state.adjointMode ? "#087e83" : "#b42318"; ctxM.font = "700 10px sans-serif"; ctxM.textAlign = "center";
+    ctxM.fillText(state.adjointMode ? "Yᵀ" : "×K", 211, 58);
+
+    // Matrix 2: Adjoint Y^T (right)
+    ctxM.fillStyle = "#087e83"; ctxM.font = "700 10.5px sans-serif";
+    ctxM.fillText("Adjoint Yᵀ · z = [0, 1]ᵀ (out → g)", 330, 18);
+    ctxM.textAlign = "left";
+    drawBox(ctxM, 244, 26, 82, 38, "#edf6f7", "#087e83", "Y_in", `${yInMs.toFixed(2)} mS`, "#087e83", "#17324d");
+    drawBox(ctxM, 330, 26, 82, 38, "#fdf2ec", "#b65324", "+gm FLIP!", "pulls out→g", "#b65324", "#b65324");
+    drawBox(ctxM, 244, 68, 82, 38, "#fbfdfe", "#dce6ec", "0", "upper-tri!", "#94a9b8", "#94a9b8");
+    drawBox(ctxM, 330, 68, 82, 38, "#edf6f7", "#087e83", "Y_out", `${yOutMs.toFixed(2)} mS`, "#087e83", "#17324d");
+
+    // Solved adjoint vector bar
+    ctxM.fillStyle = "#edf6f7"; ctxM.strokeStyle = "#b5dce0"; ctxM.lineWidth = 1.2;
+    ctxM.beginPath(); ctxM.roundRect(18, 116, W - 36, 36, 6); ctxM.fill(); ctxM.stroke();
+    ctxM.fillStyle = "#087e83"; ctxM.font = "700 10.5px sans-serif"; ctxM.textAlign = "center";
+    ctxM.fillText(`Solved Adjoint Vector @ 1 kHz:   |z_g| = ${(r1k.zGMag / 1e3).toFixed(1)} kΩ   ·   |z_out| = ${(r1k.zOutMag / 1e3).toFixed(1)} kΩ`, W / 2, 132);
+    ctxM.fillStyle = "#425d72"; ctxM.font = "9.5px sans-serif";
+    ctxM.fillText(`Input-node sensitivity |z_g|² is ${((r1k.zGMag / r1k.zOutMag) ** 2).toFixed(0)}× larger in power than |z_out|²!`, W / 2, 146);
+    ctxM.textAlign = "left";
+
+    // Noise Power Heat-Map Breakdown
+    ctxM.fillStyle = "#17324d"; ctxM.font = "700 10.5px sans-serif";
+    ctxM.fillText("Per-Component Output Noise Power Share @ 1 kHz (Sums to 100%):", 18, 174);
+
+    const parts = [
+      ["R_in (Input)", r1k.sRin / r1k.sOut, Math.sqrt(r1k.sRin) * 1e9, "#b65324"],
+      ["R_g  (Grid)",  r1k.sRg / r1k.sOut,  Math.sqrt(r1k.sRg) * 1e9,  "#4d5e91"],
+      ["R_p  (Plate)", r1k.sRp / r1k.sOut,  Math.sqrt(r1k.sRp) * 1e9,  "#087e83"],
+      ["Shot (2qI)",   r1k.sShot / r1k.sOut, Math.sqrt(r1k.sShot) * 1e9, "#b42318"],
+    ];
+
+    parts.forEach(([lbl, frac, nv, col], idx) => {
+      const y = 186 + idx * 29;
+      const pct = frac * 100.0;
+      ctxM.fillStyle = "#17324d"; ctxM.font = "700 10px sans-serif";
+      ctxM.fillText(lbl, 18, y + 14);
+      ctxM.fillStyle = "#eef4f7"; ctxM.fillRect(102, y + 2, 198, 17);
+      ctxM.fillStyle = col; ctxM.fillRect(102, y + 2, Math.max(pct > 0.05 ? 3 : 0, (pct / 100.0) * 198), 17);
+      ctxM.fillStyle = col; ctxM.font = "700 10px sans-serif";
+      ctxM.fillText(`${pct.toFixed(1)}%`, 308, y + 14);
+      ctxM.fillStyle = "#425d72"; ctxM.font = "9.5px Consolas, monospace";
+      ctxM.fillText(`${nv.toFixed(1)} nV/√Hz`, 352, y + 14);
+    });
+  }
+
+  function drawSpectrum(pts, fcHz) {
+    const W = cvSpec.width, H = cvSpec.height;
+    ctxS.clearRect(0, 0, W, H);
+    const x0 = 56, x1 = W - 20, y0 = 22, y1 = H - 34;
+
+    const maxNv = Math.max(600, ...pts.map(p => Math.sqrt(p.sOut) * 1e9)) * 1.12;
+    const lfMin = Math.log10(20), lfMax = Math.log10(20000);
+    const fx = lf => x0 + ((lf - lfMin) / (lfMax - lfMin)) * (x1 - x0);
+    const fy = nv => y1 - (nv / maxNv) * (y1 - y0);
+
+    // Grid lines
+    ctxS.strokeStyle = "#e6eef3"; ctxS.lineWidth = 1;
+    [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(f => {
+      const x = fx(Math.log10(f));
+      ctxS.beginPath(); ctxS.moveTo(x, y0); ctxS.lineTo(x, y1); ctxS.stroke();
+    });
+    for (let k = 0; k <= 4; k++) {
+      const nv = (maxNv * k) / 4;
+      const y = fy(nv);
+      ctxS.beginPath(); ctxS.moveTo(x0, y); ctxS.lineTo(x1, y); ctxS.stroke();
+      ctxS.fillStyle = "#425d72"; ctxS.font = "9.5px sans-serif"; ctxS.textAlign = "right";
+      ctxS.fillText(`${nv.toFixed(0)}`, x0 - 6, y + 3);
+    }
+    ctxS.textAlign = "center";
+    [[20, "20 Hz"], [100, "100 Hz"], [1000, "1 kHz"], [5000, "5 kHz"], [20000, "20 kHz"]].forEach(([f, txt]) => {
+      ctxS.fillStyle = "#425d72"; ctxS.font = "9.5px sans-serif";
+      ctxS.fillText(txt, fx(Math.log10(f)), H - 14);
+    });
+    ctxS.textAlign = "left";
+    ctxS.fillStyle = "#425d72"; ctxS.font = "700 9.5px sans-serif";
+    ctxS.fillText("nV/√Hz", 8, 15);
+
+    // Shaded integrated RMS region under output noise curve
+    ctxS.fillStyle = "rgba(8, 126, 131, 0.11)";
+    ctxS.beginPath();
+    ctxS.moveTo(fx(pts[0].lf), y1);
+    pts.forEach(p => ctxS.lineTo(fx(p.lf), fy(Math.sqrt(p.sOut) * 1e9)));
+    ctxS.lineTo(fx(pts[pts.length - 1].lf), y1);
+    ctxS.closePath();
+    ctxS.fill();
+
+    // R_in alone (orange dotted)
+    ctxS.strokeStyle = "#b65324"; ctxS.lineWidth = 2.0; ctxS.setLineDash([4, 4]);
+    ctxS.beginPath();
+    pts.forEach((p, i) => {
+      const x = fx(p.lf), y = fy(Math.sqrt(p.sRin) * 1e9);
+      if (i === 0) ctxS.moveTo(x, y); else ctxS.lineTo(x, y);
+    });
+    ctxS.stroke();
+
+    // Input-referred (indigo dashed)
+    ctxS.strokeStyle = "#4d5e91"; ctxS.lineWidth = 2.3; ctxS.setLineDash([7, 4]);
+    ctxS.beginPath();
+    pts.forEach((p, i) => {
+      const x = fx(p.lf), y = fy(Math.sqrt(p.sIn) * 1e9);
+      if (i === 0) ctxS.moveTo(x, y); else ctxS.lineTo(x, y);
+    });
+    ctxS.stroke();
+
+    // Total output noise (teal solid)
+    ctxS.strokeStyle = "#087e83"; ctxS.lineWidth = 3.0; ctxS.setLineDash([]);
+    ctxS.beginPath();
+    pts.forEach((p, i) => {
+      const x = fx(p.lf), y = fy(Math.sqrt(p.sOut) * 1e9);
+      if (i === 0) ctxS.moveTo(x, y); else ctxS.lineTo(x, y);
+    });
+    ctxS.stroke();
+
+    // Cutoff marker
+    if (isFinite(fcHz) && fcHz >= 25 && fcHz <= 19000) {
+      const xfc = fx(Math.log10(fcHz));
+      const rfc = evalFreq(fcHz);
+      const yfc = fy(Math.sqrt(rfc.sOut) * 1e9);
+      ctxS.strokeStyle = "#087e83"; ctxS.lineWidth = 1.2; ctxS.setLineDash([3, 3]);
+      ctxS.beginPath(); ctxS.moveTo(xfc, y0); ctxS.lineTo(xfc, y1); ctxS.stroke();
+      ctxS.setLineDash([]);
+      ctxS.fillStyle = "#087e83";
+      ctxS.beginPath(); ctxS.arc(xfc, yfc, 4.5, 0, Math.PI * 2); ctxS.fill();
+      ctxS.font = "700 9.5px sans-serif";
+      ctxS.fillText(`f_c = ${(fcHz / 1e3).toFixed(1)} kHz (−3 dB)`, Math.min(x1 - 110, xfc + 6), Math.max(y0 + 14, yfc - 8));
+    }
+
+    // Legend
+    ctxS.font = "700 9.5px sans-serif";
+    ctxS.fillStyle = "#087e83"; ctxS.fillText("━━ Total Output Noise √S_out", x0 + 8, y0 + 12);
+    ctxS.fillStyle = "#b65324"; ctxS.fillText("┄┄ R_in Contribution Alone", x0 + 185, y0 + 12);
+    ctxS.fillStyle = "#4d5e91"; ctxS.fillText("╍╍ Input-Referred √S_in (Flat!)", x0 + 355, y0 + 12);
+  }
+
+  function applyStory(key) {
+    document.querySelectorAll("[data-story]").forEach(b => b.classList.toggle("active", b.dataset.story === key));
+    const note = document.getElementById("storyNote");
+    if (key === "studio") {
+      Object.assign(state, { rinK: 10, rgK: 100, cfiltNf: 1.5, tempC: 27, ishotMa: 0.0, adjointMode: true });
+      note.innerHTML = "<strong>Story 1 — Forward <code>Y</code> Flips Into Backward Adjoint <code>Yᵀ</code>:</strong> Solving <code>Yᵀ · z = [0, 1]ᵀ</code> finds every node's transfer impedance in ONE transposed back-solve! Because <code>|z_g|</code> is 18× larger than <code>|z_out|</code>, <code>R_in</code> causes <strong>90.8%</strong> of total hiss while <code>R_p</code> causes just <strong>0.1%</strong>!";
+    } else if (key === "guitar") {
+      Object.assign(state, { rinK: 100, rgK: 100, cfiltNf: 1.5, tempC: 27, ishotMa: 0.0, adjointMode: true });
+      note.innerHTML = "<strong>Story 2 — Break It! 100 kΩ Input Resistor Kills SNR:</strong> Raising <code>R_in</code> from <code>10 kΩ → 100 kΩ</code> adds <code>10×</code> thermal voltage noise AND creates a <code>−6 dB</code> voltage divider with <code>R_g</code> — jumping input-referred noise from <code>13.5 → 57.6 nV/√Hz</code> (<strong>−12.6 dB worse SNR</strong>!). Turn on WebAudio to hear the hiss surge!";
+    } else if (key === "riaa") {
+      Object.assign(state, { rinK: 10, rgK: 470, cfiltNf: 4.7, tempC: 27, ishotMa: 0.0, adjointMode: true });
+      note.innerHTML = "<strong>Story 3 — Why Output Filtering Cuts Hiss While Input-Referred Stays Flat:</strong> Increasing <code>C_filt</code> to <code>4.7 nF</code> (<code>f_c = 1.7 kHz</code>, like RIAA treble de-emphasis!) slashes total 20 Hz–20 kHz output hiss dramatically — yet the indigo <strong>Input-Referred</strong> curve stays flat because <code>S_in = S_out / |H(jω)|²</code> cancels the filter!";
+    } else {
+      Object.assign(state, { rinK: 5, rgK: 100, cfiltNf: 1.5, tempC: 120, ishotMa: 6.0, adjointMode: false });
+      note.innerHTML = "<strong>Story 4 — Hot 120 °C Chassis + Active Shot Noise (2qI) vs. Naive K-Solves:</strong> Heating the chassis from <code>27 °C → 120 °C</code> raises Kelvin temperature by <code>+31%</code>, and adding <code>6 mA</code> of active shot noise lights up the red bar. Notice the red meter: without SpiceSharp's adjoint <code>Yᵀ</code> trick, a 100-part amp would require <strong>100 full solves per frequency</strong>!";
+    }
+    syncInputs();
+    render();
+  }
+
+  function syncInputs() {
+    document.getElementById("sRin").value = state.rinK;
+    document.getElementById("sRg").value = state.rgK;
+    document.getElementById("sCfilt").value = state.cfiltNf;
+    document.getElementById("sTemp").value = state.tempC;
+    document.getElementById("sIshot").value = state.ishotMa;
+    document.getElementById("btnAdjoint").className = state.adjointMode ? "btn active" : "btn";
+    document.getElementById("btnNaive").className = state.adjointMode ? "btn" : "btn danger";
+  }
+
+  document.querySelectorAll("[data-story]").forEach(b => b.addEventListener("click", () => applyStory(b.dataset.story)));
+  document.getElementById("btnAudio").addEventListener("click", toggleAudio);
+  document.getElementById("btnAdjoint").addEventListener("click", () => { state.adjointMode = true; syncInputs(); render(); });
+  document.getElementById("btnNaive").addEventListener("click", () => { state.adjointMode = false; syncInputs(); render(); });
+
+  document.getElementById("sRin").addEventListener("input", e => { state.rinK = +e.target.value; render(); });
+  document.getElementById("sRg").addEventListener("input", e => { state.rgK = +e.target.value; render(); });
+  document.getElementById("sCfilt").addEventListener("input", e => { state.cfiltNf = +e.target.value; render(); });
+  document.getElementById("sTemp").addEventListener("input", e => { state.tempC = +e.target.value; render(); });
+  document.getElementById("sIshot").addEventListener("input", e => { state.ishotMa = +e.target.value; render(); });
+
+  syncInputs();
+  render();
+})();
+</script>
+</body>
+</html>

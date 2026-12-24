@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver Lab 17: Build a Complete 5-Behavior Custom SpiceSharp Audio Component — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fde8e8;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+
+  .main-grid { display: grid; grid-template-columns: 450px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .beh-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .beh-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #b5dce0; background: var(--teal-soft); cursor: pointer; transition: all 0.12s; }
+  .beh-row.off { border-color: #f1b5b0; background: var(--danger-soft); }
+  .beh-title { font-weight: 700; font-size: 0.84rem; color: var(--ink); }
+  .beh-desc { font-size: 0.72rem; color: var(--muted); }
+  .beh-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--teal); color: #fff; white-space: nowrap; }
+  .beh-row.off .beh-badge { background: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 0.95rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.71rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center; }
+  .code-strip { margin-top: 8px; background: #14283c; color: #e8f1f8; border-radius: 8px; padding: 9px 11px; font-family: Consolas, monospace; font-size: 0.74rem; line-height: 1.46; }
+  .code-strip .t { color: #5ce1e6; font-weight: 700; }
+  .code-strip .o { color: #ffb38a; font-weight: 700; }
+  .code-strip .r { color: #ff8e8e; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Solver Lab 17: Build a Complete 5-Behavior Custom <code>SpiceSharp</code> Audio Component</h1>
+      <p>Toggle each <code>SpiceSharp</code> behavior interface ON/OFF on our custom <code>AudioSoftClipper</code> diode-pedal component and watch <code>.TEMP</code>, <code>.OP</code>, <code>.AC</code>, <code>.TRAN</code>, and <code>.NOISE</code> respond live!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="solver-lab-16-noise-adjoint-matrix.html">← Lab 16: .NOISE &amp; Adjoint</a>
+      <a class="pill pill-teal" href="../articles/solver-lab-17-custom-audio-component-junior-guide.md">Read Lab 17 Guide</a>
+      <a class="pill pill-orange" href="../articles/spicesharp-under-the-hood-junior-labs.md">All 17 Solver Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="all">1. All 5 Behaviors Wired (Healthy AudioSoftClipper)</button>
+      <button class="btn" data-story="noac">2. Break It! Omit IFrequency &amp; ITime (AC Dead + Harsh Edges)</button>
+      <button class="btn" data-story="notemp">3. Break It! Heat to 85 °C Without ITemperatureBehavior</button>
+      <button class="btn" data-story="nonoise">4. Break It! Omit INoise &amp; IConvergence (Fake Silence + Early Exit)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Full 5-Behavior Custom Component:</strong> Our 2-pin <code>AudioSoftClipper</code> models a Tube-Screamer anti-parallel diode clipper (<code>I = 2·Is·sinh(V / N·V_T)</code>) plus snubber capacitor <code>C_j</code>. Because it stacks <code>Temperature → Biasing (+Convergence) → Frequency / Time → Noise</code>, ONE custom C# class automatically works in every SPICE simulation!
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>5-Behavior Wiring Panel (Click Any Layer to Break It!)</h2>
+      <p class="card-sub">Unwire any interface to see the exact failure mode inside <code>SpiceSharp</code>!</p>
+
+      <div class="beh-list" id="behList">
+        <div class="beh-row" data-beh="temp">
+          <div>
+            <div class="beh-title">1. ITemperatureBehavior · <code>Temperature()</code></div>
+            <div class="beh-desc">Computes <code>V_T = k_B·T/q</code> &amp; <code>Is(T)</code> on <code>.TEMP</code> / live updates</div>
+          </div>
+          <span class="beh-badge" id="bTemp">WIRED</span>
+        </div>
+        <div class="beh-row" data-beh="conv">
+          <div>
+            <div class="beh-title">2. IBiasing + IConvergence · <code>Load() / IsConvergent()</code></div>
+            <div class="beh-desc">Stamps <code>G_eq, I_eq</code> via <code>ElementSet&lt;double&gt;</code> &amp; checks <code>|Î − I|</code></div>
+          </div>
+          <span class="beh-badge" id="bConv">WIRED</span>
+        </div>
+        <div class="beh-row" data-beh="freq">
+          <div>
+            <div class="beh-title">3. IFrequencyBehavior · <code>InitializeParameters() / Load()</code></div>
+            <div class="beh-desc">Freezes DC <code>G_eq</code> + stamps <code>G_eq + jωC_j</code> into <code>ElementSet&lt;Complex&gt;</code></div>
+          </div>
+          <span class="beh-badge" id="bFreq">WIRED</span>
+        </div>
+        <div class="beh-row" data-beh="time">
+          <div>
+            <div class="beh-title">4. ITimeBehavior · <code>InitializeStates() / Load()</code></div>
+            <div class="beh-desc">Integrates <code>Q = C_j·V</code> via <code>IDerivative.Derive()</code> (Trap/Gear/Euler)</div>
+          </div>
+          <span class="beh-badge" id="bTime">WIRED</span>
+        </div>
+        <div class="beh-row" data-beh="noise">
+          <div>
+            <div class="beh-title">5. INoiseBehavior · <code>Load() / Compute()</code></div>
+            <div class="beh-desc">Plugs <code>NoiseShot(2qI)</code> + <code>NoiseThermal</code> into Lab 16's <code>Yᵀ</code> adjoint!</div>
+          </div>
+          <span class="beh-badge" id="bNoise">WIRED</span>
+        </div>
+      </div>
+
+      <div class="code-strip" id="codeStrip"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Synchronized Multi-Analysis Output: <code>.TRAN</code> + <code>.AC</code> + <code>.NOISE</code></h2>
+        <p class="card-sub">Top-Left: 1 kHz clipped waveform · Top-Right: <code>.AC</code> Bode magnitude · Bottom: <code>.NOISE</code> hiss &amp; Newton convergence</p>
+        <canvas id="cvMulti" width="750" height="305"></canvas>
+
+        <div class="meters">
+          <div class="meter teal" id="boxTran">
+            <div class="meter-lbl">.TRAN Clip Peak &amp; THD</div>
+            <div class="meter-val" id="mTran">±0.53 V · 21.4%</div>
+            <div class="meter-sub" id="mTranSub">27 °C knee · C_j = 10 nF</div>
+          </div>
+          <div class="meter teal" id="boxAc">
+            <div class="meter-lbl">.AC Cutoff &amp; Bias G_eq</div>
+            <div class="meter-val" id="mAc">fc = 3.4 kHz</div>
+            <div class="meter-sub" id="mAcSub">G_eq = 0.00 mS @ 0 V DC</div>
+          </div>
+          <div class="meter teal" id="boxNoise">
+            <div class="meter-lbl">.NOISE Hiss &amp; Convergence</div>
+            <div class="meter-val" id="mNoise">8.8 nV/√Hz</div>
+            <div class="meter-sub" id="mNoiseSub">Converged in 5 iters (err &lt; 1 pA)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Custom Component Parameters &amp; Live WebAudio Preview</h2>
+        <div class="toggle-row">
+          <button class="btn" id="btnAudio">🔊 Audition AudioSoftClipper (220 Hz Tone OFF)</button>
+          <button class="btn" id="btnBypass">Clean / Clipped: CLIPPED</button>
+        </div>
+
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Audio Input Drive (V_pk)</span><span id="vDrive">1.80 Vpk</span></div>
+            <input type="range" id="sDrive" min="0.2" max="3.0" step="0.05" value="1.80">
+            <div class="ctrl-hint">Drives shunt clipper through R_ser = 4.7 kΩ (Tube Screamer style!)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Junction / Snubber Cap C_j</span><span id="vCj">10 nF</span></div>
+            <input type="range" id="sCj" min="0" max="80" step="1" value="10">
+            <div class="ctrl-hint">Needs IFrequencyBehavior (.AC) AND ITimeBehavior (.TRAN)!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Circuit Temperature (.TEMP)</span><span id="vTemp">27 °C</span></div>
+            <input type="range" id="sTemp" min="0" max="120" step="1" value="27">
+            <div class="ctrl-hint">Hotter silicon raises Is(T) &amp; V_T → drops clipping threshold ~2.4 mV/°C!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>DC Bias Point V_dc (for .AC &amp; .NOISE)</span><span id="vVdc">0.35 V</span></div>
+            <input type="range" id="sVdc" min="0.0" max="0.55" step="0.01" value="0.35">
+            <div class="ctrl-hint">Sets DC operating point current I_dc → turns on G_eq and 2qI shot noise!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KB = 1.380649e-23;
+  const QE = 1.602176634e-19;
+  const RSER = 4700.0;
+  const IS_NOM = 1.0e-8;
+  const N_EMIT = 2.0;
+
+  const state = {
+    temp: true,
+    conv: true,
+    freq: true,
+    time: true,
+    noise: true,
+    driveV: 1.80,
+    cjNf: 10,
+    tempC: 27,
+    vdc: 0.35,
+    audioOn: false,
+    bypassClip: false
+  };
+
+  let audioCtx = null, osc = null, shaper = null, lpFilter = null, outGain = null;
+  const cvMulti = document.getElementById("cvMulti"), ctx = cvMulti.getContext("2d");
+
+  function effectiveParams() {
+    const usedTempC = state.temp ? state.tempC : 27.0;
+    const tK = usedTempC + 273.15;
+    const vt = (KB * tK) / QE;
+    const isT = IS_NOM * Math.pow(2.0, (usedTempC - 27.0) / 10.0);
+    const vScale = N_EMIT * vt;
+    return { usedTempC, tK, vt, isT, vScale };
+  }
+
+  function evalDiode(v, p) {
+    const x = v / p.vScale;
+    const lim = 20.0;
+    let id, gd;
+    if (Math.abs(x) <= lim) {
+      id = 2.0 * p.isT * Math.sinh(x) + 1e-9 * v;
+      gd = (2.0 * p.isT / p.vScale) * Math.cosh(x) + 1e-9;
+    } else {
+      const sgn = x > 0 ? 1 : -1;
+      const iEdge = 2.0 * p.isT * Math.sinh(sgn * lim);
+      const gEdge = (2.0 * p.isT / p.vScale) * Math.cosh(lim);
+      id = iEdge + gEdge * (v - sgn * lim * p.vScale) + 1e-9 * v;
+      gd = gEdge + 1e-9;
+    }
+    const iShotAbs = 2.0 * p.isT * Math.cosh(Math.min(lim, Math.abs(x))); // I_fwd + I_rev
+    return { id, gd, iShotAbs };
+  }
+
+  function solveDcBias(vSrc, p) {
+    let v = Math.max(-0.6, Math.min(0.6, vSrc * 0.6));
+    const maxIters = state.conv ? 24 : 2; // Without IConvergenceBehavior, stops prematurely!
+    let iters = 0;
+    let residual = 0;
+    for (let k = 0; k < maxIters; k++) {
+      iters++;
+      const d = evalDiode(v, p);
+      const f = (v - vSrc) / RSER + d.id;
+      const df = (1.0 / RSER) + d.gd;
+      const dv = -f / df;
+      v += Math.max(-0.08, Math.min(0.08, dv));
+      const d2 = evalDiode(v, p);
+      residual = Math.abs((v - vSrc) / RSER + d2.id);
+      if (state.conv && residual < 1e-11 && Math.abs(dv) < 1e-10) break;
+    }
+    const dFinal = evalDiode(v, p);
+    return { v, ...dFinal, iters, residual };
+  }
+
+  function solveTran(p) {
+    const nPts = 180;
+    const dt = 1e-3 / nPts; // 1 kHz period = 1 ms
+    const cj = state.time ? state.cjNf * 1e-9 : 0.0;
+    const gc = cj > 0 ? (2.0 * cj) / dt : 0.0;
+    let vPrev = 0.0, icPrev = 0.0;
+    const vinPts = [], outPts = [];
+    for (let s = 0; s <= 2 * nPts; s++) {
+      const t = s * dt;
+      const vin = state.driveV * Math.sin(2.0 * Math.PI * 1000.0 * t);
+      let v = vPrev;
+      const maxIt = state.conv ? 20 : 2;
+      for (let it = 0; it < maxIt; it++) {
+        const d = evalDiode(v, p);
+        const f = (v - vin) / RSER + d.id + gc * (v - vPrev) - icPrev;
+        const df = (1.0 / RSER) + d.gd + gc;
+        const dv = -f / df;
+        v += Math.max(-0.09, Math.min(0.09, dv));
+        if (state.conv && Math.abs(dv) < 1e-10) break;
+      }
+      const icNew = gc > 0 ? gc * (v - vPrev) - icPrev : 0.0;
+      vPrev = v; icPrev = icNew;
+      if (s >= nPts) {
+        const tMs = (s - nPts) * dt * 1e3;
+        vinPts.push([tMs, vin]);
+        outPts.push([tMs, v]);
+      }
+    }
+
+    // Compute peak and DFT THD
+    let pk = 0;
+    outPts.forEach(([, v]) => { pk = Math.max(pk, Math.abs(v)); });
+    const hAmp = [];
+    for (let h = 1; h <= 7; h++) {
+      let re = 0, im = 0;
+      for (let i = 0; i < nPts; i++) {
+        const ang = (2.0 * Math.PI * h * i) / nPts;
+        re += outPts[i][1] * Math.cos(ang);
+        im -= outPts[i][1] * Math.sin(ang);
+      }
+      hAmp.push(2.0 * Math.hypot(re, im) / nPts);
+    }
+    let harmSq = 0;
+    for (let h = 1; h < hAmp.length; h++) harmSq += hAmp[h] * hAmp[h];
+    const thdPct = hAmp[0] > 1e-6 ? (Math.sqrt(harmSq) / hAmp[0]) * 100.0 : 0.0;
+    return { vinPts, outPts, pk, thdPct };
+  }
+
+  function makeShaperCurve(p) {
+    const N = 513;
+    const curve = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const x = (i / (N - 1)) * 2 - 1;
+      if (state.bypassClip) {
+        curve[i] = x * 0.45;
+      } else {
+        const vSrc = x * state.driveV;
+        let v = Math.max(-0.6, Math.min(0.6, vSrc * 0.5));
+        for (let k = 0; k < 14; k++) {
+          const d = evalDiode(v, p);
+          const dv = -((v - vSrc) / RSER + d.id) / ((1.0 / RSER) + d.gd);
+          v += Math.max(-0.1, Math.min(0.1, dv));
+        }
+        curve[i] = Math.max(-0.95, Math.min(0.95, v * 1.1));
+      }
+    }
+    return curve;
+  }
+
+  function updateAudio(p, dc) {
+    if (!state.audioOn || !audioCtx || !shaper || !lpFilter) return;
+    shaper.curve = makeShaperCurve(p);
+    const gTot = (1.0 / RSER) + (state.freq ? dc.gd : 0.0);
+    const cj = state.time ? state.cjNf * 1e-9 : 0.0;
+    const fc = cj > 1e-12 ? gTot / (2.0 * Math.PI * cj) : 18000;
+    lpFilter.frequency.setTargetAtTime(Math.max(400, Math.min(18000, fc)), audioCtx.currentTime, 0.03);
+  }
+
+  function toggleAudio() {
+    const btn = document.getElementById("btnAudio");
+    if (!state.audioOn) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        osc = audioCtx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = 220;
+        shaper = audioCtx.createWaveShaper();
+        shaper.oversample = "4x";
+        lpFilter = audioCtx.createBiquadFilter();
+        lpFilter.type = "lowpass";
+        outGain = audioCtx.createGain();
+        outGain.gain.value = 0.14;
+        osc.connect(shaper);
+        shaper.connect(lpFilter);
+        lpFilter.connect(outGain);
+        outGain.connect(audioCtx.destination);
+        osc.start();
+      } else if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (outGain) outGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.02);
+      state.audioOn = true;
+      btn.textContent = "🔇 Stop Tone Preview (WebAudio ON)";
+      btn.className = "btn warn";
+      render();
+    } else {
+      state.audioOn = false;
+      if (outGain && audioCtx) outGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.02);
+      btn.textContent = "🔊 Audition AudioSoftClipper (220 Hz Tone OFF)";
+      btn.className = "btn";
+    }
+  }
+
+  function render() {
+    const p = effectiveParams();
+    const dc = solveDcBias(state.vdc, p);
+    const tran = solveTran(p);
+
+    // AC Bode (100 Hz .. 100 kHz)
+    const gSer = 1.0 / RSER;
+    const gDevAc = state.freq ? dc.gd : 0.0;
+    const cDevAc = state.freq ? state.cjNf * 1e-9 : 0.0;
+    const acPts = [];
+    for (let i = 0; i <= 80; i++) {
+      const lf = 2.0 + 3.0 * i / 80.0;
+      const f = Math.pow(10, lf);
+      const w = 2.0 * Math.PI * f;
+      const mag = gSer / Math.hypot(gSer + gDevAc, w * cDevAc);
+      acPts.push([lf, 20.0 * Math.log10(Math.max(1e-5, mag))]);
+    }
+    const fcAc = cDevAc > 1e-12 ? (gSer + gDevAc) / (2.0 * Math.PI * cDevAc) : Infinity;
+
+    // Noise at 1 kHz (R_ser thermal + custom component shot + thermal)
+    const zOut1k = 1.0 / Math.hypot(gSer + gDevAc, 2.0 * Math.PI * 1000.0 * cDevAc);
+    const sRser = 4.0 * KB * p.tK * gSer * zOut1k * zOut1k;
+    const sShot = state.noise ? (2.0 * QE * dc.iShotAbs * zOut1k * zOut1k) : 0.0;
+    const sTot = sRser + sShot;
+    const totNv = Math.sqrt(sTot) * 1e9;
+    const shotNv = Math.sqrt(sShot) * 1e9;
+
+    // Sync behavior badges
+    ["temp", "conv", "freq", "time", "noise"].forEach(k => {
+      const row = document.querySelector(`[data-beh="${k}"]`);
+      const badge = document.getElementById("b" + k[0].toUpperCase() + k.slice(1));
+      row.classList.toggle("off", !state[k]);
+      badge.textContent = state[k] ? "WIRED" : "OMITTED!";
+    });
+
+    // Update slider labels
+    document.getElementById("vDrive").textContent = `${state.driveV.toFixed(2)} Vpk`;
+    document.getElementById("vCj").textContent = `${state.cjNf} nF`;
+    document.getElementById("vTemp").textContent = `${state.tempC} °C` + (!state.temp && state.tempC !== 27 ? " (IGNORED!)" : "");
+    document.getElementById("vVdc").textContent = `${state.vdc.toFixed(2)} V (I=${(dc.id * 1e6).toFixed(1)} µA)`;
+
+    // Update meters
+    document.getElementById("mTran").textContent = `±${tran.pk.toFixed(2)} V · ${tran.thdPct.toFixed(1)}% THD`;
+    document.getElementById("mTranSub").textContent = state.time
+      ? `${p.usedTempC}°C knee · C_j=${state.cjNf} nF active`
+      : "ITimeBehavior OMITTED → C_j ignored in .TRAN!";
+    document.getElementById("boxTran").className = (!state.time || !state.temp) ? "meter orange" : "meter teal";
+
+    if (state.freq) {
+      document.getElementById("boxAc").className = "meter teal";
+      document.getElementById("mAc").textContent = isFinite(fcAc) ? `fc = ${(fcAc / 1e3).toFixed(1)} kHz` : "Flat (Cj=0)";
+      document.getElementById("mAcSub").textContent = `G_eq = ${(dc.gd * 1e3).toFixed(3)} mS @ V_dc=${dc.v.toFixed(2)} V`;
+    } else {
+      document.getElementById("boxAc").className = "meter danger";
+      document.getElementById("mAc").textContent = "BROKEN (0 dB flat!)";
+      document.getElementById("mAcSub").textContent = "No IFrequencyBehavior → invisible to .AC!";
+    }
+
+    if (state.noise && state.conv) {
+      document.getElementById("boxNoise").className = "meter teal";
+      document.getElementById("mNoise").textContent = `${totNv.toFixed(1)} nV/√Hz`;
+      document.getElementById("mNoiseSub").textContent = `Shot=${shotNv.toFixed(1)} nV/√Hz · ${dc.iters} Newton iters`;
+    } else if (!state.conv) {
+      document.getElementById("boxNoise").className = "meter danger";
+      document.getElementById("mNoise").textContent = `ERR ${(dc.residual * 1e6).toFixed(1)} µA!`;
+      document.getElementById("mNoiseSub").textContent = "No IsConvergent() → exited after 2 iters!";
+    } else {
+      document.getElementById("boxNoise").className = "meter danger";
+      document.getElementById("mNoise").textContent = "0.0 nV/√Hz FAKE!";
+      document.getElementById("mNoiseSub").textContent = "No INoiseBehavior → shot noise vanished!";
+    }
+
+    // Dynamic C# snippet showing active/broken hooks
+    const lines = [
+      `<span class="t">public override void</span> CreateBehaviors(ISimulation sim) {`,
+      state.noise ? `&nbsp;&nbsp;<span class="t">if</span> (sim.UsesBehaviors&lt;INoiseBehavior&gt;()) add(<span class="t">new</span> Noise(ctx));` : `&nbsp;&nbsp;<span class="r">// MISSING: INoiseBehavior → silent in .NOISE!</span>`,
+      state.freq ? `&nbsp;&nbsp;<span class="t">else if</span> (sim.UsesBehaviors&lt;IFrequencyBehavior&gt;()) add(<span class="t">new</span> Frequency(ctx));` : `&nbsp;&nbsp;<span class="r">// MISSING: IFrequencyBehavior → invisible in .AC!</span>`,
+      state.time ? `&nbsp;&nbsp;<span class="t">else if</span> (sim.UsesBehaviors&lt;ITimeBehavior&gt;()) add(<span class="t">new</span> Time(ctx));` : `&nbsp;&nbsp;<span class="r">// MISSING: ITimeBehavior → C_j dropped in .TRAN!</span>`,
+      `&nbsp;&nbsp;<span class="t">else</span> add(<span class="t">new</span> Biasing(ctx)); <span class="o">// G_eq=${(dc.gd * 1e3).toFixed(2)}mS, V_T=${(p.vt * 1e3).toFixed(1)}mV</span> }`
+    ];
+    document.getElementById("codeStrip").innerHTML = lines.join("<br>");
+
+    updateAudio(p, dc);
+    drawMulti(tran, acPts, dc, sRser, sShot, p);
+  }
+
+  function drawMulti(tran, acPts, dc, sRser, sShot, p) {
+    const W = cvMulti.width, H = cvMulti.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Panel 1 (Top-Left): .TRAN Waveform
+    const p1 = { x0: 44, x1: 378, y0: 26, y1: 184 };
+    ctx.fillStyle = "#17324d"; ctx.font = "700 10.5px sans-serif";
+    ctx.fillText("1. .TRAN Output (ITimeBehavior + IBiasing)", p1.x0, 15);
+    ctx.strokeStyle = "#e6eef3"; ctx.lineWidth = 1;
+    ctx.strokeRect(p1.x0, p1.y0, p1.x1 - p1.x0, p1.y1 - p1.y0);
+    const fx1 = t => p1.x0 + t * (p1.x1 - p1.x0);
+    const fy1 = v => p1.y1 - ((v + 3.1) / 6.2) * (p1.y1 - p1.y0);
+    ctx.beginPath(); ctx.moveTo(p1.x0, fy1(0)); ctx.lineTo(p1.x1, fy1(0)); ctx.stroke();
+
+    // Clean input dashed
+    ctx.strokeStyle = "#b5c6d2"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    tran.vinPts.forEach(([t, v], i) => { if (i === 0) ctx.moveTo(fx1(t), fy1(v)); else ctx.lineTo(fx1(t), fy1(v)); });
+    ctx.stroke();
+
+    // Clipped output
+    ctx.strokeStyle = state.time ? "#087e83" : "#b65324"; ctx.lineWidth = 2.6; ctx.setLineDash([]);
+    ctx.beginPath();
+    tran.outPts.forEach(([t, v], i) => { if (i === 0) ctx.moveTo(fx1(t), fy1(v)); else ctx.lineTo(fx1(t), fy1(v)); });
+    ctx.stroke();
+
+    ctx.fillStyle = "#425d72"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
+    [-2, 0, 2].forEach(v => ctx.fillText(`${v}V`, p1.x0 - 5, fy1(v) + 3));
+    ctx.textAlign = "left";
+    ctx.fillStyle = state.temp ? "#087e83" : "#b42318"; ctx.font = "700 9.2px sans-serif";
+    ctx.fillText(state.temp ? `T_eff = ${p.usedTempC} °C (V_T = ${(p.vt * 1e3).toFixed(1)} mV)` : "ITemperature OFF → frozen @ 27 °C!", p1.x0 + 6, p1.y0 + 13);
+
+    // Panel 2 (Top-Right): .AC Bode Plot
+    const p2 = { x0: 424, x1: W - 18, y0: 26, y1: 184 };
+    ctx.fillStyle = state.freq ? "#17324d" : "#b42318"; ctx.font = "700 10.5px sans-serif";
+    ctx.fillText(state.freq ? "2. .AC Small-Signal Gain (IFrequencyBehavior)" : "2. .AC BROKEN! (IFrequencyBehavior Omitted)", p2.x0, 15);
+    ctx.fillStyle = state.freq ? "#fbfdfe" : "#fff5f5";
+    ctx.fillRect(p2.x0, p2.y0, p2.x1 - p2.x0, p2.y1 - p2.y0);
+    ctx.strokeStyle = state.freq ? "#e6eef3" : "#f1b5b0"; ctx.lineWidth = 1;
+    ctx.strokeRect(p2.x0, p2.y0, p2.x1 - p2.x0, p2.y1 - p2.y0);
+    const fx2 = lf => p2.x0 + ((lf - 2.0) / 3.0) * (p2.x1 - p2.x0);
+    const fy2 = db => p2.y1 - ((db + 36.0) / 40.0) * (p2.y1 - p2.y0);
+
+    ctx.fillStyle = "#425d72"; ctx.font = "9px sans-serif"; ctx.textAlign = "right";
+    [0, -12, -24, -36].forEach(db => {
+      const y = fy2(db);
+      ctx.strokeStyle = "#edf2f5"; ctx.beginPath(); ctx.moveTo(p2.x0, y); ctx.lineTo(p2.x1, y); ctx.stroke();
+      ctx.fillText(`${db}dB`, p2.x0 - 4, y + 3);
+    });
+    ctx.textAlign = "center";
+    [[2, "100 Hz"], [3, "1 kHz"], [4, "10 kHz"], [5, "100 kHz"]].forEach(([lf, txt]) => {
+      ctx.fillText(txt, fx2(lf), p2.y1 + 12);
+    });
+    ctx.textAlign = "left";
+
+    ctx.strokeStyle = state.freq ? "#4d5e91" : "#b42318"; ctx.lineWidth = 2.6;
+    ctx.setLineDash(state.freq ? [] : [6, 4]);
+    ctx.beginPath();
+    acPts.forEach(([lf, db], i) => {
+      const x = fx2(lf), y = Math.max(p2.y0 + 2, Math.min(p2.y1 - 2, fy2(db)));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Panel 3 (Bottom Strip): .NOISE breakdown + IConvergenceBehavior diagnostic
+    const by = 216;
+    ctx.fillStyle = "#17324d"; ctx.font = "700 10.5px sans-serif";
+    ctx.fillText("3. .NOISE Contribution (INoiseBehavior) & Newton Convergence (IConvergenceBehavior)", 44, by);
+
+    const rNv = Math.sqrt(sRser) * 1e9;
+    const shNv = Math.sqrt(sShot) * 1e9;
+    const maxB = Math.max(12.0, rNv, shNv);
+
+    // Bar A: R_ser thermal noise
+    ctx.fillStyle = "#425d72"; ctx.font = "700 9.5px sans-serif";
+    ctx.fillText("R_ser Thermal (4kTR):", 44, by + 24);
+    ctx.fillStyle = "#eef4f7"; ctx.fillRect(190, by + 13, 180, 15);
+    ctx.fillStyle = "#4d5e91"; ctx.fillRect(190, by + 13, (rNv / maxB) * 180, 15);
+    ctx.fillStyle = "#4d5e91"; ctx.fillText(`${rNv.toFixed(1)} nV/√Hz`, 376, by + 24);
+
+    // Bar B: Custom Component Shot noise
+    ctx.fillStyle = state.noise ? "#17324d" : "#b42318"; ctx.font = "700 9.5px sans-serif";
+    ctx.fillText("Clipper Shot (2qI):", 44, by + 48);
+    ctx.fillStyle = state.noise ? "#eef4f7" : "#fde8e8"; ctx.fillRect(190, by + 37, 180, 15);
+    ctx.fillStyle = state.noise ? "#087e83" : "#b42318"; ctx.fillRect(190, by + 37, (shNv / maxB) * 180, 15);
+    ctx.fillText(state.noise ? `${shNv.toFixed(1)} nV/√Hz` : "0.0 nV/√Hz (MISSING!)", 376, by + 48);
+
+    // Right status box: IConvergenceBehavior KCL Residual
+    ctx.fillStyle = state.conv ? "#edf6f7" : "#fde8e8";
+    ctx.strokeStyle = state.conv ? "#087e83" : "#b42318";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(508, by + 10, W - 526, 62, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = state.conv ? "#087e83" : "#b42318"; ctx.font = "700 10px sans-serif";
+    ctx.fillText(state.conv ? "✓ IConvergenceBehavior PASS" : "✕ NO IsConvergent() CHECK!", 520, by + 28);
+    ctx.fillStyle = "#17324d"; ctx.font = "9.5px Consolas, monospace";
+    ctx.fillText(`Newton Iters: ${dc.iters}   |ΔI|: ${(dc.residual * 1e6).toFixed(3)} µA`, 520, by + 46);
+    ctx.fillStyle = "#425d72"; ctx.font = "9px sans-serif";
+    ctx.fillText(state.conv ? "Guarantees |Î − I| ≤ reltol·|I| + abstol" : "Solver stopped early with wrong bias!", 520, by + 62);
+  }
+
+  function applyStory(key) {
+    document.querySelectorAll("[data-story]").forEach(b => b.classList.toggle("active", b.dataset.story === key));
+    const note = document.getElementById("storyNote");
+    if (key === "all") {
+      Object.assign(state, { temp: true, conv: true, freq: true, time: true, noise: true, driveV: 1.80, cjNf: 10, tempC: 27, vdc: 0.35 });
+      note.innerHTML = "<strong>Story 1 — Full 5-Behavior Custom Component:</strong> Our 2-pin <code>AudioSoftClipper</code> stacks <code>Temperature → Biasing (+Convergence) → Frequency / Time → Noise</code>. Every single analysis (<code>.OP</code>, <code>.AC</code>, <code>.TRAN</code>, <code>.TEMP</code>, <code>.NOISE</code>) works cleanly from one C# class!";
+    } else if (key === "noac") {
+      Object.assign(state, { temp: true, conv: true, freq: false, time: false, noise: true, driveV: 1.80, cjNf: 35, tempC: 27, vdc: 0.42 });
+      note.innerHTML = "<strong>Story 2 — Break It! Omit IFrequency &amp; ITime:</strong> Look at Panel 2: without <code>IFrequencyBehavior</code>, <code>SpiceSharp</code> skips our component completely during <code>.AC</code>, reporting a fake flat <code>0 dB</code> line! And without <code>ITimeBehavior</code>, the <code>35 nF</code> snubber cap disappears from <code>.TRAN</code>!";
+    } else if (key === "notemp") {
+      Object.assign(state, { temp: false, conv: true, freq: true, time: true, noise: true, driveV: 1.80, cjNf: 10, tempC: 85, vdc: 0.35 });
+      note.innerHTML = "<strong>Story 3 — Break It! Hot 85 °C Without ITemperatureBehavior:</strong> Even though <code>.TEMP 85</code> is set, omitting <code>ITemperatureBehavior</code> leaves <code>V_T</code> and <code>Is(T)</code> frozen at <code>27 °C</code> (<code>±0.53 V</code>). Click Layer 1 to re-wire <code>Temperature()</code> and watch the knee drop immediately to <code>±0.39 V</code>!";
+    } else {
+      Object.assign(state, { temp: true, conv: false, freq: true, time: true, noise: false, driveV: 2.40, cjNf: 10, tempC: 27, vdc: 0.48 });
+      note.innerHTML = "<strong>Story 4 — Break It! Omit INoise &amp; IConvergence:</strong> Without <code>INoiseBehavior</code>, our forward-biased clipper reports a fake <code>0.0 nV/√Hz</code> shot noise floor! And without <code>IConvergenceBehavior.IsConvergent()</code>, Newton can declare victory prematurely with a massive KCL residual!";
+    }
+    syncInputs();
+    render();
+  }
+
+  function syncInputs() {
+    document.getElementById("sDrive").value = state.driveV;
+    document.getElementById("sCj").value = state.cjNf;
+    document.getElementById("sTemp").value = state.tempC;
+    document.getElementById("sVdc").value = state.vdc;
+  }
+
+  document.querySelectorAll("[data-story]").forEach(b => b.addEventListener("click", () => applyStory(b.dataset.story)));
+  document.querySelectorAll("[data-beh]").forEach(row => {
+    row.addEventListener("click", () => {
+      const k = row.dataset.beh;
+      state[k] = !state[k];
+      render();
+    });
+  });
+
+  document.getElementById("btnAudio").addEventListener("click", toggleAudio);
+  document.getElementById("btnBypass").addEventListener("click", () => {
+    state.bypassClip = !state.bypassClip;
+    const b = document.getElementById("btnBypass");
+    b.textContent = state.bypassClip ? "Clean / Clipped: CLEAN BYPASS" : "Clean / Clipped: CLIPPED";
+    b.className = state.bypassClip ? "btn active" : "btn";
+    render();
+  });
+
+  document.getElementById("sDrive").addEventListener("input", e => { state.driveV = +e.target.value; render(); });
+  document.getElementById("sCj").addEventListener("input", e => { state.cjNf = +e.target.value; render(); });
+  document.getElementById("sTemp").addEventListener("input", e => { state.tempC = +e.target.value; render(); });
+  document.getElementById("sVdc").addEventListener("input", e => { state.vdc = +e.target.value; render(); });
+
+  syncInputs();
+  render();
+})();
+</script>
+</body>
+</html>

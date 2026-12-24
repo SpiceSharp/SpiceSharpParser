@@ -1,4 +1,4 @@
-"""Companion SVG plots and diagrams for all 13 Under-the-Hood SpiceSharp Junior Labs."""
+"""Companion SVG plots and diagrams for all 17 Under-the-Hood SpiceSharp Junior Labs."""
 import math
 
 from koren_guide import (_Panel, _halo_text, SLATE, TINT_ORANGE, TINT_SLATE, TINT_TEAL, TINT_WARN)
@@ -970,6 +970,210 @@ def _draw_lab15_live_adaptive_tran():
     f.save("solver-lab-15-live-adaptive-tran", "")
 
 
+def _draw_lab16_noise_adjoint_matrix():
+    """Solver Lab 16: .NOISE Analysis & the Adjoint (Transposed-Matrix) Trick."""
+    f = Figure(
+        "Solver Lab 16: .NOISE & the adjoint transpose trick (Yᵀ · z = e_out)",
+        "Forward admittance matrix Y flipping into upper-triangular transpose Y^T for one-shot adjoint noise calculation on the left, and preamp output versus input-referred noise density across 20 Hz to 20 kHz on the right.",
+        384,
+    )
+    f.text(26, 56, "Instead of solving K times for K noisy parts, SpiceSharp solves Yᵀ · z = e_out ONCE per frequency reusing LU factors!",
+           MUTED, 11.7, "start")
+
+    # Left panel: Y (forward signal) vs Y^T (backward adjoint noise sensitivity) + noise share bars
+    f.text(42, 84, "1. Why Yᵀ Finds Every Part's Hiss in 1 Solve", INK, 13.0, "start", bold=True)
+    f.text(42, 99, "Forward Y pushes g→out · Adjoint Yᵀ pulls sensitivity out→g!", MUTED, 10.2, "start")
+
+    # Small side-by-side 2x2 boxes: Y on left, arrow, Y^T on right
+    f.text(112, 118, "Forward Y (AC)", INDIGO, 9.8, "middle", bold=True)
+    _cell(f, 44, 124, 66, 26, TINT_SLATE, GRID, "Y_in", INK, 9.2)
+    _cell(f, 113, 124, 66, 26, "#f8fbfd", GRID, "0", MUTED, 9.2, bold=False)
+    _cell(f, 44, 153, 66, 26, TINT_WARN, ORANGE, "+gm", ORANGE, 9.5)
+    _cell(f, 113, 153, 66, 26, TINT_SLATE, GRID, "Y_out", INK, 9.2)
+
+    f.arrow(186, 151, 214, 151, TEAL, 2.0)
+    f.text(200, 143, "T", TEAL, 10.2, "middle", bold=True)
+
+    f.text(290, 118, "Adjoint Yᵀ · z = [0, 1]ᵀ", TEAL, 9.8, "middle", bold=True)
+    _cell(f, 222, 124, 66, 26, TINT_TEAL, TEAL, "Y_in", TEAL, 9.2)
+    _cell(f, 291, 124, 66, 26, TINT_WARN, ORANGE, "+gm !", ORANGE, 9.5)
+    _cell(f, 222, 153, 66, 26, "#f8fbfd", GRID, "0", MUTED, 9.2, bold=False)
+    _cell(f, 291, 153, 66, 26, TINT_TEAL, TEAL, "Y_out", TEAL, 9.2)
+
+    # Adjoint formula box
+    f.rect(42, 189, 344, 52, TINT_TEAL, "#b5dce0", 6)
+    f.text(214, 206, "1 Transposed Back-Solve (0 extra LU!):  z_out = Z_out,  z_g = A_v · Z_in", TEAL, 9.4, "middle", bold=True)
+    f.text(214, 223, "Noise at Output = 4kT·G_k · |z_p − z_n|²   →   Input noise scales by |A_v|²!", INK, 9.2, "middle")
+    f.text(214, 236, "K = 100 resistors?  Naive = 100 solves  vs.  Adjoint = 1 solve!", MUTED, 8.7, "middle")
+
+    # Component noise contribution bars (10 kOhm Rin, 100 kOhm Rg, 20 kOhm Rp, gm = 2 mS -> Av = -36.4x)
+    f.text(42, 260, "Output Noise Power Share (Rin=10 kΩ, Rg=100 kΩ, Rp=20 kΩ, gm=2 mS):", INK, 9.2, "start", bold=True)
+    shares = [
+        ("R_in (Input 10 kΩ)",   90.8, ORANGE, "×|Av|² = 1,322×!"),
+        ("R_g  (Grid 100 kΩ)",    9.1, INDIGO, "Shunted by R_in"),
+        ("R_p  (Plate 20 kΩ)",    0.1, TEAL,   "Not amplified!"),
+    ]
+    yb = 270
+    for lbl, pct, col, note in shares:
+        w = max(5.0, (pct / 100.0) * 116.0)
+        f.text(146, yb + 12, lbl, INK, 8.9, "end", bold=True)
+        f.rect(152, yb + 1, "116.0", "15", TINT_SLATE, GRID, 3)
+        f.rect(152, yb + 1, f"{w:.1f}", "15", col, radius=3)
+        f.text(274, yb + 12, f"{pct:.1f}%", col, 8.9, "start", bold=True)
+        f.text(312, yb + 12, note, MUTED, 8.3, "start")
+        yb += 24
+
+    # Right panel: Log-frequency Noise Density (20 Hz .. 20 kHz, log10(f) in [1.3, 4.3])
+    # Circuit: Rin=10k (or 47k), Rg=100k, gm=2mS, Rp=20k, Cfilt=1.5nF (fc=5.3 kHz)
+    k4t = 4.0 * 1.380649e-23 * 300.15
+    rg = 100e3
+    rp = 20e3
+    gm = 2e-3
+    cfilt = 1.5e-9
+
+    def eval_noise_nv(freq, rin):
+        w = 2.0 * math.pi * freq
+        g_in = 1.0 / rin
+        g_g = 1.0 / rg
+        g_p = 1.0 / rp
+        # |Z_in| = 1 / (g_in + g_g), |Z_out|^2 = 1 / (g_p^2 + (w*cfilt)^2)
+        z_out_sq = 1.0 / (g_p * g_p + (w * cfilt) ** 2)
+        z_in = 1.0 / (g_in + g_g)
+        z_g_sq = (gm * z_in) ** 2 * z_out_sq
+        # Output PSD V^2/Hz
+        s_out = k4t * (g_in * z_g_sq + g_g * z_g_sq + g_p * z_out_sq)
+        # |H(jw)|^2 = (g_in * z_in * gm)^2 * z_out_sq
+        h_sq = (g_in * z_in * gm) ** 2 * z_out_sq
+        s_in = s_out / h_sq
+        return math.sqrt(s_out) * 1e9, math.sqrt(s_in) * 1e9
+
+    p2 = _Panel(
+        f, (454, 108, 774, 316), (math.log10(20.0), math.log10(20000.0)), (0.0, 1050.0),
+        [math.log10(20.0), math.log10(100.0), math.log10(1000.0), math.log10(5300.0), math.log10(20000.0)],
+        [0, 250, 500, 750, 1000],
+        "2. Audio Preamp Noise Density (20 Hz – 20 kHz)",
+        "C_filt (5.3 kHz) cuts output hiss while input-referred noise stays flat!",
+        "Frequency (log₁₀ Hz: 1.3=20 Hz, 3=1 kHz, 4.3=20 kHz)  ·  nV / √Hz",
+    )
+    p2.draw_grid()
+
+    out_10k, in_10k, out_47k = [], [], []
+    for i in range(121):
+        lf = math.log10(20.0) + (math.log10(20000.0) - math.log10(20.0)) * i / 120.0
+        freq = 10.0 ** lf
+        o10, i10 = eval_noise_nv(freq, 10e3)
+        o47, _ = eval_noise_nv(freq, 47e3)
+        out_10k.append((lf, o10))
+        in_10k.append((lf, i10))
+        out_47k.append((lf, o47))
+
+    p2.curve(out_47k, ORANGE, 2.6, "6 4")
+    p2.curve(out_10k, TEAL, 3.0)
+    p2.curve(in_10k, INDIGO, 2.3, "3 3")
+
+    _dot(f, p2.fx(math.log10(5305.0)), p2.fy(eval_noise_nv(5305.0, 10e3)[0]), 4.2, TEAL)
+    _halo_text(f, p2.fx(1.36), p2.fy(980.0), "R_in=47 kΩ (921 nV/√Hz · −8.0 dB SNR!)", ORANGE, 8.5, "start", True)
+    _halo_text(f, p2.fx(1.36), p2.fy(555.0), "R_in=10 kΩ Output (491 nV/√Hz)", TEAL, 8.7, "start", True)
+    _halo_text(f, p2.fx(2.75), p2.fy(78.0), "Input-Referred V_in (13.5 nV/√Hz flat!)", INDIGO, 8.5, "middle", True)
+    _halo_text(f, p2.fx(math.log10(5305.0)), p2.fy(410.0), "f_c = 5.3 kHz", TEAL, 8.5, "start", True)
+
+    f.save("solver-lab-16-noise-adjoint-matrix", "")
+
+
+def _draw_lab17_custom_audio_component():
+    """Solver Lab 17: Build a Complete 5-Behavior Custom SpiceSharp Audio Component."""
+    f = Figure(
+        "Solver Lab 17: Build a 5-behavior custom SpiceSharp audio component",
+        "Five-layer SpiceSharp behavior inheritance stack dispatching OP, DC, AC, TRAN, and NOISE on the left, and AudioSoftClipper transient soft-clipping waveforms at 27 C versus 85 C on the right.",
+        384,
+    )
+    f.text(26, 56, "One custom C# Component<T> class can power .TEMP, .OP/.DC, .AC, .TRAN, and .NOISE by stacking 5 clean SpiceSharp behaviors!",
+           MUTED, 11.7, "start")
+
+    # Left panel: 5-Behavior Architecture Stack
+    f.text(44, 84, "1. The 5-Behavior Inheritance Stack in C#", INK, 13.0, "start", bold=True)
+    f.text(44, 99, "CreateBehaviors() picks the deepest interface the simulation asks for!", MUTED, 10.2, "start")
+
+    layers = [
+        ("1. ITemperatureBehavior", "Temperature()", "V_T = k_B·T/q · updates Is(T) on .TEMP", INDIGO, TINT_SLATE),
+        ("2. IBiasing + IConvergence", "Load() · IsConvergent()", "ElementSet<double> (G_eq, I_eq) + tol check", TEAL, TINT_TEAL),
+        ("3. IFrequencyBehavior", "InitializeParameters() · Load()", "ElementSet<Complex>: G_eq + jω·C_j (.AC)", INDIGO, TINT_SLATE),
+        ("4. ITimeBehavior", "InitializeStates() · Load()", "IDerivative Q = C_j·V → Trap/Gear/Euler!", ORANGE, TINT_WARN),
+        ("5. INoiseBehavior", "Load() · Compute()", "NoiseShot(2qI) + NoiseThermal → Yᵀ adjoint!", TEAL, TINT_TEAL),
+    ]
+    y = 112
+    for title, meth, desc, fg, bg in layers:
+        f.rect(44, y, 348, 44, bg, fg, 6)
+        f.text(54, y + 17, title, fg, 9.8, "start", bold=True)
+        f.text(384, y + 17, meth, INK, 8.8, "end", bold=True)
+        f.text(54, y + 34, desc, MUTED, 8.8, "start")
+        y += 50
+
+    # Right panel: AudioSoftClipper output waveform (clean 1.8 Vpk input vs 27 C soft-clipped vs 85 C thermal shift)
+    # Circuit: Vin = 1.8*sin(2*pi*1000*t), R1 = 4.7 kOhm, shunt AudioSoftClipper(Is=10uA, N=2.0, Cj=10nF)
+    p2 = _Panel(
+        f, (454, 108, 774, 316), (0.0, 1.0), (-2.0, 2.0),
+        [0.0, 0.25, 0.5, 0.75, 1.0], [-2.0, -1.0, 0.0, 1.0, 2.0],
+        "2. AudioSoftClipper Output (1 kHz, 1.8 Vpk Drive)",
+        "Smooth 2·Is·sinh(V / N·V_T) clipping + C_j slew & .TEMP knee shift!",
+        "Time t (ms)  ·  Voltage (V)",
+    )
+    p2.draw_grid()
+    p2.curve([(0.0, 0.0), (1.0, 0.0)], MUTED, 1.0)
+
+    def solve_clipper_wave(temp_c, cj_nf):
+        t_k = temp_c + 273.15
+        vt = (1.380649e-23 * t_k) / 1.602176634e-19
+        # Realistic silicon diode saturation current scaling (Is = 10 nA @ 27 C, doubles every 10 C)
+        is_t = 1e-8 * (2.0 ** ((temp_c - 27.0) / 10.0))
+        v_scale = 2.0 * vt
+        r_ser = 4700.0
+        cj = cj_nf * 1e-9
+        n_pts = 200
+        dt = 1e-3 / n_pts
+        gc = (2.0 * cj) / dt if cj > 0 else 0.0
+
+        # Warm-up 1 cycle + record 1 cycle
+        v_prev = 0.0
+        i_c_prev = 0.0
+        pts = []
+        for step in range(2 * n_pts + 1):
+            t = step * dt
+            vin = 1.8 * math.sin(2.0 * math.pi * 1000.0 * t)
+            # Newton-Raphson solve: (v - vin)/r_ser + 2*is_t*sinh(v/v_scale) + gc*(v - v_prev) - i_c_prev = 0
+            v = v_prev
+            for _ in range(24):
+                x = max(-20.0, min(20.0, v / v_scale))
+                i_d = 2.0 * is_t * math.sinh(x)
+                g_d = (2.0 * is_t / v_scale) * math.cosh(x)
+                f_val = (v - vin) / r_ser + i_d + gc * (v - v_prev) - i_c_prev
+                df = (1.0 / r_ser) + g_d + gc
+                dv = -f_val / df
+                v += max(-0.08, min(0.08, dv))
+                if abs(dv) < 1e-11:
+                    break
+            i_c_new = gc * (v - v_prev) - i_c_prev if cj > 0 else 0.0
+            v_prev = v
+            i_c_prev = i_c_new
+            if step >= n_pts:
+                pts.append(((step - n_pts) * dt * 1e3, v))
+        return pts
+
+    vin_pts = [(i / 160.0, 1.8 * math.sin(2.0 * math.pi * i / 160.0)) for i in range(161)]
+    out_27 = solve_clipper_wave(27.0, 10.0)
+    out_85 = solve_clipper_wave(85.0, 10.0)
+
+    p2.curve(vin_pts, GRID, 2.0, "5 4")
+    p2.curve(out_27, TEAL, 3.0)
+    p2.curve(out_85, ORANGE, 2.4, "6 4")
+
+    _halo_text(f, p2.fx(0.25), p2.fy(1.86), "Clean Input (1.8 Vpk)", MUTED, 8.6, "middle", True)
+    _halo_text(f, p2.fx(0.25), p2.fy(0.84), "27 °C Output (±0.53 V clip)", TEAL, 8.8, "middle", True)
+    _halo_text(f, p2.fx(0.75), p2.fy(-0.82), "85 °C (.TEMP shifts to ±0.39 V!)", ORANGE, 8.6, "middle", True)
+
+    f.save("solver-lab-17-custom-audio-component", "")
+
+
 def draw():
     _draw_lab01_mna_stamps()
     _draw_lab02_voltage_branch_mna()
@@ -986,6 +1190,8 @@ def draw():
     _draw_lab13_parser_compiler_pipeline()
     _draw_lab14_bdf2_l_stability()
     _draw_lab15_live_adaptive_tran()
+    _draw_lab16_noise_adjoint_matrix()
+    _draw_lab17_custom_audio_component()
 
 
 if __name__ == "__main__":

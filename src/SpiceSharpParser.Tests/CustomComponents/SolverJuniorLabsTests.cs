@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using SpiceSharp;
 using SpiceSharp.Algebra;
 using SpiceSharp.Behaviors;
 using SpiceSharp.Components;
+using SpiceSharp.Components.NoiseSources;
 using SpiceSharp.Entities;
 using SpiceSharp.ParameterSets;
 using SpiceSharp.Simulations;
@@ -39,6 +41,8 @@ namespace SpiceSharpParser.Tests.CustomComponents
             ("solver-lab-13-parser-compiler-pipeline-junior-guide.md", "solver-lab-13-parser-compiler-pipeline.html", "solver-lab-13-parser-compiler-pipeline-plot.svg"),
             ("solver-lab-14-bdf2-l-stability-junior-guide.md", "solver-lab-14-bdf2-l-stability.html", "solver-lab-14-bdf2-l-stability-plot.svg"),
             ("solver-lab-15-live-adaptive-tran-junior-guide.md", "solver-lab-15-live-adaptive-tran.html", "solver-lab-15-live-adaptive-tran-plot.svg"),
+            ("solver-lab-16-noise-adjoint-matrix-junior-guide.md", "solver-lab-16-noise-adjoint-matrix.html", "solver-lab-16-noise-adjoint-matrix-plot.svg"),
+            ("solver-lab-17-custom-audio-component-junior-guide.md", "solver-lab-17-custom-audio-component.html", "solver-lab-17-custom-audio-component-plot.svg"),
         };
 
         private static readonly string[] AllSolverArticleFiles =
@@ -119,7 +123,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
-        public void AllFifteenSolverLabs_HaveGuidesPlaygroundsSvgFiguresAndCrossLinks()
+        public void AllSeventeenSolverLabs_HaveGuidesPlaygroundsSvgFiguresAndCrossLinks()
         {
             string docsDir = FindRepoDirectory("src", "docs");
             string articlesDir = Path.Combine(docsDir, "articles");
@@ -135,7 +139,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("spicesharp-under-the-hood-junior-labs.md", archContent);
             Assert.Contains("spicesharp-under-the-hood-junior-labs.md", indexContent);
 
-            Assert.Equal(15, SolverLabs.Length);
+            Assert.Equal(17, SolverLabs.Length);
 
             foreach (var (guide, html, svg) in SolverLabs)
             {
@@ -380,6 +384,166 @@ R2 b 0 2k
                 // 1 kHz through 1 kOhm * 100 nF (fc = 1591.5 Hz) -> theoretical gain = 1 / sqrt(1 + (1000/1591.5)^2) = 0.847
                 Assert.InRange(maxOut, 0.80, 0.90);
             }
+
+            // 9. Lab 16 Quickstart: .NOISE Adjoint Transpose (Y^T * z = e_out) audio preamp hiss breakdown
+            {
+                var ckt = new Circuit(
+                    new VoltageSource("VIN", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                    new Resistor("RIN", "in", "g", 10_000.0),
+                    new Resistor("RG", "g", "0", 100_000.0),
+                    new VoltageControlledCurrentSource("GAMP", "0", "out", "g", "0", 2e-3),
+                    new Resistor("RP", "out", "0", 20_000.0),
+                    new Capacitor("CFILT", "out", "0", 1.5e-9));
+
+                var noise = new Noise("audio-noise", "VIN", "out", new DecadeSweep(20.0, 20_000.0, 25));
+                var outDensity = new OutputNoiseDensityExport(noise);
+                var inDensity = new InputNoiseDensityExport(noise);
+
+                double out100 = double.NaN, out10k = double.NaN, in100 = double.NaN, in10k = double.NaN;
+                double prevF = 0, prevOut = 0, prevRin = 0, prevRg = 0, prevRp = 0;
+                double totalOut = 0, rinTotal = 0, rgTotal = 0, rpTotal = 0;
+                bool first = true;
+                foreach (int code in noise.Run(ckt, Noise.ExportNoise))
+                {
+                    double f = noise.Frequency;
+                    double dOut = outDensity.Value;
+                    double dRin = noise.EntityBehaviors["RIN"].GetValue<INoiseBehavior>().OutputNoiseDensity;
+                    double dRg = noise.EntityBehaviors["RG"].GetValue<INoiseBehavior>().OutputNoiseDensity;
+                    double dRp = noise.EntityBehaviors["RP"].GetValue<INoiseBehavior>().OutputNoiseDensity;
+
+                    // Verify exact uncorrelated sum across all three resistors matches SpiceSharp's state
+                    Assert.Equal(dRin + dRg + dRp, dOut, 15);
+
+                    if (!first)
+                    {
+                        double df = f - prevF;
+                        totalOut += 0.5 * (prevOut + dOut) * df;
+                        rinTotal += 0.5 * (prevRin + dRin) * df;
+                        rgTotal += 0.5 * (prevRg + dRg) * df;
+                        rpTotal += 0.5 * (prevRp + dRp) * df;
+                    }
+
+                    if (Math.Abs(f - 100.0) < 10.0)
+                    {
+                        out100 = Math.Sqrt(dOut) * 1e9;
+                        in100 = Math.Sqrt(inDensity.Value) * 1e9;
+                    }
+
+                    if (Math.Abs(f - 10_000.0) < 800.0)
+                    {
+                        out10k = Math.Sqrt(dOut) * 1e9;
+                        in10k = Math.Sqrt(inDensity.Value) * 1e9;
+                    }
+
+                    first = false;
+                    prevF = f;
+                    prevOut = dOut;
+                    prevRin = dRin;
+                    prevRg = dRg;
+                    prevRp = dRp;
+                }
+
+                // Output noise rolls off with CFILT above 5.3 kHz, while input-referred stays razor-flat at ~13.51 nV/rtHz
+                Assert.InRange(out100, 480.0, 505.0);
+                Assert.True(out10k < out100 * 0.55, $"Expected CFILT treble roll-off at 10 kHz, got out10k={out10k:F1} vs out100={out100:F1}");
+                Assert.InRange(in100, 13.3, 13.7);
+                Assert.InRange(in10k, 13.3, 13.7);
+                Assert.InRange(Math.Sqrt(totalOut) * 1e6, 38.0, 52.0);
+
+                double rinShare = rinTotal / totalOut;
+                double rgShare = rgTotal / totalOut;
+                double rpShare = rpTotal / totalOut;
+                Assert.InRange(rinShare, 0.89, 0.92);
+                Assert.InRange(rgShare, 0.08, 0.10);
+                Assert.InRange(rpShare, 0.0005, 0.0025);
+            }
+
+            // 10. Lab 17 Quickstart: Full 5-behavior custom AudioSoftClipper across .OP, .TEMP, .AC, .TRAN, and .NOISE
+            {
+                Circuit MakeClipperCircuit(double dcVolts, double acMag, IWaveformDescription tranWave = null)
+                {
+                    var vsrc = tranWave != null
+                        ? new VoltageSource("VIN", "in", "0", tranWave)
+                        : new VoltageSource("VIN", "in", "0", dcVolts).SetParameter("acmag", acMag);
+                    return new Circuit(
+                        vsrc,
+                        new Resistor("RSER", "in", "out", 4_700.0),
+                        new AudioSoftClipper("CLIP1", "out", "0"));
+                }
+
+                // A. .OP + .TEMP: verify ITemperatureBehavior drops clipping knee at 85 C vs 27 C
+                double RunDcClip(double tempKelvin)
+                {
+                    var op = new OP("op");
+                    op.BiasingParameters.Temperature = tempKelvin;
+                    var vOut = new RealVoltageExport(op, "out");
+                    double v = double.NaN;
+                    foreach (int code in op.Run(MakeClipperCircuit(1.8, 0.0), Simulation.Exports))
+                    {
+                        v = vOut.Value;
+                    }
+
+                    return v;
+                }
+
+                double v27 = RunDcClip(Constants.ReferenceTemperature);
+                double v85 = RunDcClip(273.15 + 85.0);
+                Assert.InRange(v27, 0.50, 0.56);
+                Assert.InRange(v85, 0.36, 0.43);
+                Assert.True(v27 - v85 > 0.10, $"Expected .TEMP 85 C thermal drop, got 27C={v27:F3}V vs 85C={v85:F3}V");
+
+                // B. .AC: verify IFrequencyBehavior stamps G_eq + j*omega*Cj
+                var ac = new AC("ac", new DecadeSweep(100.0, 100_000.0, 10));
+                var acMagExport = new ComplexVoltageExport(ac, "out");
+                double gLow = 0, gHigh = 0;
+                foreach (int code in ac.Run(MakeClipperCircuit(0.0, 1.0), Simulation.Exports))
+                {
+                    if (Math.Abs(ac.Frequency - 100.0) < 1.0)
+                    {
+                        gLow = acMagExport.Value.Magnitude;
+                    }
+
+                    if (Math.Abs(ac.Frequency - 100_000.0) < 100.0)
+                    {
+                        gHigh = acMagExport.Value.Magnitude;
+                    }
+                }
+
+                Assert.InRange(gLow, 0.98, 1.01);
+                Assert.True(gHigh < 0.06, $"Expected Cj=10nF rolloff at 100 kHz, got |H|={gHigh:F4}");
+
+                // C. .TRAN: verify ITimeBehavior soft-clips 1.8 Vpk 1 kHz sine cleanly near +/-0.53 V
+                var tran = new Transient("tran", 5e-6, 2e-3);
+                var vTran = new RealVoltageExport(tran, "out");
+                double peak = 0;
+                foreach (int code in tran.Run(MakeClipperCircuit(0.0, 0.0, new Sine(0.0, 1.8, 1000.0)), Simulation.Exports))
+                {
+                    if (tran.Time >= 1e-3)
+                    {
+                        peak = Math.Max(peak, Math.Abs(vTran.Value));
+                    }
+                }
+
+                Assert.InRange(peak, 0.50, 0.56);
+
+                // D. .NOISE: verify INoiseBehavior plugs shot noise (2*q*I) into SpiceSharp's adjoint Y^T solver!
+                var noise = new Noise("noise", "VIN", "out", new DecadeSweep(100.0, 10_000.0, 5));
+                var nOut = new OutputNoiseDensityExport(noise);
+                double totalPsdAt1k = 0, clipDensAt1k = 0, rserDensAt1k = 0;
+                foreach (int code in noise.Run(MakeClipperCircuit(0.45, 1.0), Noise.ExportNoise))
+                {
+                    if (Math.Abs(noise.Frequency - 1000.0) < 10.0)
+                    {
+                        totalPsdAt1k = nOut.Value;
+                        clipDensAt1k = noise.EntityBehaviors["CLIP1"].GetValue<INoiseBehavior>().OutputNoiseDensity;
+                        rserDensAt1k = noise.EntityBehaviors["RSER"].GetValue<INoiseBehavior>().OutputNoiseDensity;
+                    }
+                }
+
+                Assert.True(clipDensAt1k > 0.0, "Custom AudioSoftClipper INoiseBehavior should emit shot noise.");
+                Assert.True(totalPsdAt1k > rserDensAt1k, "Custom AudioSoftClipper shot noise must add to total output density.");
+                Assert.Equal(rserDensAt1k + clipDensAt1k, totalPsdAt1k, 15);
+            }
         }
 
         private static string FindRepoDirectory(params string[] segments)
@@ -526,6 +690,262 @@ R2 b 0 2k
                     double geq = this.g1 + (3.0 * this.g3 * v * v);
                     double ieq = i - (geq * v);
                     this.elements.Add(geq, -geq, -geq, geq, -ieq, ieq);
+                }
+            }
+        }
+
+        private sealed class AudioSoftClipperParams : ParameterSet<AudioSoftClipperParams>
+        {
+            public double Is { get; set; } = 1e-8;
+
+            public double N { get; set; } = 2.0;
+
+            public double Cj { get; set; } = 10e-9;
+
+            public double Gleak { get; set; } = 1e-9;
+        }
+
+        private sealed class AudioSoftClipper : Component<AudioSoftClipperParams>
+        {
+            public AudioSoftClipper(string name, string pos, string neg)
+                : base(name, 2)
+            {
+                this.Connect(pos, neg);
+            }
+
+            public override void CreateBehaviors(ISimulation sim)
+            {
+                var b = new BehaviorContainer(this.Name);
+                var ctx = new ComponentBindingContext(this, sim, b);
+                if (sim.UsesBehaviors<INoiseBehavior>())
+                {
+                    b.Add(new NoiseBeh(ctx));
+                }
+                else if (sim is IFrequencySimulation || sim.UsesBehaviors<IFrequencyBehavior>())
+                {
+                    b.Add(new FreqBeh(ctx));
+                }
+                else if (sim.UsesBehaviors<ITimeBehavior>())
+                {
+                    b.Add(new TimeBeh(ctx));
+                }
+                else if (sim.UsesBehaviors<IBiasingBehavior>())
+                {
+                    b.Add(new BiasBeh(ctx));
+                }
+                else if (sim.UsesBehaviors<ITemperatureBehavior>())
+                {
+                    b.Add(new TempBeh(ctx));
+                }
+
+                sim.EntityBehaviors.Add(b);
+            }
+
+            private class TempBeh : Behavior, ITemperatureBehavior
+            {
+                public TempBeh(IComponentBindingContext ctx)
+                    : base(ctx)
+                {
+                    this.Parameters = ctx.GetParameterSet<AudioSoftClipperParams>();
+                    this.TempState = ctx.GetState<ITemperatureSimulationState>();
+                }
+
+                protected AudioSoftClipperParams Parameters { get; }
+
+                protected ITemperatureSimulationState TempState { get; }
+
+                protected double Vt { get; private set; }
+
+                protected double VScale { get; private set; }
+
+                protected double IsTemp { get; private set; }
+
+                public virtual void Temperature()
+                {
+                    double tK = this.TempState.Temperature;
+                    this.Vt = (Constants.Boltzmann * tK) / Constants.Charge;
+                    this.VScale = this.Parameters.N * this.Vt;
+                    this.IsTemp = this.Parameters.Is * Math.Pow(2.0, (tK - Constants.ReferenceTemperature) / 10.0);
+                }
+
+                protected void Eval(double v, out double i, out double g, out double iShotAbs)
+                {
+                    const double lim = 20.0;
+                    double x = v / this.VScale;
+                    if (Math.Abs(x) <= lim)
+                    {
+                        i = (2.0 * this.IsTemp * Math.Sinh(x)) + (this.Parameters.Gleak * v);
+                        g = ((2.0 * this.IsTemp / this.VScale) * Math.Cosh(x)) + this.Parameters.Gleak;
+                        iShotAbs = 2.0 * this.IsTemp * Math.Cosh(Math.Abs(x));
+                    }
+                    else
+                    {
+                        double s = Math.Sign(x);
+                        double gEdge = (2.0 * this.IsTemp / this.VScale) * Math.Cosh(lim);
+                        i = (2.0 * this.IsTemp * Math.Sinh(s * lim)) + (gEdge * (v - (s * lim * this.VScale))) + (this.Parameters.Gleak * v);
+                        g = gEdge + this.Parameters.Gleak;
+                        iShotAbs = 2.0 * this.IsTemp * Math.Cosh(lim);
+                    }
+                }
+            }
+
+            private class BiasBeh : TempBeh, IBiasingBehavior, IConvergenceBehavior
+            {
+                public BiasBeh(IComponentBindingContext ctx)
+                    : base(ctx)
+                {
+                    var bias = ctx.GetState<IBiasingSimulationState>();
+                    this.VPos = bias.GetSharedVariable(ctx.Nodes[0]);
+                    this.VNeg = bias.GetSharedVariable(ctx.Nodes[1]);
+                    int p = bias.Map[this.VPos];
+                    int n = bias.Map[this.VNeg];
+                    this.Elements = new ElementSet<double>(
+                        bias.Solver,
+                        new[] { new MatrixLocation(p, p), new MatrixLocation(p, n), new MatrixLocation(n, p), new MatrixLocation(n, n) },
+                        new[] { p, n });
+                }
+
+                protected IVariable<double> VPos { get; }
+
+                protected IVariable<double> VNeg { get; }
+
+                protected ElementSet<double> Elements { get; }
+
+                protected double LastV { get; set; }
+
+                protected double LastI { get; set; }
+
+                protected double LastG { get; set; }
+
+                protected double LastShotAbs { get; set; }
+
+                void IBiasingBehavior.Load() => this.LoadBias();
+
+                bool IConvergenceBehavior.IsConvergent()
+                {
+                    double vNow = this.VPos.Value - this.VNeg.Value;
+                    this.Eval(vNow, out double iNow, out _, out _);
+                    double iPred = this.LastI + (this.LastG * (vNow - this.LastV));
+                    double tol = (1e-3 * Math.Max(Math.Abs(iPred), Math.Abs(iNow))) + 1e-12;
+                    return Math.Abs(iPred - iNow) <= tol;
+                }
+
+                protected virtual void LoadBias()
+                {
+                    double v = this.VPos.Value - this.VNeg.Value;
+                    this.Eval(v, out double i, out double g, out double iShot);
+                    double ieq = i - (g * v);
+                    this.LastV = v;
+                    this.LastI = i;
+                    this.LastG = g;
+                    this.LastShotAbs = iShot;
+                    this.Elements.Add(g, -g, -g, g, -ieq, ieq);
+                }
+            }
+
+            private class FreqBeh : BiasBeh, IFrequencyBehavior
+            {
+                private readonly ElementSet<Complex> cElems;
+
+                public FreqBeh(IComponentBindingContext ctx)
+                    : base(ctx)
+                {
+                    this.CState = ctx.GetState<IComplexSimulationState>();
+                    this.CPos = this.CState.GetSharedVariable(ctx.Nodes[0]);
+                    this.CNeg = this.CState.GetSharedVariable(ctx.Nodes[1]);
+                    int p = this.CState.Map[this.CPos];
+                    int n = this.CState.Map[this.CNeg];
+                    this.cElems = new ElementSet<Complex>(
+                        this.CState.Solver,
+                        new[] { new MatrixLocation(p, p), new MatrixLocation(p, n), new MatrixLocation(n, p), new MatrixLocation(n, n) });
+                }
+
+                protected IComplexSimulationState CState { get; }
+
+                protected IVariable<Complex> CPos { get; }
+
+                protected IVariable<Complex> CNeg { get; }
+
+                void IFrequencyBehavior.InitializeParameters()
+                {
+                    this.Eval(this.VPos.Value - this.VNeg.Value, out double i, out double g, out double iShot);
+                    this.LastI = i;
+                    this.LastG = g;
+                    this.LastShotAbs = iShot;
+                }
+
+                void IFrequencyBehavior.Load()
+                {
+                    Complex y = this.LastG + (this.CState.Laplace * this.Parameters.Cj);
+                    this.cElems.Add(y, -y, -y, y);
+                }
+            }
+
+            private sealed class TimeBeh : BiasBeh, ITimeBehavior
+            {
+                private readonly ITimeSimulationState tState;
+                private readonly IDerivative qCap;
+
+                public TimeBeh(IComponentBindingContext ctx)
+                    : base(ctx)
+                {
+                    this.tState = ctx.GetState<ITimeSimulationState>();
+                    this.qCap = ctx.GetState<IIntegrationMethod>().CreateDerivative(true);
+                }
+
+                void ITimeBehavior.InitializeStates()
+                {
+                    this.qCap.Value = this.Parameters.Cj * (this.VPos.Value - this.VNeg.Value);
+                }
+
+                protected override void LoadBias()
+                {
+                    base.LoadBias();
+                    if (this.tState.UseDc || this.Parameters.Cj <= 0.0)
+                    {
+                        return;
+                    }
+
+                    double v = this.VPos.Value - this.VNeg.Value;
+                    this.qCap.Value = this.Parameters.Cj * v;
+                    this.qCap.Derive();
+                    var c = this.qCap.GetContributions(this.Parameters.Cj, v);
+                    this.Elements.Add(c.Jacobian, -c.Jacobian, -c.Jacobian, c.Jacobian, -c.Rhs, c.Rhs);
+                }
+            }
+
+            private sealed class NoiseBeh : FreqBeh, INoiseBehavior
+            {
+                private readonly NoiseShot shot;
+                private readonly NoiseThermal leak;
+
+                public NoiseBeh(IComponentBindingContext ctx)
+                    : base(ctx)
+                {
+                    this.shot = new NoiseShot("shot", this.CPos, this.CNeg);
+                    this.leak = new NoiseThermal("leak", this.CPos, this.CNeg);
+                }
+
+                public double OutputNoiseDensity => this.shot.OutputNoiseDensity + this.leak.OutputNoiseDensity;
+
+                public double TotalOutputNoise => this.shot.TotalOutputNoise + this.leak.TotalOutputNoise;
+
+                public double TotalInputNoise => this.shot.TotalInputNoise + this.leak.TotalInputNoise;
+
+                void INoiseSource.Initialize()
+                {
+                    this.shot.Initialize();
+                    this.leak.Initialize();
+                }
+
+                void INoiseBehavior.Load()
+                {
+                }
+
+                void INoiseBehavior.Compute()
+                {
+                    this.shot.Compute(this.LastShotAbs);
+                    this.leak.Compute(this.Parameters.Gleak, this.TempState.Temperature);
                 }
             }
         }
