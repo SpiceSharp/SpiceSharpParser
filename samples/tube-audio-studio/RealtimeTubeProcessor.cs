@@ -61,11 +61,15 @@ public sealed class RealtimeTubeProcessor
     private volatile float inGainTarget = 1f;
     private volatile float outGainTarget = 0.7079f; // -3 dB
     private volatile float wetTarget = 1f;
+    private volatile float dryWetMixTarget = 1f;
     private volatile float reverbMixTarget;
+    private volatile float gateThresholdLin; // 0 = off
     private float inGain = 1f;
     private float outGain = 0.7079f;
     private float wet = 1f;
     private float reverbMix;
+    private float gateEnv;
+    private float gateGain = 1f;
     private StudioRoomReverb? reverb;
     private int reverbSampleRate;
 
@@ -97,8 +101,26 @@ public sealed class RealtimeTubeProcessor
 
     public bool Bypass
     {
-        set => wetTarget = value ? 0f : 1f;
+        set => wetTarget = value ? 0f : dryWetMixTarget;
     }
+
+    public float DryWetMixPercent
+    {
+        set
+        {
+            float m = Math.Clamp(value / 100f, 0f, 1f);
+            dryWetMixTarget = m;
+            if (wetTarget > 0.001f) wetTarget = m;
+        }
+    }
+
+    /// <summary>Input noise gate threshold in dBFS (&lt;= -79 dB disables gate).</summary>
+    public float NoiseGateThresholdDb
+    {
+        set => gateThresholdLin = value <= -79f ? 0f : DbToLinear(value);
+    }
+
+    public bool IsGateClosed => gateThresholdLin > 0f && Volatile.Read(ref gateGain) < 0.25f;
 
     public float ReverbMixPercent
     {
@@ -159,7 +181,7 @@ public sealed class RealtimeTubeProcessor
     }
 
     /// <summary>Clears all paths and state. Call only while the audio thread is stopped.</summary>
-    public void ResetForNewStream(int oversampling)
+    public void ResetForNewStream(int oversampling, int sampleRate = 48000)
     {
         Interlocked.Exchange(ref pendingPath, null)?.Dispose();
         Interlocked.Exchange(ref pendingLiveSettings, null);
@@ -177,13 +199,28 @@ public sealed class RealtimeTubeProcessor
         outGain = outGainTarget;
         wet = wetTarget;
         reverbMix = reverbMixTarget;
-        reverb?.Reset();
+        gateEnv = 0f;
+        gateGain = 1f;
+        int sr = Math.Max(8000, sampleRate);
+        if (reverb == null || reverbSampleRate != sr)
+        {
+            reverb = new StudioRoomReverb(sr);
+            reverbSampleRate = sr;
+        }
+        else
+        {
+            reverb.Reset();
+        }
+
         Interlocked.Exchange(ref inPeakAccum, 0.0);
         Interlocked.Exchange(ref outPeakAccum, 0.0);
     }
 
-    /// <summary>Processes one audio block. Safe to call only from the single audio thread.</summary>
-    public void Process(ReadOnlySpan<float> input, Span<float> output)
+    /// <summary>Processes one mono audio block. Safe to call only from the single audio thread.</summary>
+    public void Process(ReadOnlySpan<float> input, Span<float> output) => ProcessStereo(input, output, Span<float>.Empty);
+
+    /// <summary>Processes one audio block with true stereo room reverb output. Safe to call only from the single audio thread.</summary>
+    public void ProcessStereo(ReadOnlySpan<float> input, Span<float> outputLeft, Span<float> outputRight)
     {
         var incoming = Interlocked.Exchange(ref pendingPath, null);
         if (incoming != null)
@@ -198,8 +235,9 @@ public sealed class RealtimeTubeProcessor
             fadingTo?.TryApplyLiveSettings(liveUpdate);
         }
 
-        int n = Math.Min(input.Length, output.Length);
-        int sr = Math.Max(8000, active?.SampleRate ?? 48000);
+        bool stereoOut = outputRight.Length >= outputLeft.Length && outputRight.Length > 0;
+        int n = Math.Min(input.Length, outputLeft.Length);
+        int sr = Math.Max(8000, active?.SampleRate ?? (reverbSampleRate > 0 ? reverbSampleRate : 48000));
         if (reverb == null || reverbSampleRate != sr)
         {
             reverb = new StudioRoomReverb(sr);
@@ -207,7 +245,11 @@ public sealed class RealtimeTubeProcessor
         }
 
         float smooth = 1f - MathF.Exp(-1f / (0.004f * sr));
-        float tIn = inGainTarget, tOut = outGainTarget, tWet = wetTarget, tRev = reverbMixTarget;
+        float gateAtt = 1f - MathF.Exp(-1f / (0.0015f * sr));
+        float gateRel = 1f - MathF.Exp(-1f / (0.065f * sr));
+        float gateOpenCoeff = 1f - MathF.Exp(-1f / (0.0015f * sr));
+        float gateCloseCoeff = 1f - MathF.Exp(-1f / (0.045f * sr));
+        float tIn = inGainTarget, tOut = outGainTarget, tWet = wetTarget, tRev = reverbMixTarget, tGate = gateThresholdLin;
         float peakIn = 0f, peakOut = 0f;
 
         for (int i = 0; i < n; i++)
@@ -217,14 +259,34 @@ public sealed class RealtimeTubeProcessor
             wet += (tWet - wet) * smooth;
             reverbMix += (tRev - reverbMix) * smooth;
 
-            float x = input[i] * inGain;
+            float xRaw = input[i] * inGain;
+            float ax = MathF.Abs(xRaw);
+            if (ax > peakIn) peakIn = ax;
+
+            // Allocation-free pre-amp input noise gate (4 dB hysteresis, smooth attack/release)
+            float x = xRaw;
+            if (tGate > 0f)
+            {
+                gateEnv += (ax - gateEnv) * (ax > gateEnv ? gateAtt : gateRel);
+                float targetG = gateGain > 0.5f
+                    ? (gateEnv >= tGate * 0.63f ? 1f : 0f)
+                    : (gateEnv >= tGate ? 1f : 0f);
+                gateGain += (targetG - gateGain) * (targetG > gateGain ? gateOpenCoeff : gateCloseCoeff);
+                x *= gateGain;
+            }
+            else
+            {
+                gateGain = 1f;
+            }
+
             rawHistory[rawPos] = x;
             rawPos = (rawPos + 1) & (RawHistorySize - 1);
 
-            float tube = 0f;
+            float tubeL = 0f;
+            float tubeR = 0f;
             if (active != null)
             {
-                tube = active.ProcessSample(x);
+                float tube = active.ProcessSample(x);
                 if (fadingTo != null)
                 {
                     float next = fadingTo.ProcessSample(x);
@@ -240,21 +302,39 @@ public sealed class RealtimeTubeProcessor
 
                 if (reverbMix > 0.0005f)
                 {
-                    tube = reverb.ProcessSample(tube, reverbMix);
+                    if (stereoOut)
+                    {
+                        reverb.ProcessStereo(tube, reverbMix, out tubeL, out tubeR);
+                    }
+                    else
+                    {
+                        tubeL = reverb.ProcessSample(tube, reverbMix);
+                        tubeR = tubeL;
+                    }
+                }
+                else
+                {
+                    tubeL = tube;
+                    tubeR = tube;
                 }
             }
 
-            float y = ((x * (1f - wet)) + (tube * wet)) * outGain;
-            y = SoftLimit(y);
-            output[i] = y;
+            float dryPart = x * (1f - wet);
+            float yL = SoftLimit((dryPart + (tubeL * wet)) * outGain);
+            outputLeft[i] = yL;
+            if (stereoOut)
+            {
+                float yR = SoftLimit((dryPart + (tubeR * wet)) * outGain);
+                outputRight[i] = yR;
+                float ayR = MathF.Abs(yR);
+                if (ayR > peakOut) peakOut = ayR;
+            }
 
-            float ax = MathF.Abs(x);
-            float ay = MathF.Abs(y);
-            if (ax > peakIn) peakIn = ax;
+            float ay = MathF.Abs(yL);
             if (ay > peakOut) peakOut = ay;
 
-            scopeIn[scopePos] = x;
-            scopeOut[scopePos] = y;
+            scopeIn[scopePos] = xRaw;
+            scopeOut[scopePos] = yL;
             scopePos = (scopePos + 1) & (ScopeSize - 1);
         }
 
@@ -281,8 +361,8 @@ public sealed class RealtimeTubeProcessor
 
     private void BeginSwap(ILiveSignalPath incoming)
     {
-        // Warm the new path with the most recent input so its FIR / oversampler / .TRAN state is primed.
-        int warm = Math.Min(incoming.WarmupLength, RawHistorySize - 1);
+        // Cap synchronous audio-thread priming to <= 64 samples so hot-swapping never triggers an xrun burst!
+        int warm = Math.Min(Math.Min(incoming.WarmupLength, 64), RawHistorySize - 1);
         for (int i = 0; i < warm; i++)
         {
             incoming.ProcessSample(rawHistory[(rawPos - warm + i) & (RawHistorySize - 1)]);

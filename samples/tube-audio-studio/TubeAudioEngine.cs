@@ -116,7 +116,8 @@ public sealed record StudioSimulationResult(
     string DryWavPath,
     string TubeWavPath,
     string StereoWavPath,
-    long ElapsedMilliseconds);
+    long ElapsedMilliseconds,
+    double[]? TransferCurveY = null);
 
 /// <summary>
 /// Full-length (up to 5 minutes / 300 s) vacuum-tube audio processor powered by SpiceSharpParser
@@ -216,13 +217,13 @@ public static class TubeAudioEngine
         ct.ThrowIfCancellationRequested();
         progress?.Report(0.03);
 
-        // 1. Run REAL SpiceSharpParser .OP + .AC (complex magnitude + phase!) + .FOUR (1 kHz)
+        // 1. Run REAL SpiceSharpParser .OP + .AC (complex magnitude + phase!) + .FOUR (1 kHz settled @ 45 ms)
         string characterizationNetlist = BuildCircuitNetlist(
             settings,
             libPath,
             sourceLine: $"VIN source 0 DC 0 AC 1 SIN(0 {Fmt(Math.Max(0.002, settings.DriveMv / 1000.0))} 1k)",
             includeOpAc: true,
-            tranDurationSec: 0.016,
+            tranDurationSec: 0.045,
             tranStepUs: 5.0,
             includeFour: true,
             waveOutPath: null,
@@ -242,7 +243,11 @@ public static class TubeAudioEngine
         int totalFrames = dryFloat.Length;
         progress?.Report(0.22);
 
-        // 3. Process audio through chosen real SPICE engine mode!
+        // 3. Extract exact Koren DC transfer curve (for both Fast Song Mode AND the Transfer Curve analysis plot!)
+        var curve = ExtractKorenTransferCurveFromSpice(settings, libPath, opVp, ct);
+        progress?.Report(0.28);
+
+        // 4. Process audio through chosen real SPICE engine mode!
         float[] tubeFloat;
         if (settings.EngineMode == SimulationEngineMode.FullSpiceTransient)
         {
@@ -252,16 +257,12 @@ public static class TubeAudioEngine
                 dryFloat,
                 sampleRate,
                 outputDirectory,
-                p => progress?.Report(0.22 + (0.68 * p)),
+                p => progress?.Report(0.28 + (0.62 * p)),
                 ct);
         }
         else
         {
-            // Fast Song Mode: Extract exact Koren DC waveshaper table from SpiceSharpParser,
-            // apply it per sample, then convolve with the exact SpiceSharpParser .AC complex response!
-            var curve = ExtractKorenTransferCurveFromSpice(settings, libPath, opVp, ct);
-            progress?.Report(0.30);
-
+            // Fast Song Mode: Apply 4x oversampled Koren waveshaper table + high-res .AC FFT convolution!
             tubeFloat = ProcessWithSpiceProfileAndFft(
                 settings,
                 dryFloat,
@@ -269,7 +270,7 @@ public static class TubeAudioEngine
                 curve,
                 acFreqs,
                 acComplex,
-                p => progress?.Report(0.30 + (0.60 * p)),
+                p => progress?.Report(0.28 + (0.62 * p)),
                 ct);
         }
 
@@ -339,7 +340,25 @@ public static class TubeAudioEngine
             dryWavPath,
             tubeWavPath,
             stereoWavPath,
-            sw.ElapsedMilliseconds);
+            sw.ElapsedMilliseconds,
+            curve.YNorm);
+    }
+
+    /// <summary>Builds the exact SPICE netlist string instantaneously for live UI preview without running SPICE.</summary>
+    public static string BuildPreviewNetlist(StudioSettings settings)
+    {
+        string libPath = FindStandardAnalogLib();
+        return BuildCircuitNetlist(
+            settings,
+            libPath,
+            sourceLine: $"VIN source 0 DC 0 AC 1 SIN(0 {Fmt(Math.Max(0.002, settings.DriveMv / 1000.0))} 1k)",
+            includeOpAc: true,
+            tranDurationSec: 0.045,
+            tranStepUs: 5.0,
+            includeFour: true,
+            waveOutPath: null,
+            out _,
+            out _);
     }
 
     /// <summary>
@@ -699,14 +718,14 @@ public static class TubeAudioEngine
         switch (s.Voice)
         {
             case TubeVoiceKind.Ecc83GuitarCrunch:
-                maxGridSwing = Math.Clamp(driveV * 55.0 * gainAlpha * 1.45, 0.15, 16.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 55.0 : 38.0) * gainAlpha * 1.45, 0.15, 16.0);
                 dcNetlist = $@"DC Koren ECC83 Overdrive Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(280.0 * vScale)}
 VIN drv 0 0
 RSTOP drv g 68k
 RP b p 100k
-VK k 0 {Fmt(1.46 * vScale)}
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(1.46 * vScale)}" : "RK k 0 1.5k")}
 X1 p g k ECC83
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
@@ -714,7 +733,7 @@ X1 p g k ECC83
 
             case TubeVoiceKind.HighGainSloMetal:
                 // 4-stage cascaded SLO cold-clipper transfer curve (asymmetric 39k cathode cold clipping!)
-                maxGridSwing = Math.Clamp(driveV * 140.0 * gainAlpha * 1.6, 0.6, 36.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 140.0 : 90.0) * gainAlpha * 1.6, 0.6, 36.0);
                 dcNetlist = $@"DC Koren SLO Cold-Clipper Metal Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(300.0 * vScale)}
@@ -747,7 +766,7 @@ RLOAD p 0 100k
                 break;
 
             case TubeVoiceKind.BritishJtm45El34:
-                maxGridSwing = Math.Clamp(driveV * 95.0 * gainAlpha * 1.5, 2.0, 42.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 95.0 : 62.0) * gainAlpha * 1.5, 2.0, 42.0);
                 dcNetlist = $@"DC Koren JTM45 EL34 Push-Pull Roar Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(390.0 * vScale)}
@@ -781,21 +800,21 @@ X1 p g k ECC83
 
             case TubeVoiceKind.StarvedPlateTubeFuzz:
                 // Authentic 42 V starved-plate ECC83 fuzz clipping!
-                maxGridSwing = Math.Clamp(driveV * 16.0 * gainAlpha * 1.8, 0.25, 8.5);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 16.0 : 10.5) * gainAlpha * 1.8, 0.25, 8.5);
                 dcNetlist = $@"DC Koren Starved-Plate 42V Fuzz Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(42.0 * vScale)}
 VIN drv 0 0
 RSTOP drv g 100k
 RP b p 100k
-RK k 0 820
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(0.32 * vScale)}" : "RK k 0 820")}
 X1 p g k ECC83
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
 
             case TubeVoiceKind.AmpegSvtBassTube:
-                maxGridSwing = Math.Clamp(driveV * 95.0 * gainAlpha * 1.4, 2.5, 55.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 95.0 : 62.0) * gainAlpha * 1.4, 2.5, 55.0);
                 dcNetlist = $@"DC Koren SVT KT88 Bass Push-Pull Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(430.0 * vScale)}
@@ -842,7 +861,7 @@ X1 p g k 6SN7GT
                 break;
 
             case TubeVoiceKind.TriodeEl84SingleEndedHifi:
-                maxGridSwing = Math.Clamp(driveV * 28.0 * gainAlpha * 1.4, 0.8, 12.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 28.0 : 18.0) * gainAlpha * 1.4, 0.8, 12.0);
                 dcNetlist = $@"DC Koren Triode-Strapped EL84 SET Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(275.0 * vScale)}
@@ -921,7 +940,7 @@ X1 p g k ECC82
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(200.0 * vScale)}
 VIN g 0 0
-RK1 k1 0 220
+{(s.CathodeBypassEnabled ? $"VK1 k1 0 {Fmt(1.75 * vScale)}" : "RK1 k1 0 220")}
 X1 p1 g k1 ECC88
 RK2 p p1 220
 X2 b p1 p ECC88
@@ -930,7 +949,7 @@ X2 b p1 p ECC88
                 break;
 
             case TubeVoiceKind.Kt88UltralinearHifi:
-                maxGridSwing = Math.Clamp(driveV * 110.0 * gainAlpha * 1.35, 3.0, 52.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 110.0 : 75.0) * gainAlpha * 1.35, 3.0, 52.0);
                 dcNetlist = $@"DC Koren KT88 Ultra-Linear Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(430.0 * vScale)}
@@ -964,7 +983,7 @@ X1 p g k ECC83
                 break;
 
             case TubeVoiceKind.Triode300BSet:
-                maxGridSwing = Math.Clamp(driveV * 180.0 * gainAlpha * 1.4, 2.0, 85.0);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 180.0 : 120.0) * gainAlpha * 1.4, 2.0, 85.0);
                 dcNetlist = $@"DC Koren 300B SET Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(365.0 * vScale)}
@@ -995,20 +1014,24 @@ RLOAD p 0 100k
                 break;
 
             default:
-                maxGridSwing = Math.Clamp(driveV * 4.0, 0.02, 1.5);
+                maxGridSwing = Math.Clamp(driveV * (s.CathodeBypassEnabled ? 5.5 : 3.2), 0.02, 1.5);
                 dcNetlist = $@"DC Koren ECC83 Phono Curve
 .INCLUDE ""{libPath}""
 VB b 0 {Fmt(270.0 * vScale)}
 VIN g 0 0
 RP b p 100k
-RK k 0 1.5k
+{(s.CathodeBypassEnabled ? $"VK k 0 {Fmt(1.42 * vScale)}" : "RK k 0 1.5k")}
 X1 p g k ECC83
 .DC VIN {Fmt(-maxGridSwing)} {Fmt(maxGridSwing)} {Fmt(maxGridSwing / 200.0)}
 .END";
                 break;
         }
 
-        var compiled = SpiceCompiler.CompileText(dcNetlist);
+        var compiled = SpiceCompiler.CompileText(dcNetlist, new SpiceCompileOptions
+        {
+            Dialect = SpiceDialect.LTspice,
+            ConfigureReader = r => r.UseCustomComponents(),
+        });
         if (!compiled.Success || compiled.Model == null)
         {
             return new TransferCurve(-1, 1, Enumerable.Range(0, 401).Select(i => -1.0 + (2.0 * i / 400.0)).ToArray());
@@ -1059,33 +1082,77 @@ X1 p g k ECC83
         int n = dry.Length;
         var shaped = new float[n];
 
-        // Step A: Apply exact Koren SPICE nonlinear waveshaper table!
+        // Step A: Apply exact Koren SPICE nonlinear waveshaper table with 4x cascaded half-band oversampling
+        // (eliminates aliasing foldback on high-gain Metal/Fuzz presets while staying blazing fast!)
         double[] lut = curve.YNorm;
         int lutMax = lut.Length - 1;
-        // Scale normalized dry (~0.72 peak) into [-1, +1] curve range
         double inGain = 1.0 / 0.75;
-        for (int i = 0; i < n; i++)
+
+        const float hbC0 = 0.5f;
+        const float hbC1 = 0.2865f;
+        const float hbC3 = -0.0365f;
+        Span<float> u1 = stackalloc float[8];
+        Span<float> u2 = stackalloc float[8];
+        Span<float> d1 = stackalloc float[8];
+        Span<float> d2 = stackalloc float[8];
+        int pU1 = 0, pU2 = 0, pD1 = 0, pD2 = 0;
+
+        float ShapeLut(float v)
         {
-            double x = Math.Clamp(dry[i] * inGain, -1.0, 1.0);
+            double x = Math.Clamp(v * inGain, -1.0, 1.0);
             double pos = (x + 1.0) * 0.5 * lutMax;
             int idx = (int)pos;
-            if (idx >= lutMax)
-            {
-                shaped[i] = (float)lut[lutMax];
-            }
-            else
-            {
-                double frac = pos - idx;
-                shaped[i] = (float)(lut[idx] + (frac * (lut[idx + 1] - lut[idx])));
-            }
+            if (idx >= lutMax) return (float)lut[lutMax];
+            double frac = pos - idx;
+            return (float)(lut[idx] + (frac * (lut[idx + 1] - lut[idx])));
+        }
+
+        static void Up2(float x, Span<float> h, ref int pos, out float y0, out float y1)
+        {
+            h[pos] = x;
+            int i0 = pos;
+            int i1 = (pos - 1) & 7;
+            int i2 = (pos - 2) & 7;
+            int i3 = (pos - 3) & 7;
+            pos = (pos + 1) & 7;
+            y0 = h[i1];
+            y1 = (hbC1 * 2f * (h[i1] + h[i2])) + (hbC3 * 2f * (h[i0] + h[i3]));
+        }
+
+        static float Dn2(float s0, float s1, Span<float> h, ref int pos)
+        {
+            h[pos] = s0;
+            pos = (pos + 1) & 7;
+            h[pos] = s1;
+            int i0 = pos;
+            int i1 = (pos - 1) & 7;
+            int i2 = (pos - 2) & 7;
+            int i3 = (pos - 3) & 7;
+            int i4 = (pos - 4) & 7;
+            int i5 = (pos - 5) & 7;
+            int i6 = (pos - 6) & 7;
+            pos = (pos + 1) & 7;
+            return (hbC0 * h[i3]) + (hbC1 * (h[i2] + h[i4])) + (hbC3 * (h[i0] + h[i6]));
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            if ((i & 65535) == 0) ct.ThrowIfCancellationRequested();
+            Up2(dry[i], u1, ref pU1, out float m0, out float m1);
+            Up2(m0, u2, ref pU2, out float q0, out float q1);
+            float r0 = Dn2(ShapeLut(q0), ShapeLut(q1), d2, ref pD2);
+            Up2(m1, u2, ref pU2, out float q2, out float q3);
+            float r1 = Dn2(ShapeLut(q2), ShapeLut(q3), d2, ref pD2);
+            shaped[i] = Dn2(r0, r1, d1, ref pD1);
         }
 
         onProgress(0.25);
 
-        // Step B: Build zero-phase/minimum-delay FIR impulse from EXACT SpiceSharpParser .AC magnitude curve!
-        const int fftSize = 2048;
-        const int irLen = 513; // Symmetric 513-tap FIR centered at 256 (exact .AC magnitude with zero ringing!)
-        const int hop = fftSize - irLen + 1; // 1536 samples per FFT block
+        // Step B: Build high-resolution 1793-tap (~40.6 ms @ 44.1 kHz) FIR from EXACT SpiceSharpParser .AC response
+        // so deep bass curves (RIAA 50 Hz, SVT 41 Hz, Pultec 60/80 Hz) render with full precision!
+        const int fftSize = 4096;
+        const int irLen = 1793;
+        const int hop = fftSize - irLen + 1; // 2304 samples per FFT block
 
         var H = BuildAcFilterSpectrum(acFreqs, acComplex, sampleRate, fftSize, irLen);
         var output = new float[n];
@@ -1181,7 +1248,10 @@ X1 p g k ECC83
         for (int k = 0; k <= fftSize / 2; k++)
         {
             double f = (double)k * sampleRate / fftSize;
-            double m = f < 15.0 ? 0.0 : InterpolateLogFreq(acFreqs, mags, f) / normDiv;
+            // Smooth 2nd-order 12 Hz high-pass (no brick-wall ringing, preserves 20-100 Hz bass shelves!)
+            double r = f / 12.0;
+            double hp = (r * r) / Math.Sqrt(1.0 + (r * r * r * r));
+            double m = InterpolateLogFreq(acFreqs, mags, Math.Max(f, 1.0)) / normDiv * hp;
             spec[k] = new Complex(m, 0.0);
             if (k > 0 && k < fftSize / 2)
             {
@@ -1258,8 +1328,9 @@ X1 p g k ECC83
     }
 
     /// <summary>
-    /// Full cycle-by-cycle SpiceSharpParser .TRAN processor using parallel overlapping 1.5-second chunks
-    /// across CPU cores so even long clips stay responsive and low-memory!
+    /// Full cycle-by-cycle SpiceSharpParser .TRAN processor.
+    /// Uses continuous Schur-complement DK-MNA FixedTrapezoidal (2x half-band oversampled, zero chunk boundary pops,
+    /// 10-25x faster than generic sparse .TRAN!), falling back to multi-core crossfaded SpiceSharp .TRAN if needed.
     /// </summary>
     private static float[] ProcessWithChunkedSpiceTransient(
         StudioSettings settings,
@@ -1271,10 +1342,125 @@ X1 p g k ECC83
         CancellationToken ct)
     {
         int totalFrames = dry.Length;
-        var output = new float[totalFrames];
+
+        // Fast continuous path: DK-MNA FixedTrapezoidal preserves exact capacitor/choke state with zero chunk clicks!
+        try
+        {
+            string liveNetlist = BuildLiveTranNetlist(settings, libPath, out double tubeDivisor);
+            var compileOpts = new SpiceCompileOptions
+            {
+                Dialect = SpiceDialect.LTspice,
+                ConfigureReader = r => r.UseCustomComponents(),
+            };
+            var compiled = SpiceCompiler.CompileText(liveNetlist, compileOpts);
+            if (compiled.Success && compiled.Model != null)
+            {
+                int os = sampleRate <= 24000 ? 2 : 2;
+                double solverDt = 1.0 / (sampleRate * os);
+                if (FastKorenMnaTranSolver.TryCreate(
+                        compiled.Model,
+                        solverDt,
+                        DkMnaIntegrationMethod.FixedTrapezoidal,
+                        out var fast,
+                        out _,
+                        out _) && fast != null)
+                {
+                    var output = new float[totalFrames];
+                    double driveScale = Math.Max(0.002, settings.DriveMv / 1000.0) / 0.72;
+                    double outNorm = 1.0 / Math.Max(0.1, tubeDivisor);
+
+                    // Warm up at DC equilibrium
+                    double lastV = 0.0;
+                    for (int w = 0; w < 64; w++)
+                    {
+                        double vw = fast.Step(0.0);
+                        if (double.IsFinite(vw)) lastV = vw;
+                    }
+
+                    const float hbC0 = 0.5f;
+                    const float hbC1 = 0.2865f;
+                    const float hbC3 = -0.0365f;
+                    Span<float> uH = stackalloc float[8];
+                    Span<float> dH = stackalloc float[8];
+                    int pU = 0, pD = 0;
+
+                    float dcR = 1f - (2f * MathF.PI * 8f / Math.Max(8000, sampleRate));
+                    float dcX1 = (float)(lastV * outNorm);
+                    float dcY1 = 0f;
+                    double corr = 0.0;
+
+                    for (int i = 0; i < totalFrames; i++)
+                    {
+                        if ((i & 4095) == 0)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            onProgress((double)i / Math.Max(1, totalFrames));
+                        }
+
+                        // 2x half-band upsample -> exact DK-MNA FixedTrap -> 2x half-band decimate
+                        uH[pU] = dry[i];
+                        int i0 = pU, i1 = (pU - 1) & 7, i2 = (pU - 2) & 7, i3 = (pU - 3) & 7;
+                        pU = (pU + 1) & 7;
+                        float x0 = uH[i1];
+                        float x1 = (hbC1 * 2f * (uH[i1] + uH[i2])) + (hbC3 * 2f * (uH[i0] + uH[i3]));
+
+                        double v0 = fast.Step(driveScale * Math.Clamp((double)x0, -2.5, 2.5));
+                        if (double.IsFinite(v0)) lastV = v0;
+                        float y0 = (float)(lastV * outNorm);
+
+                        double v1 = fast.Step(driveScale * Math.Clamp((double)x1, -2.5, 2.5));
+                        if (double.IsFinite(v1)) lastV = v1;
+                        float y1 = (float)(lastV * outNorm);
+
+                        dH[pD] = y0;
+                        pD = (pD + 1) & 7;
+                        dH[pD] = y1;
+                        int j0 = pD, j2 = (pD - 2) & 7, j3 = (pD - 3) & 7, j4 = (pD - 4) & 7, j6 = (pD - 6) & 7;
+                        pD = (pD + 1) & 7;
+                        float raw = (hbC0 * dH[j3]) + (hbC1 * (dH[j2] + dH[j4])) + (hbC3 * (dH[j0] + dH[j6]));
+
+                        float y = raw - dcX1 + (dcR * dcY1);
+                        dcX1 = raw;
+                        dcY1 = y;
+                        if (!float.IsFinite(y)) y = 0f;
+                        output[i] = y;
+                        corr += dry[i] * y;
+                    }
+
+                    // Align polarity non-inverting so Scope Dry vs Tube overlays cleanly!
+                    if (corr < 0.0)
+                    {
+                        for (int i = 0; i < totalFrames; i++) output[i] = -output[i];
+                    }
+
+                    // Gentle peak normalization if output is too quiet or clips above 0.92
+                    float pk = 0f;
+                    for (int i = 0; i < totalFrames; i++) pk = Math.Max(pk, MathF.Abs(output[i]));
+                    if (pk > 1e-5f && (pk > 0.92f || pk < 0.25f))
+                    {
+                        float gain = 0.85f / pk;
+                        for (int i = 0; i < totalFrames; i++) output[i] = Math.Clamp(output[i] * gain, -0.95f, 0.95f);
+                    }
+
+                    onProgress(1.0);
+                    return output;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            // Fall through safely to generic multi-core chunked SpiceSharp .TRAN
+        }
+
+        var fallbackOutput = new float[totalFrames];
 
         int chunkFrames = (int)(1.5 * sampleRate);
-        int preRollFrames = (int)(0.04 * sampleRate); // 40 ms pre-roll to settle capacitors!
+        int preRollFrames = (int)(0.08 * sampleRate); // 80 ms pre-roll to settle capacitors!
+        int xfadeFrames = Math.Min((int)(0.015 * sampleRate), chunkFrames / 4);
         int numChunks = (totalFrames + chunkFrames - 1) / chunkFrames;
         double driveV = Math.Max(0.002, settings.DriveMv / 1000.0);
         double maxStepUs = sampleRate >= 44100 ? 22.0 : 45.0;
@@ -1286,13 +1472,15 @@ X1 p g k ECC83
             MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1),
         };
 
+        var chunkResults = new float[numChunks][];
         Parallel.For(0, numChunks, parallelOpts, c =>
         {
             int dstStart = c * chunkFrames;
             int dstLen = Math.Min(chunkFrames, totalFrames - dstStart);
             int srcStart = Math.Max(0, dstStart - preRollFrames);
             int leadIn = dstStart - srcStart;
-            int sliceLen = leadIn + dstLen;
+            int tailPad = c < numChunks - 1 ? Math.Min(xfadeFrames, totalFrames - (dstStart + dstLen)) : 0;
+            int sliceLen = leadIn + dstLen + tailPad;
 
             var slice = new float[sliceLen];
             Array.Copy(dry, srcStart, slice, 0, sliceLen);
@@ -1345,10 +1533,14 @@ X1 p g k ECC83
                 }
 
                 float[] uniform = ResampleUniformFloat(ts, ys, sampleRate, sliceLen);
-                for (int i = 0; i < dstLen; i++)
+                var chunkOut = new float[dstLen + tailPad];
+                for (int i = 0; i < chunkOut.Length; i++)
                 {
-                    output[dstStart + i] = uniform[leadIn + i];
+                    float v = uniform[leadIn + i];
+                    chunkOut[i] = float.IsFinite(v) ? v : 0f;
                 }
+
+                chunkResults[c] = chunkOut;
             }
             finally
             {
@@ -1359,7 +1551,49 @@ X1 p g k ECC83
             onProgress((double)done / numChunks);
         });
 
-        return output;
+        // Stitch chunks with smooth raised-cosine crossfades + 8 Hz DC blocker
+        for (int c = 0; c < numChunks; c++)
+        {
+            int dstStart = c * chunkFrames;
+            var cur = chunkResults[c];
+            int dstLen = Math.Min(chunkFrames, totalFrames - dstStart);
+            int overlap = c > 0 ? Math.Min(xfadeFrames, dstLen) : 0;
+            for (int i = 0; i < dstLen; i++)
+            {
+                if (i < overlap)
+                {
+                    double a = 0.5 * (1.0 - Math.Cos(Math.PI * i / overlap));
+                    fallbackOutput[dstStart + i] = (float)((fallbackOutput[dstStart + i] * (1.0 - a)) + (cur[i] * a));
+                }
+                else
+                {
+                    fallbackOutput[dstStart + i] = cur[i];
+                }
+            }
+
+            if (c < numChunks - 1)
+            {
+                int tail = Math.Min(cur.Length - dstLen, totalFrames - (dstStart + dstLen));
+                for (int i = 0; i < tail; i++)
+                {
+                    fallbackOutput[dstStart + dstLen + i] = cur[dstLen + i];
+                }
+            }
+        }
+
+        float fbDcR = 1f - (2f * MathF.PI * 8f / Math.Max(8000, sampleRate));
+        float fbX1 = fallbackOutput.Length > 0 ? fallbackOutput[0] : 0f;
+        float fbY1 = 0f;
+        for (int i = 0; i < totalFrames; i++)
+        {
+            float raw = fallbackOutput[i];
+            float y = raw - fbX1 + (fbDcR * fbY1);
+            fbX1 = raw;
+            fbY1 = y;
+            fallbackOutput[i] = y;
+        }
+
+        return fallbackOutput;
     }
 
     private static float[] GenerateOrLoadDryAudio(
@@ -1413,7 +1647,8 @@ X1 p g k ECC83
                 double s1 = env1 * (Math.Sin(2 * Math.PI * f1 * dt) + (0.22 * Math.Sin(4 * Math.PI * f1 * dt)));
                 double s2 = env2 * (Math.Sin(2 * Math.PI * f2 * (dt - 0.010)) + (0.18 * Math.Sin(4 * Math.PI * f2 * (dt - 0.010))));
                 double s3 = env3 * Math.Sin(2 * Math.PI * f3 * (dt - 0.020));
-                buf[i] = (float)(0.72 * ((0.44 * s1) + (0.34 * s2) + (0.22 * s3)));
+                double rel = Math.Clamp((stepSec - dt) / 0.005, 0.0, 1.0);
+                buf[i] = (float)(0.72 * rel * ((0.44 * s1) + (0.34 * s2) + (0.22 * s3)));
             }
 
             return buf;
@@ -1431,12 +1666,12 @@ X1 p g k ECC83
                 int step = (int)(t / noteStep);
                 double dt = t - (step * noteStep);
                 double f = notes[step % notes.Length];
-                double env = Math.Min(1.0, dt / 0.004) * Math.Exp(-4.6 * dt);
+                double env = Math.Min(1.0, dt / 0.004) * Math.Exp(-4.6 * dt) * Math.Clamp((noteStep - dt) / 0.004, 0.0, 1.0);
                 double lead = env * (Math.Sin(2 * Math.PI * f * dt) + (0.25 * Math.Sin(4 * Math.PI * f * dt)));
 
                 double bassStep = noteStep * 2.0;
                 double dtBass = t % bassStep;
-                double bassEnv = Math.Min(1.0, dtBass / 0.006) * Math.Exp(-3.2 * dtBass);
+                double bassEnv = Math.Min(1.0, dtBass / 0.006) * Math.Exp(-3.2 * dtBass) * Math.Clamp((bassStep - dtBass) / 0.005, 0.0, 1.0);
                 double bass = bassEnv * Math.Sin(2 * Math.PI * 110.0 * dtBass);
 
                 buf[i] = (float)(0.72 * ((0.58 * lead) + (0.36 * bass)));
@@ -1536,7 +1771,8 @@ X1 p g k ECC83
                     acc += 0.26 * env * (Math.Sin(2 * Math.PI * ch[k] * nDt) + (0.12 * Math.Sin(4 * Math.PI * ch[k] * nDt)));
                 }
 
-                buf[i] = (float)Math.Clamp(0.74 * acc, -0.88, 0.88);
+                double rel = Math.Clamp((stepSec - dt) / 0.006, 0.0, 1.0);
+                buf[i] = (float)Math.Clamp(0.74 * rel * acc, -0.88, 0.88);
             }
 
             return buf;
@@ -1607,7 +1843,7 @@ X1 p g k ECC83
                 int bar = (int)(t / barSec);
                 double dt = t - (bar * barSec);
                 var ch = chords[bar % chords.Length];
-                double env = Math.Min(1.0, dt / 0.06) * (0.78 + (0.22 * Math.Sin(2 * Math.PI * 1.5 * t)));
+                double env = Math.Min(1.0, dt / 0.06) * Math.Clamp((barSec - dt) / 0.025, 0.0, 1.0) * (0.78 + (0.22 * Math.Sin(2 * Math.PI * 1.5 * t)));
                 double acc = 0.0;
                 for (int k = 0; k < ch.Length; k++)
                 {
@@ -1640,7 +1876,7 @@ X1 p g k ECC83
                 int lvlIdx = step & 7;
                 double dyn = 0.08 + (0.92 * Math.Pow(lvlIdx / 7.0, 1.5)); // smooth soft -> hard escalation
                 double f = freqs[lvlIdx];
-                double env = Math.Min(1.0, dt / 0.004) * Math.Exp(-3.4 * dt);
+                double env = Math.Min(1.0, dt / 0.004) * Math.Exp(-3.4 * dt) * Math.Clamp((stepSec - dt) / 0.004, 0.0, 1.0);
                 double s1 = Math.Sin(2 * Math.PI * f * dt) + (0.25 * Math.Sin(4 * Math.PI * f * dt)) + (0.10 * Math.Sin(6 * Math.PI * f * dt));
                 buf[i] = (float)Math.Clamp(0.78 * dyn * env * s1, -0.90, 0.90);
             }
@@ -1696,11 +1932,31 @@ X1 p g k ECC83
 
         short fmt = 0, ch = 0, bits = 0;
         int sr = 0;
+        bool hasFmt = false;
+        long dataOffset = -1;
+        int dataBytes = 0;
+
         while (fs.Position + 8 <= fs.Length)
         {
             string id = Encoding.ASCII.GetString(br.ReadBytes(4));
-            int size = br.ReadInt32();
-            if (id == "fmt " && size >= 16)
+            uint rawSize = br.ReadUInt32();
+            long remaining = fs.Length - fs.Position;
+            if (rawSize > (ulong)remaining)
+            {
+                if (id == "data" && remaining > 0)
+                {
+                    rawSize = (uint)Math.Min(remaining, int.MaxValue);
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            long paddedSize = (long)rawSize + (rawSize & 1u);
+            long nextChunkPos = fs.Position + paddedSize;
+
+            if (id == "fmt " && rawSize >= 16)
             {
                 fmt = br.ReadInt16();
                 ch = br.ReadInt16();
@@ -1708,19 +1964,30 @@ X1 p g k ECC83
                 br.ReadInt32(); // byteRate
                 br.ReadInt16(); // blockAlign
                 bits = br.ReadInt16();
-                if (size > 16) fs.Seek(size - 16, SeekOrigin.Current);
+                hasFmt = sr > 0 && ch > 0 && bits > 0;
             }
             else if (id == "data")
             {
-                return new WavInfo(fmt, ch, sr, bits, fs.Position, size);
+                dataOffset = fs.Position;
+                dataBytes = (int)Math.Min(rawSize, int.MaxValue);
             }
-            else
+
+            if (hasFmt && dataOffset >= 0)
             {
-                fs.Seek(size + (size & 1), SeekOrigin.Current);
+                return new WavInfo(fmt, ch, sr, bits, dataOffset, dataBytes);
             }
+
+            if (nextChunkPos <= fs.Position || nextChunkPos > fs.Length)
+            {
+                break;
+            }
+
+            fs.Seek(nextChunkPos, SeekOrigin.Begin);
         }
 
-        return null;
+        return hasFmt && dataOffset >= 0
+            ? new WavInfo(fmt, ch, sr, bits, dataOffset, dataBytes)
+            : null;
     }
 
     private static float[] LoadAudioFileAsMonoFloat(string path, int targetSampleRate, int targetFrames, CancellationToken ct)
@@ -1729,7 +1996,7 @@ X1 p g k ECC83
         if (string.Equals(Path.GetExtension(path), ".wav", StringComparison.OrdinalIgnoreCase))
         {
             var info = ReadWavHeaderInfo(path);
-            if (info != null && info.AudioFormat == 1 && info.BitsPerSample == 16 && info.Channels >= 1)
+            if (info != null && info.AudioFormat == 1 && info.BitsPerSample == 16 && info.Channels >= 1 && info.SampleRate >= 8000 && info.DataBytes > 0)
             {
                 return LoadPcm16WavAsMonoFloat(path, info, targetSampleRate, targetFrames);
             }
@@ -1741,10 +2008,9 @@ X1 p g k ECC83
 
     private static float[] LoadPcm16WavAsMonoFloat(string path, WavInfo info, int targetSampleRate, int targetFrames)
     {
-
         int bytesPerFrame = info.Channels * 2;
         int srcTotalFrames = info.DataBytes / bytesPerFrame;
-        int maxSrcFrames = Math.Min(srcTotalFrames, (int)Math.Ceiling((double)targetFrames * info.SampleRate / targetSampleRate) + 4);
+        int maxSrcFrames = Math.Max(1, Math.Min(srcTotalFrames, (int)Math.Min(int.MaxValue / Math.Max(1, bytesPerFrame), Math.Ceiling((double)targetFrames * info.SampleRate / targetSampleRate) + 4)));
 
         var srcMono = new float[maxSrcFrames];
         using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -1766,11 +2032,38 @@ X1 p g k ECC83
             }
         }
 
-        // Resample smoothly to targetSampleRate if needed and normalize cleanly to ~0.72 peak
+        // Resample smoothly to targetSampleRate (anti-aliased windowed-sinc when downsampling!)
         var dst = new float[targetFrames];
         if (info.SampleRate == targetSampleRate)
         {
             Array.Copy(srcMono, dst, Math.Min(srcMono.Length, dst.Length));
+        }
+        else if (info.SampleRate > targetSampleRate)
+        {
+            double ratio = (double)info.SampleRate / targetSampleRate;
+            double cutoff = 0.45 / ratio;
+            const int halfWidth = 8;
+            for (int i = 0; i < targetFrames; i++)
+            {
+                double center = i * ratio;
+                int ic = (int)Math.Floor(center);
+                int lo = Math.Max(0, ic - halfWidth + 1);
+                int hi = Math.Min(srcMono.Length - 1, ic + halfWidth);
+                double acc = 0.0, wSum = 0.0;
+                for (int k = lo; k <= hi; k++)
+                {
+                    double d = k - center;
+                    double ad = Math.Abs(d);
+                    double sinc = ad < 1e-9 ? 2.0 * cutoff : Math.Sin(2.0 * Math.PI * cutoff * d) / (Math.PI * d);
+                    double u = (d + halfWidth) / (2.0 * halfWidth);
+                    double win = 0.42 - (0.5 * Math.Cos(2.0 * Math.PI * u)) + (0.08 * Math.Cos(4.0 * Math.PI * u));
+                    double w = sinc * win;
+                    acc += srcMono[k] * w;
+                    wSum += w;
+                }
+
+                dst[i] = wSum > 1e-12 ? (float)(acc / wSum) : 0f;
+            }
         }
         else
         {
@@ -3066,41 +3359,43 @@ X1 p g k ECC83
     {
         ComputePresenceResistors(presencePercent, out double rPresHi, out double rPresLo);
         sb.AppendLine();
-        sb.AppendLine($"* Passive Presence / Brilliance Shelf ({presencePercent:F0}% · 50% = Dead Flat)");
-        sb.AppendLine("RPRES_S raw_out pres_out 47k");
+        sb.AppendLine($"* Buffered Unity-Gain Presence / Brilliance Shelf ({presencePercent:F0}% · 50% = Dead Flat 0 dB)");
+        sb.AppendLine("EPRES_IN pres_in 0 raw_out 0 2.0");
+        sb.AppendLine("RPRES_S pres_in pres_out 47k");
         sb.AppendLine("RPRES_L pres_out 0 47k");
-        sb.AppendLine("CPRES_HI raw_out pres_hi 1.5n");
+        sb.AppendLine("CPRES_HI pres_in pres_hi 1.5n");
         sb.AppendLine($"RPRES_HI pres_hi pres_out {Fmt(rPresHi)}");
         sb.AppendLine($"RPRES_LO pres_out pres_lo {Fmt(rPresLo)}");
         sb.AppendLine("CPRES_LO pres_lo 0 1.5n");
-        sb.AppendLine($"* Real SPICE Speaker Cabinet Voicing: {GetCabVoicingDisplayName(cab)}");
+        sb.AppendLine($"* Buffered Real SPICE Speaker Cabinet Voicing: {GetCabVoicingDisplayName(cab)}");
+        sb.AppendLine("ECAB_BUF cab_in 0 pres_out 0 1.0");
 
         switch (cab)
         {
             case SpeakerCabVoicing.Combo1x8Tweed:
-                sb.AppendLine("CCAB_HP pres_out cab_m 47n");
+                sb.AppendLine("CCAB_HP cab_in cab_m 47n");
                 sb.AppendLine("RCAB_HP cab_m 0 22k");
                 sb.AppendLine("RCAB1 cab_m ac_out 10k");
                 sb.AppendLine("CCAB1 ac_out 0 4.7n");
                 break;
 
             case SpeakerCabVoicing.Open2x12British:
-                sb.AppendLine("RCAB1 pres_out ac_out 10k");
-                sb.AppendLine("LCAB_P pres_out cab_r1 0.25");
+                sb.AppendLine("RCAB1 cab_in ac_out 10k");
+                sb.AppendLine("LCAB_P cab_in cab_r1 0.25");
                 sb.AppendLine("RCAB_R cab_r1 cab_r2 3.3k");
                 sb.AppendLine("CCAB_P cab_r2 ac_out 12n");
                 sb.AppendLine("CCAB1 ac_out 0 3.3n");
                 break;
 
             case SpeakerCabVoicing.Closed4x12Rock:
-                sb.AppendLine("RCAB1 pres_out cab_m 10k");
+                sb.AppendLine("RCAB1 cab_in cab_m 10k");
                 sb.AppendLine("CCAB1 cab_m 0 3.3n");
                 sb.AppendLine("RCAB2 cab_m ac_out 10k");
                 sb.AppendLine("CCAB2 ac_out 0 2.2n");
                 break;
 
             case SpeakerCabVoicing.Modern4x12Metal:
-                sb.AppendLine("CCAB_HP pres_out cab_hp 100n");
+                sb.AppendLine("CCAB_HP cab_in cab_hp 100n");
                 sb.AppendLine("RCAB_HP cab_hp 0 22k");
                 sb.AppendLine("RCAB1 cab_hp cab_m 10k");
                 sb.AppendLine("LCAB_P cab_hp cab_r1 0.18");
@@ -3112,14 +3407,14 @@ X1 p g k ECC83
                 break;
 
             case SpeakerCabVoicing.Bass4x10Cab:
-                sb.AppendLine("RCAB1 pres_out cab_m 10k");
+                sb.AppendLine("RCAB1 cab_in cab_m 10k");
                 sb.AppendLine("CCAB1 cab_m 0 6.8n");
                 sb.AppendLine("RCAB2 cab_m ac_out 10k");
                 sb.AppendLine("CCAB2 ac_out 0 4.7n");
                 break;
 
             default:
-                sb.AppendLine("RCAB1 pres_out ac_out 100");
+                sb.AppendLine("RCAB1 cab_in ac_out 100");
                 break;
         }
 

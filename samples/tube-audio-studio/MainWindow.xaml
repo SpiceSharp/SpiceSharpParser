@@ -6,7 +6,9 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgChassis}"
         AllowDrop="True"
+        DragOver="Window_DragOver"
         Drop="Window_Drop"
+        PreviewKeyDown="Window_PreviewKeyDown"
         Closing="Window_Closing">
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -44,10 +46,12 @@
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,5">
                         <TextBlock Text="Preset:" Foreground="{StaticResource AccentAmber}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="11.5" FontWeight="Bold"/>
-                        <ComboBox x:Name="CmbPreset" Width="320" Height="28" FontSize="11.5" SelectionChanged="CmbPreset_SelectionChanged"/>
+                        <ComboBox x:Name="CmbPreset" Width="300" Height="28" FontSize="11.5" SelectionChanged="CmbPreset_SelectionChanged"/>
                         <Button Style="{StaticResource ChipButton}" Content="◀" Padding="7,3" Margin="5,0,0,0" ToolTip="Previous Preset" Click="BtnPrevPreset_Click"/>
                         <Button Style="{StaticResource ChipButton}" Content="▶" Padding="7,3" Margin="3,0,0,0" ToolTip="Next Preset" Click="BtnNextPreset_Click"/>
-                        <Button Style="{StaticResource ChipButton}" Content="🎲 Surprise" Padding="8,3" Margin="5,0,0,0" ToolTip="Jump to a random tube rig preset" Click="BtnRandomPreset_Click"/>
+                        <Button Style="{StaticResource ChipButton}" Content="🎲" Padding="7,3" Margin="4,0,0,0" ToolTip="Jump to a random tube rig preset" Click="BtnRandomPreset_Click"/>
+                        <Button x:Name="BtnSaveUserPreset" Style="{StaticResource ChipButton}" Content="💾" Padding="7,3" Margin="4,0,0,0" ToolTip="Save current rig as a persistent [User] preset" Click="BtnSaveUserPreset_Click"/>
+                        <Button x:Name="BtnDeleteUserPreset" Style="{StaticResource ChipButton}" Content="🗑" Padding="7,3" Margin="3,0,0,0" IsEnabled="False" ToolTip="Delete selected [User] preset" Click="BtnDeleteUserPreset_Click"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Style="{StaticResource ChipButton}" Content="Plexi" Padding="7,3" Margin="0,0,4,0" Click="QuickPreset_Click" Tag="British Plexi ECC83 Classic Crunch"/>
@@ -88,8 +92,13 @@
                         <TextBlock x:Name="TxtVoiceHint" TextWrapping="Wrap" FontSize="11.2"
                                    Foreground="{StaticResource InkMuted}" Margin="0,6,0,12"/>
 
-                        <TextBlock Text="2. AUDIO INPUT SOURCE (10 TRACKS + .MP3/.WAV)" FontSize="11" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentTeal}" Margin="0,0,0,6"/>
+                        <DockPanel Margin="0,0,0,6">
+                            <CheckBox x:Name="ChkLockInput" DockPanel.Dock="Right" Content="🔒 Lock" FontSize="10.5"
+                                      VerticalAlignment="Center" Foreground="{StaticResource InkMuted}"
+                                      ToolTip="Keep your current audio track or custom MP3/WAV when browsing presets!"/>
+                            <TextBlock Text="2. AUDIO INPUT SOURCE (.MP3/.WAV)" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentTeal}" VerticalAlignment="Center"/>
+                        </DockPanel>
                         <ComboBox x:Name="CmbInput" Height="32" FontSize="12" SelectionChanged="CmbInput_SelectionChanged"/>
                         <Grid x:Name="PanelCustomWav" Margin="0,8,0,0" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
@@ -115,8 +124,9 @@
                                        Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
                             <TextBlock Text="Input Drive (Pickup / Line)" FontSize="12"/>
                         </DockPanel>
-                        <Slider x:Name="SlDrive" Minimum="5" Maximum="350" Value="150" TickFrequency="5"
-                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,8"/>
+                        <Slider x:Name="SlDrive" Minimum="5" Maximum="350" Value="150" TickFrequency="5" Tag="150"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,8"
+                                ToolTip="Double-click to reset to 150 mVpk"/>
 
                         <!-- Preamp Gain -->
                         <DockPanel Margin="0,0,0,2">
@@ -124,8 +134,9 @@
                                        Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
                             <TextBlock Text="Preamp Gain / Drive Pot" FontSize="12"/>
                         </DockPanel>
-                        <Slider x:Name="SlGain" Minimum="10" Maximum="95" Value="28" TickFrequency="2"
-                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,8"/>
+                        <Slider x:Name="SlGain" Minimum="10" Maximum="95" Value="28" TickFrequency="2" Tag="50"
+                                IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,8"
+                                ToolTip="Double-click to reset to 50%"/>
 
                         <!-- Interactive Tone Stack / Baxandall / Pultec EQ Panel -->
                         <Border x:Name="PanelToneStack" Background="#161D26" BorderBrush="{StaticResource BorderSubtle}"
@@ -137,21 +148,21 @@
                                     <TextBlock x:Name="LblBass" DockPanel.Dock="Right" Text="50%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
                                     <TextBlock Text="Bass" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlBass" Minimum="5" Maximum="100" Value="50" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
+                                <Slider x:Name="SlBass" Minimum="5" Maximum="100" Value="50" Tag="50" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,5"/>
 
                                 <StackPanel x:Name="PanelMidSlider">
                                     <DockPanel>
                                         <TextBlock x:Name="LblMid" DockPanel.Dock="Right" Text="18%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
                                         <TextBlock Text="Mid (Scoop / Contour)" FontSize="11.5"/>
                                     </DockPanel>
-                                    <Slider x:Name="SlMid" Minimum="5" Maximum="100" Value="18" ValueChanged="Knob_ValueChanged" Margin="0,0,0,5"/>
+                                    <Slider x:Name="SlMid" Minimum="5" Maximum="100" Value="18" Tag="50" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,5"/>
                                 </StackPanel>
 
                                 <DockPanel>
                                     <TextBlock x:Name="LblTreble" DockPanel.Dock="Right" Text="56%" Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5" Margin="8,0,0,0"/>
                                     <TextBlock Text="Treble" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlTreble" Minimum="5" Maximum="100" Value="56" ValueChanged="Knob_ValueChanged"/>
+                                <Slider x:Name="SlTreble" Minimum="5" Maximum="100" Value="56" Tag="50" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault"/>
                             </StackPanel>
                         </Border>
 
@@ -167,18 +178,18 @@
                                                Foreground="{StaticResource AccentAmber}" FontWeight="SemiBold" FontSize="11.5"/>
                                     <TextBlock Text="⚡ Variac (B+ Voltage / Sag)" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlVariac" Minimum="50" Maximum="115" Value="100" TickFrequency="1"
-                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,6"
-                                        ToolTip="Scale B+ power rail voltage (50–115%). Lower to ~70% for spongy Brown Sound sag; raise to 110% for stiff clean headroom!"/>
+                                <Slider x:Name="SlVariac" Minimum="50" Maximum="115" Value="100" TickFrequency="1" Tag="100"
+                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,6"
+                                        ToolTip="Scale B+ power rail voltage (50–115%, double-click to reset to 100%). Sweeps live in ~6 µs in DK-MNA!"/>
 
                                 <DockPanel Margin="0,0,0,1">
                                     <TextBlock x:Name="LblPresence" DockPanel.Dock="Right" Text="50%"
                                                Foreground="{StaticResource AccentTeal}" FontWeight="SemiBold" FontSize="11.5"/>
                                     <TextBlock Text="✨ Presence / Brilliance (±6 dB)" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlPresence" Minimum="0" Maximum="100" Value="50" TickFrequency="2"
-                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" Margin="0,0,0,7"
-                                        ToolTip="Real SPICE 2.3 kHz passive Presence shelf (50% = dead flat; 0% = dark velvet; 100% = biting sparkle)"/>
+                                <Slider x:Name="SlPresence" Minimum="0" Maximum="100" Value="50" TickFrequency="2" Tag="50"
+                                        IsSnapToTickEnabled="True" ValueChanged="Knob_ValueChanged" MouseDoubleClick="Slider_ResetDefault" Margin="0,0,0,7"
+                                        ToolTip="Real SPICE 2.3 kHz passive Presence shelf (50% = dead flat 0 dB; double-click to reset)"/>
 
                                 <TextBlock Text="🔊 Speaker Cabinet Voicing (Real SPICE RLC)" FontSize="11" Foreground="{StaticResource InkMuted}" Margin="0,0,0,3"/>
                                 <ComboBox x:Name="CmbCabVoicing" Height="29" FontSize="11.5" Margin="0,0,0,8"
@@ -194,9 +205,9 @@
                                                Foreground="{StaticResource AccentTeal}" FontWeight="SemiBold" FontSize="11.5"/>
                                     <TextBlock Text="🌊 Studio Room / Spring Reverb" FontSize="11.5"/>
                                 </DockPanel>
-                                <Slider x:Name="SlReverb" Minimum="0" Maximum="60" Value="0" TickFrequency="2"
-                                        IsSnapToTickEnabled="True" ValueChanged="Reverb_ValueChanged"
-                                        ToolTip="Post-amp stereo room / vintage spring reverb tail (0% = pure untouched SPICE output)"/>
+                                <Slider x:Name="SlReverb" Minimum="0" Maximum="60" Value="0" TickFrequency="2" Tag="0"
+                                        IsSnapToTickEnabled="True" ValueChanged="Reverb_ValueChanged" MouseDoubleClick="Slider_ResetDefault"
+                                        ToolTip="Post-amp true-stereo room / vintage spring reverb tail (double-click to reset to 0%)"/>
                             </StackPanel>
                         </Border>
 
@@ -315,8 +326,11 @@
                             <Slider x:Name="SlSeek" Grid.Column="1" Minimum="0" Maximum="100" Value="0"
                                     VerticalAlignment="Center" Margin="6,0" IsEnabled="False"
                                     IsMoveToPointEnabled="True"
+                                    Thumb.DragStarted="SlSeek_DragStarted"
+                                    Thumb.DragCompleted="SlSeek_DragCompleted"
                                     PreviewMouseLeftButtonDown="SlSeek_MouseDown"
                                     PreviewMouseLeftButtonUp="SlSeek_MouseUp"
+                                    LostMouseCapture="SlSeek_LostMouseCapture"
                                     ValueChanged="SlSeek_ValueChanged"/>
                             <TextBlock x:Name="TxtPlayTotal" Grid.Column="2" Text="00:03.0" FontFamily="Consolas"
                                        FontSize="12" Foreground="{StaticResource InkMuted}" TextAlignment="Right"
@@ -434,8 +448,20 @@
                                                    Foreground="{StaticResource AccentTeal}" Margin="0,0,0,3"/>
                                         <ComboBox x:Name="CmbLiveInput" Height="29" FontSize="11.5" SelectionChanged="CmbLiveInput_SelectionChanged"/>
 
+                                        <Grid Margin="0,7,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Input Ch" FontSize="11" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"/>
+                                            <ComboBox x:Name="CmbLiveInputChannel" Grid.Column="2" Height="26" FontSize="11"
+                                                      SelectionChanged="CmbLiveInputChannel_SelectionChanged"
+                                                      ToolTip="Select Left (Ch 1) or Right (Ch 2) for 2-channel USB guitar interfaces to avoid halving gain!"/>
+                                        </Grid>
+
                                         <TextBlock Text="OUTPUT DEVICE" FontSize="10.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource AccentTeal}" Margin="0,8,0,3"/>
+                                                   Foreground="{StaticResource AccentTeal}" Margin="0,7,0,3"/>
                                         <ComboBox x:Name="CmbLiveOutput" Height="29" FontSize="11.5"/>
 
                                         <TextBlock Text="LIVE SPICE ENGINE" FontSize="10.5" FontWeight="Bold"
@@ -470,29 +496,51 @@
                                                        Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="12"/>
                                             <TextBlock Text="Input Trim (match guitar / mic level)" FontSize="11.5"/>
                                         </DockPanel>
-                                        <Slider x:Name="SlLiveTrim" Minimum="-24" Maximum="36" Value="0" TickFrequency="0.5"
-                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged"/>
+                                        <Slider x:Name="SlLiveTrim" Minimum="-24" Maximum="36" Value="0" TickFrequency="0.5" Tag="0"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged" MouseDoubleClick="Slider_ResetDefault"/>
 
                                         <DockPanel Margin="0,6,0,2">
                                             <TextBlock x:Name="LblLiveOut" DockPanel.Dock="Right" Text="-6.0 dB"
                                                        Foreground="{StaticResource AccentAmber}" FontWeight="Bold" FontSize="12"/>
                                             <TextBlock Text="Output Level" FontSize="11.5"/>
                                         </DockPanel>
-                                        <Slider x:Name="SlLiveOut" Minimum="-60" Maximum="6" Value="-6" TickFrequency="0.5"
-                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged"/>
+                                        <Slider x:Name="SlLiveOut" Minimum="-60" Maximum="6" Value="-6" TickFrequency="0.5" Tag="-6"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged" MouseDoubleClick="Slider_ResetDefault"/>
 
-                                        <CheckBox x:Name="ChkLiveBypass" Content="Bypass tube (hear dry input — live A/B)"
-                                                  Margin="0,8,0,8" Checked="ChkLiveBypass_Changed" Unchecked="ChkLiveBypass_Changed"/>
+                                        <DockPanel Margin="0,6,0,2">
+                                            <TextBlock x:Name="LblLiveGate" DockPanel.Dock="Right" Text="Off"
+                                                       Foreground="{StaticResource AccentSafe}" FontWeight="Bold" FontSize="11.5"/>
+                                            <TextBlock Text="Input Noise Gate (High-Gain Quiet)" FontSize="11.5"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SlLiveGate" Minimum="-80" Maximum="-20" Value="-80" TickFrequency="1" Tag="-80"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged" MouseDoubleClick="Slider_ResetDefault"
+                                                ToolTip="Silences pickup hum between notes before high-gain amps (-80 dB = Off)"/>
+
+                                        <DockPanel Margin="0,6,0,2">
+                                            <TextBlock x:Name="LblLiveMix" DockPanel.Dock="Right" Text="100% Wet"
+                                                       Foreground="{StaticResource AccentTeal}" FontWeight="Bold" FontSize="11.5"/>
+                                            <TextBlock Text="Parallel Wet / Dry Mix" FontSize="11.5"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SlLiveMix" Minimum="0" Maximum="100" Value="100" TickFrequency="2" Tag="100"
+                                                IsSnapToTickEnabled="True" ValueChanged="LiveGain_ValueChanged" MouseDoubleClick="Slider_ResetDefault"
+                                                ToolTip="Parallel studio blend (100% = full tube; ~35-50% = parallel console / bass warmth)"/>
+
+                                        <CheckBox x:Name="ChkLiveBypass" Content="Bypass tube (hear dry input — key: B)"
+                                                  Margin="0,7,0,8" Checked="ChkLiveBypass_Changed" Unchecked="ChkLiveBypass_Changed"/>
 
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button x:Name="BtnLiveStart" Style="{StaticResource PrimaryButton}" Height="40" FontSize="13"
-                                                    Content="▶ Start Live Engine" Click="BtnLiveStart_Click"/>
-                                            <Button x:Name="BtnLiveRefresh" Grid.Column="1" Style="{StaticResource StudioButton}" Height="40"
-                                                    Margin="6,0,0,0" Content="⟳" ToolTip="Refresh audio devices" Click="BtnLiveRefresh_Click"/>
+                                            <Button x:Name="BtnLiveStart" Style="{StaticResource PrimaryButton}" Height="38" FontSize="12.5"
+                                                    Content="▶ Start Live" Click="BtnLiveStart_Click"/>
+                                            <Button x:Name="BtnLiveRecord" Grid.Column="1" Style="{StaticResource StudioButton}" Height="38"
+                                                    Margin="5,0,0,0" Padding="9,5" Content="⏺ Rec" IsEnabled="False"
+                                                    ToolTip="Record live stereo WAV (L=Dry DI, R=Tube Amp)" Click="BtnLiveRecord_Click"/>
+                                            <Button x:Name="BtnLiveRefresh" Grid.Column="2" Style="{StaticResource StudioButton}" Height="38"
+                                                    Margin="5,0,0,0" Padding="9,5" Content="⟳" ToolTip="Refresh audio devices" Click="BtnLiveRefresh_Click"/>
                                         </Grid>
 
                                         <TextBlock x:Name="TxtLiveHint" TextWrapping="Wrap" FontSize="11" Margin="0,10,0,0"
@@ -502,9 +550,10 @@
                                 </ScrollViewer>
                             </Border>
 
-                            <!-- Live telemetry, meters & scope -->
+                            <!-- Live telemetry, meters, chromatic tuner & scope -->
                             <Grid Grid.Column="2">
                                 <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
@@ -553,18 +602,37 @@
                                 </UniformGrid>
 
                                 <Border Grid.Row="1" Background="#121820" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
-                                        CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
+                                        CornerRadius="8" Padding="10,6" Margin="0,0,0,6">
                                     <Canvas x:Name="CvLiveMeters" Height="58" ClipToBounds="True" SizeChanged="CvLiveMeters_SizeChanged"/>
                                 </Border>
 
+                                <!-- Compact Live Chromatic Guitar / Bass Tuner -->
                                 <Border Grid.Row="2" Background="#121820" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10,5" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="72"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="120"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="🎸 TUNER" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock x:Name="TxtTunerNote" Grid.Column="1" Text="—" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentSafe}" VerticalAlignment="Center"/>
+                                        <Canvas x:Name="CvLiveTuner" Grid.Column="2" Height="22" ClipToBounds="True" Margin="6,0"/>
+                                        <TextBlock x:Name="TxtTunerDetail" Grid.Column="3" Text="Play a single note" FontFamily="Consolas" FontSize="10.5"
+                                                   Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" TextAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Row="3" Background="#121820" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
                                         CornerRadius="8" Padding="10,8">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="LIVE SCOPE (≈21 ms · Dashed Slate = Input after trim · Amber = Tube Output)"
+                                        <TextBlock x:Name="LblLiveScopeHeader" Text="LIVE SCOPE (≈21 ms · Dashed Slate = Input after trim · Amber = Tube Output)"
                                                    FontSize="11" FontWeight="Bold" Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <Canvas x:Name="CvLiveScope" Grid.Row="1" ClipToBounds="True"/>
@@ -593,25 +661,30 @@
                                     </Grid.RowDefinitions>
                                     <DockPanel Margin="0,0,0,6">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-                                            <TextBlock Text="Scrub window:" FontSize="11" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <Slider x:Name="SlZoomOffset" Width="160" Minimum="0" Maximum="100" Value="5"
+                                            <TextBlock Text="Window:" FontSize="11" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <ComboBox x:Name="CmbScopeWindow" Width="74" Height="24" FontSize="10.5" Margin="0,0,10,0"
+                                                      SelectionChanged="CmbScopeWindow_SelectionChanged"/>
+                                            <TextBlock Text="Scrub:" FontSize="11" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Slider x:Name="SlZoomOffset" Width="140" Minimum="0" Maximum="100" Value="5"
                                                     VerticalAlignment="Center" ValueChanged="SlZoomOffset_ValueChanged"/>
                                             <TextBlock x:Name="LblZoomWindow" Text="15–40 ms" FontSize="11" FontFamily="Consolas"
                                                        Foreground="{StaticResource AccentTeal}" VerticalAlignment="Center" Margin="8,0,0,0" Width="76"/>
                                         </StackPanel>
-                                        <TextBlock Text="LIVE OSCILLOSCOPE ZOOM (25 ms Window · Dashed Slate = Dry · Amber = Tube)"
+                                        <TextBlock Text="LIVE OSCILLOSCOPE ZOOM (Dashed Slate = Dry · Amber = Tube)"
                                                    FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>
                                     <Canvas x:Name="CvScope" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
                                 </Grid>
                             </Border>
 
-                            <!-- Bottom Row: .AC Bode + .FOUR Harmonics -->
+                            <!-- Bottom Row: .AC Bode (w/ A/B Overlay & Crosshair) + .FOUR Harmonics + Koren Vout/Vin Curve -->
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1.25*"/>
-                                    <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="0.95*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="0.85*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <Border Grid.Column="0" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
@@ -621,9 +694,15 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="FREQUENCY RESPONSE (.AC · 20 Hz – 25 kHz)" FontSize="11.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"/>
-                                        <Canvas x:Name="CvBode" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock x:Name="TxtBodeCursor" DockPanel.Dock="Right" Text="Hover to inspect"
+                                                       FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource AccentTeal}"/>
+                                            <TextBlock Text="FREQUENCY RESPONSE (.AC · Teal = Active · Dashed = A/B)" FontSize="11" FontWeight="Bold"
+                                                       Foreground="{StaticResource InkMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <Canvas x:Name="CvBode" Grid.Row="1" ClipToBounds="True" Background="Transparent"
+                                                MouseMove="CvBode_MouseMove" MouseLeave="CvBode_MouseLeave"
+                                                SizeChanged="PlotCanvas_SizeChanged"/>
                                     </Grid>
                                 </Border>
 
@@ -634,9 +713,22 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="HARMONIC SPECTRUM (.FOUR · Teal = Even H2/H4 · Amber = Odd H3/H5)" FontSize="11" FontWeight="Bold"
+                                        <TextBlock Text="HARMONICS (.FOUR · H2–H7)" FontSize="11" FontWeight="Bold"
                                                    Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"/>
                                         <Canvas x:Name="CvHarmonics" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Column="4" Background="#121820" BorderBrush="{StaticResource BorderSubtle}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="KOREN TRANSFER (Vout / Vin)" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{StaticResource InkMuted}" Margin="0,0,0,4"/>
+                                        <Canvas x:Name="CvTransfer" Grid.Row="1" ClipToBounds="True" SizeChanged="PlotCanvas_SizeChanged"/>
                                     </Grid>
                                 </Border>
                             </Grid>

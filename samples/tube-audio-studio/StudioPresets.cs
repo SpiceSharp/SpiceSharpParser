@@ -24,7 +24,7 @@ public sealed record StudioPreset(
 }
 
 /// <summary>
-/// Curated library of 30 signature presets spanning all 20 real SPICE vacuum-tube amplifier circuits,
+/// Curated library of 31 signature presets spanning all 20 real SPICE vacuum-tube amplifier circuits,
 /// showcasing Variac brown sound, Bright Cap chime, 6 real SPICE speaker cabs, cold-clipper metal,
 /// starved-plate fuzz, KT88 bass rig, Pultec LC studio EQ, and Class A HiFi topologies.
 /// </summary>

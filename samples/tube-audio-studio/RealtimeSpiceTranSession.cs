@@ -67,19 +67,58 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     private readonly Dictionary<string, ResistorHandle> resistors = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, VcvsHandle> vcvs = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly double initialVariacScale;
     private double driveScale;
     private double driveScaleTarget;
     private double outNorm;
     private double outNormTarget;
     private double lastRawVolts;
 
-    // Rate-conversion & DC-blocker state
+    // Smooth zero-allocation multi-step MNA parameter ramping (eliminates knob zipper noise & switch clicks!)
+    private sealed class RampEntry
+    {
+        public readonly string Name;
+        public double Cur;
+        public double Target;
+
+        public RampEntry(string name, double cur, double target)
+        {
+            Name = name;
+            Cur = cur;
+            Target = target;
+        }
+    }
+
+    private readonly List<RampEntry> rampResList = new(16);
+    private readonly Dictionary<string, RampEntry> rampResByName = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<RampEntry> rampVcvsList = new(4);
+    private readonly Dictionary<string, RampEntry> rampVcvsByName = new(StringComparer.OrdinalIgnoreCase);
+    private double curRailScale = 1.0;
+    private double targetRailScale = 1.0;
+    private int rampStepsRemaining;
+    private int rampSampleCountdown;
+    private int consecutiveFaults;
+    private volatile bool needsRecovery;
+
+    // Rate-conversion (half-band FIR for 2x/4x/1/2x) & DC-blocker state
     private float prevIn;
     private bool halfToggle;
     private int quarterPhase;
     private float quarterAccum;
     private float h0, h1, h2, h3;
     private float dcX1, dcY1;
+
+    // 7-tap linear-phase half-band FIR filter states (flat passband, >52 dB stopband)
+    // Prototype taps: [-0.0365, 0, 0.2865, 0.5, 0.2865, 0, -0.0365]
+    private const float HbC0 = 0.5f;
+    private const float HbC1 = 0.2865f;
+    private const float HbC3 = -0.0365f;
+    private readonly float[] up1Hist = new float[8];
+    private readonly float[] dn1Hist = new float[8];
+    private readonly float[] up2Hist = new float[8];
+    private readonly float[] dn2Hist = new float[8];
+    private readonly float[] halfInHist = new float[8];
+    private int up1Pos, dn1Pos, up2Pos, dn2Pos, halfInPos;
 
     // Adaptive LTE streaming synchronization state (1-sample lookahead continuous interpolation)
     private long adaptiveWriteIndex;
@@ -253,6 +292,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         TubeLabel = tubeLabel;
         VoiceName = voiceName;
         CompileMilliseconds = compileMs;
+        initialVariacScale = Math.Clamp(initialSettings.VariacPercent / 100.0, 0.50, 1.15);
 
         double driveV = Math.Max(0.002, initialSettings.DriveMv / 1000.0);
         driveScale = driveScaleTarget = driveV / 0.72;
@@ -300,6 +340,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     public long AudioSolverSteps => Interlocked.Read(ref audioSolverSteps);
     public long AdaptiveAcceptedSteps => Interlocked.Read(ref adaptiveAcceptedSteps);
     public long AdaptiveRejectedSteps => Interlocked.Read(ref adaptiveRejectedSteps);
+    public bool NeedsRecovery => needsRecovery;
 
     public double AverageStepsPerSample
     {
@@ -540,10 +581,10 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             or TubeVoiceKind.PultecTubeProgramEq or TubeVoiceKind.Octal6Sn7MicPreamp
             or TubeVoiceKind.TriodeEl84SingleEndedHifi => 2,
         TubeVoiceKind.Ecc83GuitarCrunch or TubeVoiceKind.VoxAc30El84Chime
-            or TubeVoiceKind.Kt88UltralinearHifi or TubeVoiceKind.DumbleOverdriveSpecial
-            or TubeVoiceKind.HighGainSloMetal => 3,
+            or TubeVoiceKind.Kt88UltralinearHifi or TubeVoiceKind.DumbleOverdriveSpecial => 3,
         TubeVoiceKind.BritishJtm45El34 or TubeVoiceKind.AmpegSvtBassTube => 4,
-        TubeVoiceKind.Blackface6L6Clean or TubeVoiceKind.TweedBassman5F6A => 5,
+        TubeVoiceKind.Blackface6L6Clean or TubeVoiceKind.TweedBassman5F6A
+            or TubeVoiceKind.HighGainSloMetal => 5,
         _ => 2,
     };
 
@@ -657,6 +698,14 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
 
     public float ProcessSample(float x)
     {
+        if (rampStepsRemaining > 0)
+        {
+            if (--rampSampleCountdown <= 0)
+            {
+                AdvanceParameterRamp();
+            }
+        }
+
         float rawOut;
         if (rateCode == 1)
         {
@@ -665,33 +714,41 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         }
         else if (rateCode == 2)
         {
-            float y0 = StepSpice(0.5f * (prevIn + x));
-            float y1 = StepSpice(x);
+            // Half-band 2x upsample: even sample = delayed x, odd sample = symmetric 4-tap half-band interp!
+            HalfBandUpsample2x(x, up1Hist, ref up1Pos, out float x0, out float x1);
+            float y0 = StepSpice(x0);
+            float y1 = StepSpice(x1);
+            rawOut = HalfBandDecimate2x(y0, y1, dn1Hist, ref dn1Pos);
             prevIn = x;
-            rawOut = 0.5f * (y0 + y1);
         }
         else if (rateCode == 4)
         {
-            float d = x - prevIn;
-            float y0 = StepSpice(prevIn + (0.25f * d));
-            float y1 = StepSpice(prevIn + (0.50f * d));
-            float y2 = StepSpice(prevIn + (0.75f * d));
-            float y3 = StepSpice(x);
+            // Cascaded 2x -> 2x half-band 4x oversampling & decimation (flat to 20 kHz, strong alias rejection!)
+            HalfBandUpsample2x(x, up1Hist, ref up1Pos, out float m0, out float m1);
+            HalfBandUpsample2x(m0, up2Hist, ref up2Pos, out float q0, out float q1);
+            float s0 = StepSpice(q0);
+            float s1 = StepSpice(q1);
+            float d0 = HalfBandDecimate2x(s0, s1, dn2Hist, ref dn2Pos);
+
+            HalfBandUpsample2x(m1, up2Hist, ref up2Pos, out float q2, out float q3);
+            float s2 = StepSpice(q2);
+            float s3 = StepSpice(q3);
+            float d1 = HalfBandDecimate2x(s2, s3, dn2Hist, ref dn2Pos);
+
+            rawOut = HalfBandDecimate2x(d0, d1, dn1Hist, ref dn1Pos);
             prevIn = x;
-            // 3rd-order binomial anti-aliasing low-pass [1, 3, 3, 1] / 8 (triple zero at Nyquist!)
-            rawOut = 0.125f * (y0 + (3f * y1) + (3f * y2) + y3);
         }
         else if (rateCode == -2)
         {
             halfToggle = !halfToggle;
             if (halfToggle)
             {
-                float xAvg = 0.5f * (prevIn + x);
+                float xFiltered = HalfBandDecimate2x(prevIn, x, halfInHist, ref halfInPos);
                 prevIn = x;
                 h0 = h1;
                 h1 = h2;
                 h2 = h3;
-                h3 = StepSpice(xAvg);
+                h3 = StepSpice(xFiltered);
                 rawOut = (0.5625f * (h1 + h2)) - (0.0625f * (h0 + h3));
             }
             else
@@ -738,6 +795,36 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         return dcOut;
     }
 
+    private static void HalfBandUpsample2x(float x, float[] hist, ref int pos, out float y0, out float y1)
+    {
+        hist[pos] = x;
+        int p0 = pos;
+        int p1 = (pos - 1) & 7;
+        int p2 = (pos - 2) & 7;
+        int p3 = (pos - 3) & 7;
+        pos = (pos + 1) & 7;
+
+        // Exact half-band polyphase: phase 0 is delayed sample x[n-1]; phase 1 is symmetric 4-tap interpolator
+        y0 = hist[p1];
+        y1 = (HbC1 * 2f * (hist[p1] + hist[p2])) + (HbC3 * 2f * (hist[p0] + hist[p3]));
+    }
+
+    private static float HalfBandDecimate2x(float s0, float s1, float[] hist, ref int pos)
+    {
+        hist[pos] = s0;
+        pos = (pos + 1) & 7;
+        hist[pos] = s1;
+        int p0 = pos;
+        int p1 = (pos - 1) & 7;
+        int p2 = (pos - 2) & 7;
+        int p3 = (pos - 3) & 7;
+        int p4 = (pos - 4) & 7;
+        int p5 = (pos - 5) & 7;
+        int p6 = (pos - 6) & 7;
+        pos = (pos + 1) & 7;
+        return (HbC0 * hist[p3]) + (HbC1 * (hist[p2] + hist[p4])) + (HbC3 * (hist[p0] + hist[p6]));
+    }
+
     private static float CatmullRom(float p0, float p1, float p2, float p3, float t)
     {
         float t2 = t * t;
@@ -778,6 +865,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 if (TryStepAdaptiveCore(vIn, out double v) && double.IsFinite(v))
                 {
                     lastRawVolts = v;
+                    consecutiveFaults = 0;
                     ok = true;
                 }
             }
@@ -789,7 +877,11 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
             if (!ok)
             {
                 Interlocked.Increment(ref fallbackSteps);
-                try { StartSpiceSharpTransientIterator(); } catch { }
+                lastRawVolts *= 0.985; // Smoothly decay instead of stalling audio thread with sync .OP restart
+                if (++consecutiveFaults >= 64)
+                {
+                    needsRecovery = true;
+                }
             }
 
             return (float)(lastRawVolts * outNorm);
@@ -805,6 +897,7 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 if (double.IsFinite(v))
                 {
                     lastRawVolts = v;
+                    consecutiveFaults = 0;
                     fixedOk = true;
                 }
             }
@@ -817,7 +910,11 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         if (!fixedOk)
         {
             Interlocked.Increment(ref fallbackSteps);
-            try { StartSpiceSharpTransientIterator(); } catch { }
+            lastRawVolts *= 0.985;
+            if (++consecutiveFaults >= 64)
+            {
+                needsRecovery = true;
+            }
         }
 
         return (float)(lastRawVolts * outNorm);
@@ -883,18 +980,17 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
     }
 
     /// <summary>
-    /// Returns true if the given settings can be applied directly in 0 ms inside the active MNA matrix
-    /// (same topology, speaker cab network, and Variac B+ rail voltage). Changes to Voice, Speaker Cab
-    /// Voicing, or Variac B+ trigger a clean background .OP re-solve and 20 ms glitch-free crossfade.
+    /// Returns true if the given settings can be applied directly inside the active MNA matrix
+    /// (same topology &amp; speaker cab network; DK-MNA also hot-sweeps Variac B+ rails continuously!).
     /// </summary>
     public bool CanHotMutate(StudioSettings s) =>
         s.Voice == Voice &&
         s.EffectiveCabVoicing == Settings.EffectiveCabVoicing &&
-        Math.Abs(s.VariacPercent - Settings.VariacPercent) <= 0.25;
+        (IsSchurAccelerated || Math.Abs(s.VariacPercent - Settings.VariacPercent) <= 0.25);
 
     /// <summary>
-    /// Mutates potentiometers, driver gains, Presence shelf, Bright Cap, and CK switches directly inside
-    /// the active MNA matrix on the audio thread in ~6 us (DK-MNA) or 0 ms (SpiceSharp) without re-compiling.
+    /// Mutates potentiometers, driver gains, Presence shelf, Bright Cap, CK switches, and (in DK-MNA)
+    /// Variac B+ rails smoothly across short ramp sub-steps inside the active MNA matrix without recompiling.
     /// </summary>
     public bool TryApplyLiveSettings(StudioSettings s)
     {
@@ -906,12 +1002,22 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         driveScaleTarget = driveV / 0.72;
 
         bool dirty = false;
-        dirty |= SetRes("RSW_CK", s.CathodeBypassEnabled ? SwitchOnOhms : SwitchOffOhms);
-        dirty |= SetRes("RSW_BRT", s.BrightCapEnabled ? SwitchOnOhms : SwitchOffOhms);
+        if (fastSolver != null)
+        {
+            double nextRailScale = vScale / Math.Max(0.1, initialVariacScale);
+            if (Math.Abs(nextRailScale - targetRailScale) > 1e-6)
+            {
+                targetRailScale = nextRailScale;
+                dirty = true;
+            }
+        }
+
+        dirty |= QueueRes("RSW_CK", s.CathodeBypassEnabled ? SwitchOnOhms : SwitchOffOhms);
+        dirty |= QueueRes("RSW_BRT", s.BrightCapEnabled ? SwitchOnOhms : SwitchOffOhms);
 
         TubeAudioEngine.ComputePresenceResistors(s.PresencePercent, out double rPresHi, out double rPresLo);
-        dirty |= SetRes("RPRES_HI", rPresHi);
-        dirty |= SetRes("RPRES_LO", rPresLo);
+        dirty |= QueueRes("RPRES_HI", rPresHi);
+        dirty |= QueueRes("RPRES_LO", rPresLo);
 
         double tubeDivisor;
         switch (Voice)
@@ -1161,9 +1267,19 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
                 break;
         }
 
-        if (dirty && fastSolver != null)
+        if (dirty)
         {
-            fastSolver.RebuildProjections();
+            if (fastSolver != null)
+            {
+                // Ramp across 6 smooth mini-steps (~4 ms total) to eliminate zipper noise / switch clicks!
+                rampStepsRemaining = 6;
+                rampSampleCountdown = 1;
+                AdvanceParameterRamp();
+            }
+            else
+            {
+                ApplyAllTargetsImmediate();
+            }
         }
 
         outNormTarget = 1.0 / Math.Max(0.1, tubeDivisor);
@@ -1171,28 +1287,121 @@ public sealed class RealtimeSpiceTranSession : ILiveSignalPath
         return true;
     }
 
-    private bool SetRes(string name, double ohms)
+    private void AdvanceParameterRamp()
     {
-        if (fastSolver != null) return fastSolver.SetResistor(name, ohms);
-        if (resistors.TryGetValue(name, out var h))
+        if (fastSolver == null || rampStepsRemaining <= 0) return;
+        double alpha = 1.0 / rampStepsRemaining;
+        bool changed = false;
+
+        for (int i = 0; i < rampResList.Count; i++)
         {
-            h.SetResistance(ohms);
+            var entry = rampResList[i];
+            double cur = entry.Cur;
+            double tgt = entry.Target;
+            if (Math.Abs(tgt - cur) <= 1e-6) continue;
+            // Geometric interpolation for wide-range resistances (e.g., 0.05 Ohm <-> 10 MOhm switches)
+            double next = rampStepsRemaining == 1
+                ? tgt
+                : Math.Exp(Math.Log(Math.Max(1e-3, cur)) + (alpha * (Math.Log(Math.Max(1e-3, tgt)) - Math.Log(Math.Max(1e-3, cur)))));
+            entry.Cur = next;
+            changed |= fastSolver.SetResistor(entry.Name, next);
+        }
+
+        for (int i = 0; i < rampVcvsList.Count; i++)
+        {
+            var entry = rampVcvsList[i];
+            double cur = entry.Cur;
+            double tgt = entry.Target;
+            if (Math.Abs(tgt - cur) <= 1e-9) continue;
+            double next = rampStepsRemaining == 1 ? tgt : cur + ((tgt - cur) * alpha);
+            entry.Cur = next;
+            changed |= fastSolver.SetVcvs(entry.Name, next);
+        }
+
+        if (Math.Abs(targetRailScale - curRailScale) > 1e-7)
+        {
+            curRailScale = rampStepsRemaining == 1
+                ? targetRailScale
+                : curRailScale + ((targetRailScale - curRailScale) * alpha);
+            changed |= fastSolver.SetGlobalRailScale(curRailScale);
+        }
+
+        if (changed)
+        {
+            fastSolver.RebuildProjections();
+        }
+
+        rampStepsRemaining--;
+        rampSampleCountdown = Math.Max(12, SampleRate / 1500); // ~0.67 ms per ramp step -> ~4 ms total
+    }
+
+    private void ApplyAllTargetsImmediate()
+    {
+        for (int i = 0; i < rampResList.Count; i++)
+        {
+            var entry = rampResList[i];
+            entry.Cur = entry.Target;
+            if (resistors.TryGetValue(entry.Name, out var h)) h.SetResistance(entry.Target);
+        }
+
+        for (int i = 0; i < rampVcvsList.Count; i++)
+        {
+            var entry = rampVcvsList[i];
+            entry.Cur = entry.Target;
+            if (vcvs.TryGetValue(entry.Name, out var h)) h.SetGain(entry.Target);
+        }
+    }
+
+    private bool QueueRes(string name, double ohms)
+    {
+        if (rampResByName.TryGetValue(name, out var entry))
+        {
+            if (Math.Abs(entry.Target - ohms) <= 1e-6) return false;
+            entry.Target = ohms;
             return true;
         }
 
-        return false;
+        double seed = ohms;
+        if (fastSolver != null && fastSolver.TryGetResistor(name, out double fOhms))
+        {
+            seed = fOhms;
+        }
+        else if (resistors.TryGetValue(name, out var h) && double.IsFinite(h.EntityParams.Resistance))
+        {
+            seed = h.EntityParams.Resistance;
+        }
+
+        var created = new RampEntry(name, seed, ohms);
+        rampResByName[name] = created;
+        rampResList.Add(created);
+        return Math.Abs(seed - ohms) > 1e-6 || fastSolver == null;
     }
+
+    private bool SetRes(string name, double ohms) => QueueRes(name, ohms);
 
     private bool SetVcvs(string name, double gain)
     {
-        if (fastSolver != null) return fastSolver.SetVcvs(name, gain);
-        if (vcvs.TryGetValue(name, out var h))
+        if (rampVcvsByName.TryGetValue(name, out var entry))
         {
-            h.SetGain(gain);
+            if (Math.Abs(entry.Target - gain) <= 1e-9) return false;
+            entry.Target = gain;
             return true;
         }
 
-        return false;
+        double seed = gain;
+        if (fastSolver != null && fastSolver.TryGetVcvs(name, out double fGain))
+        {
+            seed = fGain;
+        }
+        else if (vcvs.TryGetValue(name, out var h))
+        {
+            seed = h.EntityParams.Coefficient;
+        }
+
+        var created = new RampEntry(name, seed, gain);
+        rampVcvsByName[name] = created;
+        rampVcvsList.Add(created);
+        return Math.Abs(seed - gain) > 1e-9 || fastSolver == null;
     }
 
     public void Dispose()

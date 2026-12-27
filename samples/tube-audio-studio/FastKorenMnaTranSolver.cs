@@ -118,6 +118,7 @@ internal sealed class FastKorenMnaTranSolver
     private readonly Dictionary<string, int> vcvsIndexByName;
 
     private readonly VSourceSpec[] vSources;
+    private double globalRailScale = 1.0;
 
     private readonly bool[] reactIsInductor;
     private readonly int[] reactPlus;
@@ -610,6 +611,31 @@ internal sealed class FastKorenMnaTranSolver
         }
     }
 
+    public bool TryGetResistor(string name, out double ohms)
+    {
+        if (resistorIndexByName.TryGetValue(name, out int idx))
+        {
+            double g = resistorConductances[idx];
+            ohms = g > 1e-18 ? 1.0 / g : 1e12;
+            return true;
+        }
+
+        ohms = 0;
+        return false;
+    }
+
+    public bool TryGetVcvs(string name, out double gain)
+    {
+        if (vcvsIndexByName.TryGetValue(name, out int idx))
+        {
+            gain = vcvsGains[idx];
+            return true;
+        }
+
+        gain = 0;
+        return false;
+    }
+
     public bool SetResistor(string name, double ohms)
     {
         if (!resistorIndexByName.TryGetValue(name, out int idx)) return false;
@@ -624,6 +650,15 @@ internal sealed class FastKorenMnaTranSolver
         if (!vcvsIndexByName.TryGetValue(name, out int idx)) return false;
         if (Math.Abs(gain - vcvsGains[idx]) <= 1e-12) return false;
         vcvsGains[idx] = gain;
+        return true;
+    }
+
+    /// <summary>Scales all fixed DC rail sources (B+, screen, driver rails) live for Variac sweeps.</summary>
+    public bool SetGlobalRailScale(double scale)
+    {
+        double clamped = Math.Clamp(scale, 0.40, 1.50);
+        if (Math.Abs(clamped - globalRailScale) <= 1e-9) return false;
+        globalRailScale = clamped;
         return true;
     }
 
@@ -677,7 +712,7 @@ internal sealed class FastKorenMnaTranSolver
             }
             else
             {
-                workRhs[(br * cols) + 0] = vs.DcVolts;
+                workRhs[(br * cols) + 0] = vs.DcVolts * globalRailScale;
             }
         }
 
@@ -887,9 +922,22 @@ internal sealed class FastKorenMnaTranSolver
                 }
             }
 
+            bool stepValid = true;
             for (int q = 0; q < m; q++)
             {
-                v[q] += res[q] * scale;
+                double vNext = v[q] + (res[q] * scale);
+                if (!double.IsFinite(vNext))
+                {
+                    stepValid = false;
+                    break;
+                }
+
+                v[q] = vNext;
+            }
+
+            if (!stepValid)
+            {
+                return double.NaN;
             }
 
             if (maxDv * scale < 1e-6)
@@ -902,15 +950,22 @@ internal sealed class FastKorenMnaTranSolver
         EvalTubesCurrentsOnly(v, iNl);
         for (int q = 0; q < m; q++)
         {
-            if (double.IsFinite(v[q])) portV[q] = v[q];
+            if (!double.IsFinite(v[q]) || !double.IsFinite(iNl[q]))
+            {
+                return double.NaN;
+            }
         }
 
         // 3. Reconstruct V(ac_out)
         double vOut = vOutDc + (kOutVin * vIn);
         for (int s = 0; s < sCount; s++) vOut += zOutHist[s] * reactSrc[s];
         for (int p = 0; p < m; p++) vOut -= zOutPort[p] * iNl[p];
+        if (!double.IsFinite(vOut))
+        {
+            return double.NaN;
+        }
 
-        // 4. Reconstruct all C/L voltages and advance exact FixedTrapezoidal companion histories!
+        // 4. Reconstruct all C/L voltages and verify every state is finite before committing!
         Span<double> vReactNew = stackalloc double[sCount];
         for (int r = 0; r < sCount; r++)
         {
@@ -919,8 +974,20 @@ internal sealed class FastKorenMnaTranSolver
             for (int s = 0; s < sCount; s++) vr += zReactHist[rh + s] * reactSrc[s];
             int rp = r * m;
             for (int p = 0; p < m; p++) vr -= zReactPort[rp + p] * iNl[p];
+            if (!double.IsFinite(vr))
+            {
+                return double.NaN;
+            }
+
             vReactNew[r] = vr;
         }
+
+        for (int q = 0; q < m; q++)
+        {
+            portV[q] = v[q];
+        }
+
+        // 5. Advance exact companion histories now that the entire step is verified finite!
 
         if (integrationMethod == DkMnaIntegrationMethod.FixedTrapezoidal)
         {

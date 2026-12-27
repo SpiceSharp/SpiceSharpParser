@@ -140,7 +140,8 @@ internal static class MediaFoundationAudioDecoder
             int chCount = Math.Max(1, (int)channels);
             int srcSr = Math.Max(8000, (int)srcSampleRate);
 
-            int maxSrcFrames = (int)Math.Ceiling((double)maxTargetFrames * srcSr / targetSampleRate) + 32;
+            long rawMaxSrc = (long)Math.Ceiling((double)maxTargetFrames * srcSr / targetSampleRate) + 32;
+            int maxSrcFrames = (int)Math.Clamp(rawMaxSrc, 32, int.MaxValue / 2);
             var monoList = new List<float>(Math.Min(maxSrcFrames, srcSr * 30));
 
             while (monoList.Count < maxSrcFrames)
@@ -219,6 +220,35 @@ internal static class MediaFoundationAudioDecoder
             if (srcSr == targetSampleRate)
             {
                 monoList.CopyTo(0, dst, 0, Math.Min(monoList.Count, outFrames));
+            }
+            else if (srcSr > targetSampleRate)
+            {
+                // Anti-aliased windowed-sinc downsampling (prevents HF foldback on 48/96 kHz -> 22.05/44.1 kHz)
+                double ratio = (double)srcSr / targetSampleRate;
+                double cutoff = 0.45 / ratio;
+                const int halfWidth = 8;
+                int srcCount = monoList.Count;
+                for (int i = 0; i < outFrames; i++)
+                {
+                    double center = i * ratio;
+                    int ic = (int)Math.Floor(center);
+                    int lo = Math.Max(0, ic - halfWidth + 1);
+                    int hi = Math.Min(srcCount - 1, ic + halfWidth);
+                    double acc = 0.0, wSum = 0.0;
+                    for (int k = lo; k <= hi; k++)
+                    {
+                        double d = k - center;
+                        double ad = Math.Abs(d);
+                        double sinc = ad < 1e-9 ? 2.0 * cutoff : Math.Sin(2.0 * Math.PI * cutoff * d) / (Math.PI * d);
+                        double u = (d + halfWidth) / (2.0 * halfWidth);
+                        double win = 0.42 - (0.5 * Math.Cos(2.0 * Math.PI * u)) + (0.08 * Math.Cos(4.0 * Math.PI * u));
+                        double w = sinc * win;
+                        acc += monoList[k] * w;
+                        wSum += w;
+                    }
+
+                    dst[i] = wSum > 1e-12 ? (float)(acc / wSum) : 0f;
+                }
             }
             else
             {

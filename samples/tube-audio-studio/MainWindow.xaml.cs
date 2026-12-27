@@ -17,8 +17,15 @@ public partial class MainWindow : Window
     private readonly MediaPlayer player = new();
     private readonly DispatcherTimer playTimer;
     private readonly DispatcherTimer circuitAnimTimer;
+    private readonly DispatcherTimer resizeDebounceTimer;
+    private readonly DispatcherTimer netlistPreviewTimer;
     private CancellationTokenSource? simCts;
+    private int simGeneration;
     private StudioSimulationResult? currentResult;
+    private StudioSimulationResult? snapshotAResult;
+    private StudioSimulationResult? snapshotBResult;
+    private readonly List<StudioPreset> userPresets = new();
+    private readonly List<StudioPreset> allPresets = new();
     private string? customWavPath;
     private bool isInitializing = true;
 
@@ -27,17 +34,26 @@ public partial class MainWindow : Window
     private bool isPaused;
     private bool isDraggingSeek;
     private bool suppressSeekChange;
+    private TimeSpan? pendingSeekAfterOpen;
+    private double stoppedSeekSeconds;
     private Line? envelopePlayhead;
     private double circuitAnimPhase;
     private double smoothDryVu;
     private double smoothTubeVu;
+    private bool circuitNeedsIdleDraw = true;
+
+    // Bode hover crosshair state
+    private double bodePadL, bodePw, bodePadT, bodePh, bodeYMin, bodeYMax;
+    private Line? bodeCrossV;
+    private Line? bodeCrossH;
 
     // Live WASAPI real-time engine state
     private readonly WasapiRealtimeEngine liveEngine = new();
     private readonly DispatcherTimer liveUiTimer;
     private readonly DispatcherTimer liveResolveDebounce;
-    private readonly float[] liveScopeIn = new float[2048];
-    private readonly float[] liveScopeOut = new float[2048];
+    private readonly float[] liveScopeIn = new float[4096];
+    private readonly float[] liveScopeOut = new float[4096];
+    private int tunerTickDivider;
     private int liveSolveVersion;
     private long liveSolveCount;
     private bool liveStarting;
@@ -53,6 +69,38 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        playTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(35) };
+        playTimer.Tick += PlayTimer_Tick;
+        player.MediaEnded += Player_MediaEnded;
+        player.MediaOpened += Player_MediaOpened;
+        player.MediaFailed += Player_MediaFailed;
+
+        circuitAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        circuitAnimTimer.Tick += CircuitAnimTimer_Tick;
+
+        resizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+        resizeDebounceTimer.Tick += (_, _) =>
+        {
+            resizeDebounceTimer.Stop();
+            RedrawAllPlots();
+        };
+
+        netlistPreviewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        netlistPreviewTimer.Tick += (_, _) =>
+        {
+            netlistPreviewTimer.Stop();
+            RefreshLiveNetlistPreview();
+        };
+
+        liveUiTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
+        liveUiTimer.Tick += LiveUiTimer_Tick;
+        liveResolveDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
+        liveResolveDebounce.Tick += async (_, _) =>
+        {
+            liveResolveDebounce.Stop();
+            await RunLiveResolveAsync();
+        };
+
         InitializeComponent();
 
         sessionTempDir = System.IO.Path.Combine(
@@ -70,22 +118,7 @@ public partial class MainWindow : Window
         UpdateMonitorButtonStyles();
         ApplyLiveGains();
 
-        playTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(35) };
-        playTimer.Tick += PlayTimer_Tick;
-        player.MediaEnded += Player_MediaEnded;
-
-        circuitAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-        circuitAnimTimer.Tick += CircuitAnimTimer_Tick;
         circuitAnimTimer.Start();
-
-        liveUiTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
-        liveUiTimer.Tick += LiveUiTimer_Tick;
-        liveResolveDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
-        liveResolveDebounce.Tick += async (_, _) =>
-        {
-            liveResolveDebounce.Stop();
-            await RunLiveResolveAsync();
-        };
 
         Loaded += async (_, _) => await RunSimulationAsync();
         Loaded += async (_, _) => await RefreshLiveDevicesAsync();
@@ -93,8 +126,18 @@ public partial class MainWindow : Window
 
     private void PopulateComboBoxes()
     {
-        CmbPreset.ItemsSource = StudioPresets.All;
-        CmbPreset.SelectedIndex = 4;
+        userPresets.Clear();
+        userPresets.AddRange(UserPresetStore.Load());
+        RebuildPresetList(selectIndex: 4);
+
+        CmbScopeWindow.ItemsSource = new[]
+        {
+            new ComboItem<double>(0.005, "5 ms"),
+            new ComboItem<double>(0.015, "15 ms"),
+            new ComboItem<double>(0.025, "25 ms"),
+            new ComboItem<double>(0.060, "60 ms"),
+        };
+        CmbScopeWindow.SelectedIndex = 2; // 25 ms default
 
         CmbVoice.ItemsSource = new[]
         {
@@ -224,9 +267,21 @@ public partial class MainWindow : Window
 
     private async Task RunSimulationAsync()
     {
+        if (liveEngine.IsRunning)
+        {
+            StopLiveEngine("Stopped live engine for offline simulation.");
+        }
+
         StopPlayback();
-        simCts?.Cancel();
+        int myGen = ++simGeneration;
+        var prevCts = simCts;
         simCts = new CancellationTokenSource();
+        if (prevCts != null)
+        {
+            try { prevCts.Cancel(); } catch { }
+            prevCts.Dispose();
+        }
+
         var ct = simCts.Token;
 
         var settings = GatherSettings();
@@ -237,35 +292,95 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (settings.EngineMode == SimulationEngineMode.FullSpiceTransient && settings.DurationSeconds > 30.0)
+        {
+            var confirm = MessageBox.Show(
+                this,
+                $"Full SPICE .TRAN for {FormatShortTime(settings.DurationSeconds)} @ {settings.SampleRateHz / 1000.0:F1} kHz will run millions of cycle-by-cycle Newton-Raphson steps.\n\nContinue anyway? (Use ⚡ Fast Song Mode for instant 5-minute renders.)",
+                "Long Full .TRAN Render",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                TxtStatus.Text = "Cancelled long Full .TRAN render.";
+                return;
+            }
+        }
+
         string durLabel = FormatShortTime(settings.DurationSeconds);
         SetBusy(true, $"Processing {durLabel} through {TubeAudioEngine.GetVoiceDisplayName(settings.Voice)}…");
         SimProgress.Value = 3;
 
         var progress = new Progress<double>(p =>
         {
+            if (myGen != simGeneration) return;
             double pct = Math.Clamp(p * 100.0, 0, 100);
             SimProgress.Value = pct;
-            TxtStatus.Text = $"Processing {durLabel} ({TubeAudioEngine.GetVoiceDisplayName(settings.Voice)}) — {pct:F0}%…";
+            if (pct < 99.5)
+            {
+                TxtStatus.Text = $"Processing {durLabel} ({TubeAudioEngine.GetVoiceDisplayName(settings.Voice)}) — {pct:F0}%…";
+            }
         });
 
         try
         {
             var result = await Task.Run(() => TubeAudioEngine.RunSimulation(settings, sessionTempDir, progress, ct), ct);
+            if (myGen != simGeneration)
+            {
+                TryDeleteResultFiles(result);
+                return;
+            }
+
+            var oldResult = currentResult;
             currentResult = result;
+            if (!activeSnapshotIsB) snapshotAResult = result;
+            else snapshotBResult = result;
+            stoppedSeekSeconds = 0;
             ApplyResultToUi(result);
+            if (oldResult != null)
+            {
+                TryDeleteResultFiles(oldResult);
+            }
         }
         catch (OperationCanceledException)
         {
-            TxtStatus.Text = "Simulation cancelled.";
+            if (myGen == simGeneration)
+            {
+                TxtStatus.Text = "Simulation cancelled.";
+            }
         }
         catch (Exception ex)
         {
-            TxtStatus.Text = "Error: " + ex.Message;
-            MessageBox.Show(this, ex.Message, "SPICE Simulation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (myGen == simGeneration)
+            {
+                TxtStatus.Text = "Error: " + ex.Message;
+                MessageBox.Show(this, ex.Message, "SPICE Simulation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         finally
         {
-            SetBusy(false, currentResult?.StatusHeadline ?? TxtStatus.Text);
+            if (myGen == simGeneration)
+            {
+                SetBusy(false, currentResult?.StatusHeadline ?? TxtStatus.Text);
+            }
+        }
+    }
+
+    private static void TryDeleteResultFiles(StudioSimulationResult res)
+    {
+        foreach (string path in new[] { res.DryWavPath, res.TubeWavPath, res.StereoWavPath })
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+                // Ignore if MediaPlayer still holds a handle briefly
+            }
         }
     }
 
@@ -353,6 +468,11 @@ public partial class MainWindow : Window
         string? path = GetActiveWavPath();
         if (path == null || !File.Exists(path)) return;
 
+        if (liveEngine.IsRunning)
+        {
+            StopLiveEngine("Stopped live engine for offline playback.");
+        }
+
         if (isPaused && startAt == null)
         {
             player.Volume = SlVolume.Value / 100.0;
@@ -365,13 +485,16 @@ public partial class MainWindow : Window
             return;
         }
 
+        TimeSpan effectiveStart = startAt ?? TimeSpan.FromSeconds(Math.Max(0.0, stoppedSeekSeconds));
+        pendingSeekAfterOpen = effectiveStart > TimeSpan.Zero ? effectiveStart : null;
+
         player.Stop();
         player.Close();
         player.Open(new Uri(path, UriKind.Absolute));
         player.Volume = SlVolume.Value / 100.0;
-        if (startAt.HasValue && startAt.Value > TimeSpan.Zero)
+        if (effectiveStart > TimeSpan.Zero)
         {
-            player.Position = startAt.Value;
+            player.Position = effectiveStart;
         }
 
         player.Play();
@@ -380,6 +503,30 @@ public partial class MainWindow : Window
         BtnPlayPause.Content = "⏸ Pause";
         TxtPlayMode.Text = "Playing: " + GetChannelLabel(activeChannel);
         playTimer.Start();
+    }
+
+    private void Player_MediaOpened(object? sender, EventArgs e)
+    {
+        if (pendingSeekAfterOpen.HasValue)
+        {
+            TimeSpan seek = pendingSeekAfterOpen.Value;
+            pendingSeekAfterOpen = null;
+            if (player.NaturalDuration.HasTimeSpan && seek > player.NaturalDuration.TimeSpan)
+            {
+                seek = TimeSpan.Zero;
+            }
+
+            player.Position = seek;
+        }
+    }
+
+    private void Player_MediaFailed(object? sender, ExceptionEventArgs e)
+    {
+        pendingSeekAfterOpen = null;
+        StopPlayback();
+        string msg = e.ErrorException?.Message ?? "Media playback failed.";
+        TxtPlayMode.Text = "Playback error";
+        TxtStatus.Text = "Playback error: " + msg;
     }
 
     private void SwitchMonitorChannel(MonitorChannel newChannel)
@@ -398,10 +545,17 @@ public partial class MainWindow : Window
                 StartOrResumePlayback(pos);
             }
         }
+        else if (isPaused)
+        {
+            stoppedSeekSeconds = player.Position.TotalSeconds;
+            player.Stop();
+            player.Close();
+            isPaused = false;
+            TxtPlayMode.Text = $"Paused ({GetChannelLabel(activeChannel)})";
+        }
         else
         {
-            TimeSpan pos = isPaused ? player.Position : TimeSpan.Zero;
-            StartOrResumePlayback(pos);
+            TxtPlayMode.Text = $"Ready ({GetChannelLabel(activeChannel)}) — press ▶ Play";
         }
     }
 
@@ -419,10 +573,12 @@ public partial class MainWindow : Window
     private void StopPlayback()
     {
         playTimer.Stop();
+        pendingSeekAfterOpen = null;
         player.Stop();
         player.Close();
         isPlaying = false;
         isPaused = false;
+        stoppedSeekSeconds = 0;
         BtnPlayPause.Content = "▶ Play";
         SetSeekSliderSilently(0);
         TxtPlayCur.Text = "00:00.0";
@@ -504,6 +660,7 @@ public partial class MainWindow : Window
         DrawScope(currentResult);
         DrawBode(currentResult);
         DrawHarmonics(currentResult);
+        DrawTransferCurve(currentResult);
         DrawEnvelope(currentResult);
     }
 
@@ -518,13 +675,27 @@ public partial class MainWindow : Window
             smoothTubeVu,
             circuitAnimPhase,
             isPlaying || liveEngine.IsRunning);
+        circuitNeedsIdleDraw = false;
     }
 
     private void CircuitAnimTimer_Tick(object? sender, EventArgs e)
     {
+        bool live = liveEngine.IsRunning;
+        bool activeAudio = live || isPlaying;
+
+        // Cut idle CPU/GC to 0%: when stopped and VU meters have decayed to baseline, skip redrawing!
+        if (!activeAudio && smoothDryVu <= 0.085 && smoothTubeVu <= 0.085)
+        {
+            if (circuitNeedsIdleDraw && TabCircuit.IsSelected)
+            {
+                DrawCircuit();
+            }
+
+            return;
+        }
+
         double targetDry = 0.08;
         double targetTube = 0.08;
-        bool live = liveEngine.IsRunning;
 
         if (live)
         {
@@ -546,7 +717,7 @@ public partial class MainWindow : Window
         // Fast attack, smooth studio VU meter decay
         smoothDryVu = targetDry > smoothDryVu ? (smoothDryVu * 0.35) + (targetDry * 0.65) : (smoothDryVu * 0.80) + (targetDry * 0.20);
         smoothTubeVu = targetTube > smoothTubeVu ? (smoothTubeVu * 0.35) + (targetTube * 0.65) : (smoothTubeVu * 0.80) + (targetTube * 0.20);
-        circuitAnimPhase = (circuitAnimPhase + (isPlaying || live ? 0.018 + (smoothTubeVu * 0.022) : 0.007)) % 1.0;
+        circuitAnimPhase = (circuitAnimPhase + (activeAudio ? 0.018 + (smoothTubeVu * 0.022) : 0.007)) % 1.0;
 
         if (TabCircuit.IsSelected)
         {
@@ -567,7 +738,8 @@ public partial class MainWindow : Window
         if (pw < 20 || ph < 20) return;
 
         double totalDur = res.ActualDurationSeconds;
-        double window = Math.Min(0.025, totalDur);
+        double selectedWin = (CmbScopeWindow.SelectedItem as ComboItem<double>)?.Value ?? 0.025;
+        double window = Math.Min(selectedWin, totalDur);
         double maxStart = Math.Max(0.0, totalDur - window);
         double t0 = (SlZoomOffset.Value / 100.0) * maxStart;
         double t1 = t0 + window;
@@ -634,6 +806,8 @@ public partial class MainWindow : Window
     private void DrawBode(StudioSimulationResult res)
     {
         CvBode.Children.Clear();
+        bodeCrossV = null;
+        bodeCrossH = null;
         double w = CvBode.ActualWidth;
         double h = CvBode.ActualHeight;
         if (w < 60 || h < 50 || res.AcFrequencies.Length < 2) return;
@@ -643,13 +817,30 @@ public partial class MainWindow : Window
         double ph = h - padT - padB;
         if (pw < 20 || ph < 20) return;
 
+        // Include alternate snapshot A/B result in range if present for seamless visual overlay!
+        var altRes = activeSnapshotIsB ? snapshotAResult : snapshotBResult;
+        if (altRes == res) altRes = null;
+
         double minDb = res.AcGainDb.Min();
         double maxDb = res.AcGainDb.Max();
+        if (altRes != null && altRes.AcGainDb.Length > 1)
+        {
+            minDb = Math.Min(minDb, altRes.AcGainDb.Min());
+            maxDb = Math.Max(maxDb, altRes.AcGainDb.Max());
+        }
+
         double span = Math.Max(12.0, maxDb - minDb);
         double yMin = Math.Floor((minDb - (span * 0.12)) / 5.0) * 5.0;
         double yMax = Math.Ceiling((maxDb + (span * 0.12)) / 5.0) * 5.0;
         double lfMin = Math.Log10(20.0);
         double lfMax = Math.Log10(25000.0);
+
+        bodePadL = padL;
+        bodePw = pw;
+        bodePadT = padT;
+        bodePh = ph;
+        bodeYMin = yMin;
+        bodeYMax = yMax;
 
         double Fx(double f) => padL + ((Math.Log10(Math.Max(f, 20.0)) - lfMin) / (lfMax - lfMin)) * pw;
         double Fy(double d) => padT + ((yMax - d) / Math.Max(1.0, yMax - yMin)) * ph;
@@ -672,6 +863,29 @@ public partial class MainWindow : Window
             AddLabel(CvBode, lbl, x - 12, padT + ph + 4, textBrush, 10);
         }
 
+        // Snapshot A/B dashed comparison overlay
+        if (altRes != null && altRes.AcFrequencies.Length > 1)
+        {
+            var altPts = new PointCollection();
+            for (int i = 0; i < altRes.AcFrequencies.Length; i++)
+            {
+                double f = altRes.AcFrequencies[i];
+                if (f >= 20.0 && f <= 25000.0)
+                {
+                    altPts.Add(new Point(Fx(f), Fy(altRes.AcGainDb[i])));
+                }
+            }
+
+            CvBode.Children.Add(new Polyline
+            {
+                Points = altPts,
+                Stroke = (Brush)FindResource("AccentAmber"),
+                StrokeThickness = 1.6,
+                StrokeDashArray = new DoubleCollection { 4, 3 },
+                Opacity = 0.7,
+            });
+        }
+
         var pts = new PointCollection();
         for (int i = 0; i < res.AcFrequencies.Length; i++)
         {
@@ -689,6 +903,106 @@ public partial class MainWindow : Window
             StrokeThickness = 2.4,
             StrokeLineJoin = PenLineJoin.Round,
         });
+
+        var crossBrush = new SolidColorBrush(Color.FromArgb(140, 232, 139, 62));
+        bodeCrossV = new Line { X1 = padL, X2 = padL, Y1 = padT, Y2 = padT + ph, Stroke = crossBrush, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 2, 2 }, Visibility = Visibility.Collapsed };
+        bodeCrossH = new Line { X1 = padL, X2 = padL + pw, Y1 = padT, Y2 = padT, Stroke = crossBrush, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 2, 2 }, Visibility = Visibility.Collapsed };
+        CvBode.Children.Add(bodeCrossV);
+        CvBode.Children.Add(bodeCrossH);
+    }
+
+    private void CvBode_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (currentResult == null || bodePw < 20 || bodeCrossV == null || bodeCrossH == null) return;
+        Point p = e.GetPosition(CvBode);
+        if (p.X < bodePadL || p.X > bodePadL + bodePw || p.Y < bodePadT || p.Y > bodePadT + bodePh)
+        {
+            bodeCrossV.Visibility = Visibility.Collapsed;
+            bodeCrossH.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        double fracX = (p.X - bodePadL) / bodePw;
+        double lfMin = Math.Log10(20.0);
+        double lfMax = Math.Log10(25000.0);
+        double freq = Math.Pow(10.0, lfMin + (fracX * (lfMax - lfMin)));
+        double db = TubeAudioEngine.InterpolateLogFreq(currentResult.AcFrequencies, currentResult.AcGainDb, freq);
+        double yCurve = bodePadT + ((bodeYMax - db) / Math.Max(1.0, bodeYMax - bodeYMin) * bodePh);
+
+        bodeCrossV.X1 = bodeCrossV.X2 = p.X;
+        bodeCrossH.Y1 = bodeCrossH.Y2 = Math.Clamp(yCurve, bodePadT, bodePadT + bodePh);
+        bodeCrossV.Visibility = Visibility.Visible;
+        bodeCrossH.Visibility = Visibility.Visible;
+
+        string freqTxt = freq >= 1000.0 ? $"{freq / 1000.0:F2} kHz" : $"{freq:F0} Hz";
+        TxtBodeCursor.Text = $"{freqTxt} · {db:+0.0;-0.0} dB";
+    }
+
+    private void CvBode_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (bodeCrossV != null) bodeCrossV.Visibility = Visibility.Collapsed;
+        if (bodeCrossH != null) bodeCrossH.Visibility = Visibility.Collapsed;
+        TxtBodeCursor.Text = "Hover to inspect";
+    }
+
+    private void DrawTransferCurve(StudioSimulationResult res)
+    {
+        CvTransfer.Children.Clear();
+        double w = CvTransfer.ActualWidth;
+        double h = CvTransfer.ActualHeight;
+        double[]? y = res.TransferCurveY;
+        if (w < 60 || h < 50 || y == null || y.Length < 4) return;
+
+        double padL = 30, padR = 10, padT = 10, padB = 22;
+        double pw = w - padL - padR;
+        double ph = h - padT - padB;
+        if (pw < 20 || ph < 20) return;
+
+        double Fx(double vin) => padL + ((vin + 1.0) * 0.5 * pw);
+        double Fy(double vout) => padT + ((1.0 - Math.Clamp(vout, -1.0, 1.0)) * 0.5 * ph);
+
+        var gridBrush = new SolidColorBrush(Color.FromRgb(36, 48, 62));
+        var axisBrush = new SolidColorBrush(Color.FromRgb(74, 96, 118));
+        var textBrush = (Brush)FindResource("InkMuted");
+
+        foreach (double v in new[] { -1.0, 0.0, 1.0 })
+        {
+            double gy = Fy(v);
+            CvTransfer.Children.Add(new Line { X1 = padL, Y1 = gy, X2 = padL + pw, Y2 = gy, Stroke = v == 0 ? axisBrush : gridBrush, StrokeThickness = v == 0 ? 1.2 : 1 });
+            double gx = Fx(v);
+            CvTransfer.Children.Add(new Line { X1 = gx, Y1 = padT, X2 = gx, Y2 = padT + ph, Stroke = v == 0 ? axisBrush : gridBrush, StrokeThickness = v == 0 ? 1.2 : 1 });
+        }
+
+        // Linear unity reference diagonal
+        CvTransfer.Children.Add(new Line
+        {
+            X1 = Fx(-1), Y1 = Fy(-0.88), X2 = Fx(1), Y2 = Fy(0.88),
+            Stroke = new SolidColorBrush(Color.FromRgb(90, 114, 136)),
+            StrokeThickness = 1.2,
+            StrokeDashArray = new DoubleCollection { 4, 3 },
+        });
+
+        var pts = new PointCollection();
+        int step = Math.Max(1, y.Length / 200);
+        for (int i = 0; i < y.Length; i += step)
+        {
+            double vin = -1.0 + (2.0 * i / (y.Length - 1));
+            pts.Add(new Point(Fx(vin), Fy(y[i])));
+        }
+
+        CvTransfer.Children.Add(new Polyline
+        {
+            Points = pts,
+            Stroke = (Brush)FindResource("AccentAmber"),
+            StrokeThickness = 2.2,
+            StrokeLineJoin = PenLineJoin.Round,
+        });
+
+        AddLabel(CvTransfer, "-1", padL - 2, padT + ph + 4, textBrush, 9.5);
+        AddLabel(CvTransfer, "Vin", padL + (pw / 2) - 10, padT + ph + 4, textBrush, 9.5);
+        AddLabel(CvTransfer, "+1", padL + pw - 14, padT + ph + 4, textBrush, 9.5);
+        AddLabel(CvTransfer, "+1", 2, padT - 4, textBrush, 9.5, rightAlignWidth: padL - 6);
+        AddLabel(CvTransfer, "-1", 2, padT + ph - 10, textBrush, 9.5, rightAlignWidth: padL - 6);
     }
 
     private void DrawHarmonics(StudioSimulationResult res)
@@ -903,6 +1217,7 @@ public partial class MainWindow : Window
         };
         ChkCathodeBypass.IsEnabled = voice != TubeVoiceKind.PentodeEl34PushPull;
         ChkBrightCap.IsEnabled = hasBrightCap;
+        SlGain.IsEnabled = voice != TubeVoiceKind.Ecc83RiaaPhono;
 
         TxtVoiceHint.Text = voice switch
         {
@@ -934,8 +1249,38 @@ public partial class MainWindow : Window
     {
         if (isInitializing) return;
         UpdateKnobLabels();
+        circuitNeedsIdleDraw = true;
         if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleNetlistPreview();
         ScheduleLiveResolve();
+    }
+
+    private void Slider_ResetDefault(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is Slider sl && sl.Tag is string s &&
+            double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double defVal))
+        {
+            sl.Value = Math.Clamp(defVal, sl.Minimum, sl.Maximum);
+        }
+    }
+
+    private void ScheduleNetlistPreview()
+    {
+        netlistPreviewTimer.Stop();
+        netlistPreviewTimer.Start();
+    }
+
+    private void RefreshLiveNetlistPreview()
+    {
+        if (isInitializing || CmbVoice.SelectedItem == null) return;
+        try
+        {
+            TxtNetlist.Text = TubeAudioEngine.BuildPreviewNetlist(GatherSettings());
+        }
+        catch
+        {
+            // Ignore transient preview errors
+        }
     }
 
     private void UpdateKnobLabels()
@@ -961,14 +1306,18 @@ public partial class MainWindow : Window
     private void CmbCabVoicing_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (isInitializing) return;
+        circuitNeedsIdleDraw = true;
         if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleNetlistPreview();
         ScheduleLiveResolve();
     }
 
     private void Switch_Changed(object sender, RoutedEventArgs e)
     {
         if (isInitializing) return;
+        circuitNeedsIdleDraw = true;
         if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleNetlistPreview();
         ScheduleLiveResolve();
     }
 
@@ -976,7 +1325,9 @@ public partial class MainWindow : Window
     {
         UpdateControlStateForVoice();
         if (isInitializing) return;
+        circuitNeedsIdleDraw = true;
         if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleNetlistPreview();
         ScheduleLiveResolve();
     }
 
@@ -1004,12 +1355,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly HashSet<string> SupportedAudioExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp3", ".wav", ".m4a", ".flac", ".wma",
+    };
+
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) &&
+            e.Data.GetData(DataFormats.FileDrop) is string[] files &&
+            files.Any(f => File.Exists(f) && SupportedAudioExtensions.Contains(System.IO.Path.GetExtension(f))))
+        {
+            e.Effects = DragDropEffects.Copy;
+        }
+        else
+        {
+            e.Effects = DragDropEffects.None;
+        }
+
+        e.Handled = true;
+    }
+
     private void Window_Drop(object sender, DragEventArgs e)
     {
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             string[]? files = e.Data.GetData(DataFormats.FileDrop) as string[];
-            string? first = files?.FirstOrDefault(File.Exists);
+            string? first = files?.FirstOrDefault(f => File.Exists(f) && SupportedAudioExtensions.Contains(System.IO.Path.GetExtension(f)));
             if (!string.IsNullOrEmpty(first))
             {
                 isInitializing = true;
@@ -1019,6 +1391,58 @@ public partial class MainWindow : Window
                 isInitializing = false;
                 SelectCustomAudioFile(first);
                 TxtStatus.Text = $"Loaded {System.IO.Path.GetFileName(first)} — click ⚡ Simulate & Render Music!";
+            }
+            else
+            {
+                TxtStatus.Text = "Drop an audio file (.mp3, .wav, .m4a, .flac, or .wma).";
+            }
+        }
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is TextBox) return;
+
+        if (e.Key == Key.Space)
+        {
+            if (BtnPlayPause.IsEnabled)
+            {
+                BtnPlayPause_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            if (BtnStop.IsEnabled)
+            {
+                BtnStop_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.B && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            if (liveEngine.IsRunning)
+            {
+                ChkLiveBypass.IsChecked = !(ChkLiveBypass.IsChecked == true);
+                e.Handled = true;
+            }
+            else if (currentResult != null)
+            {
+                SwitchMonitorChannel(activeChannel == MonitorChannel.Dry ? MonitorChannel.Tube : MonitorChannel.Dry);
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            BtnToggleAB_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F5 || (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control))
+        {
+            if (BtnSimulate.IsEnabled)
+            {
+                _ = RunSimulationAsync();
+                e.Handled = true;
             }
         }
     }
@@ -1075,12 +1499,29 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SlSeek_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e) => isDraggingSeek = true;
+
+    private void SlSeek_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+    {
+        isDraggingSeek = false;
+        SeekToSlider();
+    }
+
     private void SlSeek_MouseDown(object sender, MouseButtonEventArgs e) => isDraggingSeek = true;
 
     private void SlSeek_MouseUp(object sender, MouseButtonEventArgs e)
     {
         isDraggingSeek = false;
         SeekToSlider();
+    }
+
+    private void SlSeek_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (isDraggingSeek)
+        {
+            isDraggingSeek = false;
+            SeekToSlider();
+        }
     }
 
     private void SlSeek_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -1101,7 +1542,9 @@ public partial class MainWindow : Window
         double total = player.NaturalDuration.HasTimeSpan
             ? player.NaturalDuration.TimeSpan.TotalSeconds
             : currentResult.ActualDurationSeconds;
-        var target = TimeSpan.FromSeconds((SlSeek.Value / 100.0) * total);
+        double targetSec = Math.Clamp((SlSeek.Value / 100.0) * total, 0.0, total);
+        stoppedSeekSeconds = targetSec;
+        var target = TimeSpan.FromSeconds(targetSec);
         if (isPlaying || isPaused)
         {
             player.Position = target;
@@ -1111,22 +1554,43 @@ public partial class MainWindow : Window
     private void BtnExportWav_Click(object sender, RoutedEventArgs e)
     {
         if (currentResult == null) return;
+        string voiceSlug = currentResult.Settings.Voice.ToString().ToLowerInvariant();
+        string defaultName = activeChannel switch
+        {
+            MonitorChannel.Tube => $"{voiceSlug}-tube-mono.wav",
+            MonitorChannel.Dry => $"{voiceSlug}-dry-mono.wav",
+            _ => $"{voiceSlug}-stereo-ab.wav",
+        };
         var dlg = new SaveFileDialog
         {
             Title = "Export Simulated Tube Audio WAV",
-            FileName = "tube-stereo-ab.wav",
+            FileName = defaultName,
+            FilterIndex = activeChannel switch
+            {
+                MonitorChannel.Tube => 2,
+                MonitorChannel.Dry => 3,
+                _ => 1,
+            },
             Filter = "Stereo A/B (L=Dry, R=Tube) (*.wav)|*.wav|Tube Processed Mono (*.wav)|*.wav|Dry Clean Mono (*.wav)|*.wav",
         };
         if (dlg.ShowDialog(this) == true)
         {
-            string src = dlg.FilterIndex switch
+            try
             {
-                2 => currentResult.TubeWavPath,
-                3 => currentResult.DryWavPath,
-                _ => currentResult.StereoWavPath,
-            };
-            File.Copy(src, dlg.FileName, overwrite: true);
-            TxtStatus.Text = "Exported WAV to " + dlg.FileName;
+                string src = dlg.FilterIndex switch
+                {
+                    2 => currentResult.TubeWavPath,
+                    3 => currentResult.DryWavPath,
+                    _ => currentResult.StereoWavPath,
+                };
+                File.Copy(src, dlg.FileName, overwrite: true);
+                TxtStatus.Text = "Exported WAV to " + dlg.FileName;
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "WAV export failed: " + ex.Message;
+                MessageBox.Show(this, ex.Message, "Export WAV Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
     }
 
@@ -1134,8 +1598,15 @@ public partial class MainWindow : Window
     {
         if (!string.IsNullOrEmpty(TxtNetlist.Text))
         {
-            Clipboard.SetText(TxtNetlist.Text);
-            TxtStatus.Text = "Copied generated SPICE netlist to clipboard.";
+            try
+            {
+                Clipboard.SetText(TxtNetlist.Text);
+                TxtStatus.Text = "Copied generated SPICE netlist to clipboard.";
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "Clipboard unavailable: " + ex.Message;
+            }
         }
     }
 
@@ -1150,8 +1621,16 @@ public partial class MainWindow : Window
         };
         if (dlg.ShowDialog(this) == true)
         {
-            File.WriteAllText(dlg.FileName, TxtNetlist.Text);
-            TxtStatus.Text = "Saved netlist to " + dlg.FileName;
+            try
+            {
+                File.WriteAllText(dlg.FileName, TxtNetlist.Text);
+                TxtStatus.Text = "Saved netlist to " + dlg.FileName;
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "Save netlist failed: " + ex.Message;
+                MessageBox.Show(this, ex.Message, "Save Netlist Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
     }
 
@@ -1160,10 +1639,148 @@ public partial class MainWindow : Window
         if (currentResult != null) DrawScope(currentResult);
     }
 
-    private void PlotCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => RedrawAllPlots();
+    private void CmbScopeWindow_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!isInitializing && currentResult != null) DrawScope(currentResult);
+    }
+
+    private void PlotCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        resizeDebounceTimer.Stop();
+        resizeDebounceTimer.Start();
+    }
+
+    private void RebuildPresetList(int selectIndex = -1, string? selectName = null)
+    {
+        allPresets.Clear();
+        allPresets.AddRange(StudioPresets.All);
+        allPresets.AddRange(userPresets);
+
+        bool prevInit = isInitializing;
+        isInitializing = true;
+        CmbPreset.ItemsSource = null;
+        CmbPreset.ItemsSource = allPresets;
+        if (!string.IsNullOrEmpty(selectName))
+        {
+            int idx = allPresets.FindIndex(p => string.Equals(p.Name, selectName, StringComparison.OrdinalIgnoreCase));
+            CmbPreset.SelectedIndex = idx >= 0 ? idx : 0;
+        }
+        else if (selectIndex >= 0 && selectIndex < allPresets.Count)
+        {
+            CmbPreset.SelectedIndex = selectIndex;
+        }
+        else if (allPresets.Count > 0)
+        {
+            CmbPreset.SelectedIndex = 0;
+        }
+
+        isInitializing = prevInit;
+        UpdateDeleteUserPresetButton();
+    }
+
+    private void UpdateDeleteUserPresetButton()
+    {
+        BtnDeleteUserPreset.IsEnabled = CmbPreset.SelectedItem is StudioPreset p &&
+            string.Equals(p.Category, "User", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void BtnSaveUserPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var s = GatherSettings();
+        string defaultName = $"{TubeAudioEngine.GetVoiceDisplayName(s.Voice).Split(' ')[0]} Custom #{userPresets.Count + 1}";
+        string? name = PromptPresetName(defaultName);
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        name = name.Trim();
+        var preset = new StudioPreset(
+            Category: "User",
+            Name: name,
+            Description: $"Custom {TubeAudioEngine.GetVoiceDisplayName(s.Voice)} · Variac {s.VariacPercent:F0}% · Gain {s.GainPercent:F0}%",
+            Voice: s.Voice,
+            InputKind: s.InputKind == InputSignalKind.CustomWavFile ? InputSignalKind.RockProgression : s.InputKind,
+            DriveMv: s.DriveMv,
+            GainPercent: s.GainPercent,
+            BassPercent: s.BassPercent,
+            MidPercent: s.MidPercent,
+            TreblePercent: s.TreblePercent,
+            CathodeBypassEnabled: s.CathodeBypassEnabled,
+            CabVoicing: s.EffectiveCabVoicing,
+            VariacPercent: s.VariacPercent,
+            PresencePercent: s.PresencePercent,
+            BrightCapEnabled: s.BrightCapEnabled,
+            ReverbMixPercent: s.ReverbMixPercent);
+
+        userPresets.RemoveAll(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        userPresets.Add(preset);
+        try
+        {
+            UserPresetStore.Save(userPresets);
+            RebuildPresetList(selectName: name);
+            TxtStatus.Text = $"Saved custom user preset '[User] {name}'!";
+        }
+        catch (Exception ex)
+        {
+            TxtStatus.Text = "Could not save preset: " + ex.Message;
+        }
+    }
+
+    private void BtnDeleteUserPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (CmbPreset.SelectedItem is not StudioPreset p ||
+            !string.Equals(p.Category, "User", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        userPresets.RemoveAll(u => string.Equals(u.Name, p.Name, StringComparison.OrdinalIgnoreCase));
+        try { UserPresetStore.Save(userPresets); } catch { }
+        RebuildPresetList(selectIndex: 4);
+        TxtStatus.Text = $"Deleted user preset '{p.Name}'.";
+    }
+
+    private string? PromptPresetName(string initialName)
+    {
+        var dlg = new Window
+        {
+            Title = "Save User Tube Rig Preset",
+            Width = 380,
+            Height = 148,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
+            Background = (Brush)FindResource("BgPanel"),
+            Owner = this,
+        };
+        var panel = new StackPanel { Margin = new Thickness(14) };
+        panel.Children.Add(new TextBlock { Text = "Preset name:", Foreground = (Brush)FindResource("InkPrimary"), Margin = new Thickness(0, 0, 0, 6) });
+        var tb = new TextBox
+        {
+            Text = initialName,
+            Height = 28,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Background = new SolidColorBrush(Color.FromRgb(20, 27, 35)),
+            Foreground = (Brush)FindResource("InkPrimary"),
+            BorderBrush = (Brush)FindResource("BorderSubtle"),
+            Padding = new Thickness(6, 0, 6, 0),
+        };
+        tb.SelectAll();
+        panel.Children.Add(tb);
+
+        var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        var ok = new Button { Content = "Save", Width = 78, IsDefault = true, Style = (Style)FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Width = 78, IsCancel = true, Style = (Style)FindResource("StudioButton") };
+        ok.Click += (_, _) => { dlg.DialogResult = true; dlg.Close(); };
+        btns.Children.Add(ok);
+        btns.Children.Add(cancel);
+        panel.Children.Add(btns);
+        dlg.Content = panel;
+        dlg.Loaded += (_, _) => tb.Focus();
+
+        return dlg.ShowDialog() == true ? tb.Text : null;
+    }
 
     private async void CmbPreset_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        UpdateDeleteUserPresetButton();
         if (isInitializing || CmbPreset.SelectedItem is not StudioPreset preset) return;
         ApplyPresetObject(preset, triggerRun: !liveEngine.IsRunning);
         if (!liveEngine.IsRunning)
@@ -1175,14 +1792,14 @@ public partial class MainWindow : Window
     private async void BtnPrevPreset_Click(object sender, RoutedEventArgs e)
     {
         int idx = CmbPreset.SelectedIndex;
-        CmbPreset.SelectedIndex = idx <= 0 ? StudioPresets.All.Length - 1 : idx - 1;
+        CmbPreset.SelectedIndex = idx <= 0 ? allPresets.Count - 1 : idx - 1;
         await Task.CompletedTask;
     }
 
     private async void BtnNextPreset_Click(object sender, RoutedEventArgs e)
     {
         int idx = CmbPreset.SelectedIndex;
-        CmbPreset.SelectedIndex = (idx + 1) % StudioPresets.All.Length;
+        CmbPreset.SelectedIndex = (idx + 1) % Math.Max(1, allPresets.Count);
         await Task.CompletedTask;
     }
 
@@ -1192,7 +1809,7 @@ public partial class MainWindow : Window
         int next = cur;
         for (int tries = 0; tries < 8 && next == cur; tries++)
         {
-            next = presetRng.Next(StudioPresets.All.Length);
+            next = presetRng.Next(Math.Max(1, allPresets.Count));
         }
 
         CmbPreset.SelectedIndex = next;
@@ -1202,12 +1819,12 @@ public partial class MainWindow : Window
     {
         if (sender is Button btn && btn.Tag is string name)
         {
-            int idx = Array.FindIndex(StudioPresets.All, p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+            int idx = allPresets.FindIndex(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
             if (idx >= 0)
             {
                 if (CmbPreset.SelectedIndex == idx)
                 {
-                    ApplyPresetObject(StudioPresets.All[idx], triggerRun: false);
+                    ApplyPresetObject(allPresets[idx], triggerRun: false);
                     if (!liveEngine.IsRunning) _ = RunSimulationAsync();
                 }
                 else
@@ -1221,6 +1838,7 @@ public partial class MainWindow : Window
     private void BtnSaveSnapA_Click(object sender, RoutedEventArgs e)
     {
         snapshotA = GatherSettings();
+        if (currentResult != null && currentResult.Settings.Voice == snapshotA.Voice) snapshotAResult = currentResult;
         activeSnapshotIsB = false;
         UpdateSnapshotButtons();
         TxtStatus.Text = $"Saved Snapshot A: {TubeAudioEngine.GetVoiceDisplayName(snapshotA.Voice)} (Variac {snapshotA.VariacPercent:F0}%, Gain {snapshotA.GainPercent:F0}%).";
@@ -1229,6 +1847,7 @@ public partial class MainWindow : Window
     private void BtnSaveSnapB_Click(object sender, RoutedEventArgs e)
     {
         snapshotB = GatherSettings();
+        if (currentResult != null && currentResult.Settings.Voice == snapshotB.Voice) snapshotBResult = currentResult;
         activeSnapshotIsB = true;
         UpdateSnapshotButtons();
         TxtStatus.Text = $"Saved Snapshot B: {TubeAudioEngine.GetVoiceDisplayName(snapshotB.Voice)} (Variac {snapshotB.VariacPercent:F0}%, Gain {snapshotB.GainPercent:F0}%).";
@@ -1276,19 +1895,34 @@ public partial class MainWindow : Window
 
     private void ApplyPresetObject(StudioPreset p, bool triggerRun)
     {
-        ApplySettingsToUi(BuildSettingsFromPreset(p));
+        ApplySettingsToUi(BuildSettingsFromPreset(p), honorInputLock: true);
         TxtStatus.Text = $"Loaded preset '{p.Name}': {p.Description}";
         _ = triggerRun;
     }
 
-    private void ApplySettingsToUi(StudioSettings s)
+    private void ApplySettingsToUi(StudioSettings s, bool honorInputLock = false)
     {
+        var prevInput = (CmbInput.SelectedItem as ComboItem<InputSignalKind>)?.Value;
+        bool keepInput = honorInputLock && ChkLockInput.IsChecked == true;
         isInitializing = true;
         CmbVoice.SelectedItem = CmbVoice.Items.Cast<ComboItem<TubeVoiceKind>>().First(x => x.Value == s.Voice);
-        if (!liveEngine.IsRunning && s.InputKind != InputSignalKind.CustomWavFile)
+        if (!liveEngine.IsRunning && !keepInput)
         {
-            CmbInput.SelectedItem = CmbInput.Items.Cast<ComboItem<InputSignalKind>>().First(x => x.Value == s.InputKind);
-            PanelCustomWav.Visibility = Visibility.Collapsed;
+            if (s.InputKind == InputSignalKind.CustomWavFile && !string.IsNullOrWhiteSpace(s.CustomWavPath) && File.Exists(s.CustomWavPath))
+            {
+                CmbInput.SelectedItem = CmbInput.Items.Cast<ComboItem<InputSignalKind>>().First(x => x.Value == InputSignalKind.CustomWavFile);
+                PanelCustomWav.Visibility = Visibility.Visible;
+                SelectCustomAudioFile(s.CustomWavPath);
+            }
+            else if (s.InputKind != InputSignalKind.CustomWavFile)
+            {
+                CmbInput.SelectedItem = CmbInput.Items.Cast<ComboItem<InputSignalKind>>().First(x => x.Value == s.InputKind);
+                PanelCustomWav.Visibility = Visibility.Collapsed;
+                if (prevInput == InputSignalKind.CustomWavFile)
+                {
+                    ResetDurationItems(null);
+                }
+            }
         }
 
         CmbCabVoicing.SelectedItem = CmbCabVoicing.Items.Cast<ComboItem<SpeakerCabVoicing>>().First(x => x.Value == s.EffectiveCabVoicing);
@@ -1307,18 +1941,29 @@ public partial class MainWindow : Window
         UpdateKnobLabels();
         UpdateControlStateForVoice();
         liveEngine.Processor.ReverbMixPercent = (float)SlReverb.Value;
+        circuitNeedsIdleDraw = true;
         if (TabCircuit.IsSelected) DrawCircuit();
+        ScheduleNetlistPreview();
         ScheduleLiveResolve();
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         circuitAnimTimer.Stop();
+        resizeDebounceTimer.Stop();
+        netlistPreviewTimer.Stop();
         liveUiTimer.Stop();
         liveResolveDebounce.Stop();
-        liveEngine.Stop();
+        Interlocked.Increment(ref liveSolveVersion);
+        liveEngine.Dispose();
         StopPlayback();
-        simCts?.Cancel();
+        if (simCts != null)
+        {
+            try { simCts.Cancel(); } catch { }
+            simCts.Dispose();
+            simCts = null;
+        }
+
         try
         {
             if (Directory.Exists(sessionTempDir))
@@ -1342,6 +1987,13 @@ public partial class MainWindow : Window
     {
         CmbLiveInput.ItemsSource = new[] { StudioTrackChoice };
         CmbLiveInput.SelectedIndex = 0;
+        CmbLiveInputChannel.ItemsSource = new[]
+        {
+            new ComboItem<LiveCaptureChannelMode>(LiveCaptureChannelMode.MonoSum, "Mono Sum (All Ch)"),
+            new ComboItem<LiveCaptureChannelMode>(LiveCaptureChannelMode.LeftChannel1, "Left · Ch 1 (Guitar DI)"),
+            new ComboItem<LiveCaptureChannelMode>(LiveCaptureChannelMode.RightChannel2, "Right · Ch 2"),
+        };
+        CmbLiveInputChannel.SelectedIndex = 0;
         CmbLiveOutput.ItemsSource = new[] { new ComboItem<string?>(null, "🔊 Default Output Device") };
         CmbLiveOutput.SelectedIndex = 0;
 
@@ -1516,14 +2168,63 @@ public partial class MainWindow : Window
         if (!isInitializing) ApplyLiveGains();
     }
 
+    private void CmbLiveInputChannel_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (isInitializing || CmbLiveInputChannel.SelectedItem is not ComboItem<LiveCaptureChannelMode> item) return;
+        liveEngine.CaptureChannelMode = item.Value;
+    }
+
     private void ApplyLiveGains()
     {
         LblLiveTrim.Text = $"{SlLiveTrim.Value:+0.0;-0.0;0.0} dB";
         LblLiveOut.Text = SlLiveOut.Value <= -59.5 ? "Muted" : $"{SlLiveOut.Value:+0.0;-0.0;0.0} dB";
+        LblLiveGate.Text = SlLiveGate.Value <= -79.5 ? "Off" : $"{SlLiveGate.Value:F0} dBFS";
+        LblLiveMix.Text = $"{SlLiveMix.Value:F0}% Wet";
         liveEngine.Processor.InputGainDb = (float)SlLiveTrim.Value;
         liveEngine.Processor.OutputGainDb = (float)SlLiveOut.Value;
+        liveEngine.Processor.NoiseGateThresholdDb = (float)SlLiveGate.Value;
+        liveEngine.Processor.DryWetMixPercent = (float)SlLiveMix.Value;
         liveEngine.Processor.Bypass = ChkLiveBypass.IsChecked == true;
         liveEngine.Processor.ReverbMixPercent = (float)SlReverb.Value;
+    }
+
+    private void BtnLiveRecord_Click(object sender, RoutedEventArgs e)
+    {
+        if (!liveEngine.IsRunning) return;
+        if (liveEngine.IsRecording)
+        {
+            string? saved = liveEngine.StopRecording();
+            BtnLiveRecord.Content = "⏺ Rec";
+            BtnLiveRecord.Style = (Style)FindResource("StudioButton");
+            if (!string.IsNullOrEmpty(saved))
+            {
+                TxtStatus.Text = "Saved live stereo recording (L=Dry DI, R=Tube Amp) to " + saved;
+            }
+
+            return;
+        }
+
+        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var dlg = new SaveFileDialog
+        {
+            Title = "Record Live Stereo WAV (Left = Dry Input, Right = Tube Output)",
+            FileName = $"tube-live-{stamp}.wav",
+            Filter = "Stereo 16-bit WAV (L=Dry, R=Tube) (*.wav)|*.wav",
+        };
+        if (dlg.ShowDialog(this) == true)
+        {
+            try
+            {
+                liveEngine.StartRecording(dlg.FileName);
+                BtnLiveRecord.Content = "■ 00:00";
+                BtnLiveRecord.Style = (Style)FindResource("PrimaryButton");
+                TxtStatus.Text = "Recording live stereo session to " + dlg.FileName + "…";
+            }
+            catch (Exception ex)
+            {
+                TxtStatus.Text = "Live record failed: " + ex.Message;
+            }
+        }
     }
 
     private async void BtnLiveRefresh_Click(object sender, RoutedEventArgs e) => await RefreshLiveDevicesAsync();
@@ -1541,12 +2242,29 @@ public partial class MainWindow : Window
         string? outputId = (CmbLiveOutput.SelectedItem as ComboItem<string?>)?.Value;
         int bufferMs = (CmbLiveBuffer.SelectedItem as ComboItem<int>)?.Value ?? 10;
 
-        if (input.Kind == LiveInputKind.Loopback && input.DeviceId == (outputId ?? liveDefaultRenderId))
+        if (input.Kind == LiveInputKind.Loopback)
         {
-            MessageBox.Show(this,
-                "Loopback re-amping captures everything played on the selected device.\n\nPick a DIFFERENT output device (for example your headphones), otherwise the processed audio feeds back into itself.",
-                "Feedback Loop Protection", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            // Refresh default render endpoint synchronously off-UI if unknown so feedback guard cannot be bypassed
+            string? resolvedDefault = liveDefaultRenderId;
+            if (string.IsNullOrEmpty(outputId) && string.IsNullOrEmpty(resolvedDefault))
+            {
+                try
+                {
+                    var eps = await Task.Run(WasapiRealtimeEngine.EnumerateEndpoints);
+                    resolvedDefault = eps.FirstOrDefault(ep => ep.IsRender && ep.IsDefault)?.Id;
+                    liveDefaultRenderId = resolvedDefault;
+                }
+                catch { }
+            }
+
+            string? effectiveOut = outputId ?? resolvedDefault;
+            if (string.IsNullOrEmpty(effectiveOut) || string.Equals(input.DeviceId, effectiveOut, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this,
+                    "Loopback re-amping captures everything played on the selected device.\n\nPick a DIFFERENT explicit output device (for example your headphones), otherwise the processed audio feeds back into itself.",
+                    "Feedback Loop Protection", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         liveStarting = true;
@@ -1558,21 +2276,39 @@ public partial class MainWindow : Window
             int trackRate = 0;
             if (input.Kind == LiveInputKind.StudioTrack)
             {
-                string? dryPath = currentResult?.DryWavPath;
-                if (dryPath == null || !File.Exists(dryPath))
+                var curSettings = GatherSettings();
+                if (curSettings.InputKind == InputSignalKind.CustomWavFile &&
+                    !string.IsNullOrWhiteSpace(curSettings.CustomWavPath) &&
+                    File.Exists(curSettings.CustomWavPath) &&
+                    !string.Equals(currentResult?.Settings.CustomWavPath, curSettings.CustomWavPath, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new InvalidOperationException("Render a track first with ⚡ Simulate & Render Music, or pick a microphone / loopback input.");
+                    int targetSr = 48000;
+                    int maxFrames = (int)(Math.Clamp(curSettings.DurationSeconds, 1.0, TubeAudioEngine.MaxDurationSeconds) * targetSr);
+                    (track, _) = await Task.Run(() => MediaFoundationAudioDecoder.DecodeToMonoFloat(curSettings.CustomWavPath, targetSr, maxFrames));
+                    trackRate = targetSr;
                 }
+                else
+                {
+                    string? dryPath = currentResult?.DryWavPath;
+                    if (dryPath == null || !File.Exists(dryPath))
+                    {
+                        throw new InvalidOperationException("Render a track first with ⚡ Simulate & Render Music, or pick a microphone / loopback input.");
+                    }
 
-                (track, trackRate) = await Task.Run(() => TubeAudioEngine.ReadWavAsMonoFloat(dryPath));
+                    (track, trackRate) = await Task.Run(() => TubeAudioEngine.ReadWavAsMonoFloat(dryPath));
+                }
             }
 
             StopPlayback();
             liveEngine.Processor.ResetForNewStream(SelectedLiveOversampling);
             ApplyLiveGains();
             await liveEngine.StartAsync(new LiveEngineOptions(input, outputId, bufferMs, track, trackRate));
+            CmbLiveInput.IsEnabled = false;
+            CmbLiveOutput.IsEnabled = false;
+            CmbLiveBuffer.IsEnabled = false;
+            BtnLiveRecord.IsEnabled = true;
             liveUiTimer.Start();
-            BtnLiveStart.Content = "■ Stop Live Engine";
+            BtnLiveStart.Content = "■ Stop Live";
             TxtStatus.Text = $"Live: {liveEngine.InputLabel} → {liveEngine.OutputLabel} @ {liveEngine.SampleRate / 1000.0:F1} kHz — solving SPICE model…";
             await RunLiveResolveAsync();
         }
@@ -1580,6 +2316,9 @@ public partial class MainWindow : Window
         {
             liveEngine.Stop();
             liveUiTimer.Stop();
+            CmbLiveInput.IsEnabled = true;
+            CmbLiveOutput.IsEnabled = true;
+            CmbLiveBuffer.IsEnabled = true;
             TxtStatus.Text = "Live engine error: " + ex.Message;
             MessageBox.Show(this, ex.Message, "WASAPI Live Engine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -1589,7 +2328,8 @@ public partial class MainWindow : Window
             BtnLiveStart.IsEnabled = true;
             if (!liveEngine.IsRunning)
             {
-                BtnLiveStart.Content = "▶ Start Live Engine";
+                BtnLiveStart.Content = "▶ Start Live";
+                BtnLiveRecord.IsEnabled = false;
             }
         }
     }
@@ -1600,11 +2340,25 @@ public partial class MainWindow : Window
         liveResolveDebounce.Stop();
         liveEngine.Stop();
         liveUiTimer.Stop();
+        CmbLiveInput.IsEnabled = true;
+        CmbLiveOutput.IsEnabled = true;
+        CmbLiveBuffer.IsEnabled = true;
+        BtnLiveRecord.IsEnabled = false;
+        BtnLiveRecord.Content = "⏺ Rec";
+        BtnLiveRecord.Style = (Style)FindResource("StudioButton");
         liveInLevel = liveOutLevel = liveInHold = liveOutHold = 0;
-        BtnLiveStart.Content = "▶ Start Live Engine";
+        BtnLiveStart.Content = "▶ Start Live";
+        TxtTunerNote.Text = "—";
+        TxtTunerDetail.Text = "Play a single note";
+        CvLiveTuner.Children.Clear();
         TxtLiveEngine.Text = "Stopped";
+        TxtLiveEngineSub.Text = "WASAPI shared mode (idle)";
         TxtLiveCpu.Text = "—";
+        TxtLiveCpuSub.Text = "Xruns: 0 under · 0 over";
         TxtLiveLatency.Text = "—";
+        TxtLiveLatencySub.Text = "Engine period + buffer";
+        TxtLiveModel.Text = "—";
+        TxtLiveModelSub.Text = "Re-solves on every knob turn";
         DrawLiveMeters(0, 0);
         CvLiveScope.Children.Clear();
         if (message != null) TxtStatus.Text = message;
@@ -1663,6 +2417,7 @@ public partial class MainWindow : Window
                 TxtLiveModel.Text = $"{session.TubeLabel} ({session.ShortTag})";
                 TxtLiveModel.ToolTip = $"{session.VoiceName} — {session.ModeSummary}";
                 TxtLiveModelSub.Text = $"{session.ModeSummary} · Init {session.CompileMilliseconds} ms · {session.PlateVolts:F0} V · {session.PlateWatts:F2} W ({pct:F0}% SOA)";
+                UpdateLiveKpiBias(session.TubeLabel, session.PlateVolts, session.PlateCurrentMa, session.PlateWatts, session.PlateMaxWatts);
                 TxtStatus.Text = $"Live {session.ModeSummary}: {session.VoiceName} active!";
             }
             else
@@ -1675,6 +2430,7 @@ public partial class MainWindow : Window
                 TxtLiveModel.Text = profile.TubeLabel;
                 TxtLiveModel.ToolTip = profile.VoiceName;
                 TxtLiveModelSub.Text = $"Solve {profile.SolveMilliseconds} ms · #{liveSolveCount} · {profile.PlateVolts:F0} V · {profile.PlateWatts:F2} W ({pct:F0}% SOA)";
+                UpdateLiveKpiBias(profile.TubeLabel, profile.PlateVolts, profile.PlateCurrentMa, profile.PlateWatts, profile.PlateMaxWatts);
                 TxtStatus.Text = $"Live: {profile.VoiceName} re-solved by SpiceSharpParser in {profile.SolveMilliseconds} ms and crossfaded in.";
             }
         }
@@ -1702,8 +2458,28 @@ public partial class MainWindow : Window
         liveOutLevel = Math.Max(pout, liveOutLevel * 0.86);
         liveInHold = Math.Max(pin, liveInHold * 0.985);
         liveOutHold = Math.Max(pout, liveOutHold * 0.985);
-        DrawLiveMeters(liveInLevel, liveOutLevel);
-        if (TabLive.IsSelected) DrawLiveScope();
+        if (TabLive.IsSelected)
+        {
+            DrawLiveMeters(liveInLevel, liveOutLevel);
+            DrawLiveScope();
+            if (++tunerTickDivider >= 3)
+            {
+                tunerTickDivider = 0;
+                UpdateLiveTuner();
+            }
+        }
+
+        if (liveEngine.IsRecording)
+        {
+            BtnLiveRecord.Content = $"■ {FormatShortTime(liveEngine.RecordedSeconds)}";
+        }
+
+        if (SlLiveGate.Value > -79.5)
+        {
+            LblLiveGate.Text = liveEngine.Processor.IsGateClosed
+                ? $"{SlLiveGate.Value:F0} dB (CLOSED)"
+                : $"{SlLiveGate.Value:F0} dB (OPEN)";
+        }
 
         int sr = Math.Max(1, liveEngine.SampleRate);
         TxtLiveEngine.Text = $"{sr / 1000.0:F1} kHz · {liveEngine.RenderPeriodFrames * 1000.0 / sr:F2} ms";
@@ -1728,6 +2504,11 @@ public partial class MainWindow : Window
             if (tranSess.FallbackSteps > 0)
             {
                 extra += $" · {tranSess.FallbackSteps} recov";
+            }
+
+            if (tranSess.NeedsRecovery)
+            {
+                _ = RunLiveResolveAsync();
             }
         }
 
@@ -1799,7 +2580,9 @@ public partial class MainWindow : Window
         if (w < 60 || h < 40) return;
 
         int sr = Math.Max(8000, liveEngine.SampleRate);
-        int view = Math.Min(1024, (int)(sr * 0.021));
+        int view = Math.Clamp((int)(sr * 0.021), 128, liveScopeIn.Length / 2);
+        double actualMs = view * 1000.0 / sr;
+        LblLiveScopeHeader.Text = $"LIVE SCOPE (≈{actualMs:F1} ms · Dashed Slate = Input after trim · Amber = Tube Output)";
         liveEngine.Processor.CopyScope(liveScopeIn, liveScopeOut, view * 2);
 
         // Rising zero-crossing trigger on the output keeps periodic waveforms steady.
@@ -1849,6 +2632,61 @@ public partial class MainWindow : Window
             StrokeThickness = 2.0,
             StrokeLineJoin = PenLineJoin.Round,
         });
+    }
+
+    private void UpdateLiveKpiBias(string tubeLabel, double vp, double iaMa, double watts, double maxW)
+    {
+        double pct = maxW > 0 ? watts / maxW * 100.0 : 0;
+        KpiSoa.Text = $"{watts:F2} W ({pct:F0}%)";
+        KpiBias.Text = $"{tubeLabel}: {vp:F0} V · {iaMa:F1} mA";
+        KpiSoa.Foreground = (Brush)FindResource(pct > 100.0 ? "AccentDanger" : pct > 75.0 ? "AccentAmber" : "AccentSafe");
+    }
+
+    private void UpdateLiveTuner()
+    {
+        int sr = Math.Max(8000, liveEngine.SampleRate);
+        int count = Math.Min(2048, liveScopeIn.Length);
+        liveEngine.Processor.CopyScope(liveScopeIn, liveScopeOut, count);
+        var reading = LiveTuner.Detect(liveScopeIn.AsSpan(0, count), sr);
+
+        CvLiveTuner.Children.Clear();
+        double w = CvLiveTuner.ActualWidth;
+        double h = CvLiveTuner.ActualHeight;
+        if (w < 40 || h < 10) return;
+
+        double mid = w / 2.0;
+        var track = new Rectangle
+        {
+            Width = w,
+            Height = 6,
+            RadiusX = 3,
+            RadiusY = 3,
+            Fill = new SolidColorBrush(Color.FromRgb(32, 42, 54)),
+        };
+        Canvas.SetTop(track, (h - 6) / 2.0);
+        CvLiveTuner.Children.Add(track);
+        CvLiveTuner.Children.Add(new Line { X1 = mid, X2 = mid, Y1 = 2, Y2 = h - 2, Stroke = (Brush)FindResource("AccentSafe"), StrokeThickness = 1.6 });
+
+        if (!reading.HasPitch)
+        {
+            TxtTunerNote.Text = "—";
+            TxtTunerNote.Foreground = (Brush)FindResource("InkMuted");
+            TxtTunerDetail.Text = "Play a single note";
+            return;
+        }
+
+        bool inTune = Math.Abs(reading.CentsOffset) <= 4.0;
+        Brush col = (Brush)FindResource(inTune ? "AccentSafe" : "AccentAmber");
+        TxtTunerNote.Text = reading.NoteName;
+        TxtTunerNote.Foreground = col;
+        TxtTunerDetail.Text = $"{reading.FrequencyHz:F1} Hz ({reading.CentsOffset:+0;-0;0}¢)";
+
+        double frac = Math.Clamp(reading.CentsOffset / 50.0, -1.0, 1.0);
+        double nx = mid + (frac * (w * 0.46));
+        var dot = new Ellipse { Width = 10, Height = 10, Fill = col };
+        Canvas.SetLeft(dot, nx - 5);
+        Canvas.SetTop(dot, (h - 10) / 2.0);
+        CvLiveTuner.Children.Add(dot);
     }
 
     private sealed record ComboItem<T>(T Value, string Label)

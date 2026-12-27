@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -24,6 +25,8 @@ public static class CircuitVisualizer
     private static readonly Brush InkMuted = Freeze(new SolidColorBrush(Color.FromRgb(142, 164, 184)));
     private static readonly Brush NodeBg = Freeze(new SolidColorBrush(Color.FromRgb(20, 29, 40)));
     private static readonly Brush TubeGlassBg = Freeze(new SolidColorBrush(Color.FromArgb(40, 180, 215, 245)));
+    private static readonly Brush VuSegOffBrush = Freeze(new SolidColorBrush(Color.FromRgb(32, 42, 54)));
+    private static readonly FontFamily ConsolasFont = new("Consolas");
 
     private static T Freeze<T>(T f) where T : Freezable
     {
@@ -67,10 +70,13 @@ public static class CircuitVisualizer
         };
         canvas.Children.Add(root);
 
+        // Only attach simulation telemetry if it matches the currently displayed voice!
+        StudioSimulationResult? matchingResult = result != null && result.Settings.Voice == settings.Voice ? result : null;
+
         double dLvl = Math.Clamp(dryLevel, 0.0, 1.0);
         double tLvl = Math.Clamp(tubeLevel, 0.0, 1.0);
-        double soaRatio = (result != null && result.PlateMaxWatts > 0)
-            ? result.PlateWatts / result.PlateMaxWatts
+        double soaRatio = (matchingResult != null && matchingResult.PlateMaxWatts > 0)
+            ? matchingResult.PlateWatts / matchingResult.PlateMaxWatts
             : 0.25;
 
         // Subtle blueprint grid background
@@ -80,72 +86,72 @@ public static class CircuitVisualizer
         switch (settings.Voice)
         {
             case TubeVoiceKind.Ecc83GuitarCrunch:
-                DrawGuitarCrunch(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawGuitarCrunch(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.TweedChamp6V6:
-                DrawTweedChamp6V6(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawTweedChamp6V6(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.VoxAc30El84Chime:
-                DrawVoxAc30El84Chime(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawVoxAc30El84Chime(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Blackface6L6Clean:
-                DrawBlackface6L6Clean(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawBlackface6L6Clean(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.HighGainSloMetal:
-                DrawHighGainSloMetal(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawHighGainSloMetal(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.TweedBassman5F6A:
-                DrawTweedBassman5F6A(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawTweedBassman5F6A(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.BritishJtm45El34:
-                DrawBritishJtm45El34(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawBritishJtm45El34(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.DumbleOverdriveSpecial:
-                DrawDumbleOverdriveSpecial(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawDumbleOverdriveSpecial(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.StarvedPlateTubeFuzz:
-                DrawStarvedPlateTubeFuzz(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawStarvedPlateTubeFuzz(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.AmpegSvtBassTube:
-                DrawAmpegSvtBassTube(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawAmpegSvtBassTube(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Ecc83CleanPreamp:
-                DrawCleanEcc83(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawCleanEcc83(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Ecc82StudioConsole:
-                DrawEcc82StudioConsole(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawEcc82StudioConsole(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.PultecTubeProgramEq:
-                DrawPultecTubeProgramEq(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawPultecTubeProgramEq(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Octal6Sn7MicPreamp:
-                DrawOctal6Sn7MicPreamp(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawOctal6Sn7MicPreamp(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Ecc88SrppHeadphone:
-                DrawEcc88SrppHeadphone(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawEcc88SrppHeadphone(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Triode300BSet:
-                Draw300BSet(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                Draw300BSet(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.TriodeEl84SingleEndedHifi:
-                DrawTriodeEl84SingleEndedHifi(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawTriodeEl84SingleEndedHifi(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.PentodeEl34PushPull:
-                DrawEl34PushPull(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawEl34PushPull(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Kt88UltralinearHifi:
-                DrawKt88UltralinearHifi(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawKt88UltralinearHifi(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
             case TubeVoiceKind.Ecc83RiaaPhono:
-                DrawRiaaPhono(root, settings, result, dLvl, tLvl, soaRatio, animPhase, isPlaying);
+                DrawRiaaPhono(root, settings, matchingResult, dLvl, tLvl, soaRatio, animPhase, isPlaying);
                 break;
         }
 
-        // Compact live modifier badge (Variac, Bright, Presence, Cab Voicing, Reverb) along bottom-left!
+        // Compact live modifier badge (Variac, Bright, Presence, Cab Voicing, Reverb) placed clear of GND symbol!
         string modText = $"Variac {settings.VariacPercent:F0}% · Pres {settings.PresencePercent:F0}% · {TubeAudioEngine.GetCabVoicingShortTag(settings.EffectiveCabVoicing)}" +
             (settings.BrightCapEnabled ? " · BRT" : string.Empty) +
             (settings.ReverbMixPercent > 0.5 ? $" · Rev {settings.ReverbMixPercent:F0}%" : string.Empty);
-        DrawBadge(g: root, cx: 235, cy: 406, text: modText, accent: settings.VariacPercent < 95 ? AmberBrush : TealBrush);
+        DrawBadge(g: root, cx: 295, cy: 406, text: modText, accent: settings.VariacPercent < 95 ? AmberBrush : TealBrush);
 
         // Input & Output live audio VU meters pinned cleanly to left & right ports!
         DrawVuMeter(root, 18, 282, "IN (DRY)", dLvl, TealBrush);
@@ -159,10 +165,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "ECC83 Guitar Overdrive + 12BH7A Cathode Follower + FMV Passive Tone Stack", "+280 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{280.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "ECC83 Guitar Overdrive + 12BH7A Cathode Follower + FMV Passive Tone Stack", bPlus);
 
         double yB = 64, yGnd = 376, ySig = 205;
-        DrawRail(g, 195, 860, yB, "+280 V B+");
+        DrawRail(g, 195, 860, yB, bPlus);
         DrawGroundRail(g, 52, 875, yGnd);
 
         // Input -> RS -> RG1 -> X1
@@ -244,11 +252,12 @@ public static class CircuitVisualizer
         DrawResistorV(g, 766, 183, 224, "RT2", $"{rt2K:F0}k", AmberBrush, labelLeft: true);
         DrawJunction(g, 766, 183);
 
-        // Live 4.5 kHz Guitar Speaker Cab Filter -> Output
-        Brush cabBrush = s.CabFilterEnabled ? TealBrush : DimBrush;
-        DrawResistorH(g, 766, 836, 183, "RCAB", "10k", cabBrush);
+        // Live Speaker Cab Voicing Filter -> Output
+        bool cabOn = s.EffectiveCabVoicing != SpeakerCabVoicing.BypassFlat;
+        Brush cabBrush = cabOn ? TealBrush : DimBrush;
+        DrawResistorH(g, 766, 836, 183, "CAB", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), cabBrush);
         DrawJunction(g, 846, 183);
-        DrawCapV(g, 846, 183, yGnd, "CCAB", s.CabFilterEnabled ? "3.3n" : "OFF", cabBrush, dashed: !s.CabFilterEnabled, labelLeft: true);
+        DrawCapV(g, 846, 183, yGnd, "CCAB", cabOn ? "ON" : "OFF", cabBrush, dashed: !cabOn, labelLeft: true);
         DrawWire(g, 836, 183, 892, 183, WireBrush);
         DrawOutputPort(g, 896, 183, "CAB OUT");
 
@@ -278,10 +287,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "Self-Biased ECC83 Clean Studio Preamp — Toggle CK to Hear Local Negative Feedback!", "+250 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{250.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "Self-Biased ECC83 Clean Studio Preamp — Toggle CK to Hear Local Negative Feedback!", bPlus);
 
         double yB = 72, yGnd = 368, ySig = 220;
-        DrawRail(g, 430, 740, yB, "+250 V B+");
+        DrawRail(g, 430, 740, yB, bPlus);
         DrawGroundRail(g, 110, 780, yGnd);
 
         double gainA = Math.Clamp(s.GainPercent / 100.0, 0.10, 1.0);
@@ -330,10 +341,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "Single-Ended 300B Direct-Heated Triode (SET) Class A — Zero-Feedback Warm H2 Glow", "+365 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{365.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "Single-Ended 300B Direct-Heated Triode (SET) Class A — Zero-Feedback Warm H2 Glow", bPlus);
 
         double yB = 72, yGnd = 368, ySig = 225;
-        DrawRail(g, 460, 740, yB, "+365 V B+");
+        DrawRail(g, 460, 740, yB, bPlus);
         DrawGroundRail(g, 110, 785, yGnd);
 
         double drvGain = 180.0 * Math.Clamp(s.GainPercent / 100.0, 0.15, 1.0);
@@ -381,10 +394,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "Matched Pair EL34 Push-Pull Output Stage — Opposite Phases Cancel Even Harmonics (H2, H4)!", "+360 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{360.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "Matched Pair EL34 Push-Pull Output Stage — Opposite Phases Cancel Even Harmonics (H2, H4)!", bPlus);
 
         double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
-        DrawRail(g, 420, 740, yB, "+360 V B+");
+        DrawRail(g, 420, 740, yB, bPlus);
         DrawGroundRail(g, 90, 815, yGnd);
 
         // Input -> Phase Splitter (+ and -)
@@ -412,7 +427,7 @@ public static class CircuitVisualizer
         DrawWire(g, 496, yTop - 6, 526, yTop - 6, SafeBrush);
         DrawWire(g, 496, yBot - 6, 526, yBot - 6, SafeBrush);
         DrawWire(g, 526, yTop - 6, 526, yBot - 6, SafeBrush);
-        DrawBadge(g, 526, 220, "G2 +265 V", SafeBrush);
+        DrawBadge(g, 526, 220, $"G2 +{265.0 * vScale:F0} V", SafeBrush);
 
         // Shared Cathode bias RKOUT / CKOUT
         DrawWire(g, 462, yTop + 34, 412, yTop + 34, WireBrush);
@@ -464,10 +479,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "Dual-ECC83 Passive RIAA Vinyl Phono Preamp — 3180 / 318 / 75 µs (±0.19 dB Accuracy!)", "+270 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{270.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "Dual-ECC83 Passive RIAA Vinyl Phono Preamp — 3180 / 318 / 75 µs (±0.19 dB Accuracy!)", bPlus);
 
         double yB = 68, yGnd = 374, ySig = 212;
-        DrawRail(g, 235, 760, yB, "+270 V B+");
+        DrawRail(g, 235, 760, yB, bPlus);
         DrawGroundRail(g, 62, 855, yGnd);
 
         // MM Cartridge 47k load -> X1 ECC83
@@ -540,10 +557,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "5F1 Tweed Champ Single-Ended Combo — ECC83 Preamp → 6V6GT Class A Breakup", "+315 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{315.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "5F1 Tweed Champ Single-Ended Combo — ECC83 Preamp → 6V6GT Class A Breakup", bPlus);
 
         double yB = 66, yGnd = 374, ySig = 212;
-        DrawRail(g, 210, 620, yB, "+315 V B+");
+        DrawRail(g, 210, 620, yB, bPlus);
         DrawGroundRail(g, 62, 868, yGnd);
 
         // Input -> RS 68k -> RG1 1M -> X1 ECC83
@@ -581,7 +600,7 @@ public static class CircuitVisualizer
         DrawInductorV(g, 540, yB + 44, ySig - 34, "LCH", "20 H", AmberBrush);
         DrawWire(g, 574, ySig - 6, 650, ySig - 6, SafeBrush);
         DrawWire(g, 650, ySig - 6, 650, ySig + 32, SafeBrush);
-        DrawBadge(g, 650, ySig + 38, "G2 +270 V", SafeBrush);
+        DrawBadge(g, 650, ySig + 38, $"G2 +{270.0 * vScale:F0} V", SafeBrush);
 
         DrawResistorV(g, 540, ySig + 34, yGnd, "RK2", "470 Ω", WireBrush);
         DrawWire(g, 540, 270, 604, 270, TealBrush);
@@ -596,10 +615,11 @@ public static class CircuitVisualizer
         DrawJunction(g, 742, ySig - 34);
         DrawResistorV(g, 742, ySig - 34, yGnd, "RPRI", "5.0k", AmberBrush);
 
-        Brush cabBrush = s.CabFilterEnabled ? TealBrush : DimBrush;
-        DrawResistorH(g, 742, 824, ySig - 34, "RCAB", "10k", cabBrush);
+        bool cabOn = s.EffectiveCabVoicing != SpeakerCabVoicing.BypassFlat;
+        Brush cabBrush = cabOn ? TealBrush : DimBrush;
+        DrawResistorH(g, 742, 824, ySig - 34, "CAB", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), cabBrush);
         DrawJunction(g, 842, ySig - 34);
-        DrawCapV(g, 842, ySig - 34, yGnd, "CCAB", s.CabFilterEnabled ? "3.3n" : "OFF", cabBrush, dashed: !s.CabFilterEnabled, labelLeft: true);
+        DrawCapV(g, 842, ySig - 34, yGnd, "CCAB", cabOn ? "ON" : "OFF", cabBrush, dashed: !cabOn, labelLeft: true);
         DrawWire(g, 824, ySig - 34, 888, ySig - 34, WireBrush);
         DrawOutputPort(g, 894, ySig - 34, "CHAMP OUT");
 
@@ -622,10 +642,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "British Class A EL84 Top-Boost Chime — 100k / 50p Sparkle EQ → EL84 Pentode", "+285 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{285.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "British Class A EL84 Top-Boost Chime — 100k / 50p Sparkle EQ → EL84 Pentode", bPlus);
 
         double yB = 64, yGnd = 376, ySig = 208;
-        DrawRail(g, 165, 690, yB, "+285 V B+");
+        DrawRail(g, 165, 690, yB, bPlus);
         DrawGroundRail(g, 54, 872, yGnd);
 
         // Input -> X1 ECC83
@@ -675,7 +697,7 @@ public static class CircuitVisualizer
         DrawInductorV(g, 646, yB + 42, ySig - 34, "LCH", "20 H", AmberBrush);
         DrawWire(g, 680, ySig - 6, 720, ySig - 6, SafeBrush);
         DrawWire(g, 720, ySig - 6, 720, ySig + 42, SafeBrush);
-        DrawBadge(g, 720, ySig + 48, "G2 +245 V", SafeBrush);
+        DrawBadge(g, 720, ySig + 48, $"G2 +{245.0 * vScale:F0} V", SafeBrush);
 
         DrawResistorV(g, 646, ySig + 34, yGnd, "RK2", "160 Ω", WireBrush);
         DrawWire(g, 646, 276, 710, 276, TealBrush);
@@ -690,10 +712,11 @@ public static class CircuitVisualizer
         DrawWire(g, 750, ySig - 34, 774, ySig - 34, AmberBrush);
         DrawResistorV(g, 766, ySig - 34, yGnd, "RPRI", "5.2k", AmberBrush);
 
-        Brush cabBrush = s.CabFilterEnabled ? TealBrush : DimBrush;
-        DrawResistorH(g, 766, 846, ySig - 34, "RCAB", "10k", cabBrush);
+        bool cabOn = s.EffectiveCabVoicing != SpeakerCabVoicing.BypassFlat;
+        Brush cabBrush = cabOn ? TealBrush : DimBrush;
+        DrawResistorH(g, 766, 846, ySig - 34, "CAB", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), cabBrush);
         DrawJunction(g, 858, ySig - 34);
-        DrawCapV(g, 858, ySig - 34, yGnd, "CCAB", s.CabFilterEnabled ? "3.3n" : "OFF", cabBrush, dashed: !s.CabFilterEnabled, labelLeft: true);
+        DrawCapV(g, 858, ySig - 34, yGnd, "CCAB", cabOn ? "ON" : "OFF", cabBrush, dashed: !cabOn, labelLeft: true);
         DrawWire(g, 846, ySig - 34, 888, ySig - 34, WireBrush);
         DrawOutputPort(g, 894, ySig - 34, "VOX OUT");
 
@@ -718,10 +741,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "American Blackface 6L6GC Clean / Blues — ECC83 → Scoop EQ → ECC81 LTP → 6L6GC PP", "+410 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{410.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "American Blackface 6L6GC Clean / Blues — ECC83 → Scoop EQ → ECC81 LTP → 6L6GC PP", bPlus);
 
         double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
-        DrawRail(g, 146, 750, yB, "+410 V B+");
+        DrawRail(g, 146, 750, yB, bPlus);
         DrawGroundRail(g, 54, 868, yGnd);
 
         // X1 ECC83 Input Stage
@@ -764,7 +789,7 @@ public static class CircuitVisualizer
         DrawWire(g, 608, yTop - 6, 666, yTop - 6, SafeBrush);
         DrawWire(g, 608, yBot - 6, 666, yBot - 6, SafeBrush);
         DrawWire(g, 666, yTop - 6, 666, yBot - 6, SafeBrush);
-        DrawBadge(g, 666, 204, "G2 +370 V", SafeBrush);
+        DrawBadge(g, 666, 204, $"G2 +{370.0 * vScale:F0} V", SafeBrush);
 
         // Shared Cathode Bias RKOUT / CKOUT
         DrawWire(g, 574, yTop + 34, 528, yTop + 34, WireBrush);
@@ -789,7 +814,7 @@ public static class CircuitVisualizer
         DrawWire(g, 728, yBot - 34, 738, yBot - 34, AmberBrush);
         DrawWire(g, 738, yBot - 34, 738, 246, AmberBrush);
 
-        DrawBlock(g, 738, 182, 110, 76, "PP OT + CAB", s.CabFilterEnabled ? "4.4k · 12\" Cab" : "4.4k Direct", AmberBrush);
+        DrawBlock(g, 738, 182, 110, 76, "PP OT + CAB", TubeAudioEngine.GetCabVoicingShortTag(s.EffectiveCabVoicing), AmberBrush);
         DrawWire(g, 848, 220, 886, 220, WireBrush);
         DrawOutputPort(g, 892, 220, "TWIN OUT");
 
@@ -816,10 +841,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "ECC82 (12AU7) Studio Mastering Console Warmer — Passive Baxandall Bass / Treble EQ", "+260 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{260.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "ECC82 (12AU7) Studio Mastering Console Warmer — Passive Baxandall Bass / Treble EQ", bPlus);
 
         double yB = 68, yGnd = 374, ySig = 212;
-        DrawRail(g, 232, 745, yB, "+260 V B+");
+        DrawRail(g, 232, 745, yB, bPlus);
         DrawGroundRail(g, 62, 862, yGnd);
 
         // Input Gain Divider -> X1 ECC82 #1
@@ -903,10 +930,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "ECC88 (6DJ8) SRPP Totem-Pole OTL Headphone Amp — Direct 300 Ω Class A Drive!", "+200 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{200.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "ECC88 (6DJ8) SRPP Totem-Pole OTL Headphone Amp — Direct 300 Ω Class A Drive!", bPlus);
 
         double yB = 64, yGnd = 376, yBot = 282, yTop = 148;
-        DrawRail(g, 410, 740, yB, "+200 V B+");
+        DrawRail(g, 410, 740, yB, bPlus);
         DrawGroundRail(g, 100, 795, yGnd);
 
         // Input Gain Pot -> Lower X1 ECC88 Grid
@@ -970,10 +999,12 @@ public static class CircuitVisualizer
         Canvas g, StudioSettings s, StudioSimulationResult? res,
         double dLvl, double tLvl, double soa, double phase, bool playing)
     {
-        DrawHeaderBanner(g, "6SN7GT Driver + Matched KT88 43% Ultra-Linear Push-Pull — Triode Warmth + Pentode Power!", "+430 V B+");
+        double vScale = Math.Clamp(s.VariacPercent / 100.0, 0.50, 1.15);
+        string bPlus = $"+{430.0 * vScale:F0} V B+";
+        DrawHeaderBanner(g, "6SN7GT Driver + Matched KT88 43% Ultra-Linear Push-Pull — Triode Warmth + Pentode Power!", bPlus);
 
         double yB = 64, yGnd = 382, yTop = 158, yBot = 282;
-        DrawRail(g, 148, 760, yB, "+430 V B+");
+        DrawRail(g, 148, 760, yB, bPlus);
         DrawGroundRail(g, 54, 868, yGnd);
 
         // X0 Octal 6SN7GT Input / Driver Stage
@@ -1906,7 +1937,9 @@ public static class CircuitVisualizer
             {
                 Stroke = brush,
                 StrokeThickness = 2.0,
-                Data = Geometry.Parse($"M {x:F1},{cy - r:F1} A {r:F1},{r:F1} 0 1 1 {x:F1},{cy + r:F1}"),
+                Data = Geometry.Parse(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"M {x:F1},{cy - r:F1} A {r:F1},{r:F1} 0 1 1 {x:F1},{cy + r:F1}")),
             };
             g.Children.Add(arc);
         }
@@ -1969,7 +2002,7 @@ public static class CircuitVisualizer
             {
                 Text = text,
                 Foreground = accent,
-                FontFamily = new FontFamily("Consolas"),
+                FontFamily = ConsolasFont,
                 FontSize = 10,
                 FontWeight = FontWeights.Bold,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -1998,7 +2031,7 @@ public static class CircuitVisualizer
         for (int i = 0; i < segs; i++)
         {
             bool on = i < lit;
-            Brush segCol = !on ? Freeze(new SolidColorBrush(Color.FromRgb(32, 42, 54)))
+            Brush segCol = !on ? VuSegOffBrush
                 : (i >= 6 ? AmberBrush : accent);
             var seg = new Rectangle { Width = bw - 14, Height = 5.5, RadiusX = 2, RadiusY = 2, Fill = segCol };
             Canvas.SetLeft(seg, x + 7);
@@ -2064,7 +2097,7 @@ public static class CircuitVisualizer
             Text = text,
             Foreground = fg,
             FontSize = size,
-            FontFamily = new FontFamily("Consolas"),
+            FontFamily = ConsolasFont,
             FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
         };
         Canvas.SetLeft(tb, left);

@@ -10,15 +10,15 @@ dependencies.
 From the repository root on Windows (`.NET 10 SDK` + Windows Desktop Runtime):
 
 ```powershell
-dotnet run --project tools/tube-audio-studio
+dotnet run --project samples/tube-audio-studio
 ```
 
-Run the headless verification smoke test across all eleven amplifier voices,
+Run the headless verification smoke test across all 20 amplifier voices,
 custom `.mp3`/`.wav` re-amping, the live real-time DSP path, and a muted WASAPI
 stream on the default output device without opening a window:
 
 ```powershell
-dotnet run --project tools/tube-audio-studio -- --smoke-test
+dotnet run --project samples/tube-audio-studio -- --smoke-test
 ```
 
 ## Features
@@ -83,7 +83,7 @@ dotnet run --project tools/tube-audio-studio -- --smoke-test
   seamless `Dry Clean ↔ Tube Amp ↔ Stereo A/B` switching mid-song**! Export
   Stereo A/B, Tube Mono, or Dry Mono `.wav` files anywhere on disk.
 - **Live Audio-Reactive Circuit Visualizer (`🔌 Live Circuit Schematic`):**
-  High-DPI vector schematics for all 11 topologies (triode/pentode symbols,
+  High-DPI vector schematics for all 20 topologies (triode/pentode symbols,
   chokes, FMV / Top-Boost / Blackface / Baxandall EQ networks, SRPP totem-pole
   loop, 43% Ultra-Linear screen taps, and passive RIAA network) that update
   resistor/capacitor values and `CK`/`Cab` switches live as you turn knobs,
@@ -136,7 +136,7 @@ Audio COM interop).
      Schur-complement 1st-order Backward Euler ($G_C = C / \Delta t$,
      $G_L = \Delta t / L$, verified to `99–130 dB` equivalence against generic
      `SpiceSharp` `FixedEuler`) for instant A/B auditioning of 1st-order HF/Q
-     damping across all 11 circuits.
+     damping across all 20 circuits.
   5. **🔬 SPICE `.TRAN` · `FixedTrap` (No DK-MNA):** runs **unmodified
      `SpiceSharp.Simulations.Transient`** (`FixedTrapezoidal`, full sparse MNA
      LU on every Newton iteration, zero Schur reduction) with native C#

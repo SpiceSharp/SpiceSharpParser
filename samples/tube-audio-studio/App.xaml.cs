@@ -56,8 +56,8 @@ public partial class App : Application
             timer.Stop();
             var root = (FrameworkElement)w.Content;
             root.UpdateLayout();
-            int pw = (int)Math.Ceiling(root.ActualWidth);
-            int ph = (int)Math.Ceiling(root.ActualHeight);
+            int pw = Math.Max(1, (int)Math.Ceiling(root.ActualWidth));
+            int ph = Math.Max(1, (int)Math.Ceiling(root.ActualHeight));
             var visual = new System.Windows.Media.DrawingVisual();
             using (var dc = visual.RenderOpen())
             {
@@ -556,16 +556,26 @@ public partial class App : Application
             }
         }
 
-        // 6e. Verify Variac Brown Sound (72% vs 110%) visibly shifts real SPICE .OP Plate Voltage!
+        // 6e. Verify Variac Brown Sound (72% vs 110%) visibly shifts real SPICE .OP Plate Voltage AND hot-sweeps live in DK-MNA!
         using var varLo = RealtimeSpiceTranSession.Create(presets[0] with { VariacPercent = 72 }, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
         using var varHi = RealtimeSpiceTranSession.Create(presets[0] with { VariacPercent = 110 }, sampleRate, LiveDspMode.DkMnaFixedTrap, LiveTranRateMode.Native1x);
-        if (varLo.PlateVolts >= varHi.PlateVolts * 0.78 || varLo.CanHotMutate(presets[0] with { VariacPercent = 110 }))
+        if (varLo.PlateVolts >= varHi.PlateVolts * 0.78 || !varLo.CanHotMutate(presets[0] with { VariacPercent = 110 }) || !varLo.TryApplyLiveSettings(presets[0] with { VariacPercent = 110 }))
         {
             Console.Error.WriteLine($"FAIL [Variac B+ Physics]: Vp@72%={varLo.PlateVolts:F1} V vs Vp@110%={varHi.PlateVolts:F1} V.");
             return false;
         }
 
-        Console.WriteLine($"PASS [Variac B+ Physics]: 72% Brown Sound Vp={varLo.PlateVolts:F1} V ({varLo.PlateWatts:F2} W) → 110% High-Headroom Vp={varHi.PlateVolts:F1} V ({varHi.PlateWatts:F2} W)!");
+        for (int i = 0; i < 256; i++)
+        {
+            float s = varLo.ProcessSample(input[i]);
+            if (!float.IsFinite(s))
+            {
+                Console.Error.WriteLine("FAIL [Variac Live Sweep]: Non-finite sample during live Variac ramp.");
+                return false;
+            }
+        }
+
+        Console.WriteLine($"PASS [Variac B+ Physics & Live Sweep]: 72% Brown Sound Vp={varLo.PlateVolts:F1} V ({varLo.PlateWatts:F2} W) → 110% High-Headroom Vp={varHi.PlateVolts:F1} V ({varHi.PlateWatts:F2} W)!");
 
         // 6f. Verify all 31 Curated Presets reference valid voices & build clean netlists!
         if (StudioPresets.All.Length < 30 || StudioPresets.All.Select(p => p.Voice).Distinct().Count() != Enum.GetValues<TubeVoiceKind>().Length)
@@ -575,6 +585,31 @@ public partial class App : Application
         }
 
         Console.WriteLine($"PASS [Curated Preset Library]: {StudioPresets.All.Length} presets covering all {Enum.GetValues<TubeVoiceKind>().Length} real SPICE vacuum-tube circuits!");
+
+        // 6g. Verify LiveTuner detects A4 (440 Hz) cleanly & CircuitVisualizer renders under pl-PL comma locale without FormatException!
+        var a4 = Enumerable.Range(0, 2048).Select(i => (float)(0.5 * Math.Sin(2 * Math.PI * 440.0 * i / 48000.0))).ToArray();
+        var pitch = LiveTuner.Detect(a4, 48000);
+        if (!pitch.HasPitch || pitch.NoteName != "A4" || Math.Abs(pitch.CentsOffset) > 3.0)
+        {
+            Console.Error.WriteLine($"FAIL [LiveTuner]: HasPitch={pitch.HasPitch}, Note={pitch.NoteName}, Freq={pitch.FrequencyHz:F2}, Cents={pitch.CentsOffset:F1}.");
+            return false;
+        }
+
+        var prevCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("pl-PL");
+            var testCanvas = new System.Windows.Controls.Canvas { Width = 960, Height = 430 };
+            testCanvas.Measure(new Size(960, 430));
+            testCanvas.Arrange(new Rect(0, 0, 960, 430));
+            CircuitVisualizer.Draw(testCanvas, byVoice[TubeVoiceKind.TweedChamp6V6], null, 0.5, 0.6, 0.25, true);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = prevCulture;
+        }
+
+        Console.WriteLine($"PASS [LiveTuner & Locale-Safe Schematic]: Detected {pitch.NoteName} ({pitch.FrequencyHz:F1} Hz, {pitch.CentsOffset:+0.0;-0.0}¢) · pl-PL inductor SVG verified!");
 
         return true;
     }

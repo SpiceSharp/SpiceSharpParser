@@ -1,7 +1,17 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace TubeAudioStudio;
+
+public enum LiveCaptureChannelMode
+{
+    MonoSum = 0,
+    LeftChannel1 = 1,
+    RightChannel2 = 2,
+}
 
 public enum LiveInputKind
 {
@@ -36,11 +46,22 @@ public sealed class WasapiRealtimeEngine : IDisposable
 
     private readonly float[] ring = new float[RingSize];
     private long ringWrite;
-    private long ringRead;
+    private double ringReadPos;
 
     private Thread? thread;
     private volatile bool stopRequested;
+    private AutoResetEvent? stopEvent;
     private TaskCompletionSource<bool>? startTcs;
+    private double baseRoundTripNoDspMs;
+    private volatile int captureChannelMode;
+
+    // Non-blocking background live stereo WAV recorder (L = Dry Input, R = Tube Output)
+    private volatile bool recordingActive;
+    private ConcurrentQueue<byte[]>? recQueue;
+    private AutoResetEvent? recSignal;
+    private Thread? recThread;
+    private long recordedFrames;
+    private string? recordingPath;
 
     private float[]? track;
     private double trackPos;
@@ -66,7 +87,17 @@ public sealed class WasapiRealtimeEngine : IDisposable
 
     public double OutputLatencyMs { get; private set; }
 
-    public double RoundTripLatencyMs { get; private set; }
+    public double RoundTripLatencyMs
+    {
+        get
+        {
+            int sr = Math.Max(8000, SampleRate);
+            double dspDelayMs = Processor.ActiveMode == LiveDspMode.FastKorenFir && Processor.Oversampling > 1
+                ? 48.0 * 1000.0 / sr
+                : 0.0;
+            return baseRoundTripNoDspMs + dspDelayMs;
+        }
+    }
 
     public string InputLabel { get; private set; } = string.Empty;
 
@@ -83,6 +114,135 @@ public sealed class WasapiRealtimeEngine : IDisposable
     public double PeakCpuLoadPercent { get; private set; }
 
     public string? FaultMessage { get; private set; }
+
+    public LiveCaptureChannelMode CaptureChannelMode
+    {
+        get => (LiveCaptureChannelMode)captureChannelMode;
+        set => captureChannelMode = (int)value;
+    }
+
+    public bool IsRecording => recordingActive;
+
+    public double RecordedSeconds => SampleRate > 0 ? (double)Interlocked.Read(ref recordedFrames) / SampleRate : 0.0;
+
+    public string? RecordingPath => recordingPath;
+
+    /// <summary>Starts lock-free background recording of Live Stereo WAV (L = Dry Input, R = Tube Output).</summary>
+    public void StartRecording(string wavPath)
+    {
+        if (!IsRunning) throw new InvalidOperationException("Start the live engine before recording.");
+        if (recordingActive) return;
+
+        int sr = Math.Max(8000, SampleRate);
+        recordingPath = wavPath;
+        Interlocked.Exchange(ref recordedFrames, 0);
+        recQueue = new ConcurrentQueue<byte[]>();
+        recSignal = new AutoResetEvent(false);
+        recordingActive = true;
+
+        recThread = new Thread(() => RecordWriterMain(wavPath, sr))
+        {
+            IsBackground = true,
+            Name = "TubeStudio Live WAV Recorder",
+        };
+        recThread.Start();
+    }
+
+    /// <summary>Stops live recording and finalizes the WAV header cleanly on disk.</summary>
+    public string? StopRecording()
+    {
+        if (!recordingActive && recThread == null) return recordingPath;
+        recordingActive = false;
+        try { recSignal?.Set(); } catch { }
+        var rt = recThread;
+        if (rt != null && rt.IsAlive && rt != Thread.CurrentThread)
+        {
+            rt.Join(3000);
+        }
+
+        recThread = null;
+        recSignal?.Dispose();
+        recSignal = null;
+        recQueue = null;
+        return recordingPath;
+    }
+
+    private void RecordWriterMain(string path, int sr)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read, 65536);
+            using var bw = new BinaryWriter(fs, Encoding.ASCII);
+            // Placeholder 44-byte stereo 16-bit PCM WAV header
+            bw.Write(Encoding.ASCII.GetBytes("RIFF"));
+            bw.Write(36);
+            bw.Write(Encoding.ASCII.GetBytes("WAVE"));
+            bw.Write(Encoding.ASCII.GetBytes("fmt "));
+            bw.Write(16);
+            bw.Write((short)1);
+            bw.Write((short)2);
+            bw.Write(sr);
+            bw.Write(sr * 4);
+            bw.Write((short)4);
+            bw.Write((short)16);
+            bw.Write(Encoding.ASCII.GetBytes("data"));
+            bw.Write(0);
+
+            long totalBytes = 0;
+            var q = recQueue;
+            var sig = recSignal;
+            while (recordingActive || (q != null && !q.IsEmpty))
+            {
+                bool drained = false;
+                while (q != null && q.TryDequeue(out byte[]? chunk))
+                {
+                    fs.Write(chunk, 0, chunk.Length);
+                    totalBytes += chunk.Length;
+                    drained = true;
+                }
+
+                if (!drained && recordingActive)
+                {
+                    sig?.WaitOne(100);
+                }
+            }
+
+            int clampedBytes = (int)Math.Min(totalBytes, int.MaxValue - 44);
+            fs.Seek(4, SeekOrigin.Begin);
+            bw.Write(36 + clampedBytes);
+            fs.Seek(40, SeekOrigin.Begin);
+            bw.Write(clampedBytes);
+        }
+        catch
+        {
+            recordingActive = false;
+        }
+    }
+
+    private void EnqueueRecordingBlock(ReadOnlySpan<float> dryIn, ReadOnlySpan<float> tubeOut)
+    {
+        if (!recordingActive) return;
+        var q = recQueue;
+        if (q == null || q.Count > 512) return; // bounded memory guard
+        int n = Math.Min(dryIn.Length, tubeOut.Length);
+        if (n <= 0) return;
+
+        byte[] pcm = new byte[n * 4];
+        for (int i = 0; i < n; i++)
+        {
+            short l = (short)Math.Round(Math.Clamp(dryIn[i], -0.999f, 0.999f) * 32767f);
+            short r = (short)Math.Round(Math.Clamp(tubeOut[i], -0.999f, 0.999f) * 32767f);
+            int off = i * 4;
+            pcm[off] = (byte)(l & 0xFF);
+            pcm[off + 1] = (byte)((l >> 8) & 0xFF);
+            pcm[off + 2] = (byte)(r & 0xFF);
+            pcm[off + 3] = (byte)((r >> 8) & 0xFF);
+        }
+
+        q.Enqueue(pcm);
+        Interlocked.Add(ref recordedFrames, n);
+        try { recSignal?.Set(); } catch { }
+    }
 
     private long underruns;
     private long overruns;
@@ -143,7 +303,7 @@ public sealed class WasapiRealtimeEngine : IDisposable
         FaultMessage = null;
         underruns = overruns = framesRendered = 0;
         CpuLoadPercent = PeakCpuLoadPercent = 0;
-        ringRead = ringWrite = 0;
+        ringReadPos = ringWrite = 0;
         track = options.StudioTrack;
         trackPos = 0;
 
@@ -161,14 +321,20 @@ public sealed class WasapiRealtimeEngine : IDisposable
 
     public void Stop()
     {
+        StopRecording();
         stopRequested = true;
+        try { stopEvent?.Set(); } catch { }
         var t = thread;
         if (t != null && t.IsAlive && t != Thread.CurrentThread)
         {
-            t.Join(3000);
+            t.Join(1500);
         }
 
         thread = null;
+        if (!IsRunning)
+        {
+            Processor.ResetForNewStream(Processor.Oversampling);
+        }
     }
 
     public void Dispose() => Stop();
@@ -188,6 +354,9 @@ public sealed class WasapiRealtimeEngine : IDisposable
         IntPtr mmcss = IntPtr.Zero;
         bool started = false;
         using var bufferEvent = new AutoResetEvent(false);
+        using var localStopEvent = new AutoResetEvent(false);
+        stopEvent = localStopEvent;
+        WaitHandle[] waitHandles = { bufferEvent, localStopEvent };
 
         try
         {
@@ -309,12 +478,8 @@ public sealed class WasapiRealtimeEngine : IDisposable
 
             int ringTarget = capture != null ? CapturePeriodFrames + RenderPeriodFrames : 0;
             OutputLatencyMs = ((bufferFrames * 1000.0) / rate) + (renderLatencyHns / 10_000.0);
-            double dspDelayMs = Processor.ActiveMode == LiveDspMode.FastKorenFir && Processor.Oversampling > 1
-                ? 48.0 * 1000.0 / rate
-                : 0.0;
-            RoundTripLatencyMs = OutputLatencyMs +
-                (capture != null ? ((CapturePeriodFrames + ringTarget) * 1000.0 / rate) + (captureLatencyHns / 10_000.0) : 0.0) +
-                dspDelayMs;
+            baseRoundTripNoDspMs = OutputLatencyMs +
+                (capture != null ? ((CapturePeriodFrames + ringTarget) * 1000.0 / rate) + (captureLatencyHns / 10_000.0) : 0.0);
 
             // Prime the output buffer with silence, then start streaming.
             WasapiNative.Check(render.GetBuffer(bufferFrames, out _), "Output GetBuffer");
@@ -330,13 +495,20 @@ public sealed class WasapiRealtimeEngine : IDisposable
             startTcs?.TrySetResult(true);
 
             var inBlock = new float[bufferFrames];
-            var outBlock = new float[bufferFrames];
+            var outBlockL = new float[bufferFrames];
+            var outBlockR = new float[bufferFrames];
             bool primed = capture == null;
             double tickToSec = 1.0 / Stopwatch.Frequency;
 
             while (!stopRequested)
             {
-                if (!bufferEvent.WaitOne(500))
+                int signaled = WaitHandle.WaitAny(waitHandles, 500);
+                if (signaled == 1 || stopRequested)
+                {
+                    break;
+                }
+
+                if (signaled == WaitHandle.WaitTimeout)
                 {
                     continue;
                 }
@@ -361,10 +533,14 @@ public sealed class WasapiRealtimeEngine : IDisposable
                     FillFromTrack(inSpan);
                 }
 
-                Processor.Process(inSpan, outBlock.AsSpan(0, avail));
+                Processor.ProcessStereo(inSpan, outBlockL.AsSpan(0, avail), outBlockR.AsSpan(0, avail));
+                if (recordingActive)
+                {
+                    EnqueueRecordingBlock(inSpan, outBlockL.AsSpan(0, avail));
+                }
 
                 WasapiNative.Check(render.GetBuffer((uint)avail, out IntPtr dst), "Output GetBuffer");
-                WriteInterleaved(dst, outBlock, avail, OutputChannels);
+                WriteInterleavedStereo(dst, outBlockL, outBlockR, avail, OutputChannels);
                 WasapiNative.Check(render.ReleaseBuffer((uint)avail, 0), "Output ReleaseBuffer");
 
                 double load = (Stopwatch.GetTimestamp() - t0) * tickToSec / ((double)avail / rate) * 100.0;
@@ -386,6 +562,7 @@ public sealed class WasapiRealtimeEngine : IDisposable
         }
         finally
         {
+            stopEvent = null;
             IsRunning = false;
             try { renderAudio?.Stop(); } catch { }
             try { captureAudio?.Stop(); } catch { }
@@ -413,23 +590,35 @@ public sealed class WasapiRealtimeEngine : IDisposable
             bool silent = (flags & WasapiNative.BufferFlagsSilent) != 0;
             float* src = (float*)data;
             float invCh = 1f / Math.Max(1, channels);
+            var chMode = (LiveCaptureChannelMode)captureChannelMode;
             for (int i = 0; i < frames; i++)
             {
                 float v = 0f;
                 if (!silent)
                 {
                     int b = i * channels;
-                    for (int c = 0; c < channels; c++) v += src[b + c];
-                    v *= invCh;
+                    if (chMode == LiveCaptureChannelMode.LeftChannel1 || channels == 1)
+                    {
+                        v = src[b];
+                    }
+                    else if (chMode == LiveCaptureChannelMode.RightChannel2 && channels >= 2)
+                    {
+                        v = src[b + 1];
+                    }
+                    else
+                    {
+                        for (int c = 0; c < channels; c++) v += src[b + c];
+                        v *= invCh;
+                    }
                 }
 
                 ring[ringWrite & (RingSize - 1)] = v;
                 ringWrite++;
             }
 
-            if (ringWrite - ringRead > RingSize)
+            if (ringWrite - (long)ringReadPos > RingSize - 4)
             {
-                ringRead = ringWrite - RingSize;
+                ringReadPos = ringWrite - (RingSize - 4);
                 Interlocked.Increment(ref overruns);
             }
 
@@ -439,7 +628,7 @@ public sealed class WasapiRealtimeEngine : IDisposable
 
     private void FillFromRing(Span<float> dst, int target, ref bool primed)
     {
-        long available = ringWrite - ringRead;
+        double available = ringWrite - ringReadPos;
         if (!primed)
         {
             if (available >= target + dst.Length)
@@ -453,27 +642,48 @@ public sealed class WasapiRealtimeEngine : IDisposable
             }
         }
 
-        // Clock-drift compensation between independent capture/render devices.
-        long ceiling = target + dst.Length + (4L * Math.Max(CapturePeriodFrames, dst.Length));
-        if (available > ceiling)
+        // Extreme runaway guard (> 6 periods overflow): hard recenter
+        double hardCeiling = target + dst.Length + (6.0 * Math.Max(CapturePeriodFrames, dst.Length));
+        if (available > hardCeiling)
         {
-            ringRead = ringWrite - (target + dst.Length);
-            available = ringWrite - ringRead;
+            ringReadPos = ringWrite - (target + dst.Length);
+            available = ringWrite - ringReadPos;
             Interlocked.Increment(ref overruns);
         }
 
-        int take = (int)Math.Min(available, dst.Length);
-        for (int i = 0; i < take; i++)
+        if (available < dst.Length + 2)
         {
-            dst[i] = ring[(ringRead + i) & (RingSize - 1)];
+            int take = (int)Math.Max(0, Math.Min((long)available, dst.Length));
+            for (int i = 0; i < take; i++)
+            {
+                long idx = (long)ringReadPos;
+                dst[i] = ring[idx & (RingSize - 1)];
+                ringReadPos += 1.0;
+            }
+
+            if (take < dst.Length)
+            {
+                dst[take..].Clear();
+                Interlocked.Increment(ref underruns);
+                primed = false;
+            }
+
+            return;
         }
 
-        ringRead += take;
-        if (take < dst.Length)
+        // Smooth pitch-inaudible clock-drift servo (±0.25% micro-resampling) prevents hard-drop clicks!
+        double error = available - (target + dst.Length);
+        double rateAdjust = Math.Clamp(error * 0.00008, -0.0025, 0.0025);
+        double step = 1.0 + rateAdjust;
+
+        for (int i = 0; i < dst.Length; i++)
         {
-            dst[take..].Clear();
-            Interlocked.Increment(ref underruns);
-            primed = false;
+            long idx = (long)ringReadPos;
+            float frac = (float)(ringReadPos - idx);
+            float s0 = ring[idx & (RingSize - 1)];
+            float s1 = ring[(idx + 1) & (RingSize - 1)];
+            dst[i] = s0 + (frac * (s1 - s0));
+            ringReadPos += step;
         }
     }
 
@@ -497,15 +707,14 @@ public sealed class WasapiRealtimeEngine : IDisposable
         }
     }
 
-    private static unsafe void WriteInterleaved(IntPtr dst, float[] mono, int frames, int channels)
+    private static unsafe void WriteInterleavedStereo(IntPtr dst, float[] left, float[] right, int frames, int channels)
     {
         float* d = (float*)dst;
         for (int i = 0; i < frames; i++)
         {
-            float s = mono[i];
             int b = i * channels;
-            d[b] = s;
-            if (channels > 1) d[b + 1] = s;
+            d[b] = left[i];
+            if (channels > 1) d[b + 1] = right[i];
             for (int c = 2; c < channels; c++) d[b + c] = 0f;
         }
     }
