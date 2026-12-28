@@ -57,7 +57,8 @@ vacuum seal, and takes your expensive output transformer down with it!
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we look at any curves or spreadsheets, let's talk about the **single scariest mistake** beginners make when moving from a computer simulator to a real glass vacuum tube!
 
@@ -76,9 +77,12 @@ Now here is why the danger zone on a tube graph is a **curved wall (a hyperbola)
 
 And SPICE? **SPICE is pure math — it has NO nose for burning plastic and NO eyes for glowing cherry-red steel!** That's why we always add a 1-line automatic **"Smoke Detector"** (`Watts = Volts × Amps`) to every single simulation we run!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every letter, pin name, and safety term in Lab 10 explained in plain everyday words:
 
@@ -98,6 +102,8 @@ Every letter, pin name, and safety term in Lab 10 explained in plain everyday wo
 | **`70%` Class AB Rule** | Setting push-pull idle heat to `0.70 × P_max` (`17.5 W` on a `25 W` `EL34`) — warm enough to avoid crossover buzz, cool enough for loud chords! | Cruising at `70%` throttle so you have `30%` headroom to climb hills without overheating. |
 | **`1 Ω` Cathode Probe** | A tiny `1.0 Ω` resistor wired between cathode and ground so **`1 mV = 1 mA`** safely near `0 V`! | Measuring river flow from a safe wooden bridge instead of swimming in the rapids (`450 V`!). |
 | **`-I(VP)`** | SPICE's plate current with a **minus sign** in front! SPICE counts current *leaving* a battery's `+` terminal as negative, so `-(-0.0486 A) = +0.0486 A`. | Counting money leaving your wallet as `-$50`, then flipping the sign to say "I spent `+$50`"! |
+
+</details>
 
 ---
 
@@ -333,7 +339,8 @@ X1 p g2 g1 0 EL34
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is what EVERY single line of that thermal "smoke-detector" netlist does:
 
@@ -347,6 +354,8 @@ Here is what EVERY single line of that thermal "smoke-detector" netlist does:
 - **Line 8 (`.MEAS OP plate_watts PARAM {-I(VP) * V(p)}`):** Our **automatic Plate Smoke Detector!** It multiplies plate current `-I(VP)` (note the `-` sign flips SPICE's outgoing battery current from `-0.0486 A` to `+0.0486 A`!) times plate voltage `V(p)` (`350 V`), storing **`~17.0 W`** in a measurement named `plate_watts`! Check that `plate_watts <= 17.5` (`70%` of `25 W`)!
 - **Line 9 (`.MEAS OP screen_watts PARAM {-I(VG2) * V(g2)}`):** Our **automatic Screen-Grid Smoke Detector!** Computes `Ig2 × Vg2` so you verify screen heat stays safely well below the `EL34`'s **`8.0 W`** screen ceiling!
 - **Line 10 (`.END`):** Finishes the netlist.
+
+</details>
 
 ---
 

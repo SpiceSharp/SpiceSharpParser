@@ -59,7 +59,8 @@ Neither amp uses exotic secret tubes! Both unlock those iconic tones using **thr
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 How can **two famous guitar amps** — a roaring **Soldano SLO-100** heavy-metal
 beast and a singing, creamy **Dumble Overdrive Special** — both use the exact
@@ -108,9 +109,12 @@ than a **playground swing, a soup blender, and a seesaw**!
   **`1,300 pF` (`1.3 nF`)** cap, smoothly melting harsh fizz starting way down
   at **`2.5 kHz`**!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Symbol / Term | Plain-English Meaning | Everyday Analogy |
 | --- | --- | --- |
@@ -125,6 +129,8 @@ than a **playground swing, a soup blender, and a seesaw**!
 | **`r_p \|\| R_P`** | Plate resistance `r_p` (`~62 kΩ`) **in parallel** (`||`) with Plate resistor `R_P` (`100 kΩ`) → `(62 × 100) ÷ (62 + 100) ≈ 38 kΩ`. | Two hallways side-by-side making it easier for traffic to flow (`38 kΩ` < either hall alone!). |
 | **`−6 dB/oct`** | Gentle 1-pole roll-off slope: every time frequency doubles (one musical octave higher), treble loudness drops by half (`−6 dB`). | A smooth ski slope instead of a harsh cliff. |
 | **Blocking Distortion** | Ugly farting/choking sound when huge positive peaks force Grid current to charge up the coupling cap, temporarily shutting the tube dead! | Water flooding a drain faster than it can empty, stalling the flow. |
+
+</details>
 
 ---
 
@@ -340,7 +346,8 @@ X3 p3 g3 k3 ECC83
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A: SLO `39 kΩ` Cold-Clipper)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A: SLO `39 kΩ` Cold-Clipper) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -358,6 +365,8 @@ X3 p3 g3 k3 ECC83
 | **13** | `.END` | **End of netlist.** |
 
 Notice how `v_plate_dc` climbs from **`~185 V` (`1.5 kΩ`)** straight up to **`~292 V` (`39 kΩ`)**, while `v_cath_dc` climbs from **`~1.15 V`** to **`~3.08 V`** — parking `Vgk = −3.08 V` right on the edge of cutoff!
+
+</details>
 
 ### B. Measure `22 pF` Plate-to-Grid Miller Snubber vs. `0.1 pF` Unsnubbed (`.AC`)
 
@@ -381,7 +390,8 @@ X2 p2 g2 k2 ECC83
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B: Dumble Miller Snubber)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B: Dumble Miller Snubber) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -400,6 +410,8 @@ X2 p2 g2 k2 ECC83
 | **17** | `.END` | **End of netlist.** |
 
 At `10 kHz`, adding just **`22 pF`** across `p2 → g2` slashes Stage 2 treble gain by more than **`10 dB`**, and **`180 pF`** attenuates `10 kHz` fizz by over **`25 dB`**!
+
+</details>
 
 ### C# Quickstart: Verify SLO `39 kΩ` Cold-Clipper Bias Shift in C#
 

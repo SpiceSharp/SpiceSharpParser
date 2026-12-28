@@ -69,7 +69,8 @@ faster** than expanding behavioral subcircuits.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 In Lab 12, we learned how SPICE turns capacitors and inductors into plain resistors (`V = I × R`). That solves every **linear** part in a snap! **Vacuum tubes, however, are stubbornly curved ("nonlinear"):** double the voltage on an `ECC83`, and the current does NOT simply double — it bends along a curvy formula filled with square roots, exponentials, logarithms, and fractional powers (`1.356`)!
 
@@ -88,9 +89,12 @@ Now what is the second half of Lab 13 — **Native `KorenTriode` & `KorenPentode
 - Imagine solving a recipe using **11 separate tiny kitchen helpers** passing sticky notes to each other (`BX`, `BE1`, `BPLATE`, `BSCREEN`, `BGRID`, `3` resistors, `3` caps), adding **`4` extra blank scratchpad rows** to SPICE's math table for EVERY SINGLE TUBE!
 - Turning on **`UseCustomComponents()`** replaces all `11` tiny helpers with **ONE single native C# math block** that computes the tube current AND its exact laser-pointer slopes (`gp`, `gm`) in one breath, with **ZERO extra scratchpad rows** — running a 4-tube `KT88` power amp **`3.1×` faster** (`2.7×` faster than real-time `48 kHz` audio)!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every math word and matrix term in Lab 13 translated into friendly kitchen-table English:
 
@@ -110,6 +114,8 @@ Every math word and matrix term in Lab 13 translated into friendly kitchen-table
 | **`MNA` Matrix** | **Modified Nodal Analysis** — SPICE's grid/spreadsheet of equations solving ALL node voltages (`V(p)`, `V(g)`, `V(k)`) simultaneously! | A giant Sudoku-style balance table that makes every wire in the circuit obey Ohm's law at once. |
 | **Matrix Stamp (`3×3` / `4×4`)** | The exact handful of numbers a component writes ("stamps") into the `MNA` spreadsheet (`3` pins for a triode, `4` pins for a pentode). | Stamping a part's exact footprint directly onto the circuit's balance sheet. |
 | **`UseCustomComponents()`** | One-line C# switch telling `SpiceCompiler` to swap slow 11-part behavioral tubes for ultra-fast native C# `KorenTriode` / `KorenPentode` classes! | Swapping a box of 11 gears for one precision drop-in motor (same exact circuit file!). |
+
+</details>
 
 ---
 
@@ -377,7 +383,8 @@ X1 p g 0 ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is EVERY single line of our `.OP` + `.AC` verification netlist translated into plain English:
 
@@ -392,6 +399,8 @@ Here is EVERY single line of our `.OP` + `.AC` verification netlist translated i
 - **Line 9 (`.MEAS OP vp_dc FIND V(p) AT=0`):** Saves the converged DC plate voltage `V(p)` into a named measurement `vp_dc`.
 - **Line 10 (`.MEAS AC gain_1k FIND VM(p) AT=1k`):** Saves the AC **Voltage Magnitude (`VM`)** at the plate at `1 kHz` into `gain_1k`! Because our AC input was `1 V`, `VM(p)` directly equals the stage's exact small-signal gain (`~60×`!).
 - **Line 11 (`.END`):** Finishes the netlist.
+
+</details>
 
 ---
 

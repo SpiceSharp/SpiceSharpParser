@@ -61,7 +61,8 @@ HiFi music!**
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Have you ever wondered why every stereo receiver from the 1970s had a special jack labeled **"PHONO"** — and why plugging a record player into **"CD / AUX"** sounds like an old broken megaphone?
 
@@ -78,9 +79,12 @@ Imagine a music recording studio trying to pack a whole band (giant kick drums, 
    - Second, right between those two tubes sits a clever **4-part passive RIAA filter (`R1, R2, C1, C2`)** that does the **exact mirror image** of the factory: it fluffs the `20 Hz` bass back **`10×` louder (`+20 dB`)** AND turns the `20 kHz` treble back **`10×` quieter (`−20 dB`)**!
    - **The Magic Bonus:** When the preamp turns the `20 kHz` treble down `10×` back to normal, **all the vinyl plastic hiss gets turned down `10×` right along with it!** You get thunderous bass, silky vocals, sparkling cymbals, AND a quiet vinyl background!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single phono term and RIAA number explained in friendly everyday words:
 
@@ -98,6 +102,8 @@ Every single phono term and RIAA number explained in friendly everyday words:
 | **`Passive RIAA`** | Placing the `R1/R2/C1/C2` EQ filter *between* two tube stages using plain resistors and caps (no global feedback loop). | Shaping dough cleanly with wooden molds between two rollers instead of looping it backward. |
 | **`R_out` (`~38 kΩ`)** | **Output impedance of `ECC83` Stage 1** (`RP1 ∥ rp ≈ 100 kΩ ∥ 62 kΩ ≈ 38 kΩ`). Because it sits right in series with `R1`, it counts as PART of `R1`! | Remembering that the faucet pipe itself already adds resistance before your garden hose (`R1`) starts! |
 | **`±1%` Polypropylene** | High-precision audio film capacitors whose exact value barely drifts — keeping RIAA accuracy within **`±0.2 dB`**! | Using a precision digital kitchen scale instead of guessing "a handful of flour". |
+
+</details>
 
 ---
 
@@ -326,7 +332,8 @@ RLOAD r_out 0 1Meg     ; Stage 2 ECC83 grid-leak resistor
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is EVERY single line of our passive RIAA phono netlist translated into plain English:
 
@@ -347,6 +354,8 @@ Here is EVERY single line of our passive RIAA phono netlist translated into plai
 - **Line 21 (`.AC DEC 25 20 20k`):** Sweep AC frequencies from **`20 Hz` to `20 kHz`** (`25` points per decade).
 - **Line 22 (`.PRINT AC VDB(r_out)`):** Print output level in `dB` at `r_out` — compare `20 Hz` and `20 kHz` against `1 kHz` to verify **`+19.3 dB / 0.0 dB / −19.6 dB`** exact RIAA playback accuracy!
 - **Line 23 (`.END`):** Ends the SPICE netlist.
+
+</details>
 
 ---
 

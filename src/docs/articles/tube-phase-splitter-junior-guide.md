@@ -58,7 +58,8 @@ Pair (LTP)**.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 In [Lab 2](tube-push-pull-junior-guide.md), we saw that a loud, clean Push-Pull output stage uses **two twin power tubes** pushing and pulling from opposite ends of a two-man saw:
 * Whenever Tube A gets told **"PUSH UP `+20 V`!"**...
@@ -82,9 +83,12 @@ Every tube amp in history solves this using one of two kitchen-table designs:
    * Because both tubes are full-strength amplifiers, **BOTH outputs explode with massive `~29×` gain** in opposite directions — AND Friend 2's unused Grid pin is the PERFECT built-in doorway to plug in your Global Negative Feedback wire from [Lab 6](tube-nfb-damping-junior-guide.md)!
    * **The quirky twist:** Because lifting the shared platform steals a tiny bit of current (`~0.03 mA`), Friend 2 ends up about `~9%` quieter than Friend 1 — unless you either give Friend 2 a slightly larger plate resistor (`100 kΩ` vs. `82 kΩ` on every classic Fender/Marshall!) OR make the tail resistor huge!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every letter, pin, and phase-inverter term in Lab 7 decoded in plain human words:
 
@@ -103,6 +107,8 @@ Every letter, pin, and phase-inverter term in Lab 7 decoded in plain human words
 | **Constant-Current Source (CCS)** | A solid-state transistor/chip replacing `R_tail` so `I1 + I2` stays `99.99%` rock-constant (`~∞ Ω` AC tail!). | Replacing a wooden seesaw pivot with a laser-leveled hydraulic balance. |
 | **AC Ground** | Holding Tube 2's Grid still for AC music (using a capacitor to `0 V`) while keeping its DC voltage right where it belongs! | Bolting the other end of a spring to the floor so only the moving end stretches it. |
 | **`deg` (`0°` vs. `180°`)** | Phase angle measured in degrees of a full `360°` wave cycle (`180°` = exactly half a wave flipped!). | Facing North (`0°`) vs. turning completely around to face South (`180°`). |
+
+</details>
 
 ---
 
@@ -340,7 +346,8 @@ out of SpiceSharpParser's real Koren `ECC83` model! For a complete SPICE LTP
 inside a full HiFi amp, inspect
 [tube-push-pull-hifi-amplifier.cir](../../../circuits/cookbook/custom-components/tube-push-pull-hifi-amplifier/tube-push-pull-hifi-amplifier.cir).)*
 
-### Line-by-Line Plain-English C# & SPICE Topology Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English C# &amp; SPICE Topology Decoder (click to expand)</strong></summary>
 
 First, here is every single line of our Cathodyne C# simulation translated into plain English:
 
@@ -381,6 +388,8 @@ And when you open a real **Long-Tailed Pair (LTP)** inside a SPICE netlist (like
   CG2   g2  0   100n          -> Holds Tube 2's Grid "g2" rock-still at AC ground (or NFB return!).
   VIN   g1  0   AC 1          -> Feeds 1 V music into Tube 1's Grid -> ±29 V mirror waves at p1 & p2!
 ```
+
+</details>
 
 ---
 

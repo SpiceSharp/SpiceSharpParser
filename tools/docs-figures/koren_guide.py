@@ -111,7 +111,7 @@ class _Panel:
     """Self-contained mini-axes helper for multi-panel SVG figures."""
 
     def __init__(self, fig, box, xdom, ydom, xticks, yticks, title, subtitle="", xlabel="",
-                 tick_size=11, title_size=13.5, sub_size=11):
+                 tick_size=11, title_size=13.5, sub_size=11, xtick_labels=None, ytick_labels=None):
         self.fig = fig
         self.x0, self.y0, self.x1, self.y1 = box
         self.xmin, self.xmax = xdom
@@ -125,6 +125,8 @@ class _Panel:
 
         self.xticks = xticks
         self.yticks = yticks
+        self.xtick_labels = xtick_labels or {}
+        self.ytick_labels = ytick_labels or {}
         self.tick_size = tick_size
         self.xlabel = xlabel
 
@@ -140,12 +142,12 @@ class _Panel:
         for t in self.yticks:
             py = self.fy(t)
             self.fig.line(self.x0, py, self.x1, py, MUTED if t == 0 else GRID, 1)
-            self.fig.text(self.x0 - 7, py + 4, _fmt(t), MUTED, self.tick_size, "end")
+            self.fig.text(self.x0 - 7, py + 4, self.ytick_labels.get(t, _fmt(t)), MUTED, self.tick_size, "end")
         for t in self.xticks:
             px = self.fx(t)
             self.fig.line(px, self.y0, px, self.y1, MUTED if t == 0 else GRID, 1)
             if show_x_ticks:
-                self.fig.text(px, self.y1 + 17, _fmt(t), MUTED, self.tick_size, "middle")
+                self.fig.text(px, self.y1 + 17, self.xtick_labels.get(t, _fmt(t)), MUTED, self.tick_size, "middle")
         # Outer frame edges
         self.fig.line(self.x0, self.y0, self.x1, self.y0, GRID, 1)
         self.fig.line(self.x0, self.y1, self.x1, self.y1, MUTED if self.ymin == 0 else GRID, 1)

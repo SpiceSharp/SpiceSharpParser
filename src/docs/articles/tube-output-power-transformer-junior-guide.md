@@ -70,7 +70,8 @@ laminated silicon steel and enameled copper wire bolted to the chassis:**
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Lift a classic `30 W` vacuum-tube guitar or HiFi amp and your lower back
 immediately asks: **"Why does this box weigh 45 pounds?!"**
@@ -138,9 +139,12 @@ other is a **miniature neighborhood power substation**:
   that was already `90%` full: magnetic flux overflows the iron's `1.5 Tesla`
   limit, making the transformer buzz loudly and cook itself!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this cheat sheet handy whenever a transformer symbol appears below:
 
@@ -164,6 +168,8 @@ Keep this cheat sheet handy whenever a transformer symbol appears below:
 | **Choke-Input (`L` first)** | Putting a heavy iron inductor ("choke") right after the diodes instead of a giant cap — turns `636 mA` spikes into calm `150 mA` flat waves (`2.5×` cooler PT!). | A soft shock-absorbing funnel that turns sudden splashes into a smooth trickle. |
 | **`90°` Orthogonal Mounting** | Bolting the `PT` and `OPT` cores at a **right angle (`90°`)** to each other on the chassis so `PT` stray hum cannot leak into the `OPT`! | Holding two magnets sideways so they stop pulling on each other. |
 | **`.TRAN ... UIC` & `IC=340`** | SPICE shortcuts: `IC=340` pre-charges `C1` to `340 V` at time zero, and `UIC` ("Use Initial Conditions") skips the slow 1-second warm-up so simulation settles instantly! | Starting a video clip right when the music begins instead of watching 5 minutes of loading screen. |
+
+</details>
 
 ---
 
@@ -574,7 +580,8 @@ RSPK spk 0 8
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A: Real Steinmetz `OPT`)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A: Real Steinmetz `OPT`) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -600,6 +607,8 @@ Compare `spk_20k` across the three `.STEP` runs: with **`300 mH`** un-interleave
 leakage, `20 kHz` plunges by roughly **`−14 dB`** (`f_high ≈ 4.1 kHz`!); with
 **`15 mH`** interleaved HiFi windings, `20 kHz` stays within **`< 0.5 dB`** of
 `1 kHz`!
+
+</details>
 
 ### B. Complete Multi-Winding Tube Amp Power Transformer (`120 V` → `280–0–280 V B+` + `6.3 V` Heaters)
 
@@ -649,7 +658,8 @@ RLOAD bplus 0 2.3k
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B: Complete Multi-Winding `PT`)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B: Complete Multi-Winding `PT`) (click to expand)</strong></summary>
 
 | Lines | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -669,6 +679,8 @@ RLOAD bplus 0 2.3k
 Notice how `bplus_avg` settles near **`~340 V DC`**, `heater_rms` holds near
 **`~6.0 Vrms`** under full `3.6 A` load (demonstrating real primary+secondary
 copper regulation!), and `hv_half_peak` spikes far above the `~150 mA` DC load!
+
+</details>
 
 ### C# Quickstart: Measure Interleaved vs. Un-Interleaved `OPT` Treble Loss at `20 kHz`
 

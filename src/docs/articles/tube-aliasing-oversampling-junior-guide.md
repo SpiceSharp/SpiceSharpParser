@@ -59,7 +59,8 @@ harsh, metallic "digital fizz" in naive amp simulators!
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Pull up a chair and forget every intimidating word like "Nyquist," "aliasing,"
 or "decimation" for two minutes. Let's talk about **flip-books and ceiling
@@ -106,9 +107,12 @@ cleanly, moving forward. Once the tube finishes distorting the wave, you gently
 ears can't hear anyway), and *then* save a normal `48,000`-snapshot audio file
 for your headphones. **Zero fake backwards notes. Pure, warm tube tone!**
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Whenever a funny symbol or abbreviation pops up in this lab, glance back right
 here — nothing is secret!
@@ -130,6 +134,8 @@ here — nothing is secret!
 | **`1×`, `2×`, `4×`** | Speed multipliers relative to standard `48 kHz` studio audio (`1× = 48 kHz`, `2× = 96 kHz`, `4× = 192 kHz`). | Playing a race car track at 1×, 2×, or 4× camera shutter speed. |
 | **`.TRAN` / `.FOUR`** | SPICE commands: `.TRAN` runs a time movie of voltages; `.FOUR` breaks that movie into harmonic loudness bars (`H1, H2, H3...`). | `.TRAN` = oscilloscope screen; `.FOUR` = spectrum analyzer bar graph. |
 | **`METHOD=FIXEDTRAP`** | Tells SPICE to step at one rigid, metronome-steady `dt` (matching a real soundcard clock) using the Trapezoidal rule. | Marching to a strict drumbeat instead of taking random stride lengths. |
+
+</details>
 
 ---
 
@@ -374,7 +380,8 @@ X1 p g k ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Never stare at a SPICE netlist feeling lost — here is what **every single line**
 above actually builds on our virtual breadboard:
@@ -395,6 +402,8 @@ above actually builds on our virtual breadboard:
 | **12** | `.FOUR 3500 V(p)` | **Measure the harmonic staircase!** Runs a Fourier breakdown on the output wave `V(p)` at base pitch `3,500 Hz`, printing the exact loudness of `H1, H2, H3... H9` and total distortion (`THD`). |
 | **13** | `.MEAS TRAN p_pp PP V(p) FROM=2m TO=4m` | **Measure peak-to-peak swing.** Waits `2 ms` for startup transients to settle, then measures the total peak-to-peak output voltage swing on wire `p`. |
 | **14** | `.END` | **Finish flag.** Tells SPICE "that's the whole schematic — start simulating!" |
+
+</details>
 
 ---
 

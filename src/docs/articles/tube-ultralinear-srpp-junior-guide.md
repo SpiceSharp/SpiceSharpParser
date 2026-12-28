@@ -66,7 +66,8 @@ the **`KT88 43% Ultra-Linear Push-Pull`** and the **`ECC88 SRPP Headphone OTL`**
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Today's lab teaches **two famous audio shortcuts** that sound impossibly fancy
 — **"43% Ultra-Linear"** and **"SRPP Totem-Pole"** — yet both solve everyday
@@ -110,9 +111,12 @@ transformer ("OTL = Output Transformerless").
   — blasting clean, lush volume straight into `300–600 Ω` headphones with ZERO
   iron transformer!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Symbol / Term | Plain-English Meaning | Everyday Analogy |
 | --- | --- | --- |
@@ -127,6 +131,8 @@ transformer ("OTL = Output Transformerless").
 | **`RSENSE`** (`220 Ω`) | The tiny current-sensing resistor between Upper Cathode (`out`) and Lower Plate (`p_lo`) that automatically steers the upper tube! | A bathroom scale under the top person's feet that tells them when to push. |
 | **`V_hk`** | **Heater-to-Cathode Voltage** — the DC voltage gap between a tube's glowing `6.3 V` filament and its cathode metal sleeve. Too much (`> 180 V`) arcs through insulation! | How far apart two high-voltage power lines can sit before sparking. |
 | **`.STEP PARAM`** | SPICE command that automatically runs the entire simulation multiple times while swapping one part value (e.g., `tap = 0`, `0.43`, `1.0`). | Running 3 science experiments back-to-back with one click. |
+
+</details>
 
 ---
 
@@ -371,7 +377,8 @@ X1 p g2 g1 0 KT88
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A: `KT88` Ultra-Linear Sweep)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A: `KT88` Ultra-Linear Sweep) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -392,6 +399,8 @@ X1 p g2 g1 0 KT88
 When you inspect `-g_out` across the 3 steps, `r_p = 1 / |g_out|` drops from
 **`~12 kΩ` (Pentode)** → **`~2.4 kΩ` (`43%` Ultra-Linear)** → **`~650 Ω`
 (Triode)**!
+
+</details>
 
 ### B. `ECC88` `SRPP` Totem-Pole Driving a `600 Ω` Studio Line / Headphone Load
 
@@ -418,7 +427,8 @@ RLOAD load 0 600
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B: `ECC88` `SRPP` Totem Pole)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B: `ECC88` `SRPP` Totem Pole) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -439,6 +449,8 @@ RLOAD load 0 600
 Notice `v_mid_dc` automatically centers right near **`~100 V` (`B+ / 2`)** for
 maximum symmetrical headroom, delivering **`> 14×` clean gain** straight into a
 heavy `600 Ω` load!
+
+</details>
 
 ---
 

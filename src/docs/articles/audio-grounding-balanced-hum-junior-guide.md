@@ -54,7 +54,8 @@ Hum and cable tone-loss frustrate almost every beginner, yet they are **not blac
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Hum and dull cable tone feel like haunted-house curses when you're new to audio — until you picture **four everyday scenes right at your kitchen table**:
 
@@ -69,9 +70,12 @@ Hum and dull cable tone feel like haunted-house curses when you're new to audio 
 4. **Why Does a `50 ft` Guitar Cable Steal Your Sparkle? (Coffee Straw Filling a Pool!):**
    Every shielded audio cable has a center wire wrapped closely by a grounded copper braid with thin plastic in between — which turns the cable itself into a long **capacitor** (`~30 pF` per foot = `1,500 pF` for `50 ft`)! A low-impedance studio microphone (`150 Ω`) fills that tiny capacitor effortlessly like a firehose filling a thimble. A passive guitar pickup (`10,000 Ω` + `3 H` coil) is a **tiny coffee straw** — fast `6 kHz` treble wiggles drain away into the cable's capacitance long before they ever reach your amp! Adding a simple **Unity Buffer** turns that coffee straw into a firehose so your sparkle survives any cable length!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single grounding, cabling, and hum-hunting term in this guide decoded into plain human words:
 
@@ -93,6 +97,8 @@ Every single grounding, cabling, and hum-hunting term in this guide decoded into
 | **Source Impedance (`Z_out`)** | Internal Ohms of whatever feeds the cable (`150 Ω` pro mic/buffer vs. `10 kΩ + 3 H` passive guitar pickup!). | Firehose (`150 Ω`) vs. tiny coffee straw (`10 kΩ`)! |
 | **Humbucker vs. Single-Coil** | **Single-coil** (Strat) acts like one magnetic antenna (picks up `60 Hz` lamp hum!). **Humbucker** wires TWO opposite-wound coils together so magnetic hum cancels out just like balanced `XLR`! | One microphone picking up room noise vs. two noise-canceling coils erasing hum! |
 | **`.AC LIN` & `E_PRE_D`** | **`.AC LIN 5 50 70`** sweeps evenly in straight linear steps (`50, 55, 60, 65, 70 Hz`) right across hum! **`E_PRE_D`** is a SPICE Voltage-Controlled Voltage Source (`20×` ideal preamp!). | Zooming in tightly with a magnifying glass right at `60 Hz` or `120 Hz`! |
+
+</details>
 
 ---
 
@@ -323,7 +329,9 @@ RL_BAL bal_out 0 10k
   * `1%` (`tol=0.01`): **`4.98 mV`** → **`46.1 dB` CMRR**
   * `0.1%` (`tol=0.001`): **`0.50 mV`** → **`66.0 dB` CMRR**
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 1)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 1) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL INP INM OUT` ... `.ENDS`**: Our clean ideal op-amp building block so every drop of leaked hum comes strictly from resistor tolerance!
 * **`.PARAM tol=0.01`**: Declares a mismatch variable called **`tol`** (`0.01` = `1%` error, which `.STEP` will sweep automatically!).
 * **`V_HUM cm 0 DC 0 AC 1`**: A pure **`1.000 V` `60 Hz` common-mode hum wave** placed on wire `cm` — representing ugly hum induced identically onto BOTH wires of a stage cable!
@@ -333,6 +341,8 @@ RL_BAL bal_out 0 10k
 * **`.STEP PARAM tol LIST 0.05 0.01 0.001`**: Runs THREE full simulations automatically — `5%` carbon resistors, `1%` metal film, and `0.1%` precision!
 * **`.AC LIN 5 50 70`**: Linear frequency sweep (`5` evenly spaced points: `50, 55, 60, 65, 70 Hz`) zoomed right onto wall-power hum!
 * **`.MEAS AC unb_60hz / bal_60hz FIND VM(...) AT=60`**, **`.SAVE`**, **`.END`**: Reads exact `60 Hz` hum leaking out of both unbalanced and balanced channels!
+
+</details>
 
 ---
 
@@ -369,7 +379,9 @@ RL_S star_out 0 10k
 * On the daisy-chain track, `VM(gnd_dirty)` bounces by **`400 mV`**, and the `20×` preamp blasts **`8.00 V`** of roaring `120 Hz` hum at `VM(daisy_out)`!
 * On the **Star Ground**, `VM(star_out)` is **`0.000 V`** — moving a single ground wire eliminates the entire hum!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 2)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 2) (click to expand)</strong></summary>
+
 * **Circuit 1 — Daisy-Chain Mistake:**
   * **`I_PWR_D 0 gnd_dirty DC 0 AC 2`**: A **`2.0 A` AC current source** mimicking the heavy `120 Hz` power-supply charging pulses returning from your power amplifier into wire `gnd_dirty`.
   * **`R_SHARED gnd_dirty 0 0.2`**: The tiny **`0.2 Ω`** copper PCB track/wire shared between `gnd_dirty` and true power-supply ground (`0`)! By Ohm's law, `2.0 A × 0.2 Ω = 0.400 V` (`400 mV` bounce!).
@@ -380,6 +392,8 @@ RL_S star_out 0 10k
   * **`R_PRE_STAR gnd_pre 0 0.2`**: The preamp now gets its **OWN separate `0.2 Ω` wire** directly to Star node `0` — carrying **`0.0 A`** of power-amp ripple, so `gnd_pre` stays dead quiet at `0.000 V`!
   * **`E_PRE_S star_out 0 0 gnd_pre 20`** & **`RL_S star_out 0 10k`**: The identical `20×` preamp now sees `(0 − 0) = 0.000 V` → **`0.000 V` output buzz!**
 * **`.AC LIN 5 100 140`**, **`.MEAS AC ... AT=120`**, **`.SAVE`**, **`.END`**: Sweeps right across `120 Hz` power-supply buzz (`100, 110, 120, 130, 140 Hz`) and prints all three voltages!
+
+</details>
 
 ---
 
@@ -408,7 +422,9 @@ R_POT out 0 250k
 * **`600 pF` (`20 ft` stage cable):** Peak shifts down to `~3.7 kHz`; by **`6 kHz`**, output has already dropped to **`−4.34 dB`**.
 * **`1500 pF` (`50 ft` long cable):** Peak drops all the way to `~2.3 kHz` — at **`6 kHz`**, the treble is buried at **`−14.68 dB`** (a massive **`17.5 dB`** loss compared to the `120 pF` short/buffered cable)!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 3)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 3) (click to expand)</strong></summary>
+
 * **`.PARAM ccab=600p`**: Creates a variable **`ccab`** for cable capacitance (`p` = picofarad = `10⁻¹²` Farads, defaulting to `600 pF` = a `20 ft` cable!).
 * **`V_PICKUP in 0 DC 0 AC 1`**: A steady `1.0 V` AC test signal pretending to be the vibrating guitar string inducing voltage inside your pickup coil.
 * **`R_PU in n1 10k`** & **`L_PU n1 out 3.0`**: A realistic **passive electric guitar pickup**! Thousands of turns of hair-thin copper wire create **`10,000 Ω`** (`10k`) of wire resistance and a huge **`3.0 Henry`** (`3.0`) magnetic inductance!
@@ -416,6 +432,8 @@ R_POT out 0 250k
 * **`R_POT out 0 250k`**: Your guitar's built-in **`250 kΩ` Volume potentiometer** wired to ground (which gently damps the resonant peak!).
 * **`.STEP PARAM ccab LIST 120p 600p 1500p`**: Automatically runs all three cable lengths: **`120 pF`** (`3 ft` / buffered), **`600 pF`** (`20 ft`), and **`1500 pF`** (`50 ft` long stage run!).
 * **`.AC DEC 30 50 20k`**, **`.MEAS AC v_200hz / v_6khz`**, **`.SAVE`**, **`.END`**: Sweeps `50 Hz–20 kHz` and checks low warmth (`200 Hz`) vs. crisp pick sparkle (`6 kHz`)!
+
+</details>
 
 ---
 

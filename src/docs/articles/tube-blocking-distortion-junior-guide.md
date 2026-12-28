@@ -66,7 +66,8 @@ The answer is **circuit memory inside the nonlinear loop** — most famously
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Imagine two different artists painting your guitar sound:
 
@@ -82,9 +83,12 @@ Imagine two different artists painting your guitar sound:
      - **A Tiny Drinking-Straw Drain (`RG = 470 kΩ`):** Half a wave later, the guitar wave swings downward — **SLAMMING the one-way trapdoor shut!** Now all that extra negative voltage trapped on `CC` can ONLY trickle out slowly through the tiny `470 kΩ` resistor (`10–68 ms`)!
    - **What you FEEL under your fingers:** For the first `15–40 ms` after your pick hits the string, that trapped negative charge pushes Stage 2 temporarily **colder toward cutoff** — softening the harsh pick click and pinching the attack. Then, as the tiny `470 kΩ` straw slowly empties the bucket, the tube's warmth and sustain **swell ("bloom") back open**! If `CC` is WAY too huge (`100 nF`), the amp momentarily chokes almost completely silent — that's famous vintage **"blocking distortion"**!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single overdrive and solver term in Lab 14 explained in plain everyday English:
 
@@ -102,6 +106,8 @@ Every single overdrive and solver term in Lab 14 explained in plain everyday Eng
 | **Dynamic Bias Bloom** | The beloved musical swelling sensation as trapped negative charge drains off `CC` over `10–40 ms` and the note opens back up into singing sustain! | A brass horn player hitting a tight crisp attack and then letting the note swell warm and loud. |
 | **`τ = RG × CC`** | **Recovery Time Constant** (in milliseconds) controlling how fast `63%` of the trapped blocking bias drains back to normal! | How many milliseconds the bucket needs to empty through the drinking straw (`1.5 ms` = tight metal; `10 ms` = sweet rock; `68 ms` = squishy vintage Tweed!). |
 | **`Cutoff`** | When the grid goes so negative (`< −4 V` on an `ECC83`) that plate current shuts all the way down to `0 mA` — flattening the bottom of the waveform! | Slamming the water faucet completely OFF (`0` flow). |
+
+</details>
 
 ---
 
@@ -301,7 +307,8 @@ X2 p2 g2 k2 ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is EVERY single line of our blocking-distortion `.TRAN` netlist translated into plain English:
 
@@ -325,6 +332,8 @@ Notice what `.MEAS` reveals on a symmetrical `±6 V` input drive:
 - **`max_grid_clamp` clamps near `+2.0 V`** (stopped by `IG1` grid diode conduction + `RSTOP2`),
 - while **`min_grid_swing` plunges below `−6.5 V`** because `CC` picked up over
   `−2 V` of self-rectified negative blocking bias!
+
+</details>
 
 ---
 

@@ -68,7 +68,8 @@ can run offline in your browser.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 If a simple 3-part **triode** (`P, G, K`) already sounds warm and musical, why
 on Earth did engineers stuff **two more wire meshes** inside power tubes like
@@ -116,9 +117,12 @@ inside the bulb!
 - Result: **5 electrodes** (*penta* = 5) → a **Pentode** with glass-smooth,
   table-flat curves and **double the clean speaker wattage**!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder (Every Pin & Term Explained!)
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (Every Pin &amp; Term Explained!) (click to expand)</strong></summary>
 
 No hidden engineering shorthand — here is every symbol used on this page:
 
@@ -139,6 +143,8 @@ No hidden engineering shorthand — here is every symbol used on this page:
 | **`rp`** | **Plate Resistance** | How flat the plate curve is (high `rp = 15.1 kΩ` = flat pentode plateau; low `rp = 0.9 kΩ` = steep triode slope). | How stiffly the tube resists voltage changes. |
 | **`−3 dB`** | **Minus Three Decibels** | Audio shorthand for **half the electrical wattage** (`40 W → 18–20 W` sounds noticeably gentler, not silent!). | Turning a bedroom amp down one clear notch. |
 | **`KG1`, `KG2`, `EX`** | **Koren Scale Factors** | `KG1` divides plate current (`2 / KG1`); `KG2` divides screen current (`1 / KG2`); `EX` sets power-law curvature. | Bigger `KG1`/`KG2` means **less** current! |
+
+</details>
 
 ---
 
@@ -540,7 +546,8 @@ Watch how changing `VS` (`Vg2`) dramatically scales plate current even though
 `VP` and `VG` never move — proving that `G2` (not `P`) is the electron
 accelerator!
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is every single line of that `EL34` SPICE netlist translated into plain
 English:
@@ -568,6 +575,8 @@ English:
   (`I(VS)`) at every voltage step (flip the minus sign to read positive mA:
   `Ip = -I(VP)`, `Ig2 = -I(VS)`).
 - `.END` — Marks the end of the circuit file.
+
+</details>
 
 ---
 

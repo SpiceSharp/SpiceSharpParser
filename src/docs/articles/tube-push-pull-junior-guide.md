@@ -60,7 +60,8 @@ even-harmonic cancellation in plain English.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we look at a single tube curve or equation, picture **two people using an old-fashioned two-man crosscut saw** to cut through a thick oak log.
 
@@ -84,9 +85,12 @@ The ONLY tricky part of a two-person team is **the handoff in the middle**:
 
 That single story explains 100% of Push-Pull amplifiers. Let's decode every symbol you'll see below!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this quick reference handy — zero jargon assumed:
 
@@ -108,6 +112,8 @@ Keep this quick reference handy — zero jargon assumed:
 | **`KG1`** | A SPICE tube parameter that sets how much current a specific tube draws (real glass tubes vary slightly from the factory!). | One teammate being 20% stronger or weaker than the other. |
 | **Matched Pair** | Two power tubes tested at the factory to draw nearly identical currents so `H2` and hum cancel cleanly. | Two teammates of the same height and strength on a seesaw. |
 | **Efficiency (%)** | How much wall-outlet power turns into real speaker music vs. wasted room heat (`25%` = space heater; `60%` = cool & loud!). | Miles per gallon for your amplifier. |
+
+</details>
 
 ---
 
@@ -358,7 +364,8 @@ Class AB1 (Vg1 = -22.0 V)  ->  Idle Ip =  29.79 mA
 Class B   (Vg1 = -38.0 V)  ->  Idle Ip =   0.01 mA
 ```
 
-### Line-by-Line Plain-English C# & SPICE Topology Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English C# &amp; SPICE Topology Decoder (click to expand)</strong></summary>
 
 First, here is what every single line of the C# bias test above does:
 
@@ -397,6 +404,8 @@ And when you open a real two-tube Push-Pull SPICE netlist (like the cookbook rec
   LPA  b  pa  10   /  LPB  pb  b  10   -> Twin primary halves wired OPPOSITE from center tap "b" so
                                           their magnetic fields ADD for AC music and CANCEL for DC!
 ```
+
+</details>
 
 ### Full Push-Pull Amplifier in This Repo
 Want to simulate a complete working `EL34` push-pull HiFi amp with phase

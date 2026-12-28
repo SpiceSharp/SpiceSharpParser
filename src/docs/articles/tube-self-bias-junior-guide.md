@@ -57,7 +57,8 @@ and simulate real self-biased tube stages in `SpiceSharpParser`.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we touch a single number, let's sit down at the kitchen table and picture what is actually happening inside a glass vacuum tube.
 
@@ -91,9 +92,12 @@ Wait — there's ONE tiny catch with a wooden step stool! What if the step stool
 
 That's the ENTIRE secret of Lab 1. Every formula below is just putting friendly numbers on that exact step stool and steel brace.
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Never guess what a letter or symbol means! Keep this decoder open as you read:
 
@@ -120,6 +124,8 @@ Never guess what a letter or symbol means! Keep this decoder open as you read:
 | **`∥` (Parallel)** | Two resistors side-by-side sharing current. Total resistance is always *smaller* than either one alone: `(R1 × R2) ÷ (R1 + R2)`. | Opening a second checkout lane at the grocery store — traffic flows faster! |
 | **`H2` (2nd Harmonic)** | A gentle extra tone at **twice** the note's frequency (one musical octave higher), giving tubes their warm, creamy glow. | Playing a note and softly adding the exact same note one octave higher on a piano. |
 | **Local NFB** | Local Negative Feedback — when the Cathode chases the Grid, automatically lowering gain *and* cleaning up distortion. | A gentle governor on a go-kart that trades top speed for smoother steering. |
+
+</details>
 
 ---
 
@@ -398,7 +404,8 @@ X1 p g k ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Every line of a SPICE netlist follows the exact same friendly recipe: **`PartName  Wire1  Wire2  Value`**. Here is every single line of the netlist above translated into plain English:
 
@@ -447,6 +454,8 @@ Line 12: .SAVE VM(p)
 Line 13: .END
          -> Tells SPICE: "That's the whole circuit — start simulating!"
 ```
+
+</details>
 
 ---
 

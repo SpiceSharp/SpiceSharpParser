@@ -12,6 +12,14 @@ You do **not** need an electrical engineering degree, expensive bench oscillosco
 
 ![The Complete Audio Signal Chain](../figures/audio-handbook-signal-chain-diagram.svg)
 
+> **Choose your path (you do not have to read this 17,000-word handbook front to back):**
+> - **First pass (about 30 minutes):** Chapters 1–6 — sound, SPICE, parts, analyses, filters, impedance.
+> - **Build a real chain:** Chapters 7–11 — biasing, gain stages, clipping, power amps, speakers.
+> - **Measure and debug:** Chapters 12–13 — top beginner bugs and C# automation.
+> - **Reference:** Chapter 14 glossary and Chapter 15 guide roadmap.
+>
+> The beginner layers below are collapsible: open the kitchen-table story and decoder when you need them, or jump straight to the chapter you need.
+
 ---
 
 ## If You're Still Confused, Start With These Six Sentences
@@ -56,7 +64,8 @@ You do **not** need an electrical engineering degree, expensive bench oscillosco
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we look at a single formula or line of SPICE, take a deep breath and grab a cup of coffee. If you have ever stared at a circuit diagram and thought *"I still don't understand how these tiny parts actually make music louder,"* this kitchen-table story will snap the whole puzzle together in two minutes.
 
@@ -77,9 +86,12 @@ Imagine a song traveling through an audio system like **a tiny whisper being pas
 
 Every single chapter below simply zooms in on one member of that relay team, one tiny baby step at a time. Zero genius required!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder (Your Master Cheat Sheet)
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (Your Master Cheat Sheet) (click to expand)</strong></summary>
 
 Whenever a symbol pops up later in this handbook, glance right back here — nothing is ever assumed:
 
@@ -104,6 +116,8 @@ Whenever a symbol pops up later in this handbook, glance right back here — not
 | **`THD` & `H1/H2/H3`** | Total Harmonic Distortion & Overtones | `%` of new frequency multiples added (`H1` = note, `H2` = warm octave, `H3` = rock crunch) | Adding rich overtones (or unwanted grit) to a pure whistle |
 | **`1MEG` vs. `1M`** | **SPICE Trap #1!** | **`1MEG` = `1,000,000 Ω`** · **`1M` = `0.001 Ω` (milliohm short!)** | Mixing up a million-dollar bill with one-tenth of a penny! |
 | **`.OP / .AC / .TRAN / .FOUR`** | Your 4 SPICE X-Ray Scopes | `.OP` = DC meter · `.AC` = tone curve · `.TRAN` = live wave · `.FOUR` = distortion % | Multimeter, frequency sweeper, oscilloscope, and purity meter |
+
+</details>
 
 ---
 
@@ -230,7 +244,8 @@ Total path resistance = R_TOP (6,000 Ohm) + R_BOT (4,000 Ohm) = 10,000 Ohm (10 k
 In Decibels:  20 x log10(0.400 / 1.000) = 20 x (-0.3979) = -7.96 dB!
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 1)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 1) (click to expand)</strong></summary>
 
 | SPICE Line | Plain-English Translation |
 | --- | --- |
@@ -243,6 +258,8 @@ In Decibels:  20 x log10(0.400 / 1.000) = 20 x (-0.3979) = -7.96 dB!
 | `.MEAS TRAN out_pk MAX V(out) FROM=2m TO=5m` | Automatically finds the highest (`MAX`) peak of wire `out` between `2 ms` and `5 ms` (`0.400 V`). |
 | `.SAVE V(in) V(out)` | Tells SPICE to save both waveforms so we can plot or inspect them. |
 | `.END` | Marks the end of the circuit file. |
+
+</details>
 
 #### What If I Change a Part in Lab 1? (3 Quick Experiments)
 1. **Healthy `40%` Setting (`R_TOP = 6k`, `R_BOT = 4k`):** Clean, crystal-clear `-7.96 dB` volume cut (`0.400 V` peak) — zero distortion, flat at every frequency!
@@ -411,7 +428,9 @@ Plus two superpower helper commands you will love:
 * **`.MEAS`** — Automatically reads exact numbers off your simulation (`MAX`, `AVG`, `FIND ... AT=1k`) so you don't have to squint at tables!
 * **`.STEP PARAM`** — Re-runs your whole circuit automatically for 3 or 5 different part values (like sweeping a capacitor or volume knob) in one shot!
 
-#### Plain-English Decoder: What Do All Those Numbers After `.AC` and `.TRAN` Mean?
+<details>
+<summary><strong>Plain-English Decoder: What Do All Those Numbers After `.AC` and `.TRAN` Mean? (click to expand)</strong></summary>
+
 Beginners often copy `.TRAN 10u 10m 0 10u` like a magic spell without knowing why there are four numbers. Let's demystify EVERY single argument right now:
 
 ```text
@@ -437,6 +456,8 @@ Beginners often copy `.TRAN 10u 10m 0 10u` like a magic spell without knowing wh
 ```
 
 Think of these 4 commands like **taking your circuit for a 4-part doctor's checkup**: **`.OP`** checks its resting pulse before exercise, **`.AC`** gives it a low-to-high pitch hearing test, **`.TRAN`** watches its heartbeat live on a monitor, and **`.FOUR`** tests the blood sample for purity (harmonic distortion)!
+
+</details>
 
 ---
 
@@ -508,7 +529,8 @@ C_LP lp_out 0 4.7n
 * With **`1 µF`** ($f_c = 15.9\text{ Hz}$): `50 Hz` bass comes through at **`0.953 V` (`−0.42 dB`)** — full, warm, studio-flat!
 * Meanwhile, the `10 kΩ + 4.7 nF` Low-Pass Tone Knob passes `100 Hz` cleanly at **`1.000 V`** while gently rolling `10 kHz` harsh fizz down to **`0.321 V` (`−9.87 dB`)**.
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 2)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 2) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -519,6 +541,8 @@ C_LP lp_out 0 4.7n
 | `.STEP PARAM ccoup LIST 10n 100n 1u` | Runs the entire `.AC` sweep THREE times — once each for `10 nF`, `100 nF`, and `1 µF`! |
 | `.AC DEC 25 20 20k` | Sweeps pitch from `20 Hz` to `20 kHz` at `25` points per decade. |
 | `.MEAS AC hp_50hz FIND VM(hp_out) AT=50` *(etc.)* | Reads the exact AC Voltage Magnitude (`VM`) at `50 Hz`, `1 kHz`, `100 Hz`, and `10 kHz` so we see bass/treble retention in black and white! |
+
+</details>
 
 #### What If I Change a Part in Lab 2? (3 Everyday Tone Scenarios & What You Actually Hear)
 1. **Healthy Sweet Spot (`C_HP = 1 µF`, `C_LP = 4.7 nF`):** Full, punchy sub-bass (`−0.4 dB` at `50 Hz`) with smooth vintage jazz warmth on top (`−9.9 dB` at `10 kHz`).
@@ -609,7 +633,8 @@ CASE B (With Unity Buffer in between):
     Fraction reaching 10 kOhm load = 10,000 / 10,000.0005 = 1.0000 V (100% preserved!)
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 3)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 3) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -623,6 +648,8 @@ CASE B (With Unity Buffer in between):
 | `XBUF buf_in buf_out buf_out OPAMP_BUF` | Calls up one instance (`X`) of our `OPAMP_BUF` chip! Look closely at the 3 pins: `INP = buf_in`, **`INM = buf_out`**, **`OUT = buf_out`**! Wiring `OUT` straight back to `INM` tells the op-amp: *"Force `buf_out` to match `buf_in` to 0.001% — `1×` Unity Buffer!"* |
 | `R_LOAD_B buf_out 0 10k` | Exact same `10 kΩ` pedal load — now receiving a spotless **`1.000 V`**! |
 | `.MEAS AC direct_1k` & `buf_1k` | Measures exact `1 kHz` output voltage of Case A (`0.1667 V`) vs. Case B (`1.000 V`). |
+
+</details>
 
 ---
 
@@ -698,7 +725,8 @@ First, find the Elevator Floor (R_TOP = 10k, R_BOT = 10k across V_BAT = 9.00 V):
     out = +3.50 V - 4.50 V = -1.00 V   (~-0.99 V clean negative swing restored at output!)
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 4)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 4) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -710,6 +738,8 @@ First, find the Elevator Floor (R_TOP = 10k, R_BOT = 10k across V_BAT = 9.00 V):
 | `.TRAN 20u 10m 0 20u` | Virtual oscilloscope running for `10 ms` (`10` complete waves) at `20 µs` resolution. |
 | `.MEAS TRAN mid_avg / mid_max / mid_min` | Measures the average (`+4.50 V`), top (`+5.50 V`), and bottom (`+3.50 V`) of wire `mid`. |
 | `.MEAS TRAN out_avg / out_max` | Confirms wire `out` is centered cleanly at `0.00 V` DC with full `+0.99 V` AC peak! |
+
+</details>
 
 #### What If I Change a Part in Lab 4? (3 Everyday Bias Scenarios)
 1. **Healthy Equal Divider (`R_TOP = 10k`, `R_BOT = 10k`):** Parked dead center at `+4.50 V` → you can swing up to nearly **`±4.5 V` (`9 Vpp`)** before ever bumping into `0 V` or `+9 V`!
@@ -817,7 +847,8 @@ Let's trace EVERY single resistor, capacitor, and pin of our Lab 5 transistor pr
   5. Output after C_OUT: V(out) = +0.241 V! (Matches SPICE out_pk = 0.241 V to the millivolt!)
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 5)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 5) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -831,6 +862,8 @@ Let's trace EVERY single resistor, capacitor, and pin of our Lab 5 transistor pr
 | `C_OUT col out 2.2u` & `R_LOAD out 0 47k` | Output coupling cap stripping `+6.92 V` DC off before feeding the `47 kΩ` next stage. |
 | `.OP`, `.AC`, `.TRAN`, `.FOUR 1k V(out)` | Runs ALL FOUR SPICE X-ray scopes in one single pass! |
 | `.MEAS OP/AC/TRAN ...` | Automatically prints our 5 key health numbers (`vc_dc`, `ve_dc`, `gain_1k`, `gain_40`, `out_pk`). |
+
+</details>
 
 #### What If I Change a Part in Lab 5? (3 Quick Preamp Swaps)
 1. **Healthy Sweet Spot (`R_E1 = 330 Ω`, `R_E2 = 680 Ω`, `C_E = 47 µF`):** Clean `+21.6 dB` (`12×`) studio gain, `0.09%` THD, deep `40 Hz` bass!
@@ -917,7 +950,8 @@ Picture a bouncy rubber ball (`40 mV` guitar note) bouncing up and down inside a
 
 *(Bonus secret! Notice WHY feedback diodes sound warmer than diodes slammed straight to ground: even when `D1/D2` conduct completely, the op-amp's gain never drops below **`1×`** — so a tiny layer of your clean guitar pick attack ALWAYS mixes gently right underneath the overdrive!)*
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 6)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 6) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -930,6 +964,8 @@ Picture a bouncy rubber ball (`40 mV` guitar note) bouncing up and down inside a
 | `D1 out fb D1N4148` & `D2 fb out D1N4148` | **Antiparallel soft-clipping diodes!** Notice the node order flips (`out fb` vs. `fb out`) — `D1` catches the **positive** wave crests and `D2` catches the **negative** wave valleys! |
 | `R_L out 0 100k` | Standard `100 kΩ` next-stage / volume-pot load. |
 | `.STEP PARAM r_drive LIST 5k 25k 100k` | Twists the Drive knob to 3 settings automatically and runs `.TRAN` + `.FOUR` on each one! |
+
+</details>
 
 #### What If I Change a Part in Lab 6? (3 Classic Guitar-Pedal Mods!)
 1. **Symmetric Soft Clip (`D1` + `D2` both `1N4148`):** Top and bottom clip identically → rich odd **`H3`** rock crunch (classic Ibanez Tube Screamer).
@@ -1028,7 +1064,8 @@ Now watch Case B (Class-AB Push-Pull Stage) at 3 frozen moments:
   Step 2: Square it and divide by 8:   P = (3.239 x 3.239) / 8 = 10.49 / 8 = 1.31 Watts RMS!
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 7)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 7) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -1040,6 +1077,8 @@ Now watch Case B (Class-AB Push-Pull Stage) at 3 frozen moments:
 | `Q_N vpos b_top e_n QPWR_N` & `Q_P vneg b_bot e_p QPWR_P` | Our complementary tag-team movers: `Q_N` pushes current from `+12 V` into `e_n`; `Q_P` pulls current from `e_p` down to `−12 V`! |
 | `R_EN e_n ab_spk 0.33` & `R_EP e_p ab_spk 0.33` | Tiny **`0.33 Ω` emitter ballast resistors**! In real hardware, these prevent hot transistors from hogging runaway current and melting (**thermal runaway protection**). |
 | `R_SPK_B ab_spk 0 8` | Our `8 Ω` bookshelf speaker connected cleanly between `ab_spk` and Ground `0`! |
+
+</details>
 
 #### What If I Change a Part in Lab 7? (3 Real-World Power Amp Lessons!)
 1. **Healthy Class-AB (`D_B1` + `D_B2` + `0.33 Ω` ballast):** Clean `4.58 Vpk` (`1.31 W`), crisp `0.22%` THD, runs cool at idle!
@@ -1155,7 +1194,8 @@ A real speaker is NOT a boring resistor — it is a **copper electromagnet glued
    ```
    Right at `65 Hz`, the speaker cone loves to bounce, causing speaker impedance to spike up near `~35 Ω` — and because our Class-AB amp has low output impedance, `50 Hz` bass stays rock-solid (`4.62 V` vs. `4.67 V` at `1 kHz` — less than `0.1 dB` difference!).
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 8)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 8) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -1171,6 +1211,8 @@ A real speaker is NOT a boring resistor — it is a **copper electromagnet glued
 | `.AC`, `.TRAN`, `.FOUR`, `.MEAS ...` | Runs frequency flatness, live oscilloscope wave, and harmonic purity checks across the entire 4-stage amp in one click! |
 
 Congratulations — you just designed, simulated, and verified a **complete multi-stage audio amplifier** in SPICE!
+
+</details>
 
 ---
 
@@ -1327,7 +1369,7 @@ Test your shiny new audio intuition! Predict the answer to each of these 6 quick
 
 ## Chapter 15: Where to Go Next — Your Complete Audio Lab Roadmap
 
-Now that you have the entire big picture, dive deeper into whichever corner of audio excites you most! Every guide below includes **interactive offline HTML labs**, **custom vector diagrams**, and **verified SPICE netlists**:
+Now that you have the entire big picture, dive deeper into whichever corner of audio excites you most! Many guides below include **interactive offline HTML labs**, **custom vector diagrams**, or **verified SPICE netlists** (a few rows link to a focused figure or a related lab instead):
 
 | Topic You Want to Master Next | Junior Guide | Interactive Offline Lab |
 | --- | --- | --- |

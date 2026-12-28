@@ -74,7 +74,8 @@ work in plain English, with diagrams, plots, and an offline electron animation.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget complicated schematics for two minutes and picture a **three-floor
 elevator shaft inside a sealed glass jar** with all the air pumped out:
@@ -114,9 +115,12 @@ Imagine holding a **long lever** (that's the triode):
    **but** the output becomes **`125×` stronger and stiffer** — able to push
    long cables and heavy circuits effortlessly without losing a speck of treble!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder (Every Letter Explained!)
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (Every Letter Explained!) (click to expand)</strong></summary>
 
 Keep this quick cheat sheet next to you — zero mystery symbols allowed:
 
@@ -136,6 +140,8 @@ Keep this quick cheat sheet next to you — zero mystery symbols allowed:
 | **`CGP`**, **Miller Effect** | **Grid-to-Plate Capacitance** | Tiny metal-to-metal capacitor inside the glass (`1.6 pF` on `ECC83`) that *appears* `60×` larger (`~100 pF`) in an inverting gain stage! | Trying to push a door open while somebody on the other side pulls it 59× harder the opposite way. |
 | **`mA`, `µA`, `pF`, `kΩ`** | **Units** | `mA` = thousandth of an amp (`0.001 A`), `µA` = millionth (`0.000001 A`), `pF` = trillionth of a farad (`10⁻¹² F`), `kΩ` = `1,000 Ω`. | Just everyday metric sizing, like millimeters and grams. |
 | **`H2`**, **`H3`** | **2nd & 3rd Harmonics** | Gentle octave overtone (`H2`, warm & musical) vs. harsher odd overtone (`H3`, crunchy clipping). | Warm acoustic shimmer (`H2`) vs. rock fuzz (`H3`). |
+
+</details>
 
 ---
 
@@ -511,7 +517,8 @@ X1 p g 0 ECC83
 Watch `-I(VG)` stay exactly `0` from `−4 V` to `0 V`, then wake up smoothly to
 `500 µA` at `+1 V`!
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Never read a SPICE netlist before? Here is every single line of the netlist
 above translated into everyday English:
@@ -536,6 +543,8 @@ above translated into everyday English:
   leaving a source's `+` pin shows up negative, so `Ip = -I(VP)` and
   `Ig = -I(VG)`.
 - `.END` — Marks the end of the circuit file.
+
+</details>
 
 ---
 

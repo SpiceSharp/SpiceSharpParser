@@ -7,6 +7,30 @@ from plotting import Figure, GRID, INK, MUTED, ORANGE, TEAL
 INDIGO = "#4d5e91"
 RED = "#a33a3a"
 
+FREQ_TICKS_20_20K = {
+    1.3: "20",
+    2.0: "100",
+    3.0: "1k",
+    4.0: "10k",
+    4.3: "20k",
+}
+
+FREQ_TICKS_10_20K = {
+    1.0: "10",
+    2.0: "100",
+    3.0: "1k",
+    4.0: "10k",
+    4.3: "20k",
+}
+
+FREQ_TICKS_10_100K = {
+    1.0: "10",
+    2.0: "100",
+    3.0: "1k",
+    4.0: "10k",
+    5.0: "100k",
+}
+
 
 def _clamp(value, low, high):
     return max(low, min(high, value))
@@ -40,7 +64,7 @@ def _sum_chain_plot():
         ("Consumer RCA line: −10 dBV ≈ −7.8 dBu (0.32 V)", -7.8, ORANGE),
         ("Pro balanced line: +4 dBu (1.23 V)", 4.0, TEAL),
         ("Speaker amp, 10 W into 8 Ω: +21 dBu (8.9 V)", 21.2, ORANGE),
-        ("Speaker amp, 50 W into 8 Ω: +28 dBu (19.9 V)", 28.2, RED),
+        ("Speaker amp, 50 W into 8 Ω: +28 dBu (20.0 V)", 28.2, RED),
     ]
     for i, (label, level, color) in enumerate(levels):
         row = 6.35 - i * 1.02
@@ -57,8 +81,9 @@ def _sum_chain_plot():
         [-1, 0, 1, 2, 3], [-24, -18, -12, -6, 0],
         "2. Voltage bridging: keep Z_in ≥ 10 × Z_out",
         "Load voltage relative to the unloaded source voltage",
-        "log10(Z_in / Z_out): 0 = 1:1 · 1 = 10:1 · 2 = 100:1",
+        "Input impedance / source impedance ratio",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels={-1: "0.1:1", 0: "1:1", 1: "10:1", 2: "100:1", 3: "1000:1"},
     )
     p2.draw_grid()
     losses = [
@@ -68,15 +93,14 @@ def _sum_chain_plot():
     p2.curve(losses, TEAL, 2.7)
     p2.hline(-1.0, MUTED, 1.1, "5 4")
     points = [
-        (0.0, "1:1 = −6.0 dB", ORANGE, "middle"),
-        (1.0, "10:1 = −0.83 dB", TEAL, "middle"),
-        (2.0, "100:1 ≈ 0 dB", TEAL, "end"),
+        (0.0, "1:1 = −6.0 dB", ORANGE, "middle", 0.0, -10),
+        (1.0, "10:1 = −0.83 dB", TEAL, "middle", 0.0, -10),
+        (2.0, "100:1 ≈ 0 dB", TEAL, "middle", 0.0, 20),
     ]
-    for lf, label, color, anchor in points:
+    for lf, label, color, anchor, dx, dy in points:
         value = 20.0 * math.log10((10.0 ** lf) / (1.0 + 10.0 ** lf))
         p2.dot(lf, value, color)
-        _halo_text(f, p2.fx(lf) + (6 if anchor == "start" else -6 if anchor == "end" else 0),
-                   p2.fy(value) - 10, label, color, 7.8, anchor, True)
+        _halo_text(f, p2.fx(lf) + dx, p2.fy(value) + dy, label, color, 7.8, anchor, True)
     _halo_text(f, p2.fx(2.0), p2.fy(-13.5), "dashed = −1 dB guideline", MUTED, 7.8, "middle", True)
 
     # Panel 3: input impedance and coupling-capacitor bass corner
@@ -85,8 +109,9 @@ def _sum_chain_plot():
         [1.3, 2.0, 3.0, 4.0, 4.3], [-20, -15, -10, -5, 0],
         "3. Input Z + coupling cap = bass corner",
         "Same 100 nF coupling capacitor into 10 kΩ, 100 kΩ and 1 MΩ",
-        "log10(Hz): 2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_20_20K,
     )
     p3.draw_grid()
     p3.hline(-3.0, MUTED, 1.1, "5 4")
@@ -119,13 +144,14 @@ def _sum_chain_plot():
         f, (452, 362, 774, 522), (0.0, 50.0), (3.0, 6.5),
         [0, 10, 20, 30, 40, 50], [3, 4, 5, 6],
         "4. Cable capacitance steals treble",
-        "100 pF/m cable: f_c falls as length × source impedance rises",
-        "Cable length (m) · y = log10(Hz): 3 = 1 kHz · 6 = 1 MHz",
+        "100 pF/m cable: cutoff frequency falls as length × source impedance rises",
+        "Cable length (m)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        ytick_labels={3: "1k", 4: "10k", 5: "100k", 6: "1M"},
     )
     p4.draw_grid()
     p4.hline(math.log10(20000.0), ORANGE, 1.3, "5 4")
-    _halo_text(f, p4.fx(49), p4.fy(math.log10(20000.0)) - 7, "20 kHz", ORANGE, 7.8, "end", True)
+    _halo_text(f, p4.fx(2.5), p4.fy(math.log10(20000.0)) + 12, "20 kHz", ORANGE, 7.8, "start", True)
     for rsrc, color, label, label_x in [
         (150.0, TEAL, "mic 150 Ω", 42.0),
         (1000.0, ORANGE, "line 1 kΩ", 25.0),
@@ -172,8 +198,9 @@ def _filter_eq_plot():
         [1.3, 2.0, 3.0, 4.0, 4.3], [-30, -24, -18, -12, -6, 0],
         "1. Four filter shapes (1 kHz corner)",
         "Low-pass, high-pass, band-pass (Q = 2) and notch (Q = 3)",
-        "log10(Hz): 2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_20_20K,
     )
     p1.draw_grid()
     lfs = [1.3 + 3.0 * i / 180.0 for i in range(181)]
@@ -203,13 +230,14 @@ def _filter_eq_plot():
         [2.3, 3.0, 4.0], [-30, -20, -10, 0, 10],
         "2. Q sets resonance and peak height",
         "Second-order low-pass at 1 kHz: Q = 0.5, 0.707, 2 and 5",
-        "log10(Hz): 3 = 1 kHz · 3.3 ≈ 2 kHz · 4 = 10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels={2.3: "200", 3.0: "1k", 4.0: "10k"},
     )
     p2.draw_grid()
     p2.hline(0.0, MUTED, 1.0, "5 4")
     q_specs = [
-        (0.5, TEAL, "Q = 0.5 (overdamped)"),
+        (0.5, TEAL, "Q = 0.5 (critically damped)"),
         (0.707, "#177a4f", "Q = 0.707 (Butterworth)"),
         (2.0, ORANGE, "Q = 2 (+6.3 dB peak)"),
         (5.0, INDIGO, "Q = 5 (+14 dB peak)"),
@@ -236,8 +264,9 @@ def _filter_eq_plot():
         [1.3, 2.0, 3.0, 4.0, 4.3], [-12, -6, 0, 6, 12],
         "3. Bass and treble shelves (boost / cut)",
         "Baxandall-style ±12 dB shelves around the flat 0 dB midpoint",
-        "log10(Hz): 2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_20_20K,
     )
     p3.draw_grid()
     p3.hline(0.0, MUTED, 1.0, "5 4")
@@ -264,9 +293,10 @@ def _filter_eq_plot():
         f, (452, 362, 774, 522), (1.3, 4.3), (-40.0, 8.0),
         [1.3, 2.0, 3.0, 4.0, 4.3], [-40, -30, -20, -10, 0],
         "4. 2-way crossover: polarity decides the sum",
-        "2.5 kHz 12 dB/oct low-pass + high-pass; flat sum vs reversed null",
-        "log10(Hz): 3 = 1 kHz · 3.4 ≈ 2.5 kHz · 4 = 10 kHz",
+        "2.5 kHz 12 dB/oct low-pass + high-pass; flat sum vs wrong-polarity null",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_20_20K,
     )
     p4.draw_grid()
     fc = 2500.0
@@ -318,8 +348,9 @@ def _noise_distortion_plot():
         [1.0, 2.0, 3.0, 4.0, 4.3], [-100, -80, -60, -40, -20],
         "1. Noise spectrum: hum spikes over a hiss floor",
         "50/60 Hz hum, 100/120 Hz ripple harmonics and broadband floor",
-        "log10(Hz): 2=100 Hz · 3=1 kHz · 4=10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_10_20K,
     )
     p1.draw_grid()
     floor = []
@@ -350,8 +381,9 @@ def _noise_distortion_plot():
         [1, 2, 3, 4, 5, 6, 7], [-80, -60, -40, -20, 0],
         "2. Harmonic recipe: clean vs soft vs hard clipping",
         "Harmonic level relative to the 1 kHz fundamental (dB)",
-        "Harmonic number (1 = 1 kHz fundamental)",
+        "Harmonic of 1 kHz fundamental",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels={1: "H1", 2: "H2", 3: "H3", 4: "H4", 5: "H5", 6: "H6", 7: "H7"},
     )
     p2.draw_grid()
     clean = [0.0, -76.0, -82.0, -88.0, -90.0, -94.0, -96.0]
@@ -406,8 +438,9 @@ def _noise_distortion_plot():
         [1, 2, 3, 4, 5], [],
         "4. Symptom fingerprints across the audio band",
         "Where to look first when you hear hum, buzz, whine, hiss or crackle",
-        "log10(Hz): 1=10 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
+        xtick_labels=FREQ_TICKS_10_100K,
     )
     p4.draw_grid()
     rows = [

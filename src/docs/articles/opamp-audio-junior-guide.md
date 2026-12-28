@@ -50,7 +50,8 @@ At first glance, an op-amp schematic looks intimidating because of all the wires
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget those scary triangle symbols and spaghetti wires for two minutes. Let's explain how an op-amp works using **one super-eager helper robot** and **one playground seesaw**!
 
@@ -65,9 +66,12 @@ Now watch what happens when you give this robot **Negative Feedback** — simply
 3. **The Inverting Amplifier & Summing Mixer (The Magic Seesaw!):** Tie the `+` eye straight to `0 V` ground. Now the robot will move its `OUT` arm to whatever voltage keeps its `−` eye locked at **`0.000 V`** — like a playground seesaw whose center pivot is glued in mid-air (**virtual ground**)! Push the left end (`V_in`) **UP** by `+1.0 V` through a short board (`R_in = 1 kΩ`), and the right end (`OUT`) on a 10× longer board (`R_f = 10 kΩ`) MUST swing **DOWN** to **`−10.0 V`** to keep the pivot balanced at `0.000 V`! Even better, you can attach 2, 8, or 32 separate channel boards to that exact same immovable `0.000 V` pivot — turning one `$0.60` chip into a pro studio **Summing Mixer** where turning up the drums NEVER bleeds into the vocals!
 4. **Why `GBW` Matters (The Shopping-Budget Rule):** Every op-amp comes with a fixed **speed budget** (`GBW`, say `10 MHz`). Ask one chip for huge gain (`1000×`), and it blows almost its whole speed budget on gain — leaving only `10 kHz` of treble speed (`10 MHz ÷ 1000 = 10 kHz`)! Split the job across **two** polite chips (`31.6×` each), and both chips cruise effortlessly at `316 kHz` with crystal-clear highs!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this decoder right beside you — every symbol and abbreviation in this guide explained in plain human words:
 
@@ -90,6 +94,8 @@ Keep this decoder right beside you — every symbol and abbreviation in this gui
 | **Coupling & Bypass Caps** | **Coupling cap:** blocks DC bias (`+4.5 V`) from leaking out while letting AC music pass. **Bypass cap (`100 nF`):** tiny local energy tank right next to chip power pins to stop oscillation! | Coupling cap = one-way screen door for music; bypass cap = water bottle right on your desk so you don't run to the kitchen! |
 | **`TL072` (JFET) vs `NE5532` (BJT)** | Two iconic `$0.60` dual audio op-amps: `TL072` = ultra-high `TΩ` input for guitars; `NE5532` = ultra-low noise & muscle for mics/mixers! | `TL072` = featherlight touch for fragile guitar pickups; `NE5532` = quiet studio weightlifter! |
 | **`.SUBCKT` / `.PARAM` / `.STEP`** | SPICE shortcuts: **`.SUBCKT`** = reusable custom mini-chip block; **`.PARAM`** = named variable knob (like `wb`); **`.STEP`** = automatically re-run the simulation across several knob settings! | `.SUBCKT` = recipe card; `.PARAM` = ingredient amount; `.STEP` = baking 3 test batches automatically! |
+
+</details>
 
 ---
 
@@ -333,7 +339,9 @@ RF_MIX mix_sum mix_out 10k
 * `VM(inv_out)` = **`10.00 V`** with `VP(inv_out)` ≈ **`±180°`** — exact phase inversion.
 * `VM(mix_out)` = **`1.500 V`** while the virtual-ground node `VM(mix_sum)` sits at **`~15 µV`** (virtually zero!).
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 1)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 1) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL INP INM OUT`** ... **`.ENDS`**: Builds a reusable mini-chip named `OPAMP_IDEAL` with 3 pins: **`INP`** (`+` pin), **`INM`** (`−` pin), and **`OUT`**! Inside it live just 3 parts:
   * **`RIN INP INM 10MEG`**: `10,000,000 Ω` (`10 MΩ`) between `+` and `−` so almost zero input current enters (Golden Rule #1!).
   * **`E1 INT 0 INP INM 100k`**: A **Voltage-Controlled Voltage Source (`E`)** — the "helper robot"! It measures `(V(INP) − V(INM))`, multiplies it by **`100,000`** (`100k`), and drives internal wire `INT`!
@@ -344,6 +352,8 @@ RF_MIX mix_sum mix_out 10k
 * **`XINV 0 inv_sum inv_out OPAMP_IDEAL`** + **`RIN_I in1 inv_sum 1k`** + **`RF_I inv_sum inv_out 10k`**: Circuit #3 (**Inverting Amp**)! Notice pin 1 (`+`) is tied to **`0` (ground)**! `in1` feeds `inv_sum` (`−`) through `1 kΩ`, and `10 kΩ` feeds back from `inv_out` → exact gain `−10k/1k = −10.00×`!
 * **`XMIX 0 mix_sum mix_out OPAMP_IDEAL`** + **`RCH1` / `RCH2` / `RF_MIX` (`10k` each)**: Circuit #4 (**2-Channel Summing Mixer**)! Both `in1` (`1.0 V`) and `in2` (`0.5 V`) sum cleanly at virtual ground `mix_sum` (`~15 µV`!) to produce `−(1.0 + 0.5) = −1.500 V`!
 * **`.AC DEC 20 20 20k`**, **`.MEAS AC ... AT=1k`**, **`.SAVE ...`**, **`.END`**: Sweeps `20 Hz–20 kHz`, measures every output (and virtual ground!) right at `1 kHz`, saves those voltages, and finishes the netlist.
+
+</details>
 
 ---
 
@@ -383,7 +393,9 @@ RL out 0 10k
 * At **`wb = 1.0` (Max Bass Boost):** `40 Hz` boosts by **`+13.9 dB`** while `10 kHz` remains right at **`0.0 dB`**.
 * At **`wb = 0.0` (Max Bass Cut):** `40 Hz` cuts by **`−13.9 dB`** — a textbook mirror image of the boost curve!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 2)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 2) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL ... .ENDS`**: The exact same reusable clean op-amp block from Lab 1.
 * **`.PARAM wb=0.5`**: Creates a named knob variable called **`wb`** (for "wiper of bass pot") starting dead-center at `0.5` (`50%` = flat!).
 * **`VIN in 0 DC 0 AC 1`**: A steady `1.0 V` AC test signal entering wire `in`.
@@ -398,6 +410,8 @@ RL out 0 10k
 * **`XEQ 0 vg out OPAMP_IDEAL`** & **`RL out 0 10k`**: The op-amp holding the Bass knob's wiper (`vg`) at `0.000 V` virtual ground and driving a `10 kΩ` load.
 * **`.STEP PARAM wb LIST 0 0.5 1`**: Tells SPICE: *"Automatically run THREE complete sweeps — Cut (`0`), Flat (`0.5`), and Boost (`1`) — in one single click!"*
 * **`.AC DEC 20 20 20k`**, **`.MEAS AC ...`**, **`.SAVE`**, **`.END`**: Sweeps `20 Hz–20 kHz` and checks bass (`40 Hz`), mids (`1 kHz`), and treble (`10 kHz`) at all three knob positions.
+
+</details>
 
 ---
 
@@ -449,7 +463,9 @@ RGC2 fc2 0 1k
 * Both `+60 dB` amplifiers deliver **`~1.00 V`** at `100 Hz` from the `1 mV` input.
 * By **`20 kHz`**, the single `+60 dB` stage collapses to **`0.451 V` (`−6.92 dB` treble loss!)**, whereas the two-stage `+30 dB + +30 dB` cascade still delivers **`0.996 V` (`−0.03 dB` — completely flat!)**.
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 3)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 3) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_10M INP INM OUT`** ... **`.ENDS`**: Upgrades our ideal op-amp into a **realistic `10 MHz` `NE5532`-style op-amp** with real speed limits!
   * **`G1 0 pole INP INM 1`**: A voltage-to-current converter (`1 A/V`) pumping current into wire `pole` proportional to `(V+ − V−)`.
   * **`RP pole 0 100k`**: `100,000 Ω` resistor giving exact DC open-loop gain `1 × 100,000 = 100,000×` (`+100 dB`!).
@@ -460,6 +476,8 @@ RGC2 fc2 0 1k
 * **Case B (`XB`, `RFB = 999k`, `RGB = 1k`):** Single greedy **`+60 dB`** (`1 + 999k/1k = 1000×`) stage → bandwidth crashes to `10 MHz ÷ 1000 = 10 kHz`, dropping `20 kHz` all the way down to **`0.451 V` (`−6.92 dB`)**!
 * **Case C (`XC1` + `XC2`, each `30.623k / 1k`):** Two polite **`+30 dB`** (`1 + 30.623 = 31.623×`) stages chained one after the other (`in` → `mid_30db` → `out_60db_2stg`)! Check total gain: `31.623 × 31.623 = 1,000×` (`+60 dB`!), while each stage runs at `316 kHz` bandwidth → **`0.996 V` (`−0.03 dB`) at `20 kHz`**!
 * **`.AC DEC 25 20 200k`**, **`.MEAS AC ...`**, **`.SAVE`**, **`.END`**: Sweeps all the way past audio (`20 Hz–200 kHz`) and compares `100 Hz` vs. `20 kHz` across all three designs.
+
+</details>
 
 ---
 

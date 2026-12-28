@@ -49,7 +49,8 @@ In reality, **decibels are the best shortcut in audio!** Your ears hear loudness
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget `log₁₀` and weird letters like `dBu` and `dBFS` for two minutes! Pull up a chair and picture **three simple everyday things**: a **step ladder**, a **camera in a dim room**, and a **noisy cafeteria**.
 
@@ -68,9 +69,12 @@ Forget `log₁₀` and weird letters like `dBu` and `dBFS` for two minutes! Pull
    * **Bad Gain Staging:** Let your friend whisper quietly (`0 dB`) straight through the noisy AC zone, and ONLY turn on a `100×` megaphone (`+40 dB`) at the very end. Now the megaphone amplifies BOTH your friend AND the rattling AC by `100×` — deafening hiss!
    * **Good Gain Staging:** Hand your friend a clean `31.6×` (`+30 dB`) microphone RIGHT AT THEIR MOUTH *before* the noisy room! Now their voice towers `50 dB` above the rattling AC, and you barely need a gentle `3.16×` (`+10 dB`) boost at the end. **Exact same final volume — `31.6×` less hiss!**
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single decibel abbreviation, meter label, and gain-staging term decoded into plain kitchen-table English:
 
@@ -92,6 +96,8 @@ Every single decibel abbreviation, meter label, and gain-staging term decoded in
 | **Hidden Middle-Stage Clipping** | Cranking Stage 1 too loud so it distorts internally, then turning Stage 2 way down — the final meter looks green/safe while the sound is already wrecked! | Burning toast black in the toaster and then wiping off the crumbs — it still tastes burnt! |
 | **`ADC` / `DAC` / `DAW`** | **`ADC`** = converts analog Volts into digital bits. **`DAC`** = converts bits back into analog Volts. **`DAW`** = your computer recording studio software! | `ADC` = scanner; `DAC` = printer; `DAW` = digital photo editor for audio! |
 | **`E_G1_S` (SPICE VCVS)** | A SPICE **Voltage-Controlled Voltage Source** acting as a pure noiseless gain multiplier (e.g., `×31.6228` = exact `+30.00 dB`!). | A clean magic volume multiplier knob inside SPICE so we can isolate gain-staging math purely! |
+
+</details>
 
 ---
 
@@ -299,13 +305,17 @@ R_PAD20B pad20 0 1k
 * `v20` = `10.0 V` (`+20.00 dB` voltage) draws `100 mA` → **`1.00 W` (`100×` power = `+20.00 dB`!)**.
 * `pad6` = `0.500 V` (**`−6.02 dB`**) and `pad20` = `0.100 V` (**`−20.00 dB`**).
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 1)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 1) (click to expand)</strong></summary>
+
 * **`V_0DB v0 0 DC 0 AC 1`** & **`R_0DB v0 0 100`**: Our **`0 dB` reference baseline** — `1.00 V` across a `100 Ω` load (`10 mA` current → `10 mW` power).
 * **`V_6DB v6 0 DC 0 AC 2`** & **`R_6DB v6 0 100`**: **Doubles voltage (`2.00 V` = `+6.02 dB`)** across the exact same `100 Ω` load → current doubles to `20 mA` and power **quadruples** to `40 mW` (`10 × log10(4) = +6.02 dB`!).
 * **`V_20DB v20 0 DC 0 AC 10`** & **`R_20DB v20 0 100`**: **`10×` voltage (`10.0 V` = `+20.00 dB`)** across `100 Ω` → `100 mA` → **`1.00 W` (`100×` power = `+20.00 dB`!)**.
 * **`R_PAD6A v0 pad6 1k`** & **`R_PAD6B pad6 0 1k`**: A classic **`−6.02 dB` resistive attenuator pad**! Two equal `1 kΩ` resistors split `1.00 V` right down the middle: `1k ÷ (1k + 1k) =` **`0.500 V`** (`−6.02 dB`!).
 * **`R_PAD20A v0 pad20 9k`** & **`R_PAD20B pad20 0 1k`**: A classic **`−20.00 dB` mic/line pad**! `9 kΩ` on top + `1 kΩ` on bottom divides `1.00 V` by `10`: `1k ÷ (9k + 1k) = 1 ÷ 10 =` **`0.100 V`** (`−20.00 dB`!).
 * **`.AC LIN 5 900 1100`**, **`.MEAS AC ... AT=1k`**, **`.SAVE`**, **`.END`**: Sweeps cleanly around `1 kHz` (`900, 950, 1000, 1050, 1100 Hz`) and verifies all five exact voltages!
+
+</details>
 
 ---
 
@@ -349,7 +359,9 @@ R_GN out_noi_opt 0 10k
 * **Bad Staging noise:** `VM(out_noi_bad)` = **`100.0 mV`** → **`SNR = 20.00 dB`** (noisy hiss!).
 * **Optimal Staging noise:** `VM(out_noi_opt)` = **`3.162 mV`** → **`SNR = 50.00 dB`** — a massive **`+30.0 dB` improvement** using the exact same total gain!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 2)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 2) (click to expand)</strong></summary>
+
 * **CASE A — Bad Staging (`0 dB` Stage 1 + `+40 dB` Stage 2):**
   * **`VSIG_BAD sig_b0 0 DC 0 AC 10m`**: Our quiet **`10 mV` (`0.010 V`)** audio input signal.
   * **`E_B1_S sig_b1 0 sig_b0 0 1`**: Stage 1 set to **`1×` (`0 dB` — starved!)**, leaving `sig_b1` stuck at `10 mV`.
@@ -361,6 +373,8 @@ R_GN out_noi_opt 0 10k
   * **`E_G2_S out_sig_opt 0 sig_g1 0 3.16228`** & **`R_GS`**: Stage 2 only needs **`3.16228×`** (`+10.00 dB`!) to hit the exact same `1.000 V` (`31.6228 × 3.16228 = 100.00`!).
   * **`VNOISE_OPT noi_g1 0 DC 0 AC 1m`** & **`E_G2_N out_noi_opt 0 noi_g1 0 3.16228`** & **`R_GN`**: Stage 2's exact same `1 mV` hiss now ONLY gets multiplied by `3.16228` → **`3.162 mV`** (`+30.0 dB` quieter!)!
 * **`.AC LIN 5 900 1100`**, **`.MEAS AC ... AT=1k`**, **`.SAVE`**, **`.END`**: Measures both music outputs (`1.000 V`) and both noise floors (`100 mV` vs `3.162 mV`) right at `1 kHz`!
+
+</details>
 
 ---
 
@@ -394,7 +408,9 @@ RL pro_out 0 10k
 * `VM(in)` = **`0.3162 V`** (`−10.00 dBV` / `−7.78 dBu`).
 * `VM(pro_out)` = **`1.228 V`** (**`+4.00 dBu`**) — exact professional studio line level!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 3)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 3) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL INP INM OUT` ... `.ENDS`**: Our clean op-amp building block (`10 MΩ` input, `100,000×` open-loop gain, `50 Ω` output).
 * **`V_CONS in 0 DC 0 AC 0.31623`**: A standard **Consumer `−10 dBV` RCA line output** (`10^(−10/20) = 10^(−0.5) = 1 ÷ √10 = 0.31623 Vrms`)!
 * **`XMATCH in fb pro_out OPAMP_IDEAL`**, **`RF pro_out fb 28.84k`**, **`RG fb 0 10k`**: A **Non-Inverting Op-Amp** wired for exact voltage gain:
@@ -402,6 +418,8 @@ RL pro_out 0 10k
   Check the output voltage: `0.31623 V × 3.884 =` **`1.228 Vrms`** (`+4.00 dBu` exact pro studio level!).
 * **`RL pro_out 0 10k`**: Standard `10 kΩ` pro studio line input load.
 * **`.AC LIN 5 900 1100`**, **`.MEAS AC cons_in / pro_v AT=1k`**, **`.SAVE`**, **`.END`**: Verifies both the consumer input (`0.3162 V`) and the matched pro output (`1.228 V`) at `1 kHz`!
+
+</details>
 
 ---
 

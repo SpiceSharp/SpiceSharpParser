@@ -63,7 +63,8 @@ This guide explains the two core tricks behind real-time SPICE audio in
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 When beginners hear that SPICE simulates vacuum-tube amplifiers in **real time**, they usually freeze up and think: *"Wait — capacitors and inductors obey scary college calculus (`i = C · dV/dt`)! How on earth does my laptop solve calculus 48,000 times EVERY SECOND while I play guitar?"*
 
@@ -82,9 +83,12 @@ Pull up a chair — the actual secret is SO simple you can explain it with a **f
    - That's literally what happened when old SPICE loaded a `.wav` guitar file as a `PWL` (Piecewise-Linear) table — every single audio sample registered a **breakpoint (stop sign)**, forcing SPICE to take `~168,000` slow 1st-order steps per second instead of `48,000` smooth steps!
    - `SpiceSharpParser`'s **`Wave`** source rips out all 48,000 stop signs and reads audio samples straight from a fast array (`samples[index]`) — letting the solver cruise smoothly at **`6.5×` speed**!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single solver word and math symbol in Lab 12 decoded into plain everyday English:
 
@@ -103,6 +107,8 @@ Every single solver word and math symbol in Lab 12 decoded into plain everyday E
 | **`PWL` & `Breakpoint`** | **Piecewise-Linear** corner table that forces SPICE to slam on the brakes at every single point. | Putting a highway stop sign every `20.8 µs`! |
 | **`O(1)` (`Wave`)** | **"Instant 1-step lookup"** — jumping straight to `samples[index]` in constant time regardless of whether the song is 1 second or 1 hour long! | Opening a book directly to Page 412 instead of flipping pages 1 by 1 from the start. |
 | **`Stiff` & `A-Stable`** | **Stiff** = circuit has super-fast (`1.6 pF`) AND super-slow (`22 µF`) caps together. **A-Stable** = never explodes to `∞` even at `48 kHz`! | A bridge that stays rock-steady whether an ant or a semi-truck crosses it. |
+
+</details>
 
 ---
 
@@ -321,7 +327,8 @@ With `METHOD=FIXEDTRAP`, `peak_ring` reaches **`~1.77 V`** (matching the true
 underdamped analog overshoot), whereas `METHOD=EULER` artificially crushes the
 peak down near `~1.31 V`!
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is EVERY single line of that `5 kHz` presence-resonator netlist decoded into plain English:
 
@@ -334,6 +341,8 @@ Here is EVERY single line of that `5 kHz` presence-resonator netlist decoded int
 - **Line 7 (`.TRAN 20.83u 1m`):** Run a **Transient audio movie** for **`1 millisecond`** using exact **`48 kHz` (`20.83 µs`)** fixed frames (`48` total frames)!
 - **Line 8 (`.MEAS TRAN peak_ring MAX V(out) FROM=50u TO=500u`):** Automatically measures the tallest resonant overshoot peak on `V(out)` between `50 µs` and `500 µs` (`~1.77 V` with `FIXEDTRAP` vs. `~1.31 V` with damped `EULER`!).
 - **Line 9 (`.END`):** Finishes the netlist.
+
+</details>
 
 ### C# Quickstart: Zero-Breakpoint In-Memory `Wave` + `FixedTrapezoidal`
 

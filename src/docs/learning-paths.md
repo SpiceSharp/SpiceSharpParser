@@ -8,6 +8,7 @@ article to continue. You can also [look up a single statement](index.md#articles
 | --- | --- |
 | [Beginner](#beginner) | Read a circuit, run it in C# and explain its output. |
 | [Intermediate](#intermediate) | Vary component values, reuse a circuit and check tolerances. |
+| [Audio path](#audio-path) | Go from sound and SPICE basics to tubes, speakers, filters, and troubleshooting. |
 | [Advanced](#advanced) | Model a filter from its response and trace a result through the solver. |
 
 Use the [console setup](articles/intro.md#installation) for the C# examples.
@@ -67,28 +68,22 @@ expect 1.5 V, 2 V and 2.5 V. At 6 V, expect 3 V, 4 V and 5 V. If the
 program reads one result, check the loop over `model.Simulations` and
 [select the exports for each run](articles/intro.md#parameter-sweeps-step).
 
-Continue to [Advanced](#advanced), start from absolute zero with the
-[Complete Junior Audio Circuits with SPICE Handbook](articles/audio-circuits-spice-junior-handbook.md),
-use [design exploration](articles/design-exploration.md)
-to choose resistors under a current limit, study discrete transistor audio stages
-in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior-guide.md),
-[Transistor Amps, Speakers & Power Junior Guide & Lab](articles/transistor-amp-speaker-power-junior-guide.md),
-[Transistor vs. Tube Audio Junior Guide & Lab](articles/transistor-vs-tube-audio-junior-guide.md),
-[Op-Amps, Active Filters & Baxandall EQ Lab](articles/opamp-audio-junior-guide.md),
-[Guitar Pedals & Diode Clipping Lab](articles/guitar-pedals-clipping-junior-guide.md),
-[Audio Cables, Ground Loops & Balanced XLR Lab](articles/audio-grounding-balanced-hum-junior-guide.md),
-[Decibels (`dB`), `dBu/dBV/dBFS` & Gain Staging Lab](articles/decibels-gain-staging-junior-guide.md),
-[Audio Specs Decoder](articles/audio-specs-decoder-junior-guide.md),
-[Audio Amplifier Classes & Topologies](articles/audio-amplifier-classes-junior-guide.md),
-[Analog Audio Signal Chain, Levels & Impedance](articles/analog-audio-signal-chain-levels-junior-guide.md),
-[Analog Audio Filters, EQ & Tone Controls](articles/audio-filters-eq-tone-controls-junior-guide.md),
-[Audio Noise, Hiss, Hum & Distortion](articles/audio-noise-distortion-troubleshooter-junior-guide.md),
-[Speaker Plots, Impedance `Z(f)` & Crossovers Lab](articles/speaker-impedance-plots-junior-guide.md),
-and [Speaker & Headphone Response Plots Lab](articles/speaker-headphone-response-junior-guide.md),
-[take the Power Tubes Junior Guide & Lab](articles/power-tubes-junior-guide.md)
-([workbench](interactive/power-tubes-junior-lab.html)),
-or explore vacuum-tube circuits through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
-and the [Nineteen Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
+Continue to [Advanced](#advanced), or try [design exploration](articles/design-exploration.md)
+to choose resistors under a current limit. If you are here for audio, use the
+[Audio path](#audio-path) below.
+
+## Audio path
+
+Start from absolute zero with the [Complete Junior Audio Circuits with SPICE Handbook](articles/audio-circuits-spice-junior-handbook.md)
+([interactive lab](interactive/audio-circuits-spice-handbook-lab.html)), then pick the track you need:
+
+| Track | Start here | Then continue with |
+| --- | --- | --- |
+| **Foundations** | [Signal chain, levels & impedance](articles/analog-audio-signal-chain-levels-junior-guide.md), [Decibels & gain staging](articles/decibels-gain-staging-junior-guide.md) ([lab](interactive/decibels-gain-staging-lab.html)) | [Audio specs decoder](articles/audio-specs-decoder-junior-guide.md) |
+| **Tone & filters** | [Filters, EQ & tone controls](articles/audio-filters-eq-tone-controls-junior-guide.md) | [Op-amps, active filters & Baxandall EQ](articles/opamp-audio-junior-guide.md) ([lab](interactive/opamp-audio-lab.html)), [Guitar pedals & diode clipping](articles/guitar-pedals-clipping-junior-guide.md) ([lab](interactive/guitar-pedals-clipping-lab.html)) |
+| **Amplifiers & speakers** | [Audio amplifier classes & topologies](articles/audio-amplifier-classes-junior-guide.md) | [Transistor preamps](articles/transistor-preamp-junior-guide.md) ([lab](interactive/transistor-preamp-lab.html)), [Transistor power amps & speakers](articles/transistor-amp-speaker-power-junior-guide.md) ([lab](interactive/transistor-amp-speaker-power-lab.html)), [Transistor vs. tube audio](articles/transistor-vs-tube-audio-junior-guide.md) ([lab](interactive/transistor-vs-tube-audio-lab.html)), [Speaker impedance & crossovers](articles/speaker-impedance-plots-junior-guide.md) ([lab](interactive/speaker-impedance-plots-lab.html)), [Speaker & headphone response](articles/speaker-headphone-response-junior-guide.md) ([lab](interactive/speaker-headphone-response-lab.html)) |
+| **Tubes** | [Power tubes](articles/power-tubes-junior-guide.md) ([workbench](interactive/power-tubes-junior-lab.html)), [Koren tube model](articles/koren-tube-model-guide.md) | [Triodes](articles/triode-junior-guide.md), [Pentodes](articles/pentode-junior-guide.md), [19 hands-on tube labs](articles/tube-circuits-junior-labs.md), [Hear your tubes](articles/tube-audio-wave-lab.md) |
+| **Troubleshooting** | [Audio cables, ground loops & balanced XLR](articles/audio-grounding-balanced-hum-junior-guide.md) ([lab](interactive/audio-grounding-hum-lab.html)) | [Audio noise, hiss, hum & distortion](articles/audio-noise-distortion-troubleshooter-junior-guide.md) |
 
 ## Advanced
 

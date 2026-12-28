@@ -74,7 +74,8 @@ live guitar straight through!) a vacuum-tube circuit in real time!**
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Wait a second — how on Earth does an electronics math simulator like SPICE
 actually make **real music come out of your headphones**?! Here is the entire
@@ -110,9 +111,12 @@ exact same millisecond of music! You immediately hear how two glowing `ECC83`
 tubes transform a thin, plucky clean electric guitar string into thick,
 singing, sustained rock crunch!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder (Every Audio & SPICE Term Explained!)
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (Every Audio &amp; SPICE Term Explained!) (click to expand)</strong></summary>
 
 | Term / Symbol | Plain-English Meaning | Everyday Analogy |
 | --- | --- | --- |
@@ -129,6 +133,8 @@ singing, sustained rock crunch!
 | **`Variac (50%–115%)`** | Virtual wall-voltage dial scaling `B+` down for spongy vintage "brown sound" or up for crisp headroom. | Dimming or boosting the power flowing into the whole amp. |
 | **Cab Filter (`RCAB + CCAB`)** | Simple `10 kΩ + 3.3 nF` low-pass filter (`f_c = 4.8 kHz`) mimicking how a heavy `12"` paper guitar speaker rolls off harsh ultrasonic fizz. | Putting a warm paper loudspeaker cone in front of raw tube fuzz. |
 | **YIN Tuner / Noise Gate** | Stage tools built into the WPF studio: **YIN** detects your guitar string's exact pitch (`E-A-D-G-B-E`); **Noise Gate** mutes pickup hum when you stop playing. | A clip-on headstock tuner + automatic silence button between songs. |
+
+</details>
 
 ---
 
@@ -259,7 +265,8 @@ RTUBE tube_wav 0 100k
 > `KorenPentode` components ([Lab 13](tube-newton-koren-junior-guide.md)) —
 > cutting `.TRAN` runtime by another **`~3×`**!
 
-### Line-by-Line Plain-English SPICE Decoder (Complete Re-Amp Netlist!)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Complete Re-Amp Netlist!) (click to expand)</strong></summary>
 
 Every single line of that 38-line stereo re-amp circuit looks friendly once you
 read it in plain English:
@@ -292,6 +299,8 @@ read it in plain English:
   - `.TRAN 22u 2 0 22u` — Simulates **`2` full seconds** in steady **`22 µs`** steps (right near `1 / 44,100 = 22.68 µs`!).
   - `.WAVE "my-tube-reamp-stereo.wav" 16 44100 V(dry_wav) V(tube_wav)` — Writes a real 16-bit, `44.1 kHz` **stereo** `.wav` file with Left = `V(dry_wav)` and Right = `V(tube_wav)`!
   - `.END` — End of netlist.
+
+</details>
 
 ### Slow-Motion Freeze-Frame: Follow ONE Guitar Pick Strum Pin-by-Pin!
 

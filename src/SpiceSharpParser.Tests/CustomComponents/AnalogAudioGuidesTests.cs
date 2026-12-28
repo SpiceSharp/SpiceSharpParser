@@ -105,6 +105,8 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("Baxandall", text);
             Assert.Contains("dB/oct", text);
             Assert.Contains("Q = 0.707", text);
+            Assert.Contains("critically damped", text);
+            Assert.DoesNotContain("Q = 0.5 (overdamped)", text);
             Assert.Contains("+14 dB", text);
             Assert.Contains("2.5 kHz", text);
             Assert.Contains("0.509 mH", text);
@@ -192,10 +194,62 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("audio-signal-chain-levels", generatorText);
             Assert.Contains("audio-filters-eq", generatorText);
             Assert.Contains("audio-noise-distortion", generatorText);
+            Assert.Contains("Q = 0.5 (critically damped)", generatorText);
+            Assert.Contains("20.0 V", generatorText);
+            Assert.Contains("xtick_labels", generatorText);
 
             string plotsText = File.ReadAllText(Path.Combine(toolsDir, "plots.py"));
             Assert.Contains("import analog_audio_guides", plotsText);
             Assert.Contains("analog_audio_guides.draw()", plotsText);
+        }
+
+        [Fact]
+        public void AudioAndTubeGuides_HaveBalancedCollapsibleBeginnerSections()
+        {
+            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string[] prefixes =
+            {
+                "analog-audio-", "audio-", "decibels-", "guitar-", "koren-", "opamp-",
+                "pentode-", "power-tubes-", "solver-lab-17-", "speaker-", "transistor-",
+                "triode-", "tube-", "vacuum-tube-",
+            };
+            int guidesWithDetails = 0;
+
+            foreach (string path in Directory.GetFiles(articlesDir, "*.md"))
+            {
+                string name = Path.GetFileName(path);
+                bool isAudioOrTubeGuide = false;
+                foreach (string prefix in prefixes)
+                {
+                    if (name.StartsWith(prefix, StringComparison.Ordinal))
+                    {
+                        isAudioOrTubeGuide = true;
+                        break;
+                    }
+                }
+
+                if (!isAudioOrTubeGuide)
+                {
+                    continue;
+                }
+
+                string text = File.ReadAllText(path);
+                int open = Regex.Matches(text, "<details>").Count;
+                int close = Regex.Matches(text, "</details>").Count;
+                Assert.Equal(open, close);
+                if (open > 0)
+                {
+                    guidesWithDetails++;
+                }
+            }
+
+            Assert.True(guidesWithDetails >= 30, $"Expected most audio/tube guides to use collapsible beginner sections; found {guidesWithDetails}.");
+            foreach (string guide in NewGuides)
+            {
+                string text = File.ReadAllText(Path.Combine(articlesDir, guide));
+                Assert.Contains("<details>", text);
+                Assert.Contains("(click to expand", text);
+            }
         }
 
         private static string FindRepoDirectory(params string[] segments)

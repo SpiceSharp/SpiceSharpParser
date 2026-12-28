@@ -33,7 +33,8 @@ This guide connects the whole analog chain — microphone, guitar pickup, preamp
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Imagine passing a whispered message down a relay team inside a house.
 
@@ -45,9 +46,12 @@ Imagine passing a whispered message down a relay team inside a house.
 
 The whole guide is just those five ideas, with numbers attached so you can predict what a circuit will do before you build it.
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Term | Plain-English meaning | Why you care |
 | --- | --- | --- |
@@ -65,6 +69,8 @@ The whole guide is just those five ideas, with numbers attached so you can predi
 | **Line level** | Nominal level between gear: consumer `−10 dBV`, pro `+4 dBu`. | Mismatched levels cause clipping or excess noise if not trimmed. |
 | **Speaker-level signal** | High-current output from a power amplifier, often several volts and amps. | Never plug into a line input; it will destroy the input stage. |
 
+</details>
+
 ---
 
 ## Visual Summary: How to Read the Four-Panel Plot
@@ -72,7 +78,7 @@ The whole guide is just those five ideas, with numbers attached so you can predi
 | Panel | Axes | What it shows | What it means |
 | --- | --- | --- | --- |
 | **1. Signal levels** | `dBu` vs. source/output type (bar positions) | Dynamic mic `−60 dBu`, guitar nominal `−30 dBu`, consumer line `−7.8 dBu` (`−10 dBV`), pro line `+4 dBu`, and speaker outputs at `10 W` (`+21 dBu`) and `50 W` (`+28 dBu`) | Each block changes both voltage and the required impedance. The chain spans about `88 dB` (`~25,000×` voltage) from mic to speaker. |
-| **2. Voltage bridging** | `log10(Z_in / Z_out)` vs. load voltage relative to unloaded source (`dB`) | Curve rising from `−20.8 dB` at `0.1:1` through `−6.0 dB` at `1:1`, `−0.83 dB` at `10:1`, and `≈ 0 dB` at `100:1` | The dashed `−1 dB` guideline is a practical minimum. A `10:1` impedance ratio is good; `100:1` is essentially unloaded. |
+| **2. Voltage bridging** | `Z_in / Z_out` ratio vs. load voltage relative to unloaded source (`dB`) | Curve rising from `−20.8 dB` at `0.1:1` through `−6.0 dB` at `1:1`, `−0.83 dB` at `10:1`, and `≈ 0 dB` at `100:1` | The dashed `−1 dB` guideline is a practical minimum. A `10:1` impedance ratio is good; `100:1` is essentially unloaded. |
 | **3. Coupling-capacitor bass corner** | Log frequency (`20 Hz–20 kHz`) vs. gain (`dB`) for `100 nF` into `10 kΩ`, `100 kΩ` and `1 MΩ` | Orange curve rolls off below `159 Hz` (`10 kΩ`); teal curve reaches down to `15.9 Hz` (`100 kΩ`); indigo stays flat to `1.6 Hz` (`1 MΩ`) | The capacitor value alone does not set the corner — it interacts with the input impedance. To keep bass, either enlarge `C` or raise `Z_in`. |
 | **4. Cable capacitance** | Cable length (`m`) vs. log cutoff frequency for `100 pF/m` cable and `150 Ω`, `1 kΩ`, `10 kΩ` sources | Mic curve stays above `200 kHz` even at `50 m`; line stays above `30 kHz`; guitar `10 kΩ` crosses `20 kHz` at about `8 m` and reaches `3.2 kHz` at `50 m` | Low source impedance + short cable = treble survives. A buffer close to the pickup converts a high-impedance source into a low-impedance one. |
 

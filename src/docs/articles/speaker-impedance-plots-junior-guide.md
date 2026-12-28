@@ -65,7 +65,8 @@ accurate SPICE speaker models, and spot hard-to-drive speakers in 10 seconds.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget graphs and Greek letters for two minutes. Pull up a chair at the kitchen table and picture what is **actually sitting inside a wooden speaker box**.
 
@@ -88,9 +89,12 @@ Finally, why do we need **Crossovers** and **Zobel networks**?
 * **A Crossover** is simply a **two-lane traffic cop** inside a 2-way speaker box. One lane (an inductor coil) sends heavy bass notes to the big tough **woofer** and blocks treble. The other lane (a capacitor) sends delicate cymbals to the tiny featherweight **tweeter** and blocks booming bass that would blow the tweeter's fragile coil to smithereens in one second!
 * **A Zobel Network** is a tiny two-part **$1 helper** (`1 resistor + 1 capacitor`) wired across the woofer so that when treble notes arrive, the woofer stops acting like a stubborn `75 Ω` magnetic coil and pretends to be a polite, flat `6.4 Ω` resistor. That keeps the traffic cop (the crossover) accurate so singers sound natural instead of honky!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this cheat sheet right beside you as you read. Every single symbol or audio term in this guide is translated here into plain kitchen-table English:
 
@@ -116,6 +120,8 @@ Keep this cheat sheet right beside you as you read. Every single symbol or audio
 | **`\|\|` (Double Bars)** | Shorthand for **"connected in parallel"** (side-by-side so current splits between two paths). Two equal resistors in parallel have **half** the Ohms: `8 Ω \|\| 8 Ω = 4 Ω`. | Opening a second checkout lane at a grocery store cuts waiting resistance in half! |
 | **`mH` & `µF`** | Metric shorthand! **`1 mH`** = `0.001` Henry (one-thousandth). **`1 µF`** = `0.000001` Farad (one-millionth). | Millimeters (`m`) and micrometers (`µ`), just for coils (`H`) and capacitors (`F`). |
 | **`VM(node)` / `VP(node)`** | SPICE commands! **`VM`** = **V**oltage **M**agnitude (size of the wave). **`VP`** = **V**oltage **P**hase (angle). With a `1 A` test source, `VM` equals `\|Z\|` directly in Ohms! | Reading a voltmeter's number (`VM`) and timing-angle dial (`VP`) at a chosen circuit wire. |
+
+</details>
 
 ---
 
@@ -469,7 +475,9 @@ Check the exact simulated Ohms:
 - `z_raw_20k = 75.65 Ω` (steep `L_e` inductive treble climb!)
 - `z_zob_20k = 6.40 Ω` (**Zobel flattens `20 kHz` straight down to `R_e`!**)
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A) (click to expand)</strong></summary>
+
 Never read a SPICE file before? No problem! Every line is just `PartName  Pin1  Pin2  Value`:
 
 * **`Real 8-Ohm Sealed Woofer...`**: Line 1 of EVERY SPICE file is always just a human title (SPICE ignores it electrically).
@@ -484,6 +492,8 @@ Never read a SPICE file before? No problem! Every line is just `PartName  Pin1  
 * **`.AC DEC 50 20 20k`**: Tells SPICE: *"Sweep AC musical pitch logarithmically (`DEC` = per decade / 10× jump in frequency), taking `50` smooth measurement points per decade, from `20 Hz` all the way up to `20,000 Hz` (`20k`)!"*
 * **`.MEAS AC z_peak_65 FIND VM(spk_raw) AT=65`** (and the 3 lines below it): Automatic ruler measurements! Tells SPICE to look up the voltage magnitude (`VM`, which equals Ohms!) at `65 Hz`, `300 Hz`, and `20 kHz` on both speakers and print them neatly.
 * **`.END`**: Tells SPICE *"That's the whole circuit — run the math now!"*
+
+</details>
 
 ### B. Ported Bass-Reflex Cabinet Double-Hump `Z(f)` Sweep (`.AC`)
 
@@ -518,7 +528,9 @@ Notice the iconic bass-reflex signature: `z_peak_low = 28.64 Ω` at `34 Hz`,
 plunging into the port-tuning saddle `z_saddle_fb = 9.96 Ω` at `55 Hz`, then
 climbing right back up to `z_peak_high = 32.52 Ω` at `88 Hz`!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B) (click to expand)</strong></summary>
+
 * **`I_PORT 0 spk_p DC 0 AC 1`**: Again, a `1 A` AC current probe into wire `spk_p` so `VM(spk_p)` reads Ohms directly!
 * **`RE_P spk_p n1 6.4`** and **`LE_P n1 n2 0.6m`**: The exact same copper voice coil (`6.4 Ω` resistance + `0.6 mH` inductance) inside the woofer.
 * **`RM1 n2 n3 22`**, **`LM1 n2 n3 28m`**, **`CM1 n2 n3 780u`**: The **lower resonance mountain** (`~34 Hz`), formed by wiring a `22 Ω` resistor, `28 mH` inductor, and `780 µF` capacitor in parallel between wires `n2` and `n3`. Check its bounce frequency: `1 ÷ (2π × √(0.028 × 0.00078)) = 34.0 Hz`!
@@ -526,6 +538,8 @@ climbing right back up to `z_peak_high = 32.52 Ω` at `88 Hz`!
 * **`.AC DEC 50 20 500`**: Sweeps strictly across the bass region (`20 Hz` to `500 Hz`) with `50` points per decade so we zoom in tightly on the double-hump.
 * **`.MEAS AC ... AT=34 / 55 / 88`**: Automatically measures the left peak (`28.64 Ω`), the port-tuning valley (`9.96 Ω`), and the right peak (`32.52 Ω`).
 * **`.END`**: End of netlist.
+
+</details>
 
 ### C. 2-Way Passive Crossover (`2.5 kHz`) With Zobel-Compensated Woofer & Tweeter (`.AC`)
 
@@ -567,7 +581,9 @@ meet right at `~0.50 V` (`−6.0 dB` Linkwitz-Riley crossover point!)**; and at
 `10 kHz` the tweeter carries `~0.94 V` while the woofer rolls off to
 `~0.06 V` (`−24 dB`)!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist C)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist C) (click to expand)</strong></summary>
+
 * **`VAMP amp_in 0 DC 0 AC 1`**: A **`1.0 V` AC Voltage Source (`V`)** pretending to be your audio amplifier! It holds wire `amp_in` at a steady `1.0 V` across every musical pitch from `50 Hz` to `20 kHz`.
 * **`L_LP amp_in woof 0.815m`**: The **series low-pass inductor** (`0.815 mH`) on the woofer lane. Slow bass glides right through it with almost zero resistance, while fast treble gets blocked!
 * **`C_LP woof 0 4.97u`**: The **shunt low-pass capacitor** (`4.97 µF`) from wire `woof` to ground (`0`). Any leftover treble that sneaks past `L_LP` gets drained straight to ground here, creating a steeper `−12 dB/octave` 2nd-order cutoff!
@@ -579,6 +595,8 @@ meet right at `~0.50 V` (`−6.0 dB` Linkwitz-Riley crossover point!)**; and at
 * **`.AC DEC 40 50 20k`**: Sweeps from `50 Hz` to `20 kHz` (`40` points per decade).
 * **`.MEAS AC woof_...` & `twt_...`**: Reads the voltage actually reaching the woofer (`woof`) and tweeter (`twt`) at low bass (`200 Hz`), right at the handover (`2500 Hz`), and high treble (`10 kHz`).
 * **`.END`**: End of netlist.
+
+</details>
 
 ### C# Quickstart: Sweep Speaker Impedance & Verify Zobel Flattening in 20 Lines
 

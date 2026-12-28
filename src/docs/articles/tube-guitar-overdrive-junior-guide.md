@@ -58,7 +58,8 @@ cutoff rounding vs. crunchy positive-grid clamping) and explains the classic
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Ask any electric guitarist why they carry a heavy 50-pound vacuum-tube amp up a flight of stairs when a feather-light tiny digital pedal fits in a backpack, and they will give you two words: **"feel" and "overdrive."**
 
@@ -78,9 +79,12 @@ Imagine three water drains wired together in the **same kitchen sink**:
 * Because all three knobs share pipes inside the same passive network, turning the **Mid** knob down doesn't just scoop out `500 Hz` — it also affects how Bass and Treble behave!
 * And why does every classic Fender and Marshall amp scoop out a valley around **`500 Hz`** even with all knobs at `5`? Because raw electric guitar speakers sound boxy and "honky" right around `500 Hz` — carving that little valley out automatically leaves room for the singer's voice and makes your guitar sound wide, sparkling, and album-ready!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every guitar-amp term and symbol in Lab 4 explained with zero jargon assumed:
 
@@ -101,6 +105,8 @@ Every guitar-amp term and symbol in Lab 4 explained with zero jargon assumed:
 | **Mid-Scoop (`~500 Hz`)** | A deep dip in the midrange frequencies (`−8 dB` to `−19 dB`) that removes nasal "cardboard box" honk. | Clearing space in the middle of the room so vocals and snare pop out. |
 | **`µA` (microamp)** | One millionth of an amp (`0.000001 A`). Tiny current — yet across `220 kΩ`, just `13.2 µA` drops nearly `3 V`! | A tiny trickle through a super-narrow straw creating big back-pressure. |
 | **`nF` / `pF`** | Nanofarad (`10⁻⁹ F`) and picofarad (`10⁻¹² F`) — tiny capacitors sized to steer guitar mids (`22 nF`) and treble (`470 pF`). | Mini water filters sorting high-pitched sparkles from deep bass thumps. |
+
+</details>
 
 ---
 
@@ -331,7 +337,8 @@ X1 p g 0 ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is every single line of the overdrive netlist above translated into friendly kitchen-table English:
 
@@ -372,6 +379,8 @@ Line 9:  .FOUR 1k V(p)
 Line 10: .END
          -> Tells SPICE we're done describing the amp — hit PLAY!
 ```
+
+</details>
 
 ---
 

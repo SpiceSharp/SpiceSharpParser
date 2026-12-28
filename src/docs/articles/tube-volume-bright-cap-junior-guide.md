@@ -59,7 +59,8 @@ volume knob!
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Have you ever wondered why turning a volume knob halfway down doesn't just make your guitar quieter — it makes your guitar sound like **someone threw a heavy winter blanket over the speaker**?
 
@@ -74,9 +75,12 @@ Now look at what your **Volume Knob (a `1 MΩ` potentiometer)** actually does in
   - Make `C_bright` **just right (`100 pF`)** → the overpass hands back the *exact* amount of treble the sponge stole! Now turning the volume down sounds **100% identical in tone**, just quieter (**Treble Bleed**).
   - Make `C_bright` **extra big (`680–1000 pF`)** → even MORE treble leaps over the roadblock than the sponge can drink! Now turning the knob down adds a shimmering, glassy high-end boost (**The famous Fender Bright Switch**)!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single weird symbol in Lab 9 decoded into plain everyday English:
 
@@ -95,6 +99,8 @@ Every single weird symbol in Lab 9 decoded into plain everyday English:
 | **`Vrms` & `mV`** | **`Vrms`** = everyday average signal loudness; **`mV`** = millivolts (thousandths of a Volt: `5 mV = 0.005 V`, `150 mV = 0.15 V`). | Whispering (`5 mV` turntable) vs. talking (`150 mV` guitar) vs. shouting (`2,000 mV` CD/DAC). |
 | **`dB` (Decibels)** | Logarithmic gain/loss units: **`−6 dB`** = half voltage (`0.5×`); **`+20 dB`** = `10×` voltage; **`+40 dB`** = `100×`; **`+60 dB`** = `1,000×`. | A compact loudness ruler so we don't have to write `3,000×` or `0.0003×` on graphs. |
 | **`A500K` vs. `B500K`** | **`A` = Audio (Log) taper** (smooth human volume feel); **`B` = Linear taper** (jumps way too loud right near `1–2` on the knob!). | A smooth gas pedal (`A`) vs. a twitchy on/off switch (`B`). |
+
+</details>
 
 ---
 
@@ -329,7 +335,8 @@ CMILLER wiper 0 100p
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is what EVERY single line of that netlist connects and tells SPICE to measure:
 
@@ -341,6 +348,8 @@ Here is what EVERY single line of that netlist connects and tells SPICE to measu
 - **Line 13 (`.AC DEC 25 20 40k`):** Run an **AC Frequency Sweep** from **`20 Hz`** (deepest bass) up to **`40 kHz`** (`40,000 Hz`, ultrasonic treble), checking **`25` test frequencies per decade** (each `10×` jump in frequency: `20→200`, `200→2k`, `2k→20k`).
 - **Line 14 (`.PRINT AC VDB(wiper)`):** Print the voltage at node `wiper` in **decibels (`VDB`)** at every frequency! Flat `−6.02 dB` across the whole table means **zero tone loss!**
 - **Line 15 (`.END`):** Signals the end of the netlist.
+
+</details>
 
 ---
 

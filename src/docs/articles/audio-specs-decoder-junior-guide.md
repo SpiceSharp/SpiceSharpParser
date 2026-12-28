@@ -56,7 +56,8 @@ fairly.
 
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -72,6 +73,8 @@ fairly.
 | **Output impedance (`Z_out`)** | The amp's internal AC resistance seen by the speaker/headphone. | Low `Z_out` = tight grip and flat response; high `Z_out` = speaker-dependent voicing. |
 | **Damping factor (`DF`)** | Nominal ratio `8 Ω / Z_out`. | Depends on nominal impedance; read it with the speaker's real impedance curve. |
 | **Sensitivity / efficiency** | How loud a speaker/headphone gets for a given input (`dB/W/m`, `dB/mW`, `dB/V`). | Speaker and headphone sensitivity use different references. |
+
+</details>
 
 ---
 

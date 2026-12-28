@@ -52,7 +52,8 @@ Meet **`AudioSoftClipper`**: a realistic 2-pin Tube-Screamer / overdrive-pedal a
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Does **"Implementing a 5-Behavior C# Component with `ElementSet<Complex>`, `IDerivative`, and Adjoint `Yᵀ` Shot Noise"** sound like an alien spaceship manual? Breathe easy — let's translate the entire architecture into a **5-hat restaurant actor**!
 
@@ -71,9 +72,12 @@ Here is the secret behind `SpiceSharp`'s design:
 **And why does `AudioSoftClipper` use `sinh(x)` instead of two separate diodes?**
 Because wiring Diode 1 forward (`I_s·(e^x − 1)`) in parallel with Diode 2 backward (`−I_s·(e^(−x) − 1)`) cancels the `−1` and `+1` cleanly into `I_s·(e^x − e^(−x))` — which mathematicians nicknamed **`2 · I_s · sinh(x)`**! That turns two diodes + one snubber cap into **one ultra-fast, smooth, symmetrical guitar-overdrive component!**
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every C# interface, math symbol, and SPICE term in this lab decoded in one friendly sentence:
 
@@ -96,6 +100,8 @@ Every C# interface, math symbol, and SPICE term in this lab decoded in one frien
 | **`IDerivative` (`qCap`)** | `SpiceSharp`'s universal charge-differentiation helper — automatically computes exact `dQ/dt` for Trap, Gear, FixedTrap, AND FixedEuler! | A universal power adapter that works in every country's wall socket. |
 | **`CState.Laplace`** | The complex frequency variable `s = jω = j·2πf` during `.AC` and `.NOISE` sweeps (so `s · C_j = jω·C_j`). | A shortcut symbol meaning "multiply by frequency and rotate phase by `90°`." |
 | **Shot Noise (`2qI`) & `Yᵀ`** | Tiny electrical hiss created because current arrives as individual discrete electrons (`q = 1.602 × 10⁻¹⁹ C`), propagated to the output via Adjoint `Yᵀ`. | The quiet pitter-patter sound of individual raindrops hitting a metal roof. |
+
+</details>
 
 ---
 
@@ -304,7 +310,8 @@ CJ   out 0   10n
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Reference Anti-Parallel Clipper)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Reference Anti-Parallel Clipper) (click to expand)</strong></summary>
 
 | Line | SPICE Code | Plain-English Translation |
 | :---: | :--- | :--- |
@@ -318,6 +325,8 @@ CJ   out 0   10n
 | **8** | `.TRAN 5u 2m` | **Time movie:** steps every `5 µs` (`200 kHz` ultra-fine resolution!) for `2 milliseconds` (`2` full cycles of our `1 kHz` note). |
 | **9** | `.MEAS TRAN v_clip_pk MAX V(out)...` | **Checks the clipped ceiling** during the second clean cycle (`1 ms → 2 ms`) — verifying `v_clip_pk ≈ 0.53 V` at `27 °C`! |
 | **10** | `.END` | **End of netlist.** |
+
+</details>
 
 ### B. Complete 5-Behavior Custom `SpiceSharp` C# Component (`AudioSoftClipper`)
 

@@ -59,7 +59,8 @@ Negative Feedback (NFB)**.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Imagine trying to steer a heavy shopping cart with **two wobbly front wheels** straight down a grocery aisle while blindfolded (**Zero Negative Feedback**):
 * You push the cart forward (`your music`) and hope for the best.
@@ -81,9 +82,12 @@ Suppose you're steering that cart cleanly, and you want **extra sizzle and spark
 
 And what happens if you accidentally swap the two wires coming off the output transformer? Instead of steering *opposite* to a wobble (**Negative** Feedback), you accidentally steer *deeper INTO* the wobble (**Positive** Feedback!) — and within one millisecond your amp screams like a fire-truck siren!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every symbol, letter, and feedback term in Lab 6 decoded in plain human words:
 
@@ -103,6 +107,8 @@ Every symbol, letter, and feedback term in Lab 6 decoded in plain human words:
 | **Polarity (`180°` vs. `0°`)** | **Negative** (`180°` opposite) = subtracts error (stable!); **Positive** (`0°` same direction) = adds error (loud howling siren!). | Pushing a swing backward to stop it vs. pushing it forward into orbit! |
 | **Phase Margin** | Safety cushion before ultrasonic phase shifts inside a transformer accidentally turn Negative feedback into Positive feedback at `50–150 kHz`! | How much extra shoulder room exists before your car drifts off the highway. |
 | **Resonance / Depth** | The bass-end cousin of Presence: a small cap in *series* with `RNFB` that turns off NFB ONLY below `100 Hz` for huge sub-bass! | Turning off the bass brakes below `100 Hz` for massive stadium thump. |
+
+</details>
 
 ---
 
@@ -344,7 +350,8 @@ CPRES k_drv  0      150n    ; Guitar Presence cap: lifts treble above ~3.2 kHz!
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Every single line of the runnable NFB + Presence netlist above explained in plain kitchen-table English:
 
@@ -401,6 +408,8 @@ Line 13: .PRINT AC VDB(spk) VP(spk)
 Line 14: .END
          -> End of netlist — run the sweep!
 ```
+
+</details>
 
 ---
 

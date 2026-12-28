@@ -58,7 +58,8 @@ enough to follow every picture and line of code on this page.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we look at a single formula, pull up a chair at the kitchen table. Forget
 every scary textbook diagram you have ever seen. A vacuum tube is actually one
@@ -129,9 +130,12 @@ acts just like the classic physics law; near cutoff, it curves smoothly just
 like a real glass bulb; and SPICE loves it because the slope is silky smooth
 everywhere. **That's the entire Koren vacuum-tube model!**
 
+</details>
+
 ---
 
-## 1. Plain-English Symbol & Word Decoder (Every Single Letter Explained!)
+<details>
+<summary><strong>1. Plain-English Symbol &amp; Word Decoder (Every Single Letter Explained!) (click to expand)</strong></summary>
 
 Tube datasheets, schematics, and SPICE files love short two-letter codes. Keep
 this kitchen-table translator beside you — **not a single letter or math symbol
@@ -179,6 +183,8 @@ is assumed!**
 | **`CGK`, `CGP`, `CPK`** | Tiny real-world capacitors (`~0.3–15 pF`) formed simply by metal electrodes sitting near each other inside the glass. | Invisible cobwebs that only slow down ultra-fast treble notes. |
 | **`mA`, `µA`, `kΩ`, `TΩ`, `pF`** | Everyday metric shortcuts: `mA` = `0.001 A` (thousandth of an amp), `µA` = `0.000001 A` (millionth), `kΩ` = `1,000 Ω`, `TΩ` = `1,000,000,000,000 Ω` (one trillion ohms!), `pF` = `10⁻¹² F` (trillionth of a farad). | Metric prefixes like millimeters and kilometers — just for electricity. |
 | **`ln(y)`, `exp(x)`, `sqrt(y)`, `**(-0.5)`, `atan(z)`** | Math tools you'll see in the C# and SPICE lines: `exp(x)` = `2.718^x` (grows fast for `+x`, shrinks toward `0` for `−x`); `ln(y)` undoes `exp`; `sqrt(y)` = square root; `y**(-0.5)` is SPICE's way of writing `1 / sqrt(y)`; `atan(z)` rises smoothly from `0` and flattens out at `1.57` (`π/2`). | `exp` and `ln` are paired opposites like "multiply by 10" and "divide by 10"; `atan` is a gentle ceiling ramp. |
+
+</details>
 
 ---
 

@@ -67,7 +67,8 @@ live knob, switch, and Variac B+ rail updates**!
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Does the phrase **"Schur-Complement Discrete K-Method MNA Reduction"** sound
 like something out of a rocket-science PhD exam? Take a deep breath — the
@@ -106,9 +107,12 @@ places** (`89–126 dB` identical to full SPICE!), except it runs **`40×` to
 `300×` faster** — so you can play a real, live, zero-latency tube guitar amp on
 an ordinary laptop using **`1.7%` CPU**!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every scary math letter in this guide has a completely plain, friendly job:
 
@@ -127,6 +131,8 @@ Every scary math letter in this guide has a completely plain, friendly job:
 | **`O(N³)` vs. `O(M³)`** | How fast matrix-solving work grows (cubed!). Shrinking `14` to `2` cuts work from `14³ = 2,744` down to `2³ = 8` (**`343×` less work!**). | Sorting `2` cards instead of `14` stacks of cards. |
 | **`stackalloc` / Zero GC** | Storing tiny `2×2` or `6×6` arrays directly on the CPU's scratchpad ("stack") instead of asking .NET for new memory — so the Garbage Collector never hiccups live audio! | Writing a phone number on a sticky note instead of filing a folder in a warehouse. |
 | **Variac (`SetGlobalRailScale`)** | Turning the wall voltage (`B+` rail) from `50%` (brownout sag) to `115%` — simply scales `v_dc` without erasing any capacitor charge! | Dimming the main house dimmer switch smoothly without unplugging the lamps. |
+
+</details>
 
 ---
 
@@ -394,7 +400,8 @@ RLOAD out 0 470k
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Here is every single wire and part in that 2-tube benchmark netlist — plus a
 note showing whether it lives in the **frozen linear matrix `A`** or the **tiny
@@ -424,6 +431,8 @@ note showing whether it lives in the **frozen linear matrix `A`** or the **tiny
 | **20** | `.TRAN 20.83u 6m` | **Run `48 kHz` audio (`20.83 µs` per step)** for `6 milliseconds` (`~288` audio samples). |
 | **21** | `.MEAS TRAN out_pp PP V(out) FROM=2m TO=6m` | **Measure clean output peak-to-peak swing** on `out` after the first `2 ms` settle. |
 | **22** | `.END` | **End of circuit.** |
+
+</details>
 
 ---
 

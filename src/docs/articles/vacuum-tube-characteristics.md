@@ -60,7 +60,8 @@ Every curve below comes directly from `SpiceSharpParser` `.DC`, `.OP`, and
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Have you ever opened a vacuum-tube datasheet, seen four pages packed with
 swooping spider-web graphs, and immediately thought *"Nope, way too complicated
@@ -97,9 +98,12 @@ photo isn't enough — you'd look at it from **four simple camera angles**:
 **That's all these graphs are!** Nothing magical, nothing hidden — just four
 friendly X-ray photos of the exact same 12 glass tubes!
 
+</details>
+
 ---
 
-## How to Read These Charts (Plain-English Symbol & Word Decoder)
+<details>
+<summary><strong>How to Read These Charts (Plain-English Symbol &amp; Word Decoder) (click to expand)</strong></summary>
 
 If any chart label, Greek letter, or SPICE command looks unfamiliar, keep this
 complete kitchen-table decoder right beside you:
@@ -129,6 +133,8 @@ complete kitchen-table decoder right beside you:
 > Glance at the Triode Comparison plot below:
 > * Feed a big **`±4 V`** pedal signal into an **`ECC83`** (which cuts off around `−3.5 V`): it slams straight into cutoff on one side and grid clipping on the other → **thick rock overdrive!**
 > * Feed that exact same **`±4 V`** signal into an **`ECC82`** biased at `−8.5 V`: it barely uses half its linear travel (`−4.5 V` to `−12.5 V`) → **razor-clean HiFi headroom!** That is why guitar preamps put `ECC83` up front and HiFi line stages love `ECC82` and `6SN7GT`!
+
+</details>
 
 ---
 

@@ -69,7 +69,8 @@ random.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 1. **Hiss = the quiet ocean surf inside every resistor.** Electrons jiggle
    randomly with heat, creating a tiny broadband fizz called **thermal noise**.
@@ -104,9 +105,12 @@ random.
    ceiling and distortion blooms. The best SINAD is a **sweet spot** where the
    signal is comfortably above the noise but has not reached clipping.
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -126,6 +130,8 @@ random.
 | **Quantization noise** | Rounding error in analog-to-digital conversion (`~6 dB` per bit ideal). | Digital `16-bit` ≈ `96 dB` ideal dynamic range; real converters are lower. |
 | **A-weighting** | Frequency weighting that roughly follows human hearing sensitivity. | Makes low-frequency hum/noise count less in `dBA`; check whether a spec is weighted. |
 
+</details>
+
 ---
 
 ## Visual Summary: How to Read the Four-Panel Noise & Distortion Plot
@@ -134,7 +140,7 @@ random.
 | --- | --- | --- | --- |
 | **1. Noise spectrum** | Log frequency (`10 Hz–20 kHz`) vs. relative level (`dB`) | Teal floor with `1/f` rise at low frequency; orange spikes at `50/60 Hz`; red spikes at `100/120 Hz` and harmonics | Read spike frequencies, not just total loudness. `50/60 Hz` = mains hum; `100/120 Hz` = rectified ripple; flat floor = broadband hiss. |
 | **2. Harmonic recipe** | Harmonic number `1–7` (`1 = 1 kHz`) vs. level relative to fundamental (`dB`) | Teal bars (clean), orange bars (soft/asymmetric clipping, mostly `H2/H3`), red bars (hard/symmetric clipping, `H3/H5/H7` strong) | Two amps can share a THD number and sound completely different. Odd high-order harmonics usually sound harsher than low-order `H2`. |
-| **3. SINAD vs. level** | Signal level relative to clipping (`dBFS`) vs. SINAD (`dB`) | Blue curve rises through the noise-limited region, peaks around `≈ 88 dB` near `−10 dBFS`, then falls sharply in the clipping region | Use the sweet spot: hot enough to beat the noise floor, low enough to avoid clipping. Raising gain past the peak makes distortion worse, not better. |
+| **3. SINAD vs. level** | Signal level relative to clipping (`dBFS`) vs. SINAD (`dB`) | Blue curve rises through the noise-limited region, peaks around `≈ 88 dB` near `−10 dBFS`, then falls sharply in the clipping region | This curve is an illustrative amplifier model (`−100 dBFS` noise floor plus a chosen distortion curve), not a universal law. Use the sweet spot concept: hot enough to beat the noise floor, low enough to avoid clipping. Raising gain past the peak makes distortion worse, not better. |
 | **4. Symptom fingerprints** | Log frequency bands (`10 Hz–100 kHz`) vs. symptom category | Rows for `50/60 Hz` hum + harmonics, `100/120 Hz` ripple + harmonics, `1–20 kHz` switching whine, broadband `20 Hz–20 kHz` hiss, and random crackle/pops | Match what you hear/measure to a row. A `50/60 Hz` hum needs grounding/shielding; `100/120 Hz` needs power-supply filtering; `1–8 kHz` whine needs switching/digital-noise control; flat hiss needs low-noise input stages or gain staging. |
 
 > **The key distinction:** noise is *added* even when the signal is zero;
@@ -325,14 +331,19 @@ API.
 
 ## 3. SINAD vs. Level and Gain Staging
 
-Panel 3 of the plot shows a typical amplifier's SINAD as signal level changes:
+Panel 3 of the plot shows an **illustrative** amplifier model's SINAD as signal
+level changes (noise floor `−100 dBFS` plus a simple distortion curve):
 
 - **Low level (`−60` to `−25 dBFS`):** the signal is small relative to the fixed
   noise floor; SNR dominates. Raising the signal improves SINAD.
-- **Sweet spot (`≈ −10 dBFS` in the example):** signal is well above the noise
+- **Sweet spot (`≈ −10 dBFS` in this example):** signal is well above the noise
   floor and peaks are still below clipping; SINAD reaches about `88 dB`.
 - **Near clipping (`−4` to `0 dBFS`):** peaks hit the supply rails or device
   limits; distortion rises faster than signal; SINAD drops.
+
+The exact sweet-spot level depends on the real circuit's noise floor, supply
+rails, load, and distortion profile; use the shape, not the exact `88 dB`
+number, as your guide.
 
 > **Worked Example 3 — Gain Staging with Two Stages:** A microphone produces
 > `1 mV` RMS. Stage 1 has `20 dB` (`10×`) gain and `10 µV` input-referred noise.

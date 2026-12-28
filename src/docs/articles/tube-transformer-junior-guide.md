@@ -59,7 +59,8 @@ how to hunt the famous `EL34` `H2` distortion null.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Have you ever wondered why solid-state stereo receivers feel light as a shoebox, while even a tiny 5-watt vacuum-tube amp feels like it's packed with solid bricks?
 
@@ -85,9 +86,12 @@ Think of it like a **mechanical lever (or bicycle gearbox)**:
 
 Even better: because the two wire coils NEVER touch each other, the transformer ALSO **blocks all `+250 V` lethal DC voltage** from ever reaching the speaker wires you hold with your bare hands!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single letter, unit, and term in Lab 3 decoded in plain human words:
 
@@ -108,6 +112,8 @@ Every single letter, unit, and term in Lab 3 decoded in plain human words:
 | **Pentode Knee** | The sharp bend near `~40–60 V` on a pentode graph where plate current suddenly collapses if plate voltage drops too low. | Hitting the bottom bumper of a trampoline — bounce turns into a hard thud! |
 | **`H2` Null** | The magical sweet-spot load (`~1.45 kΩ` for `EL34`) where top-half and bottom-half distortion cancel each other right near `0%`! | Balancing a seesaw so both ends bend identically. |
 | **Flyback Spike (`L · dI/dt`)** | A massive `2,000+ V` voltage kick from an iron coil when current tries to stop suddenly with NO speaker connected! | Slamming a water valve shut on a rushing fire hose — huge water-hammer burst! |
+
+</details>
 
 ---
 
@@ -298,7 +304,8 @@ RSPK spk 0 8
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Every single line of the output-transformer netlist above decoded into kitchen-table English:
 
@@ -348,6 +355,8 @@ Line 12: .FOUR 1k V(spk)
 Line 13: .END
          -> End of netlist — run simulation!
 ```
+
+</details>
 
 ---
 

@@ -60,7 +60,8 @@ entire `20 Hz – 20 kHz` audio window!
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Imagine two musical neighbors living in **different floors of an apartment building**:
 * **Stage 1's Plate** lives way up on the **172nd floor (`+172.3 V DC`)** — bouncing slightly up and down by `±10` feet as music plays (from floor `162` to floor `182`).
@@ -84,9 +85,12 @@ Wait — why does a coupling circuit ALSO create **two walls** at the edges of h
 
 That is the entire secret of audio bandwidth. Let's decode every single symbol before we watch a note cross the bridge in slow motion!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every letter, Greek symbol, and unit in Lab 5 explained simply:
 
@@ -106,6 +110,8 @@ Every letter, Greek symbol, and unit in Lab 5 explained simply:
 | **`nF` / `pF`** | Nanofarad (`10⁻⁹ F`, billionths) and Picofarad (`10⁻¹² F`, trillionths). `1 nF = 1,000 pF`; `1 µF = 1,000 nF`. | Tiny measuring spoons for capacitors (`47 nF` = coupling; `99.6 pF` = Miller). |
 | **Reactance (`Xc`)** | A capacitor's "frequency-dependent resistance": `Xc = 1 ÷ (2π × f × C)`. Huge at bass (`0 Hz = ∞ Ω`), tiny at treble! | A toll gate that charges $1,000 for slow bass waves and 1¢ for fast treble waves. |
 | **Leaky Cap** | An old, damaged capacitor that stops blocking DC perfectly and lets microamps of `+200 V` drip onto the next tube's Grid! | A cracked rubber drumhead dripping high-pressure water into the wrong room! |
+
+</details>
 
 ---
 
@@ -339,7 +345,8 @@ X2 p2 g2 0 ECC83
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Every single line of that two-stage bandwidth netlist translated into plain English:
 
@@ -388,6 +395,8 @@ Line 13: .SAVE VM(g2)
 Line 14: .END
          -> End of circuit — run the bandwidth sweep!
 ```
+
+</details>
 
 ---
 

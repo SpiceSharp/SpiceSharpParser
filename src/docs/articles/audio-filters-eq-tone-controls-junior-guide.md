@@ -26,8 +26,8 @@ worse.
    `24 dB/oct`. Steeper slopes separate bands faster but add phase shift,
    ringing, and parts.
 3. **`Q` sets sharpness and resonance around the corner.** `Q = 0.707` gives a
-   maximally flat Butterworth response; higher `Q` creates a peak and ringing;
-   lower `Q` is soft and overdamped.
+   maximally flat Butterworth response; `Q = 0.5` is critically damped (a soft
+   corner); `Q < 0.5` is overdamped; higher `Q` creates a peak and ringing.
 4. **Filter families have distinct jobs.** Low-pass cuts treble, high-pass cuts
    bass, band-pass keeps one band, notch rejects a narrow band, shelves boost or
    cut broad bass/treble regions, and peaking EQ boosts or cuts around one center
@@ -61,7 +61,8 @@ worse.
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Picture four everyday things that behave like filters:
 
@@ -89,9 +90,12 @@ Picture four everyday things that behave like filters:
 
 Every graph in this guide is just one of those four ideas with axes attached.
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -99,7 +103,7 @@ Every graph in this guide is just one of those four ideas with axes attached.
 | **Passband / stopband** | Frequencies allowed through / rejected by the filter. | A filter's slope only describes the transition region; it is not a brick wall. |
 | **`dB/oct`** | Decibels of attenuation per octave (doubling or halving frequency). | `6 dB/oct` = first order; `12` = second; `18` = third; `24` = fourth. |
 | **Order** | Number of reactive elements (or poles) in the filter. | Higher order = steeper slope + more phase shift and ringing. |
-| **`Q`** | Quality factor: center frequency divided by bandwidth, or resonance sharpness. | `0.707` = Butterworth; `0.5` = overdamped; `Q > 1` = peaked/ringing. |
+| **`Q`** | Quality factor: center frequency divided by bandwidth, or resonance sharpness. | `0.707` = Butterworth; `0.5` = critically damped/soft; `< 0.5` = overdamped; `> 1` = peaked/ringing. |
 | **Low-pass (LP)** | Passes low frequencies, rolls off above `f_c`. | Treble cut, tweeter crossover, anti-hiss, smoothing. |
 | **High-pass (HP)** | Passes high frequencies, rolls off below `f_c`. | Rumble filter, coupling capacitor, tweeter protection, bass cut. |
 | **Band-pass (BP)** | Passes a band around `f_0`. | Wah, tone filters, radio tuning, midrange focus. |
@@ -112,6 +116,8 @@ Every graph in this guide is just one of those four ideas with axes attached.
 | **Polarity / phase** | Whether two signals rise and fall together or opposite. | Reversing one driver or filter changes whether outputs add or cancel. |
 | **Ringing** | Continued oscillation after a sharp transient or step. | High `Q` and steep filters store energy and ring longer. |
 
+</details>
+
 ---
 
 ## Visual Summary: How to Read the Four-Panel Filter Plot
@@ -123,9 +129,10 @@ Every graph in this guide is just one of those four ideas with axes attached.
 | **3. Bass and treble shelves** | Log frequency vs. gain (`±12 dB`) | Teal bass curves rise/cut below `~100 Hz`; orange treble curves rise/cut above `~10 kHz` | A shelf changes a whole region, not one narrow frequency. The flat midpoint is `0 dB`; boost needs headroom, while cut always has headroom. |
 | **4. Crossover polarity** | Log frequency vs. `dB` for a `2.5 kHz` two-way crossover | LP and HP curves each `−6 dB` at `2.5 kHz`; green sum stays flat when acoustically in phase; red dashed sum makes a deep null with wrong polarity | At the crossover point, the two drivers must add in phase. Wrong polarity turns a smooth handoff into a hole right in the middle of the vocal range. |
 
-> **Read the axes first:** horizontal is logarithmic frequency (`2 = 100 Hz`,
-> `3 = 1 kHz`, `4 = 10 kHz`); vertical is gain or attenuation in `dB`.
-> `0 dB` means unchanged; `−3 dB` means half power; `+6 dB` means `2×` voltage.
+> **Read the axes first:** horizontal is logarithmic frequency with ticks in
+> ordinary units (`20`, `100`, `1k`, `10k`, `20k` Hz); vertical is gain or
+> attenuation in `dB`. `0 dB` means unchanged; `−3 dB` means half power;
+> `+6 dB` means `2×` voltage.
 
 ---
 
@@ -202,7 +209,7 @@ whether they add or cancel.
 
 For a second-order filter, the response near the corner is shaped by `Q`:
 
-- `Q = 0.5`: **overdamped**, soft corner, no peak.
+- `Q = 0.5`: **critically damped**, soft corner, no peak; `Q < 0.5` is overdamped.
 - `Q = 0.577`: **Bessel-like**, gentle corner, excellent transient/step response.
 - `Q = 0.707`: **Butterworth**, maximally flat passband; `−3 dB` at `f_0`.
 - `Q = 1`: slight peak, faster initial roll-off.
@@ -376,10 +383,13 @@ same-polarity connection to make the acoustic outputs align.
   cancel around `f_c`, creating a deep null.
 
 This is exactly what Panel 4 of the plot shows: same-level LP and HP curves sum
-to a flat line when phase is aligned, but a polarity reversal creates a deep
-notch right at `2.5 kHz`. Always check polarity and acoustic phase when
-designing or troubleshooting a crossover — a "flat-looking" pair of curves can
-sum with a hole if the drivers arrive out of phase.
+to a flat line when the acoustic outputs are aligned, but the wrong polarity
+creates a deep notch right at `2.5 kHz`. In other words, for a typical LR2
+design the tweeter is *supposed* to be wired reversed relative to the woofer to
+compensate for the filter's electrical phase; leaving both in the same
+electrical polarity can produce the null. Always follow the driver/acoustic
+measurement rather than a wiring slogan, and check polarity and acoustic phase
+when designing or troubleshooting a crossover.
 
 ### Active vs. passive crossovers
 

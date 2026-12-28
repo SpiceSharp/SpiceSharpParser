@@ -72,7 +72,8 @@ preamp runs cool on **`0.5–3 mA`** and solves four completely different puzzle
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Pull up a chair. Forget every scary Greek letter and circuit diagram for two minutes. Let's understand an entire transistor preamp using things already sitting in your house.
 
@@ -97,9 +98,12 @@ To do this job well, our helper has to solve **five simple everyday problems**:
 
 Hold onto those five kitchen-table pictures. Every single formula, graph, and SPICE line in the rest of this guide is just putting exact numbers on what you already understand!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this cheat sheet beside you. Every single symbol or abbreviation you will see in this guide is translated here into one friendly sentence + an everyday analogy:
 
@@ -125,6 +129,8 @@ Keep this cheat sheet beside you. Every single symbol or abbreviation you will s
 | **`Vpk` vs. `Vpp`** | Peak vs. Peak-to-Peak volts | `Vpk` = center-to-top height (`15 mV`); `Vpp` = bottom-to-top full height (`2 × 15 = 30 mV`) | Ocean wave height from calm water to crest (`Vpk`) vs. trough to crest (`Vpp`) |
 | **`f_c`** | Cutoff frequency (`-3 dB` point) | The frequency where a filter drops volume to `70.7%`: `f_c = 1 / (2π × R × C)` | The edge of the filter's shelf where bass or hum begins rolling smoothly away |
 | **`PSRR`** | Power-Supply Rejection Ratio | How well a circuit blocks power-adapter hum from leaking into the audio output | How thick the soundproof wall is between your recording booth and a noisy fridge |
+
+</details>
 
 ---
 
@@ -614,7 +620,9 @@ collector voltage `vc_naive` plummets from **`8.09 V`** straight into hard
 saturation at **`0.20 V`** (dead amp!), whereas the voltage-divider stage
 `vc_div` holds rock-steady between **`6.11 V` and `5.51 V`**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A) (click to expand)</strong></summary>
+
 Never feel intimidated by SPICE syntax — every line is just telling the computer which two wires a part connects to:
 
 | SPICE Line(s) | Plain-English Translation |
@@ -634,6 +642,8 @@ Never feel intimidated by SPICE syntax — every line is just telling the comput
 | `.SAVE V(c_bad) V(c_good)` | Tells SPICE we care most about saving the Collector voltages of the bad vs. good preamp. |
 | `.MEAS OP vc_naive AVG V(c_bad)` & `vc_div` | Automatically prints neat numbers named `vc_naive` and `vc_div` for each `beta` run so we can compare side by side. |
 | `.END` | Signals *"End of circuit file — start simulating!"* |
+
+</details>
 
 ### B. Full Bypass (`0 Ω`) vs. Split-`R_E` (`220 Ω`) vs. Unbypassed (`1.04 kΩ`) — Gain & `.FOUR` THD
 
@@ -696,7 +706,8 @@ Look at the simulated numbers at `15 mVpk` (`30 mVpp`) input:
 - **Unbypassed (`out_unbyp`):** Modest **`~0.12 Vpp`** (`~4.0×`) with razor-clean
   THD down to **`~0.004%`**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -712,6 +723,8 @@ Look at the simulated numbers at `15 mVpk` (`30 mVpp`) input:
 | `.TRAN 10u 25m 0 10u` | **Virtual Oscilloscope!** Simulates `25 ms` (25 full cycles of `1 kHz`), printing points every `10 µs`, starting save at `0`, with a strict **`10 µs` max timestep** (4th number) so sine waves stay mathematically razor-smooth for accurate `.FOUR` THD! |
 | `.FOUR 1k V(out_full) V(out_split) V(out_unbyp)` | **Virtual Distortion Analyzer!** Inspects the last `1 kHz` cycle of all three outputs and breaks each wave into fundamental (`1 kHz`) + harmonics (`2 kHz`, `3 kHz`, `4 kHz`...) to compute exact **THD %**. |
 | `.MEAS TRAN pp_full PP V(out_full) FROM=20m TO=25m` *(etc.)* | Measures exact **Peak-to-Peak (`PP`)** height of each output during the final `5 ms` (once startup transients have completely settled). |
+
+</details>
 
 ### C. High-`Z` Pickup Loading (`10 kΩ` Source) & Emitter-Follower Output Buffer Into `1 kΩ` Load (`.AC`)
 
@@ -780,7 +793,8 @@ RL_BUF out_buf 0 1k
 .END
 ```
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist C)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist C) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -797,6 +811,8 @@ RL_BUF out_buf 0 1k
 | `.MODEL J2N5457 NJF(VTO=-1.8 BETA=1.3m LAMBDA=2m)` | Realistic `2N5457` N-channel JFET (`NJF`): `VTO=-1.8` = Gate pinch-off voltage (`−1.8 V` shuts the channel completely off), `BETA=1.3m` = transconductance scale factor (`I_DSS = BETA × VTO² = 1.3 m × 3.24 ≈ 4.2 mA`), `LAMBDA=2m` = slight channel-length output slope. |
 | `.AC DEC 20 20 50k` | **Virtual Frequency Sweeper!** Sweeps from `20 Hz` to `50 kHz` using `20` data points per decade (`×10` step). |
 | `.MEAS AC ... FIND VM(...) AT=1k` | Reads the exact AC Voltage Magnitude (`VM`) at `1,000 Hz` for all four test wires! |
+
+</details>
 
 ### D. Power-Rail Hum Rejection (PSRR): Direct Dirty `+12 V` Rail vs. `220 Ω + 220 µF` RC Decoupler
 
@@ -848,7 +864,8 @@ Notice the result at `120 Hz`: powering directly from the dirty rail leaks
 feedthrough!), while a single **`220 Ω + 220 µF`** RC filter knocks it down to
 **`~5.0 mV`** — **`31.2 dB` (`36×`) quieter**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist D)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist D) (click to expand)</strong></summary>
 
 | SPICE Line(s) | Plain-English Translation |
 | --- | --- |
@@ -859,6 +876,8 @@ feedthrough!), while a single **`220 Ω + 220 µF`** RC filter knocks it down to
 | `R1F ... QF ... COUTF cf hum_filt 10u`, `RLF hum_filt 0 47k` | **Preamp 2 (Filtered):** Identical preamp, except every power wire connects to the clean filtered rail `vcc_f` instead of `vcc_d` → output hum plunges from `~180 mV` down to **`~5.0 mV`**! |
 | `.AC DEC 20 20 2k` | Sweeps AC hum frequencies from `20 Hz` to `2 kHz` (covering `50 Hz`, `60 Hz`, `100 Hz`, and `120 Hz` wall-adapter ripple). |
 | `.MEAS AC hum_unfiltered FIND VM(hum_direct) AT=120` *(and `hum_filt`)* | Measures exact `120 Hz` output hum voltage in volts for both preamps so you can prove the `36×` improvement mathematically! |
+
+</details>
 
 ### C# Quickstart: Prove Voltage-Divider `β`-Stability in 20 Lines
 

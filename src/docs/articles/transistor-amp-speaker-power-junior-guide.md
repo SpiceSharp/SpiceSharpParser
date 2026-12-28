@@ -65,7 +65,8 @@ directly — and how do you safely power them from a single `12 V` battery, a
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Pull up a chair at the kitchen table and forget every intimidating engineering
 textbook for five minutes. You do **not** need calculus, Greek letters, or a
@@ -151,9 +152,12 @@ inside a modern transformerless transistor amplifier:
 Keep that simple map in your head — literally EVERY formula, graph, and SPICE
 line in this entire guide is just zooming into one of those five boxes!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Whenever you spot a strange letter or abbreviation in this guide, peek back at
 this cheat sheet. Every symbol gets **one plain-English translation** and **one
@@ -190,6 +194,8 @@ everyday analogy**:
 | **`Class A / B / AB / D`** | Ways to bias output transistors: **A** = always full ON (hot!), **B** = zero idle (buzzy!), **AB** = tiny idle (sweet spot!), **D** = ultra-fast ON/OFF switches (`90%` cool efficiency!). | Leaving the tap running (`A`), sticking faucet (`B`), silky smooth mixer tap (`AB`), or ultra-fast pulsing valve (`D`). |
 | **`PWM`** | **P**ulse-**W**idth **M**odulation — turning a switch fully ON/OFF `300,000+` times/sec and varying how long it stays ON to carve an audio wave (used in Class D). | Blinking a bright flashlight super fast: mostly ON = bright, mostly OFF = dim! |
 | **`DC Offset`** | Accidental steady DC voltage sitting on the speaker terminals during silence (must stay near `0.00 V` so the voice coil doesn't cook!). | A bathroom scale that reads `20 lbs` before anyone even steps on it. |
+
+</details>
 
 ---
 
@@ -1031,7 +1037,8 @@ pure Class B produces **`~6.46%` THD** (sharp odd crossover harmonics), while
 adding just two cheap diodes slashes Class AB distortion down to **`~0.03%`
 THD** — more than a **`200×` reduction**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit A)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit A) (click to expand)</strong></summary>
 
 Never read a SPICE netlist before? Every line simply names a part (`V` = power
 or signal source, `R` = resistor, `D` = diode, `Q` = transistor), lists the
@@ -1055,6 +1062,8 @@ order!
 - `.FOUR 1k V(out_b) V(out_ab)` → "Measure how pure the `1 kHz` wave is at both speakers and print the exact `% THD`!"
 - `.MEAS TRAN vrms_b / vrms_ab / dc_ab ... FROM=2m TO=5m` → Automatically measures RMS loudness and steady DC offset over the last `3 ms` (skipping the first `2 ms` start-up!).
 - `.END` → Tells SPICE "That's the whole circuit — run it!"
+
+</details>
 
 ### B. Single-Supply (`+12 V`) Cap-Coupled OTL — Sweeping `C_out` Bass Cutoff (`.STEP` + `.AC`)
 
@@ -1102,7 +1111,8 @@ down to **`~0.19 V/V` (`−13 dB`!)**; with `470 µF` (`f_low ≈ 42 Hz`) it sit
 right near the **`−3 dB` corner (`~0.61 V/V`)**; and with `2,200 µF`
 (`f_low ≈ 9 Hz`), `40 Hz` stays full-strength at **`~0.82 V/V` (`−0.4 dB`)**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit B)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit B) (click to expand)</strong></summary>
 
 - `.PARAM cout=470u` → Creates a swappable variable named `cout` (default `470 µF`) so SPICE can automatically plug in different capacitors during `.STEP`!
 - `VCC vcc 0 12` → ONE single `+12 V` power rail (like a car battery or wall-wart — NO negative rail!).
@@ -1116,6 +1126,8 @@ right near the **`−3 dB` corner (`~0.61 V/V`)**; and with `2,200 µF`
 - `.STEP PARAM cout LIST 100u 470u 2200u` → Tells SPICE: *"Run the whole simulation THREE times automatically — first with `100 µF`, then `470 µF`, then `2,200 µF`!"*
 - `.AC DEC 25 5 20k` → Sweeps frequency smoothly from deep sub-bass (`5 Hz`) up to treble (`20,000 Hz`), testing `25` points per 10× frequency jump (decade).
 - `.MEAS AC spk_1k FIND VM(spk) AT=1k` & `spk_40hz ... AT=40` → Measures the exact AC voltage magnitude (`VM`) reaching the speaker at midrange (`1,000 Hz`) vs. deep bass (`40 Hz`)!
+
+</details>
 
 ### C. Single-Supply `+12 V` Cap-Coupled vs. Bridge-Tied Load (`BTL` — `4×` Power, Zero Cap!)
 
@@ -1182,7 +1194,8 @@ no output cap!), `se_vrms ≈ 2.30 Vrms` (`~0.66 W`), and `btl_vrms ≈ 4.36 Vrm
 extra drop across each half's `0.33 Ω` emitter ballast under `2×` current!)
 from the exact same `+12 V` rail!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit C)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit C) (click to expand)</strong></summary>
 
 - `VCC vcc 0 12` → ONE shared `+12 V` single-supply rail feeding BOTH the single-ended amp and the bridged `BTL` amp so the race is 100% fair!
 - `VDRIVE_P in_p 0 SIN(6 3.5 1k)` → Positive-phase music sitting on a `+6 V` DC pedestal, swinging `±3.5 V` (`+2.5 V` to `+9.5 V`).
@@ -1195,6 +1208,8 @@ from the exact same `+12 V` rail!
 - `RSPK_BTL btl_a btl_b 8` → **Look closely!** Instead of `0` (ground), the bridged `8 Ω` speaker wires directly between `btl_a` and `btl_b` with **NO output capacitor at all**!
 - `.TRAN 10u 5m 0 10u UIC` → **`UIC`** ("Use Initial Conditions") honors our `IC=6` pre-charge on `COUT` at `t = 0`.
 - `.MEAS TRAN btl_vrms RMS V(btl_a, btl_b)` & `btl_dc AVG V(btl_a, btl_b)` → Writing `V(btl_a, btl_b)` tells SPICE to place the red multimeter probe on `btl_a` and the black probe on `btl_b` (`V(btl_a) − V(btl_b)`), measuring the exact differential voltage the floating speaker feels!
+
+</details>
 
 ### D. Linear Split-Rail Power Supply Ripple (`18–0–18 Vrms` → `±24 V` at `2 A` Load, `.STEP` `C_filter`)
 
@@ -1239,7 +1254,8 @@ load carves a huge **`~8.6 Vpp` sawtooth ripple** (`120 Hz` buzz!); at
 `4,700 µF` it drops to **`~2.25 Vpp`**; and at **`10,000 µF`** it settles down
 to a tight **`~1.07 Vpp`** while `vp_avg ≈ +21.9 V` and `vn_avg ≈ −21.9 V`!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit D)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit D) (click to expand)</strong></summary>
 
 - `.PARAM cfilt=4700u` → Swappable filter capacitor variable we'll sweep across `1,000 µF`, `4,700 µF`, and `10,000 µF`.
 - `VSEC1 ac_a 0 SIN(0 25.46 60)` & `VSEC2 0 ac_b SIN(0 25.46 60)` → Models an `18–0–18 Vrms` center-tapped `60 Hz` transformer secondary! Why **`25.46`**? Because `18 Vrms × √2 (1.4142) = 25.46 Vpk`! Notice node `0` sits right in the middle (the center tap!).
@@ -1252,6 +1268,8 @@ to a tight **`~1.07 Vpp`** while `vp_avg ≈ +21.9 V` and `vn_avg ≈ −21.9 V`
 - `.STEP PARAM cfilt LIST 1000u 4700u 10000u` → Runs the PSU simulation three times so you can watch ripple shrink dramatically as your capacitor "bathtub" grows!
 - `.TRAN 0.2m 100m 50m 0.2m UIC` → Runs for `100 ms` (`6` full `60 Hz` wall cycles) and records the clean settled second half (`50 ms` to `100 ms`).
 - `.MEAS TRAN vp_avg / vn_avg / vp_ripple / sec_peak` → Prints the average `+V` and `−V` DC rail voltages, the exact peak-to-peak (`PP`) ripple buzz on `+V`, and the sharp peak surge current (`MAX I(RSEC1)`) gulped from the transformer!
+
+</details>
 
 ### C# Quickstart: Verify Class B vs. Class AB Crossover THD in 20 Lines
 

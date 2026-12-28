@@ -62,7 +62,8 @@ Response** plots actually tell you?
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Imagine sitting at your kitchen table with three everyday audio gadgets lined up in front of you: a **bookshelf speaker**, a pair of **over-ear studio headphones**, and a pair of **tiny in-ear earbuds (IEMs)**. All three play the exact same song — yet their measurement charts look like they came from three different planets! Here is the whole mystery explained in four plain stories:
 
@@ -79,9 +80,12 @@ Imagine sitting at your kitchen table with three everyday audio gadgets lined up
 4. **Why Some Speakers Sound "Metallic" Even When Their Frequency Graph Looks Fine (Cutting Board vs. Dinner Bell!):**
    Tap a thick wooden cutting board with a spoon: *"Thock!"* — the sound stops dead the instant the spoon lifts (**well-damped, low `Q`**). Now tap a thin metal frying pan or brass bell: *"TIIIIINNNNGGG!"* — it keeps ringing loudly long after you stop hitting it (**poorly damped, high `Q`**). A normal frequency-response plot only shows *how loud* a speaker plays a steady tone; **Step Response** and **Waterfall (`CSD`)** plots reveal whether the speaker cone stops dead like wood or rings on like a frying pan!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single technical term and symbol in this guide decoded into plain everyday English:
 
@@ -106,6 +110,8 @@ Every single technical term and symbol in this guide decoded into plain everyday
 | **`Q` (Quality Factor)** | How sharp and "ringy" a resonance is! **`Q = 0.7`** = tight, crisp, zero ring (wooden table). **`Q = 6.0`** = huge `+15 dB` spike + long metallic ring (frying pan!). | Shock absorbers on a car: good shocks (`Q = 0.7`) settle in one bounce; dead shocks (`Q = 6`) bounce six times! |
 | **`THD` & `Fletcher-Munson`** | **`THD`** = Total Harmonic Distortion (extra unwanted overtones added by a speaker). **Fletcher-Munson** = our ears are super sensitive at `1–4 kHz` and much less sensitive at deep `35 Hz` bass! | A tiny stain on a white shirt (`2 kHz`) screams at you, while a big smudge on dark jeans (`35 Hz`) barely shows. |
 | **`PULSE(...)`** | A SPICE voltage source that snaps instantly from `0 V` to `1 V` like flipping a light switch — used to test Step Response! | Tapping a speaker with a battery wire for 5 milliseconds to watch how cleanly it jumps and settles. |
+
+</details>
 
 ---
 
@@ -427,7 +433,9 @@ Compare the exact simulated tonal skew (`20·log10(V_5k / V_400)`):
 - **`16 Ω` Multi-BA IEM on `0.5 Ω` solid-state amp:** **`+0.23 dB`** (transparent!).
 - **`16 Ω` Multi-BA IEM on `30 Ω` jack:** **`+5.45 dB`** (severe tonal skew — violating the `1/8th` rule!).
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist A)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist A) (click to expand)</strong></summary>
+
 Every part line follows `PartName  Pin1  Pin2  Value`:
 
 * **`VIN src 0 DC 0 AC 1`**: A `1.0 V` pure AC audio generator pretending to be the music inside your headphone amplifier (wired between wire `src` and ground `0`).
@@ -440,6 +448,8 @@ Every part line follows `PartName  Pin1  Pin2  Value`:
 * **`.AC DEC 40 20 20k`**: Sweeps AC frequency from `20 Hz` to `20 kHz` (`40` points per decade).
 * **`.MEAS AC ... FIND VM(...) AT=...`**: Measures the exact voltage reaching all 4 headphones at `400 Hz`, `5 kHz` (and `100 Hz` for the `300 Ω` dynamic).
 * **`.END`**: Tells SPICE to execute the simulation!
+
+</details>
 
 ### B. Speaker Passive Baffle-Step Compensation (`R_bsc || L_bsc` Restoring the `−6 dB` Shelf — `.AC`)
 
@@ -467,7 +477,9 @@ Notice the exact shelf: `100 Hz` passes at **`0.955 V`**, while `4 kHz`
 settles smoothly at **`0.543 V`** (**`−4.90 dB`** shelf) — restoring full,
 rich warmth to compact bookshelf speakers standing away from the wall!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist B)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist B) (click to expand)</strong></summary>
+
 * **`VAMP amp_in 0 DC 0 AC 1`**: A steady `1.0 V` AC amplifier output connected to wire `amp_in`.
 * **`R_BSC amp_in woof 6.8`**: A `6.8 Ω` resistor placed between the amplifier (`amp_in`) and the woofer (`woof`). On its own, it would turn down ALL frequencies equally.
 * **`L_BSC amp_in woof 2.2m`**: A `2.2 mH` inductor wired **side-by-side (in parallel)** across the exact same two wires (`amp_in` and `woof`)! For slow bass (`100 Hz`), this inductor acts like a near-short wire (`1.38 Ω`), letting bass breeze right past `R_BSC` untouched (`0.955 V`). For midrange & treble (`4 kHz`), the inductor turns into a `55 Ω` wall, forcing current through `R_BSC` so mids drop gently down to `0.543 V`!
@@ -475,6 +487,8 @@ rich warmth to compact bookshelf speakers standing away from the wall!
 * **`.AC DEC 40 20 20k`**: Sweeps from `20 Hz` to `20 kHz`.
 * **`.MEAS AC bsc_100hz / bsc_500hz / bsc_4k`**: Checks the voltage at the woofer in deep bass (`100 Hz`), right in the middle of the baffle-step transition (`500 Hz`), and up in the flat upper shelf (`4 kHz`).
 * **`.END`**: End of netlist.
+
+</details>
 
 ### C. Time-Domain Step Response: Well-Damped Driver (`Q = 0.7`) vs. High-`Q` Metal-Cone Breakup Ringing (`Q = 6`, `.TRAN`)
 
@@ -507,7 +521,9 @@ Check the peak step response: the damped driver peaks gently at **`1.04 V`**
 shoots up to **`1.77 V` (`+77%` overshoot!)** and rings visibly for over a full
 millisecond!
 
-#### Line-by-Line Plain-English SPICE Decoder (Netlist C)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Netlist C) (click to expand)</strong></summary>
+
 * **`VSTEP in 0 PULSE(0 1 0.05m 1u 1u 5m 10m)`**: A **step-function voltage generator**! Here is what all 7 numbers inside `PULSE(...)` mean in plain English:
   * `0` = starts resting at `0 V` (silence).
   * `1` = jumps straight up to `+1.0 V` (the sharp drum hit!).
@@ -521,6 +537,8 @@ millisecond!
 * **`.TRAN 2u 2m 0 2u`**: Tells SPICE: *"Run a **Transient** (time-domain slow-motion movie!) from `0` to `2 milliseconds` (`2m`), taking crisp snapshots every `2 microseconds` (`2u`)!"*
 * **`.MEAS TRAN peak_damped / peak_ring MAX V(...) FROM=0.05m TO=1m`**: Finds the highest peak overshoot each cone hits after the step switches on (`1.04 V` clean vs. `1.77 V` harsh metallic ring!).
 * **`.END`**: End of netlist.
+
+</details>
 
 ### C# Quickstart: Measure Headphone `1/8th` Rule Tonal Skew in 20 Lines
 

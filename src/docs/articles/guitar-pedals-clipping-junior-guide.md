@@ -51,7 +51,8 @@ So why does a Tube Screamer sound smooth, vocal, and bluesy while a RAT sounds g
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget schematics for two minutes and sit down with an electric guitar and a garden hose! Every overdrive and distortion pedal on earth is built from **just three kitchen-table ideas**:
 
@@ -71,9 +72,12 @@ Forget schematics for two minutes and sit down with an electric guitar and a gar
    * **Hard Clipping (ProCo RAT)** amplifies your guitar huge first (`48×`), then rams it head-first into trapdoors bolted straight to `0 V` ground — slicing the wave dead flat like a **paper cutter**! Sharp flat corners = snarling aggressive grit!
    * **Why Cut Bass Before Clipping (`720 Hz` Mid-Hump)?** A low bass string sends a gigantic slow wave that violently slams the trapdoors open and shut, dragging your delicate treble chords along for the ride (muddy "flubby" soup!). Gently trimming bass *before* the diodes keeps chords razor-tight, and trimming ultra-high fizz *after* the diodes turns harsh bee-buzz into singing blues lead tone!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every single pedal term, Greek symbol, and SPICE diode keyword decoded into plain English:
 
@@ -93,6 +97,8 @@ Every single pedal term, Greek symbol, and SPICE diode keyword decoded into plai
 | **`IS`, `N`, `RS` (`.MODEL`)** | The 3 SPICE parameters describing a real diode: **`IS`** sets turn-on voltage, **`N`** sets how sharp vs. spongy the knee bends, **`RS`** is tiny internal resistance! | Spring stiffness (`IS`), hinge smoothness (`N`), and pipe width (`RS`) of our trapdoor! |
 | **`SIN(0 0.2 1k)`** | SPICE sine-wave generator: centered at **`0 V`** DC, peaking at **`±0.2 V`**, wiggling **`1,000` times per second (`1 kHz`)**! | A steady guitar string plucked at `1 kHz` with `200 mV` output. |
 | **`.TRAN` & `.FOUR`** | **`.TRAN`** runs a slow-motion time movie of the clipped wave; **`.FOUR 1k`** slices that wave into its exact harmonic recipe (`H1, H2, H3, H5...` & `THD%`)! | `.TRAN` = oscilloscope screen; `.FOUR` = nutritional label listing exact grams of `H2, H3, H5`! |
+
+</details>
 
 ---
 
@@ -319,7 +325,9 @@ RL_H hard_out 0 100k
 * **`V(soft_out)`** clips smoothly around **`±0.71 V`** (`THD = 26.7%`) with noticeably gentler `H5/H7` upper harmonics because the `1×` dry signal adds roundness to the peaks.
 * **`V(hard_out)`** slams flat at **`±0.61 V`** (`THD = 36.1%`) with much stronger `H3, H5, H7` harmonics.
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 1)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 1) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL INP INM OUT` ... `.ENDS`**: A clean ideal op-amp building block (`10 MΩ` input, `100,000×` open-loop gain, `50 Ω` output) so ALL distortion comes purely from our diodes!
 * **`.MODEL D1N4148 D(IS=2.52n N=1.752 RS=0.568)`**: Defines a real **`1N4148` Silicon switching diode**! **`IS=2.52n`** (tiny leakage constant) sets its classic `~0.6 V` turn-on cliff, **`N=1.752`** sets how softly the bend curves, and **`RS=0.568`** is its tiny `0.57 Ω` internal lead resistance.
 * **`VIN in 0 SIN(0 0.2 1k)`**: Our guitar note! A pure sine wave centered at `0 V`, swinging **`±0.200 V`** peak at **`1,000 Hz`** (`1k`).
@@ -334,6 +342,8 @@ RL_H hard_out 0 100k
 * **`.MEAS TRAN soft_pk / hard_pk MAX ... FROM=5m TO=10m`**: Measures the exact steady peak voltage during the second half (`5 ms–10 ms`) after any startup wiggle has settled.
 * **`.FOUR 1k V(soft_out) V(hard_out)`**: Runs a **Fourier harmonic analyzer** on the final `1 kHz` wave cycle, printing exact `H1, H2, H3, H5, H7` levels and exact **`THD%`** (`26.7%` soft vs. `36.1%` hard)!
 * **`.SAVE ...`** & **`.END`**: Saves the waveforms and runs the simulation.
+
+</details>
 
 ---
 
@@ -383,7 +393,9 @@ DA_N1 0 asym_out D1N4148
 * Output peak voltages rise in clean textbook steps: **Germanium (`0.25 V`) < Silicon (`0.58 V`) < Red LED (`1.94 V`)**.
 * Symmetric Silicon produces **`0.000 V` `H2`** (pure odd harmonics), while **Asymmetric `2-vs-1` Silicon** (`+1.15 V` / `−0.58 V`) generates a strong **`H2 = 0.071 V`** — proving mathematically why the Boss SD-1 sounds warmer and less fizzy than a symmetric clipper!
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 2)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 2) (click to expand)</strong></summary>
+
 * **Three `.MODEL` Recipes:**
   * **`DGE D(IS=1u N=1.3 RS=15)`**: Vintage **Germanium** (`1N34A`) — `400×` higher `IS` (`1 µA` vs `2.5 nA`!) makes it open super early around **`0.25 V`**, and higher `RS = 15 Ω` softens the knee!
   * **`D1N4148 D(IS=2.52n N=1.752 RS=0.568)`**: Classic crisp **Silicon** (`~0.58 V`).
@@ -394,6 +406,8 @@ DA_N1 0 asym_out D1N4148
   * **`DA_P1 asym_out asym_mid D1N4148`** chained to **`DA_P2 asym_mid 0 D1N4148`**: **TWO diodes in series** pointing from `asym_out` down to ground (`0`), doubling the positive ceiling to **`+1.15 V`**!
   * **`DA_N1 0 asym_out D1N4148`**: Only **ONE diode** pointing upward from ground to `asym_out`, clamping the negative valley tight at **`−0.58 V`**!
 * **`.TRAN`**, **`.MEAS TRAN ... MAX / MIN`**, **`.FOUR 1k ...`**, **`.END`**: Captures both the positive peak (`asym_p = +1.15 V`) and negative valley (`asym_n = −0.58 V`), then proves mathematically that `H2` leaps from `0.000 V` to `0.071 V`!
+
+</details>
 
 ---
 
@@ -435,7 +449,9 @@ RL out 0 100k
 * At **`720 Hz` (vocal midrange):** `VM(out)` climbs to **`+15.46 dB`** — a signature **`+11.3 dB` mid-hump** above the low-E bass!
 * By **`10 kHz` (harsh fizz):** The post-LPF rolls output back down to **`−1.47 dB`** (`16.9 dB` below the `720 Hz` peak), keeping the clipping smooth through a bright guitar speaker.
 
-#### Line-by-Line Plain-English SPICE Decoder (Lab 3)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Lab 3) (click to expand)</strong></summary>
+
 * **`.SUBCKT OPAMP_IDEAL ... .ENDS`** & **`VIN in 0 DC 0 AC 1`**: A steady `1.0 V` small-signal AC sweep testing the Tube Screamer's built-in EQ curve (small enough that diodes stay off so `.AC` maps the exact tonal voicing!).
 * **`XTS in fb stage_out OPAMP_IDEAL`**: The famous Tube Screamer non-inverting clipping op-amp!
 * **`R_DRIVE stage_out fb 51k`**: The Drive feedback resistor (`51 kΩ` fixed resistor + Drive pot in a real pedal).
@@ -445,6 +461,8 @@ RL out 0 100k
   * At midrange (`720 Hz` and up), `C_G` drops below `4.7 kΩ`, so gain climbs toward `1 + (51k ÷ 4.7k) = 11.8×` (`+21 dB` internal, **`+15.46 dB`** at the output)!
 * **`R_LP stage_out out 1k`** & **`C_LP out 0 220n`**: The **Post-Clipping Low-Pass Filter** (`1 ÷ (2π × 1k × 220n) = 723.4 Hz`)! Shaves off spiky upper-treble clipping buzz (`10 kHz` drops down to `−1.47 dB`)!
 * **`RL out 0 100k`**, **`.AC DEC 25 20 20k`**, **`.MEAS AC ... AT=80 / 720 / 10k`**, **`.END`**: Sweeps the full audio band and proves the iconic `+11.3 dB` midrange hump mathematically!
+
+</details>
 
 ---
 

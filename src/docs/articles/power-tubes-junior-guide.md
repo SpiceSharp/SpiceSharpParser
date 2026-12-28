@@ -87,7 +87,8 @@ build the whole subject one sentence at a time, with no skipped steps:
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Ignore schematics for two minutes. Picture a **sealed glass bottle with all the
 air pumped out**.
@@ -204,9 +205,12 @@ So the full chain is:
 [ 8 Ω speaker: cone moves! ] ← [ OPT: N : 1 gearbox, impedance × N² ] ←
 ```
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Keep this table beside you; every symbol in the rest of the guide is here:
 
@@ -235,6 +239,8 @@ Keep this table beside you; every symbol in the rest of the guide is here:
 | **`H2`, `H3`, `THD`** | 2nd harmonic (one octave up, warm), 3rd harmonic (harsher odd overtone), and Total Harmonic Distortion. | Warm octave shimmer vs. gritty distortion. |
 | **`Pmax`, SOA** | Maximum safe **plate dissipation** in watts and the **Safe Operating Area** (`Vp × Ip` below the limit). | Engine redline / smoke detector. |
 | **Directly vs. indirectly heated** | In a **directly heated** power triode (`300B`), the filament itself is the cathode. In an **indirectly heated** tube (`ECC83`, `EL34`), a separate heater warms a cathode sleeve. | Cooking directly on the fire vs. in a pot. |
+
+</details>
 
 ---
 

@@ -68,7 +68,8 @@ Power Transformer iron work under the hood!**
 
 ---
 
-## Start Here: The Kitchen-Table Story (How All 19 Labs Fit Inside ONE Real Amp!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Seeing **"19 Labs"** all at once can feel like walking into a giant workshop
 filled with strange machines. Take a deep breath — you are NOT learning 19
@@ -126,9 +127,12 @@ guitar?!
   matrix down to a pocket-sized `2×2`–`12×12` puzzle so live knob turns take
   only `6 µs`!
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder (Every Term Across All 19 Labs!)
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (Every Term Across All 19 Labs!) (click to expand)</strong></summary>
 
 Keep this master translator open whenever a short code pops up below:
 
@@ -177,6 +181,8 @@ Keep this master translator open whenever a short code pops up below:
 | **Lab 17: `43%` Ultra-Linear & `SRPP` OTL** | *"How does a `43%` tap give pentode W + triode damping, and how does `SRPP` drive headphones?"* | [Read Lab 17 Guide](tube-ultralinear-srpp-junior-guide.md) | [Open Lab 17 →](../interactive/tube-ultralinear-srpp-lab.html) |
 | **Lab 18: Cold-Clippers & Pre-EQ (`SLO`/`Dumble`)** | *"Why does a `39 kΩ` cathode tighten metal gain, and how does a `22–180 pF` Miller snubber melt fizz?"* | [Read Lab 18 Guide](tube-cold-clipper-pre-eq-junior-guide.md) | [Open Lab 18 →](../interactive/tube-cold-clipper-pre-eq-lab.html) |
 | **Lab 19: Output & Power Transformers** | *"Why do real OPTs limit bass/treble and need air gaps — and why does a `30 W` amp need a `~195 VA` PT?"* | [Read Lab 19 Guide](tube-output-power-transformer-junior-guide.md) | [Open Lab 19 →](../interactive/tube-output-power-transformer-lab.html) |
+
+</details>
 
 ---
 

@@ -108,7 +108,8 @@ Whenever you read a claim about "tube sound" or "transistor sound," ask:
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Forget internet flame wars, `$500` golden power cords, and mysterious phrases
 like "velvety micro-dynamics." Pull up a chair at the kitchen table — in three
@@ -166,9 +167,12 @@ Picture all three real-world amplifier families side by side:
        (Real glowing tube warmth up front + light, transformerless transistor muscle at the speaker!)
 ```
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Every letter, shorthand, and audio buzzword in this guide is decoded right here
 in plain kitchen-table English:
@@ -198,6 +202,8 @@ in plain kitchen-table English:
 | **`ABX` Blind Test** | A fair listening test where you hear Amp A, Amp B, and Mystery Amp X (randomly A or B) without peeking, to separate real physics from placebo! | Tasting Coke vs. Pepsi blindfolded so the label color can't fool your brain. |
 | **`Darlington Pair`** | Two transistors chained together so their current gains **multiply** (`200 × 100 = 20,000×`!), letting a delicate preamp drive an `8 Ω` speaker with near-zero loading! | Two levers linked together: a pinky tap moves a boulder! |
 | **`V_TO` (JFET Pinch-Off)** | The negative Gate voltage (`−1.8 V` on `J2N5457`) that pinches the JFET's silicon channel completely shut (just like a tube grid's cutoff voltage!). | Stepping firmly on a garden hose until water stops completely. |
+
+</details>
 
 ---
 
@@ -851,7 +857,8 @@ Compare the exact `.FOUR` harmonics:
 - **Brick-Wall Rail Clamp (`out_ss`):** `H2 = 0.00%`, `H3 = 22.04%`,
   `H5 = 4.09%`, `THD = 22.58%` (zero even warmth, sharp odd grit!).
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit A)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit A) (click to expand)</strong></summary>
 
 Remember the simple SPICE grammar: first letter = part type (`V` = source, `R` =
 resistor, `C` = capacitor, `D` = diode, `J` = JFET, `X` = subcircuit like a
@@ -880,6 +887,8 @@ vacuum tube!), followed by wire names ("nodes"), followed by value/model!
 - `.TRAN 10u 20m 0 10u` → Runs `20 ms` (`20` full musical cycles!) at `10 µs` resolution so all coupling caps settle completely.
 - `.FOUR 1k V(out_tube) V(out_jfet) V(out_ss)` → Breaks all three output waves down into exact musical harmonics (`H1, H2, H3, H4, H5...`) and `% THD`!
 - `.MEAS TRAN pp_tube / pp_jfet / pp_ss PP ... FROM=15m TO=20m` → Measures exact peak-to-peak (`PP`) voltage swing over the last `5 ms`.
+
+</details>
 
 ### B. Clean Speaker Voicing: `DF = 160` Transistor (`0.05 Ω`) vs. `DF = 3.2` Tube (`2.5 Ω`) on a Real Resonant Speaker (`.AC`)
 
@@ -921,7 +930,8 @@ Compute the `65 Hz` bass resonance boost (`20·log10(V_65 / V_400)`):
 - **Tube (`DF = 3.2`):** `0.924 / 0.721` → **`+2.15 dB`** of warm acoustic bass
   lift purely from output impedance!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit B)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit B) (click to expand)</strong></summary>
 
 This clean little netlist proves the Damping Factor mystery in just `18` lines!
 
@@ -940,6 +950,8 @@ This clean little netlist proves the Damping Factor mystery in just `18` lines!
 - `RZ_TB src spk_tb 2.5` + `RE_TB..CM_TB` → **Amp 2 (Tube `Z_out = 2.5 Ω`, `DF = 3.2`):** The EXACT same speaker model wired behind a tube amp's higher `2.5 Ω` output impedance!
 - `.AC DEC 40 20 20k` → Sweeps every musical frequency from `20 Hz` deep sub-bass to `20,000 Hz` airy treble (`40` points per decade).
 - `.MEAS AC ss_400hz / ss_65hz / tb_400hz / tb_65hz` → Records the exact speaker voltage at midrange (`400 Hz`) vs. bass bounce (`65 Hz`) so you can verify `+0.05 dB` vs. `+2.15 dB` with zero guesswork!
+
+</details>
 
 ### C. Hybrid Amplifier: `ECC83` Tube Preamp → Transformerless `NPN/PNP` OTL Power Stage Into `8 Ω`!
 
@@ -1006,7 +1018,8 @@ and complementary Darlington transistor pair (`β_total = 20,000`), and
 delivered straight into an **`8 Ω` speaker** at **`3.19 Vrms` (`9.00 Vpp`,
 `1.27 W`)** with **zero Output Transformer**!
 
-#### Line-by-Line Plain-English SPICE Decoder (Circuit C)
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (Circuit C) (click to expand)</strong></summary>
 
 - `.INCLUDE "standard-analog.lib"` → Loads our `ECC83` vacuum-tube model.
 - **Stage 1 (`VB..CC`) — Genuine High-Voltage Tube Preamp:**
@@ -1027,6 +1040,8 @@ delivered straight into an **`8 Ω` speaker** at **`3.19 Vrms` (`9.00 Vpp`,
   - `REN en spk 0.33` & `REP ep spk 0.33` → Emitter ballast resistors preventing thermal runaway!
   - `RSPK spk 0 8` → Our `8 Ω` loudspeaker wired directly to ground (`0`) — zero Output Transformer, zero output capacitor!
 - `.TRAN 10u 10m 0 10u` & `.MEAS TRAN spk_vrms / spk_pp ... FROM=5m TO=10m` → Simulates `10 ms` and confirms our tiny `0.12 V` guitar note arrives at the `8 Ω` speaker as a loud, clean **`3.19 Vrms` (`9.00 Vpp`)** wave!
+
+</details>
 
 ### C# Quickstart: Measure Transistor vs. Tube Speaker Voicing in About 20 Lines
 

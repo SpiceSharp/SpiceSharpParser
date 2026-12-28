@@ -64,7 +64,8 @@ speaker or headphone you are driving.
 
 ---
 
-## Plain-English Decoder
+<details>
+<summary><strong>Plain-English Decoder (click to expand)</strong></summary>
 
 | Term | Plain-English meaning | Why it matters |
 | --- | --- | --- |
@@ -79,6 +80,8 @@ speaker or headphone you are driving.
 | **Efficiency** | Audio output power divided by DC supply power. | Remaining power becomes heat; efficiency drives heatsink, power-supply, and battery life. |
 | **Conduction angle** | Portion of the `360°` cycle during which a device carries current. | Class A `360°`, Class B `180°`, Class AB `180°–360°`, Class D switches. |
 | **Crossover distortion** | Notch when push-pull devices hand off near `0 V`. | Fixed by Class AB bias; visible in zoomed waveform plots. |
+
+</details>
 
 ---
 

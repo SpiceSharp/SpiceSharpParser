@@ -59,7 +59,8 @@ of the entire amp!**
 
 ---
 
-## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+<details>
+<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
 
 Before we look at a single formula, pull up a chair at the kitchen table and picture **how an amplifier actually eats electricity**.
 
@@ -80,9 +81,12 @@ Now here is the magical surprise that guitarists have obsessed over for 70 years
 
 That's the entire mystery of power-supply sag and hum filtering — literally just **one-way doors, two water buckets, and a firehose versus a garden hose!**
 
+</details>
+
 ---
 
-## Plain-English Symbol & Word Decoder
+<details>
+<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
 
 Never feel embarrassed if electronics letters look like alphabet soup! Keep this quick kitchen-table decoder open as you read:
 
@@ -105,6 +109,8 @@ Never feel embarrassed if electronics letters look like alphabet soup! Keep this
 | **`Ripple`** | Tiny leftover **sawtooth wobble** riding on top of the DC `B+` voltage between rectifier gulps. | Small surface ripples left on top of a water bucket as the pump keeps refilling it. |
 | **`Motorboating`** | Slow `"putt-putt-putt"` thumping oscillation caused when preamp stages accidentally share a wobbly power rail. | A house whose shaky floor makes the upstairs lamp bounce every time someone walks downstairs. |
 | **`Choke`** | Heavy iron-core coil (inductor, `5–10 H`) used instead of `R_filt`. Blocks AC ripple strongly while barely resisting steady DC! | A heavy spinning flywheel: easy to push steadily in one direction (`DC`), super hard to wiggle back and forth (`120 Hz` hum). |
+
+</details>
 
 ---
 
@@ -340,7 +346,8 @@ RPRE b2 0 68k
 .END
 ```
 
-### Line-by-Line Plain-English SPICE Decoder
+<details>
+<summary><strong>Line-by-Line Plain-English SPICE Decoder (click to expand)</strong></summary>
 
 Never guess what a SPICE line means! Here is EVERY single line of the netlist above translated into plain kitchen-table English:
 
@@ -359,6 +366,8 @@ Never guess what a SPICE line means! Here is EVERY single line of the netlist ab
 - **Line 18 (`.TRAN 0.5m 350m 0 0.5m UIC`):** Run a **Transient (time-movie) simulation** lasting **`350 ms`**, recording snapshots every **`0.5 ms`** (`max step = 0.5 ms`), and **`UIC`** ("Use Initial Conditions") tells SPICE to obey our `IC=350` and `IC=345` warm-start voltages!
 - **Line 19 (`.PRINT TRAN V(b1) V(b2)`):** Print out the voltage vs. time of both power rails (`B+1` and `B+2`) so you can inspect the ripple and the `-31 V` chord sag!
 - **Line 20 (`.END`):** Tells SPICE: *"That's the whole circuit — go simulate it!"*
+
+</details>
 
 ---
 

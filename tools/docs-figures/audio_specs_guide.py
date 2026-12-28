@@ -37,8 +37,9 @@ def _draw_specs_plot():
         [1.3, 2.0, 3.0, 4.0, 4.3], [-6, -3, 0, 3, 6],
         "1. Frequency response (FLAT is not automatic)",
         "Ideal flat vs. bass roll-off vs. treble roll-off (20 Hz–20 kHz)",
-        "log10(Hz): 2=100 Hz · 3=1 kHz · 4=10 kHz",
+        "Frequency (Hz, log scale)",
         tick_size=10.2, title_size=11.8, sub_size=9.8,
+        xtick_labels={1.3: "20", 2.0: "100", 3.0: "1k", 4.0: "10k", 4.3: "20k"},
     )
     p1.draw_grid()
     lfs = [1.3 + 3.0 * i / 120.0 for i in range(121)]
