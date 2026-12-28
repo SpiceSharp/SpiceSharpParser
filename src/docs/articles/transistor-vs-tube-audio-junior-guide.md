@@ -1,6 +1,6 @@
 # Junior Guide & Lab: Transistor Audio vs. Tube Audio (Real Physics, Pros, Cons & Hybrids)
 
-[Open Interactive Head-to-Head Lab](../interactive/transistor-vs-tube-audio-lab.html) · [Transistor Preamps](transistor-preamp-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md)
+[Open Interactive Head-to-Head Lab](../interactive/transistor-vs-tube-audio-lab.html) · [Transistor Preamps](transistor-preamp-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [Speaker Plots & Impedance `Z(f)` →](speaker-impedance-plots-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md)
 
 **Ask ten musicians or audiophiles "Which sounds better — vacuum tubes or
 transistors?" and you'll get eleven heated opinions and plenty of myths.**

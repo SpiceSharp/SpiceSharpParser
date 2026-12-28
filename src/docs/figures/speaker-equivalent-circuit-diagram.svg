@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Inside an '8 Ω' Speaker: SPICE Equivalent Circuit, Zobel &amp; 2-Way Crossover</title>
+<desc id="description">Schematic diagram showing the 5-part Thiele-Small electrical equivalent circuit of a real moving-coil woofer, a Zobel impedance-flattening network, a 2-way passive crossover, and series-parallel cabinet wiring.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Inside an '8 Ω' Speaker: SPICE Equivalent Circuit, Zobel &amp; 2-Way Crossover</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">A loudspeaker is a motor with coil resistance (Re), coil inductance (Le), and a resonant mass-spring cone (RLC tank)!</text>
+<rect x="26" y="72" width="476" height="178" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="264.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">1. Real 8 Ω Woofer SPICE Model + Zobel Flattening Network</text>
+<text x="264.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Drive with I1 = 1 A AC → V(spk) reads |Z(f)| directly in Ohms!</text>
+<circle cx="44.0" cy="156.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="44.00" y="142.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">Amp +</text>
+<polyline points="44.0,156.0 92.0,156.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="92.0" cy="156.0" r="3.2" fill="#4d5e91"/>
+<polyline points="92.0,156.0 92.0,161.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,187.0 92.0,192.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,161.0 86.5,163.2 97.5,167.5 86.5,171.8 97.5,176.2 86.5,180.5 97.5,184.8 92.0,187.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82.00" y="174.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#4d5e91">R_z</text>
+<text x="82.00" y="185.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">6.4 Ω</text>
+<polyline points="92.0,192.0 92.0,205.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,214.5 92.0,228.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="82.0,205.5 102.0,205.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="82.0,214.5 102.0,214.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79.00" y="210.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#4d5e91">C_z</text>
+<text x="79.00" y="221.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">14.7 µF</text>
+<polyline points="92.0,228.0 92.0,238.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="82.0,238.0 102.0,238.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="85.5,242.5 98.5,242.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="89.0,247.0 95.0,247.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,156.0 122.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="156.0,156.0 186.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.0,156.0 124.8,150.5 130.5,161.5 136.2,150.5 141.8,161.5 147.5,150.5 153.2,161.5 156.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139.00" y="146.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_e (6.4 Ω)</text>
+<text x="139.00" y="172.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">DC wire R</text>
+<polyline points="186.0,156.0 217.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="255.0,156.0 286.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M217.0,156.0 A4.8,5.5 0 0,1 226.5,156.0 A4.8,5.5 0 0,1 236.0,156.0 A4.8,5.5 0 0,1 245.5,156.0 A4.8,5.5 0 0,1 255.0,156.0" fill="none" stroke="#b65324" stroke-width="2.1"/>
+<text x="236.00" y="145.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">L_e (0.6 mH)</text>
+<text x="236.00" y="170.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">Treble rise!</text>
+<rect x="294" y="122" width="194" height="114" rx="7" fill="white" stroke="#5c869c"/>
+<text x="391.00" y="137.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#5c869c">Cone Resonance Tank (f_s = 65 Hz)</text>
+<polyline points="286.0,156.0 456.0,156.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="324.0" cy="156.0" r="3.2" fill="#17324d"/>
+<circle cx="390.0" cy="156.0" r="3.2" fill="#17324d"/>
+<circle cx="456.0" cy="156.0" r="3.2" fill="#17324d"/>
+<polyline points="324.0,156.0 324.0,168.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="324.0,202.0 324.0,214.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="324.0,168.0 318.5,170.8 329.5,176.5 318.5,182.2 329.5,187.8 318.5,193.5 329.5,199.2 324.0,202.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="334.00" y="185.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#425d72">R_es</text>
+<text x="334.00" y="196.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">24 Ω</text>
+<polyline points="390.0,156.0 390.0,170.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="376" y="170" width="28" height="28" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="390.00" y="187.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">L_es</text>
+<text x="390.00" y="207.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">18mH</text>
+<polyline points="390.0,198.0 390.0,214.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="456.0,156.0 456.0,180.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="456.0,189.5 456.0,214.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="446.0,180.5 466.0,180.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="446.0,189.5 466.0,189.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="443.00" y="185.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">C_es</text>
+<text x="443.00" y="196.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">330µ</text>
+<polyline points="324.0,214.0 456.0,214.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="390.0" cy="214.0" r="3.2" fill="#17324d"/>
+<polyline points="390.0,214.0 390.0,224.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="380.0,224.0 400.0,224.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="383.5,228.5 396.5,228.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="387.0,233.0 393.0,233.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="518" y="72" width="256" height="178" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="646.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#b65324">2. 2-Way Crossover (2.5 kHz)</text>
+<text x="646.00" y="108.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Splits bass to Woofer &amp; highs to Tweeter!</text>
+<circle cx="534.0" cy="174.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="534.0,174.0 556.0,174.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="556.0" cy="174.0" r="3.2" fill="#17324d"/>
+<polyline points="556.0,174.0 556.0,142.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,142.0 607.5,142.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="616.5,142.0 668.0,142.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="607.5,132.0 607.5,152.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="616.5,132.0 616.5,152.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="612.00" y="131.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_hp (8 µF)</text>
+<text x="612.00" y="163.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">Blocks bass!</text>
+<polyline points="672.0,132.0 680.0,132.0 680.0,135.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="672.0,152.0 680.0,152.0 680.0,149.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="678" y="133" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="686,133 700,122 700,162 686,151" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="706.00" y="145.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">Tweeter</text>
+<polyline points="668.0,142.0 672.0,142.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,174.0 556.0,210.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,210.0 593.0,210.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="631.0,210.0 668.0,210.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M593.0,210.0 A4.8,5.5 0 0,1 602.5,210.0 A4.8,5.5 0 0,1 612.0,210.0 A4.8,5.5 0 0,1 621.5,210.0 A4.8,5.5 0 0,1 631.0,210.0" fill="none" stroke="#b65324" stroke-width="2.1"/>
+<text x="612.00" y="199.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">L_lp (0.5 mH)</text>
+<text x="612.00" y="224.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">Blocks highs!</text>
+<polyline points="672.0,200.0 680.0,200.0 680.0,203.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="672.0,220.0 680.0,220.0 680.0,217.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="678" y="201" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="686,201 700,190 700,230 686,219" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="706.00" y="213.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">Woofer</text>
+<polyline points="668.0,210.0 672.0,210.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="26" y="260" width="748" height="88" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="40.00" y="279.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">3. Multi-Speaker Cabinet Wiring Rules (Watch Transistor Minimum-Ω Limits &amp; Tube OPT Taps!)</text>
+<rect x="40" y="288" width="224" height="50" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="152.00" y="310.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Parallel: 8 Ω || 8 Ω = 4 Ω</text>
+<text x="152.00" y="323.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">2× current on transistor amp!</text>
+<rect x="288" y="288" width="224" height="50" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="400.00" y="310.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Series: 8 Ω + 8 Ω = 16 Ω</text>
+<text x="400.00" y="323.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">½ power on SS · Use 16 Ω tube tap!</text>
+<rect x="536" y="288" width="224" height="50" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="648.00" y="310.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">4×12" Series-Parallel = 8 Ω</text>
+<text x="648.00" y="323.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Two 16 Ω pairs in parallel → 8 Ω!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Exact Zobel Formula:   R_z = R_e   &amp;   C_z = L_e / R_e²    (Example: 0.6 mH ÷ 6.4² = 14.65 µF flattens Z past 20 kHz!)</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Always flatten a woofer's rising L_e with a Zobel before wiring a passive 2-way crossover — otherwise f_x shifts wildly!</text>
+</g>
+</svg>

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker Plots, Impedance Z(f), Phase, SPL &amp; Crossover Lab — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.orange.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.03rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Speaker Plots, Impedance <code>Z(f)</code>, Phase, SPL &amp; Crossover Workbench</h1>
+      <p>Sweep real sealed &amp; ported loudspeakers from <code>20 Hz – 20 kHz</code>, flatten voice-coil <code>L_e</code> with an exact Zobel network, test <code>2.5 kHz</code> 2-way crossover polarity &amp; see how sensitivity multiplies amp power!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/speaker-impedance-plots-junior-guide.md">Read Speaker Guide</a>
+      <a class="pill pill-teal" href="transistor-amp-speaker-power-lab.html">Transistor Power Lab</a>
+      <a class="pill pill-orange" href="transistor-vs-tube-audio-lab.html">Transistor vs. Tube Lab →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn warn-btn active" data-story="sealed_anatomy">1. Anatomy of an "8 Ω" Woofer (Re, fs &amp; Le)</button>
+      <button class="btn" data-story="ported_hump">2. Ported Bass-Reflex Double-Hump!</button>
+      <button class="btn" data-story="zobel_flat">3. Zobel Network Flattens 20 kHz to 6.4 Ω!</button>
+      <button class="btn warn-btn" data-story="xover_pol">4. 2-Way Crossover Polarity Notch vs. Flat Sum</button>
+      <button class="btn" data-story="sens_watts">5. Sensitivity Magic (+3 dB = 2× Amp Watts!)</button>
+    </div>
+    <div class="story-note warn" id="storyNote">
+      <strong>Story 1 — Why an "8 Ω" Speaker Isn't 8 Ω:</strong> Notice DC resistance <code>R_e = 6.4 Ω</code>, the tall <code>65 Hz</code> cone-resonance mountain (<code>30.4 Ω</code>) with its sharp <code>+48° → −48°</code> phase S-curve, and the steep voice-coil inductance climb past <code>75 Ω</code> at <code>20 kHz</code>!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" id="tabZ">1. Impedance |Z(f)|, Phase &amp; Zobel Lab</button>
+      <button class="tab" id="tabX">2. SPL Roll-Off, 2-Way Crossover &amp; Sensitivity</button>
+    </div>
+    <div id="zTopBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Cabinet:</strong>
+      <button class="chip active" id="btnSealed">Sealed Box</button>
+      <button class="chip" id="btnPorted">Ported (Bass-Reflex)</button>
+      <strong style="font-size:0.80rem; color:var(--muted); margin-left:6px;">Zobel:</strong>
+      <button class="chip active" id="btnZobOff">OFF</button>
+      <button class="chip orange" id="btnZobOn">ON (Exact Cz = Le/Re²)</button>
+    </div>
+    <div id="xTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Tweeter Polarity (LR2):</strong>
+      <button class="chip orange active" id="btnPolNorm">Normal (+ / + → Null!)</button>
+      <button class="chip" id="btnPolInv">Inverted (− / + → Flat 0 dB!)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Live Cabinet Physics &amp; Cone/Port Motion</h2>
+      <p class="card-sub" id="leftSub">Top: Sealed vs. Ported air-plug motion · Bottom: Exact Zobel &amp; EPDR load readout</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter orange" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Peak |Z| at Resonance</div>
+          <div class="meter-val" id="m1Val">30.4 Ω</div>
+          <div class="meter-sub" id="m1Sub">At f_s = 65 Hz (phase = 0°)</div>
+        </div>
+        <div class="meter teal" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">|Z| at 20 kHz (Treble)</div>
+          <div class="meter-val" id="m2Val">75.7 Ω (+85°)</div>
+          <div class="meter-sub" id="m2Sub">Voice-coil L_e inductive climb</div>
+        </div>
+        <div class="meter" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Exact Zobel Values</div>
+          <div class="meter-val" id="m3Val">6.4 Ω + 14.7 µF</div>
+          <div class="meter-sub" id="m3Sub">R_z = R_e · C_z = L_e / R_e²</div>
+        </div>
+        <div class="meter" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Worst Phase / EPDR</div>
+          <div class="meter-val" id="m4Val">−48° · ~4.1 Ω</div>
+          <div class="meter-sub" id="m4Sub">Tougher on Class AB amps than 8 Ω!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightTitle">Live Impedance Magnitude |Z(f)| &amp; Electrical Phase ∠Z(f)</h2>
+        <p class="card-sub" id="rightSub">Left: |Z(f)| in Ohms (20 Hz – 20 kHz) · Right: Phase angle ∠Z(f) in degrees</p>
+        <canvas id="cvRight" width="680" height="260"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="zControls">
+        <h2>Driver &amp; Enclosure Parameters</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Voice-Coil DC Resistance R_e</span><span id="lblRe">6.4 Ω</span></div>
+            <input type="range" id="slRe" min="3.0" max="12.0" step="0.2" value="6.4">
+            <div class="ctrl-hint">~3.2 Ω for 4 Ω driver · ~6.4 Ω for 8 Ω · ~12 Ω for 16 Ω</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Voice-Coil Inductance L_e</span><span id="lblLe">0.60 mH</span></div>
+            <input type="range" id="slLe" min="0.10" max="2.00" step="0.05" value="0.60">
+            <div class="ctrl-hint">Bigger woofers have higher L_e → steeper treble |Z| rise!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Resonance Frequency f_s</span><span id="lblFs">65 Hz</span></div>
+            <input type="range" id="slFs" min="35" max="100" step="1" value="65">
+            <div class="ctrl-hint">Sets the mechanical cone resonance peak (or center of double-hump)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Mechanical Peak Height R_es</span><span id="lblRes">24 Ω</span></div>
+            <input type="range" id="slRes" min="8" max="48" step="2" value="24">
+            <div class="ctrl-hint">Higher mechanical Q_ms makes a taller, sharper resonance spike</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="xControls">
+        <h2>Crossover &amp; Sensitivity Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>2-Way Crossover Frequency f_x</span><span id="lblFx">2500 Hz</span></div>
+            <input type="range" id="slFx" min="1200" max="4500" step="100" value="2500">
+            <div class="ctrl-hint">Typical 2-way HiFi splice: 1,800 – 3,200 Hz</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Speaker Sensitivity (1 W / 1 m)</span><span id="lblSens">90 dB</span></div>
+            <input type="range" id="slSens" min="84" max="100" step="1" value="90">
+            <div class="ctrl-hint">Every +3 dB halves the amplifier wattage required!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Target Listening Loudness (1 m)</span><span id="lblSpl">105 dB</span></div>
+            <input type="range" id="slSpl" min="90" max="114" step="1" value="105">
+            <div class="ctrl-hint">95 dB = lively room · 105 dB = loud rock peaks · 112 dB = live gig!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Nominal Driver Load R</span><span id="lblXload">6.4 Ω</span></div>
+            <input type="range" id="slXload" min="3.2" max="12.8" step="0.4" value="6.4">
+            <div class="ctrl-hint">Used to size exact LR2 crossover L_lp and C_hp</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live SpiceSharpParser Netlist (1 A AC Impedance Sweep / Crossover)</h2>
+        <pre id="spiceBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = "#17324d", MUTED = "#425d72", GRID = "#dce6ec";
+  const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
+
+  const st = {
+    tab: "z",           // "z" | "x"
+    ported: false,
+    zobel: false,
+    re: 6.4,
+    leMh: 0.60,
+    fs: 65,
+    res: 24,
+    // Tab 2
+    fx: 2500,
+    polInv: false,
+    sensDb: 90,
+    targetSpl: 105,
+    xLoad: 6.4,
+    phase: 0
+  };
+
+  const $ = id => document.getElementById(id);
+  const cvLeft = $("cvLeft"), ctxL = cvLeft.getContext("2d");
+  const cvRight = $("cvRight"), ctxR = cvRight.getContext("2d");
+
+  const STORIES = {
+    sealed_anatomy: {
+      warn: true,
+      note: "<strong>Story 1 — Why an \"8 Ω\" Speaker Isn't 8 Ω:</strong> Notice DC resistance <code>R_e = 6.4 Ω</code>, the tall <code>65 Hz</code> cone-resonance mountain (<code>30.4 Ω</code>) with its sharp <code>+48° → −48°</code> phase S-curve, and the steep voice-coil inductance climb past <code>75 Ω</code> at <code>20 kHz</code>!",
+      apply() { st.tab = "z"; st.ported = false; st.zobel = false; st.re = 6.4; st.leMh = 0.60; st.fs = 65; st.res = 24; }
+    },
+    ported_hump: {
+      warn: false,
+      note: "<strong>Story 2 — Ported Bass-Reflex Double-Hump:</strong> Adding a tuned port tube splits the single cone resonance into <strong>two peaks</strong> (<code>~34 Hz</code> &amp; <code>~88 Hz</code>) with a deep <strong>saddle valley</strong> right at the port tuning frequency <code>f_B</code> where the air plug in the port does the heavy lifting!",
+      apply() { st.tab = "z"; st.ported = true; st.zobel = false; st.re = 6.4; st.leMh = 0.60; st.fs = 55; st.res = 24; }
+    },
+    zobel_flat: {
+      warn: false,
+      note: "<strong>Story 3 — Exact Zobel Treble Flattening (<code>R_z = R_e</code>, <code>C_z = L_e / R_e²</code>):</strong> Shunting the woofer with <code>6.4 Ω + 14.7 µF</code> cancels <code>0.6 mH</code> voice-coil inductance completely — dropping <code>|Z(20 kHz)|</code> from <code>75.7 Ω</code> straight down to a razor-flat <code>6.40 Ω</code> (phase <code>0°</code>)!",
+      apply() { st.tab = "z"; st.ported = false; st.zobel = true; st.re = 6.4; st.leMh = 0.60; st.fs = 65; st.res = 24; }
+    },
+    xover_pol: {
+      warn: true,
+      note: "<strong>Story 4 — 2nd-Order Crossover Polarity Trap:</strong> With <strong>Normal (+/+)</strong> tweeter wiring, the <code>−90°</code> low-pass and <code>+90°</code> high-pass sit <code>180°</code> out of phase at <code>2.5 kHz</code> — carving a brutal cancellation notch! Click <strong>Inverted (−/+)</strong> to watch the sum snap flat to <code>0.0 dB</code>!",
+      apply() { st.tab = "x"; st.fx = 2500; st.polInv = false; st.sensDb = 90; st.targetSpl = 105; st.xLoad = 6.4; }
+    },
+    sens_watts: {
+      warn: false,
+      note: "<strong>Story 5 — Sensitivity Magic (<code>+3 dB = 2×</code> Amp Power!):</strong> A <code>99 dB/W/m</code> horn/guitar cab hits <code>105 dB</code> with only <strong>4 W</strong> (an EL84 single-ended amp!) — whereas an <code>87 dB/W/m</code> bookshelf needs <strong>64 W</strong> for the exact same loudness! Drag Sensitivity down to <code>87 dB</code> to compare!",
+      apply() { st.tab = "x"; st.fx = 2500; st.polInv = true; st.sensDb = 99; st.targetSpl = 105; st.xLoad = 6.4; }
+    }
+  };
+
+  function cAdd(a, b) { return { re: a.re + b.re, im: a.im + b.im }; }
+  function cInv(a) { const d = a.re * a.re + a.im * a.im; return { re: a.re / d, im: -a.im / d }; }
+  function cPar(a, b) { return cInv(cAdd(cInv(a), cInv(b))); }
+
+  function rlcTank(freq, r, f0, qm = 3.2) {
+    const w = 2 * Math.PI * freq;
+    const w0 = 2 * Math.PI * f0;
+    const l = r / (w0 * qm);
+    const c = 1.0 / (w0 * w0 * l);
+    const g = 1.0 / r;
+    const b = (w * c) - (1.0 / (w * l));
+    const d = g * g + b * b;
+    return { re: g / d, im: -b / d };
+  }
+
+  function zDriver(freq, withZobel = st.zobel) {
+    const w = 2 * Math.PI * freq;
+    const zVc = { re: st.re, im: w * (st.leMh * 1e-3) };
+    let z = zVc;
+    if (!st.ported) {
+      z = cAdd(zVc, rlcTank(freq, st.res, st.fs, 3.0));
+    } else {
+      // Double-hump around st.fs saddle: ~0.62*fs and ~1.58*fs
+      const t1 = rlcTank(freq, st.res * 0.92, st.fs * 0.62, 3.3);
+      const t2 = rlcTank(freq, st.res * 1.08, st.fs * 1.58, 3.0);
+      z = cAdd(cAdd(zVc, t1), t2);
+    }
+    if (withZobel) {
+      const rz = st.re;
+      const cz = (st.leMh * 1e-3) / (st.re * st.re);
+      const zZob = { re: rz, im: -1.0 / (w * cz) };
+      z = cPar(z, zZob);
+    }
+    return z;
+  }
+
+  function drawLeftZ() {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top cabinet cross-section (8..195)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 184);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 8, w - 16, 184);
+    ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif";
+    ctxL.fillText(st.ported ? `Ported Bass-Reflex Enclosure (f_B = ${st.fs} Hz)` : `Sealed Acoustic-Suspension Enclosure (f_s = ${st.fs} Hz)`, 18, 26);
+
+    // Cabinet wooden box
+    ctxL.fillStyle = "#eef4f8"; ctxL.strokeStyle = INK; ctxL.lineWidth = 2.4;
+    ctxL.fillRect(34, 42, 166, 134); ctxL.strokeRect(34, 42, 166, 134);
+    // Woofer on right baffle wall
+    const coneShift = Math.sin(st.phase) * (st.ported ? 4.5 : 8.0);
+    ctxL.fillStyle = "#cbd8e2"; ctxL.fillRect(142, 66, 30, 38); ctxL.strokeRect(142, 66, 30, 38);
+    ctxL.strokeStyle = ORANGE; ctxL.lineWidth = 2.6;
+    ctxL.beginPath();
+    ctxL.moveTo(172 + coneShift, 74); ctxL.lineTo(200 + coneShift, 52);
+    ctxL.lineTo(200 + coneShift, 118); ctxL.lineTo(172 + coneShift, 96);
+    ctxL.stroke();
+
+    if (st.ported) {
+      // Port vent tube at bottom of baffle!
+      ctxL.fillStyle = "#dceef0"; ctxL.strokeStyle = TEAL; ctxL.lineWidth = 2;
+      ctxL.fillRect(128, 138, 72, 24); ctxL.strokeRect(128, 138, 72, 24);
+      const airShift = Math.sin(st.phase + 0.3) * 10;
+      ctxL.fillStyle = TEAL;
+      ctxL.beginPath(); ctxL.arc(164 + airShift, 150, 6, 0, Math.PI * 2); ctxL.fill();
+      ctxL.fillStyle = TEAL; ctxL.font = "700 9px Segoe UI, sans-serif";
+      ctxL.fillText("Port air plug!", 44, 154);
+    } else {
+      ctxL.fillStyle = MUTED; ctxL.font = "400 9.5px Segoe UI, sans-serif";
+      ctxL.fillText("Sealed air spring", 46, 154);
+    }
+
+    // Right-side summary callouts inside top card
+    ctxL.fillStyle = INK; ctxL.font = "700 10px Segoe UI, sans-serif";
+    ctxL.fillText("Electrical Mirror:", 228, 60);
+    ctxL.font = "400 9.5px Segoe UI, sans-serif"; ctxL.fillStyle = MUTED;
+    ctxL.fillText(`• R_e = ${st.re.toFixed(1)} Ω (DC coil)`, 228, 78);
+    ctxL.fillText(`• L_e = ${st.leMh.toFixed(2)} mH (treble)`, 228, 94);
+    ctxL.fillText(`• R_es = ${st.res} Ω (peak)`, 228, 110);
+    ctxL.fillStyle = st.zobel ? TEAL : ORANGE; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+    const czUf = ((st.leMh * 1e-3) / (st.re * st.re)) * 1e6;
+    ctxL.fillText(st.zobel ? `Zobel ON: ${st.re.toFixed(1)}Ω + ${czUf.toFixed(1)}µF` : "Zobel OFF (Treble Z rises!)", 228, 134);
+    ctxL.fillStyle = INDIGO;
+    ctxL.fillText(st.ported ? "2 Peaks + f_B Saddle!" : "Single f_s Peak (−12 dB/oct)", 228, 154);
+
+    // Bottom EPDR stress gauge (200..308)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 200, w - 16, 108);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 200, w - 16, 108);
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText("Amplifier Load Stress Check (|Z_min| vs. Reactive EPDR)", 18, 220);
+
+    // Compute worst EPDR approximation across 25..500 Hz: Z_mag / (1 + 1.4*|sin(phi)|)
+    let minZ = 999, worstEpdr = 999, worstPhi = 0;
+    for (let i = 0; i <= 100; i++) {
+      const f = 25 * Math.pow(20, i / 100);
+      const z = zDriver(f);
+      const mag = Math.hypot(z.re, z.im);
+      const phi = Math.atan2(z.im, z.re);
+      if (mag < minZ) minZ = mag;
+      const epdr = mag / (1.0 + 1.15 * Math.abs(Math.sin(phi)));
+      if (epdr < worstEpdr) { worstEpdr = epdr; worstPhi = phi * 180 / Math.PI; }
+    }
+    const barW = w - 36;
+    ctxL.fillStyle = "#e8eff4"; ctxL.fillRect(18, 236, barW, 20);
+    const stressFrac = Math.min(1, Math.max(0.1, (10 - worstEpdr) / 8.5));
+    ctxL.fillStyle = worstEpdr < 3.5 ? DANGER : (worstEpdr < 5.0 ? ORANGE : TEAL);
+    ctxL.fillRect(18, 236, barW * stressFrac, 20);
+    ctxL.fillStyle = INK; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Min |Z| = ${minZ.toFixed(1)} Ω  ·  Worst EPDR ≈ ${worstEpdr.toFixed(1)} Ω (at ${worstPhi.toFixed(0)}° phase!)`, 18, 276);
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9.2px Segoe UI, sans-serif";
+    ctxL.fillText(worstEpdr < 3.5 ? "Heavy reactive load — needs high-current 4 Ω-rated amp!" : "Amp-friendly load for both transistor and tube amps!", 18, 294);
+    return { minZ, worstEpdr, worstPhi };
+  }
+
+  function drawRightZ() {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    const lfs = [];
+    for (let i = 0; i <= 140; i++) lfs.push(1.3 + 3.0 * (i / 140));
+
+    // Left: |Z(f)| (46..338)
+    const lx0 = 46, ly0 = 32, lx1 = 338, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("1. Impedance Magnitude |Z(f)| (Ω)", lx0, 18);
+    const zMax = 80;
+    const fxL = lf => lx0 + (lx1 - lx0) * ((lf - 1.3) / 3.0);
+    const fyL = z => ly1 - (ly1 - ly0) * Math.min(1, z / zMax);
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+
+    // Draw bare reference dashed if Zobel is ON
+    if (st.zobel) {
+      ctxR.strokeStyle = "#d99d80"; ctxR.lineWidth = 1.6; ctxR.setLineDash([4, 3]);
+      ctxR.beginPath();
+      lfs.forEach((lf, i) => {
+        const z = zDriver(Math.pow(10, lf), false);
+        const y = fyL(Math.hypot(z.re, z.im));
+        i === 0 ? ctxR.moveTo(fxL(lf), y) : ctxR.lineTo(fxL(lf), y);
+      });
+      ctxR.stroke(); ctxR.setLineDash([]);
+    }
+
+    ctxR.strokeStyle = st.zobel ? TEAL : ORANGE; ctxR.lineWidth = 2.8;
+    ctxR.beginPath();
+    lfs.forEach((lf, i) => {
+      const z = zDriver(Math.pow(10, lf), st.zobel);
+      const y = fyL(Math.hypot(z.re, z.im));
+      i === 0 ? ctxR.moveTo(fxL(lf), y) : ctxR.lineTo(fxL(lf), y);
+    });
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("80Ω", lx0 - 4, ly0 + 8); ctxR.fillText("40Ω", lx0 - 4, (ly0 + ly1) / 2 + 3); ctxR.fillText("0Ω", lx0 - 4, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxL(1.3), ly1 + 14); ctxR.fillText("100", fxL(2), ly1 + 14); ctxR.fillText("1kHz", fxL(3), ly1 + 14); ctxR.fillText("20k", fxL(4.3), ly1 + 14);
+
+    // Right: Phase ∠Z(f) (-65 to +90 deg)
+    const rx0 = 392, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Impedance Phase ∠Z(f) (Degrees)", rx0, 18);
+    const fxR = lf => rx0 + (rx1 - rx0) * ((lf - 1.3) / 3.0);
+    const fyR = deg => ry1 - (ry1 - ry0) * Math.max(0, Math.min(1, (deg + 65) / 155));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(rx0, fyR(0)); ctxR.lineTo(rx1, fyR(0)); ctxR.stroke();
+
+    ctxR.strokeStyle = st.zobel ? TEAL : INDIGO; ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    lfs.forEach((lf, i) => {
+      const z = zDriver(Math.pow(10, lf), st.zobel);
+      const deg = Math.atan2(z.im, z.re) * 180 / Math.PI;
+      i === 0 ? ctxR.moveTo(fxR(lf), fyR(deg)) : ctxR.lineTo(fxR(lf), fyR(deg));
+    });
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+90°", rx0 - 4, ry0 + 8); ctxR.fillText("0°", rx0 - 4, fyR(0) + 3); ctxR.fillText("−65°", rx0 - 4, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxR(1.3), ry1 + 14); ctxR.fillText("100", fxR(2), ry1 + 14); ctxR.fillText("1kHz", fxR(3), ry1 + 14); ctxR.fillText("20k", fxR(4.3), ry1 + 14);
+    ctxR.textAlign = "left";
+  }
+
+  function drawLeftX() {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top: Sensitivity -> Required Watts visual bars (8..184)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 178);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 8, w - 16, 178);
+    ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif";
+    ctxL.fillText(`Sensitivity Power Multiplier (Target: ${st.targetSpl} dB SPL @ 1 m)`, 18, 26);
+
+    const wattsNeeded = sens => Math.pow(10, (st.targetSpl - sens) / 10.0);
+    const curW = wattsNeeded(st.sensDb);
+    const refs = [
+      { lbl: "87 dB Bookshelf", w: wattsNeeded(87), col: ORANGE },
+      { lbl: `Your Speaker (${st.sensDb} dB)`, w: curW, col: TEAL },
+      { lbl: "99 dB Horn / Guitar Cab", w: wattsNeeded(99), col: INDIGO }
+    ];
+    const maxW = Math.max(curW, wattsNeeded(87), 20);
+    refs.forEach((r, idx) => {
+      const y = 44 + idx * 44;
+      ctxL.fillStyle = r.col; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText(`${r.lbl}: ${r.w >= 10 ? r.w.toFixed(0) : r.w.toFixed(1)} W`, 18, y);
+      ctxL.fillStyle = "#e8eff4"; ctxL.fillRect(18, y + 6, w - 36, 16);
+      ctxL.fillStyle = r.col; ctxL.fillRect(18, y + 6, Math.max(8, (w - 36) * Math.min(1, r.w / maxW)), 16);
+    });
+
+    // Bottom: Exact LR2 Crossover Component Values (196..308)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 196, w - 16, 112);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 196, w - 16, 112);
+    const lMh = (st.xLoad / (Math.PI * st.fx)) * 1e3;
+    const cUf = (1.0 / (4 * Math.PI * st.fx * st.xLoad)) * 1e6;
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Exact 2nd-Order LR2 Crossover @ ${st.fx} Hz (${st.xLoad.toFixed(1)} Ω)`, 18, 216);
+    ctxL.fillStyle = ORANGE; ctxL.font = "700 10px Segoe UI, sans-serif";
+    ctxL.fillText(`Woofer LPF:  L_lp = ${lMh.toFixed(2)} mH   ·   C_lp = ${cUf.toFixed(2)} µF`, 18, 240);
+    ctxL.fillStyle = TEAL;
+    ctxL.fillText(`Tweeter HPF: C_hp = ${cUf.toFixed(2)} µF   ·   L_hp = ${lMh.toFixed(2)} mH`, 18, 260);
+    ctxL.fillStyle = st.polInv ? TEAL : DANGER;
+    ctxL.fillText(st.polInv ? "Tweeter Inverted (−/+) → Razor-flat 0.0 dB splice!" : "Tweeter Normal (+/+) → Deep cancellation notch at f_x!", 18, 286);
+    return { curW, lMh, cUf };
+  }
+
+  function drawRightX() {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left: 2-Way LR2 Crossover & Sum (200 Hz .. 20 kHz)
+    const lx0 = 46, ly0 = 32, lx1 = 342, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. 2-Way Crossover @ ${st.fx} Hz (${st.polInv ? "Flat Sum!" : "Null Notch!"})`, lx0, 18);
+
+    const fxL = lf => lx0 + (lx1 - lx0) * ((lf - 2.0) / 2.3);
+    const fyL = db => ly1 - (ly1 - ly0) * Math.max(0, Math.min(1, (db + 26) / 30));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+
+    const lfs = [];
+    for (let i = 0; i <= 120; i++) lfs.push(2.0 + 2.3 * (i / 120));
+
+    function lr2(freq) {
+      const x = freq / st.fx;
+      const dRe = 1 - x * x, dIm = 2 * x;
+      const d2 = dRe * dRe + dIm * dIm;
+      const lp = { re: dRe / d2, im: -dIm / d2 };
+      const hp = { re: (-x * x * dRe) / d2, im: (x * x * dIm) / d2 };
+      const sum = st.polInv ? { re: lp.re - hp.re, im: lp.im - hp.im } : { re: lp.re + hp.re, im: lp.im + hp.im };
+      return { lp: Math.hypot(lp.re, lp.im), hp: Math.hypot(hp.re, hp.im), sum: Math.hypot(sum.re, sum.im) };
+    }
+
+    const plotDb = (key, col, dash) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = key === "sum" ? 2.8 : 2.1;
+      if (dash) ctxR.setLineDash([5, 3]);
+      ctxR.beginPath();
+      lfs.forEach((lf, i) => {
+        const db = 20 * Math.log10(Math.max(1e-4, lr2(Math.pow(10, lf))[key]));
+        i === 0 ? ctxR.moveTo(fxL(lf), fyL(db)) : ctxR.lineTo(fxL(lf), fyL(db));
+      });
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    plotDb("lp", ORANGE, false);
+    plotDb("hp", TEAL, false);
+    plotDb("sum", st.polInv ? INDIGO : DANGER, true);
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+4dB", lx0 - 4, ly0 + 8); ctxR.fillText("0dB", lx0 - 4, fyL(0) + 3); ctxR.fillText("−26", lx0 - 4, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("100Hz", fxL(2), ly1 + 14); ctxR.fillText("1kHz", fxL(3), ly1 + 14); ctxR.fillText("10k", fxL(4), ly1 + 14);
+
+    // Right: Sealed vs Ported vs 12" Guitar Cab SPL (20 Hz .. 20 kHz)
+    const rx0 = 392, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Enclosure SPL Slopes & Guitar 12\" Roll-Off", rx0, 18);
+    const fxR = lf => rx0 + (rx1 - rx0) * ((lf - 1.3) / 3.0);
+    const fyR = db => ry1 - (ry1 - ry0) * Math.max(0, Math.min(1, (db + 24) / 30));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.setLineDash([3, 3]);
+    ctxR.beginPath(); ctxR.moveTo(rx0, fyR(-3)); ctxR.lineTo(rx1, fyR(-3)); ctxR.stroke(); ctxR.setLineDash([]);
+
+    const lfs2 = [];
+    for (let i = 0; i <= 120; i++) lfs2.push(1.3 + 3.0 * (i / 120));
+    const plotSpl = (fn, col, dash) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = 2.4; if (dash) ctxR.setLineDash([5, 3]);
+      ctxR.beginPath();
+      lfs2.forEach((lf, i) => {
+        const y = fyR(fn(Math.pow(10, lf)));
+        i === 0 ? ctxR.moveTo(fxR(lf), y) : ctxR.lineTo(fxR(lf), y);
+      });
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    const dbSealed = f => 20 * Math.log10((f/65)*(f/65) / Math.hypot(1 - (f/65)*(f/65), (f/65)/0.707));
+    const dbPorted = f => 20 * Math.log10(Math.pow(f/45, 4) / Math.sqrt(1 + Math.pow(f/45, 8)));
+    const dbGuitar = f => dbSealed(f * 0.78) + 3.5 * Math.exp(-Math.pow((Math.log10(f) - Math.log10(2600)) / 0.22, 2)) - 20 * Math.log10(1 + Math.pow(f / 4800, 3));
+
+    plotSpl(dbGuitar, ORANGE, true);
+    plotSpl(dbSealed, INDIGO, false);
+    plotSpl(dbPorted, TEAL, false);
+
+    ctxR.font = "700 9px Segoe UI, sans-serif";
+    ctxR.fillStyle = TEAL; ctxR.fillText("— Ported (−24 dB/oct)", rx0 + 8, ry0 + 16);
+    ctxR.fillStyle = INDIGO; ctxR.fillText("— Sealed (−12 dB/oct)", rx0 + 8, ry0 + 29);
+    ctxR.fillStyle = ORANGE; ctxR.fillText("--- 12\" Guitar (5 kHz drop)", rx0 + 8, ry0 + 42);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+6dB", rx0 - 4, ry0 + 8); ctxR.fillText("−3dB", rx0 - 4, fyR(-3) + 3); ctxR.fillText("−24", rx0 - 4, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxR(1.3), ry1 + 14); ctxR.fillText("100", fxR(2), ry1 + 14); ctxR.fillText("1kHz", fxR(3), ry1 + 14); ctxR.fillText("20k", fxR(4.3), ry1 + 14);
+    ctxR.textAlign = "left";
+  }
+
+  function updateUI() {
+    $("tabZ").classList.toggle("active", st.tab === "z");
+    $("tabX").classList.toggle("active", st.tab === "x");
+    $("zTopBar").classList.toggle("hidden", st.tab !== "z");
+    $("xTopBar").classList.toggle("hidden", st.tab !== "x");
+    $("zControls").classList.toggle("hidden", st.tab !== "z");
+    $("xControls").classList.toggle("hidden", st.tab !== "x");
+
+    $("btnSealed").classList.toggle("active", !st.ported);
+    $("btnPorted").classList.toggle("active", st.ported);
+    $("btnZobOff").classList.toggle("active", !st.zobel);
+    $("btnZobOn").classList.toggle("active", st.zobel);
+    $("btnPolNorm").classList.toggle("active", !st.polInv);
+    $("btnPolInv").classList.toggle("active", st.polInv);
+
+    $("slRe").value = st.re; $("lblRe").textContent = `${st.re.toFixed(1)} Ω`;
+    $("slLe").value = st.leMh; $("lblLe").textContent = `${st.leMh.toFixed(2)} mH`;
+    $("slFs").value = st.fs; $("lblFs").textContent = `${st.fs} Hz`;
+    $("slRes").value = st.res; $("lblRes").textContent = `${st.res} Ω`;
+
+    $("slFx").value = st.fx; $("lblFx").textContent = `${st.fx} Hz`;
+    $("slSens").value = st.sensDb; $("lblSens").textContent = `${st.sensDb} dB`;
+    $("slSpl").value = st.targetSpl; $("lblSpl").textContent = `${st.targetSpl} dB`;
+    $("slXload").value = st.xLoad; $("lblXload").textContent = `${st.xLoad.toFixed(1)} Ω`;
+
+    const czUf = ((st.leMh * 1e-3) / (st.re * st.re)) * 1e6;
+
+    if (st.tab === "z") {
+      $("leftTitle").textContent = "Live Cabinet Physics & Reactive EPDR Stress";
+      $("leftSub").textContent = "Top: Sealed vs. Ported air-plug motion · Bottom: Worst-case amp load stress";
+      $("rightTitle").textContent = "Live Impedance Magnitude |Z(f)| & Electrical Phase ∠Z(f)";
+      $("rightSub").textContent = "Left: |Z(f)| in Ohms (20 Hz – 20 kHz) · Right: Phase angle ∠Z(f) in degrees";
+
+      const stats = drawLeftZ();
+      drawRightZ();
+      const zPeak = zDriver(st.ported ? st.fs * 1.58 : st.fs);
+      const z20k = zDriver(20000);
+      const ph20k = Math.atan2(z20k.im, z20k.re) * 180 / Math.PI;
+
+      $("m1Lbl").textContent = st.ported ? "Upper Peak / f_B Saddle" : "Peak |Z| at f_s";
+      $("m1Val").textContent = `${Math.hypot(zPeak.re, zPeak.im).toFixed(1)} Ω`;
+      $("m1Sub").textContent = st.ported ? `f_B saddle at ${st.fs} Hz = ${Math.hypot(zDriver(st.fs).re, zDriver(st.fs).im).toFixed(1)} Ω` : `At f_s = ${st.fs} Hz (phase ≈ 0°)`;
+
+      $("m2Lbl").textContent = "|Z| at 20 kHz (Treble)";
+      $("m2Val").textContent = `${Math.hypot(z20k.re, z20k.im).toFixed(1)} Ω (${ph20k >= 0 ? "+" : ""}${ph20k.toFixed(0)}°)`;
+      $("m2Sub").textContent = st.zobel ? "Flattened cleanly by Zobel!" : "Rising L_e shifts crossovers!";
+
+      $("m3Lbl").textContent = "Exact Zobel Values";
+      $("m3Val").textContent = `${st.re.toFixed(1)} Ω + ${czUf.toFixed(1)} µF`;
+      $("m3Sub").textContent = "R_z = R_e · C_z = L_e / R_e²";
+
+      $("m4Lbl").textContent = "Worst Phase / EPDR";
+      $("m4Val").textContent = `${stats.worstPhi.toFixed(0)}° · ${stats.worstEpdr.toFixed(1)} Ω`;
+      $("m4Sub").textContent = `Min |Z| = ${stats.minZ.toFixed(1)} Ω`;
+
+      const w0 = 2 * Math.PI * st.fs;
+      const lesMh = (st.res / (w0 * 3.0)) * 1e3;
+      const cesUf = (1.0 / (w0 * w0 * (lesMh * 1e-3))) * 1e6;
+      $("spiceBox").textContent =
+`Speaker Impedance Sweep (1 A AC -> VM(spk) = |Z(f)| in Ohms!)
+I1 0 spk DC 0 AC 1
+${st.zobel ? `RZ spk zm ${st.re.toFixed(1)}\nCZ zm 0 ${czUf.toFixed(2)}u` : "* Zobel OFF (add RZ & CZ to flatten 20 kHz rise!)"}
+RE  spk n1 ${st.re.toFixed(1)}
+LE  n1  n2 ${st.leMh.toFixed(2)}m
+RES n2  0  ${st.res}
+LES n2  0  ${lesMh.toFixed(1)}m
+CES n2  0  ${cesUf.toFixed(0)}u
+.AC DEC 50 20 20k
+.MEAS AC z_peak FIND VM(spk) AT=${st.fs}
+.MEAS AC z_20k  FIND VM(spk) AT=20k
+.END`;
+    } else {
+      $("leftTitle").textContent = "Sensitivity Power Multiplier & LR2 Crossover Values";
+      $("leftSub").textContent = "Top: Amp watts required for target SPL · Bottom: Exact 2nd-order crossover L & C";
+      $("rightTitle").textContent = "2-Way Crossover Splice & Enclosure SPL Roll-Off Slopes";
+      $("rightSub").textContent = "Left: Woofer LPF + Tweeter HPF + Sum · Right: Sealed vs. Ported vs. Guitar 12\" SPL";
+
+      const x = drawLeftX();
+      drawRightX();
+
+      $("m1Lbl").textContent = "Required Amp Power";
+      $("m1Val").textContent = `${x.curW >= 10 ? x.curW.toFixed(0) : x.curW.toFixed(1)} W`;
+      $("m1Sub").textContent = `For ${st.targetSpl} dB @ 1 m (${st.sensDb} dB spk)`;
+
+      $("m2Lbl").textContent = "Crossover Point f_x";
+      $("m2Val").textContent = `${st.fx} Hz`;
+      $("m2Sub").textContent = st.polInv ? "Inverted tweeter → 0.0 dB flat!" : "Normal polarity → deep null!";
+
+      $("m3Lbl").textContent = "LR2 Inductor / Cap";
+      $("m3Val").textContent = `${x.lMh.toFixed(2)} mH / ${x.cUf.toFixed(2)} µF`;
+      $("m3Sub").textContent = `Sized for ${st.xLoad.toFixed(1)} Ω load`;
+
+      $("m4Lbl").textContent = "Bass Roll-Off Slope";
+      $("m4Val").textContent = "−12 vs −24 dB/oct";
+      $("m4Sub").textContent = "Sealed (tight) vs Ported (deep)";
+
+      $("spiceBox").textContent =
+`2-Way Linkwitz-Riley Crossover (${st.fx} Hz, ${st.xLoad.toFixed(1)} Ohm Drivers)
+VAMP amp_in 0 DC 0 AC 1
+* Woofer 2nd-Order Low-Pass
+L_LP amp_in woof ${x.lMh.toFixed(3)}m
+C_LP woof   0    ${x.cUf.toFixed(2)}u
+RWOOF woof  0    ${st.xLoad.toFixed(1)}
+* Tweeter 2nd-Order High-Pass (${st.polInv ? "invert polarity for flat 0 dB acoustic sum!" : "WARNING: normal polarity nulls at fx!"})
+C_HP amp_in twt  ${x.cUf.toFixed(2)}u
+L_HP twt    0    ${x.lMh.toFixed(3)}m
+RTWT twt    0    ${st.xLoad.toFixed(1)}
+.AC DEC 40 50 20k
+.MEAS AC woof_fx FIND VM(woof) AT=${st.fx}
+.MEAS AC twt_fx  FIND VM(twt)  AT=${st.fx}
+.END`;
+    }
+  }
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = STORIES[btn.dataset.story];
+      s.apply();
+      const note = $("storyNote");
+      note.innerHTML = s.note;
+      note.className = s.warn ? "story-note warn" : "story-note";
+      updateUI();
+    });
+  });
+
+  $("tabZ").addEventListener("click", () => { st.tab = "z"; updateUI(); });
+  $("tabX").addEventListener("click", () => { st.tab = "x"; updateUI(); });
+  $("btnSealed").addEventListener("click", () => { st.ported = false; updateUI(); });
+  $("btnPorted").addEventListener("click", () => { st.ported = true; updateUI(); });
+  $("btnZobOff").addEventListener("click", () => { st.zobel = false; updateUI(); });
+  $("btnZobOn").addEventListener("click", () => { st.zobel = true; updateUI(); });
+  $("btnPolNorm").addEventListener("click", () => { st.polInv = false; updateUI(); });
+  $("btnPolInv").addEventListener("click", () => { st.polInv = true; updateUI(); });
+
+  $("slRe").addEventListener("input", e => { st.re = +e.target.value; updateUI(); });
+  $("slLe").addEventListener("input", e => { st.leMh = +e.target.value; updateUI(); });
+  $("slFs").addEventListener("input", e => { st.fs = +e.target.value; updateUI(); });
+  $("slRes").addEventListener("input", e => { st.res = +e.target.value; updateUI(); });
+  $("slFx").addEventListener("input", e => { st.fx = +e.target.value; updateUI(); });
+  $("slSens").addEventListener("input", e => { st.sensDb = +e.target.value; updateUI(); });
+  $("slSpl").addEventListener("input", e => { st.targetSpl = +e.target.value; updateUI(); });
+  $("slXload").addEventListener("input", e => { st.xLoad = +e.target.value; updateUI(); });
+
+  function tick() {
+    st.phase = (st.phase + 0.08) % (Math.PI * 2);
+    if (st.tab === "z") drawLeftZ();
+    requestAnimationFrame(tick);
+  }
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

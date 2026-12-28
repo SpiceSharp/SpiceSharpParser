@@ -71,7 +71,9 @@ Continue to [Advanced](#advanced), use [design exploration](articles/design-expl
 to choose resistors under a current limit, study discrete transistor audio stages
 in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior-guide.md),
 [Transistor Amps, Speakers & Power Junior Guide & Lab](articles/transistor-amp-speaker-power-junior-guide.md),
-and [Transistor vs. Tube Audio Junior Guide & Lab](articles/transistor-vs-tube-audio-junior-guide.md),
+[Transistor vs. Tube Audio Junior Guide & Lab](articles/transistor-vs-tube-audio-junior-guide.md),
+[Speaker Plots, Impedance `Z(f)` & Crossovers Lab](articles/speaker-impedance-plots-junior-guide.md),
+and [Speaker & Headphone Response Plots Lab](articles/speaker-headphone-response-junior-guide.md),
 or explore vacuum-tube circuits through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
 and the [Nineteen Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
 

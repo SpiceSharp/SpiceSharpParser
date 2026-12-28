@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker &amp; Headphone Response Plots Lab (Harman, 1/8th Rule, Rooms &amp; Ringing) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.orange.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Speaker &amp; Headphone Frequency Response Workbench (Harman, <code>1/8th</code> Rule, Rooms &amp; Ringing)</h1>
+      <p>Compare headphone target curves, test amp <code>Z_out</code> on Planar / Dynamic / Multi-BA IEMs, convert <code>dB/mW ↔ dB/Vrms</code>, shift living-room bass modes &amp; inspect high-<code>Q</code> cone breakup ringing!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/speaker-headphone-response-junior-guide.md">Read Response Guide</a>
+      <a class="pill pill-teal" href="speaker-impedance-plots-lab.html">← Speaker Z(f) Lab</a>
+      <a class="pill pill-orange" href="transistor-vs-tube-audio-lab.html">Transistor vs. Tube →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="harman">1. Why Neutral Headphones Peak +10 dB @ 3 kHz</button>
+      <button class="btn warn-btn" data-story="iem_zout">2. 1/8th Rule: 30 Ω Jack Warps Multi-BA IEM!</button>
+      <button class="btn" data-story="sens_v">3. 32 Ω (Current) vs. 300 Ω (Voltage Swing!)</button>
+      <button class="btn warn-btn" data-story="room_modes">4. Living Room Bass Modes &amp; Baffle Step</button>
+      <button class="btn warn-btn" data-story="ringing">5. High-Q Breakup Ringing vs. Clean Step</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Why Neutral Headphones Have a <code>+10.5 dB</code> Peak at <code>3 kHz</code>:</strong> Your outer ear (pinna) naturally boosts <code>3 kHz</code> when listening to speakers. Headphones bypass the pinna — so a neutral curve follows the dashed <strong>Harman Target</strong>, NOT a flat horizontal line!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" id="tabHp">1. Headphone Target, 1/8th Rule &amp; dB/mW ↔ dB/V</button>
+      <button class="tab" id="tabRm">2. Speaker Room Modes, Baffle Step &amp; Cone Ringing</button>
+    </div>
+    <div id="hpTopBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Headphone:</strong>
+      <button class="chip active" data-hp="dyn300">300 Ω Dynamic</button>
+      <button class="chip" data-hp="planar32">32 Ω Planar</button>
+      <button class="chip orange" data-hp="ba16">16 Ω Multi-BA IEM</button>
+    </div>
+    <div id="rmTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Compensation:</strong>
+      <button class="chip" id="btnBsc">Baffle-Step Comp: OFF</button>
+      <button class="chip" id="btnPeq">Cut Bass Peaks (PEQ): OFF</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Headphone Coupler Response vs. Harman Target</h2>
+      <p class="card-sub" id="leftSub">Dashed teal = Harman target · Solid orange = Your headphone with current Z_out &amp; ear-seal</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter teal" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Max Tonal Skew (Z_out)</div>
+          <div class="meter-val" id="m1Val">+0.01 dB</div>
+          <div class="meter-sub" id="m1Sub">1/8th Rule: PASS!</div>
+        </div>
+        <div class="meter" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Sensitivity (dB/Vrms)</div>
+          <div class="meter-val" id="m2Val">105.2 dB/V</div>
+          <div class="meter-sub" id="m2Sub">From 100 dB/mW @ 300 Ω</div>
+        </div>
+        <div class="meter orange" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Voltage Needed (105 dB)</div>
+          <div class="meter-val" id="m3Val">0.98 Vrms</div>
+          <div class="meter-sub" id="m3Sub">Current: 3.3 mA · 3.2 mW</div>
+        </div>
+        <div class="meter" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Amp Damping Ratio</div>
+          <div class="meter-val" id="m4Val">600 : 1</div>
+          <div class="meter-sub" id="m4Sub">Target ≥ 8 : 1 (Z_out ≤ Z/8)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightTitle">Tonal Skew From Amp Z_out &amp; Headphone |Z(f)| Curve</h2>
+        <p class="card-sub" id="rightSub">Left: Deviation caused by amp Z_out (dB) · Right: Headphone impedance |Z(f)| explaining why it skews!</p>
+        <canvas id="cvRight" width="680" height="260"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="hpControls">
+        <h2>Headphone &amp; Amplifier Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Headphone Amp Output Z_out</span><span id="lblZout">0.5 Ω</span></div>
+            <input type="range" id="slZout" min="0.1" max="80.0" step="0.1" value="0.5">
+            <div class="ctrl-hint">Solid-state dongle ≈ 0.5 Ω · Laptop/AVR ≈ 15–30 Ω · Tube OTL ≈ 60 Ω</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Ear-Pad Seal Leak (Glasses!)</span><span id="lblLeak">0%</span></div>
+            <input type="range" id="slLeak" min="0" max="100" step="5" value="0">
+            <div class="ctrl-hint">Breaking pad seal vents sub-bass by −6 to −12 dB!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Headphone Sensitivity (dB/mW)</span><span id="lblSens">100 dB/mW</span></div>
+            <input type="range" id="slSens" min="88" max="118" step="1" value="100">
+            <div class="ctrl-hint">Planars ≈ 90–96 · Dynamics ≈ 98–104 · Sensitive IEMs ≈ 108–118</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Target Peak Loudness (dB SPL)</span><span id="lblSpl">105 dB</span></div>
+            <input type="range" id="slSpl" min="95" max="118" step="1" value="105">
+            <div class="ctrl-hint">Watch how 300 Ω demands voltage while 32 Ω demands current!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="rmControls">
+        <h2>Room Modes, Baffle Step &amp; Breakup Ringing Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Living-Room Length L (f₁ = c / 2L)</span><span id="lblLen">4.3 m (40 Hz)</span></div>
+            <input type="range" id="slLen" min="2.8" max="7.0" step="0.1" value="4.3">
+            <div class="ctrl-hint">Parallel walls create standing-wave peaks/nulls below 250 Hz!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Speaker Baffle Width W</span><span id="lblBaf">25 cm (460 Hz)</span></div>
+            <input type="range" id="slBaf" min="15" max="45" step="1" value="25">
+            <div class="ctrl-hint">Wavelengths wider than W wrap around the box (−6 dB bass shelf!)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Cone Breakup Resonance Q (4 kHz)</span><span id="lblQ">0.7 (Damped)</span></div>
+            <input type="range" id="slQ" min="0.7" max="8.0" step="0.1" value="0.7">
+            <div class="ctrl-hint">Raise Q to 6.0 to see metallic breakup overshoot &amp; ringing tail!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Listening Angle Off-Axis</span><span id="lblAng">0° (On-Axis)</span></div>
+            <input type="range" id="slAng" min="0" max="60" step="5" value="0">
+            <div class="ctrl-hint">High frequencies beam narrow off-axis (smooth roll-off = good Spinorama!)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live SpiceSharpParser Netlist (Matches Your Current Controls)</h2>
+        <pre id="spiceBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = "#17324d", MUTED = "#425d72", GRID = "#dce6ec";
+  const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
+
+  const st = {
+    tab: "hp",         // "hp" | "rm"
+    hp: "dyn300",      // "dyn300" | "planar32" | "ba16"
+    zout: 0.5,
+    leakPct: 0,
+    sensMw: 100,
+    targetSpl: 105,
+    // Tab 2
+    roomLen: 4.3,
+    bafCm: 25,
+    breakQ: 0.7,
+    angleDeg: 0,
+    bscOn: false,
+    peqOn: false
+  };
+
+  const $ = id => document.getElementById(id);
+  const cvLeft = $("cvLeft"), ctxL = cvLeft.getContext("2d");
+  const cvRight = $("cvRight"), ctxR = cvRight.getContext("2d");
+
+  const STORIES = {
+    harman: {
+      warn: false,
+      note: "<strong>Story 1 — Why Neutral Headphones Have a <code>+10.5 dB</code> Peak at <code>3 kHz</code>:</strong> Your outer ear (pinna) naturally boosts <code>3 kHz</code> when listening to speakers. Headphones bypass the pinna — so a neutral curve follows the dashed <strong>Harman Target</strong>, NOT a flat horizontal line!",
+      apply() { st.tab = "hp"; st.hp = "dyn300"; st.zout = 0.5; st.leakPct = 0; st.sensMw = 100; st.targetSpl = 105; }
+    },
+    iem_zout: {
+      warn: true,
+      note: "<strong>Story 2 — The <code>1/8th</code> Rule Violation:</strong> Driving a <code>16 Ω</code> Multi-BA IEM from a <code>30 Ω</code> laptop/receiver jack warps its tonal balance by <strong>+5.3 dB</strong>! Click <strong>32 Ω Planar</strong> to see a flat-Z driver stay <strong>0.00 dB immune</strong>, or drop <code>Z_out</code> to <code>0.5 Ω</code>!",
+      apply() { st.tab = "hp"; st.hp = "ba16"; st.zout = 30.0; st.leakPct = 0; st.sensMw = 110; st.targetSpl = 105; }
+    },
+    sens_v: {
+      warn: false,
+      note: "<strong>Story 3 — <code>32 Ω</code> vs. <code>300 Ω</code> Sensitivity Trap:</strong> At identical <code>100 dB/mW</code>, a <code>300 Ω</code> headphone reads <code>105.2 dB/V</code> (needing <strong>0.98 Vrms</strong>, only 3.3 mA), while a <code>32 Ω</code> headphone reads <code>115.0 dB/V</code> (only <strong>0.32 Vrms</strong>, 10 mA)! Click between them to compare!",
+      apply() { st.tab = "hp"; st.hp = "dyn300"; st.zout = 0.5; st.leakPct = 0; st.sensMw = 100; st.targetSpl = 105; }
+    },
+    room_modes: {
+      warn: true,
+      note: "<strong>Story 4 — Living-Room Bass Modes &amp; Baffle Step:</strong> Below <code>250 Hz</code>, standing waves between walls carve <code>±10 dB</code> bass peaks and nulls, while baffle wrap-around shelves bass down <code>−6 dB</code>! Toggle <strong>Baffle-Step Comp</strong> &amp; <strong>Cut Bass Peaks (PEQ)</strong> to tame them!",
+      apply() { st.tab = "rm"; st.roomLen = 4.3; st.bafCm = 25; st.breakQ = 0.7; st.angleDeg = 0; st.bscOn = false; st.peqOn = false; }
+    },
+    ringing: {
+      warn: true,
+      note: "<strong>Story 5 — High-<code>Q</code> Metal-Cone Breakup Ringing (<code>Q = 6.0</code> @ <code>4 kHz</code>):</strong> Watch the sharp treble spike appear on the SPL plot AND the huge <code>+77%</code> overshoot + lingering metallic ringing tail on the Step Response plot!",
+      apply() { st.tab = "rm"; st.roomLen = 4.3; st.bafCm = 25; st.breakQ = 6.0; st.angleDeg = 0; st.bscOn = true; st.peqOn = true; }
+    }
+  };
+
+  function harmanOE(f) {
+    const lf = Math.log10(f);
+    const bass = 5.2 / (1 + Math.pow(f / 95, 2.2));
+    const pinna = 10.5 * Math.exp(-Math.pow((lf - Math.log10(3100)) / 0.28, 2));
+    const upper = 3.2 * Math.exp(-Math.pow((lf - Math.log10(6200)) / 0.24, 2));
+    const air = -6.0 / (1 + Math.pow(15500 / f, 2.6));
+    return bass + pinna + upper + air;
+  }
+
+  function zHp(freq) {
+    const w = 2 * Math.PI * freq;
+    if (st.hp === "planar32") return { re: 32.0, im: 0.0 };
+    if (st.hp === "dyn300") {
+      const g = 1 / 220, b = w * 3.9e-6 - 1 / (w * 0.65);
+      const d = g * g + b * b;
+      return { re: 300 + g / d, im: w * 2e-3 - b / d };
+    }
+    // Multi-BA IEM: (12 + jw*1.4mH) || (48 - j/(w*2.2uF))
+    const aRe = 12, aIm = w * 1.4e-3, a2 = aRe * aRe + aIm * aIm;
+    const bRe = 48, bIm = -1 / (w * 2.2e-6), b2 = bRe * bRe + bIm * bIm;
+    const yRe = aRe / a2 + bRe / b2, yIm = -aIm / a2 - bIm / b2;
+    const y2 = yRe * yRe + yIm * yIm;
+    return { re: yRe / y2, im: -yIm / y2 };
+  }
+
+  function hpSkewDb(freq) {
+    const z400 = zHp(400), z = zHp(freq);
+    const r400 = Math.hypot(z400.re, z400.im) / Math.hypot(z400.re + st.zout, z400.im);
+    const rf = Math.hypot(z.re, z.im) / Math.hypot(z.re + st.zout, z.im);
+    return 20 * Math.log10(rf / r400);
+  }
+
+  function drawLeftHp() {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top plot: Harman target vs Actual Headphone Response (18..208)
+    const x0 = 44, y0 = 26, x1 = w - 16, y1 = 196;
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText("Harman Target (Dashed) vs. Actual Headphone Curve", x0, 15);
+    const fx = lf => x0 + (x1 - x0) * ((lf - 1.3) / 3.0);
+    const fy = db => y1 - (y1 - y0) * Math.max(0, Math.min(1, (db + 12) / 28));
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctxL.strokeStyle = "#9fb3c2"; ctxL.beginPath(); ctxL.moveTo(x0, fy(0)); ctxL.lineTo(x1, fy(0)); ctxL.stroke();
+
+    const lfs = [];
+    for (let i = 0; i <= 120; i++) lfs.push(1.3 + 3.0 * (i / 120));
+
+    // Harman dashed teal
+    ctxL.strokeStyle = TEAL; ctxL.lineWidth = 2.1; ctxL.setLineDash([5, 3]);
+    ctxL.beginPath();
+    lfs.forEach((lf, i) => {
+      const y = fy(harmanOE(Math.pow(10, lf)));
+      i === 0 ? ctxL.moveTo(fx(lf), y) : ctxL.lineTo(fx(lf), y);
+    });
+    ctxL.stroke(); ctxL.setLineDash([]);
+
+    // Actual headphone with Z_out skew + seal leak bass drop
+    ctxL.strokeStyle = ORANGE; ctxL.lineWidth = 2.6;
+    ctxL.beginPath();
+    lfs.forEach((lf, i) => {
+      const f = Math.pow(10, lf);
+      const leakDrop = -(st.leakPct / 100.0) * 11.0 / (1 + Math.pow(f / 85, 2.1));
+      const y = fy(harmanOE(f) + hpSkewDb(f) + leakDrop);
+      i === 0 ? ctxL.moveTo(fx(lf), y) : ctxL.lineTo(fx(lf), y);
+    });
+    ctxL.stroke();
+
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9.5px Segoe UI, sans-serif"; ctxL.textAlign = "right";
+    ctxL.fillText("+16dB", x0 - 4, y0 + 8); ctxL.fillText("0dB", x0 - 4, fy(0) + 3); ctxL.fillText("−12", x0 - 4, y1);
+    ctxL.textAlign = "center";
+    ctxL.fillText("20Hz", fx(1.3), y1 + 13); ctxL.fillText("100", fx(2), y1 + 13); ctxL.fillText("1kHz", fx(3), y1 + 13); ctxL.fillText("20k", fx(4.3), y1 + 13);
+    ctxL.textAlign = "left";
+
+    // Bottom: Voltage & Current Drive Requirement Bars (220..308)
+    const zNom = st.hp === "dyn300" ? 300 : (st.hp === "planar32" ? 32 : 16);
+    const mwNeed = Math.pow(10, (st.targetSpl - st.sensMw) / 10.0);
+    const vNeed = Math.sqrt((mwNeed * 1e-3) * zNom);
+    const maNeed = (vNeed / zNom) * 1000.0;
+    const dbPerV = st.sensMw + 10 * Math.log10(1000 / zNom);
+
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 222, w - 16, 86);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 222, w - 16, 86);
+    ctxL.fillStyle = INK; ctxL.font = "700 10px Segoe UI, sans-serif";
+    ctxL.fillText(`Drive Needed for ${st.targetSpl} dB SPL (${zNom} Ω, ${dbPerV.toFixed(1)} dB/Vrms)`, 18, 240);
+
+    const drawBar = (y, lbl, frac, col) => {
+      ctxL.fillStyle = col; ctxL.font = "700 9.2px Segoe UI, sans-serif"; ctxL.fillText(lbl, 18, y);
+      ctxL.fillStyle = "#e8eff4"; ctxL.fillRect(160, y - 9, w - 178, 12);
+      ctxL.fillStyle = col; ctxL.fillRect(160, y - 9, Math.max(6, (w - 178) * Math.min(1, frac)), 12);
+    };
+    drawBar(264, `Voltage: ${vNeed.toFixed(2)} Vrms`, vNeed / 5.0, INDIGO);
+    drawBar(288, `Current: ${maNeed.toFixed(1)} mA`, maNeed / 80.0, TEAL);
+    return { zNom, mwNeed, vNeed, maNeed, dbPerV };
+  }
+
+  function drawRightHp() {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    const lfs = [];
+    for (let i = 0; i <= 140; i++) lfs.push(1.3 + 3.0 * (i / 140));
+
+    // Left: Tonal Skew Error from Amp Z_out (dB)
+    const lx0 = 46, ly0 = 32, lx1 = 338, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. Tonal Skew From Z_out = ${st.zout.toFixed(1)} Ω`, lx0, 18);
+    const fxL = lf => lx0 + (lx1 - lx0) * ((lf - 1.3) / 3.0);
+    const fyL = db => ly1 - (ly1 - ly0) * Math.max(0, Math.min(1, (db + 4) / 12));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(lx0, fyL(0)); ctxR.lineTo(lx1, fyL(0)); ctxR.stroke();
+
+    let maxSkew = 0;
+    ctxR.strokeStyle = ORANGE; ctxR.lineWidth = 2.8;
+    ctxR.beginPath();
+    lfs.forEach((lf, i) => {
+      const db = hpSkewDb(Math.pow(10, lf));
+      if (Math.abs(db) > Math.abs(maxSkew)) maxSkew = db;
+      i === 0 ? ctxR.moveTo(fxL(lf), fyL(db)) : ctxR.lineTo(fxL(lf), fyL(db));
+    });
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+8dB", lx0 - 4, ly0 + 8); ctxR.fillText("0dB", lx0 - 4, fyL(0) + 3); ctxR.fillText("−4", lx0 - 4, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxL(1.3), ly1 + 14); ctxR.fillText("100", fxL(2), ly1 + 14); ctxR.fillText("1kHz", fxL(3), ly1 + 14); ctxR.fillText("20k", fxL(4.3), ly1 + 14);
+
+    // Right: Headphone Impedance |Z(f)|
+    const rx0 = 394, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Headphone Impedance |Z(f)| (Ω)", rx0, 18);
+    const zMax = st.hp === "dyn300" ? 600 : 70;
+    const fxR = lf => rx0 + (rx1 - rx0) * ((lf - 1.3) / 3.0);
+    const fyR = z => ry1 - (ry1 - ry0) * Math.min(1, z / zMax);
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+
+    ctxR.strokeStyle = TEAL; ctxR.lineWidth = 2.8;
+    ctxR.beginPath();
+    lfs.forEach((lf, i) => {
+      const z = zHp(Math.pow(10, lf));
+      const y = fyR(Math.hypot(z.re, z.im));
+      i === 0 ? ctxR.moveTo(fxR(lf), y) : ctxR.lineTo(fxR(lf), y);
+    });
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${zMax}Ω`, rx0 - 4, ry0 + 8); ctxR.fillText(`${zMax/2}Ω`, rx0 - 4, (ry0 + ry1) / 2 + 3); ctxR.fillText("0Ω", rx0 - 4, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxR(1.3), ry1 + 14); ctxR.fillText("100", fxR(2), ry1 + 14); ctxR.fillText("1kHz", fxR(3), ry1 + 14); ctxR.fillText("20k", fxR(4.3), ry1 + 14);
+    ctxR.textAlign = "left";
+    return maxSkew;
+  }
+
+  function drawLeftRm() {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top: Room standing-wave longitudinal map (8..195)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 186);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 8, w - 16, 186);
+    const f1 = 343.0 / (2.0 * st.roomLen);
+    ctxL.fillStyle = INK; ctxL.font = "700 10.8px Segoe UI, sans-serif";
+    ctxL.fillText(`Room Standing Waves (L = ${st.roomLen.toFixed(1)} m → f₁ = ${f1.toFixed(0)} Hz)`, 18, 26);
+
+    const rx0 = 32, ry0 = 42, rx1 = w - 32, ry1 = 152;
+    ctxL.fillStyle = "#eef4f8"; ctxL.strokeStyle = INK; ctxL.lineWidth = 2.4;
+    ctxL.fillRect(rx0, ry0, rx1 - rx0, ry1 - ry0); ctxL.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+
+    // Draw 1st & 2nd axial pressure modes (cos(pi*x/L) and cos(2*pi*x/L))
+    const drawMode = (n, col, dash) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = 2.2; if (dash) ctxL.setLineDash([5, 3]);
+      ctxL.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const frac = i / 80;
+        const x = rx0 + (rx1 - rx0) * frac;
+        const p = Math.cos(n * Math.PI * frac);
+        const y = (ry0 + ry1) / 2 - p * 38;
+        i === 0 ? ctxL.moveTo(x, y) : ctxL.lineTo(x, y);
+      }
+      ctxL.stroke(); ctxL.setLineDash([]);
+    };
+    drawMode(1, ORANGE, false);
+    drawMode(2, INDIGO, true);
+    ctxL.fillStyle = ORANGE; ctxL.font = "700 9.2px Segoe UI, sans-serif";
+    ctxL.fillText(`— 1st Mode: ${f1.toFixed(0)} Hz (NULL at center!)`, 24, 172);
+    ctxL.fillStyle = INDIGO;
+    ctxL.fillText(`--- 2nd Mode: ${(2*f1).toFixed(0)} Hz · 3rd: ${(3*f1).toFixed(0)} Hz`, 216, 172);
+
+    // Bottom: Baffle-Step Summary Card (202..308)
+    const fBs = 115.0 / (st.bafCm / 100.0);
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 202, w - 16, 106);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 202, w - 16, 106);
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Baffle-Step Transition: f_bs ≈ 115 / W = ${fBs.toFixed(0)} Hz`, 18, 224);
+    ctxL.fillStyle = st.bscOn ? TEAL : ORANGE; ctxL.font = "700 9.8px Segoe UI, sans-serif";
+    ctxL.fillText(st.bscOn ? "Baffle-Step Comp ON: Flat full-bodied bass!" : "Baffle-Step Comp OFF: −6 dB thin bass shelf!", 18, 248);
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9.4px Segoe UI, sans-serif";
+    ctxL.fillText("Passive BSC fix: R_bsc (6.8 Ω) || L_bsc in series with woofer.", 18, 270);
+    ctxL.fillText(st.peqOn ? "PEQ ON: Narrow bass peaks cut (−8 dB); nulls left untouched!" : "PEQ OFF: Raw room modes dominate below 250 Hz.", 18, 290);
+    return { f1, fBs };
+  }
+
+  function drawRightRm(rm) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left: Anechoic vs In-Room SPL with Baffle Step, Off-Axis & Breakup Peak!
+    const lx0 = 46, ly0 = 32, lx1 = 342, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. In-Room SPL (${st.angleDeg}° Off-Axis, Q=${st.breakQ.toFixed(1)})`, lx0, 18);
+    const fxL = lf => lx0 + (lx1 - lx0) * ((lf - 1.3) / 3.0);
+    const fyL = db => ly1 - (ly1 - ly0) * Math.max(0, Math.min(1, (db + 16) / 32));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(lx0, fyL(0)); ctxR.lineTo(lx1, fyL(0)); ctxR.stroke();
+
+    const lfs = [];
+    for (let i = 0; i <= 140; i++) lfs.push(1.3 + 3.0 * (i / 140));
+
+    ctxR.strokeStyle = ORANGE; ctxR.lineWidth = 2.4;
+    ctxR.beginPath();
+    lfs.forEach((lf, i) => {
+      const f = Math.pow(10, lf);
+      const hp = 20 * Math.log10((f/45)*(f/45) / Math.hypot(1 - (f/45)*(f/45), (f/45)/0.707));
+      // Baffle step shelf (-6 dB below fBs if BSC is OFF)
+      const bsc = st.bscOn ? 0 : (-5.8 / (1 + Math.pow(f / rm.fBs, 1.8)));
+      // Off-axis beaming
+      const off = -(st.angleDeg / 60.0) * 8.0 / (1 + Math.pow(4200 / f, 1.4));
+      // Room standing wave modes at f1, 1.85*f1 (null), 2.8*f1 (peak)
+      const pkScale = st.peqOn ? 0.15 : 1.0;
+      const m1 = pkScale * 9.0 * Math.exp(-Math.pow((f - rm.f1) / (rm.f1 * 0.12), 2));
+      const m2 = -9.0 * Math.exp(-Math.pow((f - rm.f1 * 1.85) / (rm.f1 * 0.16), 2));
+      const m3 = pkScale * 6.5 * Math.exp(-Math.pow((f - rm.f1 * 2.8) / (rm.f1 * 0.18), 2));
+      // 4 kHz breakup resonance peak (20*log10(Q) above Q=0.7)
+      const x = f / 4000.0;
+      const brk = 20 * Math.log10(1.0 / Math.hypot(1 - x * x, x / st.breakQ)) - 20 * Math.log10(1.0 / Math.hypot(1 - x * x, x / 0.707));
+      const tot = hp + bsc + off + m1 + m2 + m3 + Math.max(0, brk);
+      i === 0 ? ctxR.moveTo(fxL(lf), fyL(tot)) : ctxR.lineTo(fxL(lf), fyL(tot));
+    });
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+16", lx0 - 4, ly0 + 8); ctxR.fillText("0dB", lx0 - 4, fyL(0) + 3); ctxR.fillText("−16", lx0 - 4, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxL(1.3), ly1 + 14); ctxR.fillText("100", fxL(2), ly1 + 14); ctxR.fillText("1kHz", fxL(3), ly1 + 14); ctxR.fillText("20k", fxL(4.3), ly1 + 14);
+
+    // Right: Time-Domain Step Response (0 .. 2 ms)
+    const rx0 = 394, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Step Response (4 kHz Breakup Ringing)", rx0, 18);
+    const fxR = t => rx0 + (rx1 - rx0) * (t / 2.0);
+    const fyR = v => ry1 - (ry1 - ry0) * Math.max(0, Math.min(1, v / 1.9));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.setLineDash([4, 3]);
+    ctxR.beginPath(); ctxR.moveTo(rx0, fyR(1.0)); ctxR.lineTo(rx1, fyR(1.0)); ctxR.stroke(); ctxR.setLineDash([]);
+
+    const stepVal = (tMs, q) => {
+      const t = tMs * 1e-3, w0 = 2 * Math.PI * 4000;
+      const z = 1 / (2 * q);
+      const wd = w0 * Math.sqrt(Math.max(1e-6, 1 - z * z));
+      const phi = Math.acos(Math.min(0.999, z));
+      return 1 - (Math.exp(-z * w0 * t) / Math.sqrt(Math.max(1e-6, 1 - z * z))) * Math.sin(wd * t + phi);
+    };
+
+    let peakStep = 0;
+    ctxR.strokeStyle = st.breakQ > 1.8 ? ORANGE : TEAL; ctxR.lineWidth = 2.5;
+    ctxR.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const t = 2.0 * (i / 160);
+      const v = stepVal(t, st.breakQ);
+      if (v > peakStep) peakStep = v;
+      i === 0 ? ctxR.moveTo(fxR(t), fyR(v)) : ctxR.lineTo(fxR(t), fyR(v));
+    }
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("1.9", rx0 - 4, ry0 + 8); ctxR.fillText("1.0", rx0 - 4, fyR(1.0) + 3); ctxR.fillText("0.0", rx0 - 4, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("0 ms", fxR(0), ry1 + 14); ctxR.fillText("1.0 ms", fxR(1.0), ry1 + 14); ctxR.fillText("2.0 ms", fxR(2.0), ry1 + 14);
+    ctxR.textAlign = "left";
+    return peakStep;
+  }
+
+  function updateUI() {
+    $("tabHp").classList.toggle("active", st.tab === "hp");
+    $("tabRm").classList.toggle("active", st.tab === "rm");
+    $("hpTopBar").classList.toggle("hidden", st.tab !== "hp");
+    $("rmTopBar").classList.toggle("hidden", st.tab !== "rm");
+    $("hpControls").classList.toggle("hidden", st.tab !== "hp");
+    $("rmControls").classList.toggle("hidden", st.tab !== "rm");
+
+    document.querySelectorAll("[data-hp]").forEach(b => b.classList.toggle("active", b.dataset.hp === st.hp));
+    $("btnBsc").classList.toggle("active", st.bscOn);
+    $("btnBsc").textContent = `Baffle-Step Comp: ${st.bscOn ? "ON" : "OFF"}`;
+    $("btnPeq").classList.toggle("active", st.peqOn);
+    $("btnPeq").textContent = `Cut Bass Peaks (PEQ): ${st.peqOn ? "ON" : "OFF"}`;
+
+    $("slZout").value = st.zout; $("lblZout").textContent = `${st.zout.toFixed(1)} Ω`;
+    $("slLeak").value = st.leakPct; $("lblLeak").textContent = `${st.leakPct}%`;
+    $("slSens").value = st.sensMw; $("lblSens").textContent = `${st.sensMw} dB/mW`;
+    $("slSpl").value = st.targetSpl; $("lblSpl").textContent = `${st.targetSpl} dB`;
+
+    const f1 = 343 / (2 * st.roomLen);
+    const fBs = 115 / (st.bafCm / 100);
+    $("slLen").value = st.roomLen; $("lblLen").textContent = `${st.roomLen.toFixed(1)} m (${f1.toFixed(0)} Hz)`;
+    $("slBaf").value = st.bafCm; $("lblBaf").textContent = `${st.bafCm} cm (${fBs.toFixed(0)} Hz)`;
+    $("slQ").value = st.breakQ; $("lblQ").textContent = `${st.breakQ.toFixed(1)} (${st.breakQ > 1.8 ? "Ringing!" : "Damped"})`;
+    $("slAng").value = st.angleDeg; $("lblAng").textContent = `${st.angleDeg}°`;
+
+    if (st.tab === "hp") {
+      $("leftTitle").textContent = "Headphone Coupler Response vs. Harman Target";
+      $("leftSub").textContent = "Dashed teal = Harman target · Solid orange = Your headphone with Z_out & ear-seal";
+      $("rightTitle").textContent = "Tonal Skew From Amp Z_out & Headphone |Z(f)| Curve";
+      $("rightSub").textContent = "Left: Deviation caused by amp Z_out (dB) · Right: Headphone impedance |Z(f)|";
+
+      const p = drawLeftHp();
+      const maxSkew = drawRightHp();
+      const df = p.zNom / st.zout;
+
+      $("m1Lbl").textContent = "Max Tonal Skew (Z_out)";
+      $("m1Val").textContent = `${maxSkew >= 0 ? "+" : ""}${maxSkew.toFixed(2)} dB`;
+      $("boxM1").className = Math.abs(maxSkew) > 1.0 ? "meter danger" : "meter teal";
+      $("m1Sub").textContent = Math.abs(maxSkew) > 1.0 ? "Fails 1/8th rule! Audible color!" : "Transparent match!";
+
+      $("m2Lbl").textContent = "Sensitivity (dB/Vrms)";
+      $("m2Val").textContent = `${p.dbPerV.toFixed(1)} dB/V`;
+      $("m2Sub").textContent = `From ${st.sensMw} dB/mW @ ${p.zNom} Ω`;
+
+      $("m3Lbl").textContent = `Drive @ ${st.targetSpl} dB`;
+      $("m3Val").textContent = `${p.vNeed.toFixed(2)} Vrms`;
+      $("m3Sub").textContent = `${p.maNeed.toFixed(1)} mA · ${p.mwNeed.toFixed(1)} mW`;
+
+      $("m4Lbl").textContent = "Amp Damping Ratio";
+      $("m4Val").textContent = `${df >= 10 ? df.toFixed(0) : df.toFixed(1)} : 1`;
+      $("boxM4").className = (df < 8 && st.hp !== "planar32") ? "meter danger" : "meter";
+      $("m4Sub").textContent = st.hp === "planar32" ? "Planar flat Z → immune!" : "Target ≥ 8 : 1 (Z_out ≤ Z/8)";
+
+      $("spiceBox").textContent =
+`Headphone Z_out Test (${st.hp}, Amp Z_out = ${st.zout.toFixed(1)} Ohm)
+VIN src 0 DC 0 AC 1
+RZ_AMP src hp ${st.zout.toFixed(1)}
+${st.hp === "planar32" ? "RPLANAR hp 0 32" : (st.hp === "dyn300" ? "RDY_E hp n1 300\nRDY_M n1 0 220\nLDY_M n1 0 0.65\nCDY_M n1 0 3.9u" : "RBA1 hp b1 12\nLBA1 b1 0 1.4m\nRBA2 hp b2 48\nCBA2 b2 0 2.2u")}
+.AC DEC 40 20 20k
+.MEAS AC v_400 FIND VM(hp) AT=400
+.MEAS AC v_5k  FIND VM(hp) AT=5k
+.END`;
+    } else {
+      $("leftTitle").textContent = "Room Standing Waves & Baffle-Step Geometry";
+      $("leftSub").textContent = "Top: Axial pressure modes along room length L · Bottom: Baffle-step & PEQ status";
+      $("rightTitle").textContent = "In-Room Speaker SPL & Time-Domain Breakup Step Response";
+      $("rightSub").textContent = "Left: Room modes + baffle step + off-axis · Right: Damped vs. high-Q breakup ringing";
+
+      const rm = drawLeftRm();
+      const peakStep = drawRightRm(rm);
+      const overshootPct = Math.max(0, (peakStep - 1.0) * 100);
+
+      $("m1Lbl").textContent = "1st Room Mode (f₁)";
+      $("m1Val").textContent = `${rm.f1.toFixed(1)} Hz`;
+      $("boxM1").className = "meter orange";
+      $("m1Sub").textContent = `2nd: ${(2*rm.f1).toFixed(0)} Hz · 3rd: ${(3*rm.f1).toFixed(0)} Hz`;
+
+      $("m2Lbl").textContent = "Baffle-Step Corner";
+      $("m2Val").textContent = `${rm.fBs.toFixed(0)} Hz`;
+      $("m2Sub").textContent = st.bscOn ? "Compensated (flat bass!)" : "−6 dB thin bass shelf!";
+
+      $("m3Lbl").textContent = "Step Overshoot (4 kHz)";
+      $("m3Val").textContent = `+${overshootPct.toFixed(0)}%`;
+      $("boxM3").className = overshootPct > 20 ? "meter danger" : "meter teal";
+      $("m3Sub").textContent = overshootPct > 20 ? "Audible metallic breakup ring!" : "Clean fast settling!";
+
+      $("m4Lbl").textContent = "Off-Axis Treble Angle";
+      $("m4Val").textContent = `${st.angleDeg}°`;
+      $("boxM4").className = "meter";
+      $("m4Sub").textContent = "Smooth directivity = easy room EQ";
+
+      const rRlc = (2 * Math.PI * 4000 * 1e-3) / st.breakQ;
+      $("spiceBox").textContent =
+`Speaker Step Response & Ringing Check (f0 = 4 kHz, Q = ${st.breakQ.toFixed(1)})
+VSTEP in 0 PULSE(0 1 0.05m 1u 1u 5m 10m)
+L_DRV in  n1  1m
+R_DRV n1  out ${rRlc.toFixed(2)}
+C_DRV out 0   1.58u
+.TRAN 2u 2m 0 2u
+.MEAS TRAN peak_step MAX V(out) FROM=0.05m TO=1m
+.END`;
+    }
+  }
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = STORIES[btn.dataset.story];
+      s.apply();
+      const note = $("storyNote");
+      note.innerHTML = s.note;
+      note.className = s.warn ? "story-note warn" : "story-note";
+      updateUI();
+    });
+  });
+
+  $("tabHp").addEventListener("click", () => { st.tab = "hp"; updateUI(); });
+  $("tabRm").addEventListener("click", () => { st.tab = "rm"; updateUI(); });
+  document.querySelectorAll("[data-hp]").forEach(b => b.addEventListener("click", () => { st.hp = b.dataset.hp; updateUI(); }));
+  $("btnBsc").addEventListener("click", () => { st.bscOn = !st.bscOn; updateUI(); });
+  $("btnPeq").addEventListener("click", () => { st.peqOn = !st.peqOn; updateUI(); });
+
+  $("slZout").addEventListener("input", e => { st.zout = +e.target.value; updateUI(); });
+  $("slLeak").addEventListener("input", e => { st.leakPct = +e.target.value; updateUI(); });
+  $("slSens").addEventListener("input", e => { st.sensMw = +e.target.value; updateUI(); });
+  $("slSpl").addEventListener("input", e => { st.targetSpl = +e.target.value; updateUI(); });
+
+  $("slLen").addEventListener("input", e => { st.roomLen = +e.target.value; updateUI(); });
+  $("slBaf").addEventListener("input", e => { st.bafCm = +e.target.value; updateUI(); });
+  $("slQ").addEventListener("input", e => { st.breakQ = +e.target.value; updateUI(); });
+  $("slAng").addEventListener("input", e => { st.angleDeg = +e.target.value; updateUI(); });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>

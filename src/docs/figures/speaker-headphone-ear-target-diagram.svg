@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</title>
+<desc id="description">Architecture diagram comparing free-field speaker propagation through the outer ear pinna and ear canal against over-ear headphones and in-ear monitors, explaining target curves and the 1/8th impedance rule.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Your outer ear (pinna) &amp; ear canal naturally boost 3 kHz by +10–14 dB — headphones bypass it, so they must bake that peak in!</text>
+<rect x="26" y="72" width="748" height="86" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#087e83">1. Loudspeaker in Free Air → Target Curve = FLAT 0 dB On-Axis (Gentle Downward Tilt in Real Room!)</text>
+<rect x="40" y="102" width="132" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="106.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Flat Speaker</text>
+<text x="106.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0 dB (20Hz–20kHz)</text>
+<path d="M172.00,124.00 L193.00,124.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="202,124 193.00,129.00 193.00,119.00" fill="#087e83"/>
+<rect x="204" y="102" width="148" height="44" rx="8" fill="#f3f7fa" stroke="#5c869c"/>
+<text x="278.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Room &amp; Air Path</text>
+<text x="278.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Baffle step + Modes</text>
+<path d="M352.00,124.00 L373.00,124.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="382,124 373.00,129.00 373.00,119.00" fill="#087e83"/>
+<rect x="384" y="102" width="166" height="44" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="467.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Outer Ear (Pinna)</text>
+<text x="467.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Adds +10 dB @ 3 kHz!</text>
+<path d="M550.00,124.00 L571.00,124.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="580,124 571.00,129.00 571.00,119.00" fill="#087e83"/>
+<rect x="582" y="102" width="178" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="671.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Eardrum Sees:</text>
+<text x="671.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Natural +10 dB @ 3 kHz!</text>
+<rect x="26" y="168" width="748" height="86" rx="9" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="40.00" y="187.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#b65324">2. Over-Ear Headphone → Bypasses Room &amp; Outer Pinna → Needs Harman Target (+10 dB @ 3 kHz!)</text>
+<rect x="40" y="198" width="178" height="44" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="129.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Headphone Driver</text>
+<text x="129.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Baked-in +10 dB @ 3 kHz!</text>
+<path d="M218.00,220.00 L243.00,220.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="252,220 243.00,225.00 243.00,215.00" fill="#b65324"/>
+<rect x="254" y="198" width="168" height="44" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="338.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Ear Cup Seal</text>
+<text x="338.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Controls sub-bass!</text>
+<path d="M422.00,220.00 L447.00,220.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="456,220 447.00,225.00 447.00,215.00" fill="#b65324"/>
+<rect x="458" y="198" width="118" height="44" rx="8" fill="#f3f7fa" stroke="#5c869c"/>
+<text x="517.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Ear Canal</text>
+<text x="517.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Partial gain</text>
+<path d="M576.00,220.00 L597.00,220.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="606,220 597.00,225.00 597.00,215.00" fill="#b65324"/>
+<rect x="608" y="198" width="152" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="684.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Eardrum Sees:</text>
+<text x="684.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Same Natural Balance!</text>
+<rect x="26" y="264" width="748" height="84" rx="9" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="40.00" y="283.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#4d5e91">3. In-Ear Monitor (IEM) → Bypasses Entire Outer Ear → Needs Largest Pinna Peak (+12–14 dB) &amp; Z_out &lt; 1 Ω!</text>
+<rect x="40" y="294" width="196" height="42" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="138.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Multi-BA / Dynamic IEM</text>
+<text x="138.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Wild 10–50 Ω Z(f) swings!</text>
+<path d="M236.00,315.00 L259.00,315.00" stroke="#4d5e91" stroke-width="2.0"/>
+<polygon points="268,315 259.00,320.00 259.00,310.00" fill="#4d5e91"/>
+<rect x="270" y="294" width="212" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="376.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Direct Into Ear Canal</text>
+<text x="376.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zero room reflections · Big seal!</text>
+<path d="M482.00,315.00 L505.00,315.00" stroke="#4d5e91" stroke-width="2.0"/>
+<polygon points="514,315 505.00,320.00 505.00,310.00" fill="#4d5e91"/>
+<rect x="516" y="294" width="244" height="42" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="638.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Golden 1/8th Amp Rule!</text>
+<text x="638.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Keep Amp Z_out ≤ Z_hp / 8 (≤ 1 Ω IEM!)</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why 'Flat' on a Headphone Rig Sounds Terrible:  A Flat Coupler Measurement Means Missing the Ear's Natural +10 dB 3 kHz Presence!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Always compare raw headphone graphs against a Target Curve (Harman 2018/2019 or Diffuse-Field Tilt) — NOT a horizontal 0 dB line!</text>
+</g>
+</svg>

@@ -10,6 +10,8 @@ import newton
 import pentode_guide
 import solver
 import solver_labs_guide
+import speaker_headphone_response_guide
+import speaker_plots_guide
 import transistor_amp_guide
 import transistor_diagrams
 import transistor_extra_figures
@@ -168,6 +170,8 @@ if __name__ == "__main__":
     transistor_diagrams.draw()
     transistor_extra_figures.draw()
     transistor_vs_tube_guide.draw()
+    speaker_plots_guide.draw()
+    speaker_headphone_response_guide.draw()
     html_explorer.generate()
     timing("voltage-delay", "A pulse delayed by 2 ms", "The rising and falling edges shift by the same amount.",
            ["V(IN)", "V(OUT)"], 9, 1, 1, "ms")
