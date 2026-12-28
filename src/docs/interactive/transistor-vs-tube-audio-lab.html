@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transistor Audio vs. Tube Audio Head-to-Head Lab — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.orange.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .chip.teal.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Transistor Audio vs. Tube Audio — Head-to-Head Physics Workbench</h1>
+      <p>Drive a <strong>High-NFB Solid-State Amp (Teal)</strong> side-by-side against a <strong>Tube</strong>, <strong>Warm JFET</strong>, or <strong>Hybrid Amp (Orange)</strong> — compare soft vs. brick-wall clipping, <code>H2–H9</code> harmonics &amp; real resonant speaker damping!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/transistor-vs-tube-audio-junior-guide.md">Read Full Guide</a>
+      <a class="pill pill-teal" href="transistor-amp-speaker-power-lab.html">Transistor Power Lab</a>
+      <a class="pill pill-orange" href="tube-output-power-transformer-lab.html">Tube Iron Lab →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided A/B Stories:</strong>
+      <button class="btn active" data-story="clean_flat">1. Clean HiFi on Flat Resistor (Nearly Identical!)</button>
+      <button class="btn warn-btn" data-story="overdrive">2. Pushed Overdrive (Soft H2 vs. Brick-Wall Fizz!)</button>
+      <button class="btn warn-btn" data-story="damping">3. Clean Real Speaker (DF=160 Flat vs. DF=3.2 Warmth!)</button>
+      <button class="btn" data-story="jfet_warm">4. Warm JFET Solid-State (Silicon Copies Tube H2!)</button>
+      <button class="btn" data-story="hybrid">5. Hybrid Amp (Tube Harmonics + Tight OTL Bass!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistive load, both Tube and High-NFB Transistor waves look almost identical! Click <strong>Story 2 (Overdrive)</strong> or <strong>Story 3 (Real Speaker)</strong> to see the two real physics differences appear!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.81rem; color:var(--muted);">Orange Challenger (vs. Teal High-NFB BJT):</strong>
+      <button class="chip orange active" data-chal="tube">All-Tube (ECC83 / EL34)</button>
+      <button class="chip orange" data-chal="jfet">Warm JFET (J201 Pedal/Pre)</button>
+      <button class="chip orange" data-chal="hybrid">Hybrid (Tube Pre + OTL SS Power)</button>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.81rem; color:var(--muted);">Speaker Load:</strong>
+      <button class="chip teal active" id="btnFlatLoad">Flat 8 Ω Resistor</button>
+      <button class="chip teal" id="btnRealSpk">Real Resonant Speaker (65 Hz + 0.6 mH)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2>Transfer Curve &amp; Overlaid Output Waveforms</h2>
+      <p class="card-sub">Top: Soft curved knee (Orange) vs. Brick-wall NFB rail (Teal) · Bottom: Live waveforms</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter orange">
+          <div class="meter-lbl" id="m1Lbl">Tube Total THD / H2</div>
+          <div class="meter-val" id="m1Val">0.9% · H2 0.8%</div>
+          <div class="meter-sub" id="m1Sub">Warm even-dominant curve</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">High-NFB BJT THD / Fizz</div>
+          <div class="meter-val" id="m2Val">0.01% · H5+H7 0.0%</div>
+          <div class="meter-sub" id="m2Sub">Ultra-clean until rail hit!</div>
+        </div>
+        <div class="meter orange">
+          <div class="meter-lbl">Challenger Damping (DF)</div>
+          <div class="meter-val" id="m3Val">DF = 3.2 (2.5 Ω)</div>
+          <div class="meter-sub" id="m3Sub">65 Hz bass lift: +0.00 dB</div>
+        </div>
+        <div class="meter teal">
+          <div class="meter-lbl">Solid-State Damping (DF)</div>
+          <div class="meter-val" id="m4Val">DF = 160 (0.05 Ω)</div>
+          <div class="meter-sub" id="m4Sub">65 Hz bass lift: +0.00 dB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2>Harmonic Spectrum (H2–H9) &amp; Real Speaker Frequency Voicing</h2>
+        <p class="card-sub">Left: Warm H2/H3 vs. Harsh Odd H5–H9 fizz · Right: Frequency response into current speaker load (20 Hz – 20 kHz)</p>
+        <canvas id="cvRight" width="680" height="260"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Head-to-Head Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Input Drive (% of Clean Rail Ceiling)</span><span id="lblDrive">30%</span></div>
+            <input type="range" id="slDrive" min="15" max="180" step="5" value="30">
+            <div class="ctrl-hint">Push past 100% to compare soft tube knee vs. brick-wall BJT clip!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Challenger Output Impedance Z_out</span><span id="lblZout">2.50 Ω</span></div>
+            <input type="range" id="slZout" min="0.05" max="4.00" step="0.05" value="2.50">
+            <div class="ctrl-hint">Tube OPT ≈ 1–3 Ω (DF 3–8) · Solid-State / Hybrid OTL ≈ 0.05 Ω (DF 160)!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Asymmetry / Warm Even-H2 Bias</span><span id="lblAsym">0.20</span></div>
+            <input type="range" id="slAsym" min="0.00" max="0.45" step="0.02" value="0.20">
+            <div class="ctrl-hint">Single-Ended &amp; cold-clipper asymmetry creates octave-warm H2!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Solid-State Global NFB Depth</span><span id="lblNfb">40 dB</span></div>
+            <input type="range" id="slNfb" min="0" max="60" step="5" value="40">
+            <div class="ctrl-hint">High NFB makes clean sound razor-pure — and clipping razor-sharp!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live SpiceSharpParser Head-to-Head Netlist</h2>
+        <pre id="spiceBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = "#17324d", MUTED = "#425d72", GRID = "#dce6ec";
+  const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
+
+  const st = {
+    chal: "tube",        // "tube" | "jfet" | "hybrid"
+    realSpk: false,
+    drivePct: 30,
+    zout: 2.50,
+    asym: 0.20,
+    nfbDb: 40,
+    phase: 0
+  };
+
+  const $ = id => document.getElementById(id);
+  const cvLeft = $("cvLeft"), ctxL = cvLeft.getContext("2d");
+  const cvRight = $("cvRight"), ctxR = cvRight.getContext("2d");
+
+  const STORIES = {
+    clean_flat: {
+      warn: false,
+      note: "<strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistive load, both Tube and High-NFB Transistor waves look almost identical! Click <strong>Story 2 (Overdrive)</strong> or <strong>Story 3 (Real Speaker)</strong> to see the two real physics differences appear!",
+      apply() { st.chal = "tube"; st.realSpk = false; st.drivePct = 30; st.zout = 2.50; st.asym = 0.20; st.nfbDb = 40; }
+    },
+    overdrive: {
+      warn: true,
+      note: "<strong>Story 2 — Pushed Overdrive (<code>145%</code> Drive):</strong> Watch the <strong>Tube (Orange)</strong> round gently with dominant musical <strong>H2</strong> and low upper fizz, while the <strong>40 dB NFB Transistor (Teal)</strong> hits the rails like a brick wall — lighting up harsh odd <strong>H5, H7, H9</strong> bars!",
+      apply() { st.chal = "tube"; st.realSpk = true; st.drivePct = 145; st.zout = 2.50; st.asym = 0.24; st.nfbDb = 45; }
+    },
+    damping: {
+      warn: true,
+      note: "<strong>Story 3 — Real Speaker Damping Effect (Clean <code>30%</code> Drive!):</strong> Even with ZERO clipping, a <code>2.5 Ω</code> Tube output (<code>DF = 3.2</code>) forms a voltage divider with the speaker's <code>65 Hz</code> resonance and <code>0.6 mH</code> voice coil — adding <strong>+2.0 dB of warm acoustic bass</strong> while the <code>0.05 Ω</code> Transistor stays razor-flat!",
+      apply() { st.chal = "tube"; st.realSpk = true; st.drivePct = 30; st.zout = 2.50; st.asym = 0.18; st.nfbDb = 40; }
+    },
+    jfet_warm: {
+      warn: false,
+      note: "<strong>Story 4 — Warm JFET Solid-State (<code>135%</code> Drive):</strong> A JFET's square-law curve is the closest silicon cousin to a triode — producing smooth soft-knee compression and warm <strong>H2</strong> harmonics without high-voltage tubes or an Output Transformer!",
+      apply() { st.chal = "jfet"; st.realSpk = true; st.drivePct = 135; st.zout = 0.08; st.asym = 0.22; st.nfbDb = 40; }
+    },
+    hybrid: {
+      warn: false,
+      note: "<strong>Story 5 — Hybrid Amp Sweet Spot (Tube Preamp + OTL Transistor Power):</strong> Genuine <code>ECC83</code> tube soft-knee harmonics up front paired with a <code>0.05 Ω</code> transformerless solid-state output stage (<code>DF = 160</code>) — warm tube overdrive AND iron-fisted bass with zero OPT iron!",
+      apply() { st.chal = "hybrid"; st.realSpk = true; st.drivePct = 140; st.zout = 0.05; st.asym = 0.24; st.nfbDb = 45; }
+    }
+  };
+
+  function transferChal(x) {
+    // Normalized soft knee for Tube, JFET, or Hybrid (tube preamp!)
+    const k = st.chal === "jfet" ? 0.88 : 0.96;
+    return (Math.tanh(k * (x + st.asym)) - Math.tanh(k * st.asym)) / k;
+  }
+
+  function transferSS(x) {
+    // High-NFB solid state: linear up to +-0.90 then sharp brick-wall knee controlled by NFB depth
+    const sharpness = 2.0 + (st.nfbDb / 60.0) * 18.0; // higher NFB = sharper corner!
+    const limit = 0.90;
+    const ax = Math.abs(x);
+    if (ax < 1e-9) return 0;
+    const y = limit * Math.pow(Math.tanh(Math.pow(ax / limit, sharpness)), 1.0 / sharpness);
+    return x >= 0 ? y : -y;
+  }
+
+  function zSpkComplex(freq) {
+    if (!st.realSpk) return { re: 8.0, im: 0.0 };
+    const w = 2 * Math.PI * freq;
+    // Voice coil Re=6.4, Lvc=0.6mH + parallel resonance Rm=24 || Lm=18mH || Cm=333uF (f0=65 Hz)
+    const g = 1.0 / 24.0;
+    const b = (w * 333e-6) - (1.0 / (w * 18e-3));
+    const denom = g * g + b * b;
+    const zmRe = g / denom, zmIm = -b / denom;
+    return { re: 6.4 + zmRe, im: w * 0.6e-3 + zmIm };
+  }
+
+  function spkRespDb(freq, zOut) {
+    const z = zSpkComplex(freq);
+    const magNum = Math.hypot(z.re, z.im);
+    const magDen = Math.hypot(z.re + zOut, z.im);
+    return 20 * Math.log10(magNum / magDen);
+  }
+
+  function analyze(fn) {
+    const N = 128;
+    const amp = st.drivePct / 100.0;
+    const ys = [];
+    for (let k = 0; k < N; k++) ys.push(fn(amp * Math.sin(2 * Math.PI * k / N)));
+    const mean = ys.reduce((a, b) => a + b, 0) / N;
+    const ac = ys.map(y => y - mean);
+    const mags = [];
+    for (let h = 1; h <= 9; h++) {
+      let re = 0, im = 0;
+      for (let k = 0; k < N; k++) {
+        const a = 2 * Math.PI * h * k / N;
+        re += ac[k] * Math.cos(a);
+        im -= ac[k] * Math.sin(a);
+      }
+      mags.push(Math.hypot(re, im) * 2 / N);
+    }
+    const h1 = Math.max(1e-7, mags[0]);
+    const pcts = mags.slice(1).map(m => (m / h1) * 100.0); // H2..H9
+    const thd = Math.sqrt(pcts.reduce((s, v) => s + v * v, 0));
+    const fizz = Math.hypot(pcts[3], pcts[5], pcts[7]); // H5, H7, H9
+    return { ys: ac, pcts, thd, h2: pcts[0], fizz };
+  }
+
+  function drawLeft(cRes, sRes) {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top half: Transfer curve (0..154)
+    const tx0 = 46, ty0 = 24, tx1 = w - 20, ty1 = 148;
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText("1. Transfer Curve (Soft Knee vs. Brick-Wall Rail)", tx0, 14);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(tx0, ty0, tx1 - tx0, ty1 - ty0);
+    const fxT = x => tx0 + (tx1 - tx0) * ((x + 1.8) / 3.6);
+    const fyT = y => ty0 + (ty1 - ty0) * 0.5 - (y / 1.35) * ((ty1 - ty0) * 0.46);
+    ctxL.strokeStyle = "#9fb3c2";
+    ctxL.beginPath(); ctxL.moveTo(tx0, fyT(0)); ctxL.lineTo(tx1, fyT(0)); ctxL.moveTo(fxT(0), ty0); ctxL.lineTo(fxT(0), ty1); ctxL.stroke();
+
+    const plotT = (fn, col, dash) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = 2.4; if (dash) ctxL.setLineDash([5, 3]);
+      ctxL.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const x = -1.8 + 3.6 * (i / 80);
+        const y = Math.max(-1.3, Math.min(1.3, fn(x)));
+        i === 0 ? ctxL.moveTo(fxT(x), fyT(y)) : ctxL.lineTo(fxT(x), fyT(y));
+      }
+      ctxL.stroke(); ctxL.setLineDash([]);
+    };
+    plotT(transferSS, TEAL, true);
+    plotT(transferChal, ORANGE, false);
+
+    // Animated operating point bead
+    const xNow = (st.drivePct / 100.0) * Math.sin(st.phase);
+    ctxL.fillStyle = ORANGE; ctxL.beginPath(); ctxL.arc(fxT(xNow), fyT(transferChal(xNow)), 4.5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = TEAL; ctxL.beginPath(); ctxL.arc(fxT(xNow), fyT(transferSS(xNow)), 4.0, 0, Math.PI * 2); ctxL.fill();
+
+    // Bottom half: Overlaid Output Waveforms (168..304)
+    const wx0 = 46, wy0 = 180, wx1 = w - 20, wy1 = 298;
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText("2. Live Clipped Output Waveforms Overlaid", wx0, 170);
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(wx0, wy0, wx1 - wx0, wy1 - wy0);
+    const fyW = y => wy0 + (wy1 - wy0) * 0.5 - (y / 1.25) * ((wy1 - wy0) * 0.45);
+    ctxL.strokeStyle = "#9fb3c2"; ctxL.beginPath(); ctxL.moveTo(wx0, fyW(0)); ctxL.lineTo(wx1, fyW(0)); ctxL.stroke();
+
+    const plotW = (ys, col, dash) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = 2.4; if (dash) ctxL.setLineDash([5, 3]);
+      ctxL.beginPath();
+      for (let i = 0; i < ys.length; i++) {
+        const x = wx0 + (wx1 - wx0) * (i / (ys.length - 1));
+        i === 0 ? ctxL.moveTo(x, fyW(ys[i])) : ctxL.lineTo(x, fyW(ys[i]));
+      }
+      ctxL.stroke(); ctxL.setLineDash([]);
+    };
+    plotW(sRes.ys, TEAL, true);
+    plotW(cRes.ys, ORANGE, false);
+  }
+
+  function drawRight(cRes, sRes) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left: H2..H9 Harmonic Bars (44..340)
+    const lx0 = 44, ly0 = 32, lx1 = 342, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("1. Harmonic Spectrum H2 – H9 (% of H1)", lx0, 18);
+
+    const maxH = Math.max(12, Math.ceil(Math.max(...cRes.pcts, ...sRes.pcts, 5) * 1.15));
+    const fyH = v => ly1 - (ly1 - ly0) * Math.min(1, v / maxH);
+    // Harsh odd fizz shade (H5..H9)
+    const xH5 = lx0 + (lx1 - lx0) * (3.0 / 8.0);
+    ctxR.fillStyle = "#fef2f2"; ctxR.fillRect(xH5, ly0, lx1 - xH5, ly1 - ly0);
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+
+    for (let i = 0; i < 8; i++) {
+      const cx = lx0 + (lx1 - lx0) * ((i + 0.5) / 8.0);
+      const yt = fyH(cRes.pcts[i]), ys = fyH(sRes.pcts[i]);
+      ctxR.fillStyle = ORANGE; ctxR.fillRect(cx - 11, yt, 10, ly1 - yt);
+      ctxR.fillStyle = TEAL; ctxR.fillRect(cx + 1, ys, 10, ly1 - ys);
+      ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "center";
+      ctxR.fillText(`H${i + 2}`, cx, ly1 + 14);
+    }
+    ctxR.fillStyle = DANGER; ctxR.font = "700 9px Segoe UI, sans-serif"; ctxR.textAlign = "center";
+    ctxR.fillText("Harsh Odd Fizz Zone (H5–H9)", (xH5 + lx1) / 2, ly0 + 13);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${maxH}%`, lx0 - 5, ly0 + 9); ctxR.fillText("0%", lx0 - 5, ly1);
+
+    // Right: Speaker Frequency Response (20 Hz .. 20 kHz)
+    const rx0 = 392, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`2. Speaker Voicing (${st.realSpk ? "Real 65 Hz + 0.6 mH" : "Flat 8 Ω Resistor"})`, rx0, 18);
+
+    const fxR = lf => rx0 + (rx1 - rx0) * ((lf - 1.3) / 3.0);
+    const fyR = db => ry1 - (ry1 - ry0) * Math.max(0, Math.min(1, (db + 1.5) / 6.0));
+    ctxR.strokeStyle = GRID; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(rx0, fyR(0)); ctxR.lineTo(rx1, fyR(0)); ctxR.stroke();
+
+    const refS = spkRespDb(400, 0.05), refC = spkRespDb(400, st.zout);
+    const plotResp = (zOut, ref, col, dash) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = 2.6; if (dash) ctxR.setLineDash([5, 3]);
+      ctxR.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const lf = 1.3 + 3.0 * (i / 100);
+        const db = spkRespDb(Math.pow(10, lf), zOut) - ref;
+        i === 0 ? ctxR.moveTo(fxR(lf), fyR(db)) : ctxR.lineTo(fxR(lf), fyR(db));
+      }
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    plotResp(0.05, refS, TEAL, true);
+    plotResp(st.zout, refC, ORANGE, false);
+
+    ctxR.font = "700 9.5px Segoe UI, sans-serif";
+    ctxR.fillStyle = ORANGE; ctxR.fillText(`— Challenger (Z_out=${st.zout.toFixed(2)} Ω)`, rx0 + 8, ry0 + 16);
+    ctxR.fillStyle = TEAL; ctxR.fillText("--- Solid-State (0.05 Ω, DF=160)", rx0 + 8, ry0 + 30);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("+4.5dB", rx0 - 4, ry0 + 9); ctxR.fillText("0dB", rx0 - 4, fyR(0) + 3); ctxR.fillText("−1.5dB", rx0 - 4, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("20Hz", fxR(1.3), ry1 + 14); ctxR.fillText("100", fxR(2), ry1 + 14); ctxR.fillText("1kHz", fxR(3), ry1 + 14); ctxR.fillText("20k", fxR(4.3), ry1 + 14);
+    ctxR.textAlign = "left";
+  }
+
+  function updateUI() {
+    document.querySelectorAll("[data-chal]").forEach(b => b.classList.toggle("active", b.dataset.chal === st.chal));
+    $("btnFlatLoad").classList.toggle("active", !st.realSpk);
+    $("btnRealSpk").classList.toggle("active", st.realSpk);
+
+    $("slDrive").value = st.drivePct; $("lblDrive").textContent = `${st.drivePct}%`;
+    $("slZout").value = st.zout; $("lblZout").textContent = `${st.zout.toFixed(2)} Ω`;
+    $("slAsym").value = st.asym; $("lblAsym").textContent = st.asym.toFixed(2);
+    $("slNfb").value = st.nfbDb; $("lblNfb").textContent = `${st.nfbDb} dB`;
+
+    const cRes = analyze(transferChal);
+    const sRes = analyze(transferSS);
+    const chalName = { tube: "Tube", jfet: "JFET", hybrid: "Hybrid" }[st.chal];
+    const dfC = 8.0 / st.zout;
+    const bassLiftC = spkRespDb(65, st.zout) - spkRespDb(400, st.zout);
+    const bassLiftS = spkRespDb(65, 0.05) - spkRespDb(400, 0.05);
+
+    $("m1Lbl").textContent = `${chalName} THD / Warm H2`;
+    $("m1Val").textContent = `${cRes.thd.toFixed(1)}% · H2 ${cRes.h2.toFixed(1)}%`;
+    $("m1Sub").textContent = `Harsh odd fizz (H5–H9): ${cRes.fizz.toFixed(1)}%`;
+
+    $("m2Val").textContent = `${sRes.thd.toFixed(1)}% · Fizz ${sRes.fizz.toFixed(1)}%`;
+    $("m2Sub").textContent = st.drivePct > 95 ? "Brick-wall odd harmonics!" : "Ultra-clean below rail ceiling!";
+
+    $("m3Val").textContent = `DF = ${dfC.toFixed(1)} (${st.zout.toFixed(2)} Ω)`;
+    $("m3Sub").textContent = `65 Hz bass voicing: ${bassLiftC >= 0 ? "+" : ""}${bassLiftC.toFixed(2)} dB`;
+
+    $("m4Val").textContent = `DF = 160 (0.05 Ω)`;
+    $("m4Sub").textContent = `65 Hz bass voicing: ${bassLiftS >= 0 ? "+" : ""}${bassLiftS.toFixed(2)} dB`;
+
+    drawLeft(cRes, sRes);
+    drawRight(cRes, sRes);
+
+    $("spiceBox").textContent =
+`Head-to-Head A/B: ${chalName} (Z_out=${st.zout.toFixed(2)} Ohm) vs High-NFB Solid-State (0.05 Ohm)
+VIN src 0 DC 0 AC 1
+* Solid-State High-DF Path (DF = 160)
+RZ_SS src spk_ss 0.05
+${st.realSpk ? "RE_SS spk_ss n1s 6.4\nLVC_SS n1s n2s 0.6m\nRM_SS n2s 0 24\nLM_SS n2s 0 18m\nCM_SS n2s 0 333u" : "RSPK_SS spk_ss 0 8"}
+* ${chalName} Path (DF = ${dfC.toFixed(1)})
+RZ_CH src spk_ch ${st.zout.toFixed(2)}
+${st.realSpk ? "RE_CH spk_ch n1c 6.4\nLVC_CH n1c n2c 0.6m\nRM_CH n2c 0 24\nLM_CH n2c 0 18m\nCM_CH n2c 0 333u" : "RSPK_CH spk_ch 0 8"}
+.AC DEC 40 20 20k
+.MEAS AC ss_65hz FIND VM(spk_ss) AT=65
+.MEAS AC ch_65hz FIND VM(spk_ch) AT=65
+.END`;
+  }
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = STORIES[btn.dataset.story];
+      s.apply();
+      const note = $("storyNote");
+      note.innerHTML = s.note;
+      note.className = s.warn ? "story-note warn" : "story-note";
+      updateUI();
+    });
+  });
+
+  document.querySelectorAll("[data-chal]").forEach(b => b.addEventListener("click", () => {
+    st.chal = b.dataset.chal;
+    if (st.chal === "tube") st.zout = 2.50;
+    else if (st.chal === "hybrid") st.zout = 0.05;
+    else st.zout = 0.08;
+    updateUI();
+  }));
+  $("btnFlatLoad").addEventListener("click", () => { st.realSpk = false; updateUI(); });
+  $("btnRealSpk").addEventListener("click", () => { st.realSpk = true; updateUI(); });
+
+  $("slDrive").addEventListener("input", e => { st.drivePct = +e.target.value; updateUI(); });
+  $("slZout").addEventListener("input", e => { st.zout = +e.target.value; updateUI(); });
+  $("slAsym").addEventListener("input", e => { st.asym = +e.target.value; updateUI(); });
+  $("slNfb").addEventListener("input", e => { st.nfbDb = +e.target.value; updateUI(); });
+
+  function tick() {
+    st.phase = (st.phase + 0.06) % (Math.PI * 2);
+    drawLeft(analyze(transferChal), analyze(transferSS));
+    requestAnimationFrame(tick);
+  }
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="392" viewBox="0 0 800 392" role="img" aria-labelledby="title description">
+<title id="title">Transistor vs. Tube Physics: Clipping Harmonics &amp; Speaker Damping Voicing</title>
+<desc id="description">Harmonic spectrum comparison of soft tube clipping versus brick-wall solid-state clipping on the left, and frequency response across a real resonant 8-ohm loudspeaker showing DF=160 flat transistor drive versus DF=3.2 warm tube voicing on the right.</desc>
+<rect width="800" height="392" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor vs. Tube Physics: Clipping Harmonics &amp; Speaker Damping Voicing</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two measurable reasons tubes and transistors sound different: (1) soft H2 vs. brick-wall odd clipping, and (2) speaker damping interaction!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Overdrive Harmonics: Soft Tube vs. Brick-Wall SS</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Harmonic order H2–H9 (% of fundamental) at equal +3 dB overdrive</text>
+<rect x="184.27" y="108.00" width="207.73" height="208.00" rx="0" fill="#fef2f2" stroke="none"/>
+<text x="288.13" y="128.80" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Harsh Odd Fizz</text>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M58.00,276.00 L392.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="280.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M58.00,236.00 L392.00,236.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="240.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M58.00,196.00 L392.00,196.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="200.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M58.00,156.00 L392.00,156.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="160.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M58.00,116.00 L392.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="51.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M82.44,108.00 L82.44,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="82.44" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M123.17,108.00 L123.17,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="123.17" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M163.90,108.00 L163.90,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="163.90" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M204.63,108.00 L204.63,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="204.63" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M245.37,108.00 L245.37,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="245.37" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M286.10,108.00 L286.10,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="286.10" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">7</text>
+<path d="M326.83,108.00 L326.83,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="326.83" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">8</text>
+<path d="M367.56,108.00 L367.56,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="367.56" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">9</text>
+<path d="M58.00,108.00 L392.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,108.00 L58.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M392.00,108.00 L392.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Harmonic Number (2=Octave, 3=Fifth, 5–9=Harsh Fizz!)</text>
+<rect x="69.1" y="264.2" width="11.5" height="51.8" rx="2" fill="#b65324" stroke="none"/>
+<rect x="83.8" y="316.0" width="11.5" height="0.0" rx="2" fill="#087e83" stroke="none"/>
+<rect x="109.8" y="233.4" width="11.5" height="82.6" rx="2" fill="#b65324" stroke="none"/>
+<rect x="124.5" y="165.1" width="11.5" height="150.9" rx="2" fill="#087e83" stroke="none"/>
+<rect x="150.6" y="304.0" width="11.5" height="12.0" rx="2" fill="#b65324" stroke="none"/>
+<rect x="165.2" y="316.0" width="11.5" height="0.0" rx="2" fill="#087e83" stroke="none"/>
+<rect x="191.3" y="305.4" width="11.5" height="10.6" rx="2" fill="#b65324" stroke="none"/>
+<rect x="206.0" y="308.4" width="11.5" height="7.6" rx="2" fill="#087e83" stroke="none"/>
+<rect x="232.0" y="313.7" width="11.5" height="2.3" rx="2" fill="#b65324" stroke="none"/>
+<rect x="246.7" y="316.0" width="11.5" height="0.0" rx="2" fill="#087e83" stroke="none"/>
+<rect x="272.8" y="314.7" width="11.5" height="1.3" rx="2" fill="#b65324" stroke="none"/>
+<rect x="287.4" y="293.6" width="11.5" height="22.4" rx="2" fill="#087e83" stroke="none"/>
+<rect x="313.5" y="315.6" width="11.5" height="0.4" rx="2" fill="#b65324" stroke="none"/>
+<rect x="328.2" y="316.0" width="11.5" height="0.0" rx="2" fill="#087e83" stroke="none"/>
+<rect x="354.2" y="315.8" width="11.5" height="0.2" rx="2" fill="#b65324" stroke="none"/>
+<rect x="368.9" y="306.2" width="11.5" height="9.8" rx="2" fill="#087e83" stroke="none"/>
+<text x="86.51" y="246.62" text-anchor="start" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Warm H2!</text>
+<text x="212.78" y="289.23" text-anchor="start" font-size="8.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">SS Odd H5/H7!</text>
+<rect x="64" y="114" width="144" height="34" rx="5" fill="white" stroke="#dce6ec"/>
+<rect x="71" y="121" width="10" height="8" rx="1" fill="#b65324" stroke="none"/>
+<text x="86.00" y="128.50" text-anchor="start" font-size="8.5" font-weight="700" fill="#b65324">Tube (Soft Knee)</text>
+<rect x="71" y="134" width="10" height="8" rx="1" fill="#087e83" stroke="none"/>
+<text x="86.00" y="141.50" text-anchor="start" font-size="8.5" font-weight="700" fill="#087e83">SS (Brick-Wall Clip)</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Clean Speaker Voicing: Damping Factor Effect</text>
+<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Real 8 Ω speaker (65 Hz bass peak + 0.6 mH voice coil!)</text>
+<rect x="489.57" y="108.00" width="35.42" height="158.00" rx="0" fill="#fff4e5" stroke="none"/>
+<text x="507.28" y="123.80" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">65 Hz Cone Res.</text>
+<path d="M452.00,252.83 L774.00,252.83" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="256.83" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−1</text>
+<path d="M452.00,226.50 L774.00,226.50" stroke="#425d72" stroke-width="1"/>
+<text x="445.00" y="230.50" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M452.00,200.17 L774.00,200.17" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="204.17" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M452.00,173.83 L774.00,173.83" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="177.83" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M452.00,147.50 L774.00,147.50" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="151.50" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M452.00,121.17 L774.00,121.17" stroke="#dce6ec" stroke-width="1"/>
+<text x="445.00" y="125.17" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M452.00,108.00 L452.00,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="452.00" y="283.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1.3</text>
+<path d="M527.13,108.00 L527.13,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="527.13" y="283.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M634.47,108.00 L634.47,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="634.47" y="283.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M741.80,108.00 L741.80,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="741.80" y="283.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M774.00,108.00 L774.00,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="774.00" y="283.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4.3</text>
+<path d="M452.00,108.00 L774.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M452.00,266.00 L774.00,266.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M452.00,108.00 L452.00,266.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M774.00,108.00 L774.00,266.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="613.00" y="301.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">log10(Frequency in Hz): 2=100 Hz · 3=1 kHz · 4=10 kHz</text>
+<polyline points="452.00,226.24 454.30,226.21 456.60,226.18 458.90,226.14 461.20,226.11 463.50,226.07 465.80,226.02 468.10,225.98 470.40,225.93 472.70,225.88 475.00,225.82 477.30,225.76 479.60,225.70 481.90,225.63 484.20,225.57 486.50,225.50 488.80,225.43 491.10,225.37 493.40,225.31 495.70,225.25 498.00,225.21 500.30,225.17 502.60,225.14 504.90,225.12 507.20,225.12 509.50,225.13 511.80,225.15 514.10,225.18 516.40,225.23 518.70,225.28 521.00,225.34 523.30,225.41 525.60,225.48 527.90,225.56 530.20,225.63 532.50,225.70 534.80,225.77 537.10,225.84 539.40,225.91 541.70,225.97 544.00,226.03 546.30,226.08 548.60,226.13 550.90,226.18 553.20,226.22 555.50,226.26 557.80,226.30 560.10,226.33 562.40,226.36 564.70,226.38 567.00,226.40 569.30,226.42 571.60,226.44 573.90,226.46 576.20,226.47 578.50,226.48 580.80,226.49 583.10,226.49 585.40,226.50 587.70,226.50 590.00,226.50 592.30,226.50 594.60,226.50 596.90,226.49 599.20,226.49 601.50,226.48 603.80,226.47 606.10,226.46 608.40,226.44 610.70,226.43 613.00,226.41 615.30,226.39 617.60,226.37 619.90,226.35 622.20,226.32 624.50,226.29 626.80,226.26 629.10,226.23 631.40,226.20 633.70,226.16 636.00,226.12 638.30,226.09 640.60,226.04 642.90,226.00 645.20,225.96 647.50,225.91 649.80,225.87 652.10,225.82 654.40,225.77 656.70,225.72 659.00,225.68 661.30,225.63 663.60,225.58 665.90,225.54 668.20,225.49 670.50,225.44 672.80,225.40 675.10,225.36 677.40,225.32 679.70,225.28 682.00,225.24 684.30,225.20 686.60,225.17 688.90,225.14 691.20,225.11 693.50,225.08 695.80,225.05 698.10,225.03 700.40,225.00 702.70,224.98 705.00,224.96 707.30,224.94 709.60,224.93 711.90,224.91 714.20,224.90 716.50,224.88 718.80,224.87 721.10,224.86 723.40,224.85 725.70,224.84 728.00,224.83 730.30,224.82 732.60,224.81 734.90,224.81 737.20,224.80 739.50,224.80 741.80,224.79 744.10,224.79 746.40,224.78 748.70,224.78 751.00,224.77 753.30,224.77 755.60,224.77 757.90,224.77 760.20,224.76 762.50,224.76 764.80,224.76 767.10,224.76 769.40,224.76 771.70,224.75 774.00,224.75" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<polyline points="452.00,217.68 454.30,216.68 456.60,215.59 458.90,214.39 461.20,213.07 463.50,211.61 465.80,210.02 468.10,208.28 470.40,206.38 472.70,204.32 475.00,202.09 477.30,199.68 479.60,197.11 481.90,194.39 484.20,191.53 486.50,188.58 488.80,185.57 491.10,182.57 493.40,179.67 495.70,176.95 498.00,174.53 500.30,172.52 502.60,171.02 504.90,170.12 507.20,169.89 509.50,170.34 511.80,171.47 514.10,173.21 516.40,175.48 518.70,178.17 521.00,181.16 523.30,184.35 525.60,187.62 527.90,190.89 530.20,194.10 532.50,197.20 534.80,200.14 537.10,202.90 539.40,205.48 541.70,207.86 544.00,210.05 546.30,212.05 548.60,213.88 550.90,215.53 553.20,217.03 555.50,218.37 557.80,219.58 560.10,220.67 562.40,221.63 564.70,222.49 567.00,223.25 569.30,223.91 571.60,224.48 573.90,224.98 576.20,225.40 578.50,225.74 580.80,226.02 583.10,226.23 585.40,226.39 587.70,226.48 590.00,226.51 592.30,226.49 594.60,226.41 596.90,226.27 599.20,226.08 601.50,225.83 603.80,225.52 606.10,225.15 608.40,224.72 610.70,224.22 613.00,223.67 615.30,223.04 617.60,222.35 619.90,221.59 622.20,220.75 624.50,219.84 626.80,218.86 629.10,217.79 631.40,216.65 633.70,215.43 636.00,214.13 638.30,212.75 640.60,211.30 642.90,209.77 645.20,208.17 647.50,206.50 649.80,204.78 652.10,202.99 654.40,201.15 656.70,199.28 659.00,197.36 661.30,195.42 663.60,193.47 665.90,191.51 668.20,189.55 670.50,187.60 672.80,185.67 675.10,183.77 677.40,181.90 679.70,180.08 682.00,178.32 684.30,176.61 686.60,174.96 688.90,173.38 691.20,171.87 693.50,170.43 695.80,169.06 698.10,167.77 700.40,166.55 702.70,165.41 705.00,164.33 707.30,163.33 709.60,162.39 711.90,161.52 714.20,160.71 716.50,159.96 718.80,159.27 721.10,158.63 723.40,158.04 725.70,157.50 728.00,157.00 730.30,156.54 732.60,156.12 734.90,155.73 737.20,155.38 739.50,155.06 741.80,154.77 744.10,154.50 746.40,154.25 748.70,154.03 751.00,153.83 753.30,153.64 755.60,153.47 757.90,153.32 760.20,153.18 762.50,153.05 764.80,152.94 767.10,152.83 769.40,152.74 771.70,152.65 774.00,152.57" fill="none" stroke="#b65324" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="507.05" cy="169.89" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="532.50" y="161.99" text-anchor="start" font-size="8.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Tube DF=3.2 (+2.1 dB warm!)</text>
+<text x="634.47" y="248.88" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Transistor DF=160 (Razor-Flat!)</text>
+<rect x="452" y="316" width="322" height="46" rx="7" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="613.00" y="334.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">Clean HiFi Myth Busted by Physics:</text>
+<text x="613.00" y="350.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">Tube 'warmth' at clean volume is mostly low DF interacting with Z_spk!</text>
+<text x="424.00" y="377.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

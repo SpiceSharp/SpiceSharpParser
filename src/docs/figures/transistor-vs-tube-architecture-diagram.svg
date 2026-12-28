@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Transistor vs. Tube vs. Hybrid Audio: Complete Architecture Comparison</title>
+<desc id="description">Three-row block diagram comparing a classic high-voltage iron-transformer vacuum-tube amplifier, a transformerless solid-state amplifier, and a hybrid tube-preamp plus solid-state power amplifier.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor vs. Tube vs. Hybrid Audio: Complete Architecture Comparison</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Tubes need high-voltage B+, glowing heaters &amp; heavy iron OPTs; transistors use low-voltage complementary pairs with ZERO OPT!</text>
+<rect x="26" y="72" width="748" height="86" rx="9" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">1. All-Tube Amplifier (High Voltage 360 V · Heavy Iron · Warm Soft Clipping · DF ≈ 2–8)</text>
+<rect x="40" y="102" width="126" height="44" rx="8" fill="#f3f7fa" stroke="#b65324"/>
+<text x="103.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">ECC83 Preamp</text>
+<text x="103.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">250 V · Warm H2</text>
+<path d="M166.00,124.00 L181.00,124.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="190,124 181.00,129.00 181.00,119.00" fill="#b65324"/>
+<rect x="192" y="102" width="134" height="44" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="259.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">EL34 / 300B</text>
+<text x="259.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">360 V · 6.3 V Heat</text>
+<path d="M326.00,124.00 L341.00,124.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="350,124 341.00,129.00 341.00,119.00" fill="#b65324"/>
+<rect x="352" y="102" width="140" height="44" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="422.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Output Transf. OPT</text>
+<text x="422.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Z = N² × 8 Ω (Heavy!)</text>
+<path d="M492.00,124.00 L507.00,124.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="516,124 507.00,129.00 507.00,119.00" fill="#b65324"/>
+<rect x="518" y="102" width="104" height="44" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="570.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">8 Ω Speaker</text>
+<text x="570.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Z_out ≈ 2.5 Ω</text>
+<rect x="636" y="102" width="124" height="44" rx="8" fill="#f3f7fa" stroke="#5c869c"/>
+<text x="698.00" y="121.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">3-Winding PT</text>
+<text x="698.00" y="134.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Heavy 60 Hz Iron</text>
+<rect x="26" y="168" width="748" height="86" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="187.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">2. Solid-State Transistor Amplifier (Low Voltage ±24 V / SMPS · Zero OPT · Tight DF &gt; 100!)</text>
+<rect x="40" y="198" width="126" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="103.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">BJT / JFET Pre</text>
+<text x="103.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">12 V · 0.05% THD</text>
+<path d="M166.00,220.00 L181.00,220.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="190,220 181.00,225.00 181.00,215.00" fill="#087e83"/>
+<rect x="192" y="198" width="164" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="274.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">NPN/PNP OTL or BTL</text>
+<text x="274.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Class AB or 90% Class D</text>
+<path d="M356.00,220.00 L387.00,220.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="396,220 387.00,225.00 387.00,215.00" fill="#087e83"/>
+<text x="376.00" y="211.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Direct!</text>
+<rect x="398" y="198" width="120" height="44" rx="8" fill="#f3f7fa" stroke="#087e83"/>
+<text x="458.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">NO OPT Needed!</text>
+<text x="458.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Z_out &lt; 0.05 Ω</text>
+<path d="M518.00,220.00 L531.00,220.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="540,220 531.00,225.00 531.00,215.00" fill="#087e83"/>
+<rect x="542" y="198" width="92" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="588.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4–8 Ω Spk</text>
+<text x="588.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Iron grip!</text>
+<rect x="646" y="198" width="114" height="44" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="703.00" y="217.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">SMPS / Batt</text>
+<text x="703.00" y="230.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Light &amp; Cool!</text>
+<rect x="26" y="264" width="748" height="84" rx="9" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="40.00" y="283.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#4d5e91">3. Hybrid Amplifier (Tube Preamp Tone + Solid-State Transformerless Power &amp; Efficiency!)</text>
+<rect x="40" y="294" width="176" height="42" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="128.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">ECC83 / ECC88 Tube Pre</text>
+<text x="128.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Warm H2 &amp; soft overdrive!</text>
+<path d="M216.00,315.00 L239.00,315.00" stroke="#4d5e91" stroke-width="2.2"/>
+<polygon points="248,315 239.00,320.00 239.00,310.00" fill="#4d5e91"/>
+<rect x="250" y="294" width="196" height="42" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="348.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">NPN/PNP or Class D Power</text>
+<text x="348.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Direct 4–8 Ω drive · No OPT!</text>
+<path d="M446.00,315.00 L469.00,315.00" stroke="#4d5e91" stroke-width="2.2"/>
+<polygon points="478,315 469.00,320.00 469.00,310.00" fill="#4d5e91"/>
+<rect x="480" y="294" width="280" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="620.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Best of Both Worlds!</text>
+<text x="620.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Tube harmonics + compact light power + tight bass!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Tubes Need Iron While Transistors Don't:  Tubes = High-V / Low-I (1–40 kΩ)  ·  Transistors = Low-V / High-I (&lt; 0.1 Ω)!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Remember the opposite failure hazards: NEVER unplug a tube amp's speaker (∞ Ω flyback); NEVER short a transistor amp (&lt; 2 Ω)!</text>
+</g>
+</svg>
