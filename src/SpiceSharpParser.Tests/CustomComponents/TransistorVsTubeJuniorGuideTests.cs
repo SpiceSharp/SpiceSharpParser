@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using SpiceSharpParser.Common;
 using SpiceSharpParser.Testing;
 using Xunit;
 using Xunit.Abstractions;
@@ -15,6 +16,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         private const string HtmlFile = "transistor-vs-tube-audio-lab.html";
         private const string DiagramFile = "transistor-vs-tube-architecture-diagram.svg";
         private const string PlotFile = "transistor-vs-tube-physics-plot.svg";
+        private const string WaveformPlotFile = "transistor-vs-tube-transfer-waveforms-plot.svg";
 
         private readonly ITestOutputHelper output;
 
@@ -168,7 +170,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains(HtmlFile, guideText);
             Assert.Contains(GuideFile, htmlText);
 
-            foreach (string fig in new[] { DiagramFile, PlotFile })
+            foreach (string fig in new[] { DiagramFile, PlotFile, WaveformPlotFile })
             {
                 string figPath = Path.Combine(figuresDir, fig);
                 Assert.True(File.Exists(figPath), $"Missing figure: {figPath}");
@@ -192,6 +194,62 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     File.Exists(resolved) || Directory.Exists(resolved),
                     $"Broken relative link '{target}' in {GuideFile} (resolved: {resolved}).");
             }
+        }
+
+        [Fact]
+        public void QuickstartDampingNetlist_ExecutesViaCommonExtensionAndReturnsExpectedBoost()
+        {
+            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string guideText = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
+            Assert.Contains("using SpiceSharpParser.Common;", guideText);
+            Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);
+            Assert.Contains("Same Three-Terminal Job, Four Different Machines", guideText);
+            Assert.Contains("Visual Summary: How to Read the Four Graphs", guideText);
+            Assert.Contains("Worked Example 3", guideText);
+            Assert.Contains("Worked Example 4", guideText);
+            Assert.Contains("Scenario 6", guideText);
+
+            const string netlist = """
+                Damping Factor Speaker Voicing Check
+                VIN src 0 DC 0 AC 1
+                RZ_SS src spk_ss 0.05
+                RE_SS spk_ss n1_ss 6.4
+                LVC_SS n1_ss n2_ss 0.6m
+                RM_SS n2_ss 0 24
+                LM_SS n2_ss 0 18m
+                CM_SS n2_ss 0 333u
+                RZ_TB src spk_tb 2.5
+                RE_TB spk_tb n1_tb 6.4
+                LVC_TB n1_tb n2_tb 0.6m
+                RM_TB n2_tb 0 24
+                LM_TB n2_tb 0 18m
+                CM_TB n2_tb 0 333u
+                .AC DEC 40 20 20k
+                .MEAS AC ss_400 FIND VM(spk_ss) AT=400
+                .MEAS AC ss_65  FIND VM(spk_ss) AT=65
+                .MEAS AC tb_400 FIND VM(spk_tb) AT=400
+                .MEAS AC tb_65  FIND VM(spk_tb) AT=65
+                .END
+                """;
+
+            var result = SpiceCompiler.CompileText(netlist);
+            Assert.True(result.Success);
+            Assert.NotEmpty(result.Model.Simulations);
+            foreach (var sim in result.Model.Simulations)
+            {
+                sim.Execute(result.Model.Circuit);
+            }
+
+            double ssBoost = 20.0 * Math.Log10(
+                result.Model.Measurements["ss_65"].Single().Value /
+                result.Model.Measurements["ss_400"].Single().Value);
+            double tbBoost = 20.0 * Math.Log10(
+                result.Model.Measurements["tb_65"].Single().Value /
+                result.Model.Measurements["tb_400"].Single().Value);
+
+            output.WriteLine($"Quickstart: Transistor = {ssBoost:+0.00} dB | Tube = {tbBoost:+0.00} dB");
+            Assert.InRange(ssBoost, -0.1, 0.15);
+            Assert.InRange(tbBoost, 1.9, 2.4);
         }
 
         private static string GetSnippetByTitle(string titlePrefix)

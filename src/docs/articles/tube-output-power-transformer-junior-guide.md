@@ -1,6 +1,6 @@
 # Lab 19 Guide: Output & Power Transformers for Tube Amps (Real Iron, Bandwidth, Taps & `VA` Sizing)
 
-[Open Interactive Lab 19](../interactive/tube-output-power-transformer-lab.html) · [Start Here: Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 18: Cold-Clippers & Pre-EQ](tube-cold-clipper-pre-eq-junior-guide.md) · [Hear All 20 Amps in Studio →](tube-audio-wave-lab.md)
+[Open Interactive Lab 19](../interactive/tube-output-power-transformer-lab.html) · [Start Here: Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md) · [Compare: Transistor vs. Tube Audio Guide](transistor-vs-tube-audio-junior-guide.md) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 18: Cold-Clippers & Pre-EQ](tube-cold-clipper-pre-eq-junior-guide.md) · [Hear All 20 Amps in Studio →](tube-audio-wave-lab.md)
 
 **Look inside any real vacuum-tube amplifier and the two heaviest, most
 expensive parts by far aren't the tubes — they are the two massive blocks of

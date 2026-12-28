@@ -1,6 +1,6 @@
 # Junior Guide & Lab: Power Tubes — Triodes, Pentodes & Output Transformers (Start Here!)
 
-[Open the Interactive Power-Tube Workbench](../interactive/power-tubes-junior-lab.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md) · [Output & Power Transformer Lab](tube-output-power-transformer-junior-guide.md)
+[Open the Interactive Power-Tube Workbench](../interactive/power-tubes-junior-lab.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Compare: Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md) · [Output & Power Transformer Lab](tube-output-power-transformer-junior-guide.md)
 
 **If the other tube guides still feel like static, read this one first.** We will
 build the whole subject one sentence at a time, with no skipped steps:

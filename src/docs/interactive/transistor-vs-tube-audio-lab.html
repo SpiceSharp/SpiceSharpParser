@@ -61,6 +61,12 @@
   .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
   input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
   pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .exercise-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; }
+  .exercise-list li { margin: 5px 0; }
+  .check-line { margin-top: 9px; padding: 7px 10px; border-radius: 8px; background: #f4f8fa; border: 1px solid var(--grid); font-size: 0.81rem; font-weight: 700; }
+  .check-line.done { background: var(--teal-soft); border-color: #b5dce0; color: var(--teal); }
+  .color-key { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 7px; font-size: 0.75rem; color: var(--muted); }
+  .color-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--c); }
 </style>
 </head>
 <body>
@@ -72,6 +78,7 @@
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/transistor-vs-tube-audio-junior-guide.md">Read Full Guide</a>
+      <a class="pill pill-teal" href="../articles/power-tubes-junior-guide.md">Power Tubes Guide</a>
       <a class="pill pill-teal" href="transistor-amp-speaker-power-lab.html">Transistor Power Lab</a>
       <a class="pill pill-orange" href="tube-output-power-transformer-lab.html">Tube Iron Lab →</a>
     </div>
@@ -87,7 +94,7 @@
       <button class="btn" data-story="hybrid">5. Hybrid Amp (Tube Harmonics + Tight OTL Bass!)</button>
     </div>
     <div class="story-note" id="storyNote">
-      <strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistive load, both Tube and High-NFB Transistor waves look almost identical! Click <strong>Story 2 (Overdrive)</strong> or <strong>Story 3 (Real Speaker)</strong> to see the two real physics differences appear!
+      <strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistor, both waves track the input closely. The tube shows only a tiny warm curve; the high-NFB transistor is almost a straight line.
     </div>
   </div>
 
@@ -109,28 +116,28 @@
     <div class="card">
       <h2>Transfer Curve &amp; Overlaid Output Waveforms</h2>
       <p class="card-sub">Top: Soft curved knee (Orange) vs. Brick-wall NFB rail (Teal) · Bottom: Live waveforms</p>
-      <canvas id="cvLeft" width="410" height="315"></canvas>
+      <canvas id="cvLeft" width="410" height="315" role="img" aria-label="Transfer curves and output waveforms comparing the challenger amplifier against the high-feedback solid-state amplifier"></canvas>
 
       <div class="meters">
         <div class="meter orange">
-          <div class="meter-lbl" id="m1Lbl">Tube Total THD / H2</div>
-          <div class="meter-val" id="m1Val">0.9% · H2 0.8%</div>
-          <div class="meter-sub" id="m1Sub">Warm even-dominant curve</div>
+          <div class="meter-lbl" id="m1Lbl">Tube THD / Warm H2</div>
+          <div class="meter-val" id="m1Val">1.3% · H2 1.1%</div>
+          <div class="meter-sub" id="m1Sub">Harsh odd fizz (H5–H9): 0.0%</div>
         </div>
         <div class="meter teal">
           <div class="meter-lbl">High-NFB BJT THD / Fizz</div>
-          <div class="meter-val" id="m2Val">0.01% · H5+H7 0.0%</div>
-          <div class="meter-sub" id="m2Sub">Ultra-clean until rail hit!</div>
+          <div class="meter-val" id="m2Val">0.0% · Fizz 0.0%</div>
+          <div class="meter-sub" id="m2Sub">Ultra-clean below rail ceiling!</div>
         </div>
         <div class="meter orange">
           <div class="meter-lbl">Challenger Damping (DF)</div>
-          <div class="meter-val" id="m3Val">DF = 3.2 (2.5 Ω)</div>
-          <div class="meter-sub" id="m3Sub">65 Hz bass lift: +0.00 dB</div>
+          <div class="meter-val" id="m3Val">DF = 3.2 (2.50 Ω)</div>
+          <div class="meter-sub" id="m3Sub">65 Hz bass voicing: +0.00 dB</div>
         </div>
         <div class="meter teal">
           <div class="meter-lbl">Solid-State Damping (DF)</div>
           <div class="meter-val" id="m4Val">DF = 160 (0.05 Ω)</div>
-          <div class="meter-sub" id="m4Sub">65 Hz bass lift: +0.00 dB</div>
+          <div class="meter-sub" id="m4Sub">65 Hz bass voicing: +0.00 dB</div>
         </div>
       </div>
     </div>
@@ -138,8 +145,8 @@
     <div class="right-col">
       <div class="card">
         <h2>Harmonic Spectrum (H2–H9) &amp; Real Speaker Frequency Voicing</h2>
-        <p class="card-sub">Left: Warm H2/H3 vs. Harsh Odd H5–H9 fizz · Right: Frequency response into current speaker load (20 Hz – 20 kHz)</p>
-        <canvas id="cvRight" width="680" height="260"></canvas>
+        <p class="card-sub">Orange = soft/tube-like challenger · Teal = high-NFB solid-state · Left: harmonics (fizz = H5+H7+H9) · Right: speaker response (20 Hz – 20 kHz)</p>
+        <canvas id="cvRight" width="680" height="260" role="img" aria-label="Harmonic bar chart and speaker frequency response curves comparing the two amplifiers"></canvas>
       </div>
 
       <div class="card">
@@ -156,8 +163,8 @@
             <div class="ctrl-hint">Tube OPT ≈ 1–3 Ω (DF 3–8) · Solid-State / Hybrid OTL ≈ 0.05 Ω (DF 160)!</div>
           </div>
           <div>
-            <div class="ctrl-top"><span>Asymmetry / Warm Even-H2 Bias</span><span id="lblAsym">0.20</span></div>
-            <input type="range" id="slAsym" min="0.00" max="0.45" step="0.02" value="0.20">
+            <div class="ctrl-top"><span>Asymmetry / Warm Even-H2 Bias</span><span id="lblAsym">0.08</span></div>
+            <input type="range" id="slAsym" min="0.00" max="0.45" step="0.02" value="0.08">
             <div class="ctrl-hint">Single-Ended &amp; cold-clipper asymmetry creates octave-warm H2!</div>
           </div>
           <div>
@@ -169,7 +176,14 @@
       </div>
 
       <div class="card">
-        <h2>Live SpiceSharpParser Head-to-Head Netlist</h2>
+        <h2>Guided Exercise &amp; Checkpoint</h2>
+        <ul class="exercise-list" id="exerciseList"></ul>
+        <div class="check-line" id="exerciseCheck">—</div>
+      </div>
+
+      <div class="card">
+        <h2>Live SPICE Netlist for the Speaker Damping Test (Lab B)</h2>
+        <p class="card-sub">Exact two-speaker damping circuit: only <code>Z_out</code> and the load change. Clipping harmonics use the full Lab A netlist in the guide.</p>
         <pre id="spiceBox"></pre>
       </div>
     </div>
@@ -182,11 +196,12 @@
   const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
 
   const st = {
+    story: "clean_flat",
     chal: "tube",        // "tube" | "jfet" | "hybrid"
     realSpk: false,
     drivePct: 30,
     zout: 2.50,
-    asym: 0.20,
+    asym: 0.08,
     nfbDb: 40,
     phase: 0
   };
@@ -198,28 +213,38 @@
   const STORIES = {
     clean_flat: {
       warn: false,
-      note: "<strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistive load, both Tube and High-NFB Transistor waves look almost identical! Click <strong>Story 2 (Overdrive)</strong> or <strong>Story 3 (Real Speaker)</strong> to see the two real physics differences appear!",
-      apply() { st.chal = "tube"; st.realSpk = false; st.drivePct = 30; st.zout = 2.50; st.asym = 0.20; st.nfbDb = 40; }
+      note: "<strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistor, both waves track the input closely. The tube shows only a tiny warm curve; the high-NFB transistor is almost a straight line.",
+      task: "Keep the <strong>Flat 8 Ω</strong> load and drive between <code>20–40%</code>. Compare the small H2 number on the tube against the nearly zero solid-state THD.",
+      check: () => st.story === "clean_flat" && !st.realSpk && st.drivePct >= 20 && st.drivePct <= 40,
+      apply: () => { st.chal = "tube"; st.realSpk = false; st.drivePct = 30; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 40; }
     },
     overdrive: {
       warn: true,
-      note: "<strong>Story 2 — Pushed Overdrive (<code>145%</code> Drive):</strong> Watch the <strong>Tube (Orange)</strong> round gently with dominant musical <strong>H2</strong> and low upper fizz, while the <strong>40 dB NFB Transistor (Teal)</strong> hits the rails like a brick wall — lighting up harsh odd <strong>H5, H7, H9</strong> bars!",
-      apply() { st.chal = "tube"; st.realSpk = true; st.drivePct = 145; st.zout = 2.50; st.asym = 0.24; st.nfbDb = 45; }
+      note: "<strong>Story 2 — Pushed Overdrive (<code>145%</code> Drive, Flat <code>8 Ω</code> Load):</strong> Now only the clipping shape differs. The Tube rounds softly and adds warm H2; the 45 dB NFB solid-state amp hits its rails flat and lights up odd H3/H5/H7/H9 fizz.",
+      task: "Push <strong>Input Drive</strong> above <code>130%</code> while keeping the Flat 8 Ω load. Watch the orange tube bars fill H2/H3 while the teal bars spike at odd H3/H5/H7/H9.",
+      check: () => st.story === "overdrive" && !st.realSpk && st.drivePct >= 130,
+      apply: () => { st.chal = "tube"; st.realSpk = false; st.drivePct = 145; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 45; }
     },
     damping: {
       warn: true,
-      note: "<strong>Story 3 — Real Speaker Damping Effect (Clean <code>30%</code> Drive!):</strong> Even with ZERO clipping, a <code>2.5 Ω</code> Tube output (<code>DF = 3.2</code>) forms a voltage divider with the speaker's <code>65 Hz</code> resonance and <code>0.6 mH</code> voice coil — adding <strong>+2.0 dB of warm acoustic bass</strong> while the <code>0.05 Ω</code> Transistor stays razor-flat!",
-      apply() { st.chal = "tube"; st.realSpk = true; st.drivePct = 30; st.zout = 2.50; st.asym = 0.18; st.nfbDb = 40; }
+      note: "<strong>Story 3 — Clean Real Speaker Damping (30% Drive, No Clipping):</strong> Now switch to the real speaker model. The <code>2.5 Ω</code> tube output (<code>DF = 3.2</code>) forms a voltage divider with the 65 Hz impedance peak and adds <strong>+2.15 dB</strong> of bass; the <code>0.05 Ω</code> transistor (<code>DF = 160</code>) stays flat (+0.05 dB).",
+      task: "Use the <strong>Real Speaker</strong> load with drive at or below <code>45%</code> and challenger <code>Z_out ≥ 1.5 Ω</code>. Look at the right-hand frequency plot: the orange curve peaks at 65 Hz, the teal dashed curve stays near 0 dB.",
+      check: () => st.story === "damping" && st.realSpk && st.drivePct <= 45 && st.zout >= 1.5,
+      apply: () => { st.chal = "tube"; st.realSpk = true; st.drivePct = 30; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 40; }
     },
     jfet_warm: {
       warn: false,
-      note: "<strong>Story 4 — Warm JFET Solid-State (<code>135%</code> Drive):</strong> A JFET's square-law curve is the closest silicon cousin to a triode — producing smooth soft-knee compression and warm <strong>H2</strong> harmonics without high-voltage tubes or an Output Transformer!",
-      apply() { st.chal = "jfet"; st.realSpk = true; st.drivePct = 135; st.zout = 0.08; st.asym = 0.22; st.nfbDb = 40; }
+      note: "<strong>Story 4 — Warm JFET Solid-State (<code>135%</code> Drive, Flat Load):</strong> A JFET's square-law curve is a silicon cousin of a triode: soft clipping with lots of H2 and much less upper odd fizz than a brick-wall rail clamp, all on a low-voltage supply.",
+      task: "Select <strong>Warm JFET</strong> on the <strong>Flat 8 Ω</strong> load and drive above <code>120%</code>. Compare its H2 and fizz bars with the high-NFB transistor.",
+      check: () => st.story === "jfet_warm" && st.chal === "jfet" && !st.realSpk && st.drivePct >= 120,
+      apply: () => { st.chal = "jfet"; st.realSpk = false; st.drivePct = 135; st.zout = 0.08; st.asym = 0.08; st.nfbDb = 40; }
     },
     hybrid: {
       warn: false,
-      note: "<strong>Story 5 — Hybrid Amp Sweet Spot (Tube Preamp + OTL Transistor Power):</strong> Genuine <code>ECC83</code> tube soft-knee harmonics up front paired with a <code>0.05 Ω</code> transformerless solid-state output stage (<code>DF = 160</code>) — warm tube overdrive AND iron-fisted bass with zero OPT iron!",
-      apply() { st.chal = "hybrid"; st.realSpk = true; st.drivePct = 140; st.zout = 0.05; st.asym = 0.24; st.nfbDb = 45; }
+      note: "<strong>Story 5 — Hybrid Amp (Tube Preamp + OTL Transistor Power):</strong> Tube soft-knee harmonics up front, then a transformerless solid-state output stage with <code>Z_out = 0.05 Ω</code> (<code>DF = 160</code>). Warm H2 plus tight, flat bass.",
+      task: "Select <strong>Hybrid</strong> on the <strong>Real Speaker</strong> load with <code>Z_out ≤ 0.2 Ω</code>. Check that the harmonic spectrum still has warm H2 while the speaker-response curve is nearly flat.",
+      check: () => st.story === "hybrid" && st.chal === "hybrid" && st.realSpk && st.zout <= 0.2,
+      apply: () => { st.chal = "hybrid"; st.realSpk = true; st.drivePct = 30; st.zout = 0.05; st.asym = 0.08; st.nfbDb = 40; }
     }
   };
 
@@ -397,7 +422,24 @@
     ctxR.textAlign = "left";
   }
 
+  function updateCheckpoint() {
+    const s = STORIES[st.story];
+    const ok = s && s.check();
+    const el = $("exerciseCheck");
+    el.className = "check-line" + (ok ? " done" : "");
+    el.innerHTML = ok ? "✅ Checkpoint reached — try the next guided story or keep exploring." : "🎯 Complete the task in the story note above; this check turns green when your setup matches.";
+    $("exerciseList").innerHTML = (s ? "<li>" + s.task + "</li>" : "") +
+      "<li>Watch the orange challenger and teal high-NFB solid-state curves change together.</li>" +
+      "<li>Connect the numbers to the plots in the <a href=\"../articles/transistor-vs-tube-audio-junior-guide.md\">Junior Guide</a>.</li>";
+  }
+
   function updateUI() {
+    const story = STORIES[st.story];
+    const note = $("storyNote");
+    note.innerHTML = story.note;
+    note.className = story.warn ? "story-note warn" : "story-note";
+
+    document.querySelectorAll("[data-story]").forEach(b => b.classList.toggle("active", b.dataset.story === st.story));
     document.querySelectorAll("[data-chal]").forEach(b => b.classList.toggle("active", b.dataset.chal === st.chal));
     $("btnFlatLoad").classList.toggle("active", !st.realSpk);
     $("btnRealSpk").classList.toggle("active", st.realSpk);
@@ -429,6 +471,7 @@
 
     drawLeft(cRes, sRes);
     drawRight(cRes, sRes);
+    updateCheckpoint();
 
     $("spiceBox").textContent =
 `Head-to-Head A/B: ${chalName} (Z_out=${st.zout.toFixed(2)} Ohm) vs High-NFB Solid-State (0.05 Ohm)
@@ -445,17 +488,15 @@ ${st.realSpk ? "RE_CH spk_ch n1c 6.4\nLVC_CH n1c n2c 0.6m\nRM_CH n2c 0 24\nLM_CH
 .END`;
   }
 
+  function applyStory(key) {
+    if (!STORIES[key]) return;
+    st.story = key;
+    STORIES[key].apply();
+    updateUI();
+  }
+
   document.querySelectorAll("[data-story]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const s = STORIES[btn.dataset.story];
-      s.apply();
-      const note = $("storyNote");
-      note.innerHTML = s.note;
-      note.className = s.warn ? "story-note warn" : "story-note";
-      updateUI();
-    });
+    btn.addEventListener("click", () => applyStory(btn.dataset.story));
   });
 
   document.querySelectorAll("[data-chal]").forEach(b => b.addEventListener("click", () => {
@@ -478,6 +519,18 @@ ${st.realSpk ? "RE_CH spk_ch n1c 6.4\nLVC_CH n1c n2c 0.6m\nRM_CH n2c 0 24\nLM_CH
     drawLeft(analyze(transferChal), analyze(transferSS));
     requestAnimationFrame(tick);
   }
+
+  // Optional deep links for teaching/testing: ?story=damping, ?chal=jfet&load=flat&drive=135
+  const params = new URLSearchParams(location.search);
+  const initStory = params.get("story");
+  if (initStory && STORIES[initStory]) {
+    st.story = initStory;
+    STORIES[initStory].apply();
+  }
+  if (params.get("chal") && ["tube", "jfet", "hybrid"].includes(params.get("chal"))) st.chal = params.get("chal");
+  if (params.get("load")) st.realSpk = params.get("load") === "real";
+  if (params.get("drive") && !Number.isNaN(+params.get("drive"))) st.drivePct = Math.max(15, Math.min(180, +params.get("drive")));
+  if (params.get("zout") && !Number.isNaN(+params.get("zout"))) st.zout = Math.max(0.05, Math.min(4, +params.get("zout")));
   updateUI();
   requestAnimationFrame(tick);
 })();

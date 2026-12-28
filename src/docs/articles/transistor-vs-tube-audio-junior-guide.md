@@ -1,6 +1,6 @@
 # Junior Guide & Lab: Transistor Audio vs. Tube Audio (Real Physics, Pros, Cons & Hybrids)
 
-[Open Interactive Head-to-Head Lab](../interactive/transistor-vs-tube-audio-lab.html) · [Transistor Preamps](transistor-preamp-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [Speaker Plots & Impedance `Z(f)` →](speaker-impedance-plots-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md)
+[Open Interactive Head-to-Head Lab](../interactive/transistor-vs-tube-audio-lab.html) · [Power Tubes: Triodes, Pentodes & OPT](power-tubes-junior-guide.md) · [Output & Power Transformers Lab](tube-output-power-transformer-junior-guide.md) · [Transistor Preamps](transistor-preamp-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [Speaker Plots & Impedance `Z(f)` →](speaker-impedance-plots-junior-guide.md) · [All 19 Tube Circuit Labs](tube-circuits-junior-labs.md)
 
 **Ask ten musicians or audiophiles "Which sounds better — vacuum tubes or
 transistors?" and you'll get eleven heated opinions and plenty of myths.**
@@ -18,6 +18,93 @@ trade-offs — and shows you exactly when to choose **Tube**, **Transistor
 > **Hybrid Amp** with the exact same signal — watch their transfer curves,
 > clipped waveforms, `H2–H9` harmonic spectra, and real resonant `8 Ω` speaker
 > frequency response side-by-side!
+
+---
+
+## If You're Still Confused, Start With These Six Sentences
+
+Forget brand names, price tags, and forum arguments for one minute. If the
+whole subject feels like static, read only these six sentences first:
+
+1. **A tube and a transistor do the same basic job:** a small input signal at a
+   control terminal controls a much larger current flowing through the device.
+   Both are *valves*, not magic.
+2. **A vacuum tube controls electrons flying through empty space.** A glowing
+   heater boils electrons off the cathode; a wire-mesh **grid** controls how
+   many electrons reach the high-voltage plate. It needs **`250–450 V`** but
+   only **milliamps**, and the glass bottle is fragile and hot.
+3. **A transistor controls electrons moving through solid silicon.** In a
+   **BJT**, a small base current controls a larger collector current. In a
+   **JFET** or **MOSFET**, a gate voltage controls a channel current. It runs
+   on **`5–60 V`** and can carry **amps**, so it can drive a speaker directly.
+4. **The tube's high voltage / low current is why it needs an output
+   transformer (`OPT`).** An `8 Ω` speaker wants roughly `1–10 A` at `10–30 V`;
+   a power tube naturally makes `300–400 V` at `50–150 mA`. The `OPT` is an
+   electrical gearbox that trades high voltage for high current.
+5. **Below clipping, into a flat resistor, tubes and transistors sound
+   remarkably similar.** Both are just amplifying voltage. The famous sonic
+   differences come from **two measurable things**: (a) how the circuit clips
+   when pushed too hard, and (b) how the amplifier's **output impedance** forms
+   a voltage divider with a real speaker whose impedance changes with frequency.
+6. **"Transistor sound" and "tube sound" are circuit-design choices, not
+   chemical properties of silicon or glass.** A high-feedback transistor power
+   amp clips sharply and grips a speaker tightly; a single-ended JFET stage can
+   clip softly and add warm even harmonics; a tube amp with heavy feedback can
+   become clean and tight; and a hybrid amp can combine a tube preamp with a
+   transistor output stage.
+
+### Same Three-Terminal Job, Four Different Machines
+
+All four devices below have an input control terminal and a controlled current
+path. Only the physics and the numbers change:
+
+| Question | Vacuum Tube (triode) | BJT (`NPN` / `PNP`) | JFET / MOSFET |
+| --- | --- | --- | --- |
+| **Control terminal** | **Grid** (`G`): voltage controls the electron cloud; almost no grid current at audio frequencies | **Base** (`B`): a small current (`µA–mA`) controls a bigger collector current | **Gate** (`G`): voltage controls a silicon channel; very high input impedance |
+| **Controlled path** | **Plate** (`P`) ← **Cathode** (`K`), electrons in vacuum | **Collector** (`C`) ← **Emitter** (`E`), electrons/holes in silicon | **Drain** (`D`) ← **Source** (`S`), electrons/holes in silicon |
+| **How the input controls it** | Grid voltage changes the electric field around the cathode | Base current injects carriers into the base region | Gate voltage changes the channel's conductivity |
+| **Typical supply** | **`250–450 V` DC** (`B+`) | **`5–48 V` DC** (power amps may use ±15–80 V) | **`5–60 V` DC** (small JFETs often `9–24 V`) |
+| **Typical current** | `1–150 mA` | `mA` to `15 A` | `mA` to tens of amps (power MOSFET) |
+| **Native output impedance** | High: `700 Ω – 40 kΩ` for a single stage | Low with an emitter follower: `< 0.1 Ω` | Low with a source follower: `< 0.1 Ω` |
+| **A real local example** | `ECC83` common-cathode: `250 V`, `~1 mA` idle, voltage gain `~55–60×`, `Z_out ≈ 38 kΩ` | `2N3904` split-`R_E` preamp: `12 V`, `I_C ≈ 1.38 mA`, gain `17.9×` (`~25 dB`), `Z_out ≈ 4.7 kΩ`, THD `< 0.15%` | `J2N5457` stage: `12 V`, `~1.6 mA` idle, square-law soft curve; an `NPN/PNP` emitter follower at `±15 V` gives gain `≈ 1×` and `Z_out < 0.1 Ω` |
+| **Connecting to an `8 Ω` speaker** | Needs an `OPT` to transform high voltage / low current into low voltage / high current | Emitter-follower output stage drives `4–8 Ω` directly | Source-follower / power stage drives `4–8 Ω` directly |
+| **Typical curve shape** | Gentle power law, naturally asymmetric → soft knee | Exponential; inside a high-NFB amplifier it stays linear until the rail and then clips flat | JFET square law → soft, triode-like; power MOSFET is linear when wrapped in feedback |
+
+### What "Transistor vs. Tube" Is NOT
+
+- **Not "digital vs. analog."** Both tubes and transistors are analog devices.
+  Even a Class D amplifier is an analog switching amplifier, not a digital
+  computer.
+- **Not "tubes always distort and transistors always sound sterile."** Below
+  clipping, both can be clean (`< 0.1%` THD). Good tube stages can be clean;
+  badly designed or overdriven transistor stages can be harsh.
+- **Not "more watts always means louder."** A clean RMS watt is always
+  `1 V × 1 A`. Guitarists often perceive a `30 W` tube amp as loud as a much
+  bigger solid-state amp because its soft clipping stays musical when pushed,
+  whereas a high-feedback solid-state amp must usually stay below its rail
+  ceiling.
+- **Not "silicon cannot make even harmonics."** A `JFET` or an asymmetric
+  single-transistor stage can produce plenty of warm `H2`. The harsh odd-harmonic
+  "brick-wall" sound happens when a *symmetric high-feedback circuit* slams into
+  both supply rails equally.
+- **Not "tubes are always better for bass."** The opposite is usually true for
+  subwoofers and studio monitors: a low-impedance transistor amp grips a
+  speaker cone tightly and stays flat down to DC. A tube amp's higher output
+  impedance deliberately lets the speaker's bass resonance rise a little.
+
+### Ask These Three Questions Every Time
+
+Whenever you read a claim about "tube sound" or "transistor sound," ask:
+
+1. **Is the amplifier clean or clipping?** If it is clean and the load is a
+   flat dummy resistor, the two technologies are very hard to tell apart.
+2. **Is the load a flat resistor or a real loudspeaker?** A real speaker's
+   impedance is `~30 Ω` at its `65 Hz` bass resonance and `~6.5 Ω` in the
+   midrange — so the amplifier's `Z_out` becomes an accidental tone control.
+3. **What is the circuit design around the device?** Negative feedback, output
+   impedance, supply rails, and biasing determine whether a transistor amp is
+   "surgical clean," "soft and warm," or "harsh when clipped." The device alone
+   does not choose the sound.
 
 ---
 
@@ -96,7 +183,7 @@ in plain kitchen-table English:
 | **`MOSFET`** | Metal-Oxide-Semiconductor Field-Effect Transistor — super-fast voltage-controlled power transistor. | A feather-touch industrial power switch. |
 | **`Class AB` / `Class D`** | **Class AB** = smooth continuous analog push-pull; **Class D** = ultra-fast `300–500 kHz` ON/OFF switching (`PWM`) smoothed by a tiny filter (`90%` cool efficiency!). | Smooth dimmer slider (`AB`) vs. blinking a flashlight `400,000` times/sec (`D`). |
 | **`NFB`** | **N**egative **F**eedback — feeding a small copy of the output back to the input upside-down to automatically erase distortion and lower `Z_out`! | Cruise control on a car: if a hill slows you down, it automatically adds gas to hold dead-steady speed! |
-| **`dB` (Decibel)** | A handy ear-friendly loudness ratio scale! **`+1.5 to +2 dB`** = clearly audible warm boost; **`+3 dB`** = `2×` power; **`+6 dB`** = `2×` voltage; **`+20 dB`** = `10×` voltage (`50 dB` = `316×`!). | Ear-scale steps: instead of saying "1.21× louder," engineers say "+1.67 dB!" |
+| **`dB` (Decibel)** | A handy ear-friendly loudness ratio scale! **`+1.5 to +2 dB`** = clearly audible warm boost; **`+3 dB`** = `2×` power; **`+6 dB`** = `2×` voltage; **`+20 dB`** = `10×` voltage (`50 dB` = `316×`!). | Ear-scale steps: instead of saying "1.28× taller wave," engineers say "+2.15 dB!" |
 | **`THD`** | **T**otal **H**armonic **D**istortion — percentage of extra overtones created by clipping or nonlinearity (`0.01%` = invisible; `6%` = warm guitar crunch; `22%` = heavy overdrive!). | How much extra "flavor" or "grit" was added on top of a pure sine note. |
 | **`H1` (Fundamental)** | The original pure musical note you played (say, concert **A = `440 Hz`** or test tone **`1,000 Hz`**). | The main singer singing the actual melody note. |
 | **`H2` (2nd Harmonic)** | Exactly **`2×` the frequency** (`880 Hz` for A4) — **one exact musical octave higher!** Created whenever top and bottom halves of a wave bend *asymmetrically* (tubes & JFETs!). | A choir partner singing the exact same melody smoothly one octave higher — lush, fat, and musical! |
@@ -114,6 +201,46 @@ in plain kitchen-table English:
 
 ---
 
+## Visual Summary: How to Read the Four Graphs
+
+Before the equations, look at the big picture. The figure below is the whole
+guide in four panels:
+
+![Four-panel transistor-vs-tube graph: panel 1 shows transfer curves for a soft asymmetric tube, a soft square-law JFET, and a flat-topped high-feedback solid-state amplifier; panel 2 shows the same overdriven sine wave with rounded tube peaks, a JFET curve, and a flat-topped solid-state waveform; panel 3 shows exact SPICE harmonics H2, H3, H5, and H7 for the tube, JFET, and high-feedback solid-state clamp; panel 4 shows how the 65 Hz speaker bass lift grows with amplifier output impedance Z_out.](../figures/transistor-vs-tube-transfer-waveforms-plot.svg)
+
+**Color key used everywhere in this guide and in the lab:**
+
+- **Orange = tube / tube-like soft curve** (including the JFET and hybrid
+  *challenger* curves in the interactive lab).
+- **Indigo dashed = JFET** (silicon square-law soft knee).
+- **Teal dashed = high-NFB solid-state brick-wall amp** (clean below clipping,
+  then flat-topped at the supply rails).
+- **Grey dashed = the original input sine wave** (for comparison in Panel 2).
+
+Read the four panels like this:
+
+| Panel | What the axes mean | What you should notice | What it means in plain English |
+| --- | --- | --- | --- |
+| **1. Transfer curve** | Input signal on the bottom (`x`), output on the side (`y`) | A straight line is clean; a rounded top is soft clipping; a flat top is hard clipping; a lopsided curve is asymmetric | **Curve shape creates the harmonic recipe.** A lopsided/rounded curve makes warm even `H2`; an equally flat top and bottom makes odd `H3/H5/H7`. |
+| **2. Overdriven wave** | One `1 kHz` sine cycle (`0°–360°`), pushed to `145%` of the clean ceiling | The orange tube wave is rounded and slightly lopsided; the teal solid-state wave is chopped flat on both top and bottom; the grey input is the original sine | **Same input, different clipping shape.** This is what a scope would show if you pushed each amplifier into overdrive. |
+| **3. Exact SPICE harmonics** | Bars are `H2, H3, H5, H7` as **% of the original `1 kHz` fundamental** (`H1`), measured by `.FOUR` in Lab A | Tube: `H2 = 5.23%`, `H5 = 0.34%`. JFET: `H2 = 9.42%`, `H5 = 1.69%`. Brick-wall solid-state: `H2 ≈ 0%`, `H3 = 22.04%`, `H5 = 4.09%` | **You can measure "warm" vs "harsh" with numbers.** Warmth is not a feeling in the wire; it is a harmonic spectrum. The exact numbers are from SPICE, not guessed. |
+| **4. Damping vs `Z_out`** | Amplifier output impedance `Z_out` in ohms (`x`) vs. how much the speaker's `65 Hz` bass rises relative to `400 Hz` (`y`) | At `Z_out = 0.05 Ω` (transistor), bass lift is `+0.05 dB` (flat). At `Z_out = 2.5 Ω` (tube), bass lift is `+2.15 dB`. The curve climbs as `Z_out` increases | **Even at clean volume, `Z_out` forms a voltage divider with the real speaker's changing impedance.** With a flat dummy resistor there is no tilt; with a real speaker the tube's higher `Z_out` becomes a gentle bass/treble "voicing" control. |
+
+> **Important:** the interactive workbench uses simplified live curve shapes
+> so the sliders respond instantly. The exact harmonic bars in Panel 3 and the
+> SPICE `.FOUR` numbers in Section 6 come from the full SPICE circuits (Koren
+> `ECC83` tube, `J2N5457` JFET, and diode rail clamp). Both tell the same
+> physical story; don't worry if the workbench's live `H2` percentage differs
+> slightly from the SPICE value at the same drive.
+
+> **What this figure does NOT say:** it does not say every transistor is the
+> teal curve. The teal curve is a *high-negative-feedback amplifier hitting its
+> supply rails*. A simple JFET stage or a single-transistor stage without heavy
+> feedback can be soft and asymmetric, like the indigo/orange curves. The
+> circuit around the device matters as much as the device itself.
+
+---
+
 ## 1. Everyday Intuition: Rubber Bumpers, Concrete Walls & Holding a Dog on a Leash
 
 Cut through 50 years of internet arguments with just **two crystal-clear physical images**:
@@ -126,16 +253,24 @@ Cut through 50 years of internet arguments with just **two crystal-clear physica
    * A **tube amp** (`Z_out = 2.5 Ω`) holds the cone on a **springy bungee leash** — letting the cone's `65 Hz` bass peak and treble rise lift naturally by **`+1.5 to +2.5 dB`** even at whisper-quiet clean volume (**lush, warm, "blooming" 3D sound!**).
 
 > **Worked Example 1 — Why the *Exact Same* Bookshelf Speaker Sounds Warmer on a Tube Amp (Even Clean!):**
-> Suppose your speaker sits at **`8 Ω`** in the midrange (`500 Hz`) and climbs to **`30 Ω`** at its `65 Hz` bass resonance:
-> * **On a Transistor Amp (`Z_out = 0.05 Ω`):** Midrange gets `8 / 8.05 = 99.4%`; `65 Hz` bass gets `30 / 30.05 = 99.8%` → difference = **`+0.04 dB`** (completely flat!).
-> * **On a Tube Amp (`Z_out = 2.5 Ω`):** Midrange gets `8 / 10.5 = 76.2%`; `65 Hz` bass gets `30 / 32.5 = 92.3%` → difference = **`+1.67 dB` of FREE warm bass lift!** No mystery — pure Ohm's law!
+> Use the real speaker model from our SPICE Lab B: `R_e = 6.4 Ω`,
+> `L_vc = 0.6 mH`, and a mechanical bass resonance at `65 Hz`. It measures
+> **`≈ 6.47 Ω`** at `400 Hz` midrange and climbs to **`≈ 30.4 Ω`** at its
+> `65 Hz` bass resonance:
+> * **On a Transistor Amp (`Z_out = 0.05 Ω`):** Midrange gets
+>   `6.47 / 6.52 = 99.2%`; `65 Hz` bass gets `30.4 / 30.45 = 99.8%` →
+>   difference = **`+0.05 dB`** (completely flat!).
+> * **On a Tube Amp (`Z_out = 2.5 Ω`):** Midrange gets
+>   `6.47 / 8.97 = 72.1%`; `65 Hz` bass gets `30.4 / 32.9 = 92.4%` →
+>   difference = **`+2.15 dB` of FREE warm bass lift!** No mystery — pure
+>   Ohm's law!
 
 ### Zero-Skipped-Steps Arithmetic Check for Worked Example 1!
 
-If you ever wondered *"Wait, how did `8` and `2.5` turn into `76.2%` and `+1.67 dB`?"*,
-look how tiny and simple those four steps are! The amp's internal impedance
-(`Z_out`) and your speaker (`Z_spk`) are literally just **two resistors sharing
-the same voltage** (a plain voltage divider!):
+If you ever wondered *"Wait, how did `6.47`, `30.4`, and `2.5` turn into
+`72.1%` and `+2.15 dB`?"*, look how tiny and simple those four steps are! The
+amp's internal impedance (`Z_out`) and your speaker (`Z_spk`) are literally just
+**two resistors sharing the same voltage** (a plain voltage divider!):
 
 ```text
   [ Amp Internal Voltage: 1.000 V ] ---> [ Z_out ] ---> (Speaker Voltage V_spk) ---> [ Z_spk ] ---> 0 V
@@ -143,22 +278,23 @@ the same voltage** (a plain voltage divider!):
   Voltage reaching speaker = 1.000 V × Z_spk / (Z_out + Z_spk)
 
   --- ON THE TUBE AMP (Z_out = 2.5 Ω) ---
-  At 500 Hz midrange (speaker = 8 Ω):
-    Total ohms = 2.5 + 8.0 = 10.5 Ω
-    Speaker share = 8.0 / 10.5 = 0.762 V  (76.2% of the amp's voltage!)
+  At 400 Hz midrange (speaker ≈ 6.47 Ω):
+    Total ohms = 2.5 + 6.47 = 8.97 Ω
+    Speaker share = 6.47 / 8.97 = 0.721 V  (72.1% of the amp's voltage!)
 
-  At 65 Hz bass bounce (speaker climbs to 30 Ω!):
-    Total ohms = 2.5 + 30.0 = 32.5 Ω
-    Speaker share = 30.0 / 32.5 = 0.923 V (92.3% of the amp's voltage!)
+  At 65 Hz bass bounce (speaker climbs to ≈ 30.4 Ω!):
+    Total ohms = 2.5 + 30.4 = 32.9 Ω
+    Speaker share = 30.4 / 32.9 = 0.924 V (92.4% of the amp's voltage!)
 
-  How much louder is 65 Hz bass than 500 Hz midrange?
-    Ratio = 0.923 / 0.762 = 1.211x taller wave!
-    In decibels: 20 × log10(1.211) = 20 × 0.0833 = +1.67 dB!  (Noticeable warm bass hug!)
+  How much taller is the 65 Hz bass wave than the 400 Hz midrange wave?
+    Ratio = 0.924 / 0.721 = 1.281x taller wave!
+    In decibels: 20 × log10(1.281) = 20 × 0.1076 = +2.15 dB!  (Noticeable warm bass hug!)
 ```
 
-Now repeat with the **Transistor Amp (`Z_out = 0.05 Ω`)**: `8 / 8.05 = 0.994 V`
-vs. `30 / 30.05 = 0.998 V` → ratio is `1.004×` → **`+0.04 dB`** (totally
+Now repeat with the **Transistor Amp (`Z_out = 0.05 Ω`)**: `6.47 / 6.52 = 0.992`
+vs. `30.4 / 30.45 = 0.998` → ratio is `1.006×` → **`+0.05 dB`** (totally
 inaudible, ruler-flat!). No magic fairy dust — literally grade-school division!
+These are the exact same values SPICE Lab B prints (`+0.05 dB` vs. `+2.15 dB`).
 
 > **Worked Example 2 — Which Should *You* Choose? (Three Real-World Scenarios):**
 > * **Living-room subwoofer or studio mixing monitors:** **Transistor / Class-D wins hands down** — you want `0 Hz` DC reach, `DF > 150` tight bass control, `0.01%` truth, and cool efficiency.
@@ -180,6 +316,61 @@ transistor audio flows directly from **four physical contrasts**:
 | **Power supply** | Heavy `50/60 Hz` 3-winding iron `PT` (`HV + 6.3 V + 5 V`) | Compact linear `PT`, **isolated `SMPS` brick**, or **batteries**! |
 
 ![Three-row architecture diagram comparing a classic high-voltage iron-transformer vacuum-tube amplifier, a transformerless solid-state amplifier, and a hybrid tube-preamp plus solid-state power amplifier.](../figures/transistor-vs-tube-architecture-diagram.svg)
+
+**How to read the architecture diagram:**
+
+- **Row 1 (all-tube):** A small `ECC83` preamp boosts voltage, power tubes
+  (`EL34`, `300B`) swing high voltage at modest current, and the **`OPT`**
+  transforms that swing down to speaker voltage while transforming current up.
+  A separate heavy power transformer (`PT`) supplies `B+`, `6.3 V` heaters, and
+  rectifier power.
+- **Row 2 (solid-state):** A low-voltage preamp feeds a direct-coupled
+  `NPN/PNP` or Class D output stage. Because the output stage can supply amps at
+  low voltage with `< 0.05 Ω` output impedance, it drives `4–8 Ω` directly — no
+  `OPT`, no glowing heaters, and a compact `SMPS` or battery can power it.
+- **Row 3 (hybrid):** A real tube preamp (making the soft harmonics) feeds a
+  solid-state output stage (supplying the speaker current). The tube side stays
+  high-impedance and low-current; the transistor side handles the heavy speaker
+  load.
+
+> **Worked Example 3 — Same `10 W`, Two Completely Different Electrical Gearboxes:**
+> Suppose both amplifiers deliver **`10 W` RMS into an `8 Ω` speaker**. What
+> voltage and current does the speaker actually need?
+>
+> ```text
+> V_rms = √(P × R) = √(10 × 8) = √80 = 8.94 V rms
+> V_pk  = 8.94 × 1.414        = 12.65 V peak
+> I_rms = V_rms / R = 8.94 / 8 = 1.12 A rms
+> I_pk  = 12.65 / 8             = 1.58 A peak
+> Check: P = V_rms × I_rms = 8.94 V × 1.12 A = 10.0 W
+> ```
+>
+> - **Transistor path (direct drive):** the output stage must deliver
+>   `12.65 V` peaks and `1.58 A` peaks directly into `8 Ω`. That is why a
+>   `10 W` solid-state amp might run from `±18–24 V` rails and use power
+>   transistors rated for several amps — it needs voltage headroom and current,
+>   but no transformer.
+> - **Tube path (EL34 + `2.5 kΩ` output transformer):** suppose the EL34 wants
+>   to see a `2.5 kΩ` primary load. The required turns ratio is:
+>
+>   ```text
+>   N = N_primary / N_secondary = √(Z_primary / Z_speaker)
+>     = √(2500 / 8) = √312.5 ≈ 17.7 : 1
+>   ```
+>
+>   So at the primary, the same `10 W` appears as:
+>
+>   ```text
+>   V_primary_rms = 8.94 V × 17.7 = 158 V rms   (224 V peak!)
+>   I_primary_rms = 1.12 A / 17.7 = 63.2 mA rms (89.4 mA peak!)
+>   Check: V × I = 158 V × 0.0632 A = 10.0 W
+>   ```
+>
+> **Takeaway:** the speaker still gets `12.65 V` peak and `1.58 A` peak; the
+> `OPT` does not create power. It is a gearbox: `224 V × 89 mA` on the tube
+> side becomes `12.65 V × 1.58 A` on the speaker side. A power tube is happy
+> with high voltage and small current; a speaker wants low voltage and large
+> current. The transformer matches the two.
 
 ---
 
@@ -229,10 +420,11 @@ So where does the famous real-world difference actually come from? **Two
 
 - **Vacuum Tube Pushed Hard:** Because tubes have a gentle `V^1.35` curve and
   modest negative feedback (`0–12 dB`), pushing a tube past clean headroom
-  rounds the peaks smoothly (**soft knee**). As shown in the left panel below,
-  distortion energy concentrates in **warm even `H2`** (one musical octave up!)
-  and **low-order `H3`**, while harsh high-order harmonics (`H5, H7, H9`) drop
-  off rapidly! Add **rectifier power-supply sag** ([Lab 8](tube-power-supply-sag-junior-guide.md))
+  rounds the peaks smoothly (**soft knee**). As shown in **Panel 3 of the Visual
+  Summary above** (and the exact SPICE bars in Lab A below), distortion energy
+  concentrates in **warm even `H2`** (one musical octave up!) and **low-order
+  `H3`**, while harsh high-order harmonics (`H5, H7, H9`) drop off rapidly! Add
+  **rectifier power-supply sag** ([Lab 8](tube-power-supply-sag-junior-guide.md))
   and **blocking-cap recovery bloom** ([Lab 14](tube-blocking-distortion-junior-guide.md)),
   and a guitar amp literally breathes under your fingers.
 - **High-NFB Solid-State Power Amp Pushed Hard:** `50 dB` of global negative
@@ -245,6 +437,17 @@ So where does the famous real-world difference actually come from? **Two
   stages**, or **real-time SPICE/DSP tube models** ahead of a clean, high-headroom
   transistor power stage!
 
+> **Important nuance — "harsh clipping" is circuit design, not "silicon."**
+> The teal brick-wall curve in Lab A is a deliberate model of a high-feedback
+> power amplifier whose output cannot exceed its `±8.5 V` supply rails. A
+> single JFET stage (indigo) or a simple BJT gain stage without heavy global
+> feedback has a curved/asymmetric transfer characteristic and can produce
+> plenty of warm `H2`. Conversely, a tube amplifier with heavy negative
+> feedback can stay very clean until it clips and then clip fairly sharply.
+> When someone says "transistors sound harsh," translate it to: *"this
+> particular high-feedback transistor amplifier is being driven into its supply
+> rails."*
+
 ### Reason 2: Damping Factor (`DF`) & Real Loudspeaker Voicing (Even at Clean Volume!)
 
 A real `8 Ω` loudspeaker is **not** a flat `8 Ω` resistor: its impedance surges
@@ -255,15 +458,66 @@ Because the amplifier's output impedance `Z_out` forms a voltage divider with
 the speaker (`V_spk = V_amp × Z_spk / (Z_out + Z_spk)`):
 
 - **Transistor Amp (`Z_out ≈ 0.05 Ω` → `DF = 160`):** Ignores speaker impedance
-  swings completely → **razor-flat response (`±0.05 dB`)** and iron-fisted
-  electromagnetic braking of the bass cone (**tight, deep, surgical bass!**).
+  swings completely → **razor-flat response (`+0.05 dB` at `65 Hz` vs. `400 Hz`)**
+  and iron-fisted electromagnetic braking of the bass cone (**tight, deep,
+  surgical bass!**).
 - **Tube Amp (`Z_out ≈ 2.5 Ω` → `DF = 3.2`):** Automatically delivers **`+1.5`
   to `+2.5 dB` more voltage** right at the speaker's `65 Hz` bass resonance AND
   in the upper treble where `L_vc` rises! Even at whisper-quiet clean volume,
   that gentle "smiley-curve" impedance voicing gives speakers an unmistakably
   **warm, lively, three-dimensional tube presence**!
 
-![Two-panel measured comparison showing soft tube H2-rich overdrive harmonics versus brick-wall solid-state odd H5/H7 fizz on the left, and clean speaker frequency-response voicing from Damping Factor DF=160 versus DF=3.2 on the right.](../figures/transistor-vs-tube-physics-plot.svg)
+![Two-panel damping plot: left panel shows a real 8-ohm speaker's impedance rising to about 30 ohms at 65 Hz and falling to about 6.5 ohms at 400 Hz before climbing again in the treble; right panel shows normalized speaker response, with a tube amplifier at Z_out=2.5 ohms producing a +2.15 dB lift at 65 Hz while a transistor amplifier at 0.05 ohms stays essentially flat at +0.05 dB.](../figures/transistor-vs-tube-physics-plot.svg)
+
+**How to read the damping graph above:**
+
+- **Left panel — the speaker is not `8 Ω` at every frequency.** The orange
+  curve is the magnitude of `Z_spk(f)`. It peaks near **`30 Ω` at `65 Hz`**
+  (the cone's mechanical bass resonance), drops to **`≈ 6.5 Ω` at `400 Hz`**,
+  and climbs again above a few kHz because the voice coil is an inductor
+  (`L_vc = 0.6 mH`). The dashed horizontal line is the imaginary "flat `8 Ω`"
+  speaker many beginners assume.
+- **Right panel — only `Z_out` changed.** Both curves use the exact same
+  speaker and are normalized to `0 dB` at `400 Hz`. The teal dashed curve
+  (`Z_out = 0.05 Ω`, `DF = 160`) stays near `0 dB` (a tiny `+0.05 dB` bump at
+  `65 Hz`). The orange curve (`Z_out = 2.5 Ω`, `DF = 3.2`) rises to `+2.15 dB`
+  at `65 Hz` and also lifts slightly in the high treble where `L_vc` raises
+  `Z_spk`.
+- **Why a flat dummy resistor hides this:** if `Z_spk` were truly `8 Ω` at every
+  frequency, the voltage divider `Z_spk / (Z_out + Z_spk)` would be the same at
+  every frequency. The tube amp would be quieter overall (more voltage lost
+  inside `Z_out`), but it would **not** tilt the tone. The tone tilt only
+  appears when a *frequency-dependent* real speaker meets a non-zero `Z_out`.
+
+### Worked Example 4 — Turn Harmonic Percentages Into Real Frequencies
+
+The `.FOUR` numbers in Lab A can look abstract. Pick a **`1 kHz` test tone**:
+the fundamental `H1` is `1,000 Hz`, and harmonic `Hn` is simply `n × 1,000 Hz`.
+Here are the exact SPICE Lab A values side by side:
+
+| Harmonic | Frequency for a `1 kHz` tone | Musical distance from `H1` | Tube `ECC83` | JFET `J2N5457` | High-NFB solid-state |
+| --- | --- | --- | ---: | ---: | ---: |
+| **`H1`** (fundamental) | `1.00 kHz` | The note itself | `100%` | `100%` | `100%` |
+| **`H2`** | `2.00 kHz` | **1 octave** | `5.23%` | `9.42%` | `0.00%` |
+| **`H3`** | `3.00 kHz` | 1 octave + fifth | `3.35%` | `3.19%` | `22.04%` |
+| **`H4`** | `4.00 kHz` | 2 octaves | `0.41%` | `2.40%` | `0.00%` |
+| **`H5`** | `5.00 kHz` | 2 octaves + major third | `0.34%` | `1.69%` | `4.09%` |
+| **`H7`** | `7.00 kHz` | 2 octaves + minor seventh | `0.23%` | `0.51%` | `1.71%` |
+| **`H9`** | `9.00 kHz` | 3 octaves + major second | `0.17%` | `0.16%` | `2.12%` |
+| **`THD`** (total) | — | Combined distortion energy | **`6.25%`** | **`10.43%`** | **`22.58%`** |
+
+- `H2` is an exact **octave** above the note, which is why a small amount
+  sounds thick, consonant, and "warm."
+- `H3` adds a fifth above the octave — punchy in small amounts, hollow or
+  boxy when huge.
+- `H5, H7, H9` are progressively higher, clashing intervals — the "fizz" or
+  "bees in a tin can" when they dominate.
+- **`THD` is one combined number:** mathematically it is roughly
+  `√(H2² + H3² + H4² + ...) / H1 × 100%`. It tells you *how much* distortion
+  there is, but **not which harmonics**. Two amps can both measure `5%` THD
+  and sound completely different: `5%` mostly `H2` sounds warm, while `5%`
+  mostly `H7/H9` sounds harsh. That is why the tube's `6.25%` THD and the
+  brick-wall solid-state's `22.58%` THD are not interchangeable numbers.
 
 ---
 
@@ -393,9 +647,9 @@ exact SPICE Circuit C below (`0.12 Vpk` guitar input → `8 Ω` speaker!):
 
 ---
 
-## What If I Change a Part? (5 Concrete Everyday Scenarios & What You Actually Hear)
+## What If I Change a Part? (6 Concrete Everyday Scenarios & What You Actually Hear)
 
-Here are five real-world bench scenarios showing **exactly** why tube and
+Here are six real-world bench scenarios showing **exactly** why tube and
 transistor rules differ — and how one part change completely transforms what
 comes out of your speaker:
 
@@ -474,28 +728,60 @@ comes out of your speaker:
   engineers use **current-sensing feedback** instead of a power-wasting
   resistor to dial in exact tube `Z_out` with zero heat loss!)*
 
+### Scenario 6: Plugging a 4 Ω Speaker Into an 8 Ω Tap (Transistor vs. Tube)
+- **Healthy Sweet Spot:** The transistor amp is rated for the speaker's actual
+  impedance (`4 Ω` or `8 Ω`) and has adequate ventilation; the tube amp's
+  speaker cable is plugged into the matching `4 Ω` or `8 Ω` tap.
+- **Classic Mistake #A (Transistor Amp Rated Only for `8 Ω` Driving `4 Ω`):**
+  A `4 Ω` speaker draws twice as much current as an `8 Ω` speaker at the same
+  output voltage. For the same power, a `4 Ω` load needs `√2` times more
+  current. If the amplifier is driven hard, output transistors and the power
+  supply run much hotter; protection may trip, or the amp may overheat. Check
+  the minimum-load rating and keep airflow generous.
+- **Classic Mistake #B (Tube Amp's `8 Ω` Tap With a `4 Ω` Speaker):** The
+  transformer reflects impedance by the square of its turns ratio:
+  `Z_primary = N² × Z_speaker`. Suppose an `8 Ω` tap is designed for a
+  `3.5 kΩ` primary, so `N = √(3500 / 8) ≈ 20.9 : 1`. With a `4 Ω` speaker on
+  that same `8 Ω` tap, the tube sees only `20.9² × 4 ≈ 1.75 kΩ` — half the
+  intended load. The load line becomes steeper (higher current, lower voltage
+  swing), which can raise distortion and stress the tube; don't crank it.
+- **1-Step Fix:** Use the transformer's **`4 Ω` tap** with a `4 Ω` speaker.
+  That tap should have `N = √(3500 / 4) ≈ 29.6 : 1` — a higher primary-to-secondary
+  turns ratio (fewer secondary turns for the same primary) — so the tube still
+  sees its happy `3.5 kΩ` load. On a transistor amp, check the `4 Ω` power
+  rating and never short the speaker terminals.
+
 ---
 
 ## 5. Guided Exercises in the Head-to-Head Workbench
 
 Open [transistor-vs-tube-audio-lab.html](../interactive/transistor-vs-tube-audio-lab.html)
-and test all five guided A/B stories:
+and test all five guided A/B stories. Each story button loads the settings in
+the table below, updates the note and exercise, and turns the **checkpoint
+green** when your setup matches the task. To jump straight to a story, add
+`?story=clean_flat`, `?story=overdrive`, `?story=damping`, `?story=jfet_warm`,
+or `?story=hybrid` to the lab URL.
 
-1. **Clean Volume A/B (`Story 1`):** Set Drive to `25%` into a flat `8 Ω`
-   resistor — notice Tube, BJT, and JFET waveforms all look nearly identical!
-2. **Pushed Overdrive (`Story 2`):** Push Drive to `140%` — watch the **Tube**
-   curve gently with rich **`H2`** and minimal `H5/H7`, while **High-NFB BJT**
-   slams flat into the rails and lights up harsh **`H5, H7, H9`** bars!
-3. **Real Speaker Damping Effect (`Story 3`):** Keep Drive clean (`30%`) and
-   switch the load from **Flat `8 Ω` Resistor** to **Real Resonant Speaker
-   (`65 Hz` + `0.6 mH`)** — watch the `DF = 3.2` Tube amp naturally lift bass
-   by **`+1.8 dB`** while the `DF = 160` Transistor stays laser-flat!
-4. **How Solid-State Fakes Tube Warmth (`Story 4`):** Switch to **Warm JFET /
-   Soft Diode** at `135%` drive — watch the harsh odd fizz disappear as the
-   square-law curve mirrors the tube's warm `H2` harmonic profile!
-5. **Hybrid Amp Sweet Spot (`Story 5`):** Click **Hybrid (`ECC83` Pre + OTL
-   Transistor Power)** — warm tube harmonics paired with `DF > 100` tight bass
-   and zero Output Transformer!
+| Story | What it sets up | What to watch | What the checkpoint proves |
+| --- | --- | --- | --- |
+| **1. Clean HiFi on Flat Resistor (`clean_flat`)** | Flat `8 Ω` resistor, `30%` drive | Tube THD is tiny (`~1.3%`, mostly `H2`), high-NFB solid-state is `~0.0%`; both waveforms look almost identical | Below clipping into a flat load, the technologies are nearly indistinguishable |
+| **2. Pushed Overdrive (`overdrive`)** | Flat `8 Ω`, `145%` drive, `45 dB` NFB | Orange tube wave rounds and adds `H2`/`H3`; teal solid-state wave hits rails flat and spikes odd `H3/H5/H7/H9` | "Harsh" is the flat-top *clipping shape*, not silicon itself |
+| **3. Clean Real Speaker Damping (`damping`)** | Real resonant speaker (`65 Hz` + `0.6 mH`), `30%` drive, `Z_out = 2.5 Ω` | Tube lifts bass by **`+2.15 dB`**; `Z_out = 0.05 Ω` solid-state stays flat (`+0.05 dB`) | Even clean, `Z_out` + real speaker impedance = tone voicing |
+| **4. Warm JFET Solid-State (`jfet_warm`)** | `Warm JFET`, flat `8 Ω`, `135%` drive | Indigo JFET wave is soft and asymmetric, producing warm `H2` with much less high-order odd fizz than the brick-wall amp | Silicon can sound "tube-like" when its circuit/curve is soft |
+| **5. Hybrid Amp (`hybrid`)** | Tube preamp + OTL transistor output, real speaker, `Z_out = 0.05 Ω` | Spectrum still shows warm `H2`, while the speaker response is nearly flat (tight bass) | A hybrid combines tube harmonics with low-`Z_out` speaker grip |
+
+Try the extra controls after each story:
+
+1. In **Story 3**, drag `Z_out` from `0.05 Ω` to `4.0 Ω` and watch the right-hand
+   speaker response curve tilt upward at `65 Hz` and in the treble. That is the
+   damping effect growing smoothly, not an on/off switch.
+2. In **Story 2**, lower `Solid-State Global NFB Depth` from `45 dB` to `10 dB`
+   and watch the teal clipping corner soften and the harmonic spectrum change.
+   The solid-state curve is created by the circuit, not by the transistor's
+   name.
+3. In **Story 4**, compare the JFET's `H2` and "fizz" (`H5+H7+H9`) bars against
+   Story 2's high-NFB transistor. The JFET is still silicon, but its square-law
+   curve is much gentler.
 
 ---
 
@@ -742,12 +1028,13 @@ delivered straight into an **`8 Ω` speaker** at **`3.19 Vrms` (`9.00 Vpp`,
   - `RSPK spk 0 8` → Our `8 Ω` loudspeaker wired directly to ground (`0`) — zero Output Transformer, zero output capacitor!
 - `.TRAN 10u 10m 0 10u` & `.MEAS TRAN spk_vrms / spk_pp ... FROM=5m TO=10m` → Simulates `10 ms` and confirms our tiny `0.12 V` guitar note arrives at the `8 Ω` speaker as a loud, clean **`3.19 Vrms` (`9.00 Vpp`)** wave!
 
-### C# Quickstart: Measure Transistor vs. Tube Speaker Voicing in 20 Lines
+### C# Quickstart: Measure Transistor vs. Tube Speaker Voicing in About 20 Lines
 
 ```csharp
 using System;
 using System.Linq;
 using SpiceSharpParser;
+using SpiceSharpParser.Common;
 
 const string netlist = """
     Damping Factor Speaker Voicing Check
@@ -781,11 +1068,12 @@ double tbBoost = 20.0 * Math.Log10(result.Model.Measurements["tb_65"].Single().V
 Console.WriteLine($"65 Hz Bass Voicing: Transistor (DF=160) = {ssBoost:+0.00} dB | Tube (DF=3.2) = {tbBoost:+0.00} dB");
 ```
 
-**What those 20 lines of C# do (plain English):**
+**What those ~20 lines of C# do (plain English):**
 1. Embeds our exact Circuit B speaker-damping netlist directly in C# (`const string netlist`).
 2. `SpiceCompiler.CompileText(netlist)` builds both speaker circuits and prepares the `.AC` sweep (`20 Hz – 20 kHz`) plus all four `.MEAS` probes.
-3. Executes the frequency sweep in milliseconds and pulls out the exact magnitudes at `65 Hz` (`ss_65`, `tb_65`) and `400 Hz` (`ss_400`, `tb_400`).
-4. Applies `20.0 * Math.Log10(V_65 / V_400)` to convert voltage ratios into ear-scale decibels — printing **`+0.05 dB`** for the transistor amp vs. **`+2.15 dB`** for the tube amp right in your terminal!
+3. `sim.Execute(result.Model.Circuit)` runs each simulation; the `using SpiceSharpParser.Common;` line is what brings in that `Execute` extension method.
+4. Executes the frequency sweep in milliseconds and pulls out the exact magnitudes at `65 Hz` (`ss_65`, `tb_65`) and `400 Hz` (`ss_400`, `tb_400`).
+5. Applies `20.0 * Math.Log10(V_65 / V_400)` to convert voltage ratios into ear-scale decibels — printing **`+0.05 dB`** for the transistor amp vs. **`+2.15 dB`** for the tube amp right in your terminal!
 
 ---
 
@@ -835,6 +1123,53 @@ wishes someone had answered plainly on Day 1:
     punchy rock attitude in small doses, hollow/boxy if huge!
   - **`H5 = 2,200 Hz`, `H7 = 3,080 Hz`, `H9 = 3,960 Hz`:** Clashing
     non-chord intervals that sound piercing, metallic, and buzzy!
+- **My speaker is sold as `8 Ω`, but the graph shows `30 Ω` at `65 Hz`. Which number is right?**
+  **Both are right — they answer different questions.** `8 Ω` is the
+  loudspeaker's *nominal* rating (a convenient average for matching amplifiers).
+  The actual impedance `Z_spk(f)` changes with frequency: our SPICE model is
+  `6.4 Ω` at DC, peaks around `30.4 Ω` at its `65 Hz` mechanical resonance,
+  falls to about `6.47 Ω` at `400 Hz`, and climbs again in the treble because
+  the voice coil is an inductor (`L_vc = 0.6 mH`). Your amplifier sees the whole
+  curve, not the label on the box.
+- **If the real speaker is not `8 Ω`, why does Damping Factor use `8 Ω`?**
+  `DF = 8 Ω / Z_out` is a *nominal convention* for comparing amplifiers on a
+  common scale (just like saying a car has `200 hp` at a standard test
+  condition). It is useful because it lets you compare `0.05 Ω` (`DF = 160`)
+  with `2.5 Ω` (`DF = 3.2`) instantly. The actual frequency-by-frequency
+  voicing still depends on the real speaker curve, which is why Lab B uses the
+  full `R_e / L_vc / R_m / L_m / C_m` model.
+- **Why can a transistor drive a speaker directly, but a tube needs an output transformer?**
+  A speaker wants low voltage (`~10–30 V`) and amps of current; a power tube
+  naturally produces high voltage (`~200–400 V`) and only tens of milliamps.
+  An emitter-follower transistor output stage has low output impedance (`< 0.1 Ω`)
+  and can supply amps directly. A tube's high output impedance needs an `OPT`
+  turns-ratio gearbox (`N = √(Z_primary / Z_speaker)`) to trade high voltage
+  for high current. Neither device is "better" at this — they simply operate at
+  different voltage/current neighborhoods.
+- **Does a transistor amp always clip harshly?**
+  **No.** The harsh "brick-wall" curve is what happens when a *symmetric
+  high-negative-feedback amplifier* is driven into both supply rails at once.
+  A `JFET` stage has a soft square-law curve; a simple `BJT` stage without
+  heavy global feedback can also bend asymmetrically and make warm `H2`. Good
+  solid-state guitar amps often create their overdrive in a soft JFET/diode
+  stage *before* a clean high-headroom power amp. Ask "what does the transfer
+  curve do when pushed?" rather than "is it silicon?"
+- **Does a bigger THD number always mean a warmer or worse sound?**
+  **No.** THD adds all harmonics together without caring about their order.
+  The tube's `6.25%` THD is dominated by low-order `H2` (`5.23%`) and `H3`
+  (`3.35%`), while the brick-wall solid-state's `22.58%` THD is dominated by
+  `H3` (`22.04%`) plus high-order odd `H5/H7/H9`. Even a smaller THD made
+  mostly of `H7/H9` can sound harsher than a larger THD made mostly of `H2`.
+  Always look at the *spectrum* (the bars), not just the total.
+- **How do I know whether I am hearing clipping or damping?**
+  Use the three-question test from the top of the guide: (1) **Turn the volume
+  down clean** — if the difference disappears when you lower the drive, you
+  were hearing clipping, not clean tone; (2) **Compare on a flat `8 Ω` dummy
+  resistor** — damping voicing disappears there, while clipping shape remains;
+  (3) **Compare on the real speaker at low volume** — if the tube still sounds
+  bassier/airier, that is the `Z_out` + `Z_spk(f)` voltage divider (plus any
+  frequency-response choices in the amp). The interactive lab lets you isolate
+  each effect with the Flat/Real load and Drive controls.
 - **Why does the Hybrid amp (Circuit C) need FOUR bias diodes (`D1–D4`) instead of TWO?**
   Because it uses a **Darlington pair**! On the top half, the signal passes
   through `QDN`'s Base-Emitter (`~0.65 V`) AND `QNP`'s Base-Emitter (`~0.65 V`)
@@ -869,7 +1204,7 @@ wishes someone had answered plainly on Day 1:
 
 ## 30-Second Sanity Check (Predict Before Peeking!)
 
-Lock in your mastery with five quick puzzles — guess *before* opening each
+Lock in your mastery with seven quick puzzles — guess *before* opening each
 answer!
 
 1. **Puzzle 1 (Clean Blind Test):** You plug BOTH a `50 W` tube amp and a
@@ -896,17 +1231,19 @@ answer!
    chopping</strong>, which pushes all clipping energy into odd harmonics (<code>H3, H5, H7</code>)!
    </details>
 
-3. **Puzzle 3 (Real Speaker Warmth):** Your speaker's impedance is `8 Ω` in the
-   midrange and jumps to `32 Ω` at its `65 Hz` bass bounce. Which amp gives a
-   bigger automatic `+2 dB` bass bump: a transistor amp with **`DF = 160`
-   (`Z_out = 0.05 Ω`)** or a tube amp with **`DF = 3.2` (`Z_out = 2.5 Ω`)**?
+3. **Puzzle 3 (Real Speaker Warmth):** Our real speaker model is `≈ 6.47 Ω`
+   in the `400 Hz` midrange and jumps to `≈ 30.4 Ω` at its `65 Hz` bass bounce.
+   Which amp gives a bigger automatic bass bump: a transistor amp with
+   **`DF = 160` (`Z_out = 0.05 Ω`)** or a tube amp with **`DF = 3.2`
+   (`Z_out = 2.5 Ω`)**?
    <details>
    <summary>Peek at the Answer!</summary>
    <strong>The tube amp (<code>DF = 3.2</code>, <code>Z_out = 2.5 Ω</code>)!</strong>
-   Because its larger <code>2.5 Ω</code> output impedance creates a noticeable voltage
-   divider against <code>8 Ω</code> midrange (<code>8/10.5 = 76%</code>) that relaxes dramatically
-   when the speaker climbs to <code>32 Ω</code> at <code>65 Hz</code> (<code>32/34.5 = 93%</code> →
-   <code>+1.7 dB</code> free bass lift!).
+   Its <code>2.5 Ω</code> output impedance creates a noticeable voltage divider
+   against the <code>6.47 Ω</code> midrange (<code>6.47/8.97 = 72.1%</code>) that relaxes
+   dramatically when the speaker climbs to <code>30.4 Ω</code> at <code>65 Hz</code>
+   (<code>30.4/32.9 = 92.4%</code> → <code>+2.15 dB</code> free bass lift!).
+   The transistor amp stays within <code>+0.05 dB</code> — essentially flat.
    </details>
 
 4. **Puzzle 4 (Opposite Safety Hazards):** Which mistake risks arcing a
@@ -932,3 +1269,52 @@ answer!
    down the tube's <code>100 kΩ</code> plate resistor like a dead anchor — throwing away
    over <code>95%</code> of the tube's signal!
    </details>
+
+6. **Puzzle 6 (Harmonics Are Frequencies):** A `1 kHz` sine wave is overdriven
+   and produces `H3 = 22%` and `H5 = 4%`. At what frequencies do those two
+   distortion components appear, and why is `H5` more irritating than `H2`
+   (`2 kHz`) even when both have the same percentage?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <code>H3 = 3 kHz</code> and <code>H5 = 5 kHz</code>. <code>H2 = 2 kHz</code>
+   is exactly one octave above the note, so it blends consonantly. <code>H3</code>
+   is an octave + fifth (punchy in small amounts), while <code>H5</code> and
+   <code>H7/H9</code> are higher, clashing intervals that the ear hears as
+   metallic, piercing "fizz." Harmonic order matters as much as percentage.
+   </details>
+
+7. **Puzzle 7 (The 10 W Transformer Gearbox):** A `10 W` amplifier drives an
+   `8 Ω` speaker at `8.94 V rms` (`12.65 V` peak) and `1.12 A rms` (`1.58 A`
+   peak). If the tube side uses an output transformer with turns ratio
+   `N = 17.7 : 1`, what voltage and current does the primary see?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <code>V_primary = 8.94 V × 17.7 ≈ 158 V rms (224 V peak)</code> and
+   <code>I_primary = 1.12 A / 17.7 ≈ 63 mA rms (89 mA peak)</code>. The power is
+   still about <code>158 × 0.063 ≈ 10 W</code>. The transformer did not create
+   energy; it traded high voltage / low current for low voltage / high current.
+   </details>
+
+---
+
+## Where to Go Next
+
+- **Power tubes and the iron around them:** [Power Tubes — Triodes, Pentodes &
+  Output Transformers](power-tubes-junior-guide.md) and its
+  [interactive workbench](../interactive/power-tubes-junior-lab.html); then
+  [Output & Power Transformers for Tube Amps](tube-output-power-transformer-junior-guide.md)
+  ([Lab 19](../interactive/tube-output-power-transformer-lab.html)) for real
+  `OPT`/`PT` parasitics, taps, and `VA` sizing.
+- **Tube basics in plain language:** [How Triodes Work](triode-junior-guide.md)
+  and [How Pentodes Work](pentode-junior-guide.md).
+- **Transistor side:** [Transistor Preamps](transistor-preamp-junior-guide.md)
+  and [Transistor Amps, Speakers & Transformerless Power](transistor-amp-speaker-power-junior-guide.md).
+- **Speaker impedance and response plots:** [Speaker Impedance `Z(f)` &
+  Crossovers](speaker-impedance-plots-junior-guide.md) and [Speaker & Headphone
+  Response Plots](speaker-headphone-response-junior-guide.md).
+- **Feedback and damping deep dive:** [Tube Negative Feedback & Damping
+  Factor](tube-nfb-damping-junior-guide.md).
+- **How the tube model works under the hood:** [Beginner's Visual Guide to the
+  Koren Vacuum-Tube Model](koren-tube-model-guide.md).
+- **See all nineteen tube circuit labs:** [Nineteen Hands-On Junior Tube
+  Labs](tube-circuits-junior-labs.md).

@@ -63,6 +63,10 @@ as well as the self-contained animated HTML explorer at
 [power_tubes_guide.py](power_tubes_guide.py) evaluates the same Koren
 equations to draw the comparison and load-line figures for the
 [Power Tubes Junior Guide & Lab](../../src/docs/articles/power-tubes-junior-guide.md).
+[transistor_vs_tube_guide.py](transistor_vs_tube_guide.py) draws the
+architecture diagram, speaker-impedance/damping response, and four-panel
+transfer/waveform/harmonic figure for the
+[Transistor vs. Tube Audio Junior Guide](../../src/docs/articles/transistor-vs-tube-audio-junior-guide.md).
 All use [plotting.py](plotting.py) for axes, labels and SVG output.
 
 ## Reproduce the solver figures
