@@ -19,6 +19,46 @@ how to hunt the famous `EL34` `H2` distortion null.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A speaker is a low-impedance, high-current load.** An `8 Ω` speaker wants
+   roughly `1–3 A` when it makes useful power, at only `10–30 V` RMS.
+2. **A power tube is the opposite kind of device.** It naturally swings high
+   voltage (`200–400 V`) at small current (`50–150 mA`).
+3. **An output transformer (`OPT`) is an electrical gearbox.** It has `N`
+   primary turns for every secondary turn, so it transforms voltage by `N` and
+   current by `1/N`; impedance transforms by `N²`.
+4. **The reflected impedance rule is `Z_primary = N² × Z_speaker`.** An `8 Ω`
+   speaker with a `N = 25 : 1` transformer looks like `625 × 8 Ω = 5 kΩ` to the
+   tube; the tube's load line now has a gentle, usable slope.
+5. **The transformer also gives the tube a place to swing above `B+`.** The
+   primary inductance stores magnetic energy; when plate current drops, the
+   plate voltage can rise above the supply rail, which is why a transformer-
+   coupled output can swing larger than `B+`.
+6. **The transformer does not create power.** It trades high voltage/low
+   current for low voltage/high current, with real-world losses from winding
+   resistance, leakage inductance, core magnetizing inductance, and inter-winding
+   capacitance.
+
+### What This Lab Is NOT
+
+- **Not "just a voltage step-down."** It is an impedance matcher: getting the
+  turns ratio wrong puts the tube on the wrong load line even if the secondary
+  voltage looks acceptable.
+- **Not `N²` power gain.** The turns ratio squared applies to *impedance*;
+  power out is always less than power in because of losses.
+- **Not optional for a normal tube speaker amp.** Directly connecting an `8 Ω`
+  speaker to a high-`rp` power tube gives a very steep load line, tiny voltage
+  swing, and huge current demand.
+- **Not the same as a power transformer (`PT`).** The `OPT` handles audio and
+  speaker impedance; the `PT` handles mains isolation, high-voltage `B+`, and
+  heater windings.
+- **Not ideal in real life.** At low frequencies the primary inductance can
+  roll off bass; at high frequencies leakage inductance and winding capacitance
+  roll off treble and can ring.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Have you ever wondered why solid-state stereo receivers feel light as a shoebox, while even a tiny 5-watt vacuum-tube amp feels like it's packed with solid bricks?
@@ -68,6 +108,23 @@ Every single letter, unit, and term in Lab 3 decoded in plain human words:
 | **Pentode Knee** | The sharp bend near `~40–60 V` on a pentode graph where plate current suddenly collapses if plate voltage drops too low. | Hitting the bottom bumper of a trampoline — bounce turns into a hard thud! |
 | **`H2` Null** | The magical sweet-spot load (`~1.45 kΩ` for `EL34`) where top-half and bottom-half distortion cancel each other right near `0%`! | Balancing a seesaw so both ends bend identically. |
 | **Flyback Spike (`L · dI/dt`)** | A massive `2,000+ V` voltage kick from an iron coil when current tries to stop suddenly with NO speaker connected! | Slamming a water valve shut on a rushing fire hose — huge water-hammer burst! |
+
+---
+
+## Visual Summary: How to Read the Output-Transformer Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Output transformer schematic](../figures/tube-lab-transformer-diagram.svg) | Single-ended `EL84` plate driving an `8 Ω` speaker through an `N : 1` transformer | The tube sees `Z_primary = N² × 8 Ω`; the speaker sees the original `8 Ω`. Trace how the AC plate current becomes a secondary speaker current. |
+| [Load-line and power plot](../figures/tube-lab-transformer-plot.svg) | Left: `EL84` load lines for direct `8 Ω`, `2 kΩ`, and `5.2 kΩ` reflected loads. Right: `EL34` output power and `H2` null versus reflected load | Left: a direct `8 Ω` load line is almost vertical (steep, low voltage swing); `5.2 kΩ` is shallow and lets `Vp` swing far. Right: output power rises with load until voltage swing limits; the `H2` null marks the load where even harmonic cancels. |
+
+**How to read a load line on the plate curves:** the x-axis is plate voltage
+`Vp`, the y-axis is plate current `Ip`. The straight line passes through
+`(B+, 0)` and `(0, B+ / R_load)`. A **smaller reflected load** makes the line
+steeper and hits the current limit too early; a **larger reflected load**
+makes the line flatter but runs out of voltage swing. The transformer's job is
+to place the speaker's `8 Ω` at the reflected impedance where the tube's
+available voltage and current swings produce the desired clean power.
 
 ---
 

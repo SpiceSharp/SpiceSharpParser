@@ -16,6 +16,48 @@ enough to follow every picture and line of code on this page.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A tube's real behavior is a family of curves, not a single number.** At a
+   given plate voltage and grid voltage, the tube draws a specific plate
+   current; change either voltage and the current follows a bent curve.
+2. **The Koren model is a compact formula fitted to those curves.** It uses a
+   handful of parameters (`MU`, `KG1`, `KG2`, `EX`, `KP`, `KVB`, `VCT`, `IG1`)
+   to reproduce triode and pentode plate/screen currents accurately enough for
+   audio design.
+3. **The formula's core is a smooth turn-on.** It adds a grid-bias term to a
+   plate-voltage term, passes the sum through a **softplus** (a smooth version
+   of "if positive, let it through"), multiplies by plate voltage, and raises
+   the result to an exponent `EX` to get plate current.
+4. **Pentodes add two ideas.** Screen voltage `G2` (not plate voltage) controls
+   the electron stream, and an `atan(Vp / KVB)` factor creates the low-voltage
+   knee where the plate loses its pull.
+5. **`IG1` models positive-grid current as a diode.** When `Vgk` goes above
+   `0 V`, grid current turns on, which is why overdriven tubes clip and place a
+   load on the preceding stage.
+6. **The model is for circuit simulation, not a physics lecture.** It is smooth
+   and differentiable so Newton-Raphson converges, and it is accurate over the
+   normal audio operating range, but it does not simulate every electron,
+   heater warm-up, microphonics, noise, or tube aging.
+
+### What the Koren Model Is NOT
+
+- **Not a first-principles electron-trajectory simulation.** It is an empirical
+  curve-fit formula with parameters chosen to match measured tube behavior.
+- **Not one universal tube law.** Each tube has its own `MU`, `EX`, `KG1`, `KG2`,
+  `KP`, `KVB`, and `VCT`; using `ECC83` parameters for a `300B` gives nonsense.
+- **Not a model of everything in a tube.** Heater warm-up, thermal time
+  constants, grid emission, microphonics, noise, and aging are outside this
+  equation; the surrounding subcircuit adds inter-electrode capacitances and
+  grid current where needed.
+- **Not a polynomial or simple square law.** The softplus, square root, and
+  power-law terms are chosen to fit the curved cutoff, knee, and saturation
+  regions smoothly.
+- **Not "exact for every brand and sample."** Two `12AX7`s from different
+  factories can vary; the model targets typical behavior and good convergence.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we look at a single formula, pull up a chair at the kitchen table. Forget
@@ -320,6 +362,27 @@ on!
 - **`ECC82` (`MU ≈ 17.4`):** Only ~`12–14×` boost (`~13 Vpp` output), and it stays **dead clean** even on huge `±4 V` pedals — crisp HiFi line-stage sound, zero guitar crunch!
 - **`300B` (`MU ≈ 3.9`, `KP ≈ 60`):** Barely `3×` voltage boost on a tiny `100 kΩ` resistor (and wasted in a preamp!), **but** put it on a `3 kΩ` speaker transformer with `60 mA` of current and its low `KP = 60` gives **creamy, butter-smooth audiophile warmth**!
 - **Simple 1-step fix:** Match the tube to the job — **Preamp (`ECC83`)** for tiny signals, **Driver (`ECC82`/`6SN7GT`/`12BH7A`)** for clean big swings, **Power (`EL84`/`EL34`/`300B`)** for speakers!
+
+---
+
+## Visual Summary: How to Read the Koren Model Figures
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Tube analogy diagram](../figures/koren-tube-analogy-diagram.svg) | Triode and pentode electrodes beside the four-step Koren calculation pipeline with `ECC83` numbers | Left: identify grid, cathode, plate, screen, and suppressor. Right: follow the calculation from input voltages → `x` score → softplus → effective volts → plate current. |
+| [Tube family map](../figures/koren-tube-family-map-diagram.svg) | Roster of all 12 built-in tubes grouped into preamps, drivers, and power tubes, with Class A current bars | Read each group by role; longer current bars mean higher idle current. Use it to choose a tube for voltage gain (`ECC83`) versus speaker current (`300B`, `KT88`). |
+| [Amplifier story plot](../figures/koren-amplifier-story-plot.svg) | Left: `ECC83` load line and Q-point. Top-right: tiny `±0.5 V` grid input. Bottom-right: `58.8 Vpp` inverted plate output with gentle `H2` asymmetry | Left: find the intersection of grid curve and load line. Right: compare input amplitude/time with output amplitude/time — small input, large inverted output, slightly lopsided shape. |
+| [Triode knobs plot](../figures/koren-triode-knobs-plot.svg) | Six panels showing one-at-a-time changes to `MU`, `KG1`, `EX`, `KP`, `KVB`, and `VCT` | Hold all other parameters fixed and watch which part of the `Ip` vs. `Vp` curve moves. This is the visual sensitivity table for the model parameters. |
+| [Softplus comparison](../figures/koren-softplus-plot.svg) | Left: sharp `max(x, 0)` vs. smooth softplus. Right: 1930s textbook curve vs. Koren `ECC83` curve | Smooth curve has no corner; sharp corner would make Newton's derivative jump. Right: compare how the smoother Koren curve fills the cutoff/knee region. |
+| [Pentode model plot](../figures/koren-pentode-plot.svg) | Left: `atan(Vp / KVB)` knee curve. Right: `EL34` pentode vs. triode-strapped curves crossing at `250 V` | Left: steep rise below `KVB`, flat plateau above it. Right: pentode curve is flatter (higher `rp`), triode-strapped curve steeper (lower `rp`) through the same Q-point. |
+| [Safety tricks plot](../figures/koren-safety-tricks-plot.svg) | Left: `min(30, x)` vs. `min(x, 30)` derivative behavior. Right: `EL34` low-screen-voltage cutoff cleanup | Explains why the calculation clamps large `x` smoothly and why screen/cutoff regions need clean formulas so Newton converges. |
+
+**How to read any tube curve in these figures:** horizontal axis = plate
+voltage `Vp`; vertical axis = plate current `Ip`; each curve is one fixed grid
+voltage. The slope tells you `gp` (and `rp = 1/gp`), the spacing between grid
+curves tells you `gm`, and their product gives `μ = gm × rp`. The model
+parameters are simply the knobs that bend those curves into the measured tube's
+shape.
 
 ---
 

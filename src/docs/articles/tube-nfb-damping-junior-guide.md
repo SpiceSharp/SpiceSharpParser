@@ -20,6 +20,45 @@ Negative Feedback (NFB)**.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Negative feedback (`NFB`) means sampling a little of the output and
+   subtracting it from the input.** If the output gets too loud or distorted,
+   the fed-back signal pushes back in the opposite direction and corrects it.
+2. **NFB trades spare gain for accuracy.** A stage with lots of open-loop gain
+   can give up some of that gain to flatten frequency response, lower
+   distortion, lower output impedance, and reduce sensitivity to tube variations.
+3. **Damping factor is `DF = 8 Ω / Z_out`.** A low output impedance (`0.05 Ω`,
+   `DF = 160`) holds a speaker cone tightly; a high output impedance (`2.5 Ω`,
+   `DF = 3.2`) lets the speaker's impedance peak at `65 Hz` lift the bass.
+4. **NFB lowers `Z_out` by the feedback factor.** With `12 dB` of feedback
+   (`4×`), an amplifier's output impedance drops by roughly `4×`, improving
+   speaker grip and flattening its response into a real speaker.
+5. **A presence capacitor changes the feedback network at high frequencies.**
+   It bypasses part of the feedback divider at treble, reducing high-frequency
+   NFB and creating the guitar-amp "presence" boost.
+6. **Feedback is not free.** Too much feedback with too much phase shift can
+   make an amplifier oscillate; stability, compensation, and wiring matter just
+   as much as the feedback resistor value.
+
+### What This Lab Is NOT
+
+- **Not "more NFB is always better."** HiFi wants low distortion and low
+  `Z_out`; guitar amps often want looser damping and touch-sensitive bloom, so
+  they use little or no global NFB.
+- **Not the same as a cathode resistor's local feedback.** Global NFB wraps
+  around multiple stages and the output transformer; local degeneration acts
+  inside one stage.
+- **Not only a distortion knob.** NFB changes output impedance, bandwidth,
+  speaker damping, noise, and clipping behavior all at once.
+- **Not a fix for an unstable layout.** Adding feedback around a stage with poor
+  phase margin can turn a small squeal into a full oscillation.
+- **Not "DF = 160 means 160× more bass."** DF compares amplifier output
+  impedance to the nominal `8 Ω` load; the audible result depends on the real
+  speaker impedance curve.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Imagine trying to steer a heavy shopping cart with **two wobbly front wheels** straight down a grocery aisle while blindfolded (**Zero Negative Feedback**):
@@ -64,6 +103,25 @@ Every symbol, letter, and feedback term in Lab 6 decoded in plain human words:
 | **Polarity (`180°` vs. `0°`)** | **Negative** (`180°` opposite) = subtracts error (stable!); **Positive** (`0°` same direction) = adds error (loud howling siren!). | Pushing a swing backward to stop it vs. pushing it forward into orbit! |
 | **Phase Margin** | Safety cushion before ultrasonic phase shifts inside a transformer accidentally turn Negative feedback into Positive feedback at `50–150 kHz`! | How much extra shoulder room exists before your car drifts off the highway. |
 | **Resonance / Depth** | The bass-end cousin of Presence: a small cap in *series* with `RNFB` that turns off NFB ONLY below `100 Hz` for huge sub-bass! | Turning off the bass brakes below `100 Hz` for massive stadium thump. |
+
+---
+
+## Visual Summary: How to Read the NFB & Damping Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Global NFB schematic](../figures/tube-lab-nfb-damping-diagram.svg) | Feedback path from the `8 Ω` speaker tap through `Rnfb` back to the driver cathode, with a Presence bypass capacitor | Trace the loop: output voltage is sampled, divided by the feedback network, and subtracted from the input. The presence cap changes how much high-frequency signal is fed back. |
+| [Response and cone motion plot](../figures/tube-lab-nfb-damping-plot.svg) | Left: open-loop, `12 dB` flat HiFi NFB, and Presence-boost frequency responses. Right: damped versus ringing speaker cone motion | Left: compare how NFB flattens the bass/mid response while Presence lifts the top end. Right: read time across the bottom — the damped cone settles quickly; the ringing cone keeps bouncing after the pulse ends. |
+
+**How to read the frequency plot:** the left panel puts frequency on the
+horizontal axis and relative level in dB on the vertical axis. Open-loop gain
+often peaks or droops with speaker impedance; adding global NFB flattens that
+curve. The Presence curve shows a deliberate high-frequency lift caused by
+reduced feedback at treble. **How to read the cone-motion plot:** it is a
+time-domain view of the speaker's bass resonance. A low-`Z_out` transistor-like
+amplifier brakes the cone quickly (small tail after the pulse); a high-`Z_out`
+tube amp lets the cone ring longer, which adds bass bloom but sounds less
+tight.
 
 ---
 

@@ -25,6 +25,44 @@ This guide explains the two core tricks behind real-time SPICE audio in
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **SPICE transient analysis (`.TRAN`) solves a circuit one time step at a
+   time.** Capacitors and inductors become companion resistors/current sources,
+   and nonlinear tubes are solved with Newton-Raphson at each step.
+2. **Offline SPICE often uses variable time steps.** It shrinks the step when
+   the waveform changes fast and grows it when things are calm, which is great
+   for accuracy but causes timing jitter in live audio.
+3. **Real-time audio needs a fixed sample clock.** At `48 kHz` every sample is
+   exactly `1 / 48,000 = 20.8 µs` apart; the solver must finish one full circuit
+   solve inside that budget.
+4. **Trapezoidal integration (`FixedTrap`) preserves resonances better than
+   Euler.** Fixed Euler is simple but artificially damps high-`Q` circuits;
+   trapezoidal companion models keep a `5 kHz` resonance close to the exact
+   analog response.
+5. **Breakpoints cause jitter.** A waveform source with sudden corners forces
+   extra solver steps; a breakpoint-free `Wave` input plus `METHOD=FIXEDTRAP`
+   keeps the step grid uniform for glitch-free audio.
+6. **Real-time tube audio is a CPU-budget problem.** Native C# tube stamps,
+   fixed-step companion models, and efficient buffers reduce per-sample work so
+   the amp can run faster than real time.
+
+### What This Lab Is NOT
+
+- **Not the same as offline adaptive `.TRAN`.** Adaptive stepping is accurate
+  but not uniform; real-time audio prioritizes a rock-steady sample clock.
+- **Not "Euler and trapezoidal give the same sound."** Fixed Euler adds
+  numerical damping that can dull a resonant filter or speaker model.
+- **Not "fixed step is always more accurate."** For very high-`Q` or stiff
+  circuits, a fixed step may need to be small; the point is jitter-free audio,
+  not replacing careful offline analysis.
+- **Not zero latency.** Buffering, USB/audio drivers, and block processing add
+  latency even when the solver is faster than real time.
+- **Not only for guitars.** The same fixed-step approach works for any live
+  audio effect, synth filter, or virtual analog model.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 When beginners hear that SPICE simulates vacuum-tube amplifiers in **real time**, they usually freeze up and think: *"Wait — capacitors and inductors obey scary college calculus (`i = C · dV/dt`)! How on earth does my laptop solve calculus 48,000 times EVERY SECOND while I play guitar?"*
@@ -65,6 +103,23 @@ Every single solver word and math symbol in Lab 12 decoded into plain everyday E
 | **`PWL` & `Breakpoint`** | **Piecewise-Linear** corner table that forces SPICE to slam on the brakes at every single point. | Putting a highway stop sign every `20.8 µs`! |
 | **`O(1)` (`Wave`)** | **"Instant 1-step lookup"** — jumping straight to `samples[index]` in constant time regardless of whether the song is 1 second or 1 hour long! | Opening a book directly to Page 412 instead of flipping pages 1 by 1 from the start. |
 | **`Stiff` & `A-Stable`** | **Stiff** = circuit has super-fast (`1.6 pF`) AND super-slow (`22 µF`) caps together. **A-Stable** = never explodes to `∞` even at `48 kHz`! | A bridge that stays rock-steady whether an ant or a semi-truck crosses it. |
+
+---
+
+## Visual Summary: How to Read the Real-Time `.TRAN` Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Real-time architecture diagram](../figures/tube-lab-realtime-tran-diagram.svg) | Fixed-step `48 kHz` trapezoidal companion-model loop with `Geq = 2C/h` | Follow one sample period: read input sample → stamp `Geq` and companion sources → Newton-solve tube nonlinearity → write output sample → advance exactly `h = 20.8 µs`. |
+| [Accuracy and speed plot](../figures/tube-lab-realtime-tran-plot.svg) | Left: exact analog `5 kHz` resonance vs. `FixedTrap` vs. artificially damped `FixedEuler`. Right: `6.5×` speedup of breakpoint-free `Wave` + `FixedTrap` | Left: read frequency/time and amplitude — `FixedTrap` tracks the exact resonance closely while `FixedEuler`'s peak is lower and decays faster. Right: bar length shows runtime; shorter is faster. |
+
+**How to read the resonance plot:** the exact analog curve is the reference.
+The trapezoidal curve should nearly overlap it in peak height and decay;
+Euler's curve peaks lower and dies away sooner — that is numerical damping,
+not a real circuit effect. **How to read the speed bars:** the horizontal bars
+compare elapsed time for the same audio length; a `6.5×` speedup means the
+fixed-step, breakpoint-free path finishes in roughly one-sixth the time, which
+is what makes live playback possible.
 
 ---
 

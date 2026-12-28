@@ -1,7 +1,9 @@
 """Rebuild article plots from DocsFigures simulation samples. Python 3.11+, standard library."""
 import math
 
+import analog_audio_guides
 import audio_essentials_guides
+import audio_specs_guide
 import audio_handbook_guide
 import characteristics
 import html_explorer
@@ -174,6 +176,8 @@ if __name__ == "__main__":
     transistor_diagrams.draw()
     transistor_extra_figures.draw()
     transistor_vs_tube_guide.draw()
+    audio_specs_guide.draw()
+    analog_audio_guides.draw()
     speaker_plots_guide.draw()
     speaker_headphone_response_guide.draw()
     audio_essentials_guides.draw()

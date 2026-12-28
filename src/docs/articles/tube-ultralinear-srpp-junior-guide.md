@@ -22,6 +22,50 @@ the **`KT88 43% Ultra-Linear Push-Pull`** and the **`ECC88 SRPP Headphone OTL`**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Ultra-Linear (UL) is a wiring trick for the screen grid (`G2`).** Instead
+   of tying `G2` to a fixed `+250 V` supply (pentode) or directly to the plate
+   (triode-strapped), you connect it to a tapping point on the output
+   transformer primary — historically around `43%`.
+2. **That tap makes the screen voltage move partly with the plate.** It is
+   local negative feedback: when the plate swings down, `G2` also moves down
+   partway, reducing the pentode's excessive `rp` and distortion while keeping
+   most of its power.
+3. **Think of UL as a dimmer switch between pentode and triode.** `0%` tap =
+   full pentode (flat curves, high `rp`, max power); `100%` = triode-strapped
+   (sloping curves, low `rp`, about half power); `~43%` is the classic HiFi
+   compromise.
+4. **The SRPP is a different trick: two triodes stacked like a totem pole.**
+   The bottom tube is a common-cathode gain stage; the top tube acts as an
+   active load/source-follower above it. The output is taken from their shared
+   midpoint.
+5. **SRPP gives low output impedance and symmetric drive from a single supply.**
+   That makes it a favorite for OTL headphone amps and line/driver stages where
+   you need to drive a few hundred ohms without a transformer.
+6. **Both circuits are tradeoffs.** UL needs a special tapped output
+   transformer; SRPP needs bias and heater/cathode voltage ratings that allow
+   the upper tube to sit at a high DC potential.
+
+### What This Lab Is NOT
+
+- **Not "Ultra-Linear = triode-strapped."** Triode-strapping ties `G2` all the
+  way to the plate (`100%`); UL uses a partial tap (`~43%`), so the screen
+  follows only part of the plate swing.
+- **Not "`43%` is magic for every tube and transformer."** The best tap depends
+  on the tube, transformer, and tradeoff between power, distortion, and
+  damping; `43%` is a well-known starting point.
+- **Not "SRPP is just two tubes in parallel."** The tubes are stacked in series
+  DC-wise and work in push-pull/active-load fashion; paralleling would halve
+  impedance and double current capability differently.
+- **Not "OTL means no capacitor or no transformer anywhere."** OTL removes the
+  output transformer, but headphone OTL stages still need coupling capacitors
+  or split supplies and careful DC protection.
+- **Not "lower distortion always wins."** UL and SRPP change output impedance
+  and available voltage/current; choose based on the load and speaker/headphone.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Today's lab teaches **two famous audio shortcuts** that sound impossibly fancy
@@ -83,6 +127,21 @@ transformer ("OTL = Output Transformerless").
 | **`RSENSE`** (`220 Ω`) | The tiny current-sensing resistor between Upper Cathode (`out`) and Lower Plate (`p_lo`) that automatically steers the upper tube! | A bathroom scale under the top person's feet that tells them when to push. |
 | **`V_hk`** | **Heater-to-Cathode Voltage** — the DC voltage gap between a tube's glowing `6.3 V` filament and its cathode metal sleeve. Too much (`> 180 V`) arcs through insulation! | How far apart two high-voltage power lines can sit before sparking. |
 | **`.STEP PARAM`** | SPICE command that automatically runs the entire simulation multiple times while swapping one part value (e.g., `tap = 0`, `0.43`, `1.0`). | Running 3 science experiments back-to-back with one click. |
+
+---
+
+## Visual Summary: How to Read the Ultra-Linear & SRPP Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [UL and SRPP schematic](../figures/tube-lab-ultralinear-srpp-diagram.svg) | Left: `43%` Ultra-Linear output-transformer screen tap. Right: `ECC88` SRPP totem-pole OTL headphone stage | Left: `G2` connects to a partial primary tap instead of the fixed screen supply or the plate. Right: two triodes stack vertically; input drives the lower grid, output is taken between the tubes. |
+| [Tap sweep and SRPP load plot](../figures/tube-lab-ultralinear-srpp-plot.svg) | Left: `KT88` screen tap swept from `0%` pentode through `43%` Ultra-Linear to `100%` triode. Right: `ECC88` SRPP vs. single common-cathode drive into a `300 Ω` headphone load | Left: move along the tap-percentage axis and watch the tradeoff between pentode power and triode linearity; the `43%` region is the compromise point. Right: compare output level and distortion into `300 Ω`; the SRPP holds up better than a bare common-cathode stage. |
+
+**How to read the tap sweep:** at `0%` the screen is fixed (`pentode`): flat
+plate curves, high `rp`, high output power. At `100%` the screen is tied to
+the plate (`triode`): steeper curves, low `rp`, lower power. In between, the
+screen follows part of the plate swing; UL finds the point where distortion and
+output impedance drop significantly without losing all the pentode power.
 
 ---
 

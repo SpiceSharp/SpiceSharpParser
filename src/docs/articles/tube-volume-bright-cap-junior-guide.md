@@ -22,6 +22,43 @@ volume knob!
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A guitar volume pot is a variable voltage divider.** The top of the pot
+   connects to the previous stage, the bottom to ground, and the wiper sends a
+   fraction of the signal to the next stage.
+2. **At mid-position, the pot's output impedance is highest.** The Thevenin
+   resistance is `R_top || R_bottom`; for a `1 MΩ` pot that peaks around
+   `250 kΩ` at `50%`, much higher than most players expect.
+3. **That high resistance forms a low-pass filter with the next tube's Miller
+   capacitance.** As you turn down the volume, treble can disappear even though
+   the pot itself is supposed to be "flat."
+4. **A bright cap (`treble bleed`) jumps over the top part of the pot.** At
+   high frequencies it bypasses the pot resistance, restoring treble that would
+   otherwise be lost through the Miller capacitance.
+5. **Pot value is a tradeoff.** A `100 kΩ` pot has lower worst-case treble loss
+   than a `1 MΩ` pot, but it loads the preceding stage more heavily; a
+   `1 MΩ` pot preserves pickup/previous-stage level but needs a bright cap.
+6. **Gain staging and pot location matter.** Some amps need one stage, others
+   need three to build enough voltage; where the volume pot sits determines both
+   how much signal it attenuates and how much Miller capacitance follows it.
+
+### What This Lab Is NOT
+
+- **Not "the volume pot is a plain resistor."** Its impedance changes with
+  wiper position, and that changing source resistance filters treble.
+- **Not "a bright cap adds gain everywhere."** It is a high-frequency bypass;
+  it changes the treble shape, not the overall bass/mid level.
+- **Not "bigger bright cap = better."** Too large a cap makes the amp harsh and
+  thin at low volume; too small does almost nothing.
+- **Not "lower pot value always wins."** Lower resistance reduces treble loss
+  but loads the previous stage and may reduce pickup output or change gain.
+- **Not separate from the rest of the amp.** Miller capacitance changes with
+  the following stage's gain; swapping tubes or adding a buffer changes the
+  volume control's behavior.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Have you ever wondered why turning a volume knob halfway down doesn't just make your guitar quieter — it makes your guitar sound like **someone threw a heavy winter blanket over the speaker**?
@@ -58,6 +95,23 @@ Every single weird symbol in Lab 9 decoded into plain everyday English:
 | **`Vrms` & `mV`** | **`Vrms`** = everyday average signal loudness; **`mV`** = millivolts (thousandths of a Volt: `5 mV = 0.005 V`, `150 mV = 0.15 V`). | Whispering (`5 mV` turntable) vs. talking (`150 mV` guitar) vs. shouting (`2,000 mV` CD/DAC). |
 | **`dB` (Decibels)** | Logarithmic gain/loss units: **`−6 dB`** = half voltage (`0.5×`); **`+20 dB`** = `10×` voltage; **`+40 dB`** = `100×`; **`+60 dB`** = `1,000×`. | A compact loudness ruler so we don't have to write `3,000×` or `0.0003×` on graphs. |
 | **`A500K` vs. `B500K`** | **`A` = Audio (Log) taper** (smooth human volume feel); **`B` = Linear taper** (jumps way too loud right near `1–2` on the knob!). | A smooth gas pedal (`A`) vs. a twitchy on/off switch (`B`). |
+
+---
+
+## Visual Summary: How to Read the Volume & Bright-Cap Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Volume/bright-cap schematic](../figures/tube-lab-volume-bright-diagram.svg) | `1 MΩ` volume pot feeding Stage 2 Miller capacitance, with a Bright Cap across the top portion | Trace the signal from the pot wiper to the next grid. The bright cap provides a high-frequency path around `R_top`; without it, the wiper resistance adds in series with the signal. |
+| [Impedance and treble plot](../figures/tube-lab-volume-bright-plot.svg) | Left: Thevenin resistance versus pot rotation for a `1 MΩ` guitar pot and a `100 kΩ` HiFi pot. Right: normalized treble response for `0 pF`, `100 pF` bleed, and `680 pF` bright cap | Left: resistance peaks at mid-rotation (`~250 kΩ` for `1 MΩ`, `~25 kΩ` for `100 kΩ`). Right: the `0 pF` curve droops most; `100 pF` restores some treble; `680 pF` lifts it more and moves the corner lower. |
+
+**How to read the orange/teal pot curves:** the horizontal axis is wiper
+position from `0%` (off) to `100%` (full). At both ends one side of the pot is
+near zero, so `R_top || R_bottom` is small. At `50%` both sides are large, so
+the output impedance peaks — that is why treble loss is worst halfway down.
+The bright cap gives high frequencies a low-impedance detour around the top of
+the pot, flattening the treble curve; choose its value by how much brightness
+you want at low volume without making full-volume tone harsh.
 
 ---
 

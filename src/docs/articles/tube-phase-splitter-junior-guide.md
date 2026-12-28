@@ -20,6 +20,44 @@ Pair (LTP)**.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A push-pull output needs two drive signals of equal size, opposite phase
+   (`180°` apart).** One phase splitter takes a single preamp signal and makes
+   both.
+2. **The Cathodyne split-load splitter uses one triode and equal plate and
+   cathode resistors.** The signal appears inverted at the plate and
+   non-inverted at the cathode; both outputs are nearly equal in size.
+3. **The Long-Tailed Pair (`LTP`) uses two triodes sharing a cathode tail
+   resistor.** The input drives one grid while the other grid is held at AC
+   ground; the shared cathode couples the signal so the two plates produce
+   opposite outputs.
+4. **The tail resistor is the LTP's secret.** A high tail impedance forces the
+   total cathode current to stay nearly constant, making the two plate currents
+   move equal and opposite; that gives good balance but needs a large voltage
+   drop or a negative supply.
+5. **Balance depends on matching.** Equal plate resistors and matched tube
+   sections keep the two outputs equal; mismatches leave residual even
+   harmonics and DC flux in the output transformer.
+6. **Choose by job:** Cathodyne is simple and exact for a single triode but has
+   no voltage gain and unequal output impedances; LTP gives gain and flexible
+   drive but needs two triode sections and careful tail design.
+
+### What This Lab Is NOT
+
+- **Not a digital logic inverter.** It is an analog phase splitter; its job is
+  equal-amplitude anti-phase audio, not flipping a 0/1 state.
+- **Not "two separate input signals."** Both outputs must come from the same
+  input waveform so the push-pull stage sees a coherent differential signal.
+- **Not perfectly balanced at every frequency.** Tube mismatch, finite tail
+  impedance, and stray capacitance unbalance the outputs at high frequency.
+- **Not always a gain stage.** A Cathodyne has roughly unity voltage gain; it
+  splits phase and buffers, while an LTP can provide gain.
+- **Not interchangeable without rechecking the output stage.** Cathodyne output
+  impedances are unequal; an LTP has its own bias and drive requirements.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 In [Lab 2](tube-push-pull-junior-guide.md), we saw that a loud, clean Push-Pull output stage uses **two twin power tubes** pushing and pulling from opposite ends of a two-man saw:
@@ -65,6 +103,22 @@ Every letter, pin, and phase-inverter term in Lab 7 decoded in plain human words
 | **Constant-Current Source (CCS)** | A solid-state transistor/chip replacing `R_tail` so `I1 + I2` stays `99.99%` rock-constant (`~∞ Ω` AC tail!). | Replacing a wooden seesaw pivot with a laser-leveled hydraulic balance. |
 | **AC Ground** | Holding Tube 2's Grid still for AC music (using a capacitor to `0 V`) while keeping its DC voltage right where it belongs! | Bolting the other end of a spring to the floor so only the moving end stretches it. |
 | **`deg` (`0°` vs. `180°`)** | Phase angle measured in degrees of a full `360°` wave cycle (`180°` = exactly half a wave flipped!). | Facing North (`0°`) vs. turning completely around to face South (`180°`). |
+
+---
+
+## Visual Summary: How to Read the Phase-Splitter Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Cathodyne vs. LTP schematic](../figures/tube-lab-phase-splitter-diagram.svg) | Side-by-side `Cathodyne` (single triode, plate + cathode outputs) and `Long-Tailed Pair` (two triodes, shared cathode tail) | Trace the signal: in the Cathodyne, the plate output goes down while the cathode output goes up. In the LTP, the input grid pushes one plate down and the shared cathode pushes the other plate up. |
+| [Balance and error plot](../figures/tube-lab-phase-splitter-plot.svg) | Left: LTP `±29 V` outputs summing to `0 V`. Right: LTP balance error versus tail resistor for equal versus trimmed plate resistors | Left: the two outputs are mirror images; add them sample-by-sample and the sum stays near zero. Right: read balance error vertically and tail resistance horizontally — bigger tail resistance improves balance, and trimmed plate resistors remove the remaining error. |
+
+**How to read the balance plot:** perfect balance means `Vout+ = −Vout−`, so
+the differential amplitude is maximum and the common-mode sum is zero. A
+larger tail resistor makes the shared cathode current harder to change, which
+forces the two tube currents to move equally and oppositely. The "equal plate
+resistors" curve shows the residual error from tube mismatch; the "trimmed
+plate resistors" curve shows how adjusting one plate load can restore balance.
 
 ---
 

@@ -26,6 +26,46 @@ The answer is **circuit memory inside the nonlinear loop** — most famously
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A coupling capacitor (`Cc`) sits between two stages and blocks DC.** Its
+   voltage cannot jump instantly: if the charge on one plate changes, the other
+   plate moves with it.
+2. **At normal levels the grid stays negative, so almost no grid current
+   flows.** The coupling cap keeps its charge and the next stage stays at its
+   normal bias point.
+3. **A hard pick attack can drive the grid positive.** Then the grid-cathode
+   junction acts like a diode, pulling current and charging `Cc` to a new
+   voltage. After the peak passes, the capacitor remains charged and biases the
+   grid *more negative* than normal.
+4. **That temporary bias shift is "blocking distortion."** The tube is pushed
+   toward cutoff, so the next notes sound weak, compressed, or fuzzy until the
+   charge leaks away through the grid resistor (`Rg`).
+5. **The recovery time is set by the `Rg × Cc` time constant** (plus nonlinear
+   grid-conduction effects). A large `Cc` recovers slowly and creates a long
+   "bloom" or "fart"; a smaller `Cc` recovers quickly but may lose bass.
+6. **Static waveshapers miss this memory effect.** A pure static curve maps
+   each input voltage to an output voltage instantly; full `.TRAN` includes the
+   capacitor charging and recovery, which is why blocking distortion sounds
+   different from simple clipping.
+
+### What This Lab Is NOT
+
+- **Not ordinary symmetrical clipping.** Clipping changes the wave shape for
+  the duration of the peak; blocking distortion changes the *bias point* and
+  affects the notes that follow.
+- **Not permanent damage.** The capacitor discharges through `Rg` and the stage
+  recovers; the problem is the temporary shift and ugly recovery.
+- **Not "just use a bigger coupling cap."** Bigger `Cc` extends bass but also
+  stores more charge and lengthens blocking recovery;  it is a tradeoff with
+  `Rg` and the desired bass response.
+- **Not "blocking" in the sense of no signal.** Signal still passes, but the
+  tube is temporarily biased toward cutoff, so gain and headroom collapse.
+- **Not fully captured by a static lookup curve.** The effect depends on
+  history and time constants; you need a transient or stateful model.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Imagine two different artists painting your guitar sound:
@@ -62,6 +102,23 @@ Every single overdrive and solver term in Lab 14 explained in plain everyday Eng
 | **Dynamic Bias Bloom** | The beloved musical swelling sensation as trapped negative charge drains off `CC` over `10–40 ms` and the note opens back up into singing sustain! | A brass horn player hitting a tight crisp attack and then letting the note swell warm and loud. |
 | **`τ = RG × CC`** | **Recovery Time Constant** (in milliseconds) controlling how fast `63%` of the trapped blocking bias drains back to normal! | How many milliseconds the bucket needs to empty through the drinking straw (`1.5 ms` = tight metal; `10 ms` = sweet rock; `68 ms` = squishy vintage Tweed!). |
 | **`Cutoff`** | When the grid goes so negative (`< −4 V` on an `ECC83`) that plate current shuts all the way down to `0 mA` — flattening the bottom of the waveform! | Slamming the water faucet completely OFF (`0` flow). |
+
+---
+
+## Visual Summary: How to Read the Blocking-Distortion Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Blocking schematic](../figures/tube-lab-blocking-distortion-diagram.svg) | Coupling capacitor `Cc` between stages, grid resistor `Rg`, and the grid-cathode diode path | Trace the charge path during a positive grid peak: current flows through the grid-cathode junction and charges `Cc`. Then trace the discharge path through `Rg` after the peak. |
+| [Bias-shift and recovery plot](../figures/tube-lab-blocking-distortion-plot.svg) | Left: `Cc` charging negatively during a `4.5 Vpk` pick burst and recovering over `25 ms`. Right: the `ECC83` transfer curve shifted horizontally by the changed bias | Left: read time horizontally and capacitor voltage vertically — watch the sudden charge during the burst, then the slow exponential recovery. Right: the same transfer curve is shifted left/right; the tube is no longer centered on the same operating point. |
+
+**How to read the recovery waveform:** the time axis is in milliseconds; the
+grid-burst happens first and charges `Cc` almost instantly through the low
+forward resistance of the grid diode. After the burst ends, the only discharge
+path is `Rg`, so the voltage decays slowly. In the right panel, that voltage
+shift moves the entire transfer curve horizontally — the input signal now
+hits a different part of the curve, reducing gain and creating asymmetric
+clipping until the bias returns.
 
 ---
 

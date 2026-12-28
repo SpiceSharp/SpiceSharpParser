@@ -14,6 +14,48 @@ You do **not** need an electrical engineering degree, expensive bench oscillosco
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Sound is a pressure wave in air, and a microphone turns that pressure into
+   an electrical voltage wiggle.** An audio signal is just a time-varying
+   voltage; its frequency tells you the pitch and its amplitude tells you how
+   loud the wiggle is.
+2. **A complete audio chain is: source → preamp/gain → tone/effects → power
+   amp → speaker.** Each block has a job: the source is tiny, the preamp raises
+   voltage, the power amp supplies current, and the speaker converts current
+   back into air motion.
+3. **A power supply is not an afterthought.** It provides the DC energy that the
+   active devices control; ripple, sag, and grounding show up directly in the
+   audio output.
+4. **SPICE is a set of measuring scopes for that chain.** `.OP` finds the DC
+   resting point, `.AC` plots frequency response, `.TRAN` shows the waveform in
+   time, and `.FOUR` measures harmonic distortion.
+5. **Real parts have limits.** Resistors have tolerances/noise, capacitors block
+   DC but pass AC with a frequency corner, diodes/tubes/transistors bend curves
+   and clip, and amplifiers run out of headroom at their supply rails.
+6. **Build up in layers: passive RC filters → diode clippers → single gain
+   stages → complete amps → measurements, plots, and listening.** Each chapter
+   adds one block you can test by itself before combining it.
+
+### What This Handbook Is NOT
+
+- **Not a collection of independent recipes.** Every chapter builds toward the
+  same signal-chain model; filters, gain, bias, impedance, distortion, and
+  supplies all interact.
+- **Not "just make the signal bigger."** Amplifiers also change impedance,
+  bandwidth, noise, distortion, and speaker damping; a gain number alone does
+  not describe an audio block.
+- **Not one-analysis-fits-all.** `.OP` cannot show bass roll-off, `.AC` cannot
+  show clipping over time, and `.TRAN` alone does not give a compact distortion
+  spectrum; the four analyses answer different questions.
+- **Not ideal textbook parts.** Real audio design lives in tolerances,
+  headroom, thermal limits, grounding, and component parasitics.
+- **Not a substitute for safety or measurement.** Simulations teach the
+  principles; real mains and high-voltage hardware require proper safety and
+  verification.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we look at a single formula or line of SPICE, take a deep breath and grab a cup of coffee. If you have ever stared at a circuit diagram and thought *"I still don't understand how these tiny parts actually make music louder,"* this kitchen-table story will snap the whole puzzle together in two minutes.
@@ -84,6 +126,22 @@ Whenever a symbol pops up later in this handbook, glance right back here — not
 15. [Chapter 15: Where to Go Next — Your Complete Audio Lab Roadmap](#chapter-15-where-to-go-next--your-complete-audio-lab-roadmap)
 
 ---
+
+---
+
+## Visual Summary: How to Read the Audio Handbook Figures
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Complete audio signal chain](../figures/audio-handbook-signal-chain-diagram.svg) | Source, preamp, tone/effects, power amp, speaker, and power supply connected as one chain | Trace the signal left-to-right from tiny source voltage to speaker current; then trace the power supply rails feeding each active block. Ask "what is the input impedance, output impedance, and job of this block?" at each stage. |
+| [Four beginner audio superpowers](../figures/audio-handbook-rc-pot-bias-diagram.svg) | RC filter, voltage-divider/potentiometer, biasing, and coupling-capacitor building blocks | Match each mini-circuit to the job it performs: frequency shaping, level control, DC operating point, and DC blocking/AC coupling. These four ideas reappear in every later chapter. |
+| [Four SPICE analysis scopes](../figures/audio-handbook-four-analyses-plot.svg) | `.OP`, `.AC`, `.TRAN`, and `.FOUR` outputs side by side | Each panel answers a different question: DC bias (`.OP`), frequency response (`.AC`), waveform over time (`.TRAN`), and harmonic spectrum/THD (`.FOUR`). Read the axes: volts/amps for `.OP`, dB vs. log frequency for `.AC`, volts vs. time for `.TRAN`, harmonic bars vs. % for `.FOUR`. |
+
+**How to choose an analysis:** use `.OP` first to confirm every transistor/tube
+is biased in its intended region; use `.AC` to check bandwidth, coupling
+corners, and tone controls; use `.TRAN` to see clipping, bias shift, and
+transient behavior; use `.FOUR` to quantify the harmonic recipe. If a circuit
+looks wrong, start with `.OP` before trusting the other plots.
 
 ## Chapter 1: What Is Sound, and How Does It Become Electricity?
 
@@ -1277,6 +1335,11 @@ Now that you have the entire big picture, dive deeper into whichever corner of a
 | **Guitar Pedals & Diode Clipping** | [Guitar Pedals & Clipping Guide](guitar-pedals-clipping-junior-guide.md) | [Pedal Clipping Lab](../interactive/guitar-pedals-clipping-lab.html) |
 | **Hum, Cables, Grounding & Balanced XLR** | [Grounding & Balanced XLR Guide](audio-grounding-balanced-hum-junior-guide.md) | [Grounding & XLR Lab](../interactive/audio-grounding-hum-lab.html) |
 | **Decibels (`dB/dBu/dBFS`) & Gain Staging** | [Decibels & Gain Staging Guide](decibels-gain-staging-junior-guide.md) | [Decibels & SNR Lab](../interactive/decibels-gain-staging-lab.html) |
+| **Audio Specs: Watts, THD, SNR, Frequency Response & Damping** | [Audio Specs Decoder Guide](audio-specs-decoder-junior-guide.md) | [Four-panel specs plot](../figures/audio-specs-decoder-plot.svg) |
+| **Amplifier Classes: Class A, AB, B, D, Single-Ended, Push-Pull, OTL & BTL** | [Audio Amplifier Classes & Topologies](audio-amplifier-classes-junior-guide.md) | [Push-pull Lab](../interactive/tube-push-pull-lab.html) |
+| **Signal Chain, Levels & Impedance (Mic → Speaker)** | [Analog Audio Signal Chain, Levels & Impedance](analog-audio-signal-chain-levels-junior-guide.md) | [Signal-chain plot](../figures/audio-signal-chain-levels-plot.svg) |
+| **Filters, EQ, Tone Controls, Q & Crossovers** | [Analog Audio Filters, EQ & Tone Controls](audio-filters-eq-tone-controls-junior-guide.md) | [Op-Amp & Baxandall Lab](../interactive/opamp-audio-lab.html) |
+| **Noise, Hiss, Hum & Distortion Troubleshooting** | [Audio Noise, Hiss, Hum & Distortion](audio-noise-distortion-troubleshooter-junior-guide.md) | [Grounding & Hum Lab](../interactive/audio-grounding-hum-lab.html) |
 | **Discrete Transistor Preamps (`β`-Proof Bias)** | [Transistor Preamps Guide](transistor-preamp-junior-guide.md) | [Transistor Preamp Lab](../interactive/transistor-preamp-lab.html) |
 | **Transistor Power Amps, OTL, BTL & PSUs** | [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) | [Power Amp & PSU Lab](../interactive/transistor-amp-speaker-power-lab.html) |
 | **Transistor Audio vs. Vacuum-Tube Audio** | [Transistor vs. Tube Audio Guide](transistor-vs-tube-audio-junior-guide.md) | [Transistor vs. Tube Lab](../interactive/transistor-vs-tube-audio-lab.html) |

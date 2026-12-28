@@ -17,6 +17,47 @@ cutoff rounding vs. crunchy positive-grid clamping) and explains the classic
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A guitar pickup makes a tiny signal (`~50 mV`), and a tube preamp makes it
+   large enough to distort the next stage.** Gain stages are cascaded so each
+   one adds voltage and changes the waveform.
+2. **"Overdrive" simply means pushing a stage beyond its linear region.** The
+   tube's curved transfer characteristic rounds the peaks softly instead of
+   clipping them flat.
+3. **Different tube stages create different distortion recipes.** A hot,
+   bypassed gain stage compresses smoothly and adds warmth; a cold/unbypassed
+   stage (`39 kΩ`) biases the tube near cutoff so only one side conducts,
+   producing asymmetric crunch; a positive-grid diode clips harder.
+4. **The passive FMV tone stack (`Bass / Mid / Treble`) is frequency-dependent
+   and interactive.** Its resistors, capacitors, and pot positions form a
+   voltage divider that can scoop around `500 Hz`; turning one knob changes
+   the load seen by the other knobs.
+5. **Where the tone stack sits matters.** Pre-EQ before clipping decides which
+   frequencies get distorted; post-EQ after clipping shapes the already-
+   distorted spectrum and cannot undo intermodulation already created.
+6. **A guitar amp is a system, not one magic tube.** Pickup impedance, gain
+   staging, cathode bypass, grid stoppers, tone stack, cabinet/cabinet filter,
+   and speaker all shape what you hear.
+
+### What This Lab Is NOT
+
+- **Not "a distortion pedal inside the amp."** The overdrive comes from the
+  actual tube curves and stage biasing; a pedal only imitates or precedes it.
+- **Not "more gain always sounds better."** Too much gain compresses the
+  signal, raises noise, and makes the tone stack behave differently.
+- **Not "all tube stages clip the same."** Bypassed hot stages, unbypassed cold
+  stages, and grid-conduction stages have distinctly different waveforms and
+  harmonic spectra.
+- **Not "the tone stack is a neutral EQ."** A passive FMV stack is interactive,
+  lossy, and has a built-in mid scoop; its input impedance also loads the stage
+  before it.
+- **Not "if it measures clean, it sounds the same."** Guitar speakers and
+  cabinets roll off highs and color the midrange; the same amp into a full-range
+  monitor sounds different.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Ask any electric guitarist why they carry a heavy 50-pound vacuum-tube amp up a flight of stairs when a feather-light tiny digital pedal fits in a backpack, and they will give you two words: **"feel" and "overdrive."**
@@ -60,6 +101,23 @@ Every guitar-amp term and symbol in Lab 4 explained with zero jargon assumed:
 | **Mid-Scoop (`~500 Hz`)** | A deep dip in the midrange frequencies (`−8 dB` to `−19 dB`) that removes nasal "cardboard box" honk. | Clearing space in the middle of the room so vocals and snare pop out. |
 | **`µA` (microamp)** | One millionth of an amp (`0.000001 A`). Tiny current — yet across `220 kΩ`, just `13.2 µA` drops nearly `3 V`! | A tiny trickle through a super-narrow straw creating big back-pressure. |
 | **`nF` / `pF`** | Nanofarad (`10⁻⁹ F`) and picofarad (`10⁻¹² F`) — tiny capacitors sized to steer guitar mids (`22 nF`) and treble (`470 pF`). | Mini water filters sorting high-pitched sparkles from deep bass thumps. |
+
+---
+
+## Visual Summary: How to Read the Guitar Overdrive Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Signal flow diagram](../figures/tube-lab-guitar-rig-signal-flow-diagram.svg) | Voltage buildup from `50 mV` pickup through `V1A`, Volume/Bright, `V1B` crunch, `V2A` cold clipper, `V2B` cathode follower, and FMV tone stack | Follow the voltage labels: each stage increases signal level; the tone stack then removes some bands and loads the preceding stage. Notice where each stage adds distortion. |
+| [Overdrive schematic](../figures/tube-lab-overdrive-tone-diagram.svg) | `ECC83` grid-stopper overdrive stage feeding a three-knob passive FMV tone stack | Trace the signal path through the coupling cap, grid stopper, plate load, and then the tone stack's capacitor/resistor branches. |
+| [Waveform and tone plot](../figures/tube-lab-overdrive-tone-plot.svg) | Left: clean, blues crunch, and flat grid-diode lead waveforms. Right: Marshall/Fender FMV curves with the `500 Hz` mid-scoop | Left: read time horizontally and voltage vertically — clean is a sine, blues crunch is rounded/asymmetric, lead is flatter. Right: read frequency horizontally and dB vertically; the dip near `500 Hz` is the mid scoop, and the curves shift as knobs turn. |
+
+**How to connect the two panels:** clipping in the time domain *creates* the
+harmonic content you see as tone; the tone stack then filters those harmonics.
+A waveform that clips symmetrically looks "fizzy" because it creates odd
+harmonics; an asymmetric clip looks "warm" because it creates even harmonics.
+The passive tone stack cannot add missing harmonics back — it can only shape
+what the stages already produced.
 
 ---
 

@@ -29,6 +29,47 @@ laminated silicon steel and enameled copper wire bolted to the chassis:**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A real output transformer (`OPT`) is not ideal wire.** It has winding
+   resistance, leakage inductance between windings, magnetizing inductance, and
+   inter-winding capacitance; each one limits a different part of the audio band.
+2. **Primary inductance sets the low-frequency limit.** If the primary has too
+   little inductance at `20–50 Hz`, it draws magnetizing current and rolls off
+   bass; single-ended amps also need an air gap to prevent DC core saturation.
+3. **Leakage inductance and winding capacitance set the high-frequency limit.**
+   Interleaving primary and secondary windings minimizes leakage and keeps
+   treble flat; a poor winding layout rolls off early and can ring.
+4. **The power transformer (`PT`) must supply every rail and heater.** Count the
+   `B+` high-voltage winding, `6.3 V` (and sometimes `5 V`) heater windings,
+   rectifier/filter losses, and capacitor-input current spikes; `VA` must cover
+   all of them with thermal margin.
+5. **`50 Hz` vs. `60 Hz` changes core flux.** A transformer designed for `60 Hz`
+   run at `50 Hz` sees about `20%` higher peak flux and can saturate/buzz/overheat;
+   core size and primary turns must be chosen for the lowest mains frequency.
+6. **Physical layout matters.** Keep power and output transformers separated or
+   mounted `90°` apart to reduce magnetic hum; use proper insulation, fusing,
+   earth bonding, and thermal clearance for high-voltage safety.
+
+### What This Lab Is NOT
+
+- **Not "more iron always means better sound."** Excessive leakage/capacitance
+  or poor interleaving can hurt treble; the winding geometry matters as much as
+  iron weight.
+- **Not just a voltage ratio.** Transformer impedance ratio is `N²`, and
+  bandwidth/phase behavior depend on inductances and capacitances; a power
+  transformer also has to survive inrush and ripple current.
+- **Not "a 50 VA transformer is plenty for a 30 W amp."** Capacitor-input
+  rectifiers draw sharp current spikes; `VA` ratings, winding RMS current, and
+  thermal rise determine whether it survives.
+- **Not "any air gap will do."** Single-ended DC bias needs a carefully chosen
+  gap; too small saturates, too large loses inductance and bass.
+- **Not a license to ignore safety.** Mains primaries, high-voltage `B+`, and
+  large capacitors can kill; use fuses, bleeders, insulation, and proper
+  enclosure grounding.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Lift a classic `30 W` vacuum-tube guitar or HiFi amp and your lower back
@@ -123,6 +164,25 @@ Keep this cheat sheet handy whenever a transformer symbol appears below:
 | **Choke-Input (`L` first)** | Putting a heavy iron inductor ("choke") right after the diodes instead of a giant cap — turns `636 mA` spikes into calm `150 mA` flat waves (`2.5×` cooler PT!). | A soft shock-absorbing funnel that turns sudden splashes into a smooth trickle. |
 | **`90°` Orthogonal Mounting** | Bolting the `PT` and `OPT` cores at a **right angle (`90°`)** to each other on the chassis so `PT` stray hum cannot leak into the `OPT`! | Holding two magnets sideways so they stop pulling on each other. |
 | **`.TRAN ... UIC` & `IC=340`** | SPICE shortcuts: `IC=340` pre-charges `C1` to `340 V` at time zero, and `UIC` ("Use Initial Conditions") skips the slow 1-second warm-up so simulation settles instantly! | Starting a video clip right when the music begins instead of watching 5 minutes of loading screen. |
+
+---
+
+## Visual Summary: How to Read the Transformer Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [OPT and PT schematic](../figures/tube-lab-output-power-transformer-diagram.svg) | Real Steinmetz `OPT` with `Rpri`, `Lleak`, `Cw`, `Lpri`, and `4/8/16 Ω` taps beside a three-winding tube power transformer | Left: find each parasitic around the ideal transformer — resistance in series, leakage in series, capacitance across windings, magnetizing inductance across primary. Right: identify the mains primary and the separate `B+`, heater, and rectifier windings. |
+| [Bandwidth and current plot](../figures/tube-lab-output-power-transformer-plot.svg) | Left: real `OPT` Bode bandwidth for HiFi interleaved, guitar `10 H`, and un-interleaved `k = 0.990` designs. Right: power-transformer capacitor-input RMS current spikes versus choke input | Left: read log frequency horizontally and dB vertically; bass rolls off when `Lpri` is too small, treble rolls off when leakage/capacitance is too high. Right: compare RMS current bars — capacitor input draws sharp spikes far above DC load current. |
+| [Transformer anatomy diagram](../figures/tube-lab-output-power-transformer-anatomy-diagram.svg) | Interleaved P-S-P-S-P windings, single-ended paper air gap vs. push-pull E-I laminations, and `90°` PT-to-OPT mounting | Match the physical geometry to the parasitic model: interleaving reduces leakage; the air gap controls saturation in SE; orthogonal mounting reduces magnetic hum pickup. |
+
+**How to read the OPT Bode plot:** the flat middle is the passband. The
+left-hand roll-off is set by primary inductance and load resistance; the
+right-hand roll-off is set by leakage inductance and winding capacitance.
+Interleaving pushes the treble corner higher; more primary inductance pushes
+the bass corner lower. **How to read the power-transformer current plot:** a
+capacitor-input rectifier draws short high-current spikes near mains peaks, so
+its RMS winding current (and heating) is much higher than the DC output
+current; choke-input filters smooth that current and lower the required `VA`.
 
 ---
 

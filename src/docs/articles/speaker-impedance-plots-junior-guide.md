@@ -22,6 +22,49 @@ accurate SPICE speaker models, and spot hard-to-drive speakers in 10 seconds.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A loudspeaker is not an `8 Ω` resistor.** Its impedance is complex and
+   changes with frequency: voice-coil resistance, voice-coil inductance, and
+   the mechanical mass/spring/damping of the cone all contribute.
+2. **The impedance plot shows magnitude `|Z(f)|`; the phase plot shows whether
+   the speaker looks inductive or capacitive at each frequency.** A woofer has
+   a tall peak at its mechanical resonance (`f_s`) and rises again in the
+   treble because of voice-coil inductance.
+3. **The Thiele-Small equivalent circuit models the speaker electrically.**
+   `R_e` is the DC coil resistance, `L_vc` the coil inductance, and `R_m/L_m/C_m`
+   model the cone's mechanical suspension, mass, and damping as an electrical
+   resonance.
+4. **A ported box creates two impedance humps around the tuning frequency; a
+   sealed box has one main hump.** A Zobel network flattens the inductive
+   treble rise so a crossover sees a more resistive load.
+5. **SPL response plots show acoustic output versus frequency.** A driver's
+   on-axis curve, off-axis dispersion, crossover slopes (`12 dB/oct` sealed,
+   `24 dB/oct` ported), and guitar-cabinet roll-off all shape what reaches your
+   ears.
+6. **Amplifier output impedance and speaker impedance interact.** Where `|Z|`
+   peaks, a high-`Z_out` tube amp delivers more voltage; a low-`Z_out`
+   transistor amp stays flat. Nominal `8 Ω` is only a label; the real curve
+   matters.
+
+### What This Plot Guide Is NOT
+
+- **Not "8 Ω means 8 Ω at every frequency."** `8 Ω` is a nominal rating; the
+  actual minimum, resonance peak, and treble rise can vary widely.
+- **Not "phase is too advanced to matter."** Phase tells you whether impedance
+  is inductive or capacitive at a frequency, which affects crossover behavior
+  and amplifier loading.
+- **Not "a flatter impedance always sounds better."** Flatter impedance makes
+  crossovers and amplifiers happier, but frequency response, directivity, and
+  distortion still determine sound.
+- **Not only about woofers.** Tweeters, full-range drivers, ports, cabinets,
+  and room boundaries all create their own impedance/acoustic effects.
+- **Not a substitute for measuring in your own room.** Plots are usually
+  anechoic or semi-anechoic; room modes and boundary gain change the bass you
+  actually hear.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Forget graphs and Greek letters for two minutes. Pull up a chair at the kitchen table and picture what is **actually sitting inside a wooden speaker box**.
@@ -73,6 +116,24 @@ Keep this cheat sheet right beside you as you read. Every single symbol or audio
 | **`\|\|` (Double Bars)** | Shorthand for **"connected in parallel"** (side-by-side so current splits between two paths). Two equal resistors in parallel have **half** the Ohms: `8 Ω \|\| 8 Ω = 4 Ω`. | Opening a second checkout lane at a grocery store cuts waiting resistance in half! |
 | **`mH` & `µF`** | Metric shorthand! **`1 mH`** = `0.001` Henry (one-thousandth). **`1 µF`** = `0.000001` Farad (one-millionth). | Millimeters (`m`) and micrometers (`µ`), just for coils (`H`) and capacitors (`F`). |
 | **`VM(node)` / `VP(node)`** | SPICE commands! **`VM`** = **V**oltage **M**agnitude (size of the wave). **`VP`** = **V**oltage **P**hase (angle). With a `1 A` test source, `VM` equals `\|Z\|` directly in Ohms! | Reading a voltmeter's number (`VM`) and timing-angle dial (`VP`) at a chosen circuit wire. |
+
+---
+
+## Visual Summary: How to Read the Speaker Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Speaker equivalent circuit and crossover](../figures/speaker-equivalent-circuit-diagram.svg) | Five-part Thiele-Small model (`R_e`, `L_vc`, `R_m`, `L_m`, `C_m`), Zobel network, 2-way crossover, and cabinet wiring | Match each electrical part to the mechanical cone: coil resistance/inductance, cone mass (`C_m`), suspension spring (`L_m`), and damping (`R_m`). Then trace the crossover filters feeding each driver. |
+| [Impedance and phase plot](../figures/speaker-impedance-phase-plot.svg) | Left: `|Z|` vs. frequency for sealed, ported, and Zobel-flattened speakers. Right: phase angle vs. frequency | Left: read ohms vertically and log frequency horizontally; the resonance peak(s) and treble rise are the tall features. Right: phase near `0°` is resistive; positive/negative angles show inductive/capacitive behavior. |
+| [SPL and crossover plot](../figures/speaker-spl-crossover-plot.svg) | Left: acoustic SPL for sealed `12 dB/oct`, ported `24 dB/oct`, and a guitar cabinet. Right: a `2.5 kHz` 2-way crossover sum | Read dB SPL vertically and log frequency horizontally; the crossover panel shows the low-pass and high-pass slopes adding around `2.5 kHz`, including any phase cancellation dip. |
+
+**How to read the impedance curve:** the low-frequency peak is the cone's
+mechanical resonance; a ported box splits it into two peaks with a dip at port
+tuning. The rising right-hand side is voice-coil inductance. **How to read the
+SPL plot:** a flat line means even output; a downward slope at the right means
+treble roll-off. In the crossover panel, the two driver responses cross and add;
+if their phase is wrong at the crossover point, the sum dips instead of staying
+flat.
 
 ---
 

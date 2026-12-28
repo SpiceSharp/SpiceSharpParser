@@ -12,6 +12,46 @@ Meet **`AudioSoftClipper`**: a realistic 2-pin Tube-Screamer / overdrive-pedal a
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A custom `SpiceSharp` component is a C# class that plugs into the solver.**
+   Instead of describing a device as many tiny subcircuit elements, you write
+   its equations and matrix stamps directly.
+2. **The component uses a five-behavior inheritance stack.** Each behavior
+   supplies the part of the device needed by one analysis: DC biasing, AC
+   small-signal, transient, noise/parameters, and event/state handling. The
+   solver calls the appropriate behavior at the right time.
+3. **`CreateBehaviors` wires the layers together.** It clones parameters and
+   builds the behavior objects; the component's behaviors then expose the
+   currents, charges, conductances, and derivatives the solver stamps.
+4. **`AudioSoftClipper` is the concrete example.** It implements a smooth
+   soft-clipping transfer curve; the plot compares `27 °C` and `85 °C` responses
+   to show that temperature/parameters actually change the model.
+5. **All behaviors must agree.** DC, AC, transient, and noise calculations must
+   use the same device equations and derivatives; otherwise `.OP` and `.TRAN`
+   disagree or Newton fails to converge.
+6. **Custom components are a performance and reuse tool.** They run faster than
+   expanded behavioral subcircuits and are reusable from C# code, parsed
+   netlists, and `.SUBCKT` libraries, but they must be validated against the
+   reference model.
+
+### What This Lab Is NOT
+
+- **Not just overriding one method.** A complete component must implement every
+  analysis behavior it supports and keep them mathematically consistent.
+- **Not an approximation-free shortcut.** A custom component is still a model;
+  if its equations or derivatives are wrong, it is fast and wrong.
+- **Not only for C# users.** The goal is parity across pure SpiceSharp,
+  parser-created circuits, and text netlists; a custom component should behave
+  the same wherever it is used.
+- **Not a replacement for testing.** Compare DC, AC, transient, and noise
+  results against the reference implementation and check convergence.
+- **Not magic performance.** The speedup comes from eliminating extra internal
+  entities/rows and computing derivatives analytically, not from skipping
+  physics.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Does **"Implementing a 5-Behavior C# Component with `ElementSet<Complex>`, `IDerivative`, and Adjoint `Yᵀ` Shot Noise"** sound like an alien spaceship manual? Breathe easy — let's translate the entire architecture into a **5-hat restaurant actor**!
@@ -56,6 +96,24 @@ Every C# interface, math symbol, and SPICE term in this lab decoded in one frien
 | **`IDerivative` (`qCap`)** | `SpiceSharp`'s universal charge-differentiation helper — automatically computes exact `dQ/dt` for Trap, Gear, FixedTrap, AND FixedEuler! | A universal power adapter that works in every country's wall socket. |
 | **`CState.Laplace`** | The complex frequency variable `s = jω = j·2πf` during `.AC` and `.NOISE` sweeps (so `s · C_j = jω·C_j`). | A shortcut symbol meaning "multiply by frequency and rotate phase by `90°`." |
 | **Shot Noise (`2qI`) & `Yᵀ`** | Tiny electrical hiss created because current arrives as individual discrete electrons (`q = 1.602 × 10⁻¹⁹ C`), propagated to the output via Adjoint `Yᵀ`. | The quiet pitter-patter sound of individual raindrops hitting a metal roof. |
+
+---
+
+## Visual Summary: How to Read the Custom-Component Plot
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Five-behavior inheritance stack and clipper plot](../figures/solver-lab-17-custom-audio-component-plot.svg) | Left: the five SpiceSharp component-behavior layers and how `CreateBehaviors` dispatches them. Right: `AudioSoftClipper` waveforms at `27 °C` vs. `85 °C` | Left: follow each layer from component API down to the matrix stamp it contributes; each analysis calls a different behavior. Right: read time horizontally and output voltage vertically; compare how temperature changes the clipping knee/amplitude. |
+
+**How to read the inheritance diagram:** the component class is the public
+front door (name, pins, parameters). Each behavior is a specialist that answers
+one solver question: "What is the DC current?" "What is the small-signal
+conductance?" "What charge/current update does this timestep need?" Keeping
+those responsibilities separate is what lets the same device work in `.OP`,
+`.AC`, and `.TRAN`. **How to read the clipper waveform:** the smooth curve is
+the soft-clipping transfer function; changing temperature/parameters changes
+where it bends, demonstrating that the custom component is genuinely evaluating
+its device equations rather than returning a fixed shape.
 
 ---
 

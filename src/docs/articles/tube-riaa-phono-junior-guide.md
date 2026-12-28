@@ -22,6 +22,45 @@ HiFi music!**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Vinyl cannot carry a flat audio signal directly.** Low frequencies need
+   wide groove swings and high frequencies get noisy, so the recording process
+   applies a standard **RIAA recording curve** (cutting bass and boosting
+   treble).
+2. **The phono preamp applies the exact inverse playback curve.** It boosts
+   bass and cuts treble so the combined record-plus-playback response is flat
+   (`0 dB`) from `20 Hz` to `20 kHz`.
+3. **Three time constants define the RIAA shape:** `3180 µs` (about `50 Hz`),
+   `318 µs` (about `500 Hz`), and `75 µs` (about `2.12 kHz`). Resistors and
+   capacitors in the EQ network set those corners.
+4. **A moving-magnet cartridge is tiny and needs a specific load.** It produces
+   only a few millivolts and expects roughly `47 kΩ`; the first tube stage must
+   amplify that without adding much noise or hum.
+5. **Passive RIAA EQ often sits between two gain stages.** Because the passive
+   network loses signal, the preamp needs extra gain; component tolerance or
+   drift in the EQ capacitors tilts the bass or treble response.
+6. **Low noise is half the design.** With a few-millivolt input, heater hum,
+   power-supply ripple, grounding, and microphonics matter as much as the tube's
+   gain.
+
+### What This Lab Is NOT
+
+- **Not a flat line-level preamp.** A RIAA phono stage deliberately has a
+  frequency-dependent response; "flat" is the combined result after the record
+  curve.
+- **Not "just bass boost."** The RIAA curve has distinct bass, mid, and treble
+  corners; getting one time constant wrong changes a whole region.
+- **Not optional for vinyl.** Without the playback EQ, records sound thin and
+  bright and hiss much more.
+- **Not a tone control.** The RIAA curve is a standardized inverse, not a
+  preference knob; tone controls come later in the signal chain.
+- **Not "any capacitor will do."** RIAA accuracy depends on tight, stable
+  resistor/capacitor values; drifting capacitors change the bass and treble
+  corners.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Have you ever wondered why every stereo receiver from the 1970s had a special jack labeled **"PHONO"** — and why plugging a record player into **"CD / AUX"** sounds like an old broken megaphone?
@@ -59,6 +98,23 @@ Every single phono term and RIAA number explained in friendly everyday words:
 | **`Passive RIAA`** | Placing the `R1/R2/C1/C2` EQ filter *between* two tube stages using plain resistors and caps (no global feedback loop). | Shaping dough cleanly with wooden molds between two rollers instead of looping it backward. |
 | **`R_out` (`~38 kΩ`)** | **Output impedance of `ECC83` Stage 1** (`RP1 ∥ rp ≈ 100 kΩ ∥ 62 kΩ ≈ 38 kΩ`). Because it sits right in series with `R1`, it counts as PART of `R1`! | Remembering that the faucet pipe itself already adds resistance before your garden hose (`R1`) starts! |
 | **`±1%` Polypropylene** | High-precision audio film capacitors whose exact value barely drifts — keeping RIAA accuracy within **`±0.2 dB`**! | Using a precision digital kitchen scale instead of guessing "a handful of flour". |
+
+---
+
+## Visual Summary: How to Read the RIAA Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [RIAA preamp schematic](../figures/tube-lab-riaa-phono-diagram.svg) | Dual-`ECC83` phono preamp with `47 kΩ` cartridge input and the passive `3180/318/75 µs` RIAA network | Trace the signal: cartridge input → first gain stage → passive RC EQ network → second gain stage → line output. Notice where the frequency-shaping capacitors sit relative to the gain stages. |
+| [RIAA mirror diagram](../figures/tube-lab-riaa-eq-curve-diagram.svg) | Log-frequency plot of the vinyl cutting curve, the complementary playback curve, and their `0 dB` sum | The recording curve and playback curve are mirror images around the flat line: where recording cuts bass, playback boosts it; where recording boosts treble, playback cuts it. |
+| [RIAA response and drift plot](../figures/tube-lab-riaa-phono-plot.svg) | Left: cut, playback, and combined flat response. Right: RIAA accuracy error when a bass or treble capacitor drifts | Left: read `0 dB` flat between `20 Hz` and `20 kHz` after combining. Right: any deviation from `0 dB` is an audible EQ error; the curve shows which frequencies tilt for a given capacitor change. |
+
+**How to read the RIAA response plot:** the horizontal axis is log frequency
+and the vertical axis is relative level in dB. The playback curve rises toward
+low frequencies (bass boost) and falls toward high frequencies (treble cut).
+The combined line is flat because the two curves cancel. On the drift plot,
+the middle of the audio band stays near `0 dB`; a bass capacitor error tilts
+the left end, while a treble capacitor error tilts the right end.
 
 ---
 

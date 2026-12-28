@@ -19,6 +19,47 @@ entire `20 Hz – 20 kHz` audio window!
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A coupling capacitor (`Cc`) is a DC wall and an AC doorway.** The plate
+   side may sit at `+170 V` DC, while the next grid must sit near `0 V` DC;
+   `Cc` blocks the DC difference completely.
+2. **The same `Cc` forms a high-pass filter with the next stage's grid
+   resistor (`Rg`).** Its cutoff is `f_c = 1 / (2π Rg Cc)`; frequencies below
+   that corner are attenuated, so too small a coupling cap loses bass.
+3. **The treble end has a separate low-pass filter.** The previous stage's
+   output resistance, any grid-stopper resistor, and the next tube's Miller
+   input capacitance form a low-pass corner; too much resistance or
+   capacitance dulls high frequencies.
+4. **The audio band is a window, roughly `20 Hz–20 kHz` (or wider for HiFi).**
+   The coupling network must keep the whole window flat: big enough `Cc` for
+   bass, small enough series resistance/Miller capacitance for treble.
+5. **`Cc` must be rated for the full DC voltage difference.** A `100 nF`
+   capacitor at `172 V` DC is normal in a tube amp; a low-voltage capacitor can
+   break down even though the audio voltage across it is small.
+6. **Component values are tradeoffs.** Bigger `Cc` extends bass but can be
+   physically large and leaky; smaller `Rg` reduces Miller/treble loss but
+   loads the previous stage more heavily.
+
+### What This Lab Is NOT
+
+- **Not a "DC blocker only."** Every coupling capacitor also sets a bass
+  high-pass corner; changing `Cc` changes the sound even though DC blocking
+  still works.
+- **Not a treble-cut control.** The bass roll-off comes from `Cc` and `Rg`;
+  the treble roll-off comes from `R_stop`/source resistance with input/Miller
+  capacitance.
+- **Not "bigger is always better."** Very large coupling caps can increase
+  leakage, size, and recovery time after overload; the right value is chosen
+  for the desired low-frequency corner and stage impedance.
+- **Not a power-supply filter.** Coupling caps pass audio between stages;
+  decoupling caps filter the `B+` rail.
+- **Not negligible in a multistage amp.** Several AC-coupled stages can stack
+  bass roll-offs and phase shifts, making the total low-frequency response
+  worse than any single stage suggests.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Imagine two musical neighbors living in **different floors of an apartment building**:
@@ -65,6 +106,23 @@ Every letter, Greek symbol, and unit in Lab 5 explained simply:
 | **`nF` / `pF`** | Nanofarad (`10⁻⁹ F`, billionths) and Picofarad (`10⁻¹² F`, trillionths). `1 nF = 1,000 pF`; `1 µF = 1,000 nF`. | Tiny measuring spoons for capacitors (`47 nF` = coupling; `99.6 pF` = Miller). |
 | **Reactance (`Xc`)** | A capacitor's "frequency-dependent resistance": `Xc = 1 ÷ (2π × f × C)`. Huge at bass (`0 Hz = ∞ Ω`), tiny at treble! | A toll gate that charges $1,000 for slow bass waves and 1¢ for fast treble waves. |
 | **Leaky Cap** | An old, damaged capacitor that stops blocking DC perfectly and lets microamps of `+200 V` drip onto the next tube's Grid! | A cracked rubber drumhead dripping high-pressure water into the wrong room! |
+
+---
+
+## Visual Summary: How to Read the Coupling & Bandwidth Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Coupling schematic](../figures/tube-lab-coupling-bandwidth-diagram.svg) | `Cc` between a `+172 V` plate and `Rg` to ground, plus `R_stop` and Miller `Cin` at the grid | Trace the DC path: the plate is at high voltage, `Cc` blocks DC, and `Rg` holds the next grid at `0 V`. Trace the AC path: `Cc` and `Rg` form the high-pass corner; `R_stop` and `Cin` form the low-pass corner. |
+| [DC and Bode plot](../figures/tube-lab-coupling-bandwidth-plot.svg) | Left: `+172 V` DC stripped off by `Cc`. Right: `2 Hz–200 kHz` Bode response comparing HiFi, a tiny `2 nF` cap, and Miller treble roll-off | Left: the output settles to `0 V` DC while the AC wiggle passes. Right: flat middle = passband; roll-off at the left edge = bass loss; roll-off at the right edge = treble loss. |
+
+**How to read the Bode plot:** the x-axis is log frequency; the y-axis is
+level in dB relative to the midband. The flat shelf in the middle is the audio
+window your stage passes faithfully. The low-frequency corner is set by
+`1 / (2π Rg Cc)` — replacing `100 nF` with `2 nF` moves that corner up by
+`50×`. The high-frequency corner is set by the series resistance and Miller
+capacitance — the `ECC83` gain stage shows the treble corner falling earlier
+than a cathode follower with lower Miller capacitance.
 
 ---
 

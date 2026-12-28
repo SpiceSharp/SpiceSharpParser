@@ -67,6 +67,14 @@ equations to draw the comparison and load-line figures for the
 architecture diagram, speaker-impedance/damping response, and four-panel
 transfer/waveform/harmonic figure for the
 [Transistor vs. Tube Audio Junior Guide](../../src/docs/articles/transistor-vs-tube-audio-junior-guide.md).
+[audio_specs_guide.py](audio_specs_guide.py) draws the four-panel frequency
+response, THD/clipping, SNR/headroom, and damping figure for the
+[Audio Specs Decoder Junior Guide](../../src/docs/articles/audio-specs-decoder-junior-guide.md).
+[analog_audio_guides.py](analog_audio_guides.py) draws the signal-chain
+level/impedance, filter/EQ/crossover, and noise/distortion figures for the
+[Signal Chain Guide](../../src/docs/articles/analog-audio-signal-chain-levels-junior-guide.md),
+[Filters & Tone Controls Guide](../../src/docs/articles/audio-filters-eq-tone-controls-junior-guide.md),
+and [Noise & Distortion Troubleshooter](../../src/docs/articles/audio-noise-distortion-troubleshooter-junior-guide.md).
 All use [plotting.py](plotting.py) for axes, labels and SVG output.
 
 ## Reproduce the solver figures

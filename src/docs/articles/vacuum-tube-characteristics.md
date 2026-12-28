@@ -22,6 +22,44 @@ Every curve below comes directly from `SpiceSharpParser` `.DC`, `.OP`, and
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A tube characteristic chart is a map of allowed behavior.** Horizontal
+   axis = plate voltage (`Va` or `Vp`); vertical axis = plate current (`Ia` or
+   `Ip`); each curve is one fixed grid voltage (`Vg`).
+2. **The slope of a plate curve tells you the tube's internal resistance.**
+   A steep curve changes current a lot for a small voltage change (low `rp`); a
+   flat curve changes little (high `rp`).
+3. **The spacing between grid curves tells you transconductance (`gm`).**
+   If a small `Vg` step moves the curve up by a big current step, the grid is
+   touchy and `gm` is high.
+4. **Amplification factor is `μ = gm × rp`.** It is the tube's maximum
+   open-circuit voltage leverage; real stage gain is lower because the plate
+   load and tube resistance form a voltage divider.
+5. **A load line turns curves into a circuit design.** Draw the straight line
+   from `(B+, 0)` to `(0, B+ / R_load)`; where it crosses the chosen `Vg` curve
+   is the DC operating point, and the signal swings along that line.
+6. **Heat and distortion are limits on the map.** The dissipation hyperbola
+   `P = Va × Ia` marks the thermal ceiling, and the harmonic plots show how
+   asymmetric/asymmetric clipping fills `H2`, `H3`, and higher products.
+
+### What These Charts Are NOT
+
+- **Not exact for every tube of a given type.** Real tubes vary by brand and
+  sample; these curves represent typical SpiceSharpParser model behavior.
+- **Not constants.** `gm`, `rp`, and `μ` change with plate current and voltage;
+  the values in tables are measured/calculated at one operating point.
+- **Not "higher current means better."** Every tube has a dissipation limit and
+  a suitable load; a `300B` and an `ECC83` are built for completely different
+  jobs.
+- **Not just voltage gain.** The charts also reveal current capability, grid
+  current, screen current, heater/power limits, and distortion behavior.
+- **Not a replacement for listening and speaker measurements.** The curves
+  describe the tube; the transformer, speaker impedance, and cabinet shape the
+  final sound.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Have you ever opened a vacuum-tube datasheet, seen four pages packed with
@@ -91,6 +129,24 @@ complete kitchen-table decoder right beside you:
 > Glance at the Triode Comparison plot below:
 > * Feed a big **`±4 V`** pedal signal into an **`ECC83`** (which cuts off around `−3.5 V`): it slams straight into cutoff on one side and grid clipping on the other → **thick rock overdrive!**
 > * Feed that exact same **`±4 V`** signal into an **`ECC82`** biased at `−8.5 V`: it barely uses half its linear travel (`−4.5 V` to `−12.5 V`) → **razor-clean HiFi headroom!** That is why guitar preamps put `ECC83` up front and HiFi line stages love `ECC82` and `6SN7GT`!
+
+---
+
+## Visual Summary: How to Read the Characteristic Charts
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [ECC83 four-panel chart](../figures/ecc83-characteristics-plot.svg) | Plate `Va` vs. `Vg` for `47k/100k/220k` loads; constant-current `Vg` contours; `100 kΩ` DC load line with `1.2 W` limit; `gm`, `rp`, `μ` vs. `Ip` | Use the load-line panel to find the Q-point; read `gm/rp/μ` from the bottom-right panel at that current. Changing load resistance changes output swing and gain. |
+| [Transfer curves](../figures/tube-transfer-curves-plot.svg) | `Ip` vs. `Vg` for `ECC83`, `ECC82`, `ECC81`, `ECC88`, `300B`, and `EL34` screen sweep | Vertical axis current, horizontal axis grid voltage. The horizontal spacing/shape shows cutoff and grid-current onset; `EL34` screen sweep shows how `Vg2` shifts the family. |
+| [Triode comparison](../figures/triode-comparison-plot.svg) | Four panels: plate-vs-grid, constant-current contours, `gm` vs. `Ip` with datasheet dots, and positive grid current | Compare slopes: higher `gm` means a steeper transfer curve; the positive-grid panel shows grid current turning on above `0 V`. |
+| [Pentode comparison](../figures/pentode-screen-and-parameters-plot.svg) | `EL34/EL84` plate and screen current vs. `Vg1`, `EL34` screen-voltage sweep, triode-strapped curves for all five power tubes, and `gm` vs. `Ip` | Read plate vs. screen current split, see how `G2` shifts plate current, and compare pentode vs. triode-strapped slopes. |
+| [Harmonic analysis](../figures/tube-harmonics-plot.svg) | Four `.FOUR` panels: `H2/H3` bars across 12 tubes, `ECC83` harmonics vs. drive, `EL34` pentode vs. triode distortion across load, and single-ended/push-pull comparison | Read bar height as % of fundamental; watch `H2` grow as drive enters positive grid; read the `H2` null and distortion tradeoff across load. |
+
+**How to read any chart in this article:** pick a grid-voltage curve, pick a
+plate voltage on the x-axis, and read plate current on the y-axis. Then lay a
+straight load line across the family to see where your resistor or transformer
+will park the tube. Check the dissipation hyperbola and the grid-current region
+before calling the operating point safe.
 
 ## ECC83 (12AX7) Detailed Characteristics
 

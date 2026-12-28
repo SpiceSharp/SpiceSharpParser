@@ -10,6 +10,47 @@ So why does a Tube Screamer sound smooth, vocal, and bluesy while a RAT sounds g
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A clipping pedal changes the shape of the guitar waveform.** Diodes
+   conduct strongly once their forward voltage is exceeded, so they limit the
+   signal peaks and create distortion harmonics.
+2. **Soft clipping rounds the wave gradually; hard clipping flattens it.** A
+   diode in an op-amp feedback loop makes a rounded knee (overdrive); diodes
+   from the signal node to ground after high gain make a flat-topped wave
+   (distortion/fuzz).
+3. **Diode material sets the clipping threshold.** Germanium turns on around
+   `0.3 V`, silicon around `0.6–0.7 V`, and LEDs around `1.6–2.2 V`; lower
+   thresholds clip earlier and often sound more compressed.
+4. **Symmetry decides the harmonic flavor.** One diode or unmatched diode pairs
+   clip one half more than the other, producing even `H2`; matched back-to-back
+   diodes clip both halves equally and emphasize odd `H3/H5`.
+5. **A Tube Screamer's famous `720 Hz` mid-hump comes from its filters, not
+   magic diodes.** Its input/output buffers and RC networks cut bass before
+   clipping and shape the midrange, keeping distortion tight instead of muddy.
+6. **EQ before versus after clipping changes the result.** Bass cut before the
+   diodes prevents low strings from overwhelming the clipper; post-clipping tone
+   and level controls only filter the harmonics already created.
+
+### What This Lab Is NOT
+
+- **Not a digital vs. analog issue.** Diode clipping is analog; "digital
+  distortion" is a different problem (sampling/aliasing or bit-depth).
+- **Not "all diodes sound the same except for volume."** Threshold, forward
+  resistance, capacitance, and symmetry change both the knee and harmonic
+  spectrum.
+- **Not "more gain always means better distortion."** Too much gain before the
+  clipper compresses dynamics and turns the pedal into a buzzy fuzz; the input
+  filter and gain range matter.
+- **Not a complete tube amp.** A pedal can shape distortion and EQ, but it
+  cannot reproduce the interaction of a tube power stage, output transformer,
+  speaker impedance, and cabinet.
+- **Not "symmetric clipping is always better."** Symmetric clipping gives odd
+  harmonics; asymmetric clipping gives even harmonics and different touch
+  response. Both are useful tools.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Forget schematics for two minutes and sit down with an electric guitar and a garden hose! Every overdrive and distortion pedal on earth is built from **just three kitchen-table ideas**:
@@ -52,6 +93,23 @@ Every single pedal term, Greek symbol, and SPICE diode keyword decoded into plai
 | **`IS`, `N`, `RS` (`.MODEL`)** | The 3 SPICE parameters describing a real diode: **`IS`** sets turn-on voltage, **`N`** sets how sharp vs. spongy the knee bends, **`RS`** is tiny internal resistance! | Spring stiffness (`IS`), hinge smoothness (`N`), and pipe width (`RS`) of our trapdoor! |
 | **`SIN(0 0.2 1k)`** | SPICE sine-wave generator: centered at **`0 V`** DC, peaking at **`±0.2 V`**, wiggling **`1,000` times per second (`1 kHz`)**! | A steady guitar string plucked at `1 kHz` with `200 mV` output. |
 | **`.TRAN` & `.FOUR`** | **`.TRAN`** runs a slow-motion time movie of the clipped wave; **`.FOUR 1k`** slices that wave into its exact harmonic recipe (`H1, H2, H3, H5...` & `THD%`)! | `.TRAN` = oscilloscope screen; `.FOUR` = nutritional label listing exact grams of `H2, H3, H5`! |
+
+---
+
+## Visual Summary: How to Read the Pedal Clipping Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Soft vs. hard clipping diagram](../figures/guitar-pedals-clipping-diagram.svg) | Op-amp feedback diode clipper versus shunt diode clipper, with waveforms | Feedback-loop clipping rounds the tips (soft knee); shunt clipping after high gain chops the tops flat (hard knee). Compare where the diodes sit relative to the signal path. |
+| [Diode curves and harmonics plot](../figures/guitar-pedals-diodes-plot.svg) | Left: diode `I–V` curves for germanium, silicon, and LED. Right: asymmetric harmonic spectrum | Left: read forward voltage horizontally and current vertically — each material has a different turn-on knee. Right: bar height shows even vs. odd harmonic percentages; asymmetric clippers feed `H2`, matched pairs favor `H3/H5`. |
+
+**How to read the diode `I–V` curves:** the diode is nearly an open circuit
+below its threshold, then conducts steeply above it. A lower knee clips smaller
+signals and often sounds more compressed; a higher knee leaves more headroom.
+**How to read the harmonic bars:** `H2` (octave) and `H3` (octave + fifth) are
+the first clues to whether the clipper is asymmetric or symmetric. The input
+capacitor and tone network then filter those harmonics, so the final sound is a
+combination of the diode curve and the surrounding RC filters.
 
 ---
 

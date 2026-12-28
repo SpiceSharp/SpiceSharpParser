@@ -26,6 +26,48 @@ Power Transformer iron work under the hood!**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **The 19 labs are not 19 random circuits — they are the pieces of one real
+   tube amplifier.** Each lab isolates one block (bias, coupling, transformer,
+   overdrive, feedback, supply, phase splitter, etc.) so you can see exactly
+   what it does.
+2. **Start with the signal path.** Pickup → first gain stage → volume/bright
+   → more gain/tone → phase splitter → push-pull power tubes → output
+   transformer → speaker. The early labs build the voltage; the later labs build
+   the current and speaker drive.
+3. **Every lab follows the same pattern:** a plain-English story, a decoder,
+   curves/plots, a freeze-frame with real numbers, "what if I change a part"
+   scenarios, a runnable SPICE netlist, a C# quickstart, and a sanity check.
+4. **You do not need to do them in exact order.** Start with Labs 1–3 for bias,
+   push-pull, and transformer basics; jump to any lab that answers your current
+   question, then return to the foundations.
+5. **The later labs explain how SPICE simulates audio:** blocking distortion
+   needs memory, oversampling prevents aliasing, Newton/Koren solves nonlinear
+   tubes, Schur complements shrink matrices, and fixed-step integration makes
+   live audio possible.
+6. **Use the lab as a map, not a checklist.** If a real amp symptom confuses
+   you, find the lab about that block, run its workbench, and connect the plot
+   back to the full signal chain.
+
+### What This Lab Hub Is NOT
+
+- **Not a collection of unrelated effects.** The labs share the same tube
+  models, load-line thinking, and real-audio goal; each one adds one missing
+  piece.
+- **Not a hardware construction course.** Everything here is simulated in
+  SpiceSharpParser; real `300–450 V` tube hardware needs trained supervision and
+  strict safety procedures.
+- **Not "advanced labs are optional fluff."** Blocking, aliasing, and real-time
+  stepping are exactly the things that make a simulated tube amp sound real
+  instead of like a static curve.
+- **Not a requirement to finish all 19 before building anything.** Pick the
+  block you need; the hub tells you which lab covers it.
+- **Not a promise of one perfect amp.** Every design is a tradeoff between
+  gain, power, distortion, weight, heat, and cost.
+
+---
+
 ## Start Here: The Kitchen-Table Story (How All 19 Labs Fit Inside ONE Real Amp!)
 
 Seeing **"19 Labs"** all at once can feel like walking into a giant workshop
@@ -135,6 +177,25 @@ Keep this master translator open whenever a short code pops up below:
 | **Lab 17: `43%` Ultra-Linear & `SRPP` OTL** | *"How does a `43%` tap give pentode W + triode damping, and how does `SRPP` drive headphones?"* | [Read Lab 17 Guide](tube-ultralinear-srpp-junior-guide.md) | [Open Lab 17 →](../interactive/tube-ultralinear-srpp-lab.html) |
 | **Lab 18: Cold-Clippers & Pre-EQ (`SLO`/`Dumble`)** | *"Why does a `39 kΩ` cathode tighten metal gain, and how does a `22–180 pF` Miller snubber melt fizz?"* | [Read Lab 18 Guide](tube-cold-clipper-pre-eq-junior-guide.md) | [Open Lab 18 →](../interactive/tube-cold-clipper-pre-eq-lab.html) |
 | **Lab 19: Output & Power Transformers** | *"Why do real OPTs limit bass/treble and need air gaps — and why does a `30 W` amp need a `~195 VA` PT?"* | [Read Lab 19 Guide](tube-output-power-transformer-junior-guide.md) | [Open Lab 19 →](../interactive/tube-output-power-transformer-lab.html) |
+
+---
+
+## Visual Summary: How to Read the 19-Lab Map
+
+| Figure / map | What it shows | How to use it |
+| --- | --- | --- |
+| [Tube-amp master map](../figures/tube-amp-master-map-diagram.svg) | The complete signal chain and power flow of a real tube amp, with the 19 lab topics placed where they belong | Start at the left (pickup/input), follow the audio chain to the speaker, then follow the power-supply rails. Use the labels to jump to the matching lab guide. |
+| **Labs 1–5: signal foundations** | Self-bias, push-pull, output transformer, guitar overdrive/tone, coupling bandwidth | Start here for "how does a tube stage work?" and "why does the speaker need a transformer?" |
+| **Labs 6–10: support and safety** | Global NFB/damping, phase splitters, power-supply sag, volume/bright cap, safe operating area | Read these once the basic gain stage makes sense; they explain how a full amp stays stable, quiet, and un-melted. |
+| **Labs 11–12: audio and real-time** | Vinyl RIAA phono EQ and real-time fixed-step `.TRAN` | Lab 11 shows a complete frequency-shaped audio circuit; Lab 12 explains how a live simulation keeps up with `48 kHz` audio. |
+| **Labs 13–16: solver internals** | Newton/Koren tube solving, blocking distortion memory, oversampling/aliasing, Schur-complement matrix reduction | Read these when you want to know *why* the simulator is fast and why naive models sound wrong. |
+| **Labs 17–19: power and voicing** | Ultra-Linear/SRPP, cold-clipper/pre-EQ, real output/power transformers | The final whole-amp design labs: tone recipes, transformer parasitics, power-transformer sizing, and safe high-voltage weight/cost tradeoffs. |
+
+**How to read a lab's plot figure:** each lab's `-plot.svg` puts the measured
+output on the vertical axis and time or frequency on the horizontal axis. Compare
+the colored curve with the dashed reference curve; the gap is the effect the lab
+is teaching. The companion `-diagram.svg` shows where the components sit in the
+circuit so you can connect the waveform back to a physical part.
 
 ---
 

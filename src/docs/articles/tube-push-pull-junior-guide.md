@@ -18,6 +18,48 @@ even-harmonic cancellation in plain English.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Push-pull means two output tubes work as a team, 180° out of phase.** When
+   Tube A's grid goes positive and its plate current rises, Tube B's grid goes
+   negative and its current falls.
+2. **The output transformer combines the two currents.** Its primary has a
+   center tap fed by `B+`; the two tube plates connect to opposite ends. The
+   AC magnetic fields add in the secondary while the equal DC bias currents
+   cancel in the core.
+3. **This cancellation removes even harmonics.** If both halves clip or curve
+   identically, the mirrored distortion subtracts at the output: `H2` and `H4`
+   drop toward zero, while odd harmonics remain. That is why a balanced
+   push-pull stage sounds cleaner and delivers more power than a single-ended
+   stage of the same tubes.
+4. **Biasing decides how smooth the handoff is.** Class A keeps both tubes
+   conducting all the time; Class AB1 biases them slightly into conduction so
+   they overlap around the crossing; cold Class B lets each tube shut off and
+   can create a crossover notch.
+5. **The phase splitter and output transformer must be balanced.** Unequal
+   drive, mismatched tubes, or unequal plate loads leave some even harmonics
+   and DC flux behind, reducing the cancellation benefit.
+6. **Push-pull does not double voltage gain by magic.** It increases available
+   output power and lowers even-order distortion; it still needs correct load
+   impedance, bias, and feedback design.
+
+### What This Lab Is NOT
+
+- **Not just two tubes wired in parallel.** Parallel tubes move in the same
+  direction; push-pull tubes move in opposite directions so their even
+  harmonics and DC flux cancel.
+- **Not automatically "zero distortion."** Odd harmonics (`H3`, `H5`) do not
+  cancel, and imperfect balance or bias leaves residual even harmonics.
+- **Not only a guitar-rock trick.** Push-pull is used in HiFi tube amps, PA
+  amps, and transformer-coupled transistor stages too.
+- **Not "Class B is always bad."** Class B is efficient; with ideal bias it
+  works, but real tubes have a turn-on region that causes crossover distortion
+  unless biased into Class AB.
+- **Not a replacement for a phase splitter.** The two grids need opposite-phase
+  signals; a single input cannot drive both grids directly without one.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we look at a single tube curve or equation, picture **two people using an old-fashioned two-man crosscut saw** to cut through a thick oak log.
@@ -66,6 +108,23 @@ Keep this quick reference handy — zero jargon assumed:
 | **`KG1`** | A SPICE tube parameter that sets how much current a specific tube draws (real glass tubes vary slightly from the factory!). | One teammate being 20% stronger or weaker than the other. |
 | **Matched Pair** | Two power tubes tested at the factory to draw nearly identical currents so `H2` and hum cancel cleanly. | Two teammates of the same height and strength on a seesaw. |
 | **Efficiency (%)** | How much wall-outlet power turns into real speaker music vs. wasted room heat (`25%` = space heater; `60%` = cool & loud!). | Miles per gallon for your amplifier. |
+
+---
+
+## Visual Summary: How to Read the Push-Pull Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Push-pull schematic](../figures/tube-lab-push-pull-diagram.svg) | Two `EL34` tubes driven out of phase into a center-tapped output transformer | Follow each tube's plate current into opposite ends of the primary. The center tap receives `B+`; the secondary sends the combined AC difference to the speaker. |
+| [Class and harmonic plot](../figures/tube-lab-push-pull-plot.svg) | Left: smooth Class AB1 versus cold Class B crossover notch. Right: single-tube versus matched push-pull `H2/H4` bars | Left: look for a flat/dead spot around the zero crossing in Class B. Right: matched push-pull bars shrink even harmonics toward zero; odd harmonics are what remain. |
+| [Waveform proof diagram](../figures/tube-lab-push-pull-waveforms-diagram.svg) | Three aligned panels: Tube A, Tube B, and their difference at the transformer | Tube A and Tube B are mirror images. The transformer subtracts them; the shared even-harmonic bump cancels, leaving the odd-harmonic residual. |
+
+**How to read the harmonic bars:** the vertical axis is distortion percentage
+relative to the fundamental. In single-ended operation, the tube's asymmetric
+curve produces clear `H2`; in a balanced push-pull pair, the two `H2`
+components are opposite in phase and cancel. If the pair is unbalanced, a
+small `H2` bar comes back — that makes `H2` a useful balance check in SPICE and
+on a real amp.
 
 ---
 

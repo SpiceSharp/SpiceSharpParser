@@ -78,6 +78,11 @@ in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior
 [Guitar Pedals & Diode Clipping Lab](articles/guitar-pedals-clipping-junior-guide.md),
 [Audio Cables, Ground Loops & Balanced XLR Lab](articles/audio-grounding-balanced-hum-junior-guide.md),
 [Decibels (`dB`), `dBu/dBV/dBFS` & Gain Staging Lab](articles/decibels-gain-staging-junior-guide.md),
+[Audio Specs Decoder](articles/audio-specs-decoder-junior-guide.md),
+[Audio Amplifier Classes & Topologies](articles/audio-amplifier-classes-junior-guide.md),
+[Analog Audio Signal Chain, Levels & Impedance](articles/analog-audio-signal-chain-levels-junior-guide.md),
+[Analog Audio Filters, EQ & Tone Controls](articles/audio-filters-eq-tone-controls-junior-guide.md),
+[Audio Noise, Hiss, Hum & Distortion](articles/audio-noise-distortion-troubleshooter-junior-guide.md),
 [Speaker Plots, Impedance `Z(f)` & Crossovers Lab](articles/speaker-impedance-plots-junior-guide.md),
 and [Speaker & Headphone Response Plots Lab](articles/speaker-headphone-response-junior-guide.md),
 [take the Power Tubes Junior Guide & Lab](articles/power-tubes-junior-guide.md)

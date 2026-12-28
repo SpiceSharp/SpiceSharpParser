@@ -19,6 +19,44 @@ vacuum seal, and takes your expensive output transformer down with it!
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A tube converts electrical energy into heat.** Plate dissipation is
+   `P = Vp × Ip`; for an `EL34` idling at `250 V` and `100 mA`, that is
+   `25 W` of heat — right at its maximum rating.
+2. **The safe operating area (`SOA`) is a curve, not a single number.** At
+   higher voltage the tube can tolerate less current, and at lower voltage it
+   can tolerate more, so the limit is the hyperbola `P_max = Vp × Ip`.
+3. **Design for margin, not the edge.** Biasing at `70%` of maximum plate
+   dissipation leaves room for high signal peaks, high mains voltage, and
+   tolerance variations; `100%` idle leaves no headroom and shortens tube life.
+4. **The screen grid (`G2`) also gets hot.** Screen current times screen
+   voltage is screen dissipation; a screen-stopper resistor limits current
+   spikes and protects the delicate grid mesh.
+5. **Red plating is a warning sign.** If the plate glows orange/red, it is
+   dissipating too much power or losing cooling; turn off and fix the bias/load
+   before the tube is damaged.
+6. **Measure to verify.** A `1 Ω` resistor in the cathode lets you read idle
+   current directly (`V = I × 1 Ω`); multiply by plate-to-cathode voltage and
+   check both the idle point and the worst-case signal swing.
+
+### What This Lab Is NOT
+
+- **Not "voltage alone" or "current alone."** Heat comes from the product
+  `V × I`; high-voltage/low-current and low-voltage/high-current can both be
+  safe or unsafe depending on the product.
+- **Not "output watts = tube heat."** A `10 W` output amp may dissipate much
+  more than `10 W` as heat; efficiency is often only `20–40%` in Class A.
+- **Not only a plate problem.** Screen-grid dissipation can destroy a pentode
+  even when the plate looks safe.
+- **Not "higher bias always sounds better."** Hotter idle can increase gain
+  slightly or reduce crossover distortion, but it also eats headroom and tube
+  life.
+- **Not "the model's limits prove your hardware is safe."** Temperature,
+  ventilation, tube variation, and fault conditions still matter in real amps.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we look at any curves or spreadsheets, let's talk about the **single scariest mistake** beginners make when moving from a computer simulator to a real glass vacuum tube!
@@ -60,6 +98,23 @@ Every letter, pin name, and safety term in Lab 10 explained in plain everyday wo
 | **`70%` Class AB Rule** | Setting push-pull idle heat to `0.70 × P_max` (`17.5 W` on a `25 W` `EL34`) — warm enough to avoid crossover buzz, cool enough for loud chords! | Cruising at `70%` throttle so you have `30%` headroom to climb hills without overheating. |
 | **`1 Ω` Cathode Probe** | A tiny `1.0 Ω` resistor wired between cathode and ground so **`1 mV = 1 mA`** safely near `0 V`! | Measuring river flow from a safe wooden bridge instead of swimming in the rapids (`450 V`!). |
 | **`-I(VP)`** | SPICE's plate current with a **minus sign** in front! SPICE counts current *leaving* a battery's `+` terminal as negative, so `-(-0.0486 A) = +0.0486 A`. | Counting money leaving your wallet as `-$50`, then flipping the sign to say "I spent `+$50`"! |
+
+---
+
+## Visual Summary: How to Read the SOA Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [SOA schematic](../figures/tube-lab-soa-dissipation-diagram.svg) | `EL34` showing plate dissipation `Pa`, screen dissipation `Pg2`, protective `1 kΩ` screen stopper, and `1 Ω` cathode current probe | Trace where the heat is created: plate current path, screen current path, and cathode probe. The `1 Ω` resistor lets you measure total cathode current without a current meter in the high-voltage path. |
+| [Danger-zone plot](../figures/tube-lab-soa-dissipation-plot.svg) | Left: `EL34` plate curves with the red danger zone above `25 W` and the `70%` safe dashed curve. Right: maximum plate dissipation ratings across six tubes | Left: pick a bias point `(Vp, Ip)`; if it lies above the red `25 W` hyperbola, the plate overheats. Stay under the dashed `70%` curve for margin. Right: compare ratings — a `300B` handles far more heat than an `ECC83`. |
+| [Thermal diagram](../figures/tube-lab-soa-thermal-diagram.svg) | `EL34` voltage/current map with the `25 W` hyperbolic wall, a safe Class AB1 region, and an over-biased danger point | Follow the hyperbola: points on it all have `P = 25 W`. Moving up/right crosses into the red zone. The over-biased point sits too high at idle; the safe Class AB1 point sits comfortably inside the wall. |
+
+**How to read any dissipation plot:** multiply the x-axis voltage by the y-axis
+current at any point. If the product exceeds the tube's rated watts, that point
+is outside the safe area. The curved boundary is not arbitrary: `Ip = P_max /
+Vp` is a hyperbola that falls steeply as voltage rises. Check not just the idle
+point, but the load line's farthest excursion — the peak signal point can enter
+the danger zone even when idle looks safe.
 
 ---
 

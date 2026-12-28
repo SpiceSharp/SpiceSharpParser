@@ -21,6 +21,47 @@ Response** plots actually tell you?
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A speaker is measured in a room/anechoic chamber, while a headphone is
+   measured at your eardrum.** A flat on-axis speaker sounds natural; a
+   headphone that measures flat at the eardrum sounds bright because your ear's
+   pinna naturally boosts around `3 kHz`.
+2. **Headphone target curves add that ear gain back.** Harman-style targets
+   include a `+10` to `+14 dB` region around `3 kHz` plus bass shelf preferences;
+   a "flat" headphone plot is not the same as a "neutral" speaker plot.
+3. **Sensitivity and impedance determine how hard a headphone is to drive.**
+   `dB/mW` measures power efficiency; `dB/V` measures voltage sensitivity; low-
+   impedance multi-driver IEMs can draw lots of current, while high-impedance
+   dynamics need voltage swing.
+4. **Amplifier output impedance forms a divider with headphone impedance.** The
+   `1/8th rule` says `Z_out ≤ Z_headphone / 8` so the frequency response does not
+   skew as the headphone's impedance changes with frequency.
+5. **Speakers are directional and room-dependent.** On-axis response, `60°`
+   off-axis response, baffle step, and room modes all change what you hear; a
+   spinorama-style set of curves describes directivity and room interaction.
+6. **Time-domain ringing matters too.** High-`Q` cone/driver breakup can ring
+   after a step or impulse; a frequency-response peak and a CSD/step tail are
+   two views of the same resonance.
+
+### What This Guide Is NOT
+
+- **Not "flat headphone response = flat speaker response."** The ear canal and
+  pinna are part of the headphone measurement; targets include ear gain.
+- **Not "lower impedance always means easier to drive."** Low impedance can
+  demand more current; sensitivity (`dB/mW` vs. `dB/V`) and amp current
+  capability matter.
+- **Not "amp power is all that matters."** Output impedance, noise floor, gain
+  range, and channel matching can matter more, especially with sensitive IEMs.
+- **Not "a target curve is universal truth."** Preference varies with age,
+  listening level, fit, and individual ear shape; targets are useful baselines,
+  not laws.
+- **Not "room EQ fixes everything."** Equalization can tame peaks, but deep
+  cancellation nulls and early reflections cannot be repaired with simple
+  magnitude EQ.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Imagine sitting at your kitchen table with three everyday audio gadgets lined up in front of you: a **bookshelf speaker**, a pair of **over-ear studio headphones**, and a pair of **tiny in-ear earbuds (IEMs)**. All three play the exact same song — yet their measurement charts look like they came from three different planets! Here is the whole mystery explained in four plain stories:
@@ -65,6 +106,25 @@ Every single technical term and symbol in this guide decoded into plain everyday
 | **`Q` (Quality Factor)** | How sharp and "ringy" a resonance is! **`Q = 0.7`** = tight, crisp, zero ring (wooden table). **`Q = 6.0`** = huge `+15 dB` spike + long metallic ring (frying pan!). | Shock absorbers on a car: good shocks (`Q = 0.7`) settle in one bounce; dead shocks (`Q = 6`) bounce six times! |
 | **`THD` & `Fletcher-Munson`** | **`THD`** = Total Harmonic Distortion (extra unwanted overtones added by a speaker). **Fletcher-Munson** = our ears are super sensitive at `1–4 kHz` and much less sensitive at deep `35 Hz` bass! | A tiny stain on a white shirt (`2 kHz`) screams at you, while a big smudge on dark jeans (`35 Hz`) barely shows. |
 | **`PULSE(...)`** | A SPICE voltage source that snaps instantly from `0 V` to `1 V` like flipping a light switch — used to test Step Response! | Tapping a speaker with a battery wire for 5 milliseconds to watch how cleanly it jumps and settles. |
+
+---
+
+## Visual Summary: How to Read the Headphone & Speaker Response Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Ear target diagram](../figures/speaker-headphone-ear-target-diagram.svg) | Why speakers measure flat on-axis while over-ear headphones/IEMs need `+10–14 dB` pinna gain around `3 kHz` | Compare the speaker path through the room/ear with the headphone path directly into the ear canal; the target compensates for the ear's natural resonance. |
+| [Headphone target and impedance plot](../figures/headphone-target-and-zout-plot.svg) | Left: Harman target vs. raw flat response and open-back roll-off. Right: frequency-response skew from `30 Ω` amp output impedance across planar, `300 Ω` dynamic, and `16 Ω` multi-BA headphones | Left: read dB vertically and log frequency horizontally — a flat line is not the target; compare how it misses the `3 kHz` ear-gain region and bass shelf. Right: the higher the amp `Z_out` relative to headphone impedance, the larger the frequency-response tilt. |
+| [Room and ringing plot](../figures/speaker-room-spinorama-csd-plot.svg) | Left: anechoic on-axis, `60°` off-axis, and living-room bass modes. Right: well-damped vs. high-`Q` cone-breakup ringing step response | Left: read directivity by comparing on-axis vs. off-axis curves; room modes appear as narrow bass peaks/dips. Right: read time horizontally — a high-`Q` resonance keeps ringing after the step. |
+
+**How to read the headphone impedance-skew plot:** the amp and headphone form a
+voltage divider at every frequency. If `Z_out` is `30 Ω` and the headphone is
+`16 Ω`, a large fraction of the drive voltage is lost and the response follows
+the headphone's impedance curve; with a `300 Ω` headphone the same amp has much
+less effect. **How to read the room plot:** the on-axis curve is only one
+slice; off-axis curves tell you how much reflected sound changes the timbre,
+and the bass modes show why two rooms can sound very different with the same
+speaker.
 
 ---
 

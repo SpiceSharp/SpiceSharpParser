@@ -17,6 +17,48 @@ harsh, metallic "digital fizz" in naive amp simulators!
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Digital sampling can represent frequencies only up to half the sample
+   rate.** That limit is the Nyquist frequency: `24 kHz` for a `48 kHz` audio
+   stream.
+2. **Tube clipping creates harmonics above the original note.** A `3.5 kHz`
+   note clipped hard produces `H2 = 7 kHz`, `H3 = 10.5 kHz`, `H7 = 24.5 kHz`,
+   and beyond — some land above Nyquist.
+3. **Frequencies above Nyquist fold back into the audible band as aliases.**
+   An `8 kHz` component sampled at `48 kHz` is fine, but an `28 kHz` component
+   folds to `48 − 28 = 20 kHz`; higher products create non-harmonic "digital
+   fizz."
+4. **Oversampling moves Nyquist higher during the nonlinear calculation.** At
+   `2×` (`96 kHz`) Nyquist is `48 kHz`; at `4×` (`192 kHz`) it is `96 kHz`.
+   The tube clipping is computed at the higher rate, then an anti-alias filter
+   removes everything above the audio band before downsampling.
+5. **More oversampling means fewer audible aliases but more CPU.** `4×`
+   suppresses most folded fizz, `2×` is a good compromise, and both are much
+   better than naive `1×` at `48 kHz` for high-gain tube models.
+6. **Aliasing is a sampling artifact, not "tube sound."** A real analog tube
+   produces harmonics continuously; a digital model at too low a rate can fold
+   them back into frequencies the original circuit never made.
+
+### What This Lab Is NOT
+
+- **Not quantization noise.** Quantization is the low-level "stair-step"
+  error from finite bit depth; aliasing is frequency folding from too-low
+  sample rate around nonlinearities.
+- **Not "digital audio is inherently harsh."** With proper oversampling and
+  anti-alias filtering, the same digital model can match the analog harmonic
+  structure closely.
+- **Not "higher sample rate always fixes it by itself."** You must oversample
+  *around the nonlinearity* and filter before downsampling; simply recording at
+  a high rate without filtering still leaves high-frequency products.
+- **Not free.** Oversampling multiplies solver work; the lab shows why `2×/4×`
+  is a CPU-versus-fizz tradeoff.
+- **Not a substitute for a good model.** Aliasing reduction cleans up sampling
+  artifacts, but the underlying tube curve, bias, and speaker filter still
+  determine the tone.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Pull up a chair and forget every intimidating word like "Nyquist," "aliasing,"
@@ -88,6 +130,23 @@ here — nothing is secret!
 | **`1×`, `2×`, `4×`** | Speed multipliers relative to standard `48 kHz` studio audio (`1× = 48 kHz`, `2× = 96 kHz`, `4× = 192 kHz`). | Playing a race car track at 1×, 2×, or 4× camera shutter speed. |
 | **`.TRAN` / `.FOUR`** | SPICE commands: `.TRAN` runs a time movie of voltages; `.FOUR` breaks that movie into harmonic loudness bars (`H1, H2, H3...`). | `.TRAN` = oscilloscope screen; `.FOUR` = spectrum analyzer bar graph. |
 | **`METHOD=FIXEDTRAP`** | Tells SPICE to step at one rigid, metronome-steady `dt` (matching a real soundcard clock) using the Trapezoidal rule. | Marching to a strict drumbeat instead of taking random stride lengths. |
+
+---
+
+## Visual Summary: How to Read the Aliasing & Oversampling Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Aliasing signal-flow diagram](../figures/tube-lab-aliasing-oversampling-diagram.svg) | `48 kHz` clipping with foldback compared with `4×` `192 kHz` oversampled clipping plus anti-alias filter | Follow the signal through the nonlinear clipper: at `48 kHz`, high harmonics reflect below Nyquist; at `4×`, the harmonics stay above the audio band until the filter removes them. |
+| [Spectrum and suppression plot](../figures/tube-lab-aliasing-oversampling-plot.svg) | Left: true teal tube harmonics vs. folded orange alias spikes for a clipped `3.5 kHz` note at `48 kHz`. Right: audible fizz suppression with `2×` and `4×` oversampling | Left: read frequency horizontally and level vertically; true harmonics sit at `n × 3.5 kHz`, while aliases appear at mirrored frequencies (`fs − n·f0`). Right: bar height shows how many dB of audible fizz are removed; `>45 dB` means aliases are far below the musical harmonics. |
+
+**How to read the left spectrum:** ideal harmonics are evenly spaced multiples
+of the note (`3.5, 7, 10.5, 14 kHz...`). When a harmonic crosses Nyquist
+(`24 kHz`), it folds back to `48 kHz − frequency` and lands somewhere between
+the true harmonics. In the plot, the teal peaks are the real tube products and
+the orange peaks are folded aliases. **How to read the right panel:** compare
+the orange `1×` alias level against the higher-rate bars; the bigger the dB
+drop, the cleaner the high-gain tone.
 
 ---
 

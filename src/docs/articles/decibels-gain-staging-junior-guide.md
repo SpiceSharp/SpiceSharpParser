@@ -10,6 +10,45 @@ In reality, **decibels are the best shortcut in audio!** Your ears hear loudness
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A decibel is a ratio, not a unit of loudness by itself.** `+6 dB` is about
+   `2×` voltage, `+20 dB` is `10×` voltage, and `+3 dB` is `2×` power; `−6 dB`
+   is half voltage.
+2. **The suffix tells you the reference.** `dBV` references `1 V RMS`, `dBu`
+   references `0.775 V RMS`, `dBFS` references digital full scale, and `dB SPL`
+   references sound pressure at the ear. You cannot add them without converting
+   to a common reference.
+3. **Gain staging means setting every stage's level deliberately.** Make the
+   signal hot enough to stay well above the noise floor, but leave enough
+   headroom that peaks do not clip the next stage.
+4. **Cascaded gains add in dB.** A `20 dB` preamp followed by a `26 dB` power
+   amp gives `46 dB` total voltage gain; each stage's noise and clipping limit
+   adds separately.
+5. **Signal-to-noise ratio (`SNR`) is signal level minus noise level in dB.**
+   Headroom is the distance from your nominal level to the maximum clean level;
+   both matter for quiet recordings and clean playback.
+6. **Meters and references make levels predictable.** Use a known test tone,
+   check each stage's nominal and peak level, and remember that a `0 dBFS`
+   digital peak is not the same as `0 dB SPL` in the room.
+
+### What This Lab Is NOT
+
+- **Not a linear scale.** Doubling loudness/voltage does not double the number;
+  decibels are logarithmic, so `+6 dB` is `2×` voltage and `+20 dB` is `10×`.
+- **Not "louder is always better."** Raising gain also raises noise and pushes
+  stages closer to clipping; a louder mix can have less usable headroom.
+- **Not "dBV, dBu, dBFS, and dB SPL are interchangeable."** Each has a
+  different reference; `0 dBFS` can be any acoustic level depending on the
+  playback chain.
+- **Not only a final-volume problem.** Clipping or hiss can originate in the
+  first stage, a pedal, the converter, or the power amp; gain staging checks
+  every link.
+- **Not "more headroom means lower quality."** Headroom is a safety margin;
+  the goal is the best SNR with peaks still comfortably below clipping.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Forget `log₁₀` and weird letters like `dBu` and `dBFS` for two minutes! Pull up a chair and picture **three simple everyday things**: a **step ladder**, a **camera in a dim room**, and a **noisy cafeteria**.
@@ -53,6 +92,22 @@ Every single decibel abbreviation, meter label, and gain-staging term decoded in
 | **Hidden Middle-Stage Clipping** | Cranking Stage 1 too loud so it distorts internally, then turning Stage 2 way down — the final meter looks green/safe while the sound is already wrecked! | Burning toast black in the toaster and then wiping off the crumbs — it still tastes burnt! |
 | **`ADC` / `DAC` / `DAW`** | **`ADC`** = converts analog Volts into digital bits. **`DAC`** = converts bits back into analog Volts. **`DAW`** = your computer recording studio software! | `ADC` = scanner; `DAC` = printer; `DAW` = digital photo editor for audio! |
 | **`E_G1_S` (SPICE VCVS)** | A SPICE **Voltage-Controlled Voltage Source** acting as a pure noiseless gain multiplier (e.g., `×31.6228` = exact `+30.00 dB`!). | A clean magic volume multiplier knob inside SPICE so we can isolate gain-staging math purely! |
+
+---
+
+## Visual Summary: How to Read the Decibel & Gain-Staging Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Decibel ladder and gain-staging diagram](../figures/decibels-gain-staging-diagram.svg) | Voltage ladder from microvolts to line level and speaker level, with stage-by-stage gain blocks | Follow the signal from source to speaker: each block adds its dB gain; the ladder shows how a tiny pickup voltage becomes a few volts at the speaker terminals. |
+| [Reference curves and SNR window](../figures/decibels-snr-headroom-plot.svg) | `dBu/dBV/dBFS` reference relationships and a gain-staging SNR/headroom window | Read the vertical dB axis carefully — the same absolute voltage has different numbers on each reference scale. The window shows nominal signal above the noise floor and below the clipping ceiling. |
+
+**How to read the SNR/headroom window:** the bottom edge is the noise floor
+(`N`), the top edge is the maximum clean output (`clipping`), and your nominal
+signal sits somewhere between. **SNR** is the distance from nominal to the
+noise floor; **headroom** is the distance from nominal to clipping. Raising the
+whole signal moves it closer to clipping; lowering it moves it closer to noise.
+Good gain staging maximizes the distance between the two walls.
 
 ---
 

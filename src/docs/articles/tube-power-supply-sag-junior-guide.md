@@ -20,6 +20,45 @@ of the entire amp!**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A power supply turns wall AC into steady DC `B+` for the tubes.** A
+   rectifier conducts on alternating peaks, charging a reservoir capacitor;
+   the load drains that capacitor between peaks.
+2. **The reservoir does not stay perfectly full.** Because it recharges twice
+   per mains cycle, the raw `B+` has ripple at `100 Hz` (on `50 Hz` mains) or
+   `120 Hz` (on `60 Hz` mains), not `50/60 Hz`.
+3. **Ripple gets smaller as it moves toward the preamp.** A choke or resistor
+   plus another capacitor forms a low-pass filter; `B+1` (power stage) can
+   tolerate more ripple than `B+2/B+3` (sensitive preamp stages).
+4. **Sag is the slow drop in `B+` when the amp draws more current.** The
+   transformer winding resistance, rectifier voltage drop, and filter
+   resistance form an effective series resistance; a loud chord increases
+   current and pulls `B+` down.
+5. **Tube rectifiers sag more than silicon diodes.** A `5U4GB` or `5AR4` has a
+   larger forward voltage drop and dynamic resistance than a `1N4007`; that
+   creates the guitar amp's compressed, touch-sensitive "sag."
+6. **Power-supply design is a tradeoff.** Bigger capacitors reduce ripple but
+   increase inrush current and rectifier stress; a choke filters well but adds
+   weight and cost; transformer `VA` must cover all windings and surge currents.
+
+### What This Lab Is NOT
+
+- **Not an ideal battery.** Real `B+` has ripple, finite output impedance, and
+  a sag response that changes with signal level.
+- **Not "hum is always at 50 or 60 Hz."** Full-wave rectified ripple is at twice
+  the mains frequency (`100/120 Hz`); bad grounding can add `50/60 Hz` too.
+- **Not "one giant capacitor fixes everything."** Decoupling between stages
+  prevents high-current output stages from injecting ripple back into sensitive
+  preamp stages.
+- **Not "sag is only from a tube rectifier."** Winding resistance, filter
+  resistance, and load current all contribute; silicon rectifiers reduce but do
+  not eliminate sag.
+- **Not "all rails can share the same filtering."** Preamp stages often need
+  extra RC decoupling because they amplify tiny signals and hum easily.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we look at a single formula, pull up a chair at the kitchen table and picture **how an amplifier actually eats electricity**.
@@ -66,6 +105,22 @@ Never feel embarrassed if electronics letters look like alphabet soup! Keep this
 | **`Ripple`** | Tiny leftover **sawtooth wobble** riding on top of the DC `B+` voltage between rectifier gulps. | Small surface ripples left on top of a water bucket as the pump keeps refilling it. |
 | **`Motorboating`** | Slow `"putt-putt-putt"` thumping oscillation caused when preamp stages accidentally share a wobbly power rail. | A house whose shaky floor makes the upstairs lamp bounce every time someone walks downstairs. |
 | **`Choke`** | Heavy iron-core coil (inductor, `5–10 H`) used instead of `R_filt`. Blocks AC ripple strongly while barely resisting steady DC! | A heavy spinning flywheel: easy to push steadily in one direction (`DC`), super hard to wiggle back and forth (`120 Hz` hum). |
+
+---
+
+## Visual Summary: How to Read the Power-Supply Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Power-supply schematic](../figures/tube-lab-power-supply-diagram.svg) | Full-wave tube rectifier with sag resistance, reservoir `C1`, choke, and decoupled `B+1`, `B+2`, `B+3` rails | Follow the energy path from the AC transformer through the rectifier into `C1`; then follow the filter chain and notice where each stage taps off. Each tap should be cleaner than the one before it. |
+| [Ripple and sag plot](../figures/tube-lab-power-supply-plot.svg) | Left: `3.1 Vpp` `120 Hz` sawtooth at `B+1` reduced to `0.08 Vpp` at `B+2`. Right: `B+` droop during a loud guitar chord for silicon, `5AR4`, and `5U4GB` rectifiers | Left: read voltage vertically and time horizontally — the sawtooth repeats every `8.33 ms` (`120 Hz`). Right: the flat baseline is idle `B+`; when the chord hits, the trace dips and recovers. The tube rectifiers dip farther than silicon. |
+| [Comparison plot](../figures/tube-lab-power-supply-sag-comparison-plot.svg) | Left: transient `B+1` sag for silicon vs. `5AR4` vs. `5U4GB`. Right: `B+1` to `B+3` `120 Hz` hum rejection bars | Read the depth of the dip (sag) and how quickly it recovers; read the bars to see how many dB of ripple are removed at each rail. More filtering gives taller rejection. |
+
+**How to read the ripple waveform:** the x-axis is time; `120 Hz` means one
+ripple cycle every `1 / 120 = 8.33 ms`. The capacitor charges up quickly near
+each peak and discharges more slowly during the rest of the cycle. Adding an RC
+or LC filter smooths that sawtooth; the preamp stages see a much smaller
+ripple amplitude even though they share the same rectifier.
 
 ---
 

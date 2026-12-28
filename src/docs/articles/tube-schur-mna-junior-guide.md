@@ -27,6 +27,46 @@ live knob, switch, and Variac B+ rail updates**!
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **SPICE builds a matrix equation for every node in the circuit (`MNA`).**
+   At each Newton iteration, the solver needs the voltages that satisfy
+   Kirchhoff's laws everywhere.
+2. **Most of a tube amp is linear, but the tubes are nonlinear.** Resistors,
+   capacitors, inductors, and sources form a large linear block; only the tube
+   pins need Newton linearization each iteration.
+3. **The Schur complement eliminates the big linear block algebraically.** It
+   pre-factors the linear matrix once, then expresses all internal node
+   voltages as functions of the small set of tube-port voltages.
+4. **Each Newton step only solves the tiny nonlinear port system** (for example
+   a `2×2` system for one triode) and reconstructs whatever internal voltages
+   are needed. The answer is algebraically exact, not an approximation.
+5. **The payoff is speed for large amps.** A `30`-node amplifier can collapse
+   to a `2×2` tube puzzle, cutting repeated linear solves and enabling live
+   `48 kHz` audio CPU loads of only a few percent.
+6. **The tradeoff is setup and port count.** Factoring the linear block and
+   building the Schur complement takes work; if nearly every node is nonlinear,
+   the reduction is smaller. For small circuits the overhead may not be worth
+   it.
+
+### What This Lab Is NOT
+
+- **Not "deleting components."** All the linear components are still in the
+  math; their effect is compressed into an equivalent port matrix, not thrown
+  away.
+- **Not an approximation or a simplified tube model.** The Schur complement is
+  exact linear algebra; it changes the order of computation, not the equations
+  being solved.
+- **Not "`2×2` means the amp only has two nodes."** The amp still has dozens of
+  internal nodes; the solver just avoids solving them repeatedly during Newton
+  iterations.
+- **Not only for audio.** The same technique applies to any circuit with a
+  large linear network and a few nonlinear devices.
+- **Not always faster for tiny circuits.** If the overhead of factorization
+  dominates, a direct small-matrix solve can be simpler and just as fast.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Does the phrase **"Schur-Complement Discrete K-Method MNA Reduction"** sound
@@ -87,6 +127,23 @@ Every scary math letter in this guide has a completely plain, friendly job:
 | **`O(N³)` vs. `O(M³)`** | How fast matrix-solving work grows (cubed!). Shrinking `14` to `2` cuts work from `14³ = 2,744` down to `2³ = 8` (**`343×` less work!**). | Sorting `2` cards instead of `14` stacks of cards. |
 | **`stackalloc` / Zero GC** | Storing tiny `2×2` or `6×6` arrays directly on the CPU's scratchpad ("stack") instead of asking .NET for new memory — so the Garbage Collector never hiccups live audio! | Writing a phone number on a sticky note instead of filing a folder in a warehouse. |
 | **Variac (`SetGlobalRailScale`)** | Turning the wall voltage (`B+` rail) from `50%` (brownout sag) to `115%` — simply scales `v_dc` without erasing any capacitor charge! | Dimming the main house dimmer switch smoothly without unplugging the lamps. |
+
+---
+
+## Visual Summary: How to Read the Schur-Complement Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Schur matrix diagram](../figures/tube-lab-schur-mna-diagram.svg) | A `30`-node amplifier matrix split into a pre-factored linear block and a `2×2` nonlinear tube port | Follow the blocks: the large top-left block contains all linear nodes; the small bottom-right block contains the nonlinear tube port; the off-diagonal blocks are the coupling. The Schur complement folds the large block into an equivalent small port matrix. |
+| [Matrix size and CPU plot](../figures/tube-lab-schur-mna-plot.svg) | Left: full MNA matrix size `N` versus reduced nonlinear port count `M` across five amplifiers. Right: live `48 kHz` CPU load bars (`1.7%–12.4%`) | Left: compare the tall `N` bars with the tiny `M` bars — that is the solving work avoided each iteration. Right: lower CPU percentage means more headroom for real-time audio; the bars show all tested amps staying well below 100%. |
+
+**How to read the size comparison:** `N` is the number of full circuit
+unknowns; `M` is the number of nonlinear port unknowns after elimination. The
+gap between them is the linear work that gets precomputed once instead of
+re-solved every Newton iteration. **How to read the CPU plot:** read percentage
+vertically; `100%` would mean one core completely busy, so `1.7%–12.4%` leaves
+plenty of CPU for other audio tasks and shows why exact reduction makes live
+simulation practical.
 
 ---
 

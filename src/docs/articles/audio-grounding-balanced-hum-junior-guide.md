@@ -13,6 +13,47 @@ Hum and cable tone-loss frustrate almost every beginner, yet they are **not blac
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **Hum and buzz are usually wiring problems, not "bad tone."** A ground loop
+   happens when two pieces of gear connect to ground through two different
+   paths and a small mains-frequency voltage difference drives current through
+   the shield.
+2. **An unbalanced cable carries the signal on one wire referenced to ground.**
+   The shield blocks some electric noise, but any voltage difference between
+   the two ends' grounds appears directly in series with your audio.
+3. **A balanced XLR cable sends the signal on two wires with opposite phase.**
+   The receiver subtracts the two wires, so the wanted signal doubles while
+   noise picked up equally on both wires cancels — that is common-mode
+   rejection (`CMRR`).
+4. **Star grounding keeps noisy currents out of sensitive signal ground.**
+   Power-supply return currents, speaker returns, and preamp signal ground meet
+   at one planned reference point instead of sharing a daisy-chained wire.
+5. **Long guitar cables also act as low-pass filters.** The cable capacitance
+   (`~100 pF/m`) forms an RC low-pass with the pickup's source impedance,
+   rolling off treble; a buffer or lower-capacitance cable preserves highs.
+6. **Diagnose systematically:** unplug inputs, short the input jack, swap
+   cables, separate power amps from preamps, and compare `50/60 Hz` hum with
+   `100/120 Hz` ripple. Never lift the mains safety earth to "fix" hum.
+
+### What This Lab Is NOT
+
+- **Not "ground is always 0 V everywhere."** Wires have resistance and
+  inductance; mains-frequency currents create small voltage drops between
+  outlets and chassis.
+- **Not "balanced cables magically improve tone."** They reject common-mode
+  noise and allow long runs; they do not fix a bad source, pickup, or speaker.
+- **Not "lift the ground pin."** Defeating safety earth can make the chassis
+  live and is dangerous; use proper isolation, balanced connections, or a DI.
+- **Not only a cable problem.** Hum can come from power-supply ripple, heater
+  wiring, fluorescent dimmers, USB/computer noise, or a ground loop inside the
+  chassis.
+- **Not "more shielding always fixes it."** Shielding helps electric fields,
+  but magnetic hum from transformers needs distance, orientation, or humbucking
+  coils.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Hum and dull cable tone feel like haunted-house curses when you're new to audio — until you picture **four everyday scenes right at your kitchen table**:
@@ -52,6 +93,23 @@ Every single grounding, cabling, and hum-hunting term in this guide decoded into
 | **Source Impedance (`Z_out`)** | Internal Ohms of whatever feeds the cable (`150 Ω` pro mic/buffer vs. `10 kΩ + 3 H` passive guitar pickup!). | Firehose (`150 Ω`) vs. tiny coffee straw (`10 kΩ`)! |
 | **Humbucker vs. Single-Coil** | **Single-coil** (Strat) acts like one magnetic antenna (picks up `60 Hz` lamp hum!). **Humbucker** wires TWO opposite-wound coils together so magnetic hum cancels out just like balanced `XLR`! | One microphone picking up room noise vs. two noise-canceling coils erasing hum! |
 | **`.AC LIN` & `E_PRE_D`** | **`.AC LIN 5 50 70`** sweeps evenly in straight linear steps (`50, 55, 60, 65, 70 Hz`) right across hum! **`E_PRE_D`** is a SPICE Voltage-Controlled Voltage Source (`20×` ideal preamp!). | Zooming in tightly with a magnifying glass right at `60 Hz` or `120 Hz`! |
+
+---
+
+## Visual Summary: How to Read the Hum & Cable Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Unbalanced vs. balanced and star-ground diagram](../figures/audio-grounding-balanced-diagram.svg) | Unbalanced ground loop, balanced XLR differential path, and star grounding | Trace the noise current loop on the left; then see how the balanced receiver subtracts equal noise on the two signal wires; then follow the star-ground returns meeting at one point. |
+| [CMRR and cable treble plot](../figures/audio-cmrr-cable-loss-plot.svg) | Balanced `CMRR` versus frequency and guitar-cable capacitance treble loss | Left: higher `CMRR` (dB) means more common-mode noise rejection; it typically falls at high frequency. Right: read frequency horizontally and level vertically — longer/higher-capacitance cable moves the treble roll-off lower. |
+
+**How to read the cable-loss curves:** each curve is a low-pass filter formed
+by source impedance and cable capacitance. The `−3 dB` point moves down as
+capacitance increases, so a `5 m` cable with a passive guitar can sound duller
+than a `2 m` cable or a buffered signal. **How to read the CMRR plot:** CMRR is
+the ratio of wanted differential gain to unwanted common-mode gain; `60 dB`
+means common-mode noise is reduced by `1000×`. Balanced wiring works best when
+the two signal legs and the receiver's input impedances are well matched.
 
 ---
 

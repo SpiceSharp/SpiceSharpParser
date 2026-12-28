@@ -17,6 +17,46 @@ and simulate real self-biased tube stages in `SpiceSharpParser`.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A tube needs a negative grid-to-cathode voltage to sit in its clean Class A
+   sweet spot.** For an `ECC83`, that is roughly `−1.5 V`; too close to `0 V`
+   and the tube draws too much current, too negative and it shuts off.
+2. **A cathode resistor (`RK`) creates that negative bias without a battery.**
+   The grid is tied to `0 V` through `RG`, while the cathode current flows
+   through `RK` and lifts the cathode to `+1.3 V` or so. The tube sees
+   `Vgk = 0 − 1.3 = −1.3 V` automatically.
+3. **The tube is a current-controlled valve, so `RK` also provides DC
+   stabilization.** If plate current tries to rise, the cathode voltage rises
+   with it, making the grid more negative and opposing the change. That is
+   local negative feedback.
+4. **A bypass capacitor (`CK`) restores AC gain.** Without `CK`, audio current
+   through `RK` creates an AC voltage that fights the grid signal (degeneration)
+   and reduces gain. With a large enough `CK`, the cathode is held steady at
+   audio frequencies and the stage gets its full `~59×` gain.
+5. **The `RK`/`CK` values set two different things:** `RK` (with the tube and
+   supply) sets the DC operating point and bias stability; `CK` sets how low in
+   frequency the bypass stays effective, so it controls the bass shelf and
+   clean-versus-distorted tradeoff.
+6. **Check heat and signal swing after choosing `RK`.** Measure the cathode
+   voltage to find idle current (`Ik = Vk / RK`) and check plate dissipation;
+   then confirm the AC signal stays in the linear region you intended.
+
+### What This Lab Is NOT
+
+- **Not a hidden negative battery.** The negative bias appears because the
+  cathode sits above ground, not because a battery is wired to the grid.
+- **Not "just put a resistor under the cathode and forget it."** `RK` sets both
+  bias and local feedback; its value changes gain, headroom, and distortion.
+- **Not "the bypass capacitor filters the power supply."** `CK` bypasses the
+  cathode to ground for AC audio; power-supply decoupling is a different job.
+- **Not "unbypassed is always bad."** Leaving `CK` off lowers gain but also
+  linearizes the stage, which can be useful in a guitar preamp or cold clipper.
+- **Not a cure for an unsafe operating point.** A wrong `RK` can bias the tube
+  too hot or too cold; always check plate dissipation and cathode current.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Before we touch a single number, let's sit down at the kitchen table and picture what is actually happening inside a glass vacuum tube.
@@ -80,6 +120,24 @@ Never guess what a letter or symbol means! Keep this decoder open as you read:
 | **`∥` (Parallel)** | Two resistors side-by-side sharing current. Total resistance is always *smaller* than either one alone: `(R1 × R2) ÷ (R1 + R2)`. | Opening a second checkout lane at the grocery store — traffic flows faster! |
 | **`H2` (2nd Harmonic)** | A gentle extra tone at **twice** the note's frequency (one musical octave higher), giving tubes their warm, creamy glow. | Playing a note and softly adding the exact same note one octave higher on a piano. |
 | **Local NFB** | Local Negative Feedback — when the Cathode chases the Grid, automatically lowering gain *and* cleaning up distortion. | A gentle governor on a go-kart that trades top speed for smoother steering. |
+
+---
+
+## Visual Summary: How to Read the Self-Bias Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Self-bias schematic](../figures/tube-lab-self-bias-diagram.svg) | `ECC83` with `RG` to ground, `RK` from cathode to ground, and `CK` in parallel with `RK` | Follow the DC path: grid is held at `0 V`, cathode rises by `Ik × RK`, so `Vgk` becomes negative. Follow the AC path: `CK` gives audio current a low-impedance path around `RK`. |
+| [Self-bias frequency/gain plot](../figures/tube-lab-self-bias-plot.svg) | Left: frequency response for `CK = 22 µF`, `CK = 1 µF`, and no bypass. Right: gain versus `H2` distortion tradeoff | Left: flat line = full bypassed gain; lower shelf = smaller `CK` starts degenerating the bass. Right: compare how much gain you trade for lower distortion when you leave part of `RK` unbypassed. |
+
+**How to read the left plot:** the horizontal axis is log frequency; the
+vertical axis is output level in dB. A large `CK` keeps the bypass effective
+down to low audio frequencies (`20 Hz–20 kHz` guitar range), so the curve stays
+flat. A small `CK` loses bypassing at low frequencies first, creating a bass
+shelf. With no `CK`, the entire audio band is degenerated and the whole gain
+curve drops. **How to read the right plot:** moving along the gain axis shows
+what extra local feedback costs in gain; lower gain usually means lower `H2`
+distortion because the stage is more linear.
 
 ---
 

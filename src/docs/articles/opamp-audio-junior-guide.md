@@ -10,6 +10,46 @@ At first glance, an op-amp schematic looks intimidating because of all the wires
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **An op-amp is a very high-gain differential amplifier.** With negative
+   feedback, it automatically adjusts its output so the two input pins stay at
+   almost the same voltage; ideal inputs draw almost no current.
+2. **Two resistor ratios set the gain.** Inverting and non-inverting
+   configurations use feedback around the op-amp; a buffer (follower) has `1×`
+   voltage gain but very low output impedance.
+3. **Active filters and Baxandall tone controls use feedback networks.** RC
+   networks connected around the op-amp give frequency-dependent gain, while
+   the op-amp's low output impedance lets the filter drive long cables without
+   losing its response.
+4. **Real op-amps have limits.** The gain-bandwidth product (`GBW`) makes open-
+   loop gain fall with frequency; slew rate limits how fast the output can
+   move; supply rails and output current limit the maximum swing into a load.
+5. **Noise, bias current, decoupling, and layout matter.** A quiet op-amp can
+   still hum or oscillate if the supply is poorly decoupled, the input is
+   floating, or the feedback path picks up interference.
+6. **Baxandall tone controls are boost/cut around a flat midpoint.** Unlike a
+   passive tone stack that only cuts and interacts, an active Baxandall network
+   can boost or cut bass and treble around `0 dB`, with turnover points set by
+   the RC components.
+
+### What This Lab Is NOT
+
+- **Not an ideal infinite-bandwidth device.** Every real op-amp has finite
+  `GBW`, slew rate, output current, and rail limits; those limits shape audio
+  headroom and stability.
+- **Not "the op-amp has a sound."** The circuit around it (gain, filters,
+  supplies, loading) determines the tone; a transparent op-amp can also be
+  pushed into clipping or slew limiting.
+- **Not only a gain block.** Op-amps are buffers, active filters, mixers,
+  integrators, tone controls, and virtual-ground references.
+- **Not a replacement for a power amp.** A line-level op-amp cannot drive an
+  `8 Ω` speaker directly; it needs a current buffer/power stage.
+- **Not automatically stable.** Capacitive loads, poor layout, and missing
+  decoupling can make a high-speed op-amp oscillate.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Forget those scary triangle symbols and spaghetti wires for two minutes. Let's explain how an op-amp works using **one super-eager helper robot** and **one playground seesaw**!
@@ -50,6 +90,23 @@ Keep this decoder right beside you — every symbol and abbreviation in this gui
 | **Coupling & Bypass Caps** | **Coupling cap:** blocks DC bias (`+4.5 V`) from leaking out while letting AC music pass. **Bypass cap (`100 nF`):** tiny local energy tank right next to chip power pins to stop oscillation! | Coupling cap = one-way screen door for music; bypass cap = water bottle right on your desk so you don't run to the kitchen! |
 | **`TL072` (JFET) vs `NE5532` (BJT)** | Two iconic `$0.60` dual audio op-amps: `TL072` = ultra-high `TΩ` input for guitars; `NE5532` = ultra-low noise & muscle for mics/mixers! | `TL072` = featherlight touch for fragile guitar pickups; `NE5532` = quiet studio weightlifter! |
 | **`.SUBCKT` / `.PARAM` / `.STEP`** | SPICE shortcuts: **`.SUBCKT`** = reusable custom mini-chip block; **`.PARAM`** = named variable knob (like `wb`); **`.STEP`** = automatically re-run the simulation across several knob settings! | `.SUBCKT` = recipe card; `.PARAM` = ingredient amount; `.STEP` = baking 3 test batches automatically! |
+
+---
+
+## Visual Summary: How to Read the Op-Amp & Baxandall Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Op-amp topologies diagram](../figures/opamp-topologies-diagram.svg) | Inverting, non-inverting, buffer, active filter, and Baxandall tone-control schematics | For each circuit, identify the feedback path from output to inverting input. The input network and feedback network set the gain; in filters/tone controls, capacitors make that gain frequency-dependent. |
+| [Baxandall and GBW plot](../figures/opamp-baxandall-gbw-plot.svg) | Left: Baxandall bass/treble boost and cut curves around `0 dB`. Right: op-amp open-loop gain falling with frequency and the `GBW` limit | Left: read log frequency horizontally and dB vertically; `0 dB` is flat, upper curves are boost, lower curves are cut. Right: the open-loop gain line slopes down; where it meets the desired closed-loop gain sets the usable bandwidth. |
+
+**How to read the Baxandall curves:** the midpoint `0 dB` line is the neutral
+setting; turning Bass affects the low-frequency end and Treble affects the high-
+frequency end, with relatively little interaction in the middle. **How to read
+the GBW plot:** a closed-loop gain of `×10` (`20 dB`) stays flat until the
+open-loop curve crosses it; beyond that frequency the op-amp runs out of loop
+gain and the response rolls off. That is why high-gain stages have less
+bandwidth than buffers.
 
 ---
 

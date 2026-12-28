@@ -25,6 +25,46 @@ directly — and how do you safely power them from a single `12 V` battery, a
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A speaker needs both voltage swing and current.** An `8 Ω` speaker at
+   `10 W` needs `~9 V RMS` and `~1.1 A RMS` (about `12.6 V`/`1.6 A` peaks); a
+   small-signal transistor cannot supply that directly.
+2. **A transformerless output stage uses transistors as current buffers.**
+   Single-supply capacitor-coupled, split-rail direct-coupled, and bridge-tied
+   load (`BTL`) are three ways to connect the speaker without an output
+   transformer.
+3. **Class AB push-pull uses complementary `NPN/PNP` pairs.** One transistor
+   pushes current on positive peaks, the other sinks current on negative peaks;
+   bias networks turn both on slightly at the crossover to avoid the Class B
+   notch.
+4. **Heat is the main design constraint.** Class AB worst-case efficiency is
+   about `40.5%` (much of the supply becomes heat), so heatsinking, emitter
+   ballast resistors, thermal tracking (`Vbe multiplier`), and safe operating
+   area are essential.
+5. **Class D is an analog switching amplifier, not digital audio.** MOSFETs
+   switch at hundreds of kHz, an LC filter reconstructs the audio, and
+   efficiency can reach `90%`; layout, EMI, and output filtering still matter.
+6. **A stable amp needs more than gain:** input/output coupling, feedback,
+   Zobel network for inductive speakers, power-supply decoupling, speaker
+   protection, and safe mains isolation are part of the design.
+
+### What This Guide Is NOT
+
+- **Not "Class D is digital."** The audio stays analog; the output transistors
+  switch ON/OFF at high frequency, and an analog filter smooths the result.
+- **Not "watts alone tell you loudness."** Speaker sensitivity, impedance,
+  clipping behavior, and available current determine actual SPL.
+- **Not "no output transformer means no heat."** Removing the transformer saves
+  iron and weight, but transistor output stages still dissipate significant heat.
+- **Not "4 Ω and 8 Ω speakers are interchangeable."** Lower impedance demands
+  more current and can overheat or trip an amp not rated for it.
+- **Not "a big capacitor is always the best supply."** Capacitors smooth
+  ripple, but inrush current, rectifier stress, grounding, and SMPS isolation
+  must be designed too.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Pull up a chair at the kitchen table and forget every intimidating engineering
@@ -150,6 +190,27 @@ everyday analogy**:
 | **`Class A / B / AB / D`** | Ways to bias output transistors: **A** = always full ON (hot!), **B** = zero idle (buzzy!), **AB** = tiny idle (sweet spot!), **D** = ultra-fast ON/OFF switches (`90%` cool efficiency!). | Leaving the tap running (`A`), sticking faucet (`B`), silky smooth mixer tap (`AB`), or ultra-fast pulsing valve (`D`). |
 | **`PWM`** | **P**ulse-**W**idth **M**odulation — turning a switch fully ON/OFF `300,000+` times/sec and varying how long it stays ON to carve an audio wave (used in Class D). | Blinking a bright flashlight super fast: mostly ON = bright, mostly OFF = dim! |
 | **`DC Offset`** | Accidental steady DC voltage sitting on the speaker terminals during silence (must stay near `0.00 V` so the voice coil doesn't cook!). | A bathroom scale that reads `20 lbs` before anyone even steps on it. |
+
+---
+
+## Visual Summary: How to Read the Transistor Power-Amp Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Transformerless topologies diagram](../figures/transistor-amp-otl-topologies-diagram.svg) | Single-supply cap-coupled, split-rail direct OTL, and bridge-tied load (`BTL`) output stages | Follow the speaker current path in each: cap-coupled blocks DC with a big capacitor; split-rail centers the speaker at `0 V`; BTL drives both speaker terminals in opposite phase for more voltage swing. |
+| [Power and efficiency plot](../figures/transistor-amp-speaker-power-plot.svg) | Left: clean `8 Ω` output power for the three topologies (BTL ~`4×`). Right: Class AB worst-case `40.5%` heat dissipation vs. Class D efficiency | Left: compare bar heights for the same supply rails — BTL uses two amplifiers across the load. Right: read the heat/efficiency comparison; Class D sends much less supply energy into heat. |
+| [Thermal and Zobel schematic](../figures/transistor-amp-speaker-zobel-diagram.svg) | Heatsink-mounted `Vbe` multiplier, `0.33 Ω` emitter ballast resistors, `10 Ω + 100 nF` Zobel network, and speaker voice-coil model | Trace the bias servo between the output bases (thermal tracking), the ballast resistors at emitters (current sharing), and the Zobel network from output to ground (high-frequency stability into an inductive speaker). |
+| [Crossover and ripple plot](../figures/transistor-amp-crossover-ripple-plot.svg) | Left: pure Class B crossover notch vs. 2-diode Class AB. Right: `120 Hz` rail ripple across `1000 µF`, `4700 µF`, `10000 µF`, and regulated SMPS | Left: zoom around the zero crossing — Class B has a dead/flat spot; Class AB overlaps smoothly. Right: ripple amplitude falls with bigger capacitance and is lowest with regulation. |
+| [Power-options diagram](../figures/transistor-amp-power-options-diagram.svg) | Linear iron `PT` + `10,000 µF`, isolated `100 kHz` SMPS brick + BTL, battery power, and an unsafe mains-dropper warning | Compare weight, isolation, efficiency, and safety. The warning highlights why un-isolated mains droppers are dangerous. |
+
+**How to read the power and heat plot:** the left panel gives clean output
+power into `8 Ω` for each topology; BTL can swing nearly twice the voltage
+across the load (`4×` the power for the same rails) because both outputs move
+in opposite directions. The right panel shows why heatsinking matters: in the
+worst case, a Class AB stage turns roughly `60%` of supply power into heat,
+while Class D's switching output is far more efficient. **How to read the
+crossover zoom:** look at the waveform where it crosses zero — a notch means
+both transistors are off too long; proper bias makes the handoff smooth.
 
 ---
 

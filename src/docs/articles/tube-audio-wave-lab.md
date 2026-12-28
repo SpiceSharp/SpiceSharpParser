@@ -33,6 +33,47 @@ live guitar straight through!) a vacuum-tube circuit in real time!**
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **`.WAVE` turns SPICE transient samples into a real audio file.** Instead of
+   only printing numbers, SpiceSharpParser writes the simulated voltage waveform
+   into a `.wav` (or stereo `.WAVE`) you can play in any audio player.
+2. **Offline re-amping is the easiest workflow.** You give the lab a dry `.wav`
+   recording, run it through a tube-amp netlist sample-by-sample, and write a
+   new processed `.wav`; the original file is untouched.
+3. **Live WASAPI playback streams samples through the solver in real time.**
+   Audio goes into a buffer, the fixed-step solver processes a block, and the
+   result is sent to the sound card; buffer size controls latency.
+4. **The pipeline is: input samples → tube circuit → solver → output samples.**
+   Pickups, coupling caps, tube stages, tone stacks, output transformers, and
+   cabinet filters all sit inside that signal path as SPICE components or
+   filters.
+5. **Sample rate and method matter.** Use a fixed step matched to the audio
+   rate (`48 kHz` → `20.8 µs`), oversample nonlinear tube stages when needed,
+   and avoid breakpoints that cause timing jitter.
+6. **Listening complements measurements.** `.FOUR` tells you `H2/H3/THD` and
+   `.MEAS` tells you levels, but playing the `.wav` reveals audible fizz,
+   blocking bloom, cabinet tone, and whether a distortion recipe actually
+   sounds musical.
+
+### What This Lab Is NOT
+
+- **Not a substitute for `.MEAS`/`.FOUR`.** Listening tells you what it sounds
+  like; measurements tell you why and let you compare designs objectively.
+- **Not "just turn any `.TRAN` run into audio."** Sample rate, fixed step,
+  anti-alias filtering, and level clipping all matter; a sloppy export can
+  click, alias, or distort for the wrong reason.
+- **Not sample-rate independent.** A `48 kHz` real-time rig must finish each
+  sample's circuit solve in `20.8 µs`; oversampling multiplies that work.
+- **Not limited to clean HiFi demos.** The included voices range from
+  ultra-clean RIAA phono (`~0.02%` THD) to deliberately overdriven guitar
+  crunch (`~36%` THD), so you can hear both ends of the design space.
+- **Not a promise that "tube" always sounds good.** The circuit, bias, speaker
+  filter, and cab model determine the result; a bad model can sound harsh or
+  broken.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Wait a second — how on Earth does an electronics math simulator like SPICE
@@ -88,6 +129,23 @@ singing, sustained rock crunch!
 | **`Variac (50%–115%)`** | Virtual wall-voltage dial scaling `B+` down for spongy vintage "brown sound" or up for crisp headroom. | Dimming or boosting the power flowing into the whole amp. |
 | **Cab Filter (`RCAB + CCAB`)** | Simple `10 kΩ + 3.3 nF` low-pass filter (`f_c = 4.8 kHz`) mimicking how a heavy `12"` paper guitar speaker rolls off harsh ultrasonic fizz. | Putting a warm paper loudspeaker cone in front of raw tube fuzz. |
 | **YIN Tuner / Noise Gate** | Stage tools built into the WPF studio: **YIN** detects your guitar string's exact pitch (`E-A-D-G-B-E`); **Noise Gate** mutes pickup hum when you stop playing. | A clip-on headstock tuner + automatic silence button between songs. |
+
+---
+
+## Visual Summary: How to Read the `.WAVE` Pipeline and Voice Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Offline and live audio pipeline](../figures/tube-audio-wave-pipeline-diagram.svg) | Dual architecture: offline stereo `.WAVE` re-amping vs. live `4×` oversampled WASAPI low-latency guitar rig | Left: input WAV → tube netlist → processed WAV. Right: live input buffer → oversampled tube solver → WASAPI output buffer; notice the latency path and where oversampling/filtering sits. |
+| [Processed audio and voice comparison](../figures/tube-wave-audio-comparison-plot.svg) | Left: zoomed dry clean vs. `ECC83` overdrive plus `4.5 kHz` cabinet filter. Right: four cookbook tube voices with THD ranging from `0.02%` phono to `36%` guitar crunch | Left: read time horizontally and amplitude vertically — the dry wave is smooth; the overdriven wave is thicker/rounded and the cabinet filter removes harsh top end. Right: bar height/THD numbers compare clean and heavily overdriven voices. |
+
+**How to read the pipeline diagram:** offline processing can take as long as it
+needs, so it can use smaller steps or high oversampling; live processing must
+keep every buffer under the audio deadline. **How to read the comparison
+plot:** the left waveforms show *what changed in time* (clipping, filtering),
+while the right bars show *how much harmonic distortion* each recipe produces.
+A clean phono voice and a `36%` THD guitar voice are both valid — they are
+different tools, not a quality ranking.
 
 ---
 

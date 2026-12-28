@@ -29,6 +29,49 @@ preamp runs cool on **`0.5–3 mA`** and solves four completely different puzzle
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A preamp's job is to raise a tiny source to line level without adding
+   noise or loading the source.** Guitar pickups need a high input impedance
+   (`~1 MΩ`); microphones and line sources have different impedance/noise
+   requirements.
+2. **A BJT amplifies because a small base current controls a much larger
+   collector current.** Its `β` varies widely between parts and with
+   temperature, so a naive one-resistor bias drifts badly.
+3. **A voltage divider plus emitter resistor stabilizes the DC operating
+   point.** The divider fixes the base voltage and `R_E` sets the emitter
+   current; `β` spread then has much less effect on `I_C`.
+4. **Splitting `R_E` trades gain for linearity.** An unbypassed `R_E1` provides
+   local feedback that lowers distortion and sets AC gain; a bypassed `R_E2`
+   keeps the DC bias stable without giving up more AC gain than necessary.
+5. **Impedance matters at both ends.** A common-emitter stage has relatively
+   high output impedance and loses signal into heavy loads; an emitter follower
+   buffers it down to tens of ohms, and a JFET front end gives `1 MΩ` input
+   impedance for guitars.
+6. **Quiet power matters as much as gain.** Decouple each rail with RC/LC
+   filtering, keep hum returns out of the signal ground, and choose the first
+   stage for low noise; post-gain filtering cannot remove noise created at the
+   input.
+
+### What This Guide Is NOT
+
+- **Not "pick one transistor and its β is fixed."** `hFE`/`β` can vary by a
+  factor of several; the bias network must tolerate that spread.
+- **Not "one common-emitter stage is a complete preamp."** You often need input
+  buffering, multiple gain stages, an output buffer, tone controls, and clean
+  power rails.
+- **Not "more gain is always better."** Excess gain amplifies noise and makes
+  wiring hum and layout parasitics worse; split-`R_E` deliberately gives up
+  gain for lower distortion.
+- **Not "low noise is automatic with a good transistor."** Resistor thermal
+  noise, bias current noise, power-supply ripple, grounding, and shielding
+  often dominate.
+- **Not "transistors sound sterile."** A well-biased JFET or split-`R_E` BJT
+  stage can be warm/soft when overdriven; the circuit, not the silicon label,
+  sets the character.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Pull up a chair. Forget every scary Greek letter and circuit diagram for two minutes. Let's understand an entire transistor preamp using things already sitting in your house.
@@ -82,6 +125,26 @@ Keep this cheat sheet beside you. Every single symbol or abbreviation you will s
 | **`Vpk` vs. `Vpp`** | Peak vs. Peak-to-Peak volts | `Vpk` = center-to-top height (`15 mV`); `Vpp` = bottom-to-top full height (`2 × 15 = 30 mV`) | Ocean wave height from calm water to crest (`Vpk`) vs. trough to crest (`Vpp`) |
 | **`f_c`** | Cutoff frequency (`-3 dB` point) | The frequency where a filter drops volume to `70.7%`: `f_c = 1 / (2π × R × C)` | The edge of the filter's shelf where bass or hum begins rolling smoothly away |
 | **`PSRR`** | Power-Supply Rejection Ratio | How well a circuit blocks power-adapter hum from leaking into the audio output | How thick the soundproof wall is between your recording booth and a noisy fridge |
+
+---
+
+## Visual Summary: How to Read the Preamp Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Preamp topology diagram](../figures/transistor-preamp-topology-diagram.svg) | Beta-sensitive one-resistor bias common-emitter stage vs. voltage-divider bias with split `R_E1/R_E2` and bypass `C_E` | Compare the base bias networks and emitter resistors. The left stage's operating point moves with `β`; the right stage fixes base voltage with the divider and uses `R_E1` for AC feedback. |
+| [Bias stability and split-RE plot](../figures/transistor-preamp-plot.svg) | Left: DC operating point across `β = 80–440` for naive vs. divider bias. Right: split-`R_E` gain and distortion bars | Left: read current/voltage vertically vs. `β` horizontally; a flat line means stable bias. Right: compare gain vs. distortion for different emitter splits — more unbypassed `R_E` lowers distortion and gain. |
+| [Complete preamp chain](../figures/transistor-preamp-chain-diagram.svg) | `10 kΩ` guitar pickup → `1 MΩ` JFET front end → split-`R_E` gain stage → emitter-follower buffer → `220 Ω + 220 µF` rail hum filter | Follow the impedance progression: high input impedance first, gain in the middle, low output impedance last; notice where the RC rail filter sits. |
+| [Impedance and hum plot](../figures/transistor-preamp-impedance-hum-plot.svg) | Left: output gain vs. next-stage load impedance for bare common-emitter vs. emitter-follower buffer. Right: `120 Hz` rail hum rejection with the RC decoupler | Left: the bare stage drops gain as load resistance falls; the buffered stage stays flat to much lower impedance. Right: read how many dB of `120 Hz` ripple the RC filter removes. |
+
+**How to read the stability plot:** the horizontal axis is transistor `β`; the
+vertical axis is quiescent collector current/voltage. The naive one-resistor
+bias climbs steeply with `β`, while the voltage-divider + emitter-resistor
+stage stays nearly flat. **How to read the impedance plot:** the horizontal
+axis is the next stage's load resistance in ohms; the vertical axis is relative
+gain. A bare common-emitter stage forms a voltage divider with the load and
+sags, while an emitter follower's low output impedance keeps gain nearly
+constant until the load becomes very small.
 
 ---
 

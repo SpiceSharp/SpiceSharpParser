@@ -43,6 +43,50 @@ build the whole subject one sentence at a time, with no skipped steps:
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A power tube is a valve built to deliver watts, not just voltage gain.**
+   It uses a high-voltage, low-current supply (`300–450 V`, tens to hundreds of
+   milliamps) and a large plate structure that can handle heat.
+2. **A triode has three electrodes (`P, G, K`) and a simple, warm curve.** A
+   pentode adds a screen grid (`G2`) and suppressor grid (`G3`) so the plate can
+   swing near the knee without the cathode losing its pull, giving more power
+   and flatter curves.
+3. **The output transformer is the gearbox between tube and speaker.** The tube
+   sees a high reflected impedance (`Z_primary = N² × Z_speaker`), while the
+   speaker gets low voltage and high current; the transformer matches the two.
+4. **Bias sets the quiescent current and the class of operation.** Self-bias
+   uses a cathode resistor; fixed bias uses a negative grid supply. `Class A`
+   conducts all the time, `Class AB` conducts partly, and too cold a bias can
+   notch; too hot can red-plate.
+5. **A load line turns tube curves into a power design.** Its slope is set by
+   the reflected speaker load; where it crosses your grid-voltage curve is the
+   operating point. The available swing before cutoff or the knee sets clean
+   output power.
+6. **A real power amp is a system:** power transformer and rectifier, output
+   transformer, bias network, coupling caps, negative feedback, and speaker
+   impedance all interact. Changing one part changes power, heat, tone, and
+   safety.
+
+### What This Guide Is NOT
+
+- **Not "tube watts are louder than transistor watts."** A clean watt is always
+  `1 V × 1 A`; the perceived loudness difference usually comes from usable
+  clipping headroom and speaker interaction, not a magical watt.
+- **Not "you can skip the output transformer."** A normal high-`rp` power tube
+  cannot drive an `8 Ω` speaker directly; the `OPT` is essential for useful
+  power and safe plate loading.
+- **Not "bigger tube = always better."** Power tubes differ in gain, current,
+  heater power, socket type, and optimal load; the whole amp must be designed
+  around the tube.
+- **Not "Class A is always best."** Class A is simple and linear but inefficient
+  and hot; push-pull Class AB delivers much more power per tube.
+- **Not "unplugging the speaker is harmless."** An open speaker load on a tube
+  amp can create dangerous flyback voltage across the `OPT`; always keep the
+  correct load connected.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Ignore schematics for two minutes. Picture a **sealed glass bottle with all the
@@ -191,6 +235,23 @@ Keep this table beside you; every symbol in the rest of the guide is here:
 | **`H2`, `H3`, `THD`** | 2nd harmonic (one octave up, warm), 3rd harmonic (harsher odd overtone), and Total Harmonic Distortion. | Warm octave shimmer vs. gritty distortion. |
 | **`Pmax`, SOA** | Maximum safe **plate dissipation** in watts and the **Safe Operating Area** (`Vp × Ip` below the limit). | Engine redline / smoke detector. |
 | **Directly vs. indirectly heated** | In a **directly heated** power triode (`300B`), the filament itself is the cathode. In an **indirectly heated** tube (`ECC83`, `EL34`), a separate heater warms a cathode sleeve. | Cooking directly on the fire vs. in a pot. |
+
+---
+
+## Visual Summary: How to Read the Power-Tube Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Power-tube story diagram](../figures/power-tubes-story-diagram.svg) | Three tube cards (`ECC83`, `300B`, `EL34`) and the signal chain from guitar through OPT to `8 Ω` speaker | Compare the electrode structures and currents: small preamp triode vs. power triode vs. pentode. Then follow the signal path through the output transformer, which is the gearbox to the speaker. |
+| [Load-line comparison plot](../figures/power-tubes-loadline-plot.svg) | Power-stage plate curves and reflected-transformer load lines for `300B` triode and `EL34` pentode | Read plate voltage `Vp` horizontally and plate current `Ip` vertically. The straight load line's slope is `−1 / R_load`; where it crosses the chosen grid curve is the Q-point. Compare how the triode's sloping curves and pentode's flat plateau allow different voltage/current swings. |
+
+**How to read any power-stage load line:** start from `(B+, 0)` on the
+horizontal axis and draw a line with slope set by the reflected load
+`Z_primary = N² × Z_speaker`. The intersection with the selected grid-voltage
+curve is idle bias. Signal swings move up and down that line: downward toward
+the knee/cutoff limits, upward toward the `B+`/dissipation limits. The largest
+clean symmetric swing around the Q-point gives the most clean power before
+clipping.
 
 ---
 

@@ -18,6 +18,47 @@ Neither amp uses exotic secret tubes! Both unlock those iconic tones using **thr
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **High-gain guitar amps stack several tube stages.** Each stage adds gain;
+   the sound comes from *where* each stage is biased and *what frequencies*
+   reach it.
+2. **A cold clipper uses a large unbypassed cathode resistor (`39 kΩ`).** That
+   resistor biases the tube near cutoff, so the stage conducts mostly on
+   positive input peaks — producing asymmetric, compressed crunch with less
+   overall gain than a hot stage.
+3. **A hot stage (`1.5 kΩ` bypassed) sits nearer the center of its curves.**
+   It amplifies more evenly and clips more symmetrically; stacking hot stages
+   gives smooth sustain and more gain.
+4. **Pre-EQ shapes what the clipper sees.** A capacitor before the clipper
+   (like the `2.2 nF` pre-EQ) lets high frequencies through while cutting some
+   bass; that keeps the distortion tighter and lets treble bite into the
+   clipper.
+5. **Post-EQ and snubbers smooth what the clipper produced.** A plate-to-grid
+   Miller snubber adds local negative feedback at high frequencies (rolling off
+   harsh fizz); a plate-to-cathode snubber behaves differently, and where it
+   sits changes the frequency response.
+6. **The order of EQ and clipping matters.** Pre-EQ changes *which frequencies
+   distort*; post-EQ only shapes the spectrum that already exists. That is why
+   moving a tone control before versus after a gain stage changes feel, not
+   just tone.
+
+### What This Lab Is NOT
+
+- **Not "cold" in temperature.** The tube is electrically biased cold (near
+  cutoff), not physically refrigerated; it still glows normally.
+- **Not just "more gain."** A cold clipper usually has *less* stage gain than a
+  hot bypassed stage but much stronger asymmetric waveform shaping.
+- **Not the same as a tone knob.** Pre-EQ is a fixed filter that changes how
+  the clipper behaves; the tone stack comes later and only filters output.
+- **Not "bigger cathode resistor always sounds better."** Too cold a bias can
+  starve the stage, raise noise, and lose sustain; `39 kΩ` is a specific
+  high-gain recipe, not a universal rule.
+- **Not "pre-EQ and post-EQ are interchangeable."** Once clipping creates
+  intermodulation and harmonics, later filtering cannot undo them.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 How can **two famous guitar amps** — a roaring **Soldano SLO-100** heavy-metal
@@ -84,6 +125,26 @@ than a **playground swing, a soup blender, and a seesaw**!
 | **`r_p \|\| R_P`** | Plate resistance `r_p` (`~62 kΩ`) **in parallel** (`||`) with Plate resistor `R_P` (`100 kΩ`) → `(62 × 100) ÷ (62 + 100) ≈ 38 kΩ`. | Two hallways side-by-side making it easier for traffic to flow (`38 kΩ` < either hall alone!). |
 | **`−6 dB/oct`** | Gentle 1-pole roll-off slope: every time frequency doubles (one musical octave higher), treble loudness drops by half (`−6 dB`). | A smooth ski slope instead of a harsh cliff. |
 | **Blocking Distortion** | Ugly farting/choking sound when huge positive peaks force Grid current to charge up the coupling cap, temporarily shutting the tube dead! | Water flooding a drain faster than it can empty, stalling the flow. |
+
+---
+
+## Visual Summary: How to Read the Cold-Clipper & Snubber Plots
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Cold-clipper and snubber schematic](../figures/tube-lab-cold-clipper-pre-eq-diagram.svg) | `2.2 nF` pre-EQ capacitor, `39 kΩ` unbypassed SLO cold-clipper cathode, and a Dumble plate-to-grid Miller snubber | Trace the input through the pre-EQ cap into the cold-clipper grid; then trace the plate-to-grid snubber feedback path around the tube. Notice which components are before and after the nonlinear stage. |
+| [Waveform and snubber plot](../figures/tube-lab-cold-clipper-pre-eq-plot.svg) | Left: `39 kΩ` cold-clipper waveform vs. a `1.5 kΩ` hot stage. Right: plate-to-cathode vs. plate-to-grid Miller snubber frequency response | Left: read time across the bottom and voltage vertically — the cold clipper is visibly lopsided; the hot stage is larger and more symmetric. Right: read log frequency horizontally and dB vertically — the plate-to-grid Miller snubber pulls down treble more strongly. |
+
+**How to read the waveform panel:** a cold-clipper stage only turns on for part
+of the positive peak, so one side of the wave is stretched and the other side
+is compressed. That asymmetry creates strong `H2` (warm crunch) and lower
+sustain than a hot stage. The hot stage keeps both sides conducting longer, so
+it clips more symmetrically and gives a bigger, smoother wave. **How to read
+the frequency panel:** a snubber is a local feedback capacitor; as frequency
+rises, its impedance falls and it feeds more inverted signal back, reducing
+high-frequency gain. Plate-to-grid applies feedback around the tube's inverting
+gain and tames fizz strongly; plate-to-cathode is milder and behaves like a
+different filter.
 
 ---
 
