@@ -136,6 +136,10 @@
     margin: 5px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6;
     border-radius: 8px; font-size: 0.77rem; overflow-x: auto; line-height: 1.45;
   }
+  .exercise-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; }
+  .exercise-list li { margin: 5px 0; }
+  .check-line { margin-top: 9px; padding: 7px 10px; border-radius: 8px; background: #f4f8fa; border: 1px solid var(--grid); font-size: 0.81rem; font-weight: 700; }
+  .check-line.done { background: var(--teal-soft); border-color: #b5dce0; color: var(--teal); }
 </style>
 </head>
 <body>
@@ -184,7 +188,7 @@
     <div class="card">
       <h2>Live Electron Flow Inside the Glass Tube</h2>
       <p class="card-sub" id="tubeSubtitle">Teal dots = primary electrons · Orange dots = secondary splash-back electrons</p>
-      <canvas id="cvTube" width="400" height="440"></canvas>
+      <canvas id="cvTube" width="400" height="440" role="img" aria-label="Animated pentode cross-section showing electrons passing control grid, screen grid, and suppressor grid to the plate"></canvas>
 
       <div class="toggle-bar">
         <label class="toggle-pill g3-on" id="pillG3">
@@ -232,7 +236,7 @@
       <div class="card">
         <h2>Plate Curves, Knee Zone &amp; Operating Point</h2>
         <p class="card-sub" id="plotSub">Orange dot = current (Vp, Ip) · Shaded amber = Knee Zone (Vp &lt; KVB)</p>
-        <canvas id="cvCurves" width="760" height="295"></canvas>
+        <canvas id="cvCurves" width="760" height="295" role="img" aria-label="Pentode plate characteristic curves with shaded knee zone and moving operating point"></canvas>
       </div>
 
       <div class="card">
@@ -274,6 +278,12 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Guided Exercise &amp; Checkpoint</h2>
+        <ul class="exercise-list" id="exerciseList"></ul>
+        <div class="check-line" id="exerciseCheck">—</div>
+      </div>
     </div>
   </div>
 </div>
@@ -299,6 +309,36 @@ let st = {
   waveOn: false,
   phase: 0,
 };
+
+let currentStory = 'normal';
+const STORY_TASKS = {
+  normal: 'Select <strong>EL34</strong> in <strong>Pentode</strong> mode with <code>Vp ≥ 200 V</code> and <code>G3 ON</code>; verify <code>Ip ≈ 99 mA</code> and <code>Ig2 ≈ 15 mA</code>.',
+  knee: 'Keep <strong>EL34</strong> in <strong>Pentode</strong> mode and drag <code>Vp ≤ 60 V</code> to enter the shaded knee zone.',
+  kink: 'Turn <strong>Suppressor G3 OFF</strong> with <strong>EL34</strong> at <code>20 V < Vp < 220 V</code>; watch the tetrode kink appear.',
+  modes: 'Choose <strong>EL34</strong> and click the <strong>Ultra-Linear 40% tap</strong> wiring; then compare Pentode and Triode-Strapped slopes.',
+  beam: 'Select <strong>KT88</strong> and compare its <code>2.1%</code> screen share against EL34.',
+};
+const STORY_CHECKS = {
+  normal: () => st.tube === 'EL34' && st.mode === 'pentode' && st.g3On && st.vp >= 200,
+  knee: () => st.tube === 'EL34' && st.mode === 'pentode' && st.vp <= 60,
+  kink: () => st.tube === 'EL34' && !st.g3On && st.vp > 20 && st.vp < 220,
+  modes: () => st.tube === 'EL34' && st.mode === 'ul',
+  beam: () => st.tube === 'KT88',
+};
+
+function updateCheckpoint() {
+  const fn = STORY_CHECKS[currentStory];
+  const ok = fn ? fn() : false;
+  const el = $('exerciseCheck');
+  if (!el) return;
+  el.className = 'check-line' + (ok ? ' done' : '');
+  el.innerHTML = ok
+    ? '✅ Checkpoint reached — try the next guided story or keep exploring.'
+    : '🎯 Match the task in the story note above; this check turns green when your setup matches.';
+  $('exerciseList').innerHTML = (STORY_TASKS[currentStory] ? '<li>' + STORY_TASKS[currentStory] + '</li>' : '') +
+    '<li>Watch the live Ip/Ig2 split bar and plate curves change together.</li>' +
+    '<li>Connect the numbers to the <a href="../articles/pentode-junior-guide.md">Pentode Junior Guide</a>.</li>';
+}
 
 function softplus(x) {
   return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0);
@@ -759,16 +799,18 @@ function syncUI() {
   document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === st.mode));
   updateCode();
+  updateCheckpoint();
 }
 
 function loadStory(key) {
+  currentStory = key;
   document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
   if (key === 'normal') {
     st = { ...st, tube: 'EL34', mode: 'pentode', vp: 250, vg1: -13.5, vg2Base: 250, g3On: true, waveOn: false };
     $('storyNote').innerHTML = '<strong>Story 1 — Normal Pentode:</strong> Electrons boil off <strong>K</strong>, pass the throttle gate <strong>G1</strong> (−13.5 V), get accelerated by steady <strong>+250 V Screen G2</strong>, and land on <strong>P</strong>. Watch <strong>G3 (0 V)</strong> bounce orange splash-back electrons cleanly back into the plate!';
   } else if (key === 'knee') {
     st = { ...st, tube: 'EL34', mode: 'pentode', vp: 40, vg1: -13.5, vg2Base: 250, g3On: true, waveOn: false };
-    $('storyNote').innerHTML = '<strong>Story 2 — Hit the Plate Knee (Vp = 40 V):</strong> Now <code>Vp</code> is below <code>KVB (59 V)</code>! The plate pull is weak, so <code>atan(Vp / KVB)</code> drops sharply and electrons divert sideways into <strong>G2</strong>. Drag <em>Plate Voltage Vp</em> smoothly from 0 V to 250 V to climb right out of the knee!';
+    $('storyNote').innerHTML = '<strong>Story 2 — Hit the Plate Knee (Vp = 40 V):</strong> Now <code>Vp</code> is below <code>KVB (59 V)</code>! The plate pull is weak, so <code>atan(Vp / KVB)</code> drops sharply and <strong>Ip collapses</strong>. In real hardware, electrons the plate cannot catch would divert toward <strong>G2</strong> — which is why a screen-stopper resistor matters. Drag <em>Plate Voltage Vp</em> smoothly from 0 V to 250 V to climb back onto the flat plateau!';
   } else if (key === 'kink') {
     st = { ...st, tube: 'EL34', mode: 'pentode', vp: 105, vg1: -13.5, vg2Base: 250, g3On: false, waveOn: false };
     $('storyNote').innerHTML = '<strong>Story 3 — Turn OFF Suppressor G3 (The Tetrode Kink!):</strong> With <strong>G3 OFF</strong> and <code>Vp (105 V) &lt; Vg2 (250 V)</code>, orange secondary electrons bounce off the plate and escape backwards into <strong>G2</strong>, carving a dip right out of the plate curve (compared to the dashed green pentode curve)! Toggle <strong>Suppressor G3</strong> back ON to watch the kink vanish!';
@@ -851,7 +893,13 @@ $('chkG3').addEventListener('change', e => { st.g3On = e.target.checked; syncUI(
 $('chkWave').addEventListener('change', e => { st.waveOn = e.target.checked; syncUI(); });
 
 initParticles();
-syncUI();
+const params = new URLSearchParams(location.search);
+const initStory = params.get('story');
+if (initStory && STORY_CHECKS[initStory]) {
+  loadStory(initStory);
+} else {
+  syncUI();
+}
 requestAnimationFrame(renderFrame);
 </script>
 </body>

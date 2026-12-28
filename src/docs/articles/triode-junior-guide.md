@@ -23,6 +23,57 @@ work in plain English, with diagrams, plots, and an offline electron animation.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A triode is a voltage-controlled electron valve.** It has only three
+   electrodes inside a glass bulb: a hot **Cathode (`K`)** that boils off
+   electrons, a **Grid (`G`)** that acts like a faucet handle, and a
+   high-voltage **Plate (`P`)** that collects the electrons.
+2. **The grid barely touches the electron stream, yet it controls it.** A small
+   negative grid voltage (`−2 V`) pushes electrons back toward the cathode; a
+   slightly less negative voltage lets a big steady stream reach the plate. In
+   normal Class A operation almost **zero current** flows into the grid, so the
+   tube does not load your guitar pickup.
+3. **A triode turns current changes into voltage changes with a plate
+   resistor.** When more current flows through `Rp` (say `100 kΩ`), more voltage
+   is dropped across `Rp`, so the plate voltage goes **down** — that is why a
+   common-cathode gain stage is **inverting**.
+4. **`μ = gm × rp` is the whole triode personality in one line.** `μ`
+   (amplification factor) is the maximum voltage leverage; `gm` is how touchy
+   the grid is; `rp` is the tube's own internal resistance. High-`μ` tubes like
+   `ECC83` give lots of voltage gain but have high `rp`; low-`μ` power triodes
+   like `300B` have low `rp` and can deliver real current.
+5. **The same triode can be a megaphone or a buffer.** Take the output from the
+   **Plate** and you get a big inverted voltage gain (`−59×`); take it from the
+   **Cathode** with the plate tied to `B+` and you get a non-inverting
+   near-unity follower (`+0.93×`) with tiny output impedance (`~300 Ω`) — ideal
+   for driving cables and heavy loads.
+6. **Miller capacitance and curves explain the rest.** The tiny grid-to-plate
+   capacitance inside the glass looks `1 + |gain|` times bigger in an inverting
+   stage (the Miller effect), which is why `68 kΩ` grid stoppers protect tube
+   amps from radio interference. And because the plate curves are curved, not
+   straight, the waveform bends smoothly when pushed too hard.
+
+### What a Triode Is NOT
+
+- **Not a complete amplifier by itself.** It needs a DC supply (`B+`), a way to
+  set its bias (cathode resistor or fixed supply), and a load resistor or
+  transformer. The tube is only the controllable valve.
+- **Not a current-controlled device like a BJT.** In normal audio operation the
+  grid voltage controls plate current while grid current stays essentially
+  zero (`Ig = 0` for `Vgk ≤ 0`).
+- **Not always a "warm distortion box."** Triode gain stages can be very clean
+  (`< 0.1%` distortion) when kept in their linear region; they only bend warmly
+  when overdriven or run with little negative feedback.
+- **Not a pentode with a missing pin.** A triode has three electrodes; a
+  pentode adds a screen grid (`G2`) and suppressor grid (`G3`) to solve
+  different power and capacitance problems — see [How Pentodes Work](pentode-junior-guide.md).
+- **Not "upside-down sound is broken."** A single common-cathode stage inverts
+  the wave; two inverting stages in a row cancel that flip, and your ear cannot
+  tell absolute polarity on a single speaker.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 Forget complicated schematics for two minutes and picture a **three-floor
@@ -85,6 +136,24 @@ Keep this quick cheat sheet next to you — zero mystery symbols allowed:
 | **`CGP`**, **Miller Effect** | **Grid-to-Plate Capacitance** | Tiny metal-to-metal capacitor inside the glass (`1.6 pF` on `ECC83`) that *appears* `60×` larger (`~100 pF`) in an inverting gain stage! | Trying to push a door open while somebody on the other side pulls it 59× harder the opposite way. |
 | **`mA`, `µA`, `pF`, `kΩ`** | **Units** | `mA` = thousandth of an amp (`0.001 A`), `µA` = millionth (`0.000001 A`), `pF` = trillionth of a farad (`10⁻¹² F`), `kΩ` = `1,000 Ω`. | Just everyday metric sizing, like millimeters and grams. |
 | **`H2`**, **`H3`** | **2nd & 3rd Harmonics** | Gentle octave overtone (`H2`, warm & musical) vs. harsher odd overtone (`H3`, crunchy clipping). | Warm acoustic shimmer (`H2`) vs. rock fuzz (`H3`). |
+
+---
+
+## Visual Summary: How to Read the Triode Graphs
+
+If the equations still feel foggy, keep these four pictures in mind. Every
+graph in this guide answers one simple question:
+
+| Figure | Axes / what is drawn | How to read it in plain English |
+| --- | --- | --- |
+| [3 states of a triode](../figures/triode-how-it-works-diagram.svg) | Three glass cross-sections: **Cutoff** (`Vg = −4 V`), **Class A** (`Vg = −2 V`), **Overdrive** (`Vg = +1 V`) | Left: negative grid repels electrons (`Ip ≈ 0`). Middle: smooth stream, zero grid current (`Ig = 0`). Right: grid becomes positive and steals electrons like a diode (`Ig = 500 µA`). |
+| [Two circuits plot](../figures/triode-two-circuits-plot.svg) | Left: `Vin` (`−4` to `+1 V`) vs. plate `Vout` (`0–260 V`). Right: `Vin` (`0–180 V`) vs. cathode `Vout` (`0–200 V`) | Left curve slopes **down** steeply: small input wiggle makes a large **inverted** output (`−59×`). Right curve hugs the dashed 1:1 line: output follows the grid **right-side-up** (`+0.93×`) with `~300 Ω` output impedance. |
+| [Seven built-in triodes](../figures/triode-seven-tubes-plot.svg) | Left: horizontal `μ` bars with `rp` and `Ip` badges. Right: bare `CGP` vs. effective Miller input capacitance `Cin` | A long `μ` bar (`ECC83`, `100.5`) comes with a large `rp` (`61 kΩ`) and huge Miller `Cin` (`~100 pF`). The `300B` is the opposite: modest `μ` (`3.9`), tiny `rp` (`709 Ω`), and low gain but high current. |
+| Tube plate curves (`Vp` vs. `Ip`) | Horizontal axis = plate voltage `Vp`; vertical axis = plate current `Ip`; each grey curve is one fixed grid voltage `Vg1` | **More negative grid → curve shifts down** (less current). **Steeper curve → lower `rp`** (more current per volt). **Vertical spacing between curves → higher `gm`**. A straight resistor/transformer load line laid over these curves tells you the actual operating point. |
+
+> **Read curves like a map, not a formula:** pick a grid voltage curve, pick a
+> plate voltage on the x-axis, and read the plate current on the y-axis. Then
+> slide your finger along the load line — that path is what the music follows.
 
 ---
 
@@ -171,6 +240,48 @@ timeless HiFi recipe!
 > Look at the `68 kΩ` input "grid-stopper" resistor sitting right on the grid of almost every Fender or Marshall `ECC83` input stage. Paired with `ECC83`'s `~100 pF` Miller input capacitance, calculate the low-pass cutoff:
 > `f_c = 1 / (2π × 68 kΩ × 100 pF) ≈ 23.4 kHz`!
 > That tiny `1.6 pF` glass capacitance multiplied `61×` by the Miller effect automatically turns the `68 kΩ` resistor into an invisible **AM-radio blocker** — letting every crisp `20 kHz` guitar harmonic pass while stopping `1 MHz` local radio stations from playing through your guitar amp!
+
+> **Worked Example 3 — Why `μ = 100.5` Does Not Mean Your Stage Has `100×` Gain:**
+> The datasheet `μ` is the *maximum possible* voltage leverage when the plate is
+> held at a fixed voltage. In a real common-cathode stage, the plate resistor
+> `Rp` forms a voltage divider with the tube's own internal resistance `rp`:
+>
+> ```text
+> Small-signal gain:  Av ≈ −μ × Rp / (rp + Rp)
+>                     = −100.5 × 100 kΩ / (61.3 kΩ + 100 kΩ)
+>                     = −100.5 × 0.620
+>                     ≈ −62.3×   (inverted!)
+>
+> Output impedance:   Z_out = rp || Rp
+>                     = (61.3 kΩ × 100 kΩ) / (61.3 kΩ + 100 kΩ)
+>                     ≈ 38.0 kΩ
+> ```
+>
+> The quick formula gives `≈ −62×`; the full nonlinear `ECC83` sweep in the
+> freeze-frame below measures `−58.8×` for a large `±0.5 V` swing because the
+> tube's local `μ` and `rp` change slightly along the curved transfer line.
+> Both numbers tell the same story: **a `100 kΩ` plate resistor cannot let the
+> tube reach its full open-circuit `μ`, and the stage's output impedance is
+> still high (`~38 kΩ`).**
+
+> **Worked Example 4 — Why a `38 kΩ` Gain Stage Loses Almost Everything Into a `10 kΩ` Load (and a Cathode Follower Does Not):**
+> Suppose the next stage or a long cable presents a `10 kΩ` AC load:
+>
+> ```text
+> ECC83 Gain Stage (Z_out ≈ 38 kΩ):
+>   Voltage divider = 10 kΩ / (38 kΩ + 10 kΩ) = 0.208 → only 20.8% survives!
+>   Loss in dB       = 20 × log10(0.208) ≈ −13.6 dB  (thin, muffled, quiet!)
+>
+> 12BH7A Cathode Follower (Z_out ≈ 300 Ω):
+>   Voltage divider = 10 kΩ / (10 kΩ + 0.3 kΩ) = 0.971 → 97.1% survives!
+>   Loss in dB       = 20 × log10(0.971) ≈ −0.26 dB  (essentially untouched!)
+> ```
+>
+> This is why a high-gain `ECC83` stage is often followed by a `12BH7A` cathode
+> follower: the gain stage supplies **voltage**, and the follower supplies
+> **low output impedance** to push that voltage into a real load. The same idea
+> appears in [Power Tubes Junior Guide](power-tubes-junior-guide.md) when a
+> power tube needs an output transformer to drive an `8 Ω` speaker.
 
 ### Slow-Motion Freeze-Frame: Follow ONE Musical Note Through BOTH Triode Circuits!
 
@@ -259,7 +370,38 @@ TOTAL SCORE:
 
 ---
 
-## 4. Meet All 7 Built-In Triodes (`ECC83` → `300B`)
+## 4. Guided Exercises in the Animated Triode Lab
+
+Open [triode-junior-animation.html](../interactive/triode-junior-animation.html)
+and work through the five guided stories. Each story loads a complete setup and
+shows a checkpoint task; the checkpoint turns green when your controls match
+the idea described. You can also jump to a story by adding
+`?story=gain`, `?story=cutoff`, `?story=overdrive`, `?story=follower`, or
+`?story=power300b` to the lab URL.
+
+| Story | What it sets up | What to watch | Checkpoint proves |
+| --- | --- | --- | --- |
+| **1. Class A Gain (`gain`)** | `ECC83`, Gain Stage, `B+ = 250 V`, `Rp = 100 kΩ`, `Vg = −1.5 V`, `±0.5 V` wave | Electron stream pulses smoothly; `Ig = 0`; plate swings `~59 Vpp` upside-down | A small grid voltage controls a big current without loading the source |
+| **2. Cutoff (`cutoff`)** | `ECC83`, Curve Tracer, `Vg = −4 V` | Electrons bounce back below the grid; only `~6.5 µA` reaches the plate | Negative grid voltage can pinch the electron stream almost shut |
+| **3. Positive Grid (`overdrive`)** | `ECC83`, Curve Tracer, `Vg = +1 V` | Grid turns positive, captures electrons, and `Ig` rises to `~500 µA` | A positive grid acts like a small diode and clips loud signals |
+| **4. Cathode Follower (`follower`)** | `12BH7A`, Follower mode, `Vin = 100 V`, `Rk = 18 kΩ` | Cathode tracks the grid right-side-up (`+0.93×`); Miller input capacitance collapses | Taking output from `K` gives low output impedance and almost no Miller load |
+| **5. Power Triode (`power300b`)** | `300B`, Gain Stage, `B+ = 360 V`, `Vg = −55 V`, `Rp = 3 kΩ` | Much higher current capability (`~37 mA` in this loaded demo; `~59 mA` at its `300 V / −61 V` datasheet point), low `μ ≈ 4`, low `rp ≈ 700 Ω` | A power triode trades voltage gain for current-driving muscle — still through an output transformer |
+
+Try these follow-up experiments:
+
+1. In **Story 1**, drag **Grid Bias Vg** from `−1.5 V` toward `−4 V` and watch
+   the plate current fall while plate voltage rises toward `B+`. That is the
+   load line moving toward cutoff.
+2. In **Story 4**, switch the tube from `12BH7A` to `ECC83` in Follower mode
+   and compare the `rp`, `μ`, and Miller capacitance readouts. The follower
+   keeps the output right-side-up, but the current-drive ability changes.
+3. In **Story 5**, switch from `300B` back to `ECC83` and compare `rp` and `Ip`.
+   Power triodes are not "better" — they are optimized for a completely
+   different job.
+
+---
+
+## 5. Meet All 7 Built-In Triodes (`ECC83` → `300B`)
 
 All seven triodes in [`standard-analog.lib`](../../SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib)
 reveal the fundamental triode trade-off: **high voltage gain (`μ`) and low
@@ -279,7 +421,7 @@ internal resistance (`rp`) are opposites!**
 
 ---
 
-## 5. How `KOREN_TRIODE` Computes It in 4 Lines
+## 6. How `KOREN_TRIODE` Computes It in 4 Lines
 
 All seven triodes share `KOREN_TRIODE` (`P, G, K`). In plain C#, the entire
 plate-current formula is just 4 steps (see the
@@ -297,7 +439,7 @@ double ig = vgk > 0.0 ? ig1 * Math.Pow(vgk, 1.5) : 0.0;                   // + G
 
 ---
 
-## 6. Try It Yourself in C# or SPICE (30-Second Quickstarts)
+## 7. Try It Yourself in C# or SPICE (30-Second Quickstarts)
 
 ### C# Quickstart: Compare a Gain Stage vs. a Cathode Follower!
 
@@ -397,7 +539,7 @@ above translated into everyday English:
 
 ---
 
-## 7. Wait, I'm Still Confused! (Honest Beginner Triode Q&A)
+## 8. Wait, I'm Still Confused! (Honest Beginner Triode Q&A)
 
 - **What is a "dual triode" (`ECC83`, `ECC82`, `ECC81`, `6SN7GT`, `12BH7A`, `ECC88`)?**
   Manufacturers often packed **two independent triodes** inside one glass bulb
@@ -420,6 +562,27 @@ above translated into everyday English:
   backward-then-forward (unless you flip *one* stereo speaker and not the
   other!). And if you chain **two** inverting gain stages in a row, two flips
   cancel out and put the wave right-side-up again!
+- **Why does the datasheet say `μ = 100.5` when the stage only gives `~59×`?**
+  Because `μ` is the tube's *open-circuit* voltage leverage, while a real
+  common-cathode stage uses a plate resistor `Rp` in series with the tube's own
+  `rp`. The stage gain is roughly `−μ × Rp / (rp + Rp)`: for `ECC83` with
+  `Rp = 100 kΩ` and `rp = 61.3 kΩ`, that is about `−62×` small-signal, and the
+  nonlinear large-signal sweep gives `~−59×`. See **Worked Example 3** above.
+- **What does `Z_out = 38 kΩ` vs. `300 Ω` actually mean?**
+  It tells you how much the output voltage sags when the next stage draws
+  current. A `38 kΩ` gain stage feeding a `10 kΩ` load keeps only about `21%` of
+  its voltage, while a `300 Ω` cathode follower keeps about `97%`. That is why
+  buffers exist — see **Worked Example 4** above.
+- **How do I read a triode plate-curve graph?**
+  Horizontal axis = plate voltage `Vp`; vertical axis = plate current `Ip`.
+  Each grey curve is one fixed grid voltage `Vg`. More negative `Vg` shifts the
+  curve down (less current); a steeper curve means lower `rp`; wider vertical
+  spacing between curves means higher `gm`. A straight load line shows which
+  point on those curves your resistor or transformer actually selects.
+- **Why does a triode need a plate resistor or output transformer?**
+  The tube controls *current*, not a ready-made output voltage. Passing that
+  current through a resistor or transformer converts `ΔI` into `ΔV = ΔI × R`.
+  Without a load, the plate current barely changes the plate voltage.
 - **Why do triodes sound "warm"?**
   Because triode curves gently spread wider at high current and squeeze closer
   near cutoff, producing mild even-order **2nd harmonic (`H2`, one octave up)**
@@ -432,9 +595,9 @@ above translated into everyday English:
 
 ---
 
-## 8. 30-Second Sanity Check (Predict Before Peeking!)
+## 9. 30-Second Sanity Check (Predict Before Peeking!)
 
-Try predicting these 4 triode puzzles before clicking the answers!
+Try predicting these 6 triode puzzles before clicking the answers!
 
 1. **Puzzle 1 (Golden Triangle Math):** A mystery triode has transconductance `gm = 2.0 mS` and plate resistance `rp = 10 kΩ`. What is its amplification factor `μ`?
    <details><summary>Click to peek at the answer</summary>
@@ -454,4 +617,14 @@ Try predicting these 4 triode puzzles before clicking the answers!
 4. **Puzzle 4 (Miller Effect Multiplier):** Suppose a triode has `CGP = 1.5 pF` and runs in an inverting Gain Stage with voltage gain `−19×`. Roughly how big does `CGP` *look* at the input?
    <details><summary>Click to peek at the answer</summary>
    Multiply by `(1 + |Av|)`: `1.5 pF × (1 + 19) = 1.5 × 20 =` **`30 pF`**! (Much smaller than `ECC83`'s `~97 pF` because the gain is `19×` instead of `59×`!)
+   </details>
+
+5. **Puzzle 5 (Stage Gain from μ and rp):** A triode has `μ = 20`, `rp = 10 kΩ`, and drives a `10 kΩ` plate resistor. Ignoring nonlinear curvature, what are the approximate voltage gain and output impedance?
+   <details><summary>Click to peek at the answer</summary>
+   `Av ≈ −μ × Rp / (rp + Rp) = −20 × 10 / (10 + 10) =` **`−10×`**; output impedance `rp || Rp = 10 kΩ || 10 kΩ =` **`5 kΩ`**. The plate resistor eats about half of the tube's theoretical leverage!
+   </details>
+
+6. **Puzzle 6 (Who Survives a 10 kΩ Load?):** You have an `ECC83` gain stage with `Z_out ≈ 38 kΩ` and a `12BH7A` cathode follower with `Z_out ≈ 300 Ω`. Which one keeps more voltage when feeding a `10 kΩ` load, and roughly what fraction survives?
+   <details><summary>Click to peek at the answer</summary>
+   **The `12BH7A` cathode follower!** The gain stage keeps about `10 / (38 + 10) ≈ 21%`; the follower keeps about `10 / (10 + 0.3) ≈ 97%`. That is why a follower is used as a buffer between a high-impedance gain stage and a heavy load.
    </details>

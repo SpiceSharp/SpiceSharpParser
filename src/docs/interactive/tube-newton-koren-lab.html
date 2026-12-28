@@ -60,6 +60,10 @@
   .meter-sub { font-size: 0.72rem; color: var(--muted); }
   .meter.teal .meter-val { color: var(--teal); }
   .meter.orange .meter-val { color: var(--orange); }
+  .exercise-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; }
+  .exercise-list li { margin: 5px 0; }
+  .check-line { margin-top: 9px; padding: 7px 10px; border-radius: 8px; background: #f4f8fa; border: 1px solid var(--grid); font-size: 0.81rem; font-weight: 700; }
+  .check-line.done { background: var(--teal-soft); border-color: #b5dce0; color: var(--teal); }
 </style>
 </head>
 <body>
@@ -81,11 +85,11 @@
       <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
       <button class="btn active" data-story="three">1. Cold Start → Converged in 3 Guesses!</button>
       <button class="btn" data-story="warm">2. Audio Warm-Start (1–2 Iterations!)</button>
-      <button class="btn" data-story="overdrive">3. Hard +3 V Grid Overdrive</button>
+      <button class="btn" data-story="overdrive">3. Hard +2.2 V Grid Overdrive</button>
       <button class="btn" data-story="matrix">4. Behavioral Subcircuit vs. Native C# Stamp</button>
     </div>
     <div class="story-note" id="storyNote">
-      <strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, our native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — shrinking voltage error from <code>82 V → 2.4 V → 4 mV → 0.00 µV</code> in 3 iterations!
+      <strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, our native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — shrinking the KCL error from <code>~2287 µA → ~174 µA → ~2 µA → &lt; 0.001 µA</code> in 3 iterations!
     </div>
   </div>
 
@@ -93,7 +97,7 @@
     <div class="card">
       <h2>MNA Matrix X-Ray: Native C# vs. Behavioral</h2>
       <p class="card-sub">Toggle <code>UseCustomComponents()</code> to collapse internal <code>X</code>/<code>E1</code> nodes &amp; 8–11 sub-entities into one 3×3 stamp!</p>
-      <canvas id="cvMatrix" width="410" height="255"></canvas>
+      <canvas id="cvMatrix" width="410" height="255" role="img" aria-label="MNA matrix stamp comparison between native KorenTriode and behavioral subcircuit"></canvas>
 
       <label class="toggle-row on" id="lblNative">
         <input type="checkbox" id="chkNative" checked>
@@ -112,7 +116,7 @@
       <div class="card">
         <h2>Live Newton-Raphson Tangent Shooting on ECC83 Plate Curve</h2>
         <p class="card-sub">Teal = True Koren ECC83 Curve · Dashed Navy = Plate Resistor Load Line · Orange = Newton Tangent Guesses</p>
-        <canvas id="cvNewton" width="750" height="285"></canvas>
+        <canvas id="cvNewton" width="750" height="285" role="img" aria-label="Newton-Raphson tangent iterations converging on the ECC83 plate curve and load line"></canvas>
         <div class="meters">
           <div class="meter teal">
             <div class="meter-lbl">Converged Operating Point</div>
@@ -157,6 +161,12 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Guided Exercise &amp; Checkpoint</h2>
+        <ul class="exercise-list" id="exerciseList"></ul>
+        <div class="check-line" id="exerciseCheck">—</div>
+      </div>
     </div>
   </div>
 </div>
@@ -171,6 +181,7 @@
   const chkNative = document.getElementById('chkNative');
   const cvNewton = document.getElementById('cvNewton');
   const cvMatrix = document.getElementById('cvMatrix');
+  let currentStory = 'three';
 
   function evalEcc83(vpk, vgk) {
     if (vpk <= 0) return { ip: 0, gm: 0, gp: 1e-12 };
@@ -228,7 +239,7 @@
       const jac = st.gp + 1.0 / rp;
       let dv = -fErr / jac;
       if (Math.abs(dv) > 95) dv = Math.sign(dv) * 95;
-      if (Math.abs(dv) < 1e-7 && convIter === 5 && it > 0) convIter = it;
+      if (Math.abs(fErr) < 1e-9 && convIter === 5 && it > 0) convIter = it;
       vp = Math.max(0.5, vp + dv);
     }
 
@@ -246,6 +257,7 @@
 
     drawNewton(history, vgk, rp, stepMax);
     drawMatrix(isNative);
+    updateCheckpoint();
   }
 
   function drawNewton(history, vgk, rp, stepMax) {
@@ -369,28 +381,57 @@
 
   const stories = {
     three: { vp0: 245, vgk: -1.35, rp: 100, step: 5, nat: true,
-      note: '<strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — converging to <code>&lt; 0.001 µA</code> KCL error in 3 iterations!' },
+      note: '<strong>Story 1 — Quadratic Convergence:</strong> Starting from cold guess <code>Vp₀ = 245 V</code>, native <code>KorenTubeMath</code> computes exact slope <code>gp = ∂Ip/∂Vpk</code> and fires a tangent onto the <code>100 kΩ</code> load line — shrinking the KCL error from <code>~2287 µA → ~174 µA → ~2 µA → &lt; 0.001 µA</code> in 3 iterations!',
+      task: 'Keep <strong>Native C#</strong> ON and drag <strong>Show Up To Newton Step #</strong> to <code>3</code> or more; watch the orange tangent shots approach the <code>100 kΩ</code> load line.',
+      check: () => chkNative.checked && parseInt(slStepMax.value, 10) >= 3 && Math.abs(parseFloat(slVp0.value) - 245) <= 10 && parseFloat(slVgk.value) <= -0.5 },
     warm: { vp0: 165, vgk: -1.35, rp: 100, step: 5, nat: true,
-      note: '<strong>Story 2 — Audio Warm-Start Magic:</strong> At 48 kHz, adjacent audio samples are only <code>20.8 µs</code> apart, so <code>Vp[n−1]</code> (here <code>165 V</code>) is already right next to the answer (<code>162.8 V</code>) — Newton converges in just <strong>1–2 iterations</strong>!' },
+      note: '<strong>Story 2 — Audio Warm-Start Magic:</strong> At 48 kHz, adjacent audio samples are only <code>20.8 µs</code> apart, so <code>Vp[n−1]</code> (here <code>165 V</code>) is already right next to the answer (<code>~163.3 V</code>) — Newton converges in just <strong>1–2 iterations</strong>!',
+      task: 'Set the initial guess <code>Vp₀</code> between <code>155 V</code> and <code>175 V</code> (Story 2 uses <code>165 V</code>); watch the KCL error collapse in only 1–2 iterations.',
+      check: () => chkNative.checked && parseFloat(slVp0.value) >= 155 && parseFloat(slVp0.value) <= 175 },
     overdrive: { vp0: 245, vgk: 2.2, rp: 100, step: 5, nat: true,
-      note: '<strong>Story 3 — Hard +2.2 V Positive-Grid Overdrive:</strong> Even when driven deep into positive-grid saturation near the triode knee (<code>Vp ≈ 48 V</code>), our C¹ softplus and exact analytic Jacobian lock onto the load line cleanly in 3–4 steps.' },
+      note: '<strong>Story 3 — Hard +2.2 V Positive-Grid Overdrive:</strong> Even when driven deep into positive-grid saturation near the triode knee (<code>Vp ≈ 27 V</code>), our C¹ softplus and exact analytic Jacobian converge smoothly onto the load line without oscillating — a handful of iterations from this cold guess.',
+      task: 'Push <code>Vgk</code> above <code>+1.5 V</code> (Story 3 uses <code>+2.2 V</code>); check that the smooth softplus still converges cleanly.',
+      check: () => chkNative.checked && parseFloat(slVgk.value) >= 1.5 },
     matrix: { vp0: 245, vgk: -1.35, rp: 100, step: 5, nat: false,
-      note: '<strong>Story 4 — Matrix X-Ray:</strong> Unchecking <code>UseCustomComponents()</code> expands 1 triode into 8 sub-entities and adds internal node <code>X_int</code> + branch <code>I_BX</code>. Checking it fuses everything into one <code>3×3</code> C# stamp!' }
+      note: '<strong>Story 4 — Matrix X-Ray:</strong> Unchecking <code>UseCustomComponents()</code> expands 1 triode into 8 sub-entities and adds internal node <code>X_int</code> + branch <code>I_BX</code>. Checking it fuses everything into one <code>3×3</code> C# stamp!',
+      task: 'Uncheck <code>r.UseCustomComponents()</code> on the left to reveal the <code>5×5</code> behavioral matrix with <code>X_int</code> and <code>I_BX</code>.',
+      check: () => !chkNative.checked }
   };
 
+  function updateCheckpoint() {
+    const s = stories[currentStory];
+    const ok = s && s.check();
+    const el = document.getElementById('exerciseCheck');
+    if (!el) return;
+    el.className = 'check-line' + (ok ? ' done' : '');
+    el.innerHTML = ok
+      ? '✅ Checkpoint reached — try the next guided story or keep exploring.'
+      : '🎯 Match the task in the story note above; this check turns green when your setup matches.';
+    document.getElementById('exerciseList').innerHTML = (s && s.task ? '<li>' + s.task + '</li>' : '') +
+      '<li>Watch the KCL error column and the tangent segments on the plot move together.</li>' +
+      '<li>Connect the numbers to the <a href="../articles/tube-newton-koren-junior-guide.md">Lab 13 Junior Guide</a>.</li>';
+  }
+
+  function applyStory(key) {
+    const s = stories[key];
+    if (!s) return;
+    currentStory = key;
+    document.querySelectorAll('[data-story]').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+    slVp0.value = s.vp0; slVgk.value = s.vgk; slRp.value = s.rp; slStepMax.value = s.step; chkNative.checked = s.nat;
+    document.getElementById('storyNote').innerHTML = s.note;
+    update();
+  }
+
   document.querySelectorAll('[data-story]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-story]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const s = stories[btn.dataset.story];
-      slVp0.value = s.vp0; slVgk.value = s.vgk; slRp.value = s.rp; slStepMax.value = s.step; chkNative.checked = s.nat;
-      document.getElementById('storyNote').innerHTML = s.note;
-      update();
-    });
+    btn.addEventListener('click', () => applyStory(btn.dataset.story));
   });
 
   [slVp0, slVgk, slRp, slStepMax, chkNative].forEach(el => el.addEventListener('input', update));
-  update();
+
+  const params = new URLSearchParams(location.search);
+  const initStory = params.get('story');
+  if (initStory && stories[initStory]) applyStory(initStory);
+  else update();
 })();
 </script>
 </body>

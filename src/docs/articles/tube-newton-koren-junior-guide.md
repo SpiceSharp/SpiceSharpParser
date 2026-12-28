@@ -1,6 +1,6 @@
 # Lab 13 Guide: How Newton-Raphson & Native `KorenTriode` Solve a Nonlinear Tube in 3 Guesses
 
-[Open Interactive Lab 13](../interactive/tube-newton-koren-lab.html) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 12: Real-Time `.TRAN`](tube-realtime-tran-junior-guide.md) · [Lab 14: Blocking Distortion →](tube-blocking-distortion-junior-guide.md)
+[Open Interactive Lab 13](../interactive/tube-newton-koren-lab.html) · [Power Tubes Junior Guide](power-tubes-junior-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 12: Real-Time `.TRAN`](tube-realtime-tran-junior-guide.md) · [Lab 14: Blocking Distortion →](tube-blocking-distortion-junior-guide.md)
 
 **Here is the classic chicken-and-egg puzzle of every vacuum-tube circuit:**
 - To find the **plate current `Ip`** through an `ECC83`, you need to know its
@@ -21,6 +21,51 @@ faster** than expanding behavioral subcircuits.
 > [Lab 13 Interactive Playground](../interactive/tube-newton-koren-lab.html) to
 > step through `Guess 0 → Guess 1 → Guess 2 → Converged` on a live `ECC83` load
 > line and X-ray the MNA matrix stamp!
+
+---
+
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A tube is nonlinear:** its plate current `Ip` depends on both plate voltage
+   `Vp` and grid voltage `Vgk` through a curve (`sqrt`, `exp`, `log`, power law).
+   You cannot rearrange that equation into a simple `Vp = ...` formula.
+2. **The resistor around the tube is linear:** `Ip = (250 − Vp) / 100 kΩ` is a
+   straight line called the **load line**. The real operating point is where the
+   tube curve crosses that line.
+3. **Newton-Raphson finds the crossing by using tangent lines.** Guess a voltage
+   `Vp`, compute how far the tube and resistor currents disagree, draw the
+   straight tangent along the tube curve at that guess, and jump to where the
+   tangent meets the load line. Repeat.
+4. **Quadratic convergence means each guess roughly doubles the correct decimal
+   digits.** The mismatch falls from `~2300 µA` to `~170 µA` to `~2 µA` to
+   `< 0.001 µA` in about three jumps.
+5. **In live audio, the previous sample is the best first guess.** At `48 kHz`
+   samples are only `20.8 µs` apart, so warm-starting from the last plate
+   voltage lets Newton converge in `1–2` iterations instead of cold-starting
+   every time.
+6. **Native `KorenTriode` / `KorenPentode` is the same math in one C# component.**
+   It computes the tube current and its exact slopes `gp` and `gm` together,
+   eliminating the 8–11 tiny behavioral parts and extra matrix rows — about
+   `3.1×` faster without changing the answer.
+
+### What This Lab Is NOT
+
+- **Not a different tube model.** The native C# component implements the same
+  Koren equation and includes the same `CGK`/`CGP`/`CPK` capacitances; it only
+  computes and stamps them more efficiently.
+- **Not "Newton guesses randomly."** Each step uses the exact local slope
+  (`gp`, `gm`) computed analytically from the model; that is why convergence is
+  so fast.
+- **Not "3 guesses is always guaranteed."** Starting far away or using a model
+  with a sharp derivative jump can make Newton overshoot or oscillate. SPICE
+  uses voltage limiting, source stepping, and smooth `C¹` curves to stay
+  reliable.
+- **Not only for tubes.** Diodes, BJTs, MOSFETs, and behavioral nonlinear
+  sources all use Newton-Raphson in SPICE; tubes are just a vivid example
+  because their curves are easy to draw.
+- **Not "more matrix rows = more accurate."** Native and behavioral stamps solve
+  the same circuit equations; the matrix row count only measures bookkeeping
+  and speed.
 
 ---
 
@@ -65,6 +110,31 @@ Every math word and matrix term in Lab 13 translated into friendly kitchen-table
 | **`MNA` Matrix** | **Modified Nodal Analysis** — SPICE's grid/spreadsheet of equations solving ALL node voltages (`V(p)`, `V(g)`, `V(k)`) simultaneously! | A giant Sudoku-style balance table that makes every wire in the circuit obey Ohm's law at once. |
 | **Matrix Stamp (`3×3` / `4×4`)** | The exact handful of numbers a component writes ("stamps") into the `MNA` spreadsheet (`3` pins for a triode, `4` pins for a pentode). | Stamping a part's exact footprint directly onto the circuit's balance sheet. |
 | **`UseCustomComponents()`** | One-line C# switch telling `SpiceCompiler` to swap slow 11-part behavioral tubes for ultra-fast native C# `KorenTriode` / `KorenPentode` classes! | Swapping a box of 11 gears for one precision drop-in motor (same exact circuit file!). |
+
+---
+
+## Visual Summary: How to Read the Lab 13 Graphs
+
+The two Lab 13 figures show both halves of the story: **how Newton finds the
+tube's operating point** and **why the native C# stamp is faster**.
+
+| Figure | What is drawn | How to read it |
+| --- | --- | --- |
+| [Lab 13 Newton & native component plot](../figures/tube-lab-newton-koren-plot.svg) | **Left:** horizontal `Vp` (`0–260 V`) vs. vertical `Ip` (`0–2.6 mA`). **Right:** horizontal bars for entities and `4-tube KT88` runtime | Left: teal curve = true `ECC83` current at `Vgk = −1.5 V`; dashed navy line = `100 kΩ` load line from `(0 V, 2.5 mA)` to `(250 V, 0 mA)`. Orange segments start at `Guess 0 = 240 V`, draw the vertical current mismatch, then fire a tangent to the next guess. Teal dot = converged crossing (`~155 V`, `~0.95 mA`). Right: `11` behavioral entities vs. `1` native component, and `116.7 ms` vs. `37.4 ms` (`3.1×` faster). |
+| [Lab 13 Newton diagram](../figures/tube-lab-newton-koren-diagram.svg) | Block diagram of the Newton companion-model loop and the native `KorenTriode`/`KorenPentode` stamp | Follow the loop: **guess `Vp` → evaluate `Ip`, `gp`, `gm` → replace tube curve with tangent line (`gp` resistor + current source) → solve linear circuit → update `Vp` → check KCL error**. If not small, repeat; if small, stamp the final operating point. |
+| Error table (from the live lab) | Iteration number, guess voltage, tube current, and KCL error in `µA` | Watch the KCL error shrink superlinearly: `#0` starts at `~2,287 µA`, `#1` drops to `~174 µA`, `#2` to `~2 µA`, and `#3` to `< 0.001 µA`. That is **quadratic convergence**: each shot roughly doubles the number of correct digits. |
+
+**Why the guide walkthrough and live lab numbers differ slightly:** the guide
+freeze-frame uses `Vgk = −1.5 V`, `Vp₀ = 240 V` and `100 kΩ` to keep the
+hand arithmetic clean; the live lab defaults to `Vgk = −1.35 V`,
+`Vp₀ = 245 V`, and uses the exact `KorenTubeMath` formula at every slider
+position. Both follow the same Newton tangent loop and converge to the same
+kind of result; neither is a different model.
+
+> **Read any Newton figure by asking two questions:** (1) Where does the
+> tangent line touch the curve (current guess)? (2) Where does that tangent
+> cross the load line (next guess)? The answer to (2) is the next point you
+> draw, so you can watch the error collapse step by step.
 
 ---
 
@@ -173,8 +243,6 @@ On the very next audio sample (`20.8 µs` later), your guitar wave moved `Vgk` b
 
 ---
 
----
-
 ## 2. Why Native C# `KorenTriode` & `KorenPentode` Are `3.1×` Faster
 
 In portable SPICE netlists (`standard-analog.lib` without custom components),
@@ -225,18 +293,27 @@ stamp) or `KorenPentode` (`4×4` stamp)**:
 ## 3. Guided Exercises in Interactive Lab 13
 
 Open [tube-newton-koren-lab.html](../interactive/tube-newton-koren-lab.html)
-and try these four experiments:
+and work through the four guided stories. Each story loads a complete setup and
+shows a checkpoint task; the checkpoint turns green when your controls match
+the idea. You can also jump directly with `?story=three`, `?story=warm`,
+`?story=overdrive`, or `?story=matrix` in the lab URL.
+
+| Story | What it sets up | What to do | Checkpoint proves |
+| --- | --- | --- | --- |
+| **1. Cold Start (`three`)** | `Vp₀ = 245 V`, `Vgk = −1.35 V`, `Rp = 100 kΩ`, Native C# ON | Drag **Show Up To Newton Step #** through `1 → 2 → 3` and watch the orange tangent segments walk onto the load line | A cold, far-away guess converges in about 3 updates |
+| **2. Audio Warm-Start (`warm`)** | `Vp₀ = 165 V`, right next to the `~163 V` answer | Set `Vp₀` within `10 V` of the operating point and watch the KCL error collapse in only `1–2` iterations | Using the previous audio sample as the first guess saves Newton iterations |
+| **3. Grid Overdrive (`overdrive`)** | `Vgk = +2.2 V`, deep into positive-grid conduction | Drag `Vgk` above `+1.5 V`, then check that the smooth `X = 30` softplus still converges cleanly | Smooth `C¹` derivatives handle strong nonlinear curvature |
+| **4. Matrix X-Ray (`matrix`)** | `UseCustomComponents()` OFF | Uncheck the native toggle to reveal the `5×5` behavioral matrix with `X_int` and `I_BX`, then check it again to collapse to the clean `3×3` stamp | Native C# removes extra internal nodes and speeds up `.TRAN` |
+
+Extra experiments:
 
 1. **Step through Newton one shot at a time:** Drag **Show Up To Newton Step #**
    from `1 → 2 → 3`. Watch the orange tangent line slide down the `ECC83` curve
    and snap onto the purple `100 kΩ` load line!
-2. **Test `.TRAN` warm-starting:** Click **Story 2** (`Vp₀ = 165 V`, right near
-   the previous audio sample). Watch the KCL error drop below `0.01 µA` in
-   just **2 iterations**!
-3. **Slam the grid to `+2.2 V` overdrive:** Click **Story 3**. Even deep inside
+2. **Slam the grid to `+2.2 V` overdrive:** Click **Story 3**. Even deep inside
    positive-grid compression near the low-voltage knee, the smooth `X = 30`
    softplus derivative converges cleanly without oscillating.
-4. **X-ray the MNA matrix:** Uncheck **`r.UseCustomComponents()`** on the left
+3. **X-ray the MNA matrix:** Uncheck **`r.UseCustomComponents()`** on the left
    card to see the extra orange `X_int` and `I_BX` rows appear in the `5×5`
    matrix, then check it again to collapse back to the `3×3` native stamp!
 
@@ -333,7 +410,7 @@ Here is EVERY single line of our `.OP` + `.AC` verification netlist translated i
 
 ---
 
-## Wait, I'm Still Confused! (6 Honest Beginner Questions)
+## Wait, I'm Still Confused! (8 Honest Beginner Questions)
 
 1. **"Wait — why did Newton-Raphson's error drop SO insanely fast (`85 V → 2.1 V → 3.8 mV → 0.0001 mV`) instead of just cutting in half each time?"**
    That magical property is called **quadratic convergence**! Cutting an error in half (`bisection`) takes `20` steps to shrink an error by a million times. With Newton's laser pointer, **the number of correct decimal digits roughly DOUBLES on every single shot** (`1 digit → 2 digits → 4 digits → 8 digits → 16 digits!`) — which is why 3 shots easily nail `0.0001 mV`!
@@ -347,6 +424,10 @@ Here is EVERY single line of our `.OP` + `.AC` verification netlist translated i
    Awesome catch!! In real life (and in `.TRAN`), `1 V` AC on an `ECC83` grid WOULD clip loudly! **In `.AC` analysis, however, SPICE freezes the circuit into its pure linear tangent slopes (`gp`, `gm`) at `−1.5 V`!** Because a linear circuit scales proportionally (`1 V` in → `60 V` out has the exact same ratio as `1 mV` in → `60 mV` out!), setting `AC 1` is a convenient shortcut so `VM(p)` directly reads out the exact gain (`60`) without dividing!
 6. **"Why does `KorenPentode` need a `4×4` stamp while `KorenTriode` only needs a `3×3` stamp?"**
    Simply count the pins! A **triode (`ECC83`)** has **3 pins** (`Plate, Grid, Cathode` → `3×3` table). A **pentode (`EL34` / `KT88`)** has **4 pins** (`Plate, Screen Grid g2, Control Grid g1, Cathode` → `4×4` table). Zero hidden internal nodes in either one!
+7. **"What is the difference between the Koren equation, Newton-Raphson, and native `KorenTriode`?"**
+   They are three separate layers. The **Koren equation** is the *device law* that predicts `Ip` from `Vp`, `Vg`, and the tube parameters. **Newton-Raphson** is the *solver method* that finds the circuit voltage where that curve crosses the load line. Native **`KorenTriode` / `KorenPentode`** is the *implementation* that computes both the Koren current and its analytic slopes in one C# component instead of 8–11 behavioral parts. Changing the implementation does not change the device law or the converged answer.
+8. **"Why does the lab table report KCL error in `µA`? Is a voltage error measured in amps?"**
+   At the tube's plate node, Kirchhoff's Current Law says the current supplied by the resistor must equal the current consumed by the tube: `(250 − Vp) / 100 kΩ = Ip(Vp, Vg)`. The mismatch `Ip − I_resistor` is a current, so it is naturally measured in amps (or `µA`). A tiny current mismatch means the node voltage is almost exactly at the solution; the voltage error is roughly `mismatch ÷ (gp + 1/Rp)`.
 
 ---
 
@@ -362,3 +443,7 @@ Guess each answer before reading the solution!
    - *Answer:* **`0` extra internal rows!** Everything is fused directly into the `4×4` pin stamp (`p, g2, g1, k`).
 4. **Puzzle 4:** Why should you NEVER write a raw sharp `if (x > 0)` cliff inside a custom nonlinear SPICE device model?
    - *Answer:* Because a sudden jump in slope breaks **`C¹` continuity**, making Newton-Raphson's straight tangent line bounce back and forth across the corner without converging!
+5. **Puzzle 5 (One Newton Shot on Paper):** At `Vp₀ = 240 V`, the tube wants `1.66 mA` and the resistor supplies `0.10 mA`. Suppose the tube's local `gp = 0.0088 mA/V` and the load conductance is `1/Rp = 0.0100 mA/V`. What is the first Newton voltage jump, and what is `Vp₁`?
+   - *Answer:* Combined slope = `0.0088 + 0.0100 = 0.0188 mA/V`; mismatch = `1.66 − 0.10 = +1.56 mA`; jump = `−1.56 / 0.0188 = −83.0 V`; so `Vp₁ = 240 − 83 =` **`157 V`**. One tangent shot already cuts the error from `85 V` to about `2 V`!
+6. **Puzzle 6 (Name the Three Layers):** You write `X1 p g 0 ECC83` and set `ConfigureReader = r => r.UseCustomComponents()`. Which part is the device law, which part is the solver, and which part is the compiled implementation?
+   - *Answer:* **Koren equation** = device law for `Ip(Vp, Vg)`; **Newton-Raphson** = solver that finds the load-line crossing using `gp` and `gm`; **native `KorenTriode`** = optimized C# implementation that evaluates the same equation and analytic derivatives in one component stamp.

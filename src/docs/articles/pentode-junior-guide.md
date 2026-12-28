@@ -24,6 +24,50 @@ can run offline in your browser.
 
 ---
 
+## If You're Still Confused, Start With These Six Sentences
+
+1. **A pentode is a triode plus two helper wire meshes.** It has five
+   electrodes: **Plate (`P`)**, **Control Grid (`G1`)**, **Screen Grid (`G2`)**,
+   **Suppressor Grid (`G3`)**, and **Cathode (`K`)** — but `G3` is wired to `K`
+   inside the glass, so SPICE models it with **four pins: `P, G2, G1, K`**.
+2. **`G1` is still the music volume control.** Its voltage sits near the
+   cathode and controls how many electrons leave the hot cathode.
+3. **`G2` is a steady accelerator and shield.** Held at a steady `+250 V`, it
+   pulls electrons strongly even when the plate voltage drops. That flattens
+   the plate curves and lets the plate swing much closer to `0 V` without
+   choking the current.
+4. **`G3` fixes the tetrode's "splash-back" bug.** Fast electrons hit the plate
+   hard enough to knock loose slow secondary electrons; `G3` at `0 V` bounces
+   those slow electrons back to the plate so they cannot be stolen by `G2`.
+5. **One pentode has three personalities depending on where `G2` connects.**
+   To `+250 V` = **Pentode** (maximum power, high `rp`); to a `~40%` output
+   transformer tap = **Ultra-Linear** (middle ground); to the plate = **Triode-
+   Strapped** (warmest, lowest `rp`, about half the power).
+6. **The pentode's `60 V` knee sets its clean power limit.** Above the knee the
+   plate curves are nearly flat, so `G2` controls the current; below the knee
+   the plate loses its pull and `Ip` collapses. Keep clean audio swings above
+   the knee, and in real amps always add a screen-stopper resistor to protect
+   `G2`.
+
+### What a Pentode Is NOT
+
+- **Not "five external pins."** The internal `G3` connection makes the standard
+  SPICE pin order `P, G2, G1, K` — four pins.
+- **Not always "better" than a triode.** Pentodes deliver more clean power and
+  less Miller capacitance, but they have higher `rp`, more screen current, and
+  need negative feedback or an ultra-linear tap for tight HiFi bass.
+- **Not the same as a beam power tetrode.** `EL34` and `EL84` are true
+  pentodes; `6V6GT`, `6L6GC`, and `KT88` use beam-forming plates instead of a
+  wire `G3`, but behave like pentodes in SPICE.
+- **Not "just a triode with extra unused wires."** Removing or mis-wiring `G2`
+  or losing `G3` changes the plate curves dramatically: `G2` raises and flattens
+  the current, and missing `G3` creates the ugly tetrode kink.
+- **Not automatically clean at maximum power.** Pushing the plate below `KVB`
+  (the knee) creates hard, asymmetric clipping; the tube's clean power rating
+  is limited by the knee and thermal dissipation.
+
+---
+
 ## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
 If a simple 3-part **triode** (`P, G, K`) already sounds warm and musical, why
@@ -95,6 +139,25 @@ No hidden engineering shorthand — here is every symbol used on this page:
 | **`rp`** | **Plate Resistance** | How flat the plate curve is (high `rp = 15.1 kΩ` = flat pentode plateau; low `rp = 0.9 kΩ` = steep triode slope). | How stiffly the tube resists voltage changes. |
 | **`−3 dB`** | **Minus Three Decibels** | Audio shorthand for **half the electrical wattage** (`40 W → 18–20 W` sounds noticeably gentler, not silent!). | Turning a bedroom amp down one clear notch. |
 | **`KG1`, `KG2`, `EX`** | **Koren Scale Factors** | `KG1` divides plate current (`2 / KG1`); `KG2` divides screen current (`1 / KG2`); `EX` sets power-law curvature. | Bigger `KG1`/`KG2` means **less** current! |
+
+---
+
+## Visual Summary: How to Read the Pentode Graphs
+
+Before the equations, here is the mental picture behind every pentode plot:
+
+| Figure | Axes / what is drawn | How to read it in plain English |
+| --- | --- | --- |
+| [Pentode evolution diagram](../figures/pentode-evolution-diagram.svg) | Three glass cross-sections: Triode (`P, G, K`) → Tetrode (`+G2`) → Pentode (`+G3`) | Adding `G2` gives a steady conveyor belt and shields `G1`; adding `G3` (tied to `K`) bounces splash-back electrons into the plate. |
+| [Three wiring modes plot](../figures/pentode-three-modes-plot.svg) | Left: `Vp` (`0–350 V`) vs. `Ip` (`0–200 mA`) for Pentode, Ultra-Linear, and Triode-strapped `EL34`. Right: full pentode curve family with a `2.5 kΩ` load line and shaded knee | All three modes cross at the same `(250 V, 99.3 mA)` resting point, but their **slopes** differ. Flatter curve = higher `rp` (pentode, `15 kΩ`); steeper = lower `rp` (triode, `0.9 kΩ`). On the right, the plate can swing down only to the `~60 V` knee before current collapses. |
+| [Five power tubes plot](../figures/pentode-five-tubes-plot.svg) | Left: plate curves at `250 V` for `6V6GT`, `EL84`, `6L6GC`, `EL34`, `KT88`. Right: stacked `Ip` + `Ig2` bars and screen percentage | Left: higher curves deliver more plate current. Right: the orange sliver is current intercepted by `G2`. `EL34` loses `13%` to the screen; beam tetrode `KT88` loses only `2.1%`. |
+| [Koren pentode knee plot](../figures/koren-pentode-plot.svg) | Left: `atan(Vp / KVB)` rising steeply then flattening near `π/2`; right: `EL34` pentode vs. triode-strapped curves | This is the math behind the knee: above `KVB`, `atan` is almost flat (plate current barely changes with `Vp`); below it, `atan` drops steeply. |
+
+> **How to read any pentode plate curve:** horizontal axis = plate voltage
+> `Vp`, vertical axis = plate current `Ip`, and each grey curve is one fixed
+> control-grid voltage `Vg1`. More negative `Vg1` moves the curve down. Flat
+> right side = pentode constant-current plateau; steep left side = knee. The
+> slope of the flat part tells you `rp`: flatter = higher `rp`.
 
 ---
 
@@ -192,6 +255,52 @@ at `250 V`, `G2` happens to sit at `250 V` in all three modes!
 > **Worked Example 2 — Why the `60 V` Pentode Knee Sets Your Exact Maximum Clean Power:**
 > With `B+ = 250 V`, the `EL34` plate can swing smoothly down to the **`~60 V` knee** before crashing into the cliff — giving a **`250 − 60 = 190 V` peak swing**! Through a `2.5 kΩ` speaker transformer load, that yields `190² / (2 × 2500 Ω) ≈ 7.2 W` clean Class-A single-ended power (or **`~35–45 W`** in a `400 V` push-pull pair!).
 
+> **Worked Example 3 — The Hidden Screen-Current Tax (`13%` on `EL34` vs. `2.1%` on `KT88`):**
+> The cathode current splits into two paths: useful plate current `Ip` and
+> screen-grid current `Ig2`. Using the exact `250 V` table:
+>
+> ```text
+> EL34 (pentode):
+>   Ip = 99.3 mA,  Ig2 = 14.8 mA
+>   Total cathode current = 99.3 + 14.8 = 114.1 mA
+>   Screen share = 14.8 / 114.1 = 12.97% ≈ 13.0%
+>   Screen heat at 250 V = 250 V × 14.8 mA ≈ 3.7 W
+>   Plate heat at 250 V  = 250 V × 99.3 mA ≈ 24.8 W
+>
+> KT88 (beam tetrode):
+>   Ip = 140.2 mA, Ig2 = 3.0 mA
+>   Total cathode current = 143.2 mA → screen share = 2.09% ≈ 2.1%
+>   Screen heat at 250 V ≈ 0.75 W;  plate heat ≈ 35.1 W
+> ```
+>
+> The screen grid is not a free lunch: `EL34` spends about `3.7 W` heating `G2`
+> just to accelerate electrons, while `KT88` spends only `0.75 W` because its
+> aligned beam-forming plates keep electrons away from `G2`. That is one reason
+> `KT88` can deliver much more plate current in a similar glass envelope. A
+> small `470 Ω` screen-stopper resistor on an `EL34` drops only
+> `14.8 mA × 470 Ω ≈ 7.0 V` and dissipates `~0.10 W`, but it protects `G2` from
+> current spikes and high-frequency oscillation.
+
+> **Worked Example 4 — Why Pentode Voltage Gain Depends So Strongly on the Load:**
+> At the `EL34` operating point, `gm ≈ 11.0 mS` and `rp ≈ 15.1 kΩ`. The effective
+> AC plate load is `rp` in parallel with whatever the plate drives:
+>
+> ```text
+> Into a light 100 kΩ next-stage grid load:
+>   R_load' = rp || 100 kΩ = (15.1 × 100) / (15.1 + 100) ≈ 13.1 kΩ
+>   Voltage gain ≈ gm × R_load' = 11.0 mS × 13.1 kΩ ≈ 144×
+>
+> Into a 2.5 kΩ output-transformer primary:
+>   R_load' = rp || 2.5 kΩ = (15.1 × 2.5) / (15.1 + 2.5) ≈ 2.15 kΩ
+>   Voltage gain ≈ gm × R_load' = 11.0 mS × 2.15 kΩ ≈ 23.6×
+> ```
+>
+> The pentode has plenty of voltage gain in both cases — but the low-impedance
+> transformer load **swings lots of current** (`±76 mA` in the freeze-frame).
+> Voltage gain alone does not drive a speaker; current swing through the
+> reflected load does. This is why the output transformer's turns ratio is just
+> as important as the tube's `gm`.
+
 ### Slow-Motion Freeze-Frame: Follow ONE Loud Bass Note Pin-by-Pin Through an `EL34` Pentode!
 
 Let's pause time on our single-ended **`EL34` Pentode** (`B+ = 250.0 V`, steady
@@ -273,7 +382,37 @@ steady DC!).
 
 ---
 
-## 4. What Is the "Knee" (`atan(Vp / KVB)`)?
+## 4. Guided Exercises in the Animated Pentode Lab
+
+Open [pentode-junior-animation.html](../interactive/pentode-junior-animation.html)
+and work through the five guided stories. Each story loads a complete setup and
+shows a checkpoint task; the checkpoint turns green when the controls match the
+concept. You can jump directly with `?story=normal`, `?story=knee`,
+`?story=kink`, `?story=modes`, or `?story=beam` in the lab URL.
+
+| Story | What it sets up | What to watch | Checkpoint proves |
+| --- | --- | --- | --- |
+| **1. Normal Pentode (`normal`)** | `EL34`, Pentode mode, `Vp = 250 V`, `Vg1 = −13.5 V`, `G3` ON | `Ip ≈ 99.3 mA`, `Ig2 ≈ 14.8 mA`; teal electrons fly past G1/G2/G3 to the plate, while G3 bounces orange secondary electrons back | `G2` supplies steady acceleration and `G3` stops splash-back |
+| **2. Hit the Plate Knee (`knee`)** | `EL34`, `Vp = 40 V` (below `KVB ≈ 59 V`) | `atan(Vp/KVB)` drops and plate current collapses; drag `Vp` from `0 V` to `250 V` to climb back onto the flat plateau | Below the knee a pentode cannot deliver clean current |
+| **3. Turn OFF G3 (`kink`)** | `EL34`, `Vp = 105 V`, `G3` OFF | Orange splash-back electrons escape to `G2`, carving the tetrode kink in the curve (compare with the dashed pentode curve); turn G3 back ON and the kink vanishes | `G3` is why real pentodes have smooth curves |
+| **4. Pentode → UL → Triode (`modes`)** | `EL34`, Ultra-Linear 40% tap, live audio wave ON | Click Pentode / Ultra-Linear / Triode-Strapped while the wave plays; all cross at `(250 V, 99.3 mA)` but slopes (`rp`) change dramatically | Wiring one pin `G2` changes power, `rp`, and tone |
+| **5. Beam Tetrode (`beam`)** | `KT88`, Pentode mode, `Vg1 = −15.0 V` | Only `~3.0 mA` screen current (`2.1%` share) even at `140.2 mA` plate current | Beam-forming plates reduce screen losses and raise power |
+
+Try these extra experiments:
+
+1. In **Story 2**, compare the current at `Vp = 40 V` with `Vp = 250 V`.
+   Notice how the `atan` value and `Ip` meter move together as you cross the
+   shaded knee.
+2. In **Story 4**, compare `rp` and `gm` in Pentode vs. Triode-Strapped mode.
+   Lower `rp` means the plate voltage affects plate current much more strongly.
+3. In **Story 3**, toggle `G3` off and on several times. This is an educational
+   kink model; real `KOREN_PENTODE` tubes always have `G3` connected to `K`, so
+   the normal SPICE model stays smooth. In real hardware, an open `G3` or
+   missing screen resistor can damage the tube.
+
+---
+
+## 5. What Is the "Knee" (`atan(Vp / KVB)`)?
 
 Look at the shaded amber **Knee** zone on the right panel above (and the left
 panel below):
@@ -306,7 +445,7 @@ double ig2 = (1.0 / kg2) * stream;
 
 ---
 
-## 5. Meet All 5 Built-In Power Pentodes & Beam Tetrodes
+## 6. Meet All 5 Built-In Power Pentodes & Beam Tetrodes
 
 All five power tubes in `SpiceSharpParser` share `KOREN_PENTODE` and match
 their classic Mullard / RCA / GEC 250 V datasheet specs within ~1–2%:
@@ -326,7 +465,7 @@ Look at the right panel — it makes the difference between **beam tetrodes** an
 
 ---
 
-## 6. Try It Yourself in C# or SPICE (30-Second Quickstarts)
+## 7. Try It Yourself in C# or SPICE (30-Second Quickstarts)
 
 ### C# Quickstart: Test all 3 wiring modes on `EL34`!
 
@@ -432,7 +571,7 @@ English:
 
 ---
 
-## 7. Wait, I'm Still Confused! (Honest Beginner Pentode Q&A)
+## 8. Wait, I'm Still Confused! (Honest Beginner Pentode Q&A)
 
 - **What pin order do pentodes use in `SpiceSharpParser`?**
   Always **`P, G2, G1, K`** (Plate, Screen, Control Grid, Cathode) — matching
@@ -460,13 +599,33 @@ English:
   tracks `Vg2` and `Vg1` without surging when `Vp` dips below `KVB`. That keeps
   the equations ultra-clean and fast while staying `1%–2%` accurate across the
   entire normal operating area above the knee!
+- **If screen current is only `13%`, why does it matter?**
+  It is real heat and real wasted current: at `250 V`, `EL34`'s `14.8 mA` screen
+  current is about `3.7 W` of extra heating, compared with `0.75 W` for `KT88`'s
+  `3.0 mA`. It also means the cathode must supply `Ip + Ig2` (`114.1 mA` for
+  `EL34`), and a real screen-stopper resistor is needed to protect the delicate
+  `G2` mesh. See **Worked Example 3** above.
+- **Why does the C# quickstart say triode-strapped `EL34` total current is `114.1 mA` at `250 V` when the pentode table says `Ip = 99.3 mA`?**
+  When `G2` is strapped to the plate, the screen current can no longer go to a
+  separate `250 V` supply — it flows through the plate connection too. So the
+  plate supply now delivers `Ip + Ig2 = 99.3 + 14.8 = 114.1 mA` at `250 V`. At
+  `300 V`, the flat pentode plate current barely changes (`102.1 mA`), while
+  the triode-strapped total rises to `180.7 mA` because the plate and screen
+  move together and the curve is much steeper (`rp` is much lower).
+- **Why does a pentode's flat curve make a good current source but a poor direct speaker driver?**
+  Flat curves mean high `rp`: plate current barely changes when plate voltage
+  changes. An `8 Ω` speaker wants large current changes with small voltage
+  changes, so the pentode needs an output transformer to transform the `8 Ω`
+  load up to a few kilo-ohms (`N = √(Z_primary / 8 Ω)`). The transformer does
+  the impedance matching; the pentode supplies the high-voltage swing and
+  current.
 - **Where can I see complete working pentode amplifiers?**
   Check out the checked-in [Single-Ended EL84 Amplifier](../../../circuits/vacuum-tubes/ecc83-el84-single-ended.cir)
   and the [Push-Pull EL34 HiFi Cookbook Recipe](../../../circuits/cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md)!
 
 ---
 
-## 8. 30-Second Sanity Check (Predict Before Peeking!)
+## 9. 30-Second Sanity Check (Predict Before Peeking!)
 
 Guess each answer in your head first, then click to verify!
 
@@ -488,4 +647,14 @@ Guess each answer in your head first, then click to verify!
 4. **Puzzle 4 (Ultra-Linear Goldilocks):** You want `80%` of your `EL34` amp's loud pentode power, **plus** tight, controlled bass (`rp = 2.1 kΩ` instead of `15.1 kΩ`) without cutting power in half. Where should you wire pin `G2`?
    <details><summary>Click to peek at the answer</summary>
    To the **`~40%` Ultra-Linear tap** on the Output Transformer (`X1 p tap g 0 EL34`)!
+   </details>
+
+5. **Puzzle 5 (Screen-Current Tax):** An `EL34` runs at `Ip = 99.3 mA` and `Ig2 = 14.8 mA` at `250 V`. What fraction of cathode current goes to the screen, and roughly how much power heats `G2`? Is that better or worse than `KT88` at `140.2 mA` plate and `3.0 mA` screen?
+   <details><summary>Click to peek at the answer</summary>
+   `Ig2 / (Ip + Ig2) = 14.8 / 114.1 ≈ 13%`, and `250 V × 14.8 mA ≈ 3.7 W` heats `G2`. The `KT88` spends only `3.0 / 143.2 ≈ 2.1%` (`0.75 W`), so its beam-forming plates reduce screen loss dramatically.
+   </details>
+
+6. **Puzzle 6 (Load-Dependent Voltage Gain):** An `EL34` pentode has `gm ≈ 11 mS` and `rp ≈ 15.1 kΩ`. Roughly what voltage gain does it produce into a `100 kΩ` next-stage load versus a `2.5 kΩ` output-transformer primary? Why does that matter for a speaker?
+   <details><summary>Click to peek at the answer</summary>
+   `100 kΩ`: `rp || 100 kΩ ≈ 13.1 kΩ` → `11 mS × 13.1 kΩ ≈ 144×`. `2.5 kΩ`: `rp || 2.5 kΩ ≈ 2.15 kΩ` → `11 mS × 2.15 kΩ ≈ 24×`. The speaker does not need `144×` open-circuit voltage; it needs current swing through the reflected load, which is why the output transformer is essential.
    </details>

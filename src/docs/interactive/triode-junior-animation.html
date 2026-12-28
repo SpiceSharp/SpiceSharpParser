@@ -127,6 +127,10 @@
     margin: 5px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6;
     border-radius: 8px; font-size: 0.77rem; overflow-x: auto; line-height: 1.45;
   }
+  .exercise-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; }
+  .exercise-list li { margin: 5px 0; }
+  .check-line { margin-top: 9px; padding: 7px 10px; border-radius: 8px; background: #f4f8fa; border: 1px solid var(--grid); font-size: 0.81rem; font-weight: 700; }
+  .check-line.done { background: var(--teal-soft); border-color: #b5dce0; color: var(--teal); }
 </style>
 </head>
 <body>
@@ -174,7 +178,7 @@
     <div class="card">
       <h2>Live Electron Flow Inside the Glass Triode</h2>
       <p class="card-sub">Teal = plate stream (Ip) · Orange = positive-grid diode current (Ig) · Slate = blocked in cutoff</p>
-      <canvas id="cvTube" width="400" height="430"></canvas>
+      <canvas id="cvTube" width="400" height="430" role="img" aria-label="Animated triode cross-section showing electrons flowing from cathode through grid to plate"></canvas>
 
       <div class="toggle-bar">
         <label class="toggle-pill">
@@ -216,7 +220,7 @@
       <div class="card">
         <h2 id="plotTitle">Plate Curves, DC Load Line &amp; Operating Point</h2>
         <p class="card-sub" id="plotSub">Orange dot slides along the straight Ohm's-law resistor line as the grid wiggles</p>
-        <canvas id="cvCurves" width="760" height="295"></canvas>
+        <canvas id="cvCurves" width="760" height="295" role="img" aria-label="Plate characteristic curves with a load line and moving operating point"></canvas>
       </div>
 
       <div class="card">
@@ -258,6 +262,12 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <h2>Guided Exercise &amp; Checkpoint</h2>
+        <ul class="exercise-list" id="exerciseList"></ul>
+        <div class="check-line" id="exerciseCheck">—</div>
+      </div>
     </div>
   </div>
 </div>
@@ -285,6 +295,36 @@ let st = {
   showMiller: true,
   phase: 0,
 };
+
+let currentStory = 'gain';
+const STORY_TASKS = {
+  gain: 'Use <strong>ECC83</strong> in <strong>Gain Stage</strong> mode with grid bias near <code>−1.5 V</code>; watch the plate swing about <code>59 Vpp</code> upside-down while <code>Ig = 0</code>.',
+  cutoff: 'Select <strong>ECC83</strong> in <strong>Curve Tracer</strong> mode and set <code>Vg ≤ −3.5 V</code>; watch electrons bounce back below the grid.',
+  overdrive: 'Keep <strong>ECC83</strong> in <strong>Curve Tracer</strong> mode and push <code>Vg ≥ +0.8 V</code>; watch <code>Ig</code> jump into the hundreds of microamps.',
+  follower: 'Select <strong>12BH7A</strong> in <strong>Cathode Follower</strong> mode with <code>Vin ≥ 60 V</code>; watch <code>Vk</code> follow right-side-up and Miller input capacitance collapse.',
+  power300b: 'Select <strong>300B</strong> in <strong>Gain Stage</strong> mode with <code>Vg ≤ −40 V</code>; compare its low μ, low rp, and high plate current against ECC83.',
+};
+const STORY_CHECKS = {
+  gain: () => st.tube === 'ECC83' && st.mode === 'gain' && st.vg >= -2.0 && st.vg <= -1.0,
+  cutoff: () => st.tube === 'ECC83' && st.mode === 'tracer' && st.vg <= -3.5,
+  overdrive: () => st.tube === 'ECC83' && st.mode === 'tracer' && st.vg >= 0.8,
+  follower: () => st.tube === '12BH7A' && st.mode === 'follower' && st.vg >= 60,
+  power300b: () => st.tube === '300B' && st.mode === 'gain' && st.vg <= -40,
+};
+
+function updateCheckpoint() {
+  const fn = STORY_CHECKS[currentStory];
+  const ok = fn ? fn() : false;
+  const el = $('exerciseCheck');
+  if (!el) return;
+  el.className = 'check-line' + (ok ? ' done' : '');
+  el.innerHTML = ok
+    ? '✅ Checkpoint reached — try the next guided story or keep exploring.'
+    : '🎯 Match the task in the story note above; this check turns green when your setup matches.';
+  $('exerciseList').innerHTML = (STORY_TASKS[currentStory] ? '<li>' + STORY_TASKS[currentStory] + '</li>' : '') +
+    '<li>Watch the meters and plate curves together: current changes follow the grid voltage.</li>' +
+    '<li>Connect the numbers to the <a href="../articles/triode-junior-guide.md">Triode Junior Guide</a>.</li>';
+}
 
 function softplus(x) {
   return Math.log(1 + Math.exp(Math.min(30, x))) + Math.max(x - 30, 0);
@@ -736,6 +776,7 @@ function configureSliders() {
   document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.tube === st.tube));
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === st.mode));
   updateCode();
+  updateCheckpoint();
 }
 
 function loadTube(name) {
@@ -749,6 +790,7 @@ function loadTube(name) {
 }
 
 function loadStory(key) {
+  currentStory = key;
   document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
   if (key === 'gain') {
     st = { ...st, tube: 'ECC83', mode: 'gain', v1: 250, rKohm: 100, vg: -1.5, drive: 0.5, waveOn: true, showMiller: true };
@@ -764,7 +806,7 @@ function loadStory(key) {
     $('storyNote').innerHTML = '<strong>Story 4 — Cathode Follower (12BH7A):</strong> Tie Plate straight to B+ and take output from Cathode K! Watch K track Vin right-side-up (<strong>+0.93×</strong>) with super-low output impedance (~300 Ω) — and notice <strong>Miller Cin drops to ~3 pF</strong>!';
   } else if (key === 'power300b') {
     st = { ...st, tube: '300B', mode: 'gain', v1: 360, rKohm: 3.0, vg: -55, drive: 20, waveOn: true, showMiller: true };
-    $('storyNote').innerHTML = '<strong>Story 5 — Iconic 300B Power Triode:</strong> Compare 300B against ECC83! Instead of high gain (μ = 100), 300B has low gain (<strong>μ = 3.9</strong>), ultra-low plate resistance (<strong>rp ≈ 700 Ω</strong>), and a dense <strong>~60 mA</strong> river of electrons ready to drive a loudspeaker directly!';
+    $('storyNote').innerHTML = '<strong>Story 5 — Iconic 300B Power Triode:</strong> Compare 300B against ECC83! Instead of high gain (μ = 100), 300B has low gain (<strong>μ ≈ 4</strong>), ultra-low plate resistance (<strong>rp ≈ 700 Ω</strong>), and much higher current capability (tens of mA; <strong>~37 mA</strong> in this 3 kΩ demo, <strong>~59 mA</strong> at its 300 V / −61 V datasheet point). A power triode still needs an output transformer to drive an 8 Ω speaker!';
   }
   configureSliders();
 }
@@ -858,15 +900,21 @@ document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', 
 }));
 document.querySelectorAll('.stories .btn').forEach(b => b.addEventListener('click', () => loadStory(b.dataset.story)));
 
-$('slV1').addEventListener('input', e => { st.v1 = parseFloat(e.target.value); updateCode(); });
-$('slR').addEventListener('input', e => { st.rKohm = parseFloat(e.target.value); updateCode(); });
-$('slVg').addEventListener('input', e => { st.waveOn = false; $('chkWave').checked = false; st.vg = parseFloat(e.target.value); updateCode(); });
+$('slV1').addEventListener('input', e => { st.v1 = parseFloat(e.target.value); updateCode(); updateCheckpoint(); });
+$('slR').addEventListener('input', e => { st.rKohm = parseFloat(e.target.value); updateCode(); updateCheckpoint(); });
+$('slVg').addEventListener('input', e => { st.waveOn = false; $('chkWave').checked = false; st.vg = parseFloat(e.target.value); updateCode(); updateCheckpoint(); });
 $('slDrive').addEventListener('input', e => { st.drive = parseFloat(e.target.value); });
 $('chkWave').addEventListener('change', e => { st.waveOn = e.target.checked; });
 $('chkMiller').addEventListener('change', e => { st.showMiller = e.target.checked; });
 
 initParticles();
-configureSliders();
+const params = new URLSearchParams(location.search);
+const initStory = params.get('story');
+if (initStory && STORY_CHECKS[initStory]) {
+  loadStory(initStory);
+} else {
+  configureSliders();
+}
 requestAnimationFrame(renderFrame);
 </script>
 </body>
