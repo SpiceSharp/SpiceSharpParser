@@ -3,7 +3,7 @@
 <desc id="description">EL84 plate curves with 8 ohm, 2 kOhm, and 5.2 kOhm load lines on the left, and EL34 output power and H2 distortion versus load impedance on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 3: Output transformer matching (Z = N² × 8 Ω) &amp; EL34 H2 null</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="20.2" font-weight="700" fill="#17324d">Lab 3: Output transformer matching (Z = N² × 8 Ω) &amp; EL34 H2 null</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">A direct 8 Ω speaker makes a vertical load line (0.01 W!); an N = 25.5 transformer reflects 5.2 kΩ for ~4–5 W!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Turns ratio N tilts the EL84 load line</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Q = (250 V, 48.2 mA) · Vertical 8 Ω line gives almost 0 V swing!</text>

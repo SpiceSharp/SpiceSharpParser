@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a balanced push-pull EL34 output stage driven with opposite-phase signals into a center-tapped output transformer showing DC flux and even-harmonic H2 cancellation.</desc>
 <rect width="800" height="396" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 2 Schematic: Push-Pull Class AB1 Twin EL34 &amp; Center-Tapped OPT</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Lab 2 Schematic: Push-Pull Class AB1 Twin EL34 &amp; Center-Tapped OPT</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two matched tubes pull opposite halves of the center-tapped primary — canceling DC saturation AND H2 distortion to 0.00%!</text>
 <rect x="26" y="72" width="748" height="264" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="44" y="146" width="120" height="112" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>

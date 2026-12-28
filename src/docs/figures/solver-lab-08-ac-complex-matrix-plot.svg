@@ -3,7 +3,7 @@
 <desc id="description">Two-step .OP freeze into linear complex admittances on the left, and complex phasor trajectory plus Bode magnitude/phase of an RC+transistor stage on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 8: How .AC small-signal analysis works — (G + jωC) · V(ω) = I(ω)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.2" font-weight="700" fill="#17324d">Solver Lab 8: How .AC small-signal analysis works — (G + jωC) · V(ω) = I(ω)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">.AC solves .OP once, freezes every nonlinear curve into its tangent slope g, and solves 1 linear Complex matrix per frequency!</text>
 <text x="46.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. Why .AC Never Runs Newton Per Frequency!</text>
 <text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">100% linear complex algebra — even if you write 'AC 1000'!</text>

@@ -3,7 +3,7 @@
 <desc id="description">Forward admittance matrix Y flipping into upper-triangular transpose Y^T for one-shot adjoint noise calculation on the left, and preamp output versus input-referred noise density across 20 Hz to 20 kHz on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 16: .NOISE &amp; the adjoint transpose trick (Yᵀ · z = e_out)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.0" font-weight="700" fill="#17324d">Solver Lab 16: .NOISE &amp; the adjoint transpose trick (Yᵀ · z = e_out)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.7" font-weight="400" fill="#425d72">Instead of solving K times for K noisy parts, SpiceSharp solves Yᵀ · z = e_out ONCE per frequency reusing LU factors!</text>
 <text x="42.00" y="84.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">1. Why Yᵀ Finds Every Part's Hiss in 1 Solve</text>
 <text x="42.00" y="99.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">Forward Y pushes g→out · Adjoint Yᵀ pulls sensitivity out→g!</text>

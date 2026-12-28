@@ -3,7 +3,7 @@
 <desc id="description">Comparing an inverting ECC83 common-cathode voltage gain stage against a non-inverting 12BH7A cathode follower buffer.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One triode, two classic jobs: Gain Stage vs. Cathode Follower</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">One triode, two classic jobs: Gain Stage vs. Cathode Follower</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Take output from the Plate (P) to boost voltage loudly — or from the Cathode (K) to buffer &amp; drive heavy loads!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Gain Stage (output on Plate P)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">ECC83 · Rp = 100 kΩ · Steep downward slope = −59× boost!</text>

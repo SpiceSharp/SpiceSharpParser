@@ -411,7 +411,20 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
 
 ---
 
-## 7. 30-Second Sanity Check (Predict Before Peeking!)
+## 7. One-Page Cheat Sheet
+
+| Task | Formula or rule | Quick example |
+| --- | --- | --- |
+| Convert `dBu` to volts | `V_rms = 0.775 × 10^(dBu/20)` | `+4 dBu = 1.23 V RMS` |
+| Convert `dBV` to volts | `V_rms = 1.000 × 10^(dBV/20)` | `−10 dBV = 0.316 V RMS` |
+| Bridging loss | `20 log10(Z_in / (Z_out + Z_in))` | `10:1 = −0.83 dB`; `100:1 = −0.04 dB` |
+| Coupling-cap bass corner | `f_c = 1 / (2π R_in C)` | `100 nF` into `10 kΩ` = `159 Hz`; into `1 MΩ` = `1.6 Hz` |
+| Cable-cap treble corner | `f_c = 1 / (2π R_source C_cable)` | `10 kΩ` + `100 pF/m` reaches `20 kHz` at about `8 m` |
+| Speaker power | `P = V_rms² / R`; `V_rms = √(P R)` | `50 W / 8 Ω` = `20 V RMS`, `2.5 A RMS` |
+| Interface rule | `Z_in ≥ 10 × Z_out` for voltage bridging; `Z_out ≤ Z_load / 8` for headphones | Mic/line/pickup inputs high-Z, outputs low-Z |
+| Headroom rule | Peak voltage must stay below the next stage's clipping limit | Leave `10–20 dB` for musical peaks |
+
+## 8. 30-Second Sanity Check (Predict Before Peeking!)
 
 1. **Puzzle 1:** A `10 kΩ` microphone-preamp input is fed by a `1 kΩ` source.
    What fraction of the source voltage reaches the input, and what is the loss
@@ -446,7 +459,7 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
 
 ---
 
-## 8. Wait, I'm Still Confused! (FAQ)
+## 9. Wait, I'm Still Confused! (FAQ)
 
 - **Why do microphones use `150–600 Ω` while line inputs are `10 kΩ` or more?**
   The microphone's low source impedance helps reject hum and drive cables; the

@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side schematic comparing a beta-sensitive 1-resistor bias common-emitter stage against a rock-steady voltage-divider stage with split emitter resistor RE1/RE2 and bypass capacitor CE.</desc>
 <rect width="800" height="420" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor Preamp Biasing: Naive 1-Resistor Trap vs. Divider + Split-RE</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Transistor Preamp Biasing: Naive 1-Resistor Trap vs. Divider + Split-RE</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">Pinning V_B with a stiff divider + RE locks DC bias near V_CC/2 across β = 100–400; splitting RE cuts THD &gt; 130×!</text>
 <rect x="26" y="72" width="336" height="286" rx="10" fill="#fef2f2" stroke="#f0c6c2"/>
 <text x="194.00" y="94.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#b42318">1. Naive 1-Resistor Bias (TRAP!)</text>

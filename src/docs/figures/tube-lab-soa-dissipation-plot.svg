@@ -3,7 +3,7 @@
 <desc id="description">EL34 plate curves with the 25 W maximum plate dissipation hyperbola and red-plating danger zone on the left, and max watt ratings across six tubes on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 10: Safe operating area (SOA) — how NOT to melt a tube!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Lab 10: Safe operating area (SOA) — how NOT to melt a tube!</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">SPICE won't stop you from putting 58 W through a 25 W EL34! Keep resting bias at or below the 70% curve.</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. EL34 Thermal Map (25 W Max Limit)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Keep idle Q-point below 70% (teal dashed) — red zone melts plate!</text>

@@ -3,7 +3,7 @@
 <desc id="description">Adaptive timestep sizing shrinking on sharp pulse edges and expanding on flat plateaus on the left, and an LTE rejection rollback and retry on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 9: Adaptive .TRAN — Local Truncation Error (LTE) &amp; rejected steps</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Solver Lab 9: Adaptive .TRAN — Local Truncation Error (LTE) &amp; rejected steps</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Adaptive Trapezoidal stretches dt 50× during quiet stretches and automatically rejects, rolls back, and shrinks dt on fast edges!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Adaptive Steps Cluster Only Where Needed</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Dense nanosecond dots on the 2 ms edge → huge strides after!</text>

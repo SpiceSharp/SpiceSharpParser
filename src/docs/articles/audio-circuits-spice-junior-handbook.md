@@ -13,10 +13,10 @@ You do **not** need an electrical engineering degree, expensive bench oscillosco
 ![The Complete Audio Signal Chain](../figures/audio-handbook-signal-chain-diagram.svg)
 
 > **Choose your path (you do not have to read this 17,000-word handbook front to back):**
-> - **First pass (about 30 minutes):** Chapters 1–6 — sound, SPICE, parts, analyses, filters, impedance.
-> - **Build a real chain:** Chapters 7–11 — biasing, gain stages, clipping, power amps, speakers.
-> - **Measure and debug:** Chapters 12–13 — top beginner bugs and C# automation.
-> - **Reference:** Chapter 14 glossary and Chapter 15 guide roadmap.
+> - **First pass (about 30 minutes):** [Chapters 1–6](#chapter-1-what-is-sound-and-how-does-it-become-electricity) — sound, SPICE, parts, analyses, filters, impedance.
+> - **Build a real chain:** [Chapters 7–11](#chapter-7-dc-biasing--the-elevator-analogy--single-supply-audio) — biasing, gain stages, clipping, power amps, speakers.
+> - **Measure and debug:** [Chapters 12–13](#chapter-12-the-top-10-beginner-spice--audio-bugs-and-exact-fixes) — top beginner bugs and C# automation.
+> - **Reference:** [Chapter 14 glossary](#chapter-14-plain-english-junior-audio--spice-glossary) and [Chapter 15 guide roadmap](#chapter-15-where-to-go-next--your-complete-audio-lab-roadmap).
 >
 > The beginner layers below are collapsible: open the kitchen-table story and decoder when you need them, or jump straight to the chapter you need.
 
@@ -138,8 +138,6 @@ Whenever a symbol pops up later in this handbook, glance right back here — not
 13. [Chapter 13: Running & Automating Audio SPICE in C# (`SpiceSharpParser`)](#chapter-13-running--automating-audio-spice-in-c-spicesharpparser)
 14. [Chapter 14: Plain-English Junior Audio + SPICE Glossary](#chapter-14-plain-english-junior-audio--spice-glossary)
 15. [Chapter 15: Where to Go Next — Your Complete Audio Lab Roadmap](#chapter-15-where-to-go-next--your-complete-audio-lab-roadmap)
-
----
 
 ---
 
@@ -272,7 +270,7 @@ In Decibels:  20 x log10(0.400 / 1.000) = 20 x (-0.3979) = -7.96 dB!
 
 Look back at Lab 1. A SPICE **netlist** is not a scary programming language — it is literally just a **shopping list of parts and which numbered pins they touch!**
 
-#### Kitchen-Table Story: Wiring Lego Bricks by Bus-Stop Name
+### Kitchen-Table Story: Wiring Lego Bricks by Bus-Stop Name
 Imagine three bus stops in a tiny town named **`in`**, **`out`**, and **`0`**. Now read Lab 1's three part lines out loud as bus routes:
 * `VIN in 0 ...` → *"Connect a musical battery between bus stop **`in`** and bus stop **`0`**."*
 * `R_TOP in out 6k` → *"Lay a `6 kΩ` resistor road from bus stop **`in`** to bus stop **`out`**."*
@@ -1276,7 +1274,7 @@ foreach (var f in result.Model.FourierAnalyses)
     Console.WriteLine($".FOUR {f.SignalName}: THD = {f.TotalHarmonicDistortionPercent:F2}%");
 ```
 
-#### Plain-English Line-by-Line Walkthrough of That C# Snippet
+### Plain-English Line-by-Line Walkthrough of That C# Snippet
 Even if you are brand-new to C#, every line is dead simple:
 1. **`SpiceCompiler.CompileText(netlistText)`:** Hands your plain-text SPICE netlist to `SpiceSharpParser`, which checks every line for typos (like forgetting a node) and turns it into live C# circuit objects.
 2. **`if (!result.Success)`:** If you made a syntax typo, it prints friendly error messages instead of crashing!

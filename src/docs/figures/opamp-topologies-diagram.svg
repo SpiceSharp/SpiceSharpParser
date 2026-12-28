@@ -3,7 +3,7 @@
 <desc id="description">Three side-by-side schematics of a Unity Buffer, Non-Inverting Amplifier, and Inverting Amplifier / Mixer built with an audio op-amp.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.2" font-weight="700" fill="#17324d">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Rule 1: Inputs draw 0 current  ·  Rule 2: Negative feedback forces V(−) = V(+)  — that's all you need for 90% of audio chips!</text>
 <rect x="26" y="72" width="238" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="145.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. Unity Buffer (1×)</text>

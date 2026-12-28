@@ -3,7 +3,7 @@
 <desc id="description">Master signal-flow block map showing how Labs 1 through 19 map onto every stage of a real vacuum-tube amplifier, its power supply, and the real-time SPICE audio engine.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="20.8" font-weight="700" fill="#17324d">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Every tube lab zooms into one real block of an amplifier — follow the signal from pickup/vinyl all the way to the speaker!</text>
 <rect x="26" y="72" width="748" height="118" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#087e83">1. Audio Signal Path (From Millivolts to Loudspeakers)</text>

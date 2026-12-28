@@ -3,7 +3,7 @@
 <desc id="description">Bistable Schmitt/latch residual curve with 3 equilibria where Gmin stepping smooths the curve on the left, and Source Stepping ramping supply 0% to 100% on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 7: When .OP gets stuck — Gmin stepping, source stepping &amp; .NODESET</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Solver Lab 7: When .OP gets stuck — Gmin stepping, source stepping &amp; .NODESET</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">When direct Newton bounces forever on steep latches, SpiceSharp reshapes the circuit gently and walks to the answer!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Gmin Stepping Smooths Multi-Root Traps</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Big Gmin gives 1 easy root → shrink Gmin to 10⁻¹² S!</text>

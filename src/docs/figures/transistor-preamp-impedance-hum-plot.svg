@@ -3,7 +3,7 @@
 <desc id="description">Net voltage gain versus next-stage load impedance comparing bare common-emitter against emitter-follower buffer on the left, and 120 Hz power-rail hum attenuation with a 220-ohm plus 220-uF RC decoupler on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor Preamp Loading Collapse &amp; 120 Hz Power-Rail Hum Rejection</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.0" font-weight="700" fill="#17324d">Transistor Preamp Loading Collapse &amp; 120 Hz Power-Rail Hum Rejection</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">An Emitter-Follower buffer keeps gain flat down to 1 kΩ loads — and one 220 Ω + 220 µF RC filter crushes 120 Hz hum by 31.2 dB!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Output Gain vs. Next-Stage Load R_load</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">log10(R_load in kΩ): 0 = 1 kΩ · 1 = 10 kΩ · 2 = 100 kΩ</text>
@@ -40,7 +40,7 @@
 <text x="384.74" y="191.20" text-anchor="end" font-size="8.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Z_out = 4.7 kΩ</text>
 <text x="384.74" y="126.91" text-anchor="end" font-size="8.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Z_out ≈ 50 Ω</text>
 <text x="452.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Rail Ripple Feedthrough (200 mVpk on V_CC)</text>
-<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz (f_c = 3.3 Hz!)</text>
+<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">10 Hz – 10 kHz (log scale; f_c = 3.3 Hz)</text>
 <rect x="553.97" y="108.00" width="21.47" height="158.00" rx="0" fill="#fff4e5" stroke="none"/>
 <text x="564.70" y="123.80" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b65324">120 Hz</text>
 <path d="M452.00,250.20 L774.00,250.20" stroke="#dce6ec" stroke-width="1"/>

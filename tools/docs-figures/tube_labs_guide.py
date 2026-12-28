@@ -51,7 +51,7 @@ def _draw_self_bias_plot():
         f, (58, 108, 392, 316), (1.0, 4.3), (26.0, 38.0),
         [1, 2, 3, 4], [26, 30, 34, 38],
         "1. How CK shapes gain & bass response",
-        "Log frequency: 1 = 10 Hz, 2 = 100 Hz, 3 = 1 kHz, 4 = 10 kHz",
+        "10 Hz – 10 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Vertical: Gain (dB)",
     )
     p1.shade_x(1.0, 2.0, TINT_WARN, "Bass", 0.90, ORANGE, 9.8)
@@ -399,7 +399,7 @@ def _draw_overdrive_tone_plot():
         f, (456, 108, 772, 316), (1.3, 4.3), (-22.0, -2.0),
         [2, 3, 4], [-20, -15, -10, -5],
         "2. Classic Passive Tone Stack (FMV)",
-        "2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz · Real 500 Hz mid-scoop!",
+        "100 Hz – 10 kHz (log scale) · Real 500 Hz mid-scoop",
         "log10(Frequency in Hz)  ·  Vertical: Loss (dB)",
     )
     p2.shade_x(2.45, 2.95, TINT_WARN, "500 Hz Scoop", 0.91, ORANGE, 9.4)
@@ -457,7 +457,7 @@ def _draw_coupling_bandwidth_plot():
         f, (456, 108, 772, 316), (0.5, 5.3), (-20.0, 4.2),
         [1, 2, 3, 4, 5], [-18, -12, -6, 0],
         "2. Audio Bandwidth: Bass (Cc) & Treble (Miller)",
-        "1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz",
+        "10 Hz – 100 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Vertical: Response (dB)",
     )
     p2.shade_x(math.log10(20.0), math.log10(20000.0), TINT_TEAL, "20 Hz – 20 kHz", 0.92, TEAL, 9.6)
@@ -502,7 +502,7 @@ def _draw_nfb_damping_plot():
         f, (58, 108, 386, 316), (1.0, 5.1), (18.0, 44.0),
         [1, 2, 3, 4, 5], [20, 26, 32, 38, 44],
         "1. Bandwidth & Guitar Presence Knob",
-        "1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz",
+        "10 Hz – 100 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Vertical: Gain (dB)",
     )
     p1.draw_grid()
@@ -686,7 +686,7 @@ def _draw_volume_bright_plot():
         f, (456, 108, 772, 316), (1.3, 4.6), (-12.0, 12.0),
         [2, 3, 4], [-12, -6, 0, 6, 12],
         "2. Treble Response at 50% Volume (1 MΩ + 100 pF)",
-        "2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz · Compare 0 pF, 100 pF, 680 pF",
+        "100 Hz – 10 kHz (log scale) · Compare 0 pF, 100 pF, 680 pF",
         "log10(Frequency in Hz)  ·  Normalized Gain (dB)",
     )
     p2.draw_grid()
@@ -798,7 +798,7 @@ def _draw_riaa_phono_plot():
         f, (58, 108, 386, 316), (1.3, 4.3), (-24.0, 24.0),
         [2, 3, 4], [-20, -10, 0, 10, 20],
         "1. Vinyl Cut + RIAA Preamp = Flat HiFi!",
-        "2 = 100 Hz · 3 = 1 kHz · 4 = 10 kHz · Corners: 50 / 500 / 2122 Hz",
+        "100 Hz – 10 kHz (log scale) · Corners: 50 / 500 / 2122 Hz",
         "log10(Frequency in Hz)  ·  Relative Level (dB)",
     )
     p1.draw_grid()
@@ -1458,7 +1458,7 @@ def _draw_cold_clipper_pre_eq_plot():
         f, (452, 108, 774, 316), (2.0, 4.48), (-24.0, 4.0),
         [2.0, 2.5, 3.0, 3.5, 4.0, 4.48], [-24, -18, -12, -6, 0],
         "2. Dumble Snubber Caps: Plate-to-Cathode vs. Miller P-G",
-        "2.0 = 100 Hz · 3.0 = 1 kHz · 4.0 = 10 kHz · Miller = (1+|Av|)·C_pg",
+        "100 Hz – 10 kHz (log scale) · Miller = (1+|Av|)·C_pg",
         "log10(Frequency in Hz)  ·  Relative Stage 2 Gain (dB)",
     )
     p2.shade_x(3.70, 4.48, TINT_WARN, "Fizz (5–30 kHz)", 0.91, ORANGE, 8.8)
@@ -1536,7 +1536,7 @@ def _draw_output_power_transformer_plot():
         f, (58, 108, 392, 316), (1.0, 5.3), (-22.0, 4.0),
         [1, 2, 3, 4, 5], [-20, -15, -10, -5, 0],
         "1. Real Output Transformer Bandwidth (10 Hz – 200 kHz)",
-        "1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz",
+        "10 Hz – 100 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Relative Level (dB)",
     )
     p1.shade_x(1.30, 4.30, TINT_TEAL, "20 Hz – 20 kHz Audio", 0.91, TEAL, 8.8)

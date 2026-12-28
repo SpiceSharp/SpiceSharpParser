@@ -41,7 +41,8 @@ class Figure:
             f'<rect width="800" height="{height}" fill="white"/>',
             '<g font-family="DejaVu Sans, Arial, sans-serif">',
         ]
-        self.text(26, 34, title, INK, 21, "start", bold=True)
+        title_size = 21 if len(title) <= 58 else round(max(13.5, min(21.0, 748.0 / (len(title) * 0.58))), 1)
+        self.text(26, 34, title, INK, title_size, "start", bold=True)
 
     def text(self, x, y, label, color=MUTED, size=15, anchor="middle", bold=False):
         self.content.append(

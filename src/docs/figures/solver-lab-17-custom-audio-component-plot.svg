@@ -3,7 +3,7 @@
 <desc id="description">Five-layer SpiceSharp behavior inheritance stack dispatching OP, DC, AC, TRAN, and NOISE on the left, and AudioSoftClipper transient soft-clipping waveforms at 27 C versus 85 C on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 17: Build a 5-behavior custom SpiceSharp audio component</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.2" font-weight="700" fill="#17324d">Solver Lab 17: Build a 5-behavior custom SpiceSharp audio component</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.7" font-weight="400" fill="#425d72">One custom C# Component&lt;T&gt; class can power .TEMP, .OP/.DC, .AC, .TRAN, and .NOISE by stacking 5 clean SpiceSharp behaviors!</text>
 <text x="44.00" y="84.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">1. The 5-Behavior Inheritance Stack in C#</text>
 <text x="44.00" y="99.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">CreateBehaviors() picks the deepest interface the simulation asks for!</text>

@@ -3,7 +3,7 @@
 <desc id="description">Matrix architecture diagram showing how a 30-node tube amplifier MNA matrix is partitioned into a pre-factored linear passive block and a tiny 2x2 nonlinear tube port Schur complement.</desc>
 <rect width="800" height="360" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">90% of an amp is linear resistors &amp; capacitors! Pre-factor them ONCE so every Newton iteration solves a tiny 2×2 tube puzzle!</text>
 <rect x="26" y="74" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="154.00" y="98.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">1. Partitioned 30×30 MNA Matrix</text>

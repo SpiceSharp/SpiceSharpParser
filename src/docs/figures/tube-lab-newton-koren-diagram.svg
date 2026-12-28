@@ -3,7 +3,7 @@
 <desc id="description">Architecture diagram comparing behavioral expression-tree evaluation against a native C# Koren triode/pentode MNA stamp inside the Newton-Raphson linearization loop.</desc>
 <rect width="800" height="360" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 13 Architecture: Newton-Raphson Tube Loop &amp; Native C# Koren Stamp</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.7" font-weight="700" fill="#17324d">Lab 13 Architecture: Newton-Raphson Tube Loop &amp; Native C# Koren Stamp</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Each Newton iteration replaces the curved Koren tube with a straight tangent (gm, gp, Ieq) — native C# skips expression parsing for 3× speed!</text>
 <rect x="26" y="74" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="44" y="124" width="140" height="88" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>

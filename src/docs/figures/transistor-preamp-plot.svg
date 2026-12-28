@@ -3,7 +3,7 @@
 <desc id="description">Collector bias voltage versus transistor beta comparing naive 1-resistor bias against voltage-divider plus RE bias on the left, and split-RE gain versus distortion tradeoff on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor Preamps: β-Proof Biasing &amp; the Split-RE Gain vs. THD Sweet Spot</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">Transistor Preamps: β-Proof Biasing &amp; the Split-RE Gain vs. THD Sweet Spot</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">A good preamp locks DC bias near Vcc/2 regardless of β spread, then splits RE to trade excess gain for 10× cleaner audio!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. DC Bias Stability vs. Transistor β Spread</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">12 V supply, RC = 4.7 kΩ · Same part # varies β = 100–400!</text>

@@ -201,7 +201,7 @@ even harmonics (`H2`, `H4`) completely while leaving odd harmonics (`H3`, `H5`)
 unchanged** — and why buying a **"matched pair"** matters: if Tube B has a
 different `KG1`, the `0.1·x²` terms are no longer equal and `H2` leaks back!
 
-#### Plug In Real Numbers to See That `0.00%` Magic With Zero Algebra Fear!
+### Plug In Real Numbers to See That `0.00%` Magic With Zero Algebra Fear!
 Don't like letters like `x`? Plug in **`+10`** for Tube A and **`−10`** for Tube B, and pretend each tube adds a `0.01 × (input)²` lump of `H2` distortion:
 
 ```text

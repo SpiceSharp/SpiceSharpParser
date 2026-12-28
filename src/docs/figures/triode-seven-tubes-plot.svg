@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side comparison of amplification factor μ, plate resistance rp, current Ip, and typical Miller input capacitance across all seven built-in triodes.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Meet all 7 built-in triodes: Gain (μ) vs. Miller capacitance</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Meet all 7 built-in triodes: Gain (μ) vs. Miller capacitance</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.5" font-weight="400" fill="#425d72">Notice the classic triode trade-off: high gain (μ) comes with high resistance (rp) and larger Miller input capacitance!</text>
 <text x="26.00" y="86.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. Gain (μ) vs. Resistance (rp) &amp; Current (Ip)</text>
 <text x="26.00" y="101.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Ordered from highest voltage gain (ECC83) to lowest-rp powerhouse (300B)</text>

@@ -3,7 +3,7 @@
 <desc id="description">Clipped guitar waveforms comparing Germanium 0.3 V, Silicon 0.65 V, and Red LED 1.8 V thresholds on the left, and symmetric versus asymmetric 2-vs-1 diode harmonic spectra on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Pedal Clipping Waveforms: Germanium vs. Silicon vs. LED &amp; Asymmetric H2</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Pedal Clipping Waveforms: Germanium vs. Silicon vs. LED &amp; Asymmetric H2</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Higher diode forward voltage V_f gives louder, cleaner punch — while putting 2 diodes one way and 1 the other unlocks tube-like H2!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Hard-Clipped Waveforms by Diode Type (2.2 Vpk in)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Same input drive, 3 different clipping ceilings (V_f)!</text>

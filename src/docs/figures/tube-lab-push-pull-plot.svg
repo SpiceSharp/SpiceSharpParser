@@ -3,7 +3,7 @@
 <desc id="description">Combined push-pull speaker waveforms showing smooth Class AB1 versus Class B crossover notch, plus single-tube versus push-pull H2 cancellation.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 2: Push-Pull Class AB1 vs. Class B crossover notch (Twin EL34)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Lab 2: Push-Pull Class AB1 vs. Class B crossover notch (Twin EL34)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Two matched EL34 tubes push opposite halves of the wave — canceling even H2 distortion straight to 0%!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Combined Speaker Wave (IA − IB)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Teal = smooth Class AB1 (−22 V) · Orange = cold Class B (−38 V)</text>

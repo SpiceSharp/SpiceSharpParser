@@ -3,7 +3,7 @@
 <desc id="description">Comparison of charge-conserving dQ/dt integration versus non-conserving C(V)*dV/dt ratcheting DC voltage upward every AC cycle on the left, and NonlinearCapacitor Q(x) curve on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 10: Nonlinear Q(V) &amp; Flux(I) — why i = C(V)·dV/dt creates fake charge!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.9" font-weight="700" fill="#17324d">Solver Lab 10: Nonlinear Q(V) &amp; Flux(I) — why i = C(V)·dV/dt creates fake charge!</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Multiplying C(V_old)·(V_new − V_old)/dt leaks charge on every AC cycle — SpiceSharp integrates total Charge Q(V) via IDerivative!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Varactor Driven by Pure Zero-DC Sine Current</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Naive C(V)·ΔV/Δt invents fake DC voltage out of thin air!</text>

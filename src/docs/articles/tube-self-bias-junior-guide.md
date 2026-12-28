@@ -211,7 +211,7 @@ choice:
 
 | What you want to pick | Simple rule of thumb | `ECC83` example |
 | --- | --- | --- |
-| **Cathode resistor `RK`** | `RK = |desired Vgk| ÷ desired Ip` | `1.32 V ÷ 0.88 mA = 1.5 kΩ` |
+| **Cathode resistor `RK`** | `RK = \|desired Vgk\| ÷ desired Ip` | `1.32 V ÷ 0.88 mA = 1.5 kΩ` |
 | **Bypass cap `CK` (full bass)** | `CK ≈ 1 ÷ (2π × 10 Hz × R_eff)` *(where `R_eff` ≈ `RK ∥ (1 / gm)`)* | `R_eff ≈ 730 Ω` → `CK ≈ 22 µF` |
 
 > **Worked Real-World Example — Fender Blackface (`25 µF`) vs. Marshall Plexi (`0.68 µF`)!**

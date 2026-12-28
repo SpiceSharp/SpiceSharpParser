@@ -92,7 +92,7 @@ def _draw_headphone_target_and_zout_plot():
         f, (58, 108, 392, 316), (1.3, 4.3), (-10.0, 15.0),
         [1.3, 2.0, 3.0, 4.0, 4.3], [-10, -5, 0, 5, 10, 15],
         "1. Headphone Coupler Curve vs. Harman Target",
-        "1.3=20 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 4.3=20 kHz",
+        "20 Hz – 20 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Coupler SPL (dB rel. 500 Hz)",
     )
     p1.shade_x(3.25, 3.72, TINT_WARN, "Pinna Gain", 0.91, ORANGE, 8.5)

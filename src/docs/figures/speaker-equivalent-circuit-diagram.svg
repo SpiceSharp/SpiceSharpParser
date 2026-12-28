@@ -3,7 +3,7 @@
 <desc id="description">Schematic diagram showing the 5-part Thiele-Small electrical equivalent circuit of a real moving-coil woofer, a Zobel impedance-flattening network, a 2-way passive crossover, and series-parallel cabinet wiring.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Inside an '8 Ω' Speaker: SPICE Equivalent Circuit, Zobel &amp; 2-Way Crossover</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">Inside an '8 Ω' Speaker: SPICE Equivalent Circuit, Zobel &amp; 2-Way Crossover</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">A loudspeaker is a motor with coil resistance (Re), coil inductance (Le), and a resonant mass-spring cone (RLC tank)!</text>
 <rect x="26" y="72" width="476" height="178" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="264.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">1. Real 8 Ω Woofer SPICE Model + Zobel Flattening Network</text>

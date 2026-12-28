@@ -3,7 +3,7 @@
 <desc id="description">Voltage and power ratios versus decibels on the left, and signal-to-noise ratio across optimal versus starved gain staging on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Decibel Multipliers (Voltage vs. Power) &amp; Gain-Staging SNR Penalty</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Decibel Multipliers (Voltage vs. Power) &amp; Gain-Staging SNR Penalty</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Remember: Voltage uses 20·log10 (every +6 dB doubles V), while Power uses 10·log10 (every +3 dB doubles Watts)!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Decibel Cheat Chart (Log Scale: 0=1×, 1=10×, 2=100×)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Power grows TWICE as fast in dB because P = V² / R!</text>

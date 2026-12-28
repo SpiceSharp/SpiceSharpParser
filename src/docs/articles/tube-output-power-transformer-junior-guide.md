@@ -523,8 +523,6 @@ Frame 4 — BABY-STEP CHECK OF THE 195 VA BUDGET & 50 Hz OVERFLUX:
 
 ---
 
----
-
 ![Physical transformer construction guide showing interleaved P-S-P-S-P windings, single-ended paper air gaps versus push-pull interleaved E-I laminations, and 90-degree orthogonal PT to OPT chassis mounting.](../figures/tube-lab-output-power-transformer-anatomy-diagram.svg)
 
 ## 4. Guided Exercises in Interactive Lab 19

@@ -3,7 +3,7 @@
 <desc id="description">Four-corner conductance stamp (+g, -g, -g, +g) of a resistor between nodes 1 and 2 on the left, and nodal voltage solution versus R2 resistance on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 1: How resistors &amp; current sources stamp into Y · v = b</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Solver Lab 1: How resistors &amp; current sources stamp into Y · v = b</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Every resistor R between node i and node j simply adds +g to diagonals (i,i),(j,j) and −g to (i,j),(j,i)!</text>
 <text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Color-Coded 4-Corner Stamp (Y · v = b)</text>
 <text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">I1=6 mA→n1 · R1(1↔2)=1 kΩ (1 mS) · R2(2↔0)=2 kΩ (0.5 mS)</text>

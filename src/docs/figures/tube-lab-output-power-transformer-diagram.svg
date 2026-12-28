@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side schematics of a real output transformer equivalent model with Rpri, Lleak, Cw, Lpri, and 4/8/16 ohm speaker taps alongside a 3-winding tube amp power transformer.</desc>
 <rect width="800" height="410" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Inside the two heaviest iron blocks on every tube amp: real OPT parasitics (left) and the 3 isolated PT windings (right)!</text>
 <rect x="26" y="72" width="378" height="276" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="215.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Real Output Transformer (Steinmetz OPT)</text>

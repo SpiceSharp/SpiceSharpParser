@@ -3,7 +3,7 @@
 <desc id="description">Plate voltage versus current diagram showing the 25-watt hyperbolic safe operating area boundary for an EL34 alongside safe Class A, safe Class AB1, and dangerous over-biased red-plating operating points.</desc>
 <rect width="800" height="388" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Stay under the curved 25 W hyperbola at idle! Class AB1 peaks can briefly step above it because average heat stays safe!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">EL34 Plate Safe Operating Area (P_a_max = 25 W)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Curved boundary: I_p = 25 W / V_p  (above = red-plating!)</text>

@@ -76,6 +76,10 @@ level/impedance, filter/EQ/crossover, and noise/distortion figures for the
 [Filters & Tone Controls Guide](../../src/docs/articles/audio-filters-eq-tone-controls-junior-guide.md),
 and [Noise & Distortion Troubleshooter](../../src/docs/articles/audio-noise-distortion-troubleshooter-junior-guide.md).
 All use [plotting.py](plotting.py) for axes, labels and SVG output.
+The shared `_Panel` helper in [koren_guide.py](koren_guide.py) converts
+`log10(Frequency in Hz)` axes to readable Hz ticks (`20`, `100`, `1k`, `20k`),
+and `Figure` reduces the title font size for very long titles so they do not
+clip at the right edge of the 800 px canvas.
 
 ## Reproduce the solver figures
 

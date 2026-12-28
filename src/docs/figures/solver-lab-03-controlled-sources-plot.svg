@@ -3,7 +3,7 @@
 <desc id="description">Comparison of symmetric passive resistor matrix stamps versus asymmetric VCCS/VCVS stamps on the left, and closed-loop feedback gain versus open-loop gain A on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 3: Controlled sources (G, E, F, H) — how gain makes Y asymmetric</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.2" font-weight="700" fill="#17324d">Solver Lab 3: Controlled sources (G, E, F, H) — how gain makes Y asymmetric</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">Passive resistors stamp symmetric mirrors (Y[i,j] = Y[j,i]); amplifiers stamp control columns without back-loading inputs!</text>
 <text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. The 4 SPICE Controlled Sources at a Glance</text>
 <text x="46.00" y="99.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Which ones expand the MNA matrix with an extra branch row?</text>

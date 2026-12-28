@@ -87,14 +87,14 @@ Every C# interface, math symbol, and SPICE term in this lab decoded in one frien
 | **`Behavior` / `BehaviorContainer`** | The live C# worker object created by `CreateBehaviors()` that actually stamps numbers into the simulator's matrix. | The chef reading the recipe card and actually cooking. |
 | **`ITemperatureBehavior`** | Layer 1: runs once before solving (or on `.TEMP`) to compute temperature-dependent physics (`V_T`, `I_s(T)`). | Checking the oven thermometer before baking. |
 | **`IBiasingBehavior`** | Layer 2a: stamps the device's DC Norton companion (`G_eq`, `I_eq`) into the real MNA matrix on every Newton iteration. | Updating the balance weights on a scale until both pans level out. |
-| **`IConvergenceBehavior`** | Layer 2b: double-checks `|i_predicted − i_actual| <= tol` so Newton-Raphson never quits early on a steep diode knee. | A quality inspector refusing to ship a box until the weight is exact. |
+| **`IConvergenceBehavior`** | Layer 2b: double-checks `\|i_predicted − i_actual\| <= tol` so Newton-Raphson never quits early on a steep diode knee. | A quality inspector refusing to ship a box until the weight is exact. |
 | **`IFrequencyBehavior`** | Layer 3: runs during `.AC` sweeps, stamping complex admittance `G_eq + jω·C_j` into the complex matrix. | Testing a speaker with every pitch from `20 Hz` to `20 kHz`. |
 | **`ITimeBehavior`** | Layer 4: runs during `.TRAN` movies, integrating capacitor charge `Q = C_j · V` across time steps via `IDerivative`. | Flipping through frames of a slow-motion movie while remembering the last frame. |
 | **`INoiseBehavior` / `INoiseSource`** | Layer 5: plugs real thermal (`4kTR`) and shot (`2qI`) hiss sources into `.NOISE`'s Adjoint `Yᵀ` sweep. | Holding a sensitive microphone up to the pedal to hear its background hiss. |
 | **`V_T = k_B T / q`** | **Thermal voltage** of electrons (`25.86 mV` at `27 °C`, climbing to `30.86 mV` at `85 °C`). Sets how sharply diodes bend. | How fast warm water molecules jiggle compared to cold water. |
 | **`I_s(T)`** | **Diode saturation current** (`10 nA` at `27 °C`). Roughly **doubles every `+10 °C`**, making hot diodes turn ON earlier (`±0.39 V` at `85 °C`!). | Butter melting faster on a hot frying pan — needs less pressure to spread. |
 | **`sinh(x)` & `cosh(x)`** | Hyperbolic sine `(e^x − e^(−x))/2` (anti-parallel diode current!) and cosine `(e^x + e^(−x))/2` (its exact slope AND total shot-noise current!). | Two identical slides pointing opposite directions glued back-to-back. |
-| **`C¹` Linear Continuation (`lim = 20`)** | Above `|x| > 20` (`~1.03 V`), smoothly replaces exponential growth with a straight tangent line so `Math.Sinh()` NEVER overflows to `Infinity`/`NaN`! | Putting a guard rail on a steep roller coaster so the cart never flies off the track. |
+| **`C¹` Linear Continuation (`lim = 20`)** | Above `\|x\| > 20` (`~1.03 V`), smoothly replaces exponential growth with a straight tangent line so `Math.Sinh()` NEVER overflows to `Infinity`/`NaN`! | Putting a guard rail on a steep roller coaster so the cart never flies off the track. |
 | **`ElementSet<double>` / `<Complex>`** | Pre-cached pointers straight to our 4 matrix cells `(p,p), (p,n), (n,p), (n,n)` — lets `Load()` run with **zero heap allocations (Zero GC)**! | Bookmarking 4 exact cells in Excel so you never search for them again. |
 | **Norton Companion (`G_eq`, `I_eq`)** | Replaces a curved diode at one Newton guess with a straight tangent resistor (`G_eq`) plus an offset current (`I_eq = I − G_eq · V`). | Approximating a curved hill at your feet with a flat wooden plank touching the ground. |
 | **`IDerivative` (`qCap`)** | `SpiceSharp`'s universal charge-differentiation helper — automatically computes exact `dQ/dt` for Trap, Gear, FixedTrap, AND FixedEuler! | A universal power adapter that works in every country's wall socket. |
@@ -277,8 +277,6 @@ Layer 5 — INoiseBehavior (.NOISE at peak current 281 µA):
 - **What goes wrong:** You write `if (sim.UsesBehaviors<IBiasingBehavior>()) b.Add(new BiasBeh(ctx));` at the **TOP** of your `if / else if` chain instead of the bottom!
 - **What you actually see:** Because **EVERY** simulation (`.OP`, `.AC`, `.TRAN`, AND `.NOISE`!) uses `IBiasingBehavior` as its foundation, that first `if` line **catches 100% of simulations** — so `NoiseBeh`, `FreqBeh`, and `TimeBeh` are **NEVER CREATED!** Your `.AC`, `.TRAN` cap, and `.NOISE` layers silently vanish with zero compiler errors!
 - **The 1-step fix:** ALWAYS order `CreateBehaviors()` from **MOST specific → LEAST specific**: `INoiseBehavior` → `IFrequencyBehavior` → `ITimeBehavior` → `IBiasingBehavior` → `ITemperatureBehavior`!
-
----
 
 ---
 

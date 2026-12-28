@@ -3,7 +3,7 @@
 <desc id="description">Clean 8-ohm output power across Single-Supply Cap-Coupled, BTL (4x power), and Split-Rail OTL topologies on the left, and Class AB worst-case 40.5% heat dissipation versus Class D on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transistor Amps &amp; Speakers (No OPT!): Output Topologies &amp; Class AB Heat</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Transistor Amps &amp; Speakers (No OPT!): Output Topologies &amp; Class AB Heat</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Complementary NPN/PNP emitter followers drive 8 Ω directly (R_out &lt; 0.1 Ω) — ditching the heavy Output Transformer!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Clean 8 Ω Output Power vs. Supply Voltage</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Single +V (Cap-Coupled &amp; BTL) vs. Split ±V (Direct OTL)</text>

@@ -407,9 +407,9 @@ def _draw_riaa_eq_mirror():
     f = Figure(
         "Lab 11 Visual Guide: Vinyl Cutting vs. Tube Phono Playback = Flat 0 dB!",
         "Log-frequency Bode diagram illustrating how the RIAA record-cutting curve and the complementary tube phono playback EQ cancel each other into a flat 20 Hz to 20 kHz response.",
-        384,
+        402,
     )
-    f.text(26, 56, "Records cut deep bass (−20 dB) so grooves don't collide and boost treble (+20 dB) above hiss — your phono preamp mirrors it flat!",
+    f.text(26, 56, "Vinyl cuts bass (−20 dB) and boosts treble (+20 dB); the phono preamp mirrors it flat!",
            MUTED, 12.1, "start")
 
     p1 = _Panel(
@@ -417,7 +417,8 @@ def _draw_riaa_eq_mirror():
         [1.3, 2.0, 3.0, 4.0, 4.3], [-20, -10, 0, 10, 20],
         "RIAA Exact Mirror Symmetry Across 20 Hz – 20 kHz (Normalized at 1 kHz = 0 dB)",
         "50.05 Hz (3180 µs)  ·  500.5 Hz (318 µs)  ·  2122 Hz (75 µs)",
-        "log10(Frequency in Hz): 1.3=20 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 4.3=20 kHz",
+        "20 Hz – 20 kHz (log scale)",
+        xtick_labels={1.3: "20", 2.0: "100", 3.0: "1k", 4.0: "10k", 4.3: "20k"},
     )
     p1.shade_x(1.3, 2.0, TINT_WARN, "Bass Boost (+20 dB)", 0.90, ORANGE, 9.0)
     p1.shade_x(3.33, 4.3, TINT_TEAL, "Treble Cut (−20 dB)", 0.90, TEAL, 9.0)
@@ -450,7 +451,7 @@ def _draw_riaa_eq_mirror():
     _halo_text(f, p1.fx(1.62), p1.fy(-16.5), "Vinyl Lathe Cutting Curve (−20 dB bass)", ORANGE, 9.2, "start", True)
     _halo_text(f, p1.fx(3.0), p1.fy(3.2), "Sum = FLAT 0.0 dB Music!", INDIGO, 9.6, "middle", True)
 
-    banner(f, 336, "Why Playing a Turntable Into a Line Input Sounds Tinny & Quiet:  Missing +40 dB Gain AND Missing +20 dB Bass / −20 dB Treble!",
+    banner(f, 350, "Turntable Into a Line Input Sounds Tinny: Missing +40 dB Gain & RIAA Bass/Treble!",
            "Passive RIAA places R1/C1/R2/C2 between two ECC83 stages so there is zero global feedback loop instability!")
     f.diagram("tube-lab-riaa-eq-curve")
 

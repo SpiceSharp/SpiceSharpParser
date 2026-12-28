@@ -3,7 +3,7 @@
 <desc id="description">Sweeping screen transformer tap from 0% pentode through the 43% Blumlein/Hafler sweet spot to 100% triode on the left, and ECC88 SRPP versus common-cathode headphone/line drive on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 17: 43% Ultra-Linear screen taps (KT88) &amp; SRPP totem-pole stages (ECC88)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Lab 17: 43% Ultra-Linear screen taps (KT88) &amp; SRPP totem-pole stages (ECC88)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">43% screen feedback gives pentode power with triode damping — while SRPP stacks two triodes for transformerless drive!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. KT88 Screen Tap: 0% Pentode → 43% UL → 100% Triode</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Normalized to 0% Pentode = 100% (watch the 43% sweet spot!)</text>

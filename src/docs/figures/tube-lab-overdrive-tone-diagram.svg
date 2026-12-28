@@ -3,7 +3,7 @@
 <desc id="description">Schematic showing an ECC83 overdrive stage with a 100 kOhm grid stopper resistor feeding a 3-knob passive Fender/Marshall/Vox RC tone stack.</desc>
 <rect width="800" height="378" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 4 Schematic: ECC83 Grid-Stopper Clipping &amp; Classic Passive FMV Tone Stack</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 4 Schematic: ECC83 Grid-Stopper Clipping &amp; Classic Passive FMV Tone Stack</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Soft cutoff rounds the bottom half, positive-grid diode current flattens the top, and 3 passive pots carve the 500 Hz scoop!</text>
 <rect x="26" y="72" width="344" height="244" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="198.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">1. Asymmetric Overdrive Stage</text>

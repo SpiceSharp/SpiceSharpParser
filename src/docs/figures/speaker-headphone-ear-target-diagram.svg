@@ -3,7 +3,7 @@
 <desc id="description">Architecture diagram comparing free-field speaker propagation through the outer ear pinna and ear canal against over-ear headphones and in-ear monitors, explaining target curves and the 1/8th impedance rule.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.9" font-weight="700" fill="#17324d">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Your outer ear (pinna) &amp; ear canal naturally boost 3 kHz by +10–14 dB — headphones bypass it, so they must bake that peak in!</text>
 <rect x="26" y="72" width="748" height="86" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#087e83">1. Loudspeaker in Free Air → Target Curve = FLAT 0 dB On-Axis (Gentle Downward Tilt in Real Room!)</text>

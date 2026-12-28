@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side schematics of a single-triode Cathodyne phase splitter and a twin-triode Long-Tailed Pair differential phase inverter.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 7 Schematic: Cathodyne (Concertina) vs. Long-Tailed Pair (LTP) Phase Splitters</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.7" font-weight="700" fill="#17324d">Lab 7 Schematic: Cathodyne (Concertina) vs. Long-Tailed Pair (LTP) Phase Splitters</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Push-pull amps need two mirror-image signals (+Out and −Out) — here are the two classic tube circuits that split 1 wave into 2!</text>
 <rect x="26" y="72" width="344" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="198.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. Cathodyne / Concertina (1 Triode)</text>

@@ -204,6 +204,90 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
+        public void AllDocumentationMarkdown_HasValidLinksBalancedDetailsAndConsistentTables()
+        {
+            string docsDir = FindRepoDirectory("src", "docs");
+            var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
+
+            foreach (string path in Directory.GetFiles(docsDir, "*.md", SearchOption.AllDirectories))
+            {
+                string text = File.ReadAllText(path);
+                Assert.Equal(Regex.Matches(text, "<details>").Count, Regex.Matches(text, "</details>").Count);
+                Assert.Equal(0, Regex.Matches(text, @"(?m)^\s*```").Count % 2);
+
+                foreach (Match match in linkRegex.Matches(text))
+                {
+                    string target = match.Groups[1].Value.Trim();
+                    if (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                        target.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                        target.StartsWith("#", StringComparison.Ordinal) ||
+                        target.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string relative = target.Split('#')[0];
+                    if (string.IsNullOrEmpty(relative))
+                    {
+                        continue;
+                    }
+
+                    string resolved = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), relative));
+                    Assert.True(
+                        File.Exists(resolved) || Directory.Exists(resolved),
+                        $"Broken link '{target}' in {path} (resolved: {resolved}).");
+                }
+
+                bool inFence = false;
+                int? tableColumns = null;
+                string[] lines = text.Replace("\r\n", "\n").Split('\n');
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string trimmed = lines[i].Trim();
+                    if (trimmed.StartsWith("```", StringComparison.Ordinal))
+                    {
+                        inFence = !inFence;
+                        tableColumns = null;
+                        continue;
+                    }
+
+                    if (inFence)
+                    {
+                        continue;
+                    }
+
+                    if (trimmed.StartsWith("|", StringComparison.Ordinal) && trimmed.EndsWith("|", StringComparison.Ordinal))
+                    {
+                        int unescapedPipes = 0;
+                        for (int c = 0; c < trimmed.Length; c++)
+                        {
+                            if (trimmed[c] == '|' && (c == 0 || trimmed[c - 1] != '\\'))
+                            {
+                                unescapedPipes++;
+                            }
+                        }
+
+                        int columns = unescapedPipes - 1;
+                        if (tableColumns == null)
+                        {
+                            tableColumns = columns;
+                        }
+                        else
+                        {
+                            Assert.True(
+                                tableColumns == columns,
+                                $"Inconsistent Markdown table in {path}:{i + 1}: got {columns} columns, expected {tableColumns}. Check unescaped '|' inside cells.");
+                        }
+                    }
+                    else
+                    {
+                        tableColumns = null;
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void AudioAndTubeGuides_HaveBalancedCollapsibleBeginnerSections()
         {
             string articlesDir = FindRepoDirectory("src", "docs", "articles");

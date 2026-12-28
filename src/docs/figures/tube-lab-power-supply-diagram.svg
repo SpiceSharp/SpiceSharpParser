@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a full-wave tube power supply with center-tapped transformer, 5AR4 rectifier sag resistance, reservoir capacitor C1, choke, and decoupled B+1, B+2, and B+3 rails.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 8 Schematic: Tube Rectifier, Reservoir Cap &amp; Multi-Node B+ Ladder</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.7" font-weight="700" fill="#17324d">Lab 8 Schematic: Tube Rectifier, Reservoir Cap &amp; Multi-Node B+ Ladder</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Real B+ is NOT an ideal battery — rectifier resistance causes blues 'sag', and RC nodes prevent preamp motorboating!</text>
 <rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <polyline points="81.5,143.0 81.5,225.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>

@@ -130,7 +130,7 @@ Keep this cheat sheet right beside you as you read. Every single symbol or audio
 | Figure | What is drawn | How to read it |
 | --- | --- | --- |
 | [Speaker equivalent circuit and crossover](../figures/speaker-equivalent-circuit-diagram.svg) | Five-part Thiele-Small model (`R_e`, `L_vc`, `R_m`, `L_m`, `C_m`), Zobel network, 2-way crossover, and cabinet wiring | Match each electrical part to the mechanical cone: coil resistance/inductance, cone mass (`C_m`), suspension spring (`L_m`), and damping (`R_m`). Then trace the crossover filters feeding each driver. |
-| [Impedance and phase plot](../figures/speaker-impedance-phase-plot.svg) | Left: `|Z|` vs. frequency for sealed, ported, and Zobel-flattened speakers. Right: phase angle vs. frequency | Left: read ohms vertically and log frequency horizontally; the resonance peak(s) and treble rise are the tall features. Right: phase near `0°` is resistive; positive/negative angles show inductive/capacitive behavior. |
+| [Impedance and phase plot](../figures/speaker-impedance-phase-plot.svg) | Left: `\|Z\|` vs. frequency for sealed, ported, and Zobel-flattened speakers. Right: phase angle vs. frequency | Left: read ohms vertically and log frequency horizontally; the resonance peak(s) and treble rise are the tall features. Right: phase near `0°` is resistive; positive/negative angles show inductive/capacitive behavior. |
 | [SPL and crossover plot](../figures/speaker-spl-crossover-plot.svg) | Left: acoustic SPL for sealed `12 dB/oct`, ported `24 dB/oct`, and a guitar cabinet. Right: a `2.5 kHz` 2-way crossover sum | Read dB SPL vertically and log frequency horizontally; the crossover panel shows the low-pass and high-pass slopes adding around `2.5 kHz`, including any phase cancellation dip. |
 
 **How to read the impedance curve:** the low-frequency peak is the cone's
@@ -170,7 +170,7 @@ SPICE, all of that mechanical physics collapses into **just 5 electrical parts**
 | SPICE Part | Typical `8 Ω` Woofer Value | Physical Meaning | What It Does to `Z(f)` |
 | --- | :---: | --- | --- |
 | **`R_e`** | **`6.4 Ω`** *(~`3.2 Ω` for `4 Ω`)* | Copper voice-coil DC resistance | Sets the floor at `0 Hz` (what your multimeter reads!) |
-| **`L_e`** *(or `L_vc`)* | **`0.4 – 1.2 mH`** | Voice-coil magnetic inductance | Makes `|Z(f)|` climb steeply above `1 kHz` (`X_L = 2π f L_e`) |
+| **`L_e`** *(or `L_vc`)* | **`0.4 – 1.2 mH`** | Voice-coil magnetic inductance | Makes `\|Z(f)\|` climb steeply above `1 kHz` (`X_L = 2π f L_e`) |
 | **`C_es`** | `~330 µF` | Moving **mass** (`M_ms`) of cone + air | Together with `L_es`, creates the bass resonance peak `f_s`! |
 | **`L_es`** | `~18 mH` | Spring **compliance** (`C_ms`) of surround | `f_s = 1 / (2π √(L_es · C_es)) ≈ 65 Hz` |
 | **`R_es`** | `~24 Ω` | Mechanical friction / suspension damping | Caps the height of the `f_s` impedance mountain (`Z_peak = R_e + R_es`) |

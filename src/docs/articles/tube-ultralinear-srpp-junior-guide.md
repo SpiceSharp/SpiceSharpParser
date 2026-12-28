@@ -393,7 +393,7 @@ X1 p g2 g1 0 KT88
 | **9** | `X1 p g2 g1 0 KT88` | **The `KT88` power tube!** Pins in order: Plate `p`, Screen Grid `g2`, Control Grid `g1`, Cathode grounded at `0`. |
 | **10** | `.STEP PARAM tap LIST 0 0.43 1.0` | **Runs the circuit 3 times automatically:** once at `0%` Pentode, once at `43%` Ultra-Linear, and once at `100%` Triode! |
 | **11** | `.AC LIN 2 1k 2k` | **Runs a tiny AC sweep** at `1 kHz` and `2 kHz` to measure small-signal plate conductance. |
-| **12** | `.MEAS AC g_out FIND IR(VP) AT=1k` | **Records the real AC current `IR(VP)` at `1 kHz`.** Flip its sign and take `1 ÷ |g_out|` to get `r_p` in Ohms! |
+| **12** | `.MEAS AC g_out FIND IR(VP) AT=1k` | **Records the real AC current `IR(VP)` at `1 kHz`.** Flip its sign and take `1 ÷ \|g_out\|` to get `r_p` in Ohms! |
 | **13** | `.END` | **End of netlist.** |
 
 When you inspect `-g_out` across the 3 steps, `r_p = 1 / |g_out|` drops from

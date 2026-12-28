@@ -248,7 +248,7 @@ DF = 8 Ω / Z_out
 A real speaker's impedance is not `8 Ω` at every frequency. Using the model
 from the [Transistor vs. Tube Audio Guide](transistor-vs-tube-audio-junior-guide.md):
 
-| Frequency | Speaker `|Z|` | Transistor `Z_out = 0.05 Ω` | Tube `Z_out = 2.5 Ω` |
+| Frequency | Speaker `\|Z\|` | Transistor `Z_out = 0.05 Ω` | Tube `Z_out = 2.5 Ω` |
 | --- | ---: | ---: | ---: |
 | `400 Hz` midrange | `≈ 6.47 Ω` | `99.2%` of amp voltage | `72.1%` of amp voltage |
 | `65 Hz` bass resonance | `≈ 30.4 Ω` | `99.8%` (`+0.05 dB`) | `92.4%` (`+2.15 dB`) |

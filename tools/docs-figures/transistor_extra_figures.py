@@ -58,7 +58,7 @@ def _draw_preamp_impedance_hum_plot():
         f, (452, 108, 774, 266), (1.0, 4.0), (-45.0, 5.0),
         [1, 2, 3, 4], [-40, -30, -20, -10, 0],
         "2. Rail Ripple Feedthrough (200 mVpk on V_CC)",
-        "1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz (f_c = 3.3 Hz!)",
+        "10 Hz – 10 kHz (log scale; f_c = 3.3 Hz)",
         "log10(Ripple Frequency in Hz)  ·  Relative Level (dB)",
     )
     p2.shade_x(1.95, 2.15, TINT_WARN, "120 Hz", 0.90, ORANGE, 8.4)

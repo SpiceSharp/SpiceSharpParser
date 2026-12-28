@@ -314,7 +314,7 @@ gain**?
 > **Worked Example 1 — Think of `R_E1` as "Shock Absorbers on a Bumpy Road":**
 > Suppose a `15 mV` guitar note hits the base. With `R_E1 = 0 Ω`, the transistor's internal `r_e` shrinks from `18.6 Ω` down to `10 Ω` on the positive peak (giving `430×` gain!) and stretches up to `35 Ω` on the negative valley (giving only `120×` gain!) — stretching one side of the wave nearly **4× taller** than the other! Now drop a linear **`220 Ω`** resistor in series (`R_E1`). On the positive peak total resistance is `220 + 10 = 230 Ω`; on the negative valley it is `220 + 35 = 255 Ω`. Almost identical — your wave stays smooth and hi-fi!
 
-#### Wait — What Does That `||` Symbol (`R_C || R_L = 4.27 kΩ`) Mean in Baby Steps?
+### Wait — What Does That `||` Symbol (`R_C || R_L = 4.27 kΩ`) Mean in Baby Steps?
 Whenever you see **`R_C || R_L`**, read it out loud as **"`R_C` in parallel with `R_L`."** Why are `R_C` (`4.7 kΩ`) and the next stage's load `R_L` (`47 kΩ`) in parallel for AC audio? Because at audio frequencies, the `+12 V` power rail acts like an **AC motionless wall** (just like Ground!), and `C_out` (`10 µF`) acts like a straight wire! So AC current coming out of the Collector sees **two paths** at the exact same time: `R_C` going up to the rail, AND `R_L` going down to Ground.
 
 Think of two checkout lanes open at a grocery store: opening a second lane (`47 kΩ`) next to the main lane (`4.7 kΩ`) always lowers total wait time (total resistance):
@@ -804,7 +804,7 @@ RL_BUF out_buf 0 1k
 | `CIN_J p_jfet g_in 10u`, `RG_J g_in 0 1MEG` | **Competitor 2 (`1 MΩ` JFET Input):** Coupling cap into the JFET Gate (`g_in`), which only needs ONE giant `1 MΩ` (`1MEG`) leak resistor to Ground because a JFET Gate draws zero DC current! |
 | `J_IN vcc g_in s_in J2N5457` & `RS_J s_in 0 2.2k` | An N-channel JFET (`J`) whose pins are ALWAYS listed **`Drain Gate Source`** → Drain=`vcc` (`+12 V`), Gate=`g_in`, Source=`s_in` with a `2.2 kΩ` source resistor to Ground. Wire `g_in` keeps **`99.0%`** (`1000k / 1010k`) of the guitar pickup! |
 | `VIN2 a_in 0 DC 0 AC 1` | A fresh `1 V` AC input testing Part 2 (output buffering into a heavy `1 kΩ` load). |
-| `CIN_A ... QA ... COUT_RAW c_a out_raw 100u`, `RL_RAW out_raw 0 1k` | **Unbuffered Stage:** Standard Split-`R_E` preamp trying to drive a heavy `1 kΩ` load (`RL_RAW`) directly through `COUT_RAW` (`100 µF` so bass stays flat into `1 kΩ`). Because `4.7 kΩ || 1 kΩ = 825 Ω`, gain collapses to `825 / 239 ≈ 3.43×`! |
+| `CIN_A ... QA ... COUT_RAW c_a out_raw 100u`, `RL_RAW out_raw 0 1k` | **Unbuffered Stage:** Standard Split-`R_E` preamp trying to drive a heavy `1 kΩ` load (`RL_RAW`) directly through `COUT_RAW` (`100 µF` so bass stays flat into `1 kΩ`). Because `4.7 kΩ \|\| 1 kΩ = 825 Ω`, gain collapses to `825 / 239 ≈ 3.43×`! |
 | `CIN_B ... QB ...` | Identical Split-`R_E` preamp stage (`QB`) feeding the exact same signal to its Collector `c_b`. |
 | `QBUF vcc c_b e_buf QN3904` & `RBUF e_buf 0 1k` | **The Emitter-Follower Output Buffer (`QBUF`)!** Notice there is NO capacitor needed between `c_b` (`+5.6 V` DC) and `QBUF`'s Base — it is **direct-coupled**! `QBUF`'s Collector goes straight to `+12 V`, its Emitter (`e_buf`) sits at `5.6 − 0.67 ≈ +4.9 V` above `RBUF = 1 kΩ`, and its output impedance drops from `4.7 kΩ` down to `~50 Ω`! |
 | `COUT_BUF e_buf out_buf 100u` & `RL_BUF out_buf 0 1k` | Strips `+4.9 V` DC off the buffer's Emitter and drives the heavy `1 kΩ` load at full **`18.59×`** gain (`5.4×` louder than unbuffered!). |

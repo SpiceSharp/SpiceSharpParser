@@ -3,7 +3,7 @@
 <desc id="description">RLC audio resonance comparing exact analog, FixedTrapezoidal (G=2C/dt), and artificially damped FixedEuler (G=C/dt) at 48 kHz on the left, plus 48 kHz wavefile= step counts on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 12: Real-time SPICE .TRAN (METHOD=FIXEDTRAP &amp; breakpoint-free Wave)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Lab 12: Real-time SPICE .TRAN (METHOD=FIXEDTRAP &amp; breakpoint-free Wave)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">FixedTrapezoidal turns every capacitor into G = 2C/dt + memory current — preserving treble Q with zero PWL breakpoint stalls!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. 5 kHz Audio Ringing @ 48 kHz (dt = 20.8 µs)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Euler kills treble Q; FixedTrap tracks true analog!</text>

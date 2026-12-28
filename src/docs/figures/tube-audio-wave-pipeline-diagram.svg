@@ -3,7 +3,7 @@
 <desc id="description">Dual architecture diagram comparing offline SPICE .WAVE stereo re-amping against the real-time 4x oversampled WASAPI low-latency guitar processing chain in TubeAudioStudio.</desc>
 <rect width="800" height="378" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Hear Your Tubes: Offline .WAVE Re-Amping vs. Live WASAPI Studio Pipeline</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.9" font-weight="700" fill="#17324d">Hear Your Tubes: Offline .WAVE Re-Amping vs. Live WASAPI Studio Pipeline</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two ways to hear your SPICE tube netlists: exact offline .WAVE files from any console app, or live sub-10 ms WASAPI guitar playing!</text>
 <rect x="26" y="74" width="748" height="108" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="94.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">Path A — Offline SPICE .WAVE Re-Amping (Pure Netlist, Zero Audio Drivers Needed!)</text>

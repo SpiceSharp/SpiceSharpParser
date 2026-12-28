@@ -3,7 +3,7 @@
 <desc id="description">Three side-by-side schematic cards comparing Single-Supply Cap-Coupled, Split-Rail Direct-Coupled, and Bridge-Tied Load (BTL) speaker output stages with zero output transformer.</desc>
 <rect width="800" height="438" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Three Transformerless (OTL) Transistor Speaker Output Topologies</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="20.2" font-weight="700" fill="#17324d">Three Transformerless (OTL) Transistor Speaker Output Topologies</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Complementary NPN/PNP emitter followers drive 8 Ω directly (R_out &lt; 0.1 Ω) — three ways to keep 0.00 V DC off the speaker:</text>
 <rect x="26" y="72" width="238" height="304" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="145.00" y="93.00" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b65324">1. Single +Vcc + C_out</text>

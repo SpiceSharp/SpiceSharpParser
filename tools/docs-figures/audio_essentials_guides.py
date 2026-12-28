@@ -107,13 +107,13 @@ def _draw_opamp_topologies():
 
 def _draw_opamp_baxandall_gbw_plot():
     f = Figure(
-        "Active Baxandall Tone Control & Op-Amp Gain-Bandwidth Trade-Off (GBW)",
+        "Baxandall Tone Control & Op-Amp Gain-Bandwidth Trade-Off",
         "Active Baxandall bass and treble boost/cut shelving curves on the left, and op-amp closed-loop bandwidth versus gain showing GBW = 10 MHz on the right.",
         392,
     )
     f.text(
         26, 56,
-        "Active op-amp EQ gives symmetrical ±12 dB boost & cut with ZERO mid-scoop — while GBW = Gain × Bandwidth caps high-gain treble!",
+        "Symmetrical ±12 dB bass/treble boost & cut — while GBW = Gain × Bandwidth caps high-gain treble!",
         MUTED, 12.0, "start",
     )
 
@@ -145,8 +145,8 @@ def _draw_opamp_baxandall_gbw_plot():
     p2 = _Panel(
         f, (452, 108, 774, 266), (2.0, 7.0), (0.0, 82.0),
         [2, 3, 4, 5, 6, 7], [0, 20, 40, 60, 80],
-        "2. Op-Amp Gain-Bandwidth Product (GBW Wall)",
-        "2=100 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz · 6=1 MHz · 7=10 MHz",
+        "2. Op-Amp Gain-Bandwidth Limit",
+        "20 Hz – 10 MHz (log scale)",
         "log10(Frequency in Hz)  ·  Closed-Loop Gain (dB)",
     )
     p2.shade_x(2.0, 4.3, TINT_TEAL, "Audio Band", 0.90, TEAL, 8.4)
@@ -417,7 +417,7 @@ def _draw_cmrr_cable_loss_plot():
         f, (58, 108, 392, 316), (2.0, 4.3), (-18.0, 12.0),
         [2.0, 2.7, 3.3, 4.0, 4.3], [-18, -12, -6, 0, 6, 12],
         "1. Passive Guitar Pickup + Cable Capacitance",
-        "2=100 Hz · 3.3=2 kHz · 4=10 kHz (R_s=10k, L=3 H!)",
+        "20 Hz – 20 kHz (log scale; R_s = 10 kΩ, L = 3 H)",
         "log10(Frequency in Hz)  ·  Relative Pickup Level (dB)",
     )
     p1.draw_grid()

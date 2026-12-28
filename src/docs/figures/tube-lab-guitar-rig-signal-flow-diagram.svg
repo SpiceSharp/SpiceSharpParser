@@ -3,7 +3,7 @@
 <desc id="description">Voltage buildup diagram tracing a 50 mV guitar pickup signal through clean boost, volume/bright control, crunch clipping, cold-clipper, cathode follower, and passive FMV tone stack.</desc>
 <rect width="800" height="366" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Watch a tiny 50 mV guitar string grow over 1,600× through cascaded ECC83 stages — shaping feel before hitting the tone stack!</text>
 <rect x="26" y="72" width="748" height="228" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="40" y="104" width="88" height="92" rx="8" fill="#f3f7fa" stroke="#17324d"/>

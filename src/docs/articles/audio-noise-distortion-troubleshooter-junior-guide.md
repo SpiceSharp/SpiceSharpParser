@@ -512,7 +512,19 @@ unplug the cable). Then listen again:
 
 ---
 
-## 7. 30-Second Sanity Check (Predict Before Peeking!)
+## 7. One-Page Cheat Sheet
+
+| Task | Formula or rule | Quick example |
+| --- | --- | --- |
+| Thermal noise | `V_n = √(4 k T R B)` | `10 kΩ` in `20 kHz` = `1.82 µV RMS` |
+| SNR | `20 log10(V_signal / V_noise)` | `1 V` signal, `10 µV` noise = `100 dB` SNR |
+| THD | `√(H2² + H3² + ...) / H1 × 100%` | `2%` H2 + `1%` H3 = `2.24%` THD |
+| SINAD | `20 log10(V_signal / V_noise+distortion)` | `1%` THD+N = `40 dB` SINAD; `0.01%` = `80 dB` |
+| Ground bounce | `V = I × R` | `2 A × 0.02 Ω` = `40 mV` |
+| Power-supply rejection | `V_out,ripple = V_ripple / 10^(PSRR/20)` | `100 mV` ripple, `60 dB` PSRR = `100 µV` |
+| Fingerprint | `50/60 Hz` hum; `100/120 Hz` ripple; `1–8 kHz` whine; flat hiss; crackle | Measure the spectrum before replacing parts |
+
+## 8. 30-Second Sanity Check (Predict Before Peeking!)
 
 1. **Puzzle 1:** You hear a steady `100 Hz` buzz with harmonics `200 Hz`,
    `300 Hz`. Is it most likely a `50 Hz` ground loop or `60 Hz`? What supply
@@ -551,7 +563,7 @@ unplug the cable). Then listen again:
 
 ---
 
-## 8. Wait, I'm Still Confused! (FAQ)
+## 9. Wait, I'm Still Confused! (FAQ)
 
 - **Why do I hear hiss even with the volume at zero or no music?** The
   amplifier has its own thermal/device noise floor; with no signal, that noise

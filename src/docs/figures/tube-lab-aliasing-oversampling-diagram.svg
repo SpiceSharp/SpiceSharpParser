@@ -3,7 +3,7 @@
 <desc id="description">Signal-flow diagram comparing 48 kHz nonlinear tube clipping where harmonics fold back as metallic aliasing against 4x oversampled 192 kHz processing with anti-alias filtering.</desc>
 <rect width="800" height="368" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 15 Architecture: 4× Oversampling (192 kHz .TRAN) to Cure Digital Aliasing Fizz</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.7" font-weight="700" fill="#17324d">Lab 15 Architecture: 4× Oversampling (192 kHz .TRAN) to Cure Digital Aliasing Fizz</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Clipped guitar bends spawn harmonics past 40 kHz — 4× oversampling (192 kHz) gives them room so they never fold back as fizz!</text>
 <rect x="26" y="74" width="748" height="96" rx="8" fill="#fef2f2" stroke="#f0c6c2"/>
 <text x="42.00" y="94.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b42318">1× Native 48 kHz (Nyquist = 24 kHz) — Metallic Aliasing Fizz!</text>

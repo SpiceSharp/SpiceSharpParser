@@ -3,7 +3,7 @@
 <desc id="description">Expression parse tree for I = V(a)^2 * sin(V(b)) splitting into exact partial derivative trees dI/dV(a) and dI/dV(b) on the left, and speedup of fused evaluation on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 12: Automatic symbolic differentiation in SpiceSharpBehavioral</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Solver Lab 12: Automatic symbolic differentiation in SpiceSharpBehavioral</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">When you write B1 out 0 I={V(a)^2 * sin(V(b))}, SpiceSharpBehavioral applies chain &amp; product rules on the AST at setup!</text>
 <text x="46.00" y="84.00" text-anchor="start" font-size="13.4" font-weight="700" fill="#17324d">1. AST Symbolic Derivative Builder</text>
 <text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Input Expression:   f(a, b)  =  V(a)²  ×  sin(V(b))</text>

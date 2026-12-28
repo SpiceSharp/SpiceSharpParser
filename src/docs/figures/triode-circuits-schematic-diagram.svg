@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side schematics comparing an inverting ECC83 common-cathode voltage amplifier against a non-inverting 12BH7A cathode follower buffer.</desc>
 <rect width="800" height="396" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One Triode, Two Classic Circuits: Common-Cathode Gain vs. Cathode Follower</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">One Triode, Two Classic Circuits: Common-Cathode Gain vs. Cathode Follower</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Same 3-pin triode, two completely different superpowers: take output from Plate P for −59× boost, or Cathode K for low-Z drive!</text>
 <rect x="26" y="72" width="366" height="264" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="209.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Common-Cathode Voltage Gain (ECC83)</text>

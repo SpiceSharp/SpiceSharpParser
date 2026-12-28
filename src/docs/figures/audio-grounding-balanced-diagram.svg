@@ -3,7 +3,7 @@
 <desc id="description">Architecture diagram comparing unbalanced RCA/TS cables that pass hum straight into the amp against balanced XLR differential cancellation, alongside bad daisy-chain grounding versus clean star grounding.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.0" font-weight="700" fill="#17324d">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">Balanced XLR subtracts identical hum right out of existence (CMRR &gt; 60 dB!), and Star Grounding stops amp current polluting preamps!</text>
 <rect x="26" y="72" width="748" height="138" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">1. Why Balanced XLR / TRS Kills Cable Hum (Differential Receiver Computes: V_hot − V_cold!)</text>

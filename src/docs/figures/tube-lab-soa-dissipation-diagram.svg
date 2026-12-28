@@ -3,7 +3,7 @@
 <desc id="description">Schematic of an EL34 power pentode highlighting plate dissipation Pa = Vpk * Ip, screen grid dissipation Pg2 = Vg2k * Ig2, and the protective 1 kOhm screen stopper resistor.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 10 Schematic: Power-Tube Safe Operating Area (Plate &amp; Screen Heat Paths)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Lab 10 Schematic: Power-Tube Safe Operating Area (Plate &amp; Screen Heat Paths)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">SPICE has no smoke detector — always check BOTH Plate heat (P_a ≤ 25 W) AND Screen Grid heat (P_g2 ≤ 8 W)!</text>
 <rect x="26" y="72" width="412" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <circle cx="200.0" cy="198.0" r="22" fill="white" stroke="#b42318" stroke-width="1.8"/>

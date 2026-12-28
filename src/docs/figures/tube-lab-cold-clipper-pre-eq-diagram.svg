@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a high-gain tube stage combining a 39 kOhm unbypassed cathode cold-clipper for asymmetric metal tightness with a 22 to 180 pF plate-to-grid Miller snubber capacitor.</desc>
 <rect width="800" height="378" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 18 Schematic: SLO 39 kΩ Cold-Clipper &amp; Dumble Plate-to-Grid Miller Snubber</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.5" font-weight="700" fill="#17324d">Lab 18 Schematic: SLO 39 kΩ Cold-Clipper &amp; Dumble Plate-to-Grid Miller Snubber</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two legendary boutique guitar-amp mods: a giant 39 kΩ cathode resistor tightens low-end mud, and a tiny C_snub melts fizz!</text>
 <rect x="26" y="72" width="434" height="244" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <polyline points="246.0,104.0 246.0,94.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>

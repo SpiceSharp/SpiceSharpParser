@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a two-stage ECC83 phono preamp with a 47 kOhm moving-magnet cartridge input and a passive 3180, 318, and 75 microsecond RIAA equalization filter between stages.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 11 Schematic: Tube Vinyl Phono Preamp &amp; Split-Passive RIAA EQ Network</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 11 Schematic: Tube Vinyl Phono Preamp &amp; Split-Passive RIAA EQ Network</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Vinyl records cut bass −20 dB and boost treble +20 dB — this exact 2-stage ECC83 + passive RC network reverses it flat!</text>
 <rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="42" y="134" width="104" height="88" rx="8" fill="#fff4e5" stroke="#b65324"/>

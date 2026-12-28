@@ -3,7 +3,7 @@
 <desc id="description">Full MNA matrix size versus reduced nonlinear tube port count across four real tube amplifiers on the left, and live 48 kHz real-time SPICE .TRAN CPU load on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">Pre-inverting all linear R/C/L/pot stamps once collapses 20–38 MNA equations onto just M = 2..12 tube ports!</text>
 <text x="50.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Full MNA Size (N) vs. Tube Ports (M)</text>
 <text x="50.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Dense LU costs O(N³) — shrinking 34 → 10 is ~39× fewer ops!</text>

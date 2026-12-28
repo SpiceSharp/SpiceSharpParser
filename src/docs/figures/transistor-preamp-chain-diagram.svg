@@ -3,7 +3,7 @@
 <desc id="description">Architecture diagram showing a 10 kOhm guitar pickup feeding a 1 MOhm JFET or BJT input, a Split-RE voltage gain stage, an Emitter-Follower low-Z output buffer, and an overhead 220 Ohm plus 220 uF RC rail hum decoupler.</desc>
 <rect width="800" height="390" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Solve ALL three real-world preamp headaches at once: input loading, heavy-load gain collapse, and 120 Hz power-rail hum!</text>
 <rect x="26" y="72" width="748" height="72" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="42.00" y="92.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">Overhead Power-Rail Hum Filter (PSRR +31 dB!)</text>

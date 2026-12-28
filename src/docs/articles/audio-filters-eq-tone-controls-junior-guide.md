@@ -427,7 +427,19 @@ when designing or troubleshooting a crossover.
 
 ---
 
-## 6. 30-Second Sanity Check (Predict Before Peeking!)
+## 6. One-Page Cheat Sheet
+
+| Task | Formula or rule | Quick example |
+| --- | --- | --- |
+| RC corner | `f_c = 1 / (2π R C)` | `10 kΩ` + `15.9 nF` = `1 kHz` |
+| Filter slope | `6 dB/oct` per order | 1st `6`, 2nd `12`, 3rd `18`, 4th `24 dB/oct` |
+| RLC resonance | `f_0 = 1 / (2π √(L C))`; `Q = (1/R) √(L/C)` | `100 mH` + `100 nF` = `1.59 kHz`; `R = 1.414 kΩ` → `Q = 0.707` |
+| Bandwidth from Q | `BW = f_0 / Q` | `Q = 5` at `1 kHz` → `200 Hz` bandwidth |
+| First-order crossover into `R` | `L = R / (2π f_c)`; `C = 1 / (2π f_c R)` | `8 Ω`, `2.5 kHz` → `0.509 mH`, `7.96 µF` |
+| Boost headroom | `+6 dB = 2×` voltage; `+12 dB = 4×`; `+20 dB = 10×` | Cut another band before boosting if headroom is tight |
+| Design rule | Cut before boosting; check phase and polarity when signals sum | A `180°` error can turn a flat crossover into a deep null |
+
+## 7. 30-Second Sanity Check (Predict Before Peeking!)
 
 1. **Puzzle 1:** You need a first-order low-pass with `f_c = 2 kHz` using a
    `10 kΩ` resistor. What capacitor do you choose?
@@ -462,7 +474,7 @@ when designing or troubleshooting a crossover.
 
 ---
 
-## 7. Wait, I'm Still Confused! (FAQ)
+## 8. Wait, I'm Still Confused! (FAQ)
 
 - **What is the difference between a filter and an EQ?** An EQ is a set of
   filters with adjustable gain/frequency/Q; a fixed filter simply has one

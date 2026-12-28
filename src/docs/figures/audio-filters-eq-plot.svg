@@ -3,7 +3,7 @@
 <desc id="description">Four panels: low-pass/high-pass/band-pass/notch magnitude curves, second-order low-pass resonance versus Q, Baxandall-style bass and treble boost/cut shelves, and a 2.5 kHz two-way crossover showing flat in-phase sum versus a deep reversed-polarity null.</desc>
 <rect width="800" height="630" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Audio filters and tone controls: shapes, Q, shelves and crossover phase</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Audio filters and tone controls: shapes, Q, shelves and crossover phase</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">A filter is a frequency-dependent voltage divider. Its shape is set by corner frequency, slope, Q and phase.</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Four filter shapes (1 kHz corner)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Low-pass, high-pass, band-pass (Q = 2) and notch (Q = 3)</text>

@@ -3,7 +3,7 @@
 <desc id="description">Schematic illustrating how a hard guitar transient forward-biases the grid-cathode diode to charge Cc negatively, shifting bias toward cutoff until Cc slowly discharges through Rg.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 14 Schematic: Blocking Distortion &amp; Dynamic Grid-Cap Bias Shift (Bloom)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.2" font-weight="700" fill="#17324d">Lab 14 Schematic: Blocking Distortion &amp; Dynamic Grid-Cap Bias Shift (Bloom)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Static waveshapers stay frozen — full .TRAN captures how Cc charges negative on hard strums and slowly 'blooms' back through Rg!</text>
 <rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <circle cx="54.0" cy="178.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>

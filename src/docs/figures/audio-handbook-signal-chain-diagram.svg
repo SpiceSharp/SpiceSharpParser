@@ -3,7 +3,7 @@
 <desc id="description">Every audio system — guitar amp, hi-fi stereo, or studio mixer — is just these 6 simple building blocks in a row.</desc>
 <rect width="800" height="455" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The Complete Audio Signal Chain (From Sound Wave to Speaker)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">The Complete Audio Signal Chain (From Sound Wave to Speaker)</text>
 <rect x="26" y="86" width="112" height="104" rx="8" fill="#eef1f8" stroke="#4d5e91"/>
 <text x="82.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">1. Source</text>
 <text x="82.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Mic / Guitar</text>

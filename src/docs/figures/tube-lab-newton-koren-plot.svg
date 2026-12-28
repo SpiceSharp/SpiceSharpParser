@@ -3,7 +3,7 @@
 <desc id="description">ECC83 plate curve and 100 kOhm load line showing Newton tangent iterations converging in 3 guesses on the left, and behavioral subcircuit versus native C# Koren component comparison on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Analytic partial derivatives (gm &amp; gp) shoot a tangent straight onto the load line — converging to &lt; 1 µV in 3 steps!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Newton Tangent Shooting (ECC83, Vgk = −1.5 V)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Start at Vp = 240 V → tangent hits 100 kΩ load line!</text>

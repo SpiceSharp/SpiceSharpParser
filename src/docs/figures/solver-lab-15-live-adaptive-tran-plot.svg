@@ -3,7 +3,7 @@
 <desc id="description">Dual timeline showing 1-sample lookahead ring buffer bridging uniform 48 kHz WASAPI ticks with variable adaptive LTE substeps and rollbacks on the left, and live CPU load across pure SpiceSharp engines on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 15: Running adaptive LTE .TRAN live on a locked 48 kHz audio clock</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Solver Lab 15: Running adaptive LTE .TRAN live on a locked 48 kHz audio clock</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.7" font-weight="400" fill="#425d72">1-sample lookahead (20.8 µs) + zero-breakpoint ring buffer + bounded substeps let unmodified SpiceSharp AdaptTrap/Gear stream live!</text>
 <text x="44.00" y="84.00" text-anchor="start" font-size="13.2" font-weight="700" fill="#17324d">1. Bridging Locked 48 kHz Clock &amp; Adaptive Substeps</text>
 <text x="44.00" y="99.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">targetTime = (writeIdx − 1)·dt stays strictly inside ring [oldest, latest]!</text>

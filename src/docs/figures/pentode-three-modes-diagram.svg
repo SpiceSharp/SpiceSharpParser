@@ -3,7 +3,7 @@
 <desc id="description">Three-column schematic showing how wiring screen grid G2 to B+, to a 43% OPT primary tap, or to the plate transforms the exact same EL34 power tube.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One EL34 Pentode, Three Wiring Modes: Pentode, Ultra-Linear &amp; Triode-Strapped</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">One EL34 Pentode, Three Wiring Modes: Pentode, Ultra-Linear &amp; Triode-Strapped</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Move ONE single wire — the Screen Grid (G2) — and the exact same EL34 transforms from rock punch to silky triode HiFi!</text>
 <rect x="26" y="72" width="238" height="272" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="145.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">1. True Pentode</text>

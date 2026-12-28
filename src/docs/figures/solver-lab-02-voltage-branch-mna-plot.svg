@@ -3,7 +3,7 @@
 <desc id="description">Augmented MNA matrix with extra branch-current unknown i_V avoiding division by zero on R=0 on the left, and branch current plus zero-diagonal pivot structure on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Solver Lab 2: The 'Modified' in MNA — why V-sources &amp; inductors add a branch row</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.1" font-weight="700" fill="#17324d">Solver Lab 2: The 'Modified' in MNA — why V-sources &amp; inductors add a branch row</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">An ideal voltage source has R = 0 Ω (g = 1/0 = ∞!) — so MNA adds branch current i_V as an extra matrix unknown!</text>
 <text x="46.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Augmented MNA Matrix (Nodes + Branch Row)</text>
 <text x="46.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">V1(n1→0) = 10 V · R1(n1→n2) = 1 kΩ · R2(n2→0) = 2 kΩ</text>

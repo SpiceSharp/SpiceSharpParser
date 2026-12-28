@@ -3,7 +3,7 @@
 <desc id="description">Simulated plate current versus control-grid voltage with labeled plate voltages Va for five triodes and labeled screen-grid voltages Vg2 for EL34.</desc>
 <rect width="800" height="670" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Transfer characteristics (Ia vs. Vg across supply voltages)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Transfer characteristics (Ia vs. Vg across supply voltages)</text>
 <path d="M26.00,56.00 L48.00,56.00" stroke="#5c869c" stroke-width="1.8"/>
 <text x="54.00" y="60.00" text-anchor="start" font-size="12.5" font-weight="400" fill="#425d72">Labeled Va (or Vg2 on EL34)</text>
 <path d="M256.00,56.00 L278.00,56.00" stroke="#087e83" stroke-width="2.6"/>

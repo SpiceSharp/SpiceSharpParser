@@ -232,8 +232,6 @@ You just saw with your own eyes why `FIXEDTRAP` rings like a crystal-clear real 
 
 ---
 
----
-
 ## 2. Why `PWL` Breakpoints Choked Audio (And How `Wave` Fixed It)
 
 Originally, `wavefile="guitar.wav"` loaded audio into a **Piecewise-Linear

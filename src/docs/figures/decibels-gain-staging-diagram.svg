@@ -3,7 +3,7 @@
 <desc id="description">Visual level ruler showing microphone, guitar, consumer line (-10 dBV), and pro line (+4 dBu) voltages alongside good versus bad gain staging between noise floor and clipping ceiling.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Audio Levels &amp; Gain Staging: From −50 dBu Mic Whisper to +20 dBu Power Amp</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">Audio Levels &amp; Gain Staging: From −50 dBu Mic Whisper to +20 dBu Power Amp</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Good gain staging keeps your signal high above the hiss floor AND safely below the clipping ceiling at EVERY stage!</text>
 <rect x="26" y="72" width="748" height="108" rx="9" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">1. The Five Standard Audio Signal Levels (Know Your Volts &amp; dBu!)</text>

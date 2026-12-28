@@ -3,7 +3,7 @@
 <desc id="description">Architecture diagram showing how a 48 kHz live audio buffer converts capacitors into fixed-step Norton companion resistors Geq = 2C/h to solve tube circuits deterministically per sample.</desc>
 <rect width="800" height="356" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 12 Architecture: Fixed-Step Trapezoidal Real-Time Audio .TRAN Loop</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.4" font-weight="700" fill="#17324d">Lab 12 Architecture: Fixed-Step Trapezoidal Real-Time Audio .TRAN Loop</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">No calculus at runtime! Fixed timestep h = 1/48 kHz turns every capacitor into one constant resistor G_eq = 2C/h + memory current I_eq!</text>
 <rect x="26" y="74" width="748" height="218" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="44" y="118" width="136" height="98" rx="8" fill="#fff4e5" stroke="#b65324"/>

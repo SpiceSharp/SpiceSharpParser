@@ -1,5 +1,6 @@
 """Visual beginner's guide diagrams and plots for the Koren vacuum-tube model."""
 import math
+import re
 from xml.sax.saxutils import escape
 
 from plotting import (Figure, GRID, INK, MUTED, ORANGE, TEAL)
@@ -107,6 +108,27 @@ def _clip_polyline(points, xmin, xmax, ymin, ymax):
     return segments
 
 
+NICE_FREQUENCIES = (
+    1, 2, 5, 10, 20, 50, 100, 200, 500,
+    1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5,
+    1e6, 2e6, 5e6, 1e7,
+)
+
+
+def _hz_tick_label(log_hz):
+    hz = 10.0 ** log_hz
+    nice = min(NICE_FREQUENCIES, key=lambda value: abs(math.log10(value) - log_hz))
+    if nice >= 1e6:
+        return f"{nice / 1e6:g}M"
+    if nice >= 1e3:
+        return f"{nice / 1e3:g}k"
+    if nice >= 1:
+        return f"{nice:g}"
+    if nice >= 1e-3:
+        return f"{nice * 1e3:g}m"
+    return f"{nice:g}"
+
+
 class _Panel:
     """Self-contained mini-axes helper for multi-panel SVG figures."""
 
@@ -125,6 +147,20 @@ class _Panel:
 
         self.xticks = xticks
         self.yticks = yticks
+        is_log_frequency = (
+            xtick_labels is None
+            and ("log10(Frequency in Hz)" in xlabel or "log10(Hz)" in xlabel)
+        )
+        if is_log_frequency:
+            xlabel = xlabel.replace("log10(Frequency in Hz)", "Frequency (Hz, log scale)").replace(
+                "log10(Hz)", "Frequency (Hz, log scale)"
+            )
+            xlabel = re.sub(
+                r"(Frequency \(Hz, log scale\))\s*:\s*[^·]*=.*$",
+                r"\1",
+                xlabel,
+            )
+            xtick_labels = {t: _hz_tick_label(t) for t in xticks}
         self.xtick_labels = xtick_labels or {}
         self.ytick_labels = ytick_labels or {}
         self.tick_size = tick_size

@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a self-biased ECC83 triode stage showing RG tying the grid to 0 V, RK lifting the cathode to +1.32 V, and CK providing an AC ground shortcut.</desc>
 <rect width="800" height="378" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 1 Schematic: Self-Bias Cathode Resistor (RK) &amp; Bypass Cap (CK)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Lab 1 Schematic: Self-Bias Cathode Resistor (RK) &amp; Bypass Cap (CK)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Grid sits at 0 V DC — cathode current through RK lifts K to +1.32 V, giving Vgk = −1.32 V with ZERO negative battery!</text>
 <rect x="26" y="72" width="412" height="246" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <polyline points="240.0,102.0 240.0,92.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>

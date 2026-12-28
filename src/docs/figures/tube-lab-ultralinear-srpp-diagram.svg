@@ -3,7 +3,7 @@
 <desc id="description">Side-by-side schematics of an Ultra-Linear EL34 output stage with screen grid G2 tied to a 43% OPT primary tap and a stacked SRPP totem-pole OTL headphone stage.</desc>
 <rect width="800" height="400" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 17 Schematic: 43% Ultra-Linear Screen Tap vs. SRPP Totem-Pole OTL</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.7" font-weight="700" fill="#17324d">Lab 17 Schematic: 43% Ultra-Linear Screen Tap vs. SRPP Totem-Pole OTL</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two clever wiring twists: tapping G2 at 43% gives pentode power with triode smoothness; stacking 2 triodes drives headphones OTL!</text>
 <rect x="26" y="72" width="368" height="266" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="210.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. 43% Ultra-Linear Output Stage</text>

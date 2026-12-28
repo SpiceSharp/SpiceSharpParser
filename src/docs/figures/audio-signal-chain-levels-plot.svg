@@ -3,7 +3,7 @@
 <desc id="description">Four panels: nominal audio levels in dBu, voltage bridging versus input/output impedance ratio, coupling-capacitor bass corner for 10 kΩ/100 kΩ/1 MΩ inputs, and cable-capacitance treble roll-off versus length for microphone, line and guitar source impedances.</desc>
 <rect width="800" height="630" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Analog audio signal chain: levels, loading and cable capacitance</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="20.2" font-weight="700" fill="#17324d">Analog audio signal chain: levels, loading and cable capacitance</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">Match levels and impedance at every block: sources are tiny, loads should be light, and cables add capacitance.</text>
 <text x="84.00" y="88.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Signal levels from microphone to speaker</text>
 <text x="84.00" y="103.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Nominal RMS level on the dBu scale (0 dBu = 0.775 V RMS)</text>

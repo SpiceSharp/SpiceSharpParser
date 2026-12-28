@@ -3,7 +3,7 @@
 <desc id="description">Schematic of a tube amplifier loop showing global negative feedback returning from the 8-ohm speaker tap through Rnfb to the driver cathode, with a Presence capacitor shunting high-frequency feedback.</desc>
 <rect width="800" height="378" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 6 Schematic: Global Negative Feedback (NFB), Damping &amp; Presence Cap</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Lab 6 Schematic: Global Negative Feedback (NFB), Damping &amp; Presence Cap</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">One feedback resistor trades spare gain to cut THD &amp; output Z by 4× — while C_pres lifts highs for sparkling guitar Presence!</text>
 <rect x="26" y="72" width="748" height="244" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <circle cx="48.0" cy="152.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>

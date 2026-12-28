@@ -135,7 +135,7 @@ def _draw_impedance_phase_plot():
         f, (58, 108, 392, 316), (1.3, 4.3), (0.0, 62.0),
         [1.3, 2.0, 3.0, 4.0, 4.3], [0, 10, 20, 30, 40, 50, 60],
         "1. Impedance Magnitude |Z(f)| (20 Hz – 20 kHz)",
-        "1.3=20 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 4.3=20 kHz",
+        "20 Hz – 20 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Impedance |Z| (Ω)",
     )
     p1.shade_x(1.3, 2.15, TINT_WARN, "Bass Resonance", 0.91, ORANGE, 8.4)
@@ -251,7 +251,7 @@ def _draw_spl_crossover_plot():
         f, (452, 108, 774, 266), (2.0, 4.3), (-24.0, 4.0),
         [2.0, 2.7, 3.4, 4.0, 4.3], [-24, -18, -12, -6, 0],
         "2. 2-Way Passive Crossover @ 2.5 kHz (2nd-Order)",
-        "2=100 Hz · 2.7=500 Hz · 3.4=2.5 kHz · 4=10 kHz",
+        "100 Hz – 10 kHz (log scale; crossover 2.5 kHz)",
         "log10(Frequency in Hz)  ·  Driver Response (dB)",
     )
     p2.draw_grid()

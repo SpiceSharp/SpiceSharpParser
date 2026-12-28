@@ -3,7 +3,7 @@
 <desc id="description">Plate and screen currents versus control grid, EL34 plate current across labeled screen voltages Vg2, triode-strapped comparison across five power tubes, and transconductance versus plate current.</desc>
 <rect width="800" height="644" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Power pentodes: screen current, Vg2 scaling, triode mode &amp; gm</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Power pentodes: screen current, Vg2 scaling, triode mode &amp; gm</text>
 <path d="M26.00,56.00 L48.00,56.00" stroke="#17324d" stroke-width="2.6"/>
 <text x="54.00" y="60.00" text-anchor="start" font-size="12.5" font-weight="700" fill="#17324d">KT88</text>
 <path d="M100.00,56.00 L122.00,56.00" stroke="#087e83" stroke-width="2.6"/>

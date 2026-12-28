@@ -126,7 +126,7 @@ than a **playground swing, a soup blender, and a seesaw**!
 | **Snubber Cap (`CSNUB`)** | A tiny picofarad capacitor soldered across a high-gain tube stage to gently roll off harsh "bee-hive" upper treble fizz. | Soft felt pads on piano hammers that tame metallic ping. |
 | **`pF` / `nF` / `µF`** | Capacitor sizes: `1,000 pF = 1 nF`, and `1,000 nF = 1 µF`. (`22 pF` is tiny; `22 µF` is `1,000,000×` larger!). | A raindrop (`pF`), a teacup (`nF`), and a bathtub (`µF`). |
 | **Miller Effect `(1 + \|Av\|)`** | Connecting a capacitor from an inverting tube's Plate (`−58×` out) to its Grid (`+1×` in) makes it act **`59×` larger** (`1 + 58 = 59`)! | Two kids pulling opposite ends of a bungee cord (`59×` stretch!). |
-| **`r_p \|\| R_P`** | Plate resistance `r_p` (`~62 kΩ`) **in parallel** (`||`) with Plate resistor `R_P` (`100 kΩ`) → `(62 × 100) ÷ (62 + 100) ≈ 38 kΩ`. | Two hallways side-by-side making it easier for traffic to flow (`38 kΩ` < either hall alone!). |
+| **`r_p \|\| R_P`** | Plate resistance `r_p` (`~62 kΩ`) **in parallel** (`\|\|`) with Plate resistor `R_P` (`100 kΩ`) → `(62 × 100) ÷ (62 + 100) ≈ 38 kΩ`. | Two hallways side-by-side making it easier for traffic to flow (`38 kΩ` < either hall alone!). |
 | **`−6 dB/oct`** | Gentle 1-pole roll-off slope: every time frequency doubles (one musical octave higher), treble loudness drops by half (`−6 dB`). | A smooth ski slope instead of a harsh cliff. |
 | **Blocking Distortion** | Ugly farting/choking sound when huge positive peaks force Grid current to charge up the coupling cap, temporarily shutting the tube dead! | Water flooding a drain faster than it can empty, stalling the flow. |
 

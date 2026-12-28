@@ -3,7 +3,7 @@
 <desc id="description">Spectrum of a 3.5 kHz high guitar note clipped by an ECC83 at 48 kHz showing folded red alias spikes on the left, and aliased fizz suppression at 1x, 2x, and 4x oversampling on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.5" font-weight="700" fill="#17324d">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Tube harmonics above Nyquist (24 kHz) bounce backward into the audible band as out-of-tune metallic fizz!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Clipped 3.5 kHz Note @ 1× (48 kHz, Nyquist = 24 kHz)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Teal = True Tube Harmonics · Orange = Folded Aliases!</text>

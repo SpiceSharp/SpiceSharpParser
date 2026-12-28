@@ -27,7 +27,7 @@ Now compare all three methods side-by-side when a switch suddenly makes $\tau \l
 | Integration Method | Capacitor Companion $G_C$ | Inductor Companion $G_L$ | Order | Limit $R(-\infty)$ | Stiff Switch ($s=12$) | `5 kHz` Audio Q @ `48 kHz` |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`FixedTrapezoidal`** | $2C / \Delta t$ | $\Delta t / (2L)$ | **2nd** | **`−1.0` (A only!)** | **Rings `+−+−` (`R = −0.714`)!** | **`100%` (Exact treble!)** |
-| **`Gear / BDF2`** | $3C / (2\Delta t)$ | $2\Delta t / (3L)$ | **2nd** | **`0.0` (L-stable!)** | **Zero ringing (`|r| = 0.192`)!** | **`~96%` (Crisp treble!)** |
+| **`Gear / BDF2`** | $3C / (2\Delta t)$ | $2\Delta t / (3L)$ | **2nd** | **`0.0` (L-stable!)** | **Zero ringing (`\|r\| = 0.192`)!** | **`~96%` (Crisp treble!)** |
 | **`FixedEuler`** | $C / \Delta t$ | $\Delta t / L$ | 1st | **`0.0` (L-stable)** | Zero ringing (`R = +0.077`) | `~44%` (Dulls treble Q!) |
 
 ![Solver Lab 14 plot showing FixedTrapezoidal Nyquist zigzag ringing on a stiff switch step versus L-stable Gear/BDF2 and FixedEuler on the left, and stability amplification factor |R(-s)| as stiffness grows on the right.](../figures/solver-lab-14-bdf2-l-stability-plot.svg)

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="384" viewBox="0 0 800 384" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img" aria-labelledby="title description">
 <title id="title">Lab 11 Visual Guide: Vinyl Cutting vs. Tube Phono Playback = Flat 0 dB!</title>
 <desc id="description">Log-frequency Bode diagram illustrating how the RIAA record-cutting curve and the complementary tube phono playback EQ cancel each other into a flat 20 Hz to 20 kHz response.</desc>
-<rect width="800" height="384" fill="white"/>
+<rect width="800" height="402" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 11 Visual Guide: Vinyl Cutting vs. Tube Phono Playback = Flat 0 dB!</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Records cut deep bass (−20 dB) so grooves don't collide and boost treble (+20 dB) above hiss — your phono preamp mirrors it flat!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Lab 11 Visual Guide: Vinyl Cutting vs. Tube Phono Playback = Flat 0 dB!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Vinyl cuts bass (−20 dB) and boosts treble (+20 dB); the phono preamp mirrors it flat!</text>
 <text x="62.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">RIAA Exact Mirror Symmetry Across 20 Hz – 20 kHz (Normalized at 1 kHz = 0 dB)</text>
 <text x="62.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">50.05 Hz (3180 µs)  ·  500.5 Hz (318 µs)  ·  2122 Hz (75 µs)</text>
 <rect x="62.00" y="108.00" width="164.27" height="198.00" rx="0" fill="#fff4e5" stroke="none"/>
@@ -22,20 +22,20 @@
 <path d="M62.00,124.50 L766.00,124.50" stroke="#dce6ec" stroke-width="1"/>
 <text x="55.00" y="128.50" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
 <path d="M62.00,108.00 L62.00,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="62.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1.3</text>
+<text x="62.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
 <path d="M226.27,108.00 L226.27,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="226.27" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2</text>
+<text x="226.27" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100</text>
 <path d="M460.93,108.00 L460.93,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="460.93" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3</text>
+<text x="460.93" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1k</text>
 <path d="M695.60,108.00 L695.60,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="695.60" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4</text>
+<text x="695.60" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10k</text>
 <path d="M766.00,108.00 L766.00,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="766.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">4.3</text>
+<text x="766.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20k</text>
 <path d="M62.00,108.00 L766.00,108.00" stroke="#dce6ec" stroke-width="1"/>
 <path d="M62.00,306.00 L766.00,306.00" stroke="#dce6ec" stroke-width="1"/>
 <path d="M62.00,108.00 L62.00,306.00" stroke="#dce6ec" stroke-width="1"/>
 <path d="M766.00,108.00 L766.00,306.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="414.00" y="341.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">log10(Frequency in Hz): 1.3=20 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 4.3=20 kHz</text>
+<text x="414.00" y="341.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">20 Hz – 20 kHz (log scale)</text>
 <polyline points="62.00,286.52 66.69,286.28 71.39,286.03 76.08,285.76 80.77,285.47 85.47,285.15 90.16,284.81 94.85,284.44 99.55,284.05 104.24,283.63 108.93,283.18 113.63,282.70 118.32,282.19 123.01,281.65 127.71,281.07 132.40,280.46 137.09,279.81 141.79,279.13 146.48,278.41 151.17,277.65 155.87,276.86 160.56,276.03 165.25,275.16 169.95,274.26 174.64,273.33 179.33,272.36 184.03,271.35 188.72,270.31 193.41,269.24 198.11,268.14 202.80,267.01 207.49,265.86 212.19,264.68 216.88,263.47 221.57,262.24 226.27,260.99 230.96,259.72 235.65,258.43 240.35,257.13 245.04,255.82 249.73,254.49 254.43,253.15 259.12,251.81 263.81,250.46 268.51,249.10 273.20,247.74 277.89,246.38 282.59,245.02 287.28,243.67 291.97,242.32 296.67,240.97 301.36,239.64 306.05,238.31 310.75,237.00 315.44,235.70 320.13,234.41 324.83,233.14 329.52,231.89 334.21,230.66 338.91,229.45 343.60,228.26 348.29,227.10 352.99,225.96 357.68,224.85 362.37,223.77 367.07,222.71 371.76,221.69 376.45,220.69 381.15,219.72 385.84,218.78 390.53,217.88 395.23,216.99 399.92,216.14 404.61,215.32 409.31,214.52 414.00,213.75 418.69,213.00 423.39,212.27 428.08,211.56 432.77,210.87 437.47,210.20 442.16,209.54 446.85,208.90 451.55,208.26 456.24,207.63 460.93,207.00 465.63,206.37 470.32,205.75 475.01,205.12 479.71,204.48 484.40,203.83 489.09,203.17 493.79,202.50 498.48,201.81 503.17,201.10 507.87,200.38 512.56,199.63 517.25,198.85 521.95,198.05 526.64,197.22 531.33,196.37 536.03,195.48 540.72,194.57 545.41,193.62 550.11,192.64 554.80,191.63 559.49,190.59 564.19,189.52 568.88,188.42 573.57,187.28 578.27,186.12 582.96,184.93 587.65,183.71 592.35,182.46 597.04,181.19 601.73,179.89 606.43,178.57 611.12,177.22 615.81,175.86 620.51,174.47 625.20,173.06 629.89,171.64 634.59,170.20 639.28,168.74 643.97,167.27 648.67,165.78 653.36,164.28 658.05,162.77 662.75,161.25 667.44,159.72 672.13,158.18 676.83,156.62 681.52,155.07 686.21,153.50 690.91,151.93 695.60,150.35 700.29,148.76 704.99,147.17 709.68,145.57 714.37,143.97 719.07,142.37 723.76,140.76 728.45,139.15 733.15,137.53 737.84,135.91 742.53,134.29 747.23,132.67 751.92,131.04 756.61,129.41 761.31,127.78 766.00,126.15" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <polyline points="62.00,127.48 66.69,127.72 71.39,127.97 76.08,128.24 80.77,128.53 85.47,128.85 90.16,129.19 94.85,129.56 99.55,129.95 104.24,130.37 108.93,130.82 113.63,131.30 118.32,131.81 123.01,132.35 127.71,132.93 132.40,133.54 137.09,134.19 141.79,134.87 146.48,135.59 151.17,136.35 155.87,137.14 160.56,137.97 165.25,138.84 169.95,139.74 174.64,140.67 179.33,141.64 184.03,142.65 188.72,143.69 193.41,144.76 198.11,145.86 202.80,146.99 207.49,148.14 212.19,149.32 216.88,150.53 221.57,151.76 226.27,153.01 230.96,154.28 235.65,155.57 240.35,156.87 245.04,158.18 249.73,159.51 254.43,160.85 259.12,162.19 263.81,163.54 268.51,164.90 273.20,166.26 277.89,167.62 282.59,168.98 287.28,170.33 291.97,171.68 296.67,173.03 301.36,174.36 306.05,175.69 310.75,177.00 315.44,178.30 320.13,179.59 324.83,180.86 329.52,182.11 334.21,183.34 338.91,184.55 343.60,185.74 348.29,186.90 352.99,188.04 357.68,189.15 362.37,190.23 367.07,191.29 371.76,192.31 376.45,193.31 381.15,194.28 385.84,195.22 390.53,196.12 395.23,197.01 399.92,197.86 404.61,198.68 409.31,199.48 414.00,200.25 418.69,201.00 423.39,201.73 428.08,202.44 432.77,203.13 437.47,203.80 442.16,204.46 446.85,205.10 451.55,205.74 456.24,206.37 460.93,207.00 465.63,207.63 470.32,208.25 475.01,208.88 479.71,209.52 484.40,210.17 489.09,210.83 493.79,211.50 498.48,212.19 503.17,212.90 507.87,213.62 512.56,214.37 517.25,215.15 521.95,215.95 526.64,216.78 531.33,217.63 536.03,218.52 540.72,219.43 545.41,220.38 550.11,221.36 554.80,222.37 559.49,223.41 564.19,224.48 568.88,225.58 573.57,226.72 578.27,227.88 582.96,229.07 587.65,230.29 592.35,231.54 597.04,232.81 601.73,234.11 606.43,235.43 611.12,236.78 615.81,238.14 620.51,239.53 625.20,240.94 629.89,242.36 634.59,243.80 639.28,245.26 643.97,246.73 648.67,248.22 653.36,249.72 658.05,251.23 662.75,252.75 667.44,254.28 672.13,255.82 676.83,257.38 681.52,258.93 686.21,260.50 690.91,262.07 695.60,263.65 700.29,265.24 704.99,266.83 709.68,268.43 714.37,270.03 719.07,271.63 723.76,273.24 728.45,274.85 733.15,276.47 737.84,278.09 742.53,279.71 747.23,281.33 751.92,282.96 756.61,284.59 761.31,286.22 766.00,287.85" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
 <polyline points="62.00,207.00 766.00,207.00" fill="none" stroke="#4d5e91" stroke-width="2.4" stroke-linejoin="round"/>
@@ -48,8 +48,8 @@
 <text x="137.09" y="138.94" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Tube Phono Playback (+20 dB bass!)</text>
 <text x="137.09" y="275.06" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Vinyl Lathe Cutting Curve (−20 dB bass)</text>
 <text x="460.93" y="193.80" text-anchor="middle" font-size="9.6" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Sum = FLAT 0.0 dB Music!</text>
-<rect x="26" y="336" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="351.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Playing a Turntable Into a Line Input Sounds Tinny &amp; Quiet:  Missing +40 dB Gain AND Missing +20 dB Bass / −20 dB Treble!</text>
-<text x="400.00" y="366.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Passive RIAA places R1/C1/R2/C2 between two ECC83 stages so there is zero global feedback loop instability!</text>
+<rect x="26" y="350" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="365.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Turntable Into a Line Input Sounds Tinny: Missing +40 dB Gain &amp; RIAA Bass/Treble!</text>
+<text x="400.00" y="380.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Passive RIAA places R1/C1/R2/C2 between two ECC83 stages so there is zero global feedback loop instability!</text>
 </g>
 </svg>
