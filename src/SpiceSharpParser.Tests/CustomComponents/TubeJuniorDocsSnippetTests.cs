@@ -401,24 +401,51 @@ namespace SpiceSharpParser.Tests.CustomComponents
 
             foreach (var (guide, html, svg) in allLabs)
             {
+                string diagramSvg = svg.Replace("-plot.svg", "-diagram.svg", StringComparison.Ordinal);
                 string guidePath = Path.Combine(articlesDir, guide);
                 string htmlPath = Path.Combine(interactiveDir, html);
                 string svgPath = Path.Combine(figuresDir, svg);
+                string diagramPath = Path.Combine(figuresDir, diagramSvg);
 
                 Assert.True(File.Exists(guidePath), $"Missing junior guide: {guidePath}");
                 Assert.True(File.Exists(htmlPath), $"Missing interactive HTML lab: {htmlPath}");
                 Assert.True(File.Exists(svgPath), $"Missing SVG plot: {svgPath}");
+                Assert.True(File.Exists(diagramPath), $"Missing SVG diagram: {diagramPath}");
                 Assert.True(new FileInfo(htmlPath).Length > 8000, $"Interactive HTML lab unexpectedly small: {html}");
                 Assert.True(new FileInfo(svgPath).Length > 5000, $"SVG plot unexpectedly small: {svg}");
+                Assert.True(new FileInfo(diagramPath).Length > 2000, $"SVG diagram unexpectedly small: {diagramSvg}");
 
                 string guideText = File.ReadAllText(guidePath);
                 string htmlText = File.ReadAllText(htmlPath);
                 Assert.Contains(html, guideText);
                 Assert.Contains(svg, guideText);
+                Assert.Contains(diagramSvg, guideText);
                 Assert.Contains(guide, htmlText);
                 Assert.Contains(guide, hubContent);
                 Assert.Contains(html, hubContent);
                 Assert.Contains(svg, hubContent);
+            }
+
+            (string article, string extraSvg)[] extraTubeFigures =
+            {
+                ("tube-circuits-junior-labs.md", "tube-amp-master-map-diagram.svg"),
+                ("tube-audio-wave-lab.md", "tube-audio-wave-pipeline-diagram.svg"),
+                ("triode-junior-guide.md", "triode-circuits-schematic-diagram.svg"),
+                ("pentode-junior-guide.md", "pentode-three-modes-diagram.svg"),
+                ("tube-push-pull-junior-guide.md", "tube-lab-push-pull-waveforms-diagram.svg"),
+                ("tube-guitar-overdrive-junior-guide.md", "tube-lab-guitar-rig-signal-flow-diagram.svg"),
+                ("tube-power-supply-sag-junior-guide.md", "tube-lab-power-supply-sag-comparison-plot.svg"),
+                ("tube-soa-dissipation-junior-guide.md", "tube-lab-soa-thermal-diagram.svg"),
+                ("tube-riaa-phono-junior-guide.md", "tube-lab-riaa-eq-curve-diagram.svg"),
+                ("tube-output-power-transformer-junior-guide.md", "tube-lab-output-power-transformer-anatomy-diagram.svg"),
+            };
+
+            foreach (var (article, extraSvg) in extraTubeFigures)
+            {
+                string extraPath = Path.Combine(figuresDir, extraSvg);
+                Assert.True(File.Exists(extraPath), $"Missing extra tube figure: {extraPath}");
+                Assert.True(new FileInfo(extraPath).Length > 2000, $"Extra tube figure unexpectedly small: {extraSvg}");
+                Assert.Contains(extraSvg, File.ReadAllText(Path.Combine(articlesDir, article)));
             }
         }
 

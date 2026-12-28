@@ -38,6 +38,8 @@ An **Output Transformer** is literally an **electrical gearbox** with **`N`**
 times as many wire turns on the tube side (primary) as on the speaker side
 (secondary)!
 
+![Lab 3 schematic showing a single-ended EL84 plate driving an 8-ohm speaker through an N-to-1 output transformer gearbox (Zp = N^2 * 8 ohms).](../figures/tube-lab-transformer-diagram.svg)
+
 ---
 
 ## 2. The Three Golden Transformer Rules (`N` and `N²`)

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title description">
+<title id="title">Lab 13 Architecture: Newton-Raphson Tube Loop &amp; Native C# Koren Stamp</title>
+<desc id="description">Architecture diagram comparing behavioral expression-tree evaluation against a native C# Koren triode/pentode MNA stamp inside the Newton-Raphson linearization loop.</desc>
+<rect width="800" height="360" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 13 Architecture: Newton-Raphson Tube Loop &amp; Native C# Koren Stamp</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Each Newton iteration replaces the curved Koren tube with a straight tangent (gm, gp, Ieq) — native C# skips expression parsing for 3× speed!</text>
+<rect x="26" y="74" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="44" y="124" width="140" height="88" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="114.00" y="159.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">1. Trial Guess</text>
+<text x="114.00" y="172.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">V_p^(k), V_g^(k)</text>
+<text x="114.00" y="185.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(start from V[n−1])</text>
+<path d="M184.00,168.00 L205.00,168.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="214,168 205.00,173.00 205.00,163.00" fill="#17324d"/>
+<rect x="216" y="102" width="194" height="132" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="313.00" y="152.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. Native C# Koren</text>
+<text x="313.00" y="166.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Compute exact:</text>
+<text x="313.00" y="178.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">I_p, g_m = ∂I/∂V_g,</text>
+<text x="313.00" y="191.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">g_p = ∂I/∂V_p</text>
+<text x="313.00" y="218.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Zero AST / allocation!</text>
+<path d="M410.00,168.00 L431.00,168.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="440,168 431.00,173.00 431.00,163.00" fill="#17324d"/>
+<rect x="442" y="114" width="152" height="108" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="518.00" y="152.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">3. Linear Stamp</text>
+<text x="518.00" y="166.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Stamp g_p, g_m</text>
+<text x="518.00" y="178.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">&amp; Norton I_eq</text>
+<text x="518.00" y="191.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">into MNA matrix</text>
+<path d="M594.00,168.00 L615.00,168.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="624,168 615.00,173.00 615.00,163.00" fill="#17324d"/>
+<rect x="626" y="124" width="130" height="88" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="691.00" y="159.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4. Check ΔV</text>
+<text x="691.00" y="172.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">|ΔV| &lt; 1 µV?</text>
+<text x="691.00" y="185.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">YES → Done!</text>
+<polyline points="691.0,212.0 691.0,266.0 114.0,266.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<path d="M114.00,266.00 L114.00,223.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="114,214 119.00,223.00 109.00,223.00" fill="#b65324"/>
+<text x="402.00" y="258.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">NO → Clamp step (pnjlim / damping) &amp; repeat (usually converges in just 2–4 guesses!)</text>
+<rect x="26" y="308" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="323.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Tangent Companion Equation:  I_p(V) ≈ I_p(V_0) + g_m·(V_g − V_g0) + g_p·(V_p − V_p0)</text>
+<text x="400.00" y="338.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Quadratic convergence doubles accurate digits every step: 1e-1 → 1e-2 → 1e-4 → 1e-8 V!</text>
+</g>
+</svg>

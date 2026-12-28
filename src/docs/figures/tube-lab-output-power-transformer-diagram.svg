@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410" role="img" aria-labelledby="title description">
+<title id="title">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</title>
+<desc id="description">Side-by-side schematics of a real output transformer equivalent model with Rpri, Lleak, Cw, Lpri, and 4/8/16 ohm speaker taps alongside a 3-winding tube amp power transformer.</desc>
+<rect width="800" height="410" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Inside the two heaviest iron blocks on every tube amp: real OPT parasitics (left) and the 3 isolated PT windings (right)!</text>
+<rect x="26" y="72" width="378" height="276" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="215.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Real Output Transformer (Steinmetz OPT)</text>
+<text x="215.00" y="109.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">L_pri sets bass · L_leak + C_w set treble · Taps scale 1 : √2 : 2</text>
+<circle cx="44.0" cy="178.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="44.00" y="162.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">Tube</text>
+<polyline points="44.0,178.0 65.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="99.0,178.0 120.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="65.0,178.0 67.8,172.5 73.5,183.5 79.2,172.5 84.8,183.5 90.5,172.5 96.2,183.5 99.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_pri</text>
+<text x="82.00" y="194.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">120 Ω</text>
+<polyline points="120.0,178.0 144.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="182.0,178.0 206.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144.0,178.0 A4.8,5.5 0 0,1 153.5,178.0 A4.8,5.5 0 0,1 163.0,178.0 A4.8,5.5 0 0,1 172.5,178.0 A4.8,5.5 0 0,1 182.0,178.0" fill="none" stroke="#b42318" stroke-width="2.1"/>
+<text x="163.00" y="167.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b42318">L_leak</text>
+<text x="163.00" y="192.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">15–300mH</text>
+<circle cx="206.0" cy="178.0" r="3.2" fill="#4d5e91"/>
+<polyline points="206.0,178.0 206.0,212.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="206.0,221.5 206.0,256.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196.0,212.5 216.0,212.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196.0,221.5 216.0,221.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="193.00" y="217.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">C_w</text>
+<text x="193.00" y="228.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">220 pF</text>
+<polyline points="206.0,256.0 206.0,266.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196.0,266.0 216.0,266.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="199.5,270.5 212.5,270.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="203.0,275.0 209.0,275.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="269.5,180.0 269.5,232.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="274.5,180.0 274.5,232.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262.0,178.0 A7.0,7.0 0 0,1 262.0,192.0 A7.0,7.0 0 0,1 262.0,206.0 A7.0,7.0 0 0,1 262.0,220.0 A7.0,7.0 0 0,1 262.0,234.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M282.0,178.0 A7.0,7.0 0 0,0 282.0,192.0 A7.0,7.0 0 0,0 282.0,206.0 A7.0,7.0 0 0,0 282.0,220.0 A7.0,7.0 0 0,0 282.0,234.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="262.0,178.0 250.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="262.0,234.0 250.0,234.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,178.0 294.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,234.0 294.0,234.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="272.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">L_pri (10–45 H)</text>
+<text x="272.00" y="248.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Air gap in SE!</text>
+<polyline points="206.0,178.0 250.0,178.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250.0,252.0 250.0,262.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,262.0 260.0,262.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="243.5,266.5 256.5,266.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="247.0,271.0 253.0,271.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250.0,234.0 250.0,252.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.0,178.0 344.0,178.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.0,198.0 344.0,198.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.0,214.0 344.0,214.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.0,234.0 336.0,234.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="336.0,234.0 336.0,244.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="326.0,244.0 346.0,244.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="329.5,248.5 342.5,248.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="333.0,253.0 339.0,253.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="344.0" cy="178.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="352.00" y="181.50" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">16 Ω</text>
+<circle cx="344.0" cy="198.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="352.00" y="201.50" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">8 Ω</text>
+<circle cx="344.0" cy="214.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="352.00" y="217.50" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">4 Ω</text>
+<text x="215.00" y="314.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#087e83">Interleaved P-S-P-S-P windings slash L_leak 10×!</text>
+<text x="215.00" y="332.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">f_low = R_eq/(2π·L_pri) · f_hi ≈ (r_p+Z_p)/(2π·L_leak)</text>
+<rect x="420" y="72" width="354" height="276" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="597.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#b65324">2. 3-Winding Tube Power Transformer (PT)</text>
+<text x="597.00" y="109.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">120/230 V Mains → 3 Isolated Secondaries (~195 VA!)</text>
+<rect x="436" y="152" width="86" height="108" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="479.00" y="197.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Mains Pri</text>
+<text x="479.00" y="210.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">120/230 V</text>
+<text x="479.00" y="223.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">50/60 Hz</text>
+<polyline points="538.0,126.0 538.0,294.0" fill="none" stroke="#5c869c" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="546.0,126.0 546.0,294.0" fill="none" stroke="#5c869c" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="542.00" y="310.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#5c869c">Iron Core</text>
+<rect x="562" y="124" width="196" height="48" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="660.00" y="145.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">1. HV B+ (280–0–280 V)</text>
+<text x="660.00" y="158.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">1.65× VA for cap-input spikes!</text>
+<rect x="562" y="184" width="196" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="660.00" y="205.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. Heaters (6.3 V / 4.5 A)</text>
+<text x="660.00" y="218.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">3.15–0–3.15 V CT kills hum!</text>
+<rect x="562" y="244" width="196" height="48" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="660.00" y="265.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">3. Rectifier (5.0 V / 2 A)</text>
+<text x="660.00" y="278.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Floats at +360 V — ISOLATED!</text>
+<text x="597.00" y="332.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b42318">60 Hz PT on 50 Hz mains → +20% core flux (B_max)!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Chassis Layout Golden Rule:  Mount the PT and OPT 90° Orthogonal to Each Other to Cancel 50/60 Hz Magnetic Hum Pickup!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never power up a tube amp without a speaker (or dummy load) plugged into the OPT secondary!</text>
+</g>
+</svg>

@@ -42,6 +42,8 @@ halves:
 
 ![Lab 4 guitar lab plot showing ECC83 clean, blues crunch, and flat grid-diode lead clipping waveforms on the left, and exact Marshall/Fender passive FMV tone-stack curves with the 500 Hz mid-scoop on the right.](../figures/tube-lab-overdrive-tone-plot.svg)
 
+![Lab 4 schematic showing an ECC83 grid-stopper overdrive stage feeding a 3-knob passive FMV guitar tone stack.](../figures/tube-lab-overdrive-tone-diagram.svg)
+
 ---
 
 ## 2. Why Do Guitar Tone Knobs Interact (and Scoop Out `500 Hz`)?
@@ -64,6 +66,8 @@ Three beginner surprises about passive tone stacks:
    drums in a band mix!
 
 ---
+
+![Voltage buildup diagram tracing a 50 mV guitar pickup through V1A clean boost, Volume/Bright, V1B crunch, V2A cold-clipper, V2B cathode follower, and the passive FMV tone stack.](../figures/tube-lab-guitar-rig-signal-flow-diagram.svg)
 
 ## 3. Guided Exercises in Interactive Lab 4
 

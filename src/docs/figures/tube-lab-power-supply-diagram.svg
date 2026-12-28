@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-labelledby="title description">
+<title id="title">Lab 8 Schematic: Tube Rectifier, Reservoir Cap &amp; Multi-Node B+ Ladder</title>
+<desc id="description">Schematic of a full-wave tube power supply with center-tapped transformer, 5AR4 rectifier sag resistance, reservoir capacitor C1, choke, and decoupled B+1, B+2, and B+3 rails.</desc>
+<rect width="800" height="374" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 8 Schematic: Tube Rectifier, Reservoir Cap &amp; Multi-Node B+ Ladder</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Real B+ is NOT an ideal battery — rectifier resistance causes blues 'sag', and RC nodes prevent preamp motorboating!</text>
+<rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<polyline points="81.5,143.0 81.5,225.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="86.5,143.0 86.5,225.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74.0,141.0 A10.8,10.8 0 0,1 74.0,162.5 A10.8,10.8 0 0,1 74.0,184.0 A10.8,10.8 0 0,1 74.0,205.5 A10.8,10.8 0 0,1 74.0,227.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M94.0,141.0 A10.8,10.8 0 0,0 94.0,162.5 A10.8,10.8 0 0,0 94.0,184.0 A10.8,10.8 0 0,0 94.0,205.5 A10.8,10.8 0 0,0 94.0,227.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="74.0,141.0 62.0,141.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="74.0,227.0 62.0,227.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="94.0,141.0 106.0,141.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="94.0,227.0 106.0,227.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84.00" y="131.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">PT Sec</text>
+<text x="84.00" y="241.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">280-0-280V</text>
+<polyline points="106.0,184.0 132.0,184.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.0,184.0 132.0,194.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.0,194.0 142.0,194.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.5,198.5 138.5,198.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="129.0,203.0 135.0,203.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="152" y="136" width="100" height="96" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="202.00" y="181.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">5AR4 / 5U4</text>
+<text x="202.00" y="194.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">R_sag ≈ 60–250 Ω</text>
+<polyline points="106.0,141.0 152.0,152.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106.0,227.0 152.0,216.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="252.0,166.0 326.0,166.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="326.0" cy="166.0" r="3.2" fill="#b65324"/>
+<polyline points="326.0,166.0 326.0,208.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="326.0,217.5 326.0,260.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,208.5 336.0,208.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,217.5 336.0,217.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="339.00" y="213.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C1</text>
+<text x="339.00" y="224.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">47 µF</text>
+<polyline points="326.0,260.0 326.0,270.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,270.0 336.0,270.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="319.5,274.5 332.5,274.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="323.0,279.0 329.0,279.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="326.00" y="144.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">B+1 (Power)</text>
+<text x="326.00" y="156.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">~360 V</text>
+<polyline points="326.0,166.0 386.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,166.0 484.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M386.0,166.0 A4.8,5.5 0 0,1 395.5,166.0 A4.8,5.5 0 0,1 405.0,166.0 A4.8,5.5 0 0,1 414.5,166.0 A4.8,5.5 0 0,1 424.0,166.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<text x="405.00" y="155.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">Choke L (5–10 H)</text>
+<text x="405.00" y="180.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">kills 120 Hz hum!</text>
+<circle cx="484.0" cy="166.0" r="3.2" fill="#4d5e91"/>
+<polyline points="484.0,166.0 484.0,208.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="484.0,217.5 484.0,260.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="474.0,208.5 494.0,208.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="474.0,217.5 494.0,217.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="497.00" y="213.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C2</text>
+<text x="497.00" y="224.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">47 µF</text>
+<polyline points="484.0,260.0 484.0,270.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="474.0,270.0 494.0,270.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="477.5,274.5 490.5,274.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="481.0,279.0 487.0,279.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="484.00" y="144.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91">B+2 (Screens)</text>
+<text x="484.00" y="156.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">~345 V</text>
+<polyline points="484.0,166.0 548.0,166.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="582.0,166.0 646.0,166.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="548.0,166.0 550.8,160.5 556.5,171.5 562.2,160.5 567.8,171.5 573.5,160.5 579.2,171.5 582.0,166.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="565.00" y="156.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">R_drop (10 kΩ)</text>
+<text x="565.00" y="182.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">RC decoupler</text>
+<circle cx="646.0" cy="166.0" r="3.2" fill="#087e83"/>
+<polyline points="646.0,166.0 646.0,208.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="646.0,217.5 646.0,260.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="636.0,208.5 656.0,208.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="636.0,217.5 656.0,217.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="659.00" y="213.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C3</text>
+<text x="659.00" y="224.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">22 µF</text>
+<polyline points="646.0,260.0 646.0,270.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="636.0,270.0 656.0,270.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="639.5,274.5 652.5,274.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.0,279.0 649.0,279.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="646.00" y="144.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">B+3 (Preamp)</text>
+<text x="646.00" y="156.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">~250 V (quiet!)</text>
+<circle cx="728.0" cy="166.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="646.0,166.0 728.0,166.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Blues Sag Physics:  Hard Chord → Power Tubes Pull 2× Current → ΔV = I × R_sag Drops B+ by 20–40 V!</text>
+<text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Silicon 1N4007 diodes stay stiff and tight; 5U4GB vacuum rectifiers sag smoothly for vintage bloom!</text>
+</g>
+</svg>

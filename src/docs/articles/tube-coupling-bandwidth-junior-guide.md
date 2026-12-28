@@ -35,6 +35,8 @@ Right after `Cc`, you **must** place a **Grid-Leak Resistor (`Rg`, typically
   `Rg`, the grid floats in midair and SPICE reports a singular matrix!).
 - Keep `Rg` large (`>= 220 kΩ`) so it doesn't steal Stage 1's audio signal.
 
+![Lab 5 schematic showing coupling capacitor Cc blocking +172 V DC into Rg for the bass corner and R_stop plus Miller Cin forming the treble corner.](../figures/tube-lab-coupling-bandwidth-diagram.svg)
+
 ---
 
 ## 2. The Two Walls of the `20 Hz – 20 kHz` Audio Window

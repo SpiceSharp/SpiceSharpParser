@@ -51,6 +51,8 @@ underneath your note!
 
 ![Lab 15 plot showing true teal tube harmonics versus folded orange alias spikes for a clipped 3.5 kHz note at 48 kHz on the left, and showing over 45 dB of audible fizz suppression with 2x and 4x oversampling on the right.](../figures/tube-lab-aliasing-oversampling-plot.svg)
 
+![Lab 15 signal-flow diagram comparing 48 kHz aliasing foldback against 4x oversampled 192 kHz tube clipping with anti-alias filtering.](../figures/tube-lab-aliasing-oversampling-diagram.svg)
+
 ---
 
 ## 2. How `2×` (`96 kHz`) and `4×` (`192 kHz`) Oversampling Cures Fizz

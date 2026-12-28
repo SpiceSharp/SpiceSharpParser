@@ -37,6 +37,8 @@ ends of a **center-tapped output transformer**, which subtracts their currents
 magnetic fields **cancel out** — so push-pull output transformers can be much
 smaller and cheaper than single-ended ones!
 
+![Lab 2 schematic showing twin EL34 tubes driven out of phase into a center-tapped output transformer that cancels DC flux and H2 distortion.](../figures/tube-lab-push-pull-diagram.svg)
+
 ---
 
 ## 2. Class A vs. Class AB1 vs. Cold Class B
@@ -59,6 +61,8 @@ and harsh. Raising idle current just a little into **Class AB1 (`−22 V`)**
 overlaps the handoff so both tubes glide seamlessly across zero!
 
 ---
+
+![Three aligned waveform panels visually proving how subtracting Tube A and Tube B currents in a push-pull output transformer erases even-harmonic H2 distortion to 0.00%.](../figures/tube-lab-push-pull-waveforms-diagram.svg)
 
 ## 3. Why Does Push-Pull Erase `H2` to `0.00%`? (2-Line Proof!)
 

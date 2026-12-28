@@ -41,6 +41,8 @@ hot (**`P_max`** on the datasheet)!
 
 ![Lab 10 plot showing EL34 plate curves with the shaded red danger zone above 25 W and 70% safe dashed curve on the left, and maximum plate dissipation ratings across six tubes from 300B to ECC83 on the right.](../figures/tube-lab-soa-dissipation-plot.svg)
 
+![Lab 10 schematic of an EL34 highlighting plate dissipation Pa, screen grid dissipation Pg2, the protective 1 kOhm screen stopper, and 1-ohm cathode bias probe.](../figures/tube-lab-soa-dissipation-diagram.svg)
+
 ---
 
 ## 2. The Curved "Red Wall" (Safe Operating Area Hyperbola)
@@ -66,6 +68,8 @@ stages), technicians bias idle plate heat right around **`70%` of `P_max`**:
   into the speaker! So Class A stages safely idle at **`85–95%`** of `P_max`.)*
 
 ---
+
+![EL34 plate voltage versus current diagram illustrating the 25 W hyperbolic red-plating wall alongside safe Class AB1 biasing and dangerous over-biased idle points.](../figures/tube-lab-soa-thermal-diagram.svg)
 
 ## 3. Datasheet Safety Roster (Six Built-In SpiceSharpParser Tubes)
 

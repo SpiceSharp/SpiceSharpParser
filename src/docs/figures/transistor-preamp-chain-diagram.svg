@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="title description">
+<title id="title">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</title>
+<desc id="description">Architecture diagram showing a 10 kOhm guitar pickup feeding a 1 MOhm JFET or BJT input, a Split-RE voltage gain stage, an Emitter-Follower low-Z output buffer, and an overhead 220 Ohm plus 220 uF RC rail hum decoupler.</desc>
+<rect width="800" height="390" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Solve ALL three real-world preamp headaches at once: input loading, heavy-load gain collapse, and 120 Hz power-rail hum!</text>
+<rect x="26" y="72" width="748" height="72" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="42.00" y="92.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">Overhead Power-Rail Hum Filter (PSRR +31 dB!)</text>
+<circle cx="52.0" cy="118.0" r="3.5" fill="white" stroke="#b42318" stroke-width="1.8"/>
+<text x="52.00" y="134.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Dirty +12 V</text>
+<polyline points="52.0,118.0 119.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="153.0,118.0 220.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="119.0,118.0 121.8,112.5 127.5,123.5 133.2,112.5 138.8,123.5 144.5,112.5 150.2,123.5 153.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136.00" y="107.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_dec = 220 Ω</text>
+<text x="136.00" y="134.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">drops 0.4 V DC</text>
+<circle cx="220.0" cy="118.0" r="3.2" fill="#087e83"/>
+<polyline points="220.0,118.0 220.0,126.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,135.5 220.0,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,126.5 230.0,126.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,135.5 230.0,135.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240.00" y="134.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">C_dec = 220 µF (f_c = 3.3 Hz!)</text>
+<polyline points="220.0,118.0 620.0,118.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="470.00" y="109.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Whisper-Quiet Filtered Preamp +11.6 V Rail (120 Hz hum cut 36×!)</text>
+<circle cx="360.0" cy="118.0" r="3.2" fill="#087e83"/>
+<path d="M360.00,118.00 L360.00,161.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="360,170 355.00,161.00 365.00,161.00" fill="#087e83"/>
+<circle cx="560.0" cy="118.0" r="3.2" fill="#087e83"/>
+<path d="M560.00,118.00 L560.00,161.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="560,170 555.00,161.00 565.00,161.00" fill="#087e83"/>
+<rect x="26" y="178" width="118" height="92" rx="8" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="85.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Audio Source</text>
+<text x="85.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Guitar 10 kΩ</text>
+<text x="85.00" y="254.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">15–50 mVpk</text>
+<path d="M144.00,224.00 L165.00,224.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="174,224 165.00,229.00 165.00,219.00" fill="#17324d"/>
+<rect x="176" y="178" width="134" height="92" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="243.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1 MΩ JFET Front</text>
+<text x="243.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Z_in = 1 MΩ!</text>
+<text x="243.00" y="254.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83">Keeps 99% pickup!</text>
+<path d="M310.00,224.00 L329.00,224.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="338,224 329.00,229.00 329.00,219.00" fill="#17324d"/>
+<rect x="340" y="178" width="146" height="92" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="413.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Split-RE CE Gain</text>
+<text x="413.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">A_v ≈ −18× (25 dB)</text>
+<text x="413.00" y="254.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b65324">Z_out = 4.7 kΩ</text>
+<path d="M486.00,224.00 L505.00,224.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="514,224 505.00,229.00 505.00,219.00" fill="#17324d"/>
+<rect x="516" y="178" width="136" height="92" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="584.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Emitter Follower</text>
+<text x="584.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Q2 Buffer (0.99×)</text>
+<text x="584.00" y="254.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Z_out ≈ 50 Ω!</text>
+<path d="M652.00,224.00 L671.00,224.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="680,224 671.00,229.00 671.00,219.00" fill="#17324d"/>
+<rect x="682" y="178" width="92" height="92" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="728.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Next Stage</text>
+<text x="728.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Pot / Amp</text>
+<text x="728.00" y="254.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">1 kΩ–47 kΩ</text>
+<text x="160.00" y="294.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">R_s ≪ Z_in</text>
+<text x="160.00" y="307.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">(no pickup loss!)</text>
+<text x="413.00" y="294.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91">Linear RE1 = 220 Ω</text>
+<text x="413.00" y="307.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">(0.09% clean THD)</text>
+<text x="668.00" y="294.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Z_out ≪ R_load</text>
+<text x="668.00" y="307.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">(drives 1 kΩ flat!)</text>
+<rect x="26" y="332" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="347.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Golden Rule of Signal Chains:  Always keep  Z_source ≪ Z_in  (≥ 10×)  and  Z_out ≪ R_load  (≤ 1/10×)!</text>
+<text x="400.00" y="362.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Without Q2's Emitter-Follower buffer, a 1 kΩ load cuts a 4.7 kΩ CE stage's gain by 5.4× (−14.7 dB)!</text>
+</g>
+</svg>

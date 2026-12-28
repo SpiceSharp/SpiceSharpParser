@@ -33,6 +33,8 @@ same height! A phase splitter does that with voltages:
 
 ![Lab 7 plot showing balanced ±29 V Long-Tailed Pair outputs summing to 0 V on the left, and LTP balance error versus tail resistor for equal versus trimmed plate resistors on the right.](../figures/tube-lab-phase-splitter-plot.svg)
 
+![Lab 7 side-by-side schematics of a single-triode Cathodyne phase splitter and a twin-triode Long-Tailed Pair differential phase inverter.](../figures/tube-lab-phase-splitter-diagram.svg)
+
 ---
 
 ## 2. Topology 1: The Cathodyne ("Split-Load" — 1 Tube, `0.0%` Error!)

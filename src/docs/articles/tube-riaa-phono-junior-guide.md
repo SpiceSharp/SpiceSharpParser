@@ -40,6 +40,8 @@ Think of a microscopic diamond needle riding inside a tiny plastic canyon:
 
 ![Lab 11 plot showing vinyl recording cut, ECC83 RIAA playback mirror curve, and dead-flat 0 dB combined output on the left, plus RIAA accuracy errors when bass or treble capacitors drift on the right.](../figures/tube-lab-riaa-phono-plot.svg)
 
+![Lab 11 schematic of a dual-ECC83 vinyl phono preamp with a 47 kOhm cartridge input and passive 3180/318/75 us RIAA equalization network.](../figures/tube-lab-riaa-phono-diagram.svg)
+
 ---
 
 ## 2. The Three Magic RIAA Numbers (`3180 / 318 / 75 µs`)
@@ -65,6 +67,8 @@ preamp provides **`~40 dB` (`100×`) of gain** so a `5 mV` cartridge becomes a
 strong **`0.5 V`** line-level signal ready for your main amplifier!
 
 ---
+
+![Log-frequency RIAA mirror diagram showing how the vinyl lathe cutting curve and the complementary tube phono playback curve sum to a flat 0 dB audio response from 20 Hz to 20 kHz.](../figures/tube-lab-riaa-eq-curve-diagram.svg)
 
 ## 3. Classic Dual-`ECC83` Passive RIAA Architecture
 

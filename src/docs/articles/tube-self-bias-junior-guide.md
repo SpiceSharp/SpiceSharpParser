@@ -46,6 +46,8 @@ Even better, **self-bias is self-stabilizing:** if a replacement tube tries to
 draw too much current, `Vk` rises higher, making `Vgk` more negative and
 automatically throttling the tube back down!
 
+![Lab 1 schematic showing ECC83 self-bias with RG tying the grid to 0 V, RK lifting the cathode to +1.32 V, and CK bypassing AC to ground.](../figures/tube-lab-self-bias-diagram.svg)
+
 ---
 
 ## 2. What Does the Cathode Bypass Capacitor (`CK`) Do?

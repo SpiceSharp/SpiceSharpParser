@@ -68,8 +68,10 @@ program reads one result, check the loop over `model.Simulations` and
 [select the exports for each run](articles/intro.md#parameter-sweeps-step).
 
 Continue to [Advanced](#advanced), use [design exploration](articles/design-exploration.md)
-to choose resistors under a current limit, or explore vacuum-tube circuits
-through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
+to choose resistors under a current limit, study discrete transistor audio stages
+in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior-guide.md)
+and [Transistor Amps, Speakers & Power Junior Guide & Lab](articles/transistor-amp-speaker-power-junior-guide.md),
+or explore vacuum-tube circuits through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
 and the [Nineteen Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
 
 ## Advanced

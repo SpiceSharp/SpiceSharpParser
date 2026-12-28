@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">How to Power Transistor Amps: Linear Iron vs. Safe Iron-Free SMPS &amp; Battery</title>
+<desc id="description">Three safe transistor power supply architectures comparing a 50/60 Hz iron transformer with 10,000 uF caps, an isolated 100 kHz SMPS brick with BTL, and battery power, plus a critical safety warning against un-isolated mains droppers.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How to Power Transistor Amps: Linear Iron vs. Safe Iron-Free SMPS &amp; Battery</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Ditch heavy 50/60 Hz iron SAFELY using isolated 100 kHz SMPS bricks or batteries — NEVER un-isolated mains droppers!</text>
+<rect x="26" y="72" width="748" height="84" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">Option A — Classic Linear Iron PT (Easy ±V Split Rails · Heavy · Zero Switching Noise)</text>
+<rect x="40" y="102" width="118" height="42" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="99.00" y="120.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">120/230 V AC</text>
+<text x="99.00" y="133.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">50/60 Hz Mains</text>
+<path d="M158.00,123.00 L175.00,123.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="184,123 175.00,128.00 175.00,118.00" fill="#17324d"/>
+<rect x="186" y="102" width="134" height="42" rx="8" fill="#f3f7fa" stroke="#5c869c"/>
+<text x="253.00" y="120.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Iron PT (2–5 kg)</text>
+<text x="253.00" y="133.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">18–0–18 Vrms CT</text>
+<path d="M320.00,123.00 L337.00,123.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="346,123 337.00,128.00 337.00,118.00" fill="#17324d"/>
+<rect x="348" y="102" width="160" height="42" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="428.00" y="120.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Bridge + 10,000 µF × 2</text>
+<text x="428.00" y="133.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Huge µF for 2–5 A!</text>
+<path d="M508.00,123.00 L525.00,123.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="534,123 525.00,128.00 525.00,118.00" fill="#17324d"/>
+<rect x="536" y="102" width="224" height="42" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="648.00" y="120.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">±24 V Direct-Coupled OTL</text>
+<text x="648.00" y="133.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">30 W HiFi · 3 kV Isolated</text>
+<rect x="26" y="166" width="748" height="84" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="185.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">Option B — Safe Iron-Free Isolated SMPS Brick / USB-C PD (10× Lighter · Modern Standard!)</text>
+<rect x="40" y="196" width="118" height="42" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="99.00" y="214.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">100–240 V AC</text>
+<text x="99.00" y="227.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Universal Wall</text>
+<path d="M158.00,217.00 L175.00,217.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="184,217 175.00,222.00 175.00,212.00" fill="#17324d"/>
+<rect x="186" y="196" width="152" height="42" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="262.00" y="214.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">100 kHz Chopper</text>
+<text x="262.00" y="227.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+ Thumb Ferrite!</text>
+<path d="M338.00,217.00 L355.00,217.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="364,217 355.00,222.00 355.00,212.00" fill="#17324d"/>
+<rect x="366" y="196" width="142" height="42" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="437.00" y="214.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">+24 V Regulated</text>
+<text x="437.00" y="227.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">3 kV Safe Isol.!</text>
+<path d="M508.00,217.00 L525.00,217.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="534,217 525.00,222.00 525.00,212.00" fill="#17324d"/>
+<rect x="536" y="196" width="224" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="648.00" y="214.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">BTL Class AB or Class D</text>
+<text x="648.00" y="227.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">~26 W · No OPT, No C_out!</text>
+<rect x="26" y="260" width="748" height="84" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="40.00" y="279.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#4d5e91">Option C — Battery / Portable / Car 12 V (Pure Silent DC · Zero 50/60 Hz Hum!)</text>
+<rect x="40" y="290" width="140" height="42" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="110.00" y="308.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">12 V Car / Li-ion</text>
+<text x="110.00" y="321.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">3.7 V – 24 V Pack</text>
+<path d="M180.00,311.00 L203.00,311.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="212,311 203.00,316.00 203.00,306.00" fill="#17324d"/>
+<rect x="214" y="290" width="216" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="322.00" y="308.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Direct BTL (5–20 W)</text>
+<text x="322.00" y="321.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">OR 100 kHz DC-DC Boost → ±35 V</text>
+<path d="M430.00,311.00 L453.00,311.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="462,311 453.00,316.00 453.00,306.00" fill="#17324d"/>
+<rect x="464" y="290" width="296" height="42" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="612.00" y="308.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Zero Heavy Iron · Zero Mains Hum!</text>
+<text x="612.00" y="321.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Avoid bare resistor-divider virtual grounds!</text>
+<rect x="26" y="356" width="748" height="38" rx="7" fill="#fef2f2" stroke="#e6a7a2"/>
+<text x="400.00" y="371.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b42318">SAFETY WARNING:  NEVER Use Un-Isolated Mains Capacitive Droppers or Direct-Rectified Wall AC!</text>
+<text x="400.00" y="386.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Without 3 kV galvanic isolation (Iron PT or Isolated SMPS), your audio jack &amp; speaker wires carry LETHAL 120/230 V!</text>
+</g>
+</svg>

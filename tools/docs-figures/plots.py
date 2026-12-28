@@ -10,8 +10,14 @@ import newton
 import pentode_guide
 import solver
 import solver_labs_guide
+import transistor_amp_guide
+import transistor_diagrams
+import transistor_extra_figures
+import transistor_preamp_guide
 import transients
 import triode_guide
+import tube_extra_figures
+import tube_lab_diagrams
 import tube_labs_guide
 import tubes
 from plotting import Figure, OUTPUT, TEAL, ORANGE, INK, RIGHT, crossing, load, samples
@@ -153,7 +159,13 @@ if __name__ == "__main__":
     triode_guide.draw()
     pentode_guide.draw()
     tube_labs_guide.draw()
+    tube_lab_diagrams.draw()
+    tube_extra_figures.draw()
     solver_labs_guide.draw()
+    transistor_amp_guide.draw()
+    transistor_preamp_guide.draw()
+    transistor_diagrams.draw()
+    transistor_extra_figures.draw()
     html_explorer.generate()
     timing("voltage-delay", "A pulse delayed by 2 ms", "The rising and falling edges shift by the same amount.",
            ["V(IN)", "V(OUT)"], 9, 1, 1, "ms")

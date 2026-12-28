@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="356" viewBox="0 0 800 356" role="img" aria-labelledby="title description">
+<title id="title">Lab 12 Architecture: Fixed-Step Trapezoidal Real-Time Audio .TRAN Loop</title>
+<desc id="description">Architecture diagram showing how a 48 kHz live audio buffer converts capacitors into fixed-step Norton companion resistors Geq = 2C/h to solve tube circuits deterministically per sample.</desc>
+<rect width="800" height="356" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 12 Architecture: Fixed-Step Trapezoidal Real-Time Audio .TRAN Loop</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">No calculus at runtime! Fixed timestep h = 1/48 kHz turns every capacitor into one constant resistor G_eq = 2C/h + memory current I_eq!</text>
+<rect x="26" y="74" width="748" height="218" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="44" y="118" width="136" height="98" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="112.00" y="158.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">1. Audio Sample</text>
+<text x="112.00" y="171.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">x[n] @ 48 kHz</text>
+<text x="112.00" y="184.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">h = 20.83 µs</text>
+<path d="M180.00,167.00 L203.00,167.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="212,167 203.00,172.00 203.00,162.00" fill="#17324d"/>
+<rect x="214" y="102" width="178" height="130" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="303.00" y="158.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. Companion Stamp</text>
+<text x="303.00" y="171.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">C → G_eq = 2C / h</text>
+<text x="303.00" y="184.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">I_eq = G_eq·V_prev + I_prev</text>
+<text x="303.00" y="214.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Constant matrix entry!</text>
+<path d="M392.00,167.00 L415.00,167.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="424,167 415.00,172.00 415.00,162.00" fill="#17324d"/>
+<rect x="426" y="102" width="166" height="130" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="509.00" y="158.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">3. Fast Newton MNA</text>
+<text x="509.00" y="171.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Solve G·V = I</text>
+<text x="509.00" y="184.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(2–4 tiny iters)</text>
+<text x="509.00" y="214.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">Zero PWL allocations!</text>
+<path d="M592.00,167.00 L615.00,167.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="624,167 615.00,172.00 615.00,162.00" fill="#17324d"/>
+<rect x="626" y="118" width="130" height="98" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="691.00" y="158.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4. Update &amp; Out</text>
+<text x="691.00" y="171.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Save V_prev, I_prev</text>
+<text x="691.00" y="184.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">→ DAC Sample y[n]</text>
+<polyline points="691.0,216.0 691.0,266.0 303.0,266.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<path d="M303.00,266.00 L303.00,243.00" stroke="#4d5e91" stroke-width="2.0"/>
+<polygon points="303,234 308.00,243.00 298.00,243.00" fill="#4d5e91"/>
+<text x="497.00" y="258.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91">Trapezoidal History State:  I_c[n] = (2C/h)·(V[n] − V[n−1]) − I_c[n−1]</text>
+<rect x="26" y="306" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="321.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why FIXEDTRAP Beats Variable Timestep for Live Audio:  Deterministic CPU Cost Per Sample + Zero Audible Jitter!</text>
+<text x="400.00" y="336.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Remember to warm-start Newton from V[n−1] — adjacent audio samples are so close that convergence takes 1–3 steps!</text>
+</g>
+</svg>

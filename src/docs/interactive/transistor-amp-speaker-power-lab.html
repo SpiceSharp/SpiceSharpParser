@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transistor Amps, Speakers &amp; Transformerless Power Lab — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.danger.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.04rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Transistor Amps, Speakers &amp; Transformerless Power Workbench</h1>
+      <p>Drive <code>4–16 Ω</code> speakers directly with complementary <code>NPN/PNP</code> stages (no <code>OPT</code>!) — compare Cap-Coupled, Split-Rail, <code>BTL</code> (<code>4×</code> power!), Class B vs. AB, linear <code>10,000 µF</code> supplies &amp; isolated <code>SMPS</code> bricks!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/transistor-amp-speaker-power-junior-guide.md">Read Junior Guide</a>
+      <a class="pill pill-teal" href="../articles/bjt.md">BJT Reference</a>
+      <a class="pill pill-orange" href="tube-output-power-transformer-lab.html">Compare: Tube Transformers (Lab 19) →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn warn-btn active" data-story="class_b">1. Class B Crossover Notch vs. Class AB</button>
+      <button class="btn" data-story="cap_bass">2. Single +12 V + C_out Bass Roll-Off</button>
+      <button class="btn" data-story="btl_24v">3. BTL Magic: 4× Power on ONE 24 V Brick!</button>
+      <button class="btn warn-btn" data-story="psu_ripple">4. Why 1,000 µF Buzzes vs. 10,000 µF</button>
+      <button class="btn warn-btn" data-story="heat_40">5. 40.5% Class AB Heat Trap vs. SMPS + Class D</button>
+    </div>
+    <div class="story-note warn" id="storyNote">
+      <strong>Story 1 — Pure Class B Crossover Dead Zone (<code>±15 V</code> Direct OTL):</strong> With bases tied together, both <code>NPN</code> and <code>PNP</code> stay OFF inside the <code>±0.65 V</code> gap — carving flat steps into every zero crossing! Click <strong>Class AB (2-Diode Bias)</strong> below to watch crossover distortion vanish!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" id="tabOut">1. Transformerless Speaker Stage (OTL / BTL)</button>
+      <button class="tab" id="tabPsu">2. Power Supply &amp; Thermal Sizer (Iron vs. SMPS)</button>
+    </div>
+    <div id="outTopBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Topology:</strong>
+      <button class="chip active" data-topo="split">Split ±V Direct</button>
+      <button class="chip" data-topo="single">Single +V + C_out</button>
+      <button class="chip" data-topo="btl">BTL (4×, No Cap!)</button>
+      <button class="chip danger" data-topo="ce_bad">Single-BJT Mistake</button>
+    </div>
+    <div id="psuTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Power Source:</strong>
+      <button class="chip active" data-psu="linear">Linear Iron PT (±V)</button>
+      <button class="chip" data-psu="smps">Isolated SMPS / USB-C</button>
+      <button class="chip" data-psu="battery">12 V Battery + BTL</button>
+      <button class="chip danger" data-psu="vground">Virtual Ground Trap!</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Transformerless Output Stage &amp; Live Speaker Cone</h2>
+      <p class="card-sub" id="leftSub">Top: Active current path (NPN orange push / PNP teal pull) · Bottom: Live voice-coil excursion &amp; DC offset</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter teal" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Clean Sine Power</div>
+          <div class="meter-val" id="m1Val">10.9 W</div>
+          <div class="meter-sub" id="m1Sub">Into 8 Ω (max unclipped)</div>
+        </div>
+        <div class="meter" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Peak Speaker Current</div>
+          <div class="meter-val" id="m2Val">0.75 A</div>
+          <div class="meter-sub" id="m2Sub">At current drive level</div>
+        </div>
+        <div class="meter" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Bass −3 dB Cutoff</div>
+          <div class="meter-val" id="m3Val">DC (0 Hz)</div>
+          <div class="meter-sub" id="m3Sub">Direct-coupled (no C_out!)</div>
+        </div>
+        <div class="meter orange" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Waveform &amp; DC Offset</div>
+          <div class="meter-val" id="m4Val">5.7% THD · 0.0 V DC</div>
+          <div class="meter-sub" id="m4Sub">Class B dead-zone notch!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightPlotTitle">Live Speaker Waveform &amp; Output Power vs. Supply Voltage</h2>
+        <p class="card-sub" id="rightPlotSub">Left: Speaker voltage V_spk(t) with crossover/clipping/bass loss · Right: Clean 8 Ω power across all 3 transformerless topologies</p>
+        <canvas id="cvRight" width="680" height="260"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="outControls">
+        <h2>Output Stage Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Supply Voltage V</span><span id="lblVsup">±15 V</span></div>
+            <input type="range" id="slVsup" min="5" max="42" step="1" value="15">
+            <div class="ctrl-hint">Single +V for Cap-Coupled/BTL, or ±V per rail for Split-Rail</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Drive (% of Max Clean)</span><span id="lblDrive">45%</span></div>
+            <input type="range" id="slDrive" min="10" max="125" step="5" value="45">
+            <div class="ctrl-hint">Push above 100% to see hard solid-state rail clipping!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Output Cap C_out (Single-Supply)</span><span id="lblCout">470 µF</span></div>
+            <input type="range" id="slCout" min="47" max="4700" step="1" value="470">
+            <div class="ctrl-hint">Sets bass cutoff f_low = 1 / (2π · R_spk · C_out)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Test Audio Frequency</span><span id="lblFreq">1000 Hz</span></div>
+            <input type="range" id="slFreq" min="20" max="2000" step="10" value="1000">
+            <div class="ctrl-hint">Lower to 40 Hz to hear C_out bass loss immediately!</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <strong style="font-size:0.80rem; color:var(--muted);">Speaker Load:</strong>
+          <button class="chip" data-rspk="4">4 Ω</button>
+          <button class="chip active" data-rspk="8">8 Ω</button>
+          <button class="chip" data-rspk="16">16 Ω</button>
+          <strong style="font-size:0.80rem; color:var(--muted); margin-left:10px;">Bias Mode:</strong>
+          <button class="chip active" id="btnClassB">Pure Class B (0 V Gap)</button>
+          <button class="chip" id="btnClassAB">Class AB (2-Diode Bias)</button>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="psuControls">
+        <h2>Power Supply &amp; Thermal Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Supply Rail Voltage (V_rail)</span><span id="lblPsuV">±24 V</span></div>
+            <input type="range" id="slPsuV" min="12" max="48" step="1" value="24">
+            <div class="ctrl-hint">Determines max speaker power &amp; Class AB worst-case heat</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Output Loudness (% of Max Clean)</span><span id="lblLoud">41%</span></div>
+            <input type="range" id="slLoud" min="0" max="100" step="1" value="41">
+            <div class="ctrl-hint">Drag across 40.5% to find the Class AB thermal peak!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Filter Cap C_filter (per rail)</span><span id="lblCfilt">1000 µF</span></div>
+            <input type="range" id="slCfilt" min="470" max="22000" step="100" value="1000">
+            <div class="ctrl-hint">Linear solid-state amps need 4,700–10,000+ µF for low ripple</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Heatsink Thermal Resistance R_θSA</span><span id="lblRth">3.5 °C/W</span></div>
+            <input type="range" id="slRth" min="0.5" max="10.0" step="0.5" value="3.5">
+            <div class="ctrl-hint">Lower °C/W = bigger aluminum fins; keep T_j &lt; 125 °C!</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <strong style="font-size:0.80rem; color:var(--muted);">Speaker:</strong>
+          <button class="chip" data-prspk="4">4 Ω</button>
+          <button class="chip active" data-prspk="8">8 Ω</button>
+          <strong style="font-size:0.80rem; color:var(--muted); margin-left:8px;">Mains:</strong>
+          <button class="chip" data-mains="50">50 Hz</button>
+          <button class="chip active" data-mains="60">60 Hz</button>
+          <strong style="font-size:0.80rem; color:var(--muted); margin-left:8px;">Amp Class:</strong>
+          <button class="chip active" id="btnAmpAB">Class AB (Linear)</button>
+          <button class="chip" id="btnAmpD">Class D (~90% PWM)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="spiceTitle">Live SpiceSharpParser Netlist (Matches Your Current Controls)</h2>
+        <pre id="spiceBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = "#17324d", MUTED = "#425d72", GRID = "#dce6ec";
+  const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
+
+  const st = {
+    tab: "out",          // "out" | "psu"
+    topo: "split",       // "split" | "single" | "btl" | "ce_bad"
+    vsup: 15,
+    drivePct: 45,
+    coutUf: 470,
+    freqHz: 1000,
+    rspk: 8,
+    classAB: false,
+    // PSU tab
+    psuMode: "linear",   // "linear" | "smps" | "battery" | "vground"
+    psuV: 24,
+    loudPct: 41,
+    cfiltUf: 1000,
+    rth: 3.5,
+    prspk: 8,
+    mainsHz: 60,
+    ampClass: "AB",      // "AB" | "D"
+    phase: 0
+  };
+
+  const $ = id => document.getElementById(id);
+  const cvLeft = $("cvLeft"), ctxL = cvLeft.getContext("2d");
+  const cvRight = $("cvRight"), ctxR = cvRight.getContext("2d");
+
+  const STORIES = {
+    class_b: {
+      warn: true,
+      note: "<strong>Story 1 — Pure Class B Crossover Dead Zone (<code>±15 V</code> Direct OTL):</strong> With bases tied together, both <code>NPN</code> and <code>PNP</code> stay OFF inside the <code>±0.65 V</code> gap — carving flat steps into every zero crossing! Click <strong>Class AB (2-Diode Bias)</strong> below to watch crossover distortion vanish!",
+      apply() { st.tab = "out"; st.topo = "split"; st.vsup = 15; st.drivePct = 45; st.freqHz = 1000; st.rspk = 8; st.classAB = false; }
+    },
+    cap_bass: {
+      warn: false,
+      note: "<strong>Story 2 — Single-Supply <code>+12 V</code> Cap-Coupled Bass Limit:</strong> Without a negative rail, <code>C_out</code> blocks <code>+6.0 V DC</code> while passing AC. At <code>100 µF</code> into <code>8 Ω</code>, <code>f_low = 199 Hz</code> — crushing this <code>40 Hz</code> bass note by <code>−14 dB</code>! Slide <code>C_out</code> up to <code>2,200 µF</code> to restore deep bass!",
+      apply() { st.tab = "out"; st.topo = "single"; st.vsup = 12; st.drivePct = 85; st.coutUf = 100; st.freqHz = 40; st.rspk = 8; st.classAB = true; }
+    },
+    btl_24v: {
+      warn: false,
+      note: "<strong>Story 3 — Bridge-Tied Load (<code>BTL</code>) on ONE <code>24 V</code> Brick:</strong> Two opposite-phase Class AB stages both idle at <code>+12 V</code>, giving <code>0.00 V DC</code> across the floating speaker (<strong>no output cap!</strong>) and <strong>double the peak swing = <code>4×</code> output power (~26 W!)</strong> from a single isolated SMPS brick!",
+      apply() { st.tab = "out"; st.topo = "btl"; st.vsup = 24; st.drivePct = 95; st.freqHz = 1000; st.rspk = 8; st.classAB = true; }
+    },
+    psu_ripple: {
+      warn: true,
+      note: "<strong>Story 4 — Why Solid-State Amps Need <code>10,000 µF</code> Filter Caps:</strong> Pulling <code>~2 A</code> from a <code>±24 V</code> linear iron supply through only <code>1,000 µF</code> carves brutal <code>120 Hz</code> sawtooth ripple right into the rails! Slide <code>C_filter</code> up to <code>10,000 µF</code> (or switch to <strong>Isolated SMPS</strong>) to flatten the rail!",
+      apply() { st.tab = "psu"; st.psuMode = "linear"; st.psuV = 24; st.loudPct = 75; st.cfiltUf = 1000; st.rth = 2.0; st.prspk = 8; st.mainsHz = 60; st.ampClass = "AB"; }
+    },
+    heat_40: {
+      warn: true,
+      note: "<strong>Story 5 — The <code>40.5%</code> Class AB Heat Trap vs. SMPS + Class D:</strong> On <code>±24 V / 8 Ω</code>, Class AB transistors do NOT run hottest at 100% volume — they peak at <code>~40.5%</code> loudness (<code>~14.6 W</code> heat!), pushing a small heatsink near redline! Click <strong>Class D (~90% PWM)</strong> + <strong>Isolated SMPS</strong> to slash heat 4×!",
+      apply() { st.tab = "psu"; st.psuMode = "linear"; st.psuV = 24; st.loudPct = 41; st.cfiltUf = 10000; st.rth = 7.5; st.prspk = 8; st.mainsHz = 60; st.ampClass = "AB"; }
+    }
+  };
+
+  function calcOut() {
+    const vDrop = 1.8;
+    let vMaxClean = 0, dcOffset = 0, fLow = 0, rEff = st.rspk;
+    if (st.topo === "split") {
+      vMaxClean = Math.max(0.4, st.vsup - vDrop);
+      dcOffset = 0; fLow = 0;
+    } else if (st.topo === "single") {
+      vMaxClean = Math.max(0.4, 0.5 * st.vsup - vDrop);
+      dcOffset = 0;
+      fLow = 1.0 / (2.0 * Math.PI * st.rspk * (st.coutUf * 1e-6));
+    } else if (st.topo === "btl") {
+      vMaxClean = Math.max(0.4, st.vsup - 2.0 * vDrop);
+      dcOffset = 0; fLow = 0; rEff = st.rspk / 2.0;
+    } else { // ce_bad
+      vMaxClean = Math.max(0.3, 0.35 * st.vsup);
+      dcOffset = 0.5 * st.vsup; // Huge DC right through speaker!
+      fLow = 0;
+    }
+    const pMaxClean = (vMaxClean * vMaxClean) / (2.0 * st.rspk);
+    const vDrive = vMaxClean * (st.drivePct / 100.0);
+    // High-pass factor for single-supply Cout
+    const hpGain = fLow > 0 ? (st.freqHz / Math.hypot(st.freqHz, fLow)) : 1.0;
+    const hpPhase = fLow > 0 ? Math.atan2(fLow, st.freqHz) : 0.0;
+
+    // Sample one waveform cycle for exact RMS & THD estimate
+    const N = 128;
+    const dead = (!st.classAB && st.topo !== "ce_bad") ? 0.65 : 0.0;
+    const ys = [];
+    for (let k = 0; k < N; k++) {
+      const th = 2 * Math.PI * k / N;
+      let vin = vDrive * Math.sin(th);
+      let vout;
+      if (st.topo === "ce_bad") {
+        // Asymmetrical saturation + DC bias
+        let raw = dcOffset + vin;
+        if (raw > st.vsup - 0.5) raw = st.vsup - 0.5;
+        if (raw < 0.4) raw = 0.4;
+        vout = raw;
+      } else {
+        // Crossover dead zone
+        if (dead > 0) {
+          if (Math.abs(vin) <= dead) vout = 0;
+          else vout = vin > 0 ? (vin - dead) : (vin + dead);
+        } else {
+          vout = vin * 0.96;
+        }
+        // Rail clipping
+        if (vout > vMaxClean) vout = vMaxClean;
+        if (vout < -vMaxClean) vout = -vMaxClean;
+        // Apply Cout attenuation (approximated cleanly on fundamental)
+        if (fLow > 0) vout *= hpGain;
+      }
+      ys.push(vout);
+    }
+    // Compute AC RMS and DFT harmonics (1..9)
+    const mean = ys.reduce((a, b) => a + b, 0) / N;
+    const ac = ys.map(y => y - mean);
+    const vRms = Math.sqrt(ac.reduce((a, b) => a + b * b, 0) / N);
+    const vPk = Math.max(...ac.map(Math.abs));
+    const iPk = (vPk + Math.abs(mean)) / st.rspk;
+    const pDelivered = (vRms * vRms) / st.rspk;
+
+    function harmMag(h) {
+      let re = 0, im = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = 2 * Math.PI * h * k / N;
+        re += ac[k] * Math.cos(ang);
+        im -= ac[k] * Math.sin(ang);
+      }
+      return Math.hypot(re, im) * 2 / N;
+    }
+    const h1 = Math.max(1e-6, harmMag(1));
+    let hSumSq = 0;
+    for (let h = 2; h <= 9; h++) { const m = harmMag(h); hSumSq += m * m; }
+    const thdPct = (Math.sqrt(hSumSq) / h1) * 100.0;
+    const clipped = st.drivePct > 100;
+
+    return { vMaxClean, pMaxClean, vDrive, dcOffset: mean, fLow, hpGain, hpPhase, vRms, vPk, iPk, pDelivered, thdPct, clipped, ys, rEff };
+  }
+
+  function calcPsu() {
+    const rL = st.prspk;
+    const vRail = st.psuMode === "battery" ? 12.0 : st.psuV;
+    const isBtl = st.psuMode === "battery" || st.psuMode === "smps";
+    // Effective peak swing available to speaker
+    const vEffRail = st.psuMode === "vground" ? vRail * 0.5 : (isBtl ? vRail - 1.6 : vRail);
+    const vMaxClean = Math.max(1.0, vEffRail - 1.8);
+    const pMaxClean = (vMaxClean * vMaxClean) / (2.0 * rL);
+    const pOut = pMaxClean * (st.loudPct / 100.0);
+
+    // Worst-case Class AB heat & current operating heat
+    const pIdealCeil = (vEffRail * vEffRail) / (2.0 * rL);
+    const pWorstOut = (2.0 * vEffRail * vEffRail) / (Math.PI * Math.PI * rL);
+    function heatAt(p) {
+      if (st.ampClass === "D") return 0.6 + p * (1.0 / 0.90 - 1.0);
+      const vpk = Math.sqrt(2.0 * rL * p);
+      const ipk = vpk / rL;
+      const pSupSig = (2.0 / Math.PI) * vEffRail * ipk;
+      const pIdle = 2.0 * vEffRail * 0.035 * Math.exp(-p / 0.8);
+      return Math.max(0.2, pSupSig + pIdle - p);
+    }
+    const pHeat = heatAt(pOut);
+    const pHeatMax = st.ampClass === "D" ? heatAt(pMaxClean) : heatAt(Math.min(pMaxClean, pWorstOut));
+    const pSupplyW = pOut + pHeat;
+    const iRailAvg = Math.max(0.08, pSupplyW / (st.psuMode === "linear" ? (2.0 * vRail) : vRail));
+
+    // Ripple calculation
+    let vRipplePp = 0.05;
+    if (st.psuMode === "linear") {
+      // Full-wave rectifier ripple: Vpp ≈ I / (2 * f * C), capped sensibly
+      vRipplePp = Math.min(vRail * 0.65, iRailAvg / (2.0 * st.mainsHz * (st.cfiltUf * 1e-6)));
+    } else if (st.psuMode === "smps") {
+      vRipplePp = 0.08; // Regulated 100 kHz SMPS
+    } else if (st.psuMode === "battery") {
+      vRipplePp = 0.01; // Pure DC battery
+    } else {
+      // Virtual ground resistor divider collapse!
+      vRipplePp = Math.min(vRail * 0.85, iRailAvg * 5.0);
+    }
+
+    // Junction temperature (per output transistor: half of total heat in push-pull, quarter in BTL)
+    const numDevices = isBtl ? 4 : 2;
+    const pPerDev = pHeat / numDevices;
+    const rThetaJc = 1.5, rThetaCs = 0.5;
+    const tj = 25.0 + pPerDev * (rThetaJc + rThetaCs + st.rth);
+
+    // PSU rating (VA for linear cap-input ~1.65x DC watts; W for SMPS ~1.25x)
+    const psuRating = st.psuMode === "linear"
+      ? (pMaxClean + pHeatMax * 0.85) * 1.65
+      : (pMaxClean + pHeatMax * 0.85) * 1.25;
+
+    return { vRail, vEffRail, vMaxClean, pMaxClean, pOut, pWorstOut, pHeat, pHeatMax, pSupplyW, iRailAvg, vRipplePp, tj, psuRating, heatAt, numDevices };
+  }
+
+  function drawOutLeft(m) {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top diagram area (0..185)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 172);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 8, w - 16, 172);
+
+    const sVal = Math.sin(st.phase);
+    const posActive = sVal >= 0;
+    const activeCol = posActive ? ORANGE : TEAL;
+
+    ctxL.font = "700 11px Segoe UI, sans-serif";
+    ctxL.fillStyle = INK;
+    const topoLabel = {
+      split: `Split-Rail Direct OTL (±${st.vsup} V → 0 V DC, NO OPT, NO Cap)`,
+      single: `Single-Supply Cap-Coupled (+${st.vsup} V → +${(st.vsup/2).toFixed(1)} V + ${st.coutUf} µF)`,
+      btl: `Bridge-Tied Load (BTL: Twin Amps on +${st.vsup} V → 4× Power!)`,
+      ce_bad: `Single-BJT CE Mistake (+${st.vsup} V DC Flows Through Speaker!)`
+    }[st.topo];
+    ctxL.fillText(topoLabel, 18, 26);
+
+    // Draw simplified live schematic
+    const drawRail = (x, y, txt, col) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = 2;
+      ctxL.beginPath(); ctxL.moveTo(x - 22, y); ctxL.lineTo(x + 22, y); ctxL.stroke();
+      ctxL.fillStyle = col; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+      ctxL.textAlign = "center"; ctxL.fillText(txt, x, y - 5); ctxL.textAlign = "left";
+    };
+
+    if (st.topo === "btl") {
+      // Twin bridges with floating speaker between them
+      drawRail(105, 48, `+${st.vsup} V`, ORANGE);
+      drawRail(295, 48, `+${st.vsup} V`, ORANGE);
+      ctxL.fillStyle = posActive ? "#fde8dd" : "#eef3f7";
+      ctxL.strokeStyle = posActive ? ORANGE : MUTED; ctxL.lineWidth = 2;
+      ctxL.fillRect(68, 62, 74, 42); ctxL.strokeRect(68, 62, 74, 42);
+      ctxL.fillStyle = !posActive ? "#dcf4f5" : "#eef3f7";
+      ctxL.strokeStyle = !posActive ? TEAL : MUTED;
+      ctxL.fillRect(258, 62, 74, 42); ctxL.strokeRect(258, 62, 74, 42);
+      ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif"; ctxL.textAlign = "center";
+      ctxL.fillText("AMP A (+In)", 105, 81); ctxL.font = "400 9.5px Segoe UI, sans-serif";
+      ctxL.fillText(`Idle +${(st.vsup/2).toFixed(1)}V`, 105, 95);
+      ctxL.font = "700 10.5px Segoe UI, sans-serif";
+      ctxL.fillText("AMP B (−In)", 295, 81); ctxL.font = "400 9.5px Segoe UI, sans-serif";
+      ctxL.fillText(`Idle +${(st.vsup/2).toFixed(1)}V`, 295, 95);
+
+      // Speaker floating between A and B
+      ctxL.strokeStyle = activeCol; ctxL.lineWidth = 2.6;
+      ctxL.beginPath(); ctxL.moveTo(142, 83); ctxL.lineTo(178, 83); ctxL.moveTo(222, 83); ctxL.lineTo(258, 83); ctxL.stroke();
+      ctxL.fillStyle = "#fff"; ctxL.strokeStyle = INK; ctxL.lineWidth = 2;
+      ctxL.fillRect(178, 68, 44, 30); ctxL.strokeRect(178, 68, 44, 30);
+      ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif"; ctxL.fillText(`${st.rspk} Ω`, 200, 87);
+      // Animated current arrow
+      const ax = posActive ? 160 : 240, dir = posActive ? 1 : -1;
+      ctxL.fillStyle = activeCol; ctxL.beginPath();
+      ctxL.moveTo(ax + 7 * dir, 83); ctxL.lineTo(ax - 4 * dir, 77); ctxL.lineTo(ax - 4 * dir, 89); ctxL.closePath(); ctxL.fill();
+      ctxL.font = "700 10px Segoe UI, sans-serif";
+      ctxL.fillText(posActive ? "A pushes → B sinks (+V_pk × 2!)" : "B pushes ← A sinks (−V_pk × 2!)", 200, 126);
+      ctxL.fillStyle = TEAL; ctxL.fillText("0.00 V DC across speaker · ZERO output cap · ZERO OPT!", 200, 146);
+      ctxL.textAlign = "left";
+    } else if (st.topo === "ce_bad") {
+      drawRail(130, 48, `+${st.vsup} V`, DANGER);
+      ctxL.strokeStyle = DANGER; ctxL.lineWidth = 2.5;
+      ctxL.beginPath(); ctxL.moveTo(130, 48); ctxL.lineTo(130, 68); ctxL.moveTo(130, 98); ctxL.lineTo(130, 120); ctxL.stroke();
+      ctxL.fillStyle = "#fee2e2"; ctxL.strokeStyle = DANGER; ctxL.lineWidth = 2;
+      ctxL.fillRect(104, 68, 52, 30); ctxL.strokeRect(104, 68, 52, 30);
+      ctxL.fillStyle = DANGER; ctxL.font = "700 10.5px Segoe UI, sans-serif"; ctxL.textAlign = "center";
+      ctxL.fillText(`${st.rspk} Ω`, 130, 87);
+      // BJT box
+      ctxL.fillStyle = "#fff"; ctxL.strokeStyle = INK;
+      ctxL.fillRect(104, 120, 52, 32); ctxL.strokeRect(104, 120, 52, 32);
+      ctxL.fillStyle = INK; ctxL.fillText("1× NPN", 130, 140);
+      ctxL.beginPath(); ctxL.moveTo(130, 152); ctxL.lineTo(130, 168); ctxL.stroke();
+      ctxL.fillText("GND", 130, 177);
+      ctxL.textAlign = "left";
+      ctxL.fillStyle = DANGER; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+      ctxL.fillText("BAD: Constant DC current", 180, 78);
+      ctxL.fillText(`(${(m.dcOffset / st.rspk).toFixed(2)} A!) flows through`, 180, 94);
+      ctxL.fillText("the speaker voice coil!", 180, 110);
+      ctxL.fillStyle = MUTED; ctxL.font = "400 10px Segoe UI, sans-serif";
+      ctxL.fillText("• Pushes cone permanently out", 180, 132);
+      ctxL.fillText("• Overheats coil & clips early", 180, 148);
+      ctxL.fillText("• Efficiency < 15%", 180, 164);
+    } else {
+      // Complementary NPN / PNP totem pole (Split or Single)
+      const topRail = st.topo === "split" ? `+${st.vsup} V` : `+${st.vsup} V`;
+      const botRail = st.topo === "split" ? `−${st.vsup} V` : `0 V (GND)`;
+      drawRail(118, 48, topRail, ORANGE);
+      // NPN block
+      ctxL.fillStyle = posActive ? "#fde8dd" : "#fff";
+      ctxL.strokeStyle = posActive ? ORANGE : MUTED; ctxL.lineWidth = 2;
+      ctxL.fillRect(86, 56, 64, 30); ctxL.strokeRect(86, 56, 64, 30);
+      ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif"; ctxL.textAlign = "center";
+      ctxL.fillText("Q1 NPN", 118, 75);
+      // PNP block
+      ctxL.fillStyle = !posActive ? "#dcf4f5" : "#fff";
+      ctxL.strokeStyle = !posActive ? TEAL : MUTED; ctxL.lineWidth = 2;
+      ctxL.fillRect(86, 116, 64, 30); ctxL.strokeRect(86, 116, 64, 30);
+      ctxL.fillStyle = INK; ctxL.fillText("Q2 PNP", 118, 135);
+      // Bias diodes badge on left
+      ctxL.fillStyle = st.classAB ? "#edf6f7" : "#fef2f2";
+      ctxL.strokeStyle = st.classAB ? TEAL : DANGER; ctxL.lineWidth = 1.4;
+      ctxL.fillRect(16, 78, 58, 46); ctxL.strokeRect(16, 78, 58, 46);
+      ctxL.fillStyle = st.classAB ? TEAL : DANGER; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText(st.classAB ? "2 Diodes" : "Direct", 45, 96);
+      ctxL.fillText(st.classAB ? "Class AB" : "Class B!", 45, 110);
+      // Bottom rail
+      ctxL.strokeStyle = TEAL; ctxL.lineWidth = 2;
+      ctxL.beginPath(); ctxL.moveTo(118, 146); ctxL.lineTo(118, 162); ctxL.moveTo(96, 162); ctxL.lineTo(140, 162); ctxL.stroke();
+      ctxL.fillStyle = TEAL; ctxL.font = "700 10px Segoe UI, sans-serif"; ctxL.fillText(botRail, 118, 175);
+      // Midpoint emitter join -> Speaker (optionally via Cout)
+      ctxL.strokeStyle = activeCol; ctxL.lineWidth = 2.6;
+      ctxL.beginPath(); ctxL.moveTo(118, 86); ctxL.lineTo(118, 116); ctxL.moveTo(118, 101);
+      if (st.topo === "single") {
+        ctxL.lineTo(204, 101); ctxL.stroke();
+        // Capacitor plates
+        ctxL.strokeStyle = INDIGO; ctxL.lineWidth = 3;
+        ctxL.beginPath(); ctxL.moveTo(204, 86); ctxL.lineTo(204, 116); ctxL.moveTo(214, 86); ctxL.lineTo(214, 116); ctxL.stroke();
+        ctxL.fillStyle = INDIGO; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+        ctxL.fillText(`C_out`, 209, 78); ctxL.fillText(`${st.coutUf}µF`, 209, 130);
+        ctxL.strokeStyle = activeCol; ctxL.lineWidth = 2.6;
+        ctxL.beginPath(); ctxL.moveTo(214, 101); ctxL.lineTo(278, 101); ctxL.stroke();
+        ctxL.fillStyle = MUTED; ctxL.font = "700 9px Segoe UI, sans-serif";
+        ctxL.fillText(`+${(st.vsup/2).toFixed(1)}V DC`, 164, 92);
+        ctxL.fillStyle = TEAL; ctxL.fillText("0V DC", 246, 92);
+      } else {
+        ctxL.lineTo(278, 101); ctxL.stroke();
+        ctxL.fillStyle = TEAL; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+        ctxL.fillText("Direct Wire (0.00 V DC!)", 202, 92);
+      }
+      // Speaker box to GND
+      ctxL.fillStyle = "#fff"; ctxL.strokeStyle = INK; ctxL.lineWidth = 2;
+      ctxL.fillRect(278, 86, 62, 30); ctxL.strokeRect(278, 86, 62, 30);
+      ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif"; ctxL.fillText(`${st.rspk} Ω Spk`, 309, 105);
+      ctxL.strokeStyle = INK; ctxL.lineWidth = 2;
+      ctxL.beginPath(); ctxL.moveTo(309, 116); ctxL.lineTo(309, 146); ctxL.moveTo(295, 146); ctxL.lineTo(323, 146); ctxL.stroke();
+      ctxL.fillText("GND (0 V)", 309, 160);
+      ctxL.textAlign = "left";
+    }
+
+    // Bottom area (190..308): Animated Speaker Cone Excursion + DC Offset Meter
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 188, w - 16, 120);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 188, w - 16, 120);
+    ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif";
+    ctxL.fillText("Live Loudspeaker Cone Motion & Voice-Coil DC Offset", 18, 206);
+
+    const restX = 110;
+    const dcShiftPx = Math.max(-22, Math.min(28, (m.dcOffset / Math.max(4, st.vsup)) * 42));
+    const acAmpPx = Math.min(24, (m.vPk / Math.max(4, m.vMaxClean)) * 20 * (m.fLow > 0 ? m.hpGain : 1));
+    const coneX = restX + dcShiftPx + acAmpPx * Math.sin(st.phase);
+
+    // Magnet assembly
+    ctxL.fillStyle = "#cbd8e2"; ctxL.fillRect(26, 232, 38, 44);
+    ctxL.strokeStyle = INK; ctxL.lineWidth = 1.5; ctxL.strokeRect(26, 232, 38, 44);
+    ctxL.fillStyle = INK; ctxL.font = "700 9px Segoe UI, sans-serif"; ctxL.fillText("MAG", 33, 257);
+
+    // Rest center line
+    ctxL.strokeStyle = "#9fb3c2"; ctxL.setLineDash([3, 3]);
+    ctxL.beginPath(); ctxL.moveTo(restX, 214); ctxL.lineTo(restX, 298); ctxL.stroke(); ctxL.setLineDash([]);
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9px Segoe UI, sans-serif"; ctxL.fillText("0 V rest", restX - 16, 303);
+
+    // Voice coil + cone
+    ctxL.fillStyle = Math.abs(m.dcOffset) > 0.5 ? DANGER : TEAL;
+    ctxL.fillRect(64, 245, Math.max(8, coneX - 64), 18);
+    ctxL.strokeStyle = Math.abs(m.dcOffset) > 0.5 ? DANGER : INK; ctxL.lineWidth = 2.6;
+    ctxL.beginPath();
+    ctxL.moveTo(coneX, 245); ctxL.lineTo(coneX + 26, 218);
+    ctxL.lineTo(coneX + 26, 290); ctxL.lineTo(coneX, 263); ctxL.stroke();
+
+    // Status notes on right of cone
+    ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    if (st.topo === "ce_bad") {
+      ctxL.fillStyle = DANGER;
+      ctxL.fillText("CONE PUSHED OFF-CENTER!", 195, 234);
+      ctxL.font = "400 10px Segoe UI, sans-serif"; ctxL.fillStyle = INK;
+      ctxL.fillText(`Steady DC: +${m.dcOffset.toFixed(1)} V (${(m.dcOffset/st.rspk).toFixed(2)} A)`, 195, 252);
+      ctxL.fillText("Voice coil overheats at idle!", 195, 268);
+    } else {
+      ctxL.fillStyle = TEAL;
+      ctxL.fillText("CENTERED AT 0.00 V DC!", 195, 234);
+      ctxL.font = "400 10px Segoe UI, sans-serif"; ctxL.fillStyle = INK;
+      ctxL.fillText(`Audio excursion: ±${m.vPk.toFixed(1)} Vpk`, 195, 252);
+      ctxL.fillText(`Effective load/half: ${m.rEff.toFixed(1)} Ω`, 195, 268);
+      ctxL.fillStyle = MUTED;
+      ctxL.fillText(st.classAB ? "Smooth AB handoff (no notch)" : "Class B notch at every zero!", 195, 285);
+    }
+  }
+
+  function drawOutRight(m) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left plot (10..330): Speaker Waveform
+    const lx0 = 46, ly0 = 32, lx1 = 326, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. Speaker Voltage V_spk(t) @ ${st.freqHz} Hz`, lx0, 18);
+
+    const vScale = Math.max(6, Math.ceil((st.topo === "ce_bad" ? st.vsup : Math.max(m.vMaxClean * 1.25, m.vDrive * 1.1)) / 5) * 5);
+    const fyL = v => st.topo === "ce_bad"
+      ? ly1 - (v / vScale) * (ly1 - ly0)
+      : ly0 + (ly1 - ly0) * 0.5 - (v / vScale) * ((ly1 - ly0) * 0.48);
+
+    // Grid
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1;
+    ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+    const yZero = fyL(0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(lx0, yZero); ctxR.lineTo(lx1, yZero); ctxR.stroke();
+
+    // Clipping ceilings
+    if (st.topo !== "ce_bad") {
+      ctxR.strokeStyle = "#e7bfa9"; ctxR.setLineDash([4, 3]);
+      ctxR.beginPath();
+      ctxR.moveTo(lx0, fyL(m.vMaxClean)); ctxR.lineTo(lx1, fyL(m.vMaxClean));
+      ctxR.moveTo(lx0, fyL(-m.vMaxClean)); ctxR.lineTo(lx1, fyL(-m.vMaxClean));
+      ctxR.stroke(); ctxR.setLineDash([]);
+    }
+
+    // Ideal reference sine (dashed gray)
+    if (st.topo !== "ce_bad") {
+      ctxR.strokeStyle = "#b0c4d2"; ctxR.lineWidth = 1.4; ctxR.setLineDash([4, 3]);
+      ctxR.beginPath();
+      for (let i = 0; i < m.ys.length; i++) {
+        const x = lx0 + (lx1 - lx0) * (i / (m.ys.length - 1));
+        const y = fyL(m.vDrive * Math.sin(2 * Math.PI * i / m.ys.length));
+        i === 0 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+      }
+      ctxR.stroke(); ctxR.setLineDash([]);
+    }
+
+    // Actual output waveform
+    ctxR.strokeStyle = (m.clipped || st.topo === "ce_bad" || (!st.classAB && m.thdPct > 2)) ? ORANGE : TEAL;
+    ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i < m.ys.length; i++) {
+      const x = lx0 + (lx1 - lx0) * (i / (m.ys.length - 1));
+      const y = Math.max(ly0, Math.min(ly1, fyL(m.ys[i])));
+      i === 0 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+    }
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(st.topo === "ce_bad" ? `+${vScale}V` : `+${vScale}V`, lx0 - 5, ly0 + 9);
+    ctxR.fillText("0V", lx0 - 5, yZero + 3);
+    if (st.topo !== "ce_bad") ctxR.fillText(`−${vScale}V`, lx0 - 5, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("One audio cycle (dashed = ideal input)", (lx0 + lx1) / 2, ly1 + 17);
+
+    // Right plot (375..665): Clean Power vs Supply Voltage across all 3 OTL topologies
+    const rx0 = 382, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`2. Max Clean ${st.rspk} Ω Power vs. Supply V`, rx0, 18);
+
+    const vDrop = 1.8;
+    const pSplit = v => Math.pow(Math.max(0, v - vDrop), 2) / (2 * st.rspk);
+    const pBtl = v => Math.pow(Math.max(0, v - 2 * vDrop), 2) / (2 * st.rspk);
+    const pSingle = v => Math.pow(Math.max(0, 0.5 * v - vDrop), 2) / (2 * st.rspk);
+    const pCeil = Math.max(20, Math.ceil(pSplit(42) / 20) * 20);
+
+    const fxR = v => rx0 + (rx1 - rx0) * ((v - 5) / (42 - 5));
+    const fyR = p => ry1 - (ry1 - ry0) * Math.min(1, p / pCeil);
+
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    for (let k = 1; k <= 3; k++) {
+      const y = ry1 - (ry1 - ry0) * (k / 4);
+      ctxR.beginPath(); ctxR.moveTo(rx0, y); ctxR.lineTo(rx1, y); ctxR.stroke();
+    }
+
+    const drawCurve = (fn, col, dash) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = 2.4; if (dash) ctxR.setLineDash([5, 4]);
+      ctxR.beginPath();
+      for (let v = 5; v <= 42; v++) {
+        const x = fxR(v), y = fyR(fn(v));
+        v === 5 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+      }
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    drawCurve(pSingle, ORANGE, true);
+    drawCurve(pBtl, TEAL, false);
+    drawCurve(pSplit, INDIGO, false);
+
+    // Current operating dot
+    const curFn = st.topo === "btl" ? pBtl : (st.topo === "single" ? pSingle : pSplit);
+    const curCol = st.topo === "btl" ? TEAL : (st.topo === "single" ? ORANGE : INDIGO);
+    const dx = fxR(st.vsup), dy = fyR(curFn(st.vsup));
+    ctxR.fillStyle = curCol; ctxR.beginPath(); ctxR.arc(dx, dy, 5.5, 0, Math.PI * 2); ctxR.fill();
+    ctxR.strokeStyle = "#fff"; ctxR.lineWidth = 2; ctxR.stroke();
+
+    // Legend & ticks
+    ctxR.font = "700 9.5px Segoe UI, sans-serif"; ctxR.textAlign = "left";
+    ctxR.fillStyle = INDIGO; ctxR.fillText("— Split ±V Direct", rx0 + 8, ry0 + 16);
+    ctxR.fillStyle = TEAL; ctxR.fillText("— BTL on +V (4×!)", rx0 + 8, ry0 + 30);
+    ctxR.fillStyle = ORANGE; ctxR.fillText("--- Single +V + C_out", rx0 + 8, ry0 + 44);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${pCeil}W`, rx0 - 5, ry0 + 8);
+    ctxR.fillText(`${Math.round(pCeil/2)}W`, rx0 - 5, (ry0 + ry1) / 2 + 3);
+    ctxR.fillText("0W", rx0 - 5, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("Supply Voltage V (5 V – 42 V)", (rx0 + rx1) / 2, ry1 + 17);
+    ctxR.textAlign = "left";
+  }
+
+  function drawPsuLeft(p) {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top block diagram (8..134)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 124);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 8, w - 16, 124);
+    ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif";
+
+    const titles = {
+      linear: `Linear Iron PT (${st.mainsHz} Hz) → Bridge → ${st.cfiltUf} µF Caps`,
+      smps: `Isolated SMPS / USB-C Brick (100 kHz Ferrite, 3 kV Safe!)`,
+      battery: `12 V Battery → Direct BTL Stage (Zero Mains, Zero Hum!)`,
+      vground: `TRAP: Bare Resistor-Divider Virtual Ground Collapse!`
+    };
+    ctxL.fillText(titles[st.psuMode], 18, 26);
+
+    const box = (x, y, bw, bh, t1, t2, fill, stroke) => {
+      ctxL.fillStyle = fill; ctxL.strokeStyle = stroke; ctxL.lineWidth = 1.8;
+      ctxL.fillRect(x, y, bw, bh); ctxL.strokeRect(x, y, bw, bh);
+      ctxL.fillStyle = INK; ctxL.font = "700 9.5px Segoe UI, sans-serif"; ctxL.textAlign = "center";
+      ctxL.fillText(t1, x + bw/2, y + 19);
+      ctxL.fillStyle = MUTED; ctxL.font = "400 8.5px Segoe UI, sans-serif";
+      ctxL.fillText(t2, x + bw/2, y + 33);
+      ctxL.textAlign = "left";
+    };
+
+    if (st.psuMode === "linear") {
+      box(18, 46, 94, 46, "Wall AC", `${st.mainsHz} Hz Iron PT`, "#fff4e5", ORANGE);
+      box(144, 46, 102, 46, "Bridge + Caps", `${st.cfiltUf} µF × 2`, "#edf6f7", TEAL);
+      box(278, 46, 112, 46, `±${p.vRail} V Amp`, `${st.ampClass === "D" ? "Class D" : "Class AB"}`, "#f3f7fa", INDIGO);
+      ctxL.fillStyle = TEAL; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText("Galvanically isolated · Heavy 50/60 Hz iron · Needs huge µF!", 18, 118);
+    } else if (st.psuMode === "smps") {
+      box(18, 46, 96, 46, "Wall AC", "Rectify → 100kHz", "#edf6f7", TEAL);
+      box(144, 46, 104, 46, "Tiny Ferrite", "3 kV Safety Isol.", "#edf6f7", TEAL);
+      box(278, 46, 112, 46, `+${p.vRail} V BTL`, "No OPT, No C_out!", "#f3f7fa", INDIGO);
+      ctxL.fillStyle = TEAL; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText("10× lighter! NEVER use un-isolated mains capacitive droppers!", 18, 118);
+    } else if (st.psuMode === "battery") {
+      box(18, 46, 104, 46, "12 V Battery", "Li-ion / Car SLA", "#edf6f7", TEAL);
+      box(150, 46, 104, 46, "Local 1000 µF", "Zero Mains Hum!", "#edf6f7", TEAL);
+      box(282, 46, 108, 46, "BTL Output", "4× Power, No Cap", "#f3f7fa", INDIGO);
+      ctxL.fillStyle = TEAL; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText("Pure DC · Zero 50/60 Hz iron · Add DC-DC boost for > 20 W!", 18, 118);
+    } else {
+      box(18, 46, 100, 46, `+${p.vRail} V Brick`, "Single Rail", "#fff4e5", ORANGE);
+      box(148, 46, 108, 46, "1k / 1k Divider", "500 Ω Virtual GND!", "#fef2f2", DANGER);
+      box(284, 46, 106, 46, `${st.prspk} Ω Speaker`, "COLLAPSES!", "#fef2f2", DANGER);
+      ctxL.fillStyle = DANGER; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText("FAILS for speakers! Use BTL or C_out instead of bare dividers!", 18, 118);
+    }
+
+    // Arrows
+    ctxL.strokeStyle = MUTED; ctxL.lineWidth = 2;
+    ctxL.beginPath(); ctxL.moveTo(116, 69); ctxL.lineTo(142, 69); ctxL.moveTo(250, 69); ctxL.lineTo(276, 69); ctxL.stroke();
+
+    // Bottom left: Rail Voltage Ripple Scope (140..250)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 140, w - 16, 104);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 140, w - 16, 104);
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Live DC Rail Ripple (${p.vRipplePp.toFixed(2)} Vpp @ ${p.iRailAvg.toFixed(2)} A avg)`, 18, 157);
+
+    const sx0 = 24, sy0 = 166, sx1 = w - 24, sy1 = 232;
+    ctxL.strokeStyle = GRID; ctxL.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    ctxL.strokeStyle = p.vRipplePp > 3.0 ? DANGER : TEAL; ctxL.lineWidth = 2.4;
+    ctxL.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const frac = i / 140;
+      const x = sx0 + (sx1 - sx0) * frac;
+      let yNorm;
+      if (st.psuMode === "linear") {
+        // 3 full-wave sawtooth discharge/recharge cycles
+        const cyc = (frac * 3.0) % 1.0;
+        const saw = cyc < 0.16 ? (cyc / 0.16) : (1.0 - (cyc - 0.16) / 0.84);
+        const dropFrac = Math.min(0.85, p.vRipplePp / Math.max(4, p.vRail));
+        yNorm = 0.85 - (1.0 - saw) * dropFrac * 0.9;
+      } else if (st.psuMode === "vground") {
+        yNorm = 0.5 + 0.38 * Math.sin(frac * Math.PI * 6 + st.phase);
+      } else {
+        yNorm = 0.84 + 0.015 * Math.sin(frac * Math.PI * 18);
+      }
+      const y = sy1 - yNorm * (sy1 - sy0);
+      i === 0 ? ctxL.moveTo(x, y) : ctxL.lineTo(x, y);
+    }
+    ctxL.stroke();
+
+    // Bottom thermal gauge (252..308)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 252, w - 16, 56);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 252, w - 16, 56);
+    ctxL.fillStyle = p.tj > 125 ? DANGER : INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Silicon Junction Temp T_j: ${p.tj.toFixed(0)} °C (Safe < 125 °C · Max 150 °C)`, 18, 270);
+    const barX = 18, barY = 280, barW = w - 36, barH = 16;
+    ctxL.fillStyle = "#e6eef3"; ctxL.fillRect(barX, barY, barW, barH);
+    const fillFrac = Math.min(1.0, Math.max(0.05, (p.tj - 20) / 140));
+    ctxL.fillStyle = p.tj > 125 ? DANGER : (p.tj > 95 ? ORANGE : TEAL);
+    ctxL.fillRect(barX, barY, barW * fillFrac, barH);
+    // 125 C marker
+    const x125 = barX + barW * ((125 - 20) / 140);
+    ctxL.strokeStyle = DANGER; ctxL.lineWidth = 2;
+    ctxL.beginPath(); ctxL.moveTo(x125, barY - 2); ctxL.lineTo(x125, barY + barH + 2); ctxL.stroke();
+  }
+
+  function drawPsuRight(p) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left plot: Class AB Heat Hump vs Class D
+    const lx0 = 48, ly0 = 32, lx1 = 365, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. Transistor Heat vs. Loudness (${p.pMaxClean.toFixed(1)} W Max)`, lx0, 18);
+
+    const pMaxX = Math.max(5, Math.ceil(p.pMaxClean * 1.05));
+    const heatPeakRef = Math.max(4, (2 * p.vEffRail * p.vEffRail) / (Math.PI * Math.PI * st.prspk));
+    const yCeil = Math.max(5, Math.ceil(heatPeakRef * 1.25));
+    const fx = x => lx0 + (lx1 - lx0) * (x / pMaxX);
+    const fy = y => ly1 - (ly1 - ly0) * Math.min(1, y / yCeil);
+
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+
+    // Draw both Class AB and Class D curves for direct comparison
+    const abHeat = po => {
+      const vpk = Math.sqrt(2 * st.prspk * po);
+      const pSup = (2 / Math.PI) * p.vEffRail * (vpk / st.prspk);
+      const pIdle = 2 * p.vEffRail * 0.035 * Math.exp(-po / 0.8);
+      return Math.max(0.2, pSup + pIdle - po);
+    };
+    const dHeat = po => 0.6 + po * (1 / 0.90 - 1);
+
+    // Class D curve
+    ctxR.strokeStyle = TEAL; ctxR.lineWidth = st.ampClass === "D" ? 3.0 : 2.0; ctxR.setLineDash([5, 3]);
+    ctxR.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const po = p.pMaxClean * (i / 80);
+      i === 0 ? ctxR.moveTo(fx(po), fy(dHeat(po))) : ctxR.lineTo(fx(po), fy(dHeat(po)));
+    }
+    ctxR.stroke(); ctxR.setLineDash([]);
+
+    // Class AB curve
+    ctxR.strokeStyle = ORANGE; ctxR.lineWidth = st.ampClass === "AB" ? 3.0 : 2.0;
+    ctxR.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const po = p.pMaxClean * (i / 80);
+      i === 0 ? ctxR.moveTo(fx(po), fy(abHeat(po))) : ctxR.lineTo(fx(po), fy(abHeat(po)));
+    }
+    ctxR.stroke();
+
+    // 40.5% vertical guide
+    const pw = Math.min(p.pMaxClean, p.pWorstOut);
+    ctxR.strokeStyle = "#e7bfa9"; ctxR.setLineDash([4, 3]);
+    ctxR.beginPath(); ctxR.moveTo(fx(pw), ly1); ctxR.lineTo(fx(pw), fy(abHeat(pw))); ctxR.stroke(); ctxR.setLineDash([]);
+
+    // Active loudness dot
+    ctxR.fillStyle = st.ampClass === "AB" ? ORANGE : TEAL;
+    ctxR.beginPath(); ctxR.arc(fx(p.pOut), fy(p.pHeat), 6, 0, Math.PI * 2); ctxR.fill();
+    ctxR.strokeStyle = "#fff"; ctxR.lineWidth = 2; ctxR.stroke();
+
+    ctxR.font = "700 9.5px Segoe UI, sans-serif";
+    ctxR.fillStyle = ORANGE; ctxR.fillText("Class AB (peaks @ ~40.5%!)", lx0 + 8, ryLabel(ly0 + 16));
+    ctxR.fillStyle = TEAL; ctxR.fillText("--- Class D (~90% efficient)", lx0 + 8, ryLabel(ly0 + 30));
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${yCeil}W`, lx0 - 5, ly0 + 9); ctxR.fillText("0W", lx0 - 5, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText(`Delivered Speaker Power P_out (0 – ${p.pMaxClean.toFixed(0)} W)`, (lx0 + lx1) / 2, ly1 + 17);
+
+    // Right panel: Power Budget Breakdown Bars (400..664)
+    const bx = 406, bw = 250;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Live Power & PSU Sizing Budget", bx, 18);
+
+    const eff = p.pSupplyW > 0.1 ? (p.pOut / p.pSupplyW) * 100 : 0;
+    const bars = [
+      { lbl: `Audio to Speaker (${p.pOut.toFixed(1)} W)`, val: p.pOut, max: Math.max(10, p.pSupplyW), col: TEAL },
+      { lbl: `Transistor Heat (${p.pHeat.toFixed(1)} W total)`, val: p.pHeat, max: Math.max(10, p.pSupplyW), col: ORANGE },
+      { lbl: `Total PSU Draw (${p.pSupplyW.toFixed(1)} W · ${eff.toFixed(0)}% eff)`, val: p.pSupplyW, max: Math.max(10, p.psuRating), col: INDIGO }
+    ];
+    bars.forEach((b, idx) => {
+      const y = 44 + idx * 54;
+      ctxR.fillStyle = INK; ctxR.font = "700 10px Segoe UI, sans-serif";
+      ctxR.fillText(b.lbl, bx, y);
+      ctxR.fillStyle = "#e8eff4"; ctxR.fillRect(bx, y + 7, bw, 20);
+      ctxR.fillStyle = b.col; ctxR.fillRect(bx, y + 7, bw * Math.min(1, b.val / b.max), 20);
+    });
+
+    ctxR.fillStyle = "#edf6f7"; ctxR.strokeStyle = "#b5dce0"; ctxR.lineWidth = 1;
+    ctxR.fillRect(bx, 204, bw, 46); ctxR.strokeRect(bx, 204, bw, 46);
+    ctxR.fillStyle = INK; ctxR.font = "700 10px Segoe UI, sans-serif";
+    const unit = st.psuMode === "linear" ? "VA Iron PT" : "W Isolated Brick";
+    ctxR.fillText(`Recommended PSU: ≥ ${Math.ceil(p.psuRating)} ${unit}`, bx + 10, 223);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 9.5px Segoe UI, sans-serif";
+    ctxR.fillText(`Per-device peak heat: ${(p.pHeatMax / p.numDevices).toFixed(1)} W (${p.numDevices} devices)`, bx + 10, 240);
+  }
+  function ryLabel(y) { return y; }
+
+  function updateUI() {
+    // Sync tabs & chips
+    $("tabOut").classList.toggle("active", st.tab === "out");
+    $("tabPsu").classList.toggle("active", st.tab === "psu");
+    $("outTopBar").classList.toggle("hidden", st.tab !== "out");
+    $("psuTopBar").classList.toggle("hidden", st.tab !== "psu");
+    $("outControls").classList.toggle("hidden", st.tab !== "out");
+    $("psuControls").classList.toggle("hidden", st.tab !== "psu");
+
+    document.querySelectorAll("[data-topo]").forEach(b => b.classList.toggle("active", b.dataset.topo === st.topo));
+    document.querySelectorAll("[data-psu]").forEach(b => b.classList.toggle("active", b.dataset.psu === st.psuMode));
+    document.querySelectorAll("[data-rspk]").forEach(b => b.classList.toggle("active", +b.dataset.rspk === st.rspk));
+    document.querySelectorAll("[data-prspk]").forEach(b => b.classList.toggle("active", +b.dataset.prspk === st.prspk));
+    document.querySelectorAll("[data-mains]").forEach(b => b.classList.toggle("active", +b.dataset.mains === st.mainsHz));
+    $("btnClassB").classList.toggle("active", !st.classAB);
+    $("btnClassAB").classList.toggle("active", st.classAB);
+    $("btnAmpAB").classList.toggle("active", st.ampClass === "AB");
+    $("btnAmpD").classList.toggle("active", st.ampClass === "D");
+
+    // Sync sliders
+    $("slVsup").value = st.vsup;
+    $("lblVsup").textContent = st.topo === "split" ? `±${st.vsup} V` : `+${st.vsup} V`;
+    $("slDrive").value = st.drivePct; $("lblDrive").textContent = `${st.drivePct}%`;
+    $("slCout").value = st.coutUf; $("lblCout").textContent = `${st.coutUf} µF`;
+    $("slFreq").value = st.freqHz; $("lblFreq").textContent = `${st.freqHz} Hz`;
+
+    $("slPsuV").value = st.psuV; $("lblPsuV").textContent = st.psuMode === "linear" ? `±${st.psuV} V` : `+${st.psuMode === "battery" ? 12 : st.psuV} V`;
+    $("slLoud").value = st.loudPct; $("lblLoud").textContent = `${st.loudPct}%`;
+    $("slCfilt").value = st.cfiltUf; $("lblCfilt").textContent = `${st.cfiltUf} µF`;
+    $("slRth").value = st.rth; $("lblRth").textContent = `${st.rth.toFixed(1)} °C/W`;
+
+    if (st.tab === "out") {
+      const m = calcOut();
+      $("leftTitle").textContent = "Transformerless Output Stage & Live Speaker Cone";
+      $("leftSub").textContent = "Top: Active current path (NPN orange push / PNP teal pull) · Bottom: Live voice-coil excursion & DC offset";
+      $("rightPlotTitle").textContent = "Live Speaker Waveform & Output Power vs. Supply Voltage";
+      $("rightPlotSub").textContent = "Left: Speaker voltage V_spk(t) with crossover/clipping/bass loss · Right: Clean power across all 3 transformerless topologies";
+      $("m1Lbl").textContent = "Clean Sine Power (Max)";
+      $("m1Val").textContent = `${m.pMaxClean.toFixed(1)} W`;
+      $("m1Sub").textContent = `Now delivering ${m.pDelivered.toFixed(2)} W into ${st.rspk} Ω`;
+      $("m2Lbl").textContent = "Peak Speaker Current";
+      $("m2Val").textContent = `${m.iPk.toFixed(2)} A`;
+      $("m2Sub").textContent = `Output swing: ±${m.vPk.toFixed(1)} Vpk`;
+      $("m3Lbl").textContent = "Bass −3 dB Cutoff";
+      $("m3Val").textContent = m.fLow > 0 ? `${m.fLow.toFixed(1)} Hz` : "DC (0 Hz!)";
+      $("m3Sub").textContent = m.fLow > 0 ? `C_out = ${st.coutUf} µF into ${st.rspk} Ω` : "Direct-coupled (no output cap!)";
+      $("m4Lbl").textContent = "Distortion & Voice-Coil DC";
+      $("m4Val").textContent = `${m.thdPct.toFixed(1)}% THD · ${m.dcOffset.toFixed(1)} V DC`;
+      const bad = st.topo === "ce_bad" || m.clipped || (!st.classAB && m.thdPct > 2.0);
+      $("boxM4").className = bad ? "meter danger" : "meter teal";
+      $("m4Sub").textContent = st.topo === "ce_bad" ? "DC current cooks speaker cone!" :
+        (m.clipped ? "Hard rail clipping!" : (!st.classAB ? "Class B dead-zone notch!" : "Clean Class AB handoff!"));
+      drawOutLeft(m);
+      drawOutRight(m);
+
+      // Update live SPICE box
+      if (st.topo === "single") {
+        $("spiceBox").textContent =
+`Single-Supply (+${st.vsup} V) Cap-Coupled OTL (${st.coutUf} uF into ${st.rspk} Ohm)
+VCC vcc 0 ${st.vsup}
+VIN in 0 SIN(0 ${m.vDrive.toFixed(2)} ${st.freqHz})
+RBIAS1 vcc b_top 470
+${st.classAB ? "D1 b_top mid_b DBIAS\nD2 mid_b b_bot DBIAS" : "* Pure Class B: omit D1/D2 (tie bases to mid_b)"}
+RBIAS2 b_bot 0 470
+CIN in mid_b 100u
+Q1 vcc ${st.classAB ? "b_top" : "mid_b"} e1 QN_PWR
+Q2 0   ${st.classAB ? "b_bot" : "mid_b"} e2 QP_PWR
+RE1 e1 amp_out 0.33
+RE2 e2 amp_out 0.33
+COUT amp_out spk ${st.coutUf}u IC=${(st.vsup/2).toFixed(1)}
+RSPK spk 0 ${st.rspk}
+.MODEL QN_PWR NPN(IS=1e-12 BF=100 VAF=80)
+.MODEL QP_PWR PNP(IS=1e-12 BF=100 VAF=80)
+.MODEL DBIAS D(IS=1e-12 N=1.0 RS=0.5)
+.TRAN 10u 5m 0 10u UIC
+.END`;
+      } else if (st.topo === "btl") {
+        $("spiceBox").textContent =
+`Bridge-Tied Load (BTL) on Single +${st.vsup} V Rail (NO OPT, NO Output Cap!)
+VCC vcc 0 ${st.vsup}
+VDRIVE_P in_p 0 SIN(${(st.vsup/2).toFixed(1)} ${(m.vDrive/2).toFixed(2)} ${st.freqHz})
+VDRIVE_N in_n 0 SIN(${(st.vsup/2).toFixed(1)} -${(m.vDrive/2).toFixed(2)} ${st.freqHz})
+* Half A (+in_p) -> btl_a, Half B (-in_n) -> btl_b (both idle at +${(st.vsup/2).toFixed(1)} V!)
+* Speaker floats directly between btl_a and btl_b (0.00 V DC, 4x power!):
+RSPK_BTL btl_a btl_b ${st.rspk}
+.MEAS TRAN btl_vrms RMS V(btl_a, btl_b) FROM=2m TO=5m
+.MEAS TRAN btl_dc   AVG V(btl_a, btl_b) FROM=2m TO=5m
+.END`;
+      } else {
+        $("spiceBox").textContent =
+`${st.classAB ? "Class AB (2-Diode)" : "Pure Class B"} Direct-Coupled OTL (±${st.vsup} V into ${st.rspk} Ohm)
+VP vcc 0 ${st.vsup}
+VN 0 vee ${st.vsup}
+VIN in 0 SIN(0 ${m.vDrive.toFixed(2)} ${st.freqHz})
+${st.classAB ? "RBIAS1 vcc b_top 330\nD1 b_top in DBIAS\nD2 in b_bot DBIAS\nRBIAS2 b_bot vee 330" : "* Pure Class B: bases tied directly to input (0.65 V dead zone!)"}
+Q1 vcc ${st.classAB ? "b_top" : "in"} e1 QN_PWR
+Q2 vee ${st.classAB ? "b_bot" : "in"} e2 QP_PWR
+RE1 e1 out 0.33
+RE2 e2 out 0.33
+RSPK out 0 ${st.rspk}
+.MODEL QN_PWR NPN(IS=1e-12 BF=100 VAF=80)
+.MODEL QP_PWR PNP(IS=1e-12 BF=100 VAF=80)
+.MODEL DBIAS D(IS=1e-12 N=1.0 RS=0.5)
+.TRAN 10u 5m 0 10u
+.FOUR ${st.freqHz} V(out)
+.END`;
+      }
+    } else {
+      const p = calcPsu();
+      $("leftTitle").textContent = "Power Architecture, Live Rail Ripple & Junction Temp";
+      $("leftSub").textContent = "Top: Isolation & rail block · Middle: DC ripple oscilloscope · Bottom: Silicon junction temp";
+      $("rightPlotTitle").textContent = "Class AB Worst-Case 40.5% Heat Hump vs. Class D & PSU Budget";
+      $("rightPlotSub").textContent = "Left: Heat vs. delivered loudness (notice the hump!) · Right: Live PSU sizing breakdown";
+      $("m1Lbl").textContent = "Rail Ripple (Vpp)";
+      $("m1Val").textContent = `${p.vRipplePp.toFixed(2)} Vpp`;
+      $("m1Sub").textContent = st.psuMode === "linear" ? `C = ${st.cfiltUf} µF @ ${2*st.mainsHz} Hz ripple` : (st.psuMode === "vground" ? "Virtual ground collapsing!" : "Regulated / pure DC rail");
+      $("boxM1").className = p.vRipplePp > 3.0 ? "meter danger" : "meter teal";
+      $("m2Lbl").textContent = "Recommended PSU";
+      $("m2Val").textContent = `${Math.ceil(p.psuRating)} ${st.psuMode === "linear" ? "VA" : "W"}`;
+      $("m2Sub").textContent = `Peak audio: ${p.pMaxClean.toFixed(1)} W into ${st.prspk} Ω`;
+      $("m3Lbl").textContent = "Transistor Heat Now";
+      $("m3Val").textContent = `${p.pHeat.toFixed(1)} W`;
+      $("m3Sub").textContent = `Worst-case peak: ${p.pHeatMax.toFixed(1)} W total`;
+      $("m4Lbl").textContent = "Junction Temp T_j";
+      $("m4Val").textContent = `${p.tj.toFixed(0)} °C`;
+      $("boxM4").className = p.tj > 125 ? "meter danger" : (p.tj > 95 ? "meter orange" : "meter teal");
+      $("m4Sub").textContent = p.tj > 125 ? "OVERHEATING! Bigger heatsink or Class D!" : `R_θSA = ${st.rth.toFixed(1)} °C/W (${p.numDevices} devices)`;
+      drawPsuLeft(p);
+      drawPsuRight(p);
+
+      const vSecRms = ((p.vRail + 2.0) / 1.414).toFixed(1);
+      const rLoadEq = Math.max(2.0, (p.vRail / Math.max(0.2, p.iRailAvg))).toFixed(1);
+      $("spiceBox").textContent = st.psuMode === "linear" ?
+`Linear Split-Rail PSU (±${p.vRail} V @ ${p.iRailAvg.toFixed(2)} A/rail, ${st.cfiltUf} uF)
+VSEC1 ac_a 0 SIN(0 ${(p.vRail + 1.8).toFixed(1)} ${st.mainsHz})
+VSEC2 0 ac_b SIN(0 ${(p.vRail + 1.8).toFixed(1)} ${st.mainsHz})
+RSEC1 ac_a br_a 0.25
+RSEC2 ac_b br_b 0.25
+D1 br_a vp DRECT
+D2 br_b vp DRECT
+D3 vn br_a DRECT
+D4 vn br_b DRECT
+CP vp 0 ${st.cfiltUf}u IC=${p.vRail}
+CN 0 vn ${st.cfiltUf}u IC=${p.vRail}
+RLP vp 0 ${rLoadEq}
+RLN vn 0 ${rLoadEq}
+.MODEL DRECT D(IS=1e-8 RS=0.05 N=1.5)
+.TRAN 0.2m 100m 50m 0.2m UIC
+.MEAS TRAN vp_ripple PP V(vp) FROM=50m TO=100m
+.END` :
+`Transformerless-Iron Isolated SMPS / Battery Supply (+${p.vRail} V Regulated)
+* Modeled as regulated isolated DC rail + small source ESR (0.05 Ohm) + local decoupling
+VSMPS v_raw 0 ${p.vRail}
+RESR  v_raw vcc 0.05
+CLOC  vcc 0 1000u IC=${p.vRail}
+* Pair with BTL Class ${st.ampClass} output stage -> ~${p.pMaxClean.toFixed(1)} W into ${st.prspk} Ohm, 0 V DC, no OPT!
+RLOAD vcc 0 ${rLoadEq}
+.TRAN 0.2m 20m 5m 0.2m UIC
+.END`;
+    }
+  }
+
+  // Event bindings
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = STORIES[btn.dataset.story];
+      s.apply();
+      const note = $("storyNote");
+      note.innerHTML = s.note;
+      note.className = s.warn ? "story-note warn" : "story-note";
+      updateUI();
+    });
+  });
+
+  $("tabOut").addEventListener("click", () => { st.tab = "out"; updateUI(); });
+  $("tabPsu").addEventListener("click", () => { st.tab = "psu"; updateUI(); });
+  document.querySelectorAll("[data-topo]").forEach(b => b.addEventListener("click", () => { st.topo = b.dataset.topo; updateUI(); }));
+  document.querySelectorAll("[data-psu]").forEach(b => b.addEventListener("click", () => { st.psuMode = b.dataset.psu; updateUI(); }));
+  document.querySelectorAll("[data-rspk]").forEach(b => b.addEventListener("click", () => { st.rspk = +b.dataset.rspk; updateUI(); }));
+  document.querySelectorAll("[data-prspk]").forEach(b => b.addEventListener("click", () => { st.prspk = +b.dataset.prspk; updateUI(); }));
+  document.querySelectorAll("[data-mains]").forEach(b => b.addEventListener("click", () => { st.mainsHz = +b.dataset.mains; updateUI(); }));
+  $("btnClassB").addEventListener("click", () => { st.classAB = false; updateUI(); });
+  $("btnClassAB").addEventListener("click", () => { st.classAB = true; updateUI(); });
+  $("btnAmpAB").addEventListener("click", () => { st.ampClass = "AB"; updateUI(); });
+  $("btnAmpD").addEventListener("click", () => { st.ampClass = "D"; updateUI(); });
+
+  $("slVsup").addEventListener("input", e => { st.vsup = +e.target.value; updateUI(); });
+  $("slDrive").addEventListener("input", e => { st.drivePct = +e.target.value; updateUI(); });
+  $("slCout").addEventListener("input", e => { st.coutUf = +e.target.value; updateUI(); });
+  $("slFreq").addEventListener("input", e => { st.freqHz = +e.target.value; updateUI(); });
+  $("slPsuV").addEventListener("input", e => { st.psuV = +e.target.value; updateUI(); });
+  $("slLoud").addEventListener("input", e => { st.loudPct = +e.target.value; updateUI(); });
+  $("slCfilt").addEventListener("input", e => { st.cfiltUf = +e.target.value; updateUI(); });
+  $("slRth").addEventListener("input", e => { st.rth = +e.target.value; updateUI(); });
+
+  // Gentle animation loop for speaker cone & active current flow
+  function tick() {
+    st.phase = (st.phase + 0.08) % (Math.PI * 2);
+    if (st.tab === "out") drawOutLeft(calcOut());
+    else if (st.psuMode === "vground") drawPsuLeft(calcPsu());
+    requestAnimationFrame(tick);
+  }
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

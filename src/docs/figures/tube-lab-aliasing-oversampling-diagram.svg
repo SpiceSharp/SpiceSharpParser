@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="368" viewBox="0 0 800 368" role="img" aria-labelledby="title description">
+<title id="title">Lab 15 Architecture: 4× Oversampling (192 kHz .TRAN) to Cure Digital Aliasing Fizz</title>
+<desc id="description">Signal-flow diagram comparing 48 kHz nonlinear tube clipping where harmonics fold back as metallic aliasing against 4x oversampled 192 kHz processing with anti-alias filtering.</desc>
+<rect width="800" height="368" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 15 Architecture: 4× Oversampling (192 kHz .TRAN) to Cure Digital Aliasing Fizz</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Clipped guitar bends spawn harmonics past 40 kHz — 4× oversampling (192 kHz) gives them room so they never fold back as fizz!</text>
+<rect x="26" y="74" width="748" height="96" rx="8" fill="#fef2f2" stroke="#f0c6c2"/>
+<text x="42.00" y="94.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b42318">1× Native 48 kHz (Nyquist = 24 kHz) — Metallic Aliasing Fizz!</text>
+<rect x="42" y="106" width="150" height="48" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="117.00" y="127.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">48 kHz Guitar In</text>
+<text x="117.00" y="140.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">3 kHz bend note</text>
+<path d="M192.00,130.00 L215.00,130.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="224,130 215.00,135.00 215.00,125.00" fill="#17324d"/>
+<rect x="226" y="106" width="218" height="48" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="335.00" y="127.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Hard Tube Clipping</text>
+<text x="335.00" y="140.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Creates H9=27 kHz, H11=33 kHz!</text>
+<path d="M444.00,130.00 L467.00,130.00" stroke="#b42318" stroke-width="2.0"/>
+<polygon points="476,130 467.00,135.00 467.00,125.00" fill="#b42318"/>
+<rect x="478" y="106" width="276" height="48" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="616.00" y="127.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Mirrors Back Below 24 kHz!</text>
+<text x="616.00" y="140.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">27 kHz → 21 kHz · 33 kHz → 15 kHz FIZZ!</text>
+<rect x="26" y="184" width="748" height="114" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="42.00" y="204.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">4× Oversampled 192 kHz (Nyquist = 96 kHz) — Analog-Smooth Overdrive!</text>
+<rect x="42" y="218" width="118" height="62" rx="8" fill="#f3f7fa" stroke="#087e83"/>
+<text x="101.00" y="240.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1. Upsample 4×</text>
+<text x="101.00" y="253.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">48 → 192 kHz</text>
+<text x="101.00" y="266.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zero-stuff + LPF</text>
+<path d="M160.00,249.00 L177.00,249.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="186,249 177.00,254.00 177.00,244.00" fill="#087e83"/>
+<rect x="188" y="218" width="178" height="62" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="277.00" y="240.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">2. 192 kHz .TRAN</text>
+<text x="277.00" y="253.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">H3..H15 sit cleanly</text>
+<text x="277.00" y="266.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">below 96 kHz Nyquist!</text>
+<path d="M366.00,249.00 L383.00,249.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="392,249 383.00,254.00 383.00,244.00" fill="#087e83"/>
+<rect x="394" y="218" width="174" height="62" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="481.00" y="240.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">3. Steep Anti-Alias</text>
+<text x="481.00" y="253.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Removes &gt; 22 kHz</text>
+<text x="481.00" y="266.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">before decimation!</text>
+<path d="M568.00,249.00 L585.00,249.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="594,249 585.00,254.00 585.00,244.00" fill="#087e83"/>
+<rect x="596" y="218" width="158" height="62" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="675.00" y="240.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4. Downsample ÷4</text>
+<text x="675.00" y="253.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Clean 48 kHz Out</text>
+<text x="675.00" y="266.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(−70 dB less fizz!)</text>
+<rect x="26" y="314" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="329.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Nyquist Foldback Formula:  f_alias = |f_harmonic − k · f_sample|    (at 48 kHz, a 33 kHz overtone lands at 15 kHz!)</text>
+<text x="400.00" y="344.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Even though human ears stop at 20 kHz, nonlinear distortion MUST run at 2×–4× sample rate to stay glass-smooth!</text>
+</g>
+</svg>

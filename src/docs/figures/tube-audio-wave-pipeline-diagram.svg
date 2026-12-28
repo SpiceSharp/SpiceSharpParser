@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="title description">
+<title id="title">Hear Your Tubes: Offline .WAVE Re-Amping vs. Live WASAPI Studio Pipeline</title>
+<desc id="description">Dual architecture diagram comparing offline SPICE .WAVE stereo re-amping against the real-time 4x oversampled WASAPI low-latency guitar processing chain in TubeAudioStudio.</desc>
+<rect width="800" height="378" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Hear Your Tubes: Offline .WAVE Re-Amping vs. Live WASAPI Studio Pipeline</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two ways to hear your SPICE tube netlists: exact offline .WAVE files from any console app, or live sub-10 ms WASAPI guitar playing!</text>
+<rect x="26" y="74" width="748" height="108" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="94.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">Path A — Offline SPICE .WAVE Re-Amping (Pure Netlist, Zero Audio Drivers Needed!)</text>
+<rect x="40" y="106" width="136" height="62" rx="8" fill="#f3f7fa" stroke="#17324d"/>
+<text x="108.00" y="128.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Dry Guitar WAV</text>
+<text x="108.00" y="141.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">V1 in 0 WAVE</text>
+<text x="108.00" y="154.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">wavefile="dry.wav"</text>
+<path d="M176.00,137.00 L195.00,137.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="204,137 195.00,142.00 195.00,132.00" fill="#087e83"/>
+<rect x="206" y="106" width="166" height="62" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="289.00" y="128.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Full SPICE .TRAN</text>
+<text x="289.00" y="141.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">ECC83 / EL34 / 300B</text>
+<text x="289.00" y="154.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+ Real Caps &amp; Blocking</text>
+<path d="M372.00,137.00 L391.00,137.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="400,137 391.00,142.00 391.00,132.00" fill="#087e83"/>
+<rect x="402" y="106" width="166" height="62" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="485.00" y="128.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">.WAVE Output</text>
+<text x="485.00" y="141.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">.WAVE out.wav 16 44100</text>
+<text x="485.00" y="154.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">V(dry) V(tube_out)</text>
+<path d="M568.00,137.00 L587.00,137.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="596,137 587.00,142.00 587.00,132.00" fill="#087e83"/>
+<rect x="598" y="106" width="160" height="62" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="678.00" y="128.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Stereo A/B WAV</text>
+<text x="678.00" y="141.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Left = Dry Clean</text>
+<text x="678.00" y="154.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Right = Warm Tube!</text>
+<rect x="26" y="194" width="748" height="116" rx="9" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="40.00" y="214.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">Path B — Live Real-Time Guitar Rig (samples/tube-audio-studio · WASAPI &lt; 10 ms!)</text>
+<rect x="40" y="226" width="118" height="68" rx="8" fill="#f3f7fa" stroke="#17324d"/>
+<text x="99.00" y="251.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">USB Guitar In</text>
+<text x="99.00" y="264.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">WASAPI Capture</text>
+<text x="99.00" y="277.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">48 kHz Float</text>
+<path d="M158.00,260.00 L171.00,260.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="180,260 171.00,265.00 171.00,255.00" fill="#b65324"/>
+<rect x="182" y="226" width="164" height="68" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="264.00" y="251.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4× Oversampling</text>
+<text x="264.00" y="264.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">192 kHz Upsample</text>
+<text x="264.00" y="277.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Kills Aliasing Fizz!</text>
+<path d="M346.00,260.00 L359.00,260.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="368,260 359.00,265.00 359.00,255.00" fill="#b65324"/>
+<rect x="370" y="226" width="178" height="68" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="459.00" y="251.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">FastKoren MNA</text>
+<text x="459.00" y="264.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">FIXEDTRAP + Schur 2×2</text>
+<text x="459.00" y="277.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Live Knobs (~6 µs!)</text>
+<path d="M548.00,260.00 L561.00,260.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="570,260 561.00,265.00 561.00,255.00" fill="#b65324"/>
+<rect x="572" y="226" width="186" height="68" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="665.00" y="251.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Cab IR + Reverb</text>
+<text x="665.00" y="264.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">12" Guitar Speaker Sim</text>
+<text x="665.00" y="277.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">→ Live Speakers / WAV</text>
+<rect x="26" y="326" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="341.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Guitar Distortion Needs a Speaker Cabinet Filter (Cab IR):  Raw Preamp Overdrive Has Buzz Up to 15 kHz!</text>
+<text x="400.00" y="356.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">A real 12" guitar speaker naturally rolls off past ~5 kHz — turning harsh fuzz into creamy rock tone!</text>
+</g>
+</svg>

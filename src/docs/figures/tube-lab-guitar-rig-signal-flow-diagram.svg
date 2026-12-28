@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="title description">
+<title id="title">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</title>
+<desc id="description">Voltage buildup diagram tracing a 50 mV guitar pickup signal through clean boost, volume/bright control, crunch clipping, cold-clipper, cathode follower, and passive FMV tone stack.</desc>
+<rect width="800" height="366" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Watch a tiny 50 mV guitar string grow over 1,600× through cascaded ECC83 stages — shaping feel before hitting the tone stack!</text>
+<rect x="26" y="72" width="748" height="228" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="40" y="104" width="88" height="92" rx="8" fill="#f3f7fa" stroke="#17324d"/>
+<text x="84.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Guitar</text>
+<text x="84.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">50 mVpk</text>
+<text x="84.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">10 kΩ pickup</text>
+<path d="M128.00,150.00 L135.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="144,150 135.00,155.00 135.00,145.00" fill="#17324d"/>
+<rect x="146" y="104" width="92" height="92" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="192.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">V1A Clean</text>
+<text x="192.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">2.5 Vpk</text>
+<text x="192.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Self-bias 50×</text>
+<path d="M238.00,150.00 L245.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="254,150 245.00,155.00 245.00,145.00" fill="#17324d"/>
+<rect x="256" y="104" width="92" height="92" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="302.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Gain+Bright</text>
+<text x="302.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0–2.5 V</text>
+<text x="302.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">1 MΩ + 120 pF</text>
+<path d="M348.00,150.00 L355.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="364,150 355.00,155.00 355.00,145.00" fill="#17324d"/>
+<rect x="366" y="104" width="92" height="92" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="412.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">V1B Crunch</text>
+<text x="412.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">45 Vpk!</text>
+<text x="412.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Grid-diode clip</text>
+<path d="M458.00,150.00 L465.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="474,150 465.00,155.00 465.00,145.00" fill="#17324d"/>
+<rect x="476" y="104" width="92" height="92" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="522.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">V2A Cold</text>
+<text x="522.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">80 Vpk!</text>
+<text x="522.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">39 kΩ SLO clip</text>
+<path d="M568.00,150.00 L575.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="584,150 575.00,155.00 575.00,145.00" fill="#17324d"/>
+<rect x="586" y="104" width="92" height="92" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="632.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">V2B Buffer</text>
+<text x="632.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">76 Vpk</text>
+<text x="632.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Cathode Fol.</text>
+<path d="M678.00,150.00 L679.00,150.00" stroke="#17324d" stroke-width="1.9"/>
+<polygon points="688,150 679.00,155.00 679.00,145.00" fill="#17324d"/>
+<rect x="690" y="104" width="88" height="92" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="734.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">FMV Tone</text>
+<text x="734.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">25 Vpk</text>
+<text x="734.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">500 Hz scoop</text>
+<text x="40.00" y="224.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#17324d">Signal Swing Evolution:</text>
+<rect x="68" y="280" width="32" height="6" rx="3" fill="#087e83" stroke="none"/>
+<rect x="176" y="268" width="32" height="18" rx="3" fill="#087e83" stroke="none"/>
+<rect x="286" y="266" width="32" height="20" rx="3" fill="#4d5e91" stroke="none"/>
+<rect x="396" y="240" width="32" height="46" rx="3" fill="#b65324" stroke="none"/>
+<rect x="506" y="224" width="32" height="62" rx="3" fill="#b42318" stroke="none"/>
+<rect x="616" y="226" width="32" height="60" rx="3" fill="#087e83" stroke="none"/>
+<rect x="718" y="252" width="32" height="34" rx="3" fill="#b65324" stroke="none"/>
+<text x="412.00" y="232.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">CLIPPING STARTS HERE!</text>
+<rect x="26" y="314" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="329.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Marshall JCM800 Puts a Cathode Follower (V2B) Right Before the FMV Tone Stack:  Low Z_out Stops Tone Pots From Loading V2A!</text>
+<text x="400.00" y="344.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Fender puts the tone stack after V1A (clean sparkle); Marshall puts it after clipping (sculpts overdrive harmonics)!</text>
+</g>
+</svg>

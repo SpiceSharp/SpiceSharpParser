@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-labelledby="title description">
+<title id="title">Lab 3 Schematic: Output Transformer Impedance Gearbox (Z_p = N² × R_spk)</title>
+<desc id="description">Schematic of a single-ended EL84 power stage coupled to an 8-ohm speaker via an N-to-1 output transformer showing voltage step-down, current step-up, and N-squared impedance reflection.</desc>
+<rect width="800" height="374" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 3 Schematic: Output Transformer Impedance Gearbox (Z_p = N² × R_spk)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">High-voltage, low-current tubes cannot drive 8 Ω directly — an N : 1 transformer transforms 8 Ω into N² × 8 Ω = 5.2 kΩ!</text>
+<rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<circle cx="170.0" cy="202.0" r="22" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="160.0,190.0 180.0,190.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170.0,190.0 170.0,176.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="161.0,197.0 179.0,197.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="160.0,203.0 180.0,203.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="180.0,203.0 195.0,203.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,209.0 180.0,209.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="160.0,209.0 145.0,209.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="162.0,217.0 162.0,215.0 178.0,215.0 178.0,217.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170.0,215.0 170.0,228.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="196.00" y="192.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">EL84</text>
+<circle cx="70.0" cy="209.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="70.0,209.0 145.0,209.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62.00" y="213.00" text-anchor="end" font-size="9.5" font-weight="700" fill="#17324d">In</text>
+<polyline points="195.0,203.0 238.0,203.0 238.0,126.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="238.00" y="118.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">+250 V G2</text>
+<polyline points="170.0,228.0 170.0,237.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170.0,271.0 170.0,280.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170.0,237.0 164.5,239.8 175.5,245.5 164.5,251.2 175.5,256.8 164.5,262.5 175.5,268.2 170.0,271.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="160.00" y="254.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">RK</text>
+<text x="160.00" y="265.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">135 Ω</text>
+<polyline points="170.0,280.0 170.0,290.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,290.0 180.0,290.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="163.5,294.5 176.5,294.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="167.0,299.0 173.0,299.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="427.5,132.0 427.5,204.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="432.5,132.0 432.5,204.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M420.0,130.0 A9.5,9.5 0 0,1 420.0,149.0 A9.5,9.5 0 0,1 420.0,168.0 A9.5,9.5 0 0,1 420.0,187.0 A9.5,9.5 0 0,1 420.0,206.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M440.0,130.0 A9.5,9.5 0 0,0 440.0,149.0 A9.5,9.5 0 0,0 440.0,168.0 A9.5,9.5 0 0,0 440.0,187.0 A9.5,9.5 0 0,0 440.0,206.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="420.0,130.0 408.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="420.0,206.0 408.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="440.0,130.0 452.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="440.0,206.0 452.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="430.00" y="120.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">OPT (N = 25.5 : 1)</text>
+<text x="430.00" y="220.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Z_p = 25.5² × 8 = 5.2 kΩ</text>
+<polyline points="360.0,130.0 360.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="348.0,120.0 372.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+250 V)</text>
+<polyline points="360.0,130.0 408.0,130.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="170.0,176.0 170.0,152.0 350.0,152.0 350.0,206.0 408.0,206.0" fill="none" stroke="#087e83" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="286.00" y="144.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">High V (~200 Vpk) · Low I (~48 mA)</text>
+<polyline points="452.0,130.0 582.0,130.0 582.0,158.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="452.0,206.0 582.0,206.0 582.0,178.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="582.0,158.0 590.0,158.0 590.0,161.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="582.0,178.0 590.0,178.0 590.0,175.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="588" y="159" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="596,159 610,148 610,188 596,177" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="616.00" y="171.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω Spk</text>
+<polyline points="520.0,206.0 520.0,216.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="510.0,216.0 530.0,216.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="513.5,220.5 526.5,220.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="517.0,225.0 523.0,225.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="520.0" cy="206.0" r="3.2" fill="#17324d"/>
+<text x="628.00" y="116.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">Low V (V ÷ 25.5)</text>
+<text x="628.00" y="132.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">High I (I × 25.5)!</text>
+<text x="628.00" y="240.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">Direct 8 Ω (N=1): 0.01 W</text>
+<text x="628.00" y="256.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">Matched 5.2 kΩ: ~5.5 W!</text>
+<rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Bicycle Gearbox Law:  V_sec = V_pri / N   ·   I_sec = I_pri × N   ⇒   Z_pri = N² × R_speaker!</text>
+<text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">In SPICE, set L_sec = L_pri / N² (e.g. L_pri = 20 H, L_sec = 30.8 mH for 5.2 kΩ : 8 Ω) with K1 LPRI LSEC 0.999!</text>
+</g>
+</svg>

@@ -57,6 +57,8 @@ where:
 
 ![Lab 12 plot comparing exact analog 5 kHz audio resonance against FixedTrapezoidal and artificially damped FixedEuler at 48 kHz on the left, and showing the 6.5x speedup of breakpoint-free Wave plus FixedTrap on the right.](../figures/tube-lab-realtime-tran-plot.svg)
 
+![Lab 12 architecture diagram showing fixed-step 48 kHz trapezoidal companion modeling (Geq = 2C/h) for zero-jitter real-time tube audio.](../figures/tube-lab-realtime-tran-diagram.svg)
+
 ---
 
 ## 2. Why `PWL` Breakpoints Choked Audio (And How `Wave` Fixed It)

@@ -69,6 +69,8 @@ Check both examples:
 Just like pentodes have three wiring modes, a triode has **two iconic circuits**
 depending on which pin you take the output from:
 
+![Side-by-side schematics comparing an inverting ECC83 common-cathode voltage amplifier against a non-inverting 12BH7A cathode follower buffer.](../figures/triode-circuits-schematic-diagram.svg)
+
 ![Two-panel comparison: ECC83 Common-Cathode Gain Stage on the left showing steep inverting -59x boost, and 12BH7A Cathode Follower on the right tracking Vin right-side-up at +0.93x.](../figures/triode-two-circuits-plot.svg)
 
 | Circuit | Output pin | SPICE wiring | Voltage gain | Output impedance | Miller input cap | Best job |

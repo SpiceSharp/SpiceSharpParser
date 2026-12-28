@@ -40,6 +40,8 @@ That extreme **asymmetry** injects rich **even-order 2nd harmonics (`H2`)** alon
 
 ![Lab 18 plot contrasting the asymmetric SLO 39 kOhm cold-clipper plate waveform against a 1.5 kOhm hot stage on the left, and comparing Plate-to-Cathode versus Plate-to-Grid Miller snubber frequency response on the right.](../figures/tube-lab-cold-clipper-pre-eq-plot.svg)
 
+![Lab 18 schematic showing a 2.2 nF pre-EQ cap, 39 kOhm unbypassed SLO cold-clipper cathode, and Dumble plate-to-grid Miller snubber capacitor.](../figures/tube-lab-cold-clipper-pre-eq-diagram.svg)
+
 ---
 
 ## 2. Pre-EQ vs. Post-EQ: Why Knob Order Changes *Feel*, Not Just Tone!

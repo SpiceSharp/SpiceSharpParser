@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="title description">
+<title id="title">Lab 4 Schematic: ECC83 Grid-Stopper Clipping &amp; Classic Passive FMV Tone Stack</title>
+<desc id="description">Schematic showing an ECC83 overdrive stage with a 100 kOhm grid stopper resistor feeding a 3-knob passive Fender/Marshall/Vox RC tone stack.</desc>
+<rect width="800" height="378" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 4 Schematic: ECC83 Grid-Stopper Clipping &amp; Classic Passive FMV Tone Stack</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Soft cutoff rounds the bottom half, positive-grid diode current flattens the top, and 3 passive pots carve the 500 Hz scoop!</text>
+<rect x="26" y="72" width="344" height="244" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="198.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">1. Asymmetric Overdrive Stage</text>
+<circle cx="44.0" cy="194.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="44.00" y="214.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Guitar In</text>
+<polyline points="44.0,194.0 88.0,194.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.0,194.0 166.0,194.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="88.0,194.0 90.8,188.5 96.5,199.5 102.2,188.5 107.8,199.5 113.5,188.5 119.2,199.5 122.0,194.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="105.00" y="183.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b42318">R_stop = 100 kΩ</text>
+<text x="105.00" y="210.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">clamps V_g &gt; 0!</text>
+<circle cx="224.0" cy="194.0" r="20" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="214.0,185.0 234.0,185.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,185.0 224.0,170.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,194.0 234.0,194.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="214.0,194.0 202.0,194.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="216.0,205.0 216.0,203.0 232.0,203.0 232.0,205.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,203.0 224.0,218.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="248.00" y="197.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">ECC83</text>
+<polyline points="166.0,194.0 202.0,194.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,114.0 224.0,104.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="212.0,104.0 236.0,104.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="224.00" y="99.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+250 V)</text>
+<polyline points="224.0,114.0 224.0,125.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,159.0 224.0,170.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,125.0 218.5,127.8 229.5,133.5 218.5,139.2 229.5,144.8 218.5,150.5 229.5,156.2 224.0,159.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="234.00" y="142.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="234.00" y="153.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<polyline points="224.0,218.0 224.0,233.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,267.0 224.0,282.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,233.0 218.5,235.8 229.5,241.5 218.5,247.2 229.5,252.8 218.5,258.5 229.5,264.2 224.0,267.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="214.00" y="250.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">RK</text>
+<text x="214.00" y="261.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1.5 kΩ</text>
+<polyline points="224.0,282.0 224.0,292.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,292.0 234.0,292.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="217.5,296.5 230.5,296.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="221.0,301.0 227.0,301.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="224.0" cy="162.0" r="3.2" fill="#17324d"/>
+<polyline points="224.0,162.0 281.5,162.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.5,162.0 348.0,162.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="281.5,152.0 281.5,172.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.5,152.0 290.5,172.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="286.00" y="148.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cc</text>
+<text x="286.00" y="183.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">22 nF</text>
+<text x="320.00" y="248.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Top: Grid Diode</text>
+<text x="320.00" y="262.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">(odd H3, H5!)</text>
+<text x="320.00" y="282.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Bot: Soft Cutoff</text>
+<text x="320.00" y="296.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">(warm even H2)</text>
+<rect x="386" y="72" width="388" height="244" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="580.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">2. Passive FMV 3-Knob Tone Stack</text>
+<polyline points="348.0,162.0 434.0,162.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="434.0" cy="162.0" r="3.2" fill="#17324d"/>
+<polyline points="434.0,134.0 486.5,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.5,134.0 548.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="486.5,124.0 486.5,144.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="495.5,124.0 495.5,144.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.00" y="122.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_treb</text>
+<text x="491.00" y="155.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">250–500 pF</text>
+<polyline points="434.0,162.0 434.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,192.0 474.0,192.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="508.0,192.0 548.0,192.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="474.0,192.0 476.8,186.5 482.5,197.5 488.2,186.5 493.8,197.5 499.5,186.5 505.2,197.5 508.0,192.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.00" y="182.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">R_slope</text>
+<text x="491.00" y="208.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">33–56 kΩ</text>
+<polyline points="434.0,162.0 434.0,192.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="548.0,192.0 587.5,192.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="596.5,192.0 636.0,192.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="587.5,182.0 587.5,202.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="596.5,182.0 596.5,202.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="592.00" y="180.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">C_bass</text>
+<text x="592.00" y="213.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">22 nF</text>
+<rect x="554" y="114" width="96" height="40" rx="8" fill="#f3f7fa" stroke="#087e83"/>
+<text x="602.00" y="131.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">TREBLE</text>
+<text x="602.00" y="144.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">250 kΩ Pot</text>
+<rect x="554" y="228" width="96" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="602.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">BASS + MID</text>
+<text x="602.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">250k / 25k</text>
+<polyline points="636.0,192.0 636.0,228.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="602.0,154.0 602.0,228.0" fill="none" stroke="#17324d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="602.0,268.0 602.0,278.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="592.0,278.0 612.0,278.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="595.5,282.5 608.5,282.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="599.0,287.0 605.0,287.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,134.0 736.0,134.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="736.0" cy="134.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="736.00" y="154.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">To Stage 2</text>
+<text x="712.00" y="210.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">Passive RC</text>
+<text x="712.00" y="226.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">−8 dB scoop</text>
+<text x="712.00" y="240.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">@ ~500 Hz!</text>
+<rect x="26" y="328" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="343.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Passive Tone Knobs Interact:  Treble, Bass &amp; Mid Share Nodes — Turning Mid Down Deepens the Classic 500 Hz Scoop!</text>
+<text x="400.00" y="358.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Driving the tone stack from a low-Z Cathode Follower (like Marshall JCM800) prevents heavy loading loss!</text>
+</g>
+</svg>

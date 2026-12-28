@@ -42,6 +42,8 @@ Imagine filling a rooftop water tower with a pump that only pushes water in
 
 ![Lab 8 plot showing 3.1 Vpp 120 Hz B+1 sawtooth ripple scrubbed to 0.08 Vpp at preamp B+2 on the left, and B+ voltage sag during a loud guitar chord across Silicon, 5AR4, and 5U4GB rectifiers on the right.](../figures/tube-lab-power-supply-plot.svg)
 
+![Lab 8 schematic showing a full-wave tube rectifier with sag resistance, reservoir cap C1, choke, and decoupled B+1, B+2, and B+3 rails.](../figures/tube-lab-power-supply-diagram.svg)
+
 ---
 
 ## 2. Ripple Math & Why Preamp Tubes Need Extra Filtering
@@ -73,6 +75,8 @@ low-frequency oscillator called **motorboating**! Decoupling stages break that
 hidden feedback path.
 
 ---
+
+![Transient B+1 voltage sag plot comparing stiff silicon 1N4007 diodes against 5AR4 and 5U4GB vacuum rectifiers during a power-chord burst on the left, and B+1 to B+3 120 Hz hum rejection bars on the right.](../figures/tube-lab-power-supply-sag-comparison-plot.svg)
 
 ## 3. Rectifier Cheat Sheet: Silicon vs. `5AR4` vs. `5U4GB`
 

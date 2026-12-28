@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="title description">
+<title id="title">Lab 18 Schematic: SLO 39 kΩ Cold-Clipper &amp; Dumble Plate-to-Grid Miller Snubber</title>
+<desc id="description">Schematic of a high-gain tube stage combining a 39 kOhm unbypassed cathode cold-clipper for asymmetric metal tightness with a 22 to 180 pF plate-to-grid Miller snubber capacitor.</desc>
+<rect width="800" height="378" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 18 Schematic: SLO 39 kΩ Cold-Clipper &amp; Dumble Plate-to-Grid Miller Snubber</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two legendary boutique guitar-amp mods: a giant 39 kΩ cathode resistor tightens low-end mud, and a tiny C_snub melts fizz!</text>
+<rect x="26" y="72" width="434" height="244" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<polyline points="246.0,104.0 246.0,94.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="234.0,94.0 258.0,94.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="246.00" y="89.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+280 V)</text>
+<polyline points="246.0,104.0 246.0,118.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,152.0 246.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,118.0 240.5,120.8 251.5,126.5 240.5,132.2 251.5,137.8 240.5,143.5 251.5,149.2 246.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256.00" y="135.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="256.00" y="146.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<circle cx="246.0" cy="200.0" r="20" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="236.0,191.0 256.0,191.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,191.0 246.0,176.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,200.0 256.0,200.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="236.0,200.0 224.0,200.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238.0,211.0 238.0,209.0 254.0,209.0 254.0,211.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,209.0 246.0,224.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270.00" y="203.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">ECC83</text>
+<polyline points="246.0,166.0 246.0,176.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="52.0" cy="200.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="52.00" y="186.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#17324d">Hi-Gain In</text>
+<polyline points="52.0,200.0 95.5,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="104.5,200.0 148.0,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="95.5,190.0 95.5,210.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="104.5,190.0 104.5,210.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100.00" y="188.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_pre</text>
+<text x="100.00" y="221.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">2.2 nF (tight!)</text>
+<polyline points="148.0,200.0 224.0,200.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="246.0" cy="164.0" r="3.2" fill="#4d5e91"/>
+<circle cx="174.0" cy="200.0" r="3.2" fill="#4d5e91"/>
+<polyline points="174.0,200.0 174.0,140.0 190.0,140.0" fill="none" stroke="#4d5e91" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="186.0,140.0 211.5,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.5,140.0 246.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="211.5,130.0 211.5,150.0" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.5,130.0 220.5,150.0" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="216.00" y="129.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">C_snub (22–180 pF)</text>
+<polyline points="246.0,140.0 246.0,164.0" fill="none" stroke="#4d5e91" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,224.0 246.0,238.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,272.0 246.0,286.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,238.0 240.5,240.8 251.5,246.5 240.5,252.2 251.5,257.8 240.5,263.5 251.5,269.2 246.0,272.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="236.00" y="255.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b42318">RK = 39 kΩ!</text>
+<text x="236.00" y="266.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">NO CK bypass!</text>
+<polyline points="246.0,286.0 246.0,296.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,296.0 256.0,296.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="239.5,300.5 252.5,300.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="243.0,305.0 249.0,305.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,164.0 328.5,164.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="337.5,164.0 420.0,164.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="328.5,154.0 328.5,174.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="337.5,154.0 337.5,174.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="333.00" y="150.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cc</text>
+<text x="333.00" y="185.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">22 nF</text>
+<circle cx="420.0" cy="164.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="420.00" y="184.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Out</text>
+<rect x="476" y="72" width="298" height="244" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="625.00" y="96.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">Why Both Mods Work Together</text>
+<rect x="492" y="114" width="266" height="56" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="625.00" y="139.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1. Pre-EQ (2.2 nF High-Pass)</text>
+<text x="625.00" y="152.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Strips sub-bass BEFORE clipping → tight chug!</text>
+<rect x="492" y="180" width="266" height="56" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="625.00" y="205.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">2. 39 kΩ Cold-Clipper (SLO)</text>
+<text x="625.00" y="218.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Biases V_gk ≈ −2.8 V near cutoff → crisp H2!</text>
+<rect x="492" y="246" width="266" height="56" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="625.00" y="271.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">3. Miller Snubber (Dumble)</text>
+<text x="625.00" y="284.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">C_snub × (1 + |A_v|) rolls off &gt; 6 kHz fizz!</text>
+<rect x="26" y="328" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="343.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Miller Snubber Magic:  A Tiny 47 pF Cap From Plate to Grid Looks Like ~2,800 pF to Treble Fizz — Smooth Lead Tone!</text>
+<text x="400.00" y="358.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never bypass the 39 kΩ SLO cathode resistor — leaving it unbypassed is what creates the asymmetrical cold-clip shelf!</text>
+</g>
+</svg>

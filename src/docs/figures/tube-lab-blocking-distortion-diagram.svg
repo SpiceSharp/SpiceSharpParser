@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-labelledby="title description">
+<title id="title">Lab 14 Schematic: Blocking Distortion &amp; Dynamic Grid-Cap Bias Shift (Bloom)</title>
+<desc id="description">Schematic illustrating how a hard guitar transient forward-biases the grid-cathode diode to charge Cc negatively, shifting bias toward cutoff until Cc slowly discharges through Rg.</desc>
+<rect width="800" height="374" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 14 Schematic: Blocking Distortion &amp; Dynamic Grid-Cap Bias Shift (Bloom)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Static waveshapers stay frozen — full .TRAN captures how Cc charges negative on hard strums and slowly 'blooms' back through Rg!</text>
+<rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<circle cx="54.0" cy="178.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="54.00" y="160.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Hard Strum!</text>
+<polyline points="54.0,178.0 140.5,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="149.5,178.0 236.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="140.5,168.0 140.5,188.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="149.5,168.0 149.5,188.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="145.00" y="164.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">Cc (22 nF)</text>
+<text x="145.00" y="199.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">Charges −ΔV on peaks!</text>
+<circle cx="236.0" cy="178.0" r="3.2" fill="#b65324"/>
+<polyline points="236.0,178.0 236.0,208.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,242.0 236.0,272.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,208.0 230.5,210.8 241.5,216.5 230.5,222.2 241.5,227.8 230.5,233.5 241.5,239.2 236.0,242.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="226.00" y="225.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">Rg</text>
+<text x="226.00" y="236.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 MΩ (slow leak!)</text>
+<polyline points="236.0,272.0 236.0,282.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="226.0,282.0 246.0,282.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="229.5,286.5 242.5,286.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="233.0,291.0 239.0,291.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,178.0 286.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="320.0,178.0 370.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="286.0,178.0 288.8,172.5 294.5,183.5 300.2,172.5 305.8,183.5 311.5,172.5 317.2,183.5 320.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="303.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_stop</text>
+<text x="303.00" y="194.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">100 kΩ</text>
+<circle cx="434.0" cy="178.0" r="20" fill="white" stroke="#b42318" stroke-width="1.8"/>
+<polyline points="424.0,169.0 444.0,169.0" fill="none" stroke="#b42318" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,169.0 434.0,154.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,178.0 444.0,178.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="424.0,178.0 412.0,178.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="426.0,189.0 426.0,187.0 442.0,187.0 442.0,189.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,187.0 434.0,202.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="458.00" y="181.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#b42318">ECC83</text>
+<polyline points="370.0,178.0 412.0,178.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,102.0 434.0,92.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="422.0,92.0 446.0,92.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="434.00" y="87.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+</text>
+<polyline points="434.0,102.0 434.0,111.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,145.0 434.0,154.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,111.0 428.5,113.8 439.5,119.5 428.5,125.2 439.5,130.8 428.5,136.5 439.5,142.2 434.0,145.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444.00" y="128.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="444.00" y="139.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<polyline points="434.0,202.0 434.0,244.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="434.0,244.0 434.0,254.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,254.0 444.0,254.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="427.5,258.5 440.5,258.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="431.0,263.0 437.0,263.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="522" y="92" width="234" height="200" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="639.00" y="114.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b65324">Two-Speed Dynamic Memory</text>
+<rect x="538" y="128" width="202" height="68" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="639.00" y="153.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">1. Fast Attack (V_g &gt; 0)</text>
+<text x="639.00" y="166.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Grid diode conducts (~1 kΩ)</text>
+<text x="639.00" y="179.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Charges Cc negative in &lt; 1 ms!</text>
+<rect x="538" y="208" width="202" height="68" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="639.00" y="233.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. Slow Release (Bloom!)</text>
+<text x="639.00" y="246.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Diode turns OFF → discharges</text>
+<text x="639.00" y="259.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">via Rg (τ = Cc·Rg ≈ 22 ms!)</text>
+<rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Real Tube Amps 'Breathe' &amp; Sustain:  Transient Bias Shifts Down Toward Cutoff, Then Smoothly Recovers Over 20–100 ms!</text>
+<text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Oversized Cc (100 nF) + huge Rg (1 MΩ) causes sluggish 'farting out' blocking; 22 nF keeps metal riffs tight!</text>
+</g>
+</svg>

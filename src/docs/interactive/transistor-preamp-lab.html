@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transistor Preamps Junior Lab (Bias, Split RE, Z_in, Buffers &amp; Hum) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.44rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.danger.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.03rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Transistor Preamps Junior Workbench (Biasing, Split <code>R_E</code>, <code>Z_in</code>, Buffers &amp; Hum)</h1>
+      <p>Sweep transistor <code>β</code> to see why naive bias crashes, dial <code>R_E1</code> for crystal-clean gain, match <code>10 kΩ</code> pickups with a <code>1 MΩ</code> JFET, and crush <code>120 Hz</code> power-rail hum!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/transistor-preamp-junior-guide.md">Read Preamp Guide</a>
+      <a class="pill pill-teal" href="../articles/bjt.md">BJT Reference</a>
+      <a class="pill pill-orange" href="transistor-amp-speaker-power-lab.html">Next: Power Amps &amp; Speakers →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn warn-btn active" data-story="beta_trap">1. β-Spread Bias Trap (Naive vs. Divider)</button>
+      <button class="btn warn-btn" data-story="split_re">2. Full Bypass vs. Split-RE (15% → 0.1% THD)</button>
+      <button class="btn" data-story="jfet_pickup">3. Guitar Pickup Loading (BJT vs. 1 MΩ JFET)</button>
+      <button class="btn" data-story="ef_buffer">4. Heavy 1 kΩ Load (Why You Need an EF Buffer)</button>
+      <button class="btn" data-story="hum_killer">5. Killing 120 Hz Rail Hum (220 Ω + 220 µF)</button>
+    </div>
+    <div class="story-note warn" id="storyNote">
+      <strong>Story 1 — The <code>β</code>-Spread Bias Trap:</strong> With a naive <code>1.5 MΩ</code> base resistor and grounded emitter, swapping a <code>β = 170</code> transistor for a <code>β = 380</code> part slams collector <code>V_C</code> straight into <code>0.2 V</code> saturation! Click <strong>Divider + Split-RE</strong> below and sweep <code>β</code> again — the Q-point stays rock-steady!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" id="tabBias">1. Biasing, Load Line &amp; Split-R_E Distortion</button>
+      <button class="tab" id="tabImp">2. Impedance Matching, Buffers &amp; Hum/Noise</button>
+    </div>
+    <div id="biasTopBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Preamp Topology:</strong>
+      <button class="chip danger active" data-bmode="naive">Naive 1-Resistor (Trap!)</button>
+      <button class="chip" data-bmode="divider">Divider + Split-RE (Good)</button>
+      <button class="chip" data-bmode="jfet">JFET Warm Preamp (1 MΩ)</button>
+    </div>
+    <div id="impTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Signal Chain:</strong>
+      <button class="chip active" data-imode="bare">Bare BJT CE (Z_out = 4.7 kΩ)</button>
+      <button class="chip" data-imode="buffered">CE + Emitter Follower (Z_out ≈ 50 Ω)</button>
+      <button class="chip" data-imode="jfet_buf">1 MΩ JFET + EF Buffer</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Live DC Load Line &amp; Q-Point Headroom</h2>
+      <p class="card-sub" id="leftSub">Green zone = clean V_CC/2 headroom · Watch the live AC dot travel along the load line!</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter teal" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Collector DC Bias V_C</div>
+          <div class="meter-val" id="m1Val">0.20 V</div>
+          <div class="meter-sub" id="m1Sub">Target: ~6.0 V (Vcc / 2)</div>
+        </div>
+        <div class="meter" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Midband Voltage Gain</div>
+          <div class="meter-val" id="m2Val">0.0×</div>
+          <div class="meter-sub" id="m2Sub">Inverting (−180° phase)</div>
+        </div>
+        <div class="meter" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Input Impedance Z_in</div>
+          <div class="meter-val" id="m3Val">14.2 kΩ</div>
+          <div class="meter-sub" id="m3Sub">R1 || R2 || β(R_E1 + r_e)</div>
+        </div>
+        <div class="meter orange" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Harmonic Distortion (THD)</div>
+          <div class="meter-val" id="m4Val">42.0%</div>
+          <div class="meter-sub" id="m4Sub">Saturated! No headroom!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightPlotTitle">Live Output Waveform &amp; Audio Frequency Response</h2>
+        <p class="card-sub" id="rightPlotSub">Left: AC output wave V_out(t) showing clipping or exponential curvature · Right: Gain (dB) vs. frequency (10 Hz – 100 kHz)</p>
+        <canvas id="cvRight" width="680" height="260"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="biasControls">
+        <h2>Preamp Bias &amp; Gain Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Transistor Current Gain β (h_FE)</span><span id="lblBeta">380</span></div>
+            <input type="range" id="slBeta" min="80" max="450" step="10" value="380">
+            <div class="ctrl-hint">Real 2N3904 parts vary 100–400 — good bias ignores β!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Unbypassed Split Emitter R_E1</span><span id="lblRe1">220 Ω</span></div>
+            <input type="range" id="slRe1" min="0" max="1040" step="20" value="220">
+            <div class="ctrl-hint">0 Ω = full bypass (high gain &amp; THD) · 220 Ω = clean sweet spot!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Supply Voltage V_CC</span><span id="lblVcc">12 V</span></div>
+            <input type="range" id="slVcc" min="6" max="24" step="1" value="12">
+            <div class="ctrl-hint">Higher V_CC gives wider clean output swing before rail clipping</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Audio Level (1 kHz)</span><span id="lblVin">15 mVpk</span></div>
+            <input type="range" id="slVin" min="2" max="100" step="1" value="15">
+            <div class="ctrl-hint">Mic ≈ 2–10 mV · Guitar ≈ 15–80 mV · Line ≈ 100+ mV</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Collector Resistor R_C</span><span id="lblRc">4.7 kΩ</span></div>
+            <input type="range" id="slRc" min="1.5" max="10.0" step="0.1" value="4.7">
+            <div class="ctrl-hint">Sets voltage gain AND output impedance (Z_out ≈ R_C)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Emitter Bypass Cap C_E</span><span id="lblCe">100 µF</span></div>
+            <input type="range" id="slCe" min="0" max="220" step="5" value="100">
+            <div class="ctrl-hint">0 µF = fully unbypassed · 100 µF = flat bass to 20 Hz</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="impControls">
+        <h2>Impedance, Buffer &amp; Hum/Noise Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Source Impedance R_source</span><span id="lblRs">10.0 kΩ</span></div>
+            <input type="range" id="slRs" min="0.2" max="50.0" step="0.2" value="10.0">
+            <div class="ctrl-hint">Mic ≈ 0.2–0.6 kΩ · Guitar pickup ≈ 10 kΩ · Piezo ≈ 50+ kΩ</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Next-Stage Load R_load</span><span id="lblRl">47.0 kΩ</span></div>
+            <input type="range" id="slRl" min="0.5" max="100.0" step="0.5" value="47.0">
+            <div class="ctrl-hint">Drop to 1 kΩ to see an unbuffered CE stage collapse!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Dirty Power-Rail Hum (120 Hz)</span><span id="lblHum">200 mVpk</span></div>
+            <input type="range" id="slHum" min="0" max="400" step="10" value="200">
+            <div class="ctrl-hint">Ripple from power-amp rectifier riding on V_CC</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>RC Rail Decoupler Cap C_dec (w/ 220 Ω)</span><span id="lblCdec">220 µF</span></div>
+            <input type="range" id="slCdec" min="0" max="470" step="10" value="220">
+            <div class="ctrl-hint">0 µF = direct dirty rail · 220 µF = f_c = 3.3 Hz (−31 dB hum!)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Bias Collector Current I_C (Noise Check)</span><span id="lblIc">1.0 mA</span></div>
+            <input type="range" id="slIc" min="0.1" max="4.0" step="0.1" value="1.0">
+            <div class="ctrl-hint">Sweet spot balances voltage noise (low I_C) vs shot noise (high I_C)</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Stage Open-Circuit Gain A_v0</span><span id="lblAv0">18.0×</span></div>
+            <input type="range" id="slAv0" min="5" max="40" step="1" value="18">
+            <div class="ctrl-hint">Internal voltage gain before input &amp; output loading losses</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live SpiceSharpParser Netlist (Matches Your Current Controls)</h2>
+        <pre id="spiceBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = "#17324d", MUTED = "#425d72", GRID = "#dce6ec";
+  const TEAL = "#087e83", ORANGE = "#b65324", INDIGO = "#4d5e91", DANGER = "#b42318";
+
+  const st = {
+    tab: "bias",       // "bias" | "imp"
+    bmode: "naive",    // "naive" | "divider" | "jfet"
+    beta: 380,
+    re1: 220,
+    vcc: 12,
+    vinMv: 15,
+    rcK: 4.7,
+    ceUf: 100,
+    // Tab 2
+    imode: "bare",     // "bare" | "buffered" | "jfet_buf"
+    rsK: 10.0,
+    rlK: 47.0,
+    humMv: 200,
+    cdecUf: 220,
+    icMa: 1.0,
+    av0: 18,
+    phase: 0
+  };
+
+  const $ = id => document.getElementById(id);
+  const cvLeft = $("cvLeft"), ctxL = cvLeft.getContext("2d");
+  const cvRight = $("cvRight"), ctxR = cvRight.getContext("2d");
+
+  const STORIES = {
+    beta_trap: {
+      warn: true,
+      note: "<strong>Story 1 — The <code>β</code>-Spread Bias Trap:</strong> With a naive <code>1.5 MΩ</code> base resistor and grounded emitter, swapping a <code>β = 170</code> transistor for a <code>β = 380</code> part slams collector <code>V_C</code> straight into <code>0.2 V</code> saturation! Click <strong>Divider + Split-RE</strong> below and sweep <code>β</code> again — the Q-point stays rock-steady!",
+      apply() { st.tab = "bias"; st.bmode = "naive"; st.beta = 380; st.re1 = 220; st.vcc = 12; st.vinMv = 15; st.rcK = 4.7; st.ceUf = 100; }
+    },
+    split_re: {
+      warn: true,
+      note: "<strong>Story 2 — Full Bypass vs. Split-<code>R_E</code> Sweet Spot:</strong> With <code>R_E1 = 0 Ω</code> (all of <code>R_E</code> bypassed), gain jumps above <code>180×</code> — but exponential <code>r_e</code> curvature drives THD past <code>14%</code> on a <code>15 mVpk</code> signal! Drag <code>R_E1</code> up to <code>220 Ω</code> to watch THD plunge below <code>0.15%</code>!",
+      apply() { st.tab = "bias"; st.bmode = "divider"; st.beta = 250; st.re1 = 0; st.vcc = 12; st.vinMv = 15; st.rcK = 4.7; st.ceUf = 100; }
+    },
+    jfet_pickup: {
+      warn: false,
+      note: "<strong>Story 3 — Guitar Pickup Loading (<code>10 kΩ</code> Source):</strong> Plugging a passive guitar pickup straight into a standard BJT voltage divider (<code>Z_in ≈ 12 kΩ</code>) throws away <strong>45% of your signal</strong> at the input! Click <strong>1 MΩ JFET + EF Buffer</strong> to keep <strong>99%</strong> of the pickup voltage!",
+      apply() { st.tab = "imp"; st.imode = "bare"; st.rsK = 10.0; st.rlK = 47.0; st.humMv = 0; st.cdecUf = 220; st.icMa = 1.0; st.av0 = 18; }
+    },
+    ef_buffer: {
+      warn: false,
+      note: "<strong>Story 4 — Heavy <code>1 kΩ</code> Load Collapse:</strong> A bare CE preamp has <code>Z_out ≈ R_C = 4.7 kΩ</code>. Feeding a heavy <code>1 kΩ</code> load drops gain from <code>18×</code> down to <code>3.2×</code> (<code>−15 dB</code> loss)! Click <strong>CE + Emitter Follower</strong> to drop <code>Z_out</code> to <code>~50 Ω</code> and recover full gain!",
+      apply() { st.tab = "imp"; st.imode = "bare"; st.rsK = 0.6; st.rlK = 1.0; st.humMv = 0; st.cdecUf = 220; st.icMa = 1.0; st.av0 = 18; }
+    },
+    hum_killer: {
+      warn: false,
+      note: "<strong>Story 5 — Killing <code>120 Hz</code> Power-Rail Hum:</strong> With <code>200 mVpk</code> of rectifier ripple on <code>V_CC</code>, direct wiring leaks <code>~180 mV</code> of buzz into the preamp output. Slide <code>C_dec</code> from <code>0 µF</code> up to <code>220 µF</code> (with <code>220 Ω</code>) to slash <code>120 Hz</code> hum by <strong>&gt; 31 dB</strong>!",
+      apply() { st.tab = "imp"; st.imode = "buffered"; st.rsK = 0.6; st.rlK = 47.0; st.humMv = 200; st.cdecUf = 0; st.icMa = 1.0; st.av0 = 18; }
+    }
+  };
+
+  function calcBias() {
+    const vcc = st.vcc, rc = st.rcK * 1000, rl = 47000;
+    const rAcLoad = (rc * rl) / (rc + rl);
+    const vt = 0.02585;
+    let ic = 0, ve = 0, vc = 0, vce = 0, reSmall = 20, gain = 0, zin = 14000, saturated = false, cutoff = false;
+    let reDc = 1040.0;
+    const reAcEff = st.ceUf === 0 ? reDc : st.re1;
+
+    if (st.bmode === "naive") {
+      const rb = 1.5e6;
+      const ib = Math.max(0, (vcc - 0.67) / rb);
+      const icSat = (vcc - 0.2) / rc;
+      ic = Math.min(st.beta * ib, icSat);
+      saturated = (st.beta * ib) >= icSat * 0.96;
+      ve = 0;
+      vc = Math.max(0.2, vcc - ic * rc);
+      vce = vc;
+      reSmall = vt / Math.max(1e-5, ic);
+      gain = saturated ? 0.2 : (rAcLoad / reSmall);
+      zin = (rb * (st.beta * reSmall)) / (rb + st.beta * reSmall);
+    } else if (st.bmode === "divider") {
+      // Scale divider slightly with Vcc to keep Vb ≈ 0.18*Vcc
+      const r1 = 82000, r2 = 18000;
+      const vth = vcc * (r2 / (r1 + r2));
+      const rth = (r1 * r2) / (r1 + r2);
+      const ib = Math.max(0, (vth - 0.67) / (rth + (st.beta + 1) * reDc));
+      const icMax = (vcc - 0.2) / (rc + reDc);
+      ic = Math.min(st.beta * ib, icMax);
+      ve = ic * reDc;
+      vc = Math.max(ve + 0.2, vcc - ic * rc);
+      vce = vc - ve;
+      saturated = vce < 0.6;
+      cutoff = ic < 0.05e-3;
+      reSmall = vt / Math.max(1e-5, ic);
+      gain = (saturated || cutoff) ? 0.2 : (rAcLoad / (reAcEff + reSmall));
+      const rBaseIn = st.beta * (reAcEff + reSmall);
+      zin = (rth * rBaseIn) / (rth + rBaseIn);
+    } else { // jfet
+      // J2N5457 style: Vp = -1.8 V, Idss = 4.2 mA, Rs = 680 Ohm self-bias
+      const vp = -1.8, idss = 4.2e-3, rsDc = 680;
+      // Solve Id = idss * (1 - (-Id*rsDc)/vp)^2 via bisection
+      let lo = 0, hi = idss;
+      for (let i = 0; i < 30; i++) {
+        const mid = 0.5 * (lo + hi);
+        const vgs = -mid * rsDc;
+        const idCalc = vgs <= vp ? 0 : idss * Math.pow(1 - vgs / vp, 2);
+        if (idCalc > mid) lo = mid; else hi = mid;
+      }
+      ic = 0.5 * (lo + hi);
+      ve = ic * rsDc;
+      vc = Math.max(ve + 0.5, vcc - ic * rc);
+      vce = vc - ve;
+      saturated = vce < 1.2;
+      const gm = (2 * idss / Math.abs(vp)) * Math.sqrt(Math.max(0, ic / idss));
+      const rsAc = st.ceUf === 0 ? rsDc : Math.min(rsDc, st.re1);
+      gain = saturated ? 0.3 : (gm * rAcLoad) / (1 + gm * rsAc);
+      zin = 1_000_000; // 1 MOhm gate resistor!
+    }
+
+    // Waveform synthesis & exact DFT THD
+    const N = 128;
+    const vinPk = st.vinMv * 1e-3;
+    const ys = [];
+    const icWave = [];
+    const vceWave = [];
+    const maxUp = Math.max(0.1, vcc - vc);
+    const maxDn = Math.max(0.1, vc - ve - 0.25);
+
+    for (let k = 0; k < N; k++) {
+      const th = 2 * Math.PI * k / N;
+      const dv = vinPk * Math.sin(th);
+      let icInst = ic;
+      if (st.bmode === "jfet") {
+        const vp = -1.8, idss = 4.2e-3;
+        const vgsQ = -ic * 680;
+        const rsAc = st.ceUf === 0 ? 680 : Math.min(680, st.re1);
+        // Solve dv = dVgs + dId*rsAc
+        let id = ic;
+        for (let it = 0; it < 12; it++) {
+          const vgs = vgsQ + dv - (id - ic) * rsAc;
+          const fval = vgs <= vp ? 0 : idss * Math.pow(1 - vgs / vp, 2);
+          id = 0.5 * id + 0.5 * fval;
+        }
+        icInst = id;
+      } else if (!saturated && !cutoff) {
+        const reW = st.bmode === "naive" ? 0 : reAcEff;
+        let id = ic;
+        for (let it = 0; it < 14; it++) {
+          const fv = vt * Math.log(Math.max(1e-9, id) / Math.max(1e-9, ic)) + (id - ic) * reW - dv;
+          const df = vt / Math.max(1e-9, id) + reW;
+          id = Math.max(1e-8, id - fv / df);
+        }
+        icInst = id;
+      } else {
+        icInst = ic + (dv * 0.0001);
+      }
+      let voutAc = -(icInst - ic) * rAcLoad;
+      if (voutAc > maxUp) { voutAc = maxUp; icInst = ic - maxUp / rAcLoad; }
+      if (voutAc < -maxDn) { voutAc = -maxDn; icInst = ic + maxDn / rAcLoad; }
+      ys.push(voutAc);
+      icWave.push(Math.max(0, icInst));
+      vceWave.push(Math.max(0.2, vce + voutAc));
+    }
+
+    const mean = ys.reduce((a, b) => a + b, 0) / N;
+    const ac = ys.map(y => y - mean);
+    const voutPp = Math.max(...ac) - Math.min(...ac);
+    function harm(h) {
+      let re = 0, im = 0;
+      for (let k = 0; k < N; k++) {
+        const ang = 2 * Math.PI * h * k / N;
+        re += ac[k] * Math.cos(ang);
+        im -= ac[k] * Math.sin(ang);
+      }
+      return Math.hypot(re, im) * 2 / N;
+    }
+    const h1 = Math.max(1e-7, harm(1));
+    let hsq = 0;
+    for (let h = 2; h <= 7; h++) { const m = harm(h); hsq += m * m; }
+    const thdPct = saturated ? 99.0 : (Math.sqrt(hsq) / h1) * 100.0;
+
+    // Bode frequency response helper
+    function gainAtHz(freq) {
+      if (saturated || cutoff) return 0.2;
+      const w = 2 * Math.PI * freq;
+      const cIn = 10e-6;
+      const hpIn = (w * zin * cIn) / Math.hypot(1, w * zin * cIn);
+      const cOut = 10e-6;
+      const hpOut = (w * (rc + rl) * cOut) / Math.hypot(1, w * (rc + rl) * cOut);
+      // Emitter bypass shelf
+      let gMid = gain;
+      if (st.bmode === "divider" && st.ceUf > 0) {
+        const re2 = Math.max(1, reDc - st.re1);
+        const ce = st.ceUf * 1e-6;
+        const d = 1 + Math.pow(w * re2 * ce, 2);
+        const zr = st.re1 + reSmall + re2 / d;
+        const zi = -(w * re2 * re2 * ce) / d;
+        gMid = rAcLoad / Math.hypot(zr, zi);
+      }
+      // Simple Miller HF pole near 80 kHz .. 300 kHz
+      const fHi = st.bmode === "jfet" ? 250000 : Math.max(35000, 900000 / Math.max(2, gain));
+      const lpHi = 1 / Math.hypot(1, freq / fHi);
+      return gMid * hpIn * hpOut * lpHi;
+    }
+
+    return { ic, ve, vc, vce, reSmall, gain, zin, saturated, cutoff, ys, icWave, vceWave, voutPp, thdPct, gainAtHz, rc };
+  }
+
+  function calcImp() {
+    const rs = st.rsK * 1000, rl = st.rlK * 1000;
+    const zin = st.imode === "jfet_buf" ? 1_000_000 : 12_500;
+    const zout = st.imode === "bare" ? 4700 : 52;
+    const inFactor = zin / (rs + zin);
+    const outFactor = rl / (zout + rl);
+    const netGain = st.av0 * inFactor * outFactor;
+    const lossDb = 20 * Math.log10(Math.max(1e-4, inFactor * outFactor));
+
+    // 120 Hz power-rail hum attenuation: direct preamp leaks ~0.90x rail ripple (verified in SPICE); RC filter adds 1 / hypot(1, 2*pi*120*220*Cdec)
+    const directHumMv = st.humMv * 0.90;
+    const rcAtten = st.cdecUf === 0 ? 1.0 : 1.0 / Math.hypot(1, 2 * Math.PI * 120 * 220 * (st.cdecUf * 1e-6));
+    const outHumMv = directHumMv * rcAtten;
+    const psrrDb = st.cdecUf === 0 ? 0.9 : (0.9 - 20 * Math.log10(rcAtten));
+
+    // Noise spectral density (nV/rtHz) at 1 kHz vs I_C and R_source
+    function noiseNv(icMa) {
+      const kT4 = 4 * 1.38e-23 * 300;
+      const icA = icMa * 1e-3;
+      const ibA = icA / 250.0;
+      const re = 0.02585 / icA;
+      const vSrcSq = kT4 * rs;
+      const vBjtSq = kT4 * (0.5 * re + 30.0); // thermal + base spreading r_bb'
+      const iShotSq = (st.imode === "jfet_buf" ? 0.0 : (2 * 1.6e-19 * ibA)) * rs * rs;
+      return Math.sqrt(vSrcSq + vBjtSq + iShotSq) * 1e9;
+    }
+    const curNoiseNv = noiseNv(st.icMa);
+    return { zin, zout, inFactor, outFactor, netGain, lossDb, directHumMv, outHumMv, psrrDb, noiseNv, curNoiseNv };
+  }
+
+  function drawBiasLeft(m) {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    const x0 = 52, y0 = 32, x1 = w - 20, y1 = h - 42;
+    ctxL.fillStyle = INK; ctxL.font = "700 11.5px Segoe UI, sans-serif";
+    ctxL.fillText(`DC Load Line (V_CC = ${st.vcc} V, R_C = ${st.rcK.toFixed(1)} kΩ)`, x0, 18);
+
+    const iMaxMa = Math.max(3.0, Math.ceil((st.vcc / (m.rc / 1000)) * 1.15));
+    const fx = v => x0 + (x1 - x0) * (v / st.vcc);
+    const fy = ima => y1 - (y1 - y0) * Math.min(1, ima / iMaxMa);
+
+    // Safe center headroom band (35% .. 65% of Vcc)
+    ctxL.fillStyle = "#edf6f7";
+    ctxL.fillRect(fx(st.vcc * 0.35), y0, fx(st.vcc * 0.65) - fx(st.vcc * 0.35), y1 - y0);
+    // Saturation danger zone on left (< 1 V)
+    ctxL.fillStyle = "#fef2f2";
+    ctxL.fillRect(x0, y0, fx(1.0) - x0, y1 - y0);
+
+    // Grid
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1;
+    ctxL.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    for (let k = 1; k <= 3; k++) {
+      const y = y1 - (y1 - y0) * (k / 4);
+      ctxL.beginPath(); ctxL.moveTo(x0, y); ctxL.lineTo(x1, y); ctxL.stroke();
+    }
+
+    // DC Load line from (0, Vcc/(Rc+Re)) to (Vcc, 0)
+    const rDcTot = m.rc + (st.bmode === "divider" ? 1040 : (st.bmode === "jfet" ? 680 : 0));
+    const iShortMa = (st.vcc / rDcTot) * 1000;
+    ctxL.strokeStyle = INDIGO; ctxL.lineWidth = 2.4;
+    ctxL.beginPath(); ctxL.moveTo(fx(0), fy(iShortMa)); ctxL.lineTo(fx(st.vcc), fy(0)); ctxL.stroke();
+
+    // Live AC trajectory segment on load line
+    const idx = Math.floor((st.phase / (Math.PI * 2)) * m.ys.length) % m.ys.length;
+    ctxL.strokeStyle = ORANGE; ctxL.lineWidth = 4.0;
+    const minV = Math.min(...m.vceWave), maxV = Math.max(...m.vceWave);
+    const minI = Math.min(...m.icWave) * 1000, maxI = Math.max(...m.icWave) * 1000;
+    ctxL.beginPath(); ctxL.moveTo(fx(minV), fy(maxI)); ctxL.lineTo(fx(maxV), fy(minI)); ctxL.stroke();
+
+    // Q-point dot
+    ctxL.fillStyle = m.saturated ? DANGER : TEAL;
+    ctxL.beginPath(); ctxL.arc(fx(m.vce), fy(m.ic * 1000), 6.5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.strokeStyle = "#fff"; ctxL.lineWidth = 2; ctxL.stroke();
+
+    // Moving live audio bead
+    ctxL.fillStyle = ORANGE;
+    ctxL.beginPath(); ctxL.arc(fx(m.vceWave[idx]), fy(m.icWave[idx] * 1000), 4.5, 0, Math.PI * 2); ctxL.fill();
+
+    // Labels
+    ctxL.fillStyle = DANGER; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+    ctxL.fillText("SAT", x0 + 3, y0 + 13);
+    ctxL.fillStyle = TEAL; ctxL.textAlign = "center";
+    ctxL.fillText("Ideal Headroom Zone", fx(st.vcc * 0.5), y0 + 13);
+    ctxL.fillStyle = INK; ctxL.font = "700 10px Segoe UI, sans-serif";
+    ctxL.fillText(`Q: V_CE=${m.vce.toFixed(1)}V, I_C=${(m.ic*1000).toFixed(2)}mA`, Math.min(x1 - 75, Math.max(x0 + 75, fx(m.vce))), Math.max(y0 + 28, fy(m.ic*1000) - 12));
+
+    // Axis ticks
+    ctxL.fillStyle = MUTED; ctxL.font = "400 10px Segoe UI, sans-serif"; ctxL.textAlign = "right";
+    ctxL.fillText(`${iMaxMa.toFixed(1)}mA`, x0 - 5, y0 + 8);
+    ctxL.fillText(`${(iMaxMa/2).toFixed(1)}mA`, x0 - 5, (y0 + y1) / 2 + 3);
+    ctxL.fillText("0", x0 - 5, y1);
+    ctxL.textAlign = "center";
+    ctxL.fillText("0 V", x0, y1 + 14);
+    ctxL.fillText(`${(st.vcc/2).toFixed(0)} V`, fx(st.vcc/2), y1 + 14);
+    ctxL.fillText(`${st.vcc} V`, x1, y1 + 14);
+    ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText("Collector-Emitter Voltage V_CE (V)", (x0 + x1) / 2, h - 8);
+    ctxL.textAlign = "left";
+  }
+
+  function drawBiasRight(m) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left: AC Output Waveform (46..328)
+    const lx0 = 46, ly0 = 32, lx1 = 328, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`1. AC Output V_out(t) (${m.voutPp.toFixed(2)} Vpp)`, lx0, 18);
+
+    const vCeil = Math.max(0.5, Math.ceil(Math.max(m.voutPp * 0.65, 1.0) * 2) / 2);
+    const fyL = v => ly0 + (ly1 - ly0) * 0.5 - (v / vCeil) * ((ly1 - ly0) * 0.46);
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+    ctxR.strokeStyle = "#9fb3c2"; ctxR.beginPath(); ctxR.moveTo(lx0, fyL(0)); ctxR.lineTo(lx1, fyL(0)); ctxR.stroke();
+
+    // Ideal linear sine reference (inverted!)
+    if (!m.saturated) {
+      ctxR.strokeStyle = "#b0c4d2"; ctxR.lineWidth = 1.4; ctxR.setLineDash([4, 3]);
+      ctxR.beginPath();
+      for (let i = 0; i < m.ys.length; i++) {
+        const x = lx0 + (lx1 - lx0) * (i / (m.ys.length - 1));
+        const vId = -(st.vinMv * 1e-3 * m.gain) * Math.sin(2 * Math.PI * i / m.ys.length);
+        const y = Math.max(ly0, Math.min(ly1, fyL(vId)));
+        i === 0 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+      }
+      ctxR.stroke(); ctxR.setLineDash([]);
+    }
+
+    ctxR.strokeStyle = (m.saturated || m.thdPct > 2.0) ? ORANGE : TEAL;
+    ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i < m.ys.length; i++) {
+      const x = lx0 + (lx1 - lx0) * (i / (m.ys.length - 1));
+      const y = Math.max(ly0, Math.min(ly1, fyL(m.ys[i])));
+      i === 0 ? ctxR.moveTo(x, y) : ctxR.lineTo(x, y);
+    }
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`+${vCeil.toFixed(1)}V`, lx0 - 5, ly0 + 9);
+    ctxR.fillText("0V", lx0 - 5, fyL(0) + 3);
+    ctxR.fillText(`−${vCeil.toFixed(1)}V`, lx0 - 5, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("1 kHz cycle (dashed = ideal inverted sine)", (lx0 + lx1) / 2, ly1 + 17);
+
+    // Right: Bode Plot 10 Hz .. 100 kHz
+    const rx0 = 384, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("2. Preamp Frequency Response (10 Hz – 100 kHz)", rx0, 18);
+
+    const fxR = lf => rx0 + (rx1 - rx0) * ((lf - 1.0) / 4.0);
+    const fyR = db => ry1 - (ry1 - ry0) * Math.max(0, Math.min(1, (db - 0) / 50));
+
+    // Audio band shade (20 Hz .. 20 kHz)
+    ctxR.fillStyle = "#edf6f7";
+    ctxR.fillRect(fxR(Math.log10(20)), ry0, fxR(Math.log10(20000)) - fxR(Math.log10(20)), ry1 - ry0);
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+    for (let db = 10; db <= 40; db += 10) {
+      ctxR.beginPath(); ctxR.moveTo(rx0, fyR(db)); ctxR.lineTo(rx1, fyR(db)); ctxR.stroke();
+    }
+
+    ctxR.strokeStyle = m.saturated ? DANGER : TEAL; ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const lf = 1.0 + 4.0 * (i / 100);
+      const db = Math.max(0, 20 * Math.log10(Math.max(1e-3, m.gainAtHz(Math.pow(10, lf)))));
+      i === 0 ? ctxR.moveTo(fxR(lf), fyR(db)) : ctxR.lineTo(fxR(lf), fyR(db));
+    }
+    ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText("50dB", rx0 - 5, ry0 + 8);
+    ctxR.fillText("25dB", rx0 - 5, (ry0 + ry1) / 2 + 3);
+    ctxR.fillText("0dB", rx0 - 5, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("10Hz", fxR(1), ry1 + 14);
+    ctxR.fillText("100", fxR(2), ry1 + 14);
+    ctxR.fillText("1kHz", fxR(3), ry1 + 14);
+    ctxR.fillText("10k", fxR(4), ry1 + 14);
+    ctxR.fillText("100k", fxR(5), ry1 + 14);
+    ctxR.textAlign = "left";
+  }
+
+  function drawImpLeft(im) {
+    const w = cvLeft.width, h = cvLeft.height;
+    ctxL.clearRect(0, 0, w, h);
+
+    // Top block diagram (8..155)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 8, w - 16, 146);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 8, w - 16, 146);
+    ctxL.fillStyle = INK; ctxL.font = "700 11px Segoe UI, sans-serif";
+    ctxL.fillText("Signal Chain: Source → Input Z_in → Gain → Output Z_out → Load", 18, 26);
+
+    const box = (x, y, bw, bh, t1, t2, fill, stroke) => {
+      ctxL.fillStyle = fill; ctxL.strokeStyle = stroke; ctxL.lineWidth = 1.8;
+      ctxL.fillRect(x, y, bw, bh); ctxL.strokeRect(x, y, bw, bh);
+      ctxL.fillStyle = INK; ctxL.font = "700 9.5px Segoe UI, sans-serif"; ctxL.textAlign = "center";
+      ctxL.fillText(t1, x + bw/2, y + 19);
+      ctxL.fillStyle = MUTED; ctxL.font = "400 8.5px Segoe UI, sans-serif";
+      ctxL.fillText(t2, x + bw/2, y + 33);
+      ctxL.textAlign = "left";
+    };
+
+    const zinTxt = im.zin >= 1e6 ? "1.0 MΩ" : `${(im.zin/1000).toFixed(1)} kΩ`;
+    const zoutTxt = im.zout >= 1000 ? `${(im.zout/1000).toFixed(1)} kΩ` : `${im.zout} Ω`;
+    box(16, 46, 82, 46, "Source", `R_s = ${st.rsK.toFixed(1)}k`, "#fff4e5", ORANGE);
+    box(114, 46, 100, 46, st.imode === "jfet_buf" ? "JFET + Gain" : "BJT Preamp", `Z_in=${zinTxt}`, "#edf6f7", TEAL);
+    box(230, 46, 80, 46, st.imode === "bare" ? "Direct Out" : "EF Buffer", `Z_out=${zoutTxt}`, st.imode === "bare" ? "#fef2f2" : "#edf6f7", st.imode === "bare" ? DANGER : TEAL);
+    box(324, 46, 70, 46, "Load", `${st.rlK.toFixed(1)} kΩ`, "#f3f7fa", INDIGO);
+
+    ctxL.strokeStyle = MUTED; ctxL.lineWidth = 2;
+    ctxL.beginPath();
+    ctxL.moveTo(98, 69); ctxL.lineTo(114, 69);
+    ctxL.moveTo(214, 69); ctxL.lineTo(230, 69);
+    ctxL.moveTo(310, 69); ctxL.lineTo(324, 69);
+    ctxL.stroke();
+
+    // Signal transfer badges
+    ctxL.font = "700 10px Segoe UI, sans-serif";
+    ctxL.fillStyle = im.inFactor < 0.75 ? DANGER : TEAL;
+    ctxL.fillText(`Input Kept: ${(im.inFactor * 100).toFixed(1)}%`, 18, 122);
+    ctxL.fillStyle = im.outFactor < 0.75 ? DANGER : TEAL;
+    ctxL.fillText(`Output Kept: ${(im.outFactor * 100).toFixed(1)}%`, 206, 122);
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Total loading loss: ${im.lossDb.toFixed(1)} dB (Net gain: ${im.netGain.toFixed(1)}×)`, 18, 142);
+
+    // Bottom: 120 Hz Rail Hum Meter & Live Ripple Bar (164..308)
+    ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 164, w - 16, 144);
+    ctxL.strokeStyle = GRID; ctxL.lineWidth = 1; ctxL.strokeRect(8, 164, w - 16, 144);
+    ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
+    ctxL.fillText(`120 Hz Power-Rail Hum Rejection (Rail Ripple: ${st.humMv} mVpk)`, 18, 184);
+
+    const drawBar = (y, lbl, mv, maxMv, col) => {
+      ctxL.fillStyle = INK; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+      ctxL.fillText(`${lbl}: ${mv.toFixed(1)} mVpk`, 18, y);
+      ctxL.fillStyle = "#e8eff4"; ctxL.fillRect(18, y + 6, w - 36, 18);
+      ctxL.fillStyle = col; ctxL.fillRect(18, y + 6, (w - 36) * Math.min(1, mv / Math.max(10, maxMv)), 18);
+    };
+    drawBar(206, "Without RC Decoupler (Direct Dirty Rail)", im.directHumMv, 220, ORANGE);
+    drawBar(250, st.cdecUf > 0 ? `With 220 Ω + ${st.cdecUf} µF Filter (f_c = ${(1/(2*Math.PI*220*st.cdecUf*1e-6)).toFixed(1)} Hz)` : "No RC Filter Installed (C_dec = 0 µF!)", im.outHumMv, 220, im.outHumMv > 15 ? DANGER : TEAL);
+    ctxL.fillStyle = TEAL; ctxL.font = "700 9.5px Segoe UI, sans-serif";
+    ctxL.fillText(`Effective 120 Hz PSRR: ${im.psrrDb.toFixed(1)} dB`, 18, 296);
+  }
+
+  function drawImpRight(im) {
+    const w = cvRight.width, h = cvRight.height;
+    ctxR.clearRect(0, 0, w, h);
+
+    // Left: Net Gain vs Next-Stage Load R_load (log 0.5k .. 100k)
+    const lx0 = 48, ly0 = 32, lx1 = 340, ly1 = 224;
+    ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText("1. Gain vs. Next-Stage Load R_load", lx0, 18);
+
+    const fxL = lrl => lx0 + (lx1 - lx0) * ((lrl - Math.log10(0.5)) / (Math.log10(100) - Math.log10(0.5)));
+    const gCeil = Math.max(20, Math.ceil(st.av0 * 1.15));
+    const fyL = g => ly1 - (ly1 - ly0) * Math.min(1, g / gCeil);
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
+
+    const plotCurve = (zout, col, dash) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = 2.5; if (dash) ctxR.setLineDash([5, 4]);
+      ctxR.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const lrl = Math.log10(0.5) + (Math.log10(100) - Math.log10(0.5)) * (i / 80);
+        const rlOhms = Math.pow(10, lrl) * 1000;
+        const g = st.av0 * im.inFactor * (rlOhms / (zout + rlOhms));
+        i === 0 ? ctxR.moveTo(fxL(lrl), fyL(g)) : ctxR.lineTo(fxL(lrl), fyL(g));
+      }
+      ctxR.stroke(); ctxR.setLineDash([]);
+    };
+    plotCurve(4700, ORANGE, true);
+    plotCurve(52, TEAL, false);
+
+    // Live dot
+    const dx = fxL(Math.log10(st.rlK)), dy = fyL(im.netGain);
+    ctxR.fillStyle = st.imode === "bare" ? ORANGE : TEAL;
+    ctxR.beginPath(); ctxR.arc(dx, dy, 5.5, 0, Math.PI * 2); ctxR.fill();
+    ctxR.strokeStyle = "#fff"; ctxR.lineWidth = 2; ctxR.stroke();
+
+    ctxR.font = "700 9.5px Segoe UI, sans-serif";
+    ctxR.fillStyle = TEAL; ctxR.fillText("— With EF Buffer (Z_out ≈ 50 Ω)", lx0 + 8, ly0 + 16);
+    ctxR.fillStyle = ORANGE; ctxR.fillText("--- Bare CE (Z_out = 4.7 kΩ)", lx0 + 8, ly0 + 30);
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${gCeil}×`, lx0 - 5, ly0 + 8); ctxR.fillText("0×", lx0 - 5, ly1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("0.5k", fxL(Math.log10(0.5)), ly1 + 14);
+    ctxR.fillText("1k", fxL(Math.log10(1)), ly1 + 14);
+    ctxR.fillText("10k", fxL(Math.log10(10)), ly1 + 14);
+    ctxR.fillText("100k", fxL(Math.log10(100)), ly1 + 14);
+
+    // Right: Input-Referred Noise vs Collector Current I_C (0.1 .. 4.0 mA)
+    const rx0 = 396, ry0 = 32, rx1 = 664, ry1 = 224;
+    ctxR.textAlign = "left"; ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
+    ctxR.fillText(`2. Preamp Noise vs. I_C (R_s = ${st.rsK.toFixed(1)} kΩ)`, rx0, 18);
+
+    const nMax = Math.max(8, Math.ceil(Math.max(im.noiseNv(0.1), im.noiseNv(4.0)) * 1.15));
+    const fxR = ic => rx0 + (rx1 - rx0) * ((ic - 0.1) / 3.9);
+    const fyR = nv => ry1 - (ry1 - ry0) * Math.min(1, nv / nMax);
+    ctxR.strokeStyle = GRID; ctxR.lineWidth = 1; ctxR.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
+
+    ctxR.strokeStyle = INDIGO; ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const ic = 0.1 + 3.9 * (i / 80);
+      i === 0 ? ctxR.moveTo(fxR(ic), fyR(im.noiseNv(ic))) : ctxR.lineTo(fxR(ic), fyR(im.noiseNv(ic)));
+    }
+    ctxR.stroke();
+
+    ctxR.fillStyle = TEAL;
+    ctxR.beginPath(); ctxR.arc(fxR(st.icMa), fyR(im.curNoiseNv), 5.5, 0, Math.PI * 2); ctxR.fill();
+    ctxR.strokeStyle = "#fff"; ctxR.lineWidth = 2; ctxR.stroke();
+
+    ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${nMax}`, rx0 - 5, ry0 + 8); ctxR.fillText("0", rx0 - 5, ry1);
+    ctxR.textAlign = "center";
+    ctxR.fillText("Bias I_C (0.1 – 4.0 mA) · nV/√Hz", (rx0 + rx1) / 2, ly1 + 17);
+    ctxR.fillStyle = INDIGO; ctxR.font = "700 9.5px Segoe UI, sans-serif";
+    ctxR.fillText(`Current: ${im.curNoiseNv.toFixed(1)} nV/√Hz`, (rx0 + rx1) / 2, ry0 + 16);
+    ctxR.textAlign = "left";
+  }
+
+  function updateUI() {
+    $("tabBias").classList.toggle("active", st.tab === "bias");
+    $("tabImp").classList.toggle("active", st.tab === "imp");
+    $("biasTopBar").classList.toggle("hidden", st.tab !== "bias");
+    $("impTopBar").classList.toggle("hidden", st.tab !== "imp");
+    $("biasControls").classList.toggle("hidden", st.tab !== "bias");
+    $("impControls").classList.toggle("hidden", st.tab !== "imp");
+
+    document.querySelectorAll("[data-bmode]").forEach(b => b.classList.toggle("active", b.dataset.bmode === st.bmode));
+    document.querySelectorAll("[data-imode]").forEach(b => b.classList.toggle("active", b.dataset.imode === st.imode));
+
+    $("slBeta").value = st.beta; $("lblBeta").textContent = `${st.beta}`;
+    $("slRe1").value = st.re1; $("lblRe1").textContent = `${st.re1} Ω`;
+    $("slVcc").value = st.vcc; $("lblVcc").textContent = `${st.vcc} V`;
+    $("slVin").value = st.vinMv; $("lblVin").textContent = `${st.vinMv} mVpk`;
+    $("slRc").value = st.rcK; $("lblRc").textContent = `${st.rcK.toFixed(1)} kΩ`;
+    $("slCe").value = st.ceUf; $("lblCe").textContent = st.ceUf === 0 ? "0 µF (OFF)" : `${st.ceUf} µF`;
+
+    $("slRs").value = st.rsK; $("lblRs").textContent = `${st.rsK.toFixed(1)} kΩ`;
+    $("slRl").value = st.rlK; $("lblRl").textContent = `${st.rlK.toFixed(1)} kΩ`;
+    $("slHum").value = st.humMv; $("lblHum").textContent = `${st.humMv} mVpk`;
+    $("slCdec").value = st.cdecUf; $("lblCdec").textContent = st.cdecUf === 0 ? "0 µF (OFF)" : `${st.cdecUf} µF`;
+    $("slIc").value = st.icMa; $("lblIc").textContent = `${st.icMa.toFixed(1)} mA`;
+    $("slAv0").value = st.av0; $("lblAv0").textContent = `${st.av0}.0×`;
+
+    if (st.tab === "bias") {
+      const m = calcBias();
+      $("leftTitle").textContent = "Live DC Load Line & Q-Point Headroom";
+      $("leftSub").textContent = "Green zone = clean V_CC/2 headroom · Watch the live AC dot travel along the load line!";
+      $("rightPlotTitle").textContent = "Live Output Waveform & Audio Frequency Response";
+      $("rightPlotSub").textContent = "Left: AC output wave V_out(t) · Right: Preamp gain (dB) across 10 Hz – 100 kHz";
+
+      $("m1Lbl").textContent = "Collector / Drain DC";
+      $("m1Val").textContent = `${m.vc.toFixed(2)} V`;
+      $("m1Sub").textContent = `I_C = ${(m.ic*1000).toFixed(2)} mA · Target ≈ ${(st.vcc/2).toFixed(1)} V`;
+      $("boxM1").className = m.saturated ? "meter danger" : "meter teal";
+
+      $("m2Lbl").textContent = "Midband Voltage Gain";
+      $("m2Val").textContent = `${m.gain.toFixed(1)}× (${(20*Math.log10(Math.max(0.1, m.gain))).toFixed(1)} dB)`;
+      $("m2Sub").textContent = `Output: ${m.voutPp.toFixed(2)} Vpp from ${st.vinMv} mVpk`;
+
+      $("m3Lbl").textContent = "Input Impedance Z_in";
+      $("m3Val").textContent = m.zin >= 1e6 ? "1.00 MΩ" : `${(m.zin/1000).toFixed(1)} kΩ`;
+      $("m3Sub").textContent = st.bmode === "jfet" ? "Ideal for guitar & piezo pickups!" : "Good for line/mic; low for guitar";
+
+      $("m4Lbl").textContent = "Harmonic Distortion (THD)";
+      $("m4Val").textContent = m.saturated ? "SATURATED!" : `${m.thdPct.toFixed(2)}%`;
+      $("boxM4").className = (m.saturated || m.thdPct > 3.0) ? "meter danger" : (m.thdPct > 0.6 ? "meter orange" : "meter teal");
+      $("m4Sub").textContent = m.saturated ? "Q-point hit saturation wall!" :
+        (m.thdPct > 3.0 ? "Heavy exponential/clipping distortion!" : (st.bmode === "jfet" ? "Warm JFET even-H2 character" : "Clean Split-RE preamp!"));
+
+      drawBiasLeft(m);
+      drawBiasRight(m);
+
+      const re2 = Math.max(10, 1040 - st.re1);
+      $("spiceBox").textContent = st.bmode === "naive" ?
+`Naive 1-Resistor Bias Trap (Beta = ${st.beta}, Vcc = ${st.vcc} V)
+VCC vcc 0 ${st.vcc}
+VIN in 0 SIN(0 ${st.vinMv}m 1k)
+CIN in b 10u
+RB vcc b 1.5MEG
+RC vcc c ${st.rcK.toFixed(1)}k
+Q1 c b 0 QN_TEST
+COUT c out 10u
+RL out 0 47k
+.MODEL QN_TEST NPN(IS=6.734f BF=${st.beta} VAF=74)
+.OP
+.TRAN 10u 10m 0 10u
+.END` : (st.bmode === "jfet" ?
+`1 MOhm JFET Guitar / Instrument Preamp (Vcc = ${st.vcc} V)
+VCC vcc 0 ${st.vcc}
+VIN in 0 SIN(0 ${st.vinMv}m 1k)
+CIN in g 10u
+RG g 0 1MEG
+RD vcc d ${st.rcK.toFixed(1)}k
+J1 d g s J2N5457
+RS s 0 680
+${st.ceUf > 0 ? `CS s 0 ${st.ceUf}u` : "* Source unbypassed for max clean headroom"}
+COUT d out 10u
+RL out 0 47k
+.MODEL J2N5457 NJF(VTO=-1.8 BETA=1.3m LAMBDA=2m)
+.TRAN 10u 10m 0 10u
+.END` :
+`Voltage-Divider Split-RE Preamp (Beta = ${st.beta}, RE1 = ${st.re1} Ohm)
+VCC vcc 0 ${st.vcc}
+VIN in 0 SIN(0 ${st.vinMv}m 1k)
+CIN in b 10u
+R1 vcc b 82k
+R2 b 0 18k
+RC vcc c ${st.rcK.toFixed(1)}k
+Q1 c b e QN_TEST
+${st.re1 > 0 ? `RE1 e e_byp ${st.re1}\nRE2 e_byp 0 ${re2}` : `RE2 e 0 1.04k`}
+${st.ceUf > 0 ? `CE ${st.re1 > 0 ? "e_byp" : "e"} 0 ${st.ceUf}u` : "* No CE bypass cap (fully unbypassed)"}
+COUT c out 10u
+RL out 0 47k
+.MODEL QN_TEST NPN(IS=6.734f BF=${st.beta} VAF=74)
+.TRAN 10u 25m 0 10u
+.FOUR 1k V(out)
+.END`);
+    } else {
+      const im = calcImp();
+      $("leftTitle").textContent = "Signal-Chain Loading & 120 Hz Power-Rail Hum Rejection";
+      $("leftSub").textContent = "Top: Live input/output impedance dividers · Bottom: 120 Hz rail hum with vs. without RC decoupler";
+      $("rightPlotTitle").textContent = "Output Loading Collapse & Low-Noise I_C Sweet Spot";
+      $("rightPlotSub").textContent = "Left: Net gain vs. R_load (Bare CE vs. EF Buffer) · Right: Input-referred noise (nV/√Hz) vs. I_C";
+
+      $("m1Lbl").textContent = "Net Delivered Gain";
+      $("m1Val").textContent = `${im.netGain.toFixed(1)}×`;
+      $("m1Sub").textContent = `Loading loss: ${im.lossDb.toFixed(1)} dB (of ${st.av0}×)`;
+      $("boxM1").className = im.lossDb < -4.0 ? "meter danger" : "meter teal";
+
+      $("m2Lbl").textContent = "Input / Output Z";
+      $("m2Val").textContent = `${im.zin >= 1e6 ? "1 MΩ" : (im.zin/1000).toFixed(1)+"k"} / ${im.zout >= 1000 ? (im.zout/1000).toFixed(1)+"k" : im.zout+"Ω"}`;
+      $("m2Sub").textContent = `Kept: ${(im.inFactor*100).toFixed(0)}% in · ${(im.outFactor*100).toFixed(0)}% out`;
+
+      $("m3Lbl").textContent = "120 Hz Output Hum";
+      $("m3Val").textContent = `${im.outHumMv.toFixed(1)} mVpk`;
+      $("m3Sub").textContent = `PSRR: ${im.psrrDb.toFixed(1)} dB (rail ${st.humMv} mV)`;
+      $("boxM3").className = im.outHumMv > 15 ? "meter danger" : "meter teal";
+
+      $("m4Lbl").textContent = "Input Noise Density";
+      $("m4Val").textContent = `${im.curNoiseNv.toFixed(1)} nV/√Hz`;
+      $("boxM4").className = "meter";
+      $("m4Sub").textContent = `At I_C = ${st.icMa.toFixed(1)} mA, R_s = ${st.rsK.toFixed(1)} kΩ`;
+
+      drawImpLeft(im);
+      drawImpRight(im);
+
+      $("spiceBox").textContent =
+`Preamp Impedance & Rail Decoupling Check (R_s=${st.rsK.toFixed(1)}k, R_L=${st.rlK.toFixed(1)}k)
+VCC_DIRTY vcc_d 0 DC 12 AC ${(st.humMv/1000).toFixed(3)}
+${st.cdecUf > 0 ? `RDEC vcc_d vcc 220\nCDEC vcc 0 ${st.cdecUf}u` : "* WARNING: No RC decoupler — vcc tied straight to dirty rail!\nRDEC vcc_d vcc 0.01"}
+VIN src 0 DC 0 AC 1
+RS src in_node ${st.rsK.toFixed(1)}k
+* Stage 1 (${st.imode === "jfet_buf" ? "1 MOhm JFET Front-End" : "BJT Split-RE CE Stage"}) -> ${st.imode === "bare" ? "Direct 4.7 kOhm output" : "Emitter-Follower Buffer (Z_out ~ 50 Ohm)"}
+RL out_node 0 ${st.rlK.toFixed(1)}k
+.AC DEC 20 20 50k
+.MEAS AC gain_1k FIND VM(out_node) AT=1k
+.END`;
+    }
+  }
+
+  document.querySelectorAll("[data-story]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = STORIES[btn.dataset.story];
+      s.apply();
+      const note = $("storyNote");
+      note.innerHTML = s.note;
+      note.className = s.warn ? "story-note warn" : "story-note";
+      updateUI();
+    });
+  });
+
+  $("tabBias").addEventListener("click", () => { st.tab = "bias"; updateUI(); });
+  $("tabImp").addEventListener("click", () => { st.tab = "imp"; updateUI(); });
+  document.querySelectorAll("[data-bmode]").forEach(b => b.addEventListener("click", () => { st.bmode = b.dataset.bmode; updateUI(); }));
+  document.querySelectorAll("[data-imode]").forEach(b => b.addEventListener("click", () => { st.imode = b.dataset.imode; updateUI(); }));
+
+  $("slBeta").addEventListener("input", e => { st.beta = +e.target.value; updateUI(); });
+  $("slRe1").addEventListener("input", e => { st.re1 = +e.target.value; updateUI(); });
+  $("slVcc").addEventListener("input", e => { st.vcc = +e.target.value; updateUI(); });
+  $("slVin").addEventListener("input", e => { st.vinMv = +e.target.value; updateUI(); });
+  $("slRc").addEventListener("input", e => { st.rcK = +e.target.value; updateUI(); });
+  $("slCe").addEventListener("input", e => { st.ceUf = +e.target.value; updateUI(); });
+
+  $("slRs").addEventListener("input", e => { st.rsK = +e.target.value; updateUI(); });
+  $("slRl").addEventListener("input", e => { st.rlK = +e.target.value; updateUI(); });
+  $("slHum").addEventListener("input", e => { st.humMv = +e.target.value; updateUI(); });
+  $("slCdec").addEventListener("input", e => { st.cdecUf = +e.target.value; updateUI(); });
+  $("slIc").addEventListener("input", e => { st.icMa = +e.target.value; updateUI(); });
+  $("slAv0").addEventListener("input", e => { st.av0 = +e.target.value; updateUI(); });
+
+  function tick() {
+    st.phase = (st.phase + 0.06) % (Math.PI * 2);
+    if (st.tab === "bias") drawBiasLeft(calcBias());
+    requestAnimationFrame(tick);
+  }
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

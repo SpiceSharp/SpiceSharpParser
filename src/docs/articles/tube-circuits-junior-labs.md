@@ -10,6 +10,8 @@ distortion bloom, oversampling, Schur matrix reduction, Ultra-Linear / SRPP
 stages, SLO cold-clippers / Dumble Miller snubbers, and real-world Output &
 Power Transformer iron work under the hood!**
 
+![Master block map showing how all 19 junior tube labs fit together across the analog audio path, iron power supply, and real-time SPICE audio engine.](../figures/tube-amp-master-map-diagram.svg)
+
 | Lab | Big Beginner Question | Full Junior Guide | Interactive Offline Lab |
 | --- | --- | --- | --- |
 | **Lab 1: Self-Bias & `CK`** | *"Where did the negative grid battery go in real amps?"* | [Read Lab 1 Guide](tube-self-bias-junior-guide.md) | [Open Lab 1 →](../interactive/tube-self-bias-lab.html) |

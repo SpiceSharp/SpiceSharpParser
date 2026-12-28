@@ -61,6 +61,8 @@ converges in **1 to 2 guesses**!
 
 ![Lab 13 plot showing three Newton-Raphson tangent shots converging onto the ECC83 100 kOhm load-line operating point on the left, and comparing 11 behavioral subcircuit entities against 1 native C# KorenPentode component on the right.](../figures/tube-lab-newton-koren-plot.svg)
 
+![Lab 13 architecture diagram showing the Newton-Raphson tangent companion loop accelerated by native C# Koren triode and pentode stamps.](../figures/tube-lab-newton-koren-diagram.svg)
+
 ---
 
 ## 2. Why Native C# `KorenTriode` & `KorenPentode` Are `3.1×` Faster

@@ -66,6 +66,8 @@ single audio sample!
 
 ![Lab 14 plot showing coupling capacitor CC charging negatively during a 4.5 Vpk guitar pick burst and blooming back over 25 ms on the left, and showing the resulting horizontal bias shift of the ECC83 transfer curve on the right.](../figures/tube-lab-blocking-distortion-plot.svg)
 
+![Lab 14 schematic illustrating how positive-grid diode conduction charges Cc negatively during hard strums and slowly recovers through Rg.](../figures/tube-lab-blocking-distortion-diagram.svg)
+
 ---
 
 ## 2. Why Capacitor Size Shapes "Tight Rock" vs. Vintage "Farty" Blocking

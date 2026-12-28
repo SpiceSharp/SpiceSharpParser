@@ -74,6 +74,8 @@ for one triode, `M = 3` for one pentode):
 
 ![Lab 16 plot comparing full MNA matrix size N against reduced nonlinear tube port count M across five amplifiers on the left, and showing 1.7% to 12.4% live 48 kHz CPU load on the right.](../figures/tube-lab-schur-mna-plot.svg)
 
+![Lab 16 matrix diagram showing Schur-complement reduction collapsing a 30-node amplifier matrix into a pre-factored linear block plus a 2x2 tube port.](../figures/tube-lab-schur-mna-diagram.svg)
+
 ---
 
 ## 2. What Happens When You Turn a Guitar Knob (or Variac!) Mid-Note?

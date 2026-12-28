@@ -42,6 +42,8 @@ for completely opposite jobs:
 | **DC bias current** | **SE:** 50–100 mA DC (needs air gap!) · **PP:** DC cancels in CT | Pure AC on primary; pulsed charging current on HV secondary |
 | **Main failure mode** | Unplugged speaker → inductive flyback arc; cheap iron → no bass/fizz | Undersized `VA` or `60 Hz` iron on `50 Hz` → hot, buzzing, shorted turns |
 
+![Lab 19 side-by-side schematics of a real Steinmetz OPT with Rpri, Lleak, Cw, Lpri, and 4/8/16-ohm taps alongside a 3-winding tube power transformer.](../figures/tube-lab-output-power-transformer-diagram.svg)
+
 ---
 
 ## 2. Inside a Real Output Transformer (`OPT`): The Four Parasitics
@@ -178,6 +180,8 @@ dangerous overheating! Conversely, a `50/60 Hz`-rated transformer runs **`17%`
 cooler in flux** on `60 Hz` mains.
 
 ---
+
+![Physical transformer construction guide showing interleaved P-S-P-S-P windings, single-ended paper air gaps versus push-pull interleaved E-I laminations, and 90-degree orthogonal PT to OPT chassis mounting.](../figures/tube-lab-output-power-transformer-anatomy-diagram.svg)
 
 ## 4. Guided Exercises in Interactive Lab 19
 
@@ -356,3 +360,7 @@ foreach (var (label, lLeak) in new[] { ("Un-interleaved (300 mH)", 0.300), ("HiF
   [300B SET HiFi Cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md),
   and ideal impedance matching in [Lab 3](tube-transformer-junior-guide.md) +
   rectifier sag in [Lab 8](tube-power-supply-sag-junior-guide.md)!
+- **Want to see how transistor amplifiers drive `8 Ω` speakers WITHOUT an Output Transformer or heavy `50/60 Hz` iron?**
+  Continue to the
+  [Transistor Amps, Speakers & Transformerless Power Junior Guide & Lab](transistor-amp-speaker-power-junior-guide.md)
+  ([interactive workbench](../interactive/transistor-amp-speaker-power-lab.html)).

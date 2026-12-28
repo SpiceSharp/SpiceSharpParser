@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="406" viewBox="0 0 800 406" role="img" aria-labelledby="title description">
+<title id="title">One EL34 Pentode, Three Wiring Modes: Pentode, Ultra-Linear &amp; Triode-Strapped</title>
+<desc id="description">Three-column schematic showing how wiring screen grid G2 to B+, to a 43% OPT primary tap, or to the plate transforms the exact same EL34 power tube.</desc>
+<rect width="800" height="406" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One EL34 Pentode, Three Wiring Modes: Pentode, Ultra-Linear &amp; Triode-Strapped</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Move ONE single wire — the Screen Grid (G2) — and the exact same EL34 transforms from rock punch to silky triode HiFi!</text>
+<rect x="26" y="72" width="238" height="272" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="145.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">1. True Pentode</text>
+<text x="145.00" y="108.00" text-anchor="middle" font-size="9.1" font-weight="400" fill="#425d72">G2 tied to steady B+</text>
+<circle cx="108.0" cy="212.0" r="22" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="98.0,200.0 118.0,200.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.0,200.0 108.0,186.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="99.0,207.0 117.0,207.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="98.0,213.0 118.0,213.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="118.0,213.0 133.0,213.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="98.0,219.0 118.0,219.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="98.0,219.0 83.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.0,227.0 100.0,225.0 116.0,225.0 116.0,227.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.0,225.0 108.0,238.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="134.00" y="202.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">EL34</text>
+<circle cx="48.0" cy="219.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="48.0,219.0 83.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.0,266.0 108.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="98.0,276.0 118.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="101.5,280.5 114.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="105.0,285.0 111.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.0,238.0 108.0,266.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="209.5,132.0 209.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.5,132.0 214.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202.0,130.0 A8.0,8.0 0 0,1 202.0,146.0 A8.0,8.0 0 0,1 202.0,162.0 A8.0,8.0 0 0,1 202.0,178.0 A8.0,8.0 0 0,1 202.0,194.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M222.0,130.0 A8.0,8.0 0 0,0 222.0,146.0 A8.0,8.0 0 0,0 222.0,162.0 A8.0,8.0 0 0,0 222.0,178.0 A8.0,8.0 0 0,0 222.0,194.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="202.0,130.0 190.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="202.0,194.0 190.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.0,130.0 234.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.0,194.0 234.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="212.00" y="120.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">OPT</text>
+<polyline points="172.0,130.0 172.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,120.0 184.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+</text>
+<polyline points="172.0,130.0 190.0,130.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.0,186.0 108.0,180.0 176.0,180.0 176.0,194.0 190.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="133.0,213.0 162.0,213.0 162.0,130.0 172.0,130.0" fill="none" stroke="#b65324" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="172.0" cy="130.0" r="3.2" fill="#b65324"/>
+<text x="145.00" y="314.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">~35–45 W (Max Power!)</text>
+<text x="145.00" y="330.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">High r_p (~15 kΩ) · Needs NFB</text>
+<rect x="281" y="72" width="238" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="400.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">2. 43% Ultra-Linear</text>
+<text x="400.00" y="108.00" text-anchor="middle" font-size="9.1" font-weight="400" fill="#425d72">G2 tied to 43% OPT tap</text>
+<circle cx="363.0" cy="212.0" r="22" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="353.0,200.0 373.0,200.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,200.0 363.0,186.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="354.0,207.0 372.0,207.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="353.0,213.0 373.0,213.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="373.0,213.0 388.0,213.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="353.0,219.0 373.0,219.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="353.0,219.0 338.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355.0,227.0 355.0,225.0 371.0,225.0 371.0,227.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,225.0 363.0,238.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389.00" y="202.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">EL34</text>
+<circle cx="303.0" cy="219.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="303.0,219.0 338.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,266.0 363.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="353.0,276.0 373.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.5,280.5 369.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="360.0,285.0 366.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,238.0 363.0,266.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="464.5,132.0 464.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="469.5,132.0 469.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M457.0,130.0 A8.0,8.0 0 0,1 457.0,146.0 A8.0,8.0 0 0,1 457.0,162.0 A8.0,8.0 0 0,1 457.0,178.0 A8.0,8.0 0 0,1 457.0,194.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M477.0,130.0 A8.0,8.0 0 0,0 477.0,146.0 A8.0,8.0 0 0,0 477.0,162.0 A8.0,8.0 0 0,0 477.0,178.0 A8.0,8.0 0 0,0 477.0,194.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="457.0,130.0 445.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="457.0,194.0 445.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="457.0,162.0 445.0,162.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="457.0" cy="162.0" r="2.6" fill="#b65324"/>
+<polyline points="477.0,130.0 489.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="477.0,194.0 489.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="467.00" y="120.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">OPT</text>
+<polyline points="427.0,130.0 427.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="415.0,120.0 439.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="427.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+</text>
+<polyline points="427.0,130.0 445.0,130.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,186.0 363.0,180.0 431.0,180.0 431.0,194.0 445.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="388.0,213.0 417.0,213.0 417.0,162.0 445.0,162.0" fill="none" stroke="#087e83" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="423.00" y="155.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#087e83">43%</text>
+<text x="400.00" y="314.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">~30–35 W (HiFi Sweet!)</text>
+<text x="400.00" y="330.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Medium r_p (~3 kΩ) · Low THD</text>
+<rect x="536" y="72" width="238" height="272" rx="10" fill="#f3f7fa" stroke="#b2c6d4"/>
+<text x="655.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#4d5e91">3. Triode-Strapped</text>
+<text x="655.00" y="108.00" text-anchor="middle" font-size="9.1" font-weight="400" fill="#425d72">G2 tied to Plate (100 Ω)</text>
+<circle cx="618.0" cy="212.0" r="22" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
+<polyline points="608.0,200.0 628.0,200.0" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,200.0 618.0,186.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="609.0,207.0 627.0,207.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="608.0,213.0 628.0,213.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="628.0,213.0 643.0,213.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="608.0,219.0 628.0,219.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="608.0,219.0 593.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="610.0,227.0 610.0,225.0 626.0,225.0 626.0,227.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,225.0 618.0,238.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644.00" y="202.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">EL34</text>
+<circle cx="558.0" cy="219.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="558.0,219.0 593.0,219.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,266.0 618.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="608.0,276.0 628.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="611.5,280.5 624.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="615.0,285.0 621.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,238.0 618.0,266.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="719.5,132.0 719.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="724.5,132.0 724.5,192.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M712.0,130.0 A8.0,8.0 0 0,1 712.0,146.0 A8.0,8.0 0 0,1 712.0,162.0 A8.0,8.0 0 0,1 712.0,178.0 A8.0,8.0 0 0,1 712.0,194.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M732.0,130.0 A8.0,8.0 0 0,0 732.0,146.0 A8.0,8.0 0 0,0 732.0,162.0 A8.0,8.0 0 0,0 732.0,178.0 A8.0,8.0 0 0,0 732.0,194.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="712.0,130.0 700.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="712.0,194.0 700.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="732.0,130.0 744.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="732.0,194.0 744.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="722.00" y="120.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">OPT</text>
+<polyline points="682.0,130.0 682.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="670.0,120.0 694.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="682.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+</text>
+<polyline points="682.0,130.0 700.0,130.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,186.0 618.0,180.0 686.0,180.0 686.0,194.0 700.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.0,213.0 672.0,213.0 672.0,180.0" fill="none" stroke="#4d5e91" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="672.0" cy="180.0" r="3.2" fill="#4d5e91"/>
+<text x="680.00" y="200.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#4d5e91">100 Ω</text>
+<text x="655.00" y="314.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">~16–20 W (Warmest!)</text>
+<text x="655.00" y="330.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Low r_p (~900 Ω) · Tight bass</text>
+<rect x="26" y="356" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="371.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Many Boutique Guitar &amp; HiFi Amps Put a 'Pentode / Triode' Toggle Switch on the Back Panel to Flip G2 Between B+ and Plate!</text>
+<text x="400.00" y="386.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Always include a 470 Ω – 1 kΩ screen stopper resistor in Pentode/UL mode so G2 never melts under overdrive!</text>
+</g>
+</svg>

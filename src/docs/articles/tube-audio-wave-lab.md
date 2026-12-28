@@ -24,6 +24,8 @@ live guitar straight through!) a vacuum-tube circuit in real time!**
 
 ---
 
+![Dual architecture diagram comparing offline SPICE .WAVE stereo re-amping against the live 4x oversampled WASAPI low-latency guitar rig in TubeAudioStudio.](../figures/tube-audio-wave-pipeline-diagram.svg)
+
 ## 1. Launch the .NET 10 Tube Audio Studio (20 Amps + 9 Live WASAPI SPICE Engines)!
 
 > ```powershell

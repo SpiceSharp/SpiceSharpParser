@@ -39,6 +39,8 @@ typically needs **`~10 – 25 V`** of AC swing on its grid to reach full power:
 input slams the very first `ECC83` into immediate clipping — while plugging a
 `5 mV` turntable into a `1 V` Line input is practically silent!
 
+![Lab 9 schematic showing a 1 MOhm volume pot feeding Stage 2 Miller capacitance with a Bright Cap leaping over R_top to restore treble.](../figures/tube-lab-volume-bright-diagram.svg)
+
 ---
 
 ## 2. Why Halfway Volume (`50%`) Is the Worst Treble Killer!

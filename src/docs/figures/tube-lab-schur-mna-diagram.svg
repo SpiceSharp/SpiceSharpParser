@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title description">
+<title id="title">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</title>
+<desc id="description">Matrix architecture diagram showing how a 30-node tube amplifier MNA matrix is partitioned into a pre-factored linear passive block and a tiny 2x2 nonlinear tube port Schur complement.</desc>
+<rect width="800" height="360" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">90% of an amp is linear resistors &amp; capacitors! Pre-factor them ONCE so every Newton iteration solves a tiny 2×2 tube puzzle!</text>
+<rect x="26" y="74" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="154.00" y="98.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">1. Partitioned 30×30 MNA Matrix</text>
+<rect x="54" y="110" width="128" height="112" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="118.00" y="160.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#4d5e91">A (28×28)</text>
+<text x="118.00" y="176.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Linear R, C, L</text>
+<rect x="182" y="110" width="56" height="112" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="210.00" y="168.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">B</text>
+<rect x="54" y="222" width="128" height="48" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="118.00" y="250.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">C</text>
+<rect x="182" y="222" width="56" height="48" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="210.00" y="245.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">D</text>
+<text x="210.00" y="260.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">(2×2)</text>
+<path d="M254.00,186.00 L291.00,186.00" stroke="#087e83" stroke-width="2.6"/>
+<polygon points="300,186 291.00,191.00 291.00,181.00" fill="#087e83"/>
+<text x="277.00" y="174.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Schur!</text>
+<rect x="306" y="112" width="214" height="156" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="413.00" y="187.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. Pre-Factor Linear A ONCE</text>
+<text x="413.00" y="200.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">S_lin = D − C · A⁻¹ · B</text>
+<text x="413.00" y="218.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#17324d">Collapses 28 linear nodes</text>
+<text x="413.00" y="234.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">into a tiny 2×2 Thevenin port!</text>
+<text x="413.00" y="252.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Re-runs in ~6 µs on knob turn!</text>
+<path d="M520.00,186.00 L545.00,186.00" stroke="#b65324" stroke-width="2.6"/>
+<polygon points="554,186 545.00,191.00 545.00,181.00" fill="#b65324"/>
+<rect x="558" y="124" width="194" height="132" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="655.00" y="181.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">3. Per-Sample Solve</text>
+<text x="655.00" y="194.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(S_lin + J_tube) · ΔV_t = R</text>
+<text x="655.00" y="207.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">ONLY 2×2 Matrix!</text>
+<text x="655.00" y="236.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">10× faster live audio!</text>
+<rect x="26" y="308" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="323.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Exact Algebraic Identity (Zero Approximation!):   Eliminating Linear Nodes Produces the Exact Same Voltages to 1e-15!</text>
+<text x="400.00" y="338.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Turning a tone knob only re-factors A once (~6 µs) — keeping 192 kHz real-time tube SPICE butter-smooth!</text>
+</g>
+</svg>

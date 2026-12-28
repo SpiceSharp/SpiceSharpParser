@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-labelledby="title description">
+<title id="title">Lab 10 Schematic: Power-Tube Safe Operating Area (Plate &amp; Screen Heat Paths)</title>
+<desc id="description">Schematic of an EL34 power pentode highlighting plate dissipation Pa = Vpk * Ip, screen grid dissipation Pg2 = Vg2k * Ig2, and the protective 1 kOhm screen stopper resistor.</desc>
+<rect width="800" height="374" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 10 Schematic: Power-Tube Safe Operating Area (Plate &amp; Screen Heat Paths)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">SPICE has no smoke detector — always check BOTH Plate heat (P_a ≤ 25 W) AND Screen Grid heat (P_g2 ≤ 8 W)!</text>
+<rect x="26" y="72" width="412" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<circle cx="200.0" cy="198.0" r="22" fill="white" stroke="#b42318" stroke-width="1.8"/>
+<polyline points="190.0,186.0 210.0,186.0" fill="none" stroke="#b42318" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,186.0 200.0,172.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="191.0,193.0 209.0,193.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="190.0,199.0 210.0,199.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="210.0,199.0 225.0,199.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190.0,205.0 210.0,205.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="190.0,205.0 175.0,205.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="192.0,213.0 192.0,211.0 208.0,211.0 208.0,213.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,211.0 200.0,224.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="226.00" y="188.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b42318">EL34</text>
+<circle cx="80.0" cy="205.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="80.0,205.0 175.0,205.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="72.00" y="209.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#b65324">V_g1</text>
+<polyline points="200.0,104.0 200.0,94.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="188.0,94.0 212.0,94.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="200.00" y="89.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+360 V)</text>
+<polyline points="200.0,104.0 200.0,121.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,155.0 200.0,172.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,121.0 194.5,123.8 205.5,129.5 194.5,135.2 205.5,140.8 194.5,146.5 205.5,152.2 200.0,155.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190.00" y="138.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b42318">OPT Pri</text>
+<text x="190.00" y="149.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">I_p = 65 mA</text>
+<text x="262.00" y="134.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b42318">P_a = V_pk × I_p</text>
+<text x="262.00" y="148.00" text-anchor="start" font-size="8.6" font-weight="700" fill="#b42318">≤ 25 W max!</text>
+<polyline points="225.0,199.0 279.5,199.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="313.5,199.0 368.0,199.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="279.5,199.0 282.3,193.5 288.0,204.5 293.7,193.5 299.3,204.5 305.0,193.5 310.7,204.5 313.5,199.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="296.50" y="188.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">R_g2 = 1 kΩ (5 W)</text>
+<text x="296.50" y="215.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Saves delicate G2!</text>
+<polyline points="368.0,199.0 368.0,189.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,189.0 380.0,189.0" fill="none" stroke="#4d5e91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="368.00" y="184.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#4d5e91">B+2 (+345 V)</text>
+<text x="312.00" y="232.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">P_g2 = V_g2k × I_g2</text>
+<text x="312.00" y="246.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4d5e91">≤ 8 W max!</text>
+<polyline points="200.0,224.0 200.0,235.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,269.0 200.0,280.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,235.0 194.5,237.8 205.5,243.5 194.5,249.2 205.5,254.8 194.5,260.5 205.5,266.2 200.0,269.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190.00" y="252.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">R_sense</text>
+<text x="190.00" y="263.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 Ω (1mV=1mA)</text>
+<polyline points="200.0,280.0 200.0,290.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190.0,290.0 210.0,290.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="193.5,294.5 206.5,294.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="197.0,299.0 203.0,299.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="456" y="72" width="318" height="240" rx="10" fill="#fef2f2" stroke="#f0c6c2"/>
+<text x="615.00" y="96.00" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b42318">3 Rules to Prevent Red-Plating</text>
+<rect x="474" y="114" width="282" height="54" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="615.00" y="138.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">1. The 70% Class AB Idle Rule</text>
+<text x="615.00" y="151.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Bias idle P_a ≤ 70% of P_max (≤ 17.5 W on EL34)</text>
+<rect x="474" y="178" width="282" height="54" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="615.00" y="202.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">2. Always Fit R_g2 (470 Ω–2.2 kΩ)</text>
+<text x="615.00" y="215.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Stops screen current spikes when V_p dips low!</text>
+<rect x="474" y="242" width="282" height="54" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="615.00" y="266.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">3. Measure With 1 Ω Cathode Probe</text>
+<text x="615.00" y="279.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Safe multimeter check: 65 mV across 1 Ω = 65 mA!</text>
+<rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">SPICE Smoke-Detector Directive:   .MEAS TRAN pa_avg AVG V(p,k)*(-I(V_PLATE))   &amp;   .MEAS TRAN pg2_avg AVG V(g2,k)*(-I(V_G2))</text>
+<text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never let idle plate dissipation exceed datasheet P_a(max) — or real metal plates literally glow cherry-red!</text>
+</g>
+</svg>

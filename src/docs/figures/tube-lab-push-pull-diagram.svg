@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Lab 2 Schematic: Push-Pull Class AB1 Twin EL34 &amp; Center-Tapped OPT</title>
+<desc id="description">Schematic of a balanced push-pull EL34 output stage driven with opposite-phase signals into a center-tapped output transformer showing DC flux and even-harmonic H2 cancellation.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 2 Schematic: Push-Pull Class AB1 Twin EL34 &amp; Center-Tapped OPT</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Two matched tubes pull opposite halves of the center-tapped primary — canceling DC saturation AND H2 distortion to 0.00%!</text>
+<rect x="26" y="72" width="748" height="264" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="44" y="146" width="120" height="112" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="104.00" y="193.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Phase Splitter</text>
+<text x="104.00" y="206.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+Vin (top)</text>
+<text x="104.00" y="219.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−Vin (bot)</text>
+<text x="104.00" y="218.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">+Vin / −Vin</text>
+<circle cx="290.0" cy="140.0" r="22" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="280.0,128.0 300.0,128.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,128.0 290.0,114.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="281.0,135.0 299.0,135.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="280.0,141.0 300.0,141.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="300.0,141.0 315.0,141.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.0,147.0 300.0,147.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="280.0,147.0 265.0,147.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,155.0 282.0,153.0 298.0,153.0 298.0,155.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,153.0 290.0,166.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316.00" y="130.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">EL34 (A)</text>
+<polyline points="164.0,147.0 265.0,147.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="214.00" y="138.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">+Vin (0°)</text>
+<polyline points="290.0,166.0 290.0,184.0 242.0,184.0" fill="none" stroke="#087e83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="242.0,184.0 242.0,194.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.0,194.0 252.0,194.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235.5,198.5 248.5,198.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="239.0,203.0 245.0,203.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="290.0" cy="266.0" r="22" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="280.0,254.0 300.0,254.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,254.0 290.0,240.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="281.0,261.0 299.0,261.0" fill="none" stroke="#5c869c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="280.0,267.0 300.0,267.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="300.0,267.0 315.0,267.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.0,273.0 300.0,273.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="280.0,273.0 265.0,273.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,281.0 282.0,279.0 298.0,279.0 298.0,281.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,279.0 290.0,292.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316.00" y="256.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">EL34 (B)</text>
+<polyline points="164.0,273.0 265.0,273.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="214.00" y="264.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">−Vin (180°)</text>
+<polyline points="290.0,292.0 290.0,306.0" fill="none" stroke="#087e83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,306.0 290.0,316.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.0,316.0 300.0,316.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="283.5,320.5 296.5,320.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="287.0,325.0 293.0,325.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="507.5,150.0 507.5,256.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="512.5,150.0 512.5,256.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500.0,148.0 A13.8,13.8 0 0,1 500.0,175.5 A13.8,13.8 0 0,1 500.0,203.0 A13.8,13.8 0 0,1 500.0,230.5 A13.8,13.8 0 0,1 500.0,258.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M520.0,148.0 A13.8,13.8 0 0,0 520.0,175.5 A13.8,13.8 0 0,0 520.0,203.0 A13.8,13.8 0 0,0 520.0,230.5 A13.8,13.8 0 0,0 520.0,258.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="500.0,148.0 488.0,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="500.0,258.0 488.0,258.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="500.0,203.0 488.0,203.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="500.0" cy="203.0" r="2.6" fill="#b65324"/>
+<polyline points="520.0,148.0 532.0,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="520.0,258.0 532.0,258.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="510.00" y="138.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">Push-Pull OPT</text>
+<text x="510.00" y="272.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Raa = 3.4–4 kΩ</text>
+<polyline points="290.0,114.0 290.0,104.0 446.0,104.0 446.0,148.0 488.0,148.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,240.0 290.0,234.0 446.0,234.0 446.0,258.0 488.0,258.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="488.0,203.0 416.0,203.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="416.0,203.0 416.0,193.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="404.0,193.0 428.0,193.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="416.00" y="188.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+360 V)</text>
+<text x="468.00" y="128.00" text-anchor="end" font-size="9.0" font-weight="700" fill="#b65324">I_A ↑</text>
+<text x="468.00" y="282.00" text-anchor="end" font-size="9.0" font-weight="700" fill="#087e83">I_B ↓</text>
+<polyline points="532.0,148.0 614.0,148.0 614.0,193.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="532.0,258.0 614.0,258.0 614.0,213.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="614.0,193.0 622.0,193.0 622.0,196.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="614.0,213.0 622.0,213.0 622.0,210.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="620" y="194" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="628,194 642,183 642,223 628,212" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="648.00" y="206.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω Spk</text>
+<polyline points="578.0,258.0 578.0,268.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="568.0,268.0 588.0,268.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="571.5,272.5 584.5,272.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="575.0,277.0 581.0,277.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="578.0" cy="258.0" r="3.2" fill="#17324d"/>
+<text x="650.00" y="134.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#4d5e91">Output ∝ (I_A − I_B)</text>
+<text x="650.00" y="152.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Even H2 &amp; H4 cancel!</text>
+<text x="650.00" y="272.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Class A: −14 V (hot)</text>
+<text x="650.00" y="286.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Class AB1: −22 V (sweet!)</text>
+<text x="650.00" y="300.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Class B: −38 V (notch!)</text>
+<rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Push-Pull Magic:  DC Flux Cancels in Center Tap (No Air Gap Needed!)  ·  Symmetric Distortion Cancels H2 → 0%!</text>
+<text x="400.00" y="378.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Bias too cold (Class B) and both tubes shut OFF around zero, carving an audible crossover notch!</text>
+</g>
+</svg>

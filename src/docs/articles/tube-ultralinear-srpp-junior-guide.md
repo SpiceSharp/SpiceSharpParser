@@ -50,6 +50,8 @@ automatically swings down by **`−43 V`** in sympathy:
 
 ![Lab 17 plot sweeping KT88 screen transformer tap from 0% pentode through the 43% Ultra-Linear sweet spot to 100% triode on the left, and comparing ECC88 SRPP totem-pole gain against a single common-cathode stage into 300 Ohm headphones on the right.](../figures/tube-lab-ultralinear-srpp-plot.svg)
 
+![Lab 17 side-by-side schematics of a 43% Ultra-Linear OPT screen-tap output stage and a stacked SRPP totem-pole OTL headphone amplifier.](../figures/tube-lab-ultralinear-srpp-diagram.svg)
+
 ---
 
 ## 2. `SRPP` (`ECC88` Shunt-Regulated Push-Pull): Two Triodes on a Totem Pole!

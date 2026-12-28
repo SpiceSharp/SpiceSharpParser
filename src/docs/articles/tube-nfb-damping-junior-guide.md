@@ -36,6 +36,8 @@ Global Negative Feedback does the exact same thing inside a tube amp:
 
 ![Lab 6 plot comparing open-loop, 12 dB flat HiFi negative feedback, and guitar Presence boost on the left, alongside damped versus ringing bass speaker cone motion on the right.](../figures/tube-lab-nfb-damping-plot.svg)
 
+![Lab 6 schematic showing global negative feedback from the 8-ohm speaker tap through Rnfb back to the driver cathode with a Presence bypass cap.](../figures/tube-lab-nfb-damping-diagram.svg)
+
 ---
 
 ## 2. The Four Superpowers of `12 dB` NFB (`4×` Feedback Factor)

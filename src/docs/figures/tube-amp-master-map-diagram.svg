@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</title>
+<desc id="description">Master signal-flow block map showing how Labs 1 through 19 map onto every stage of a real vacuum-tube amplifier, its power supply, and the real-time SPICE audio engine.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Every tube lab zooms into one real block of an amplifier — follow the signal from pickup/vinyl all the way to the speaker!</text>
+<rect x="26" y="72" width="748" height="118" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#087e83">1. Audio Signal Path (From Millivolts to Loudspeakers)</text>
+<rect x="38" y="102" width="112" height="74" rx="8" fill="#f3f7fa" stroke="#17324d"/>
+<text x="94.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Input / Preamp</text>
+<text x="94.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 1, 5, 11</text>
+<text x="94.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Self-Bias, Cc, RIAA</text>
+<path d="M150.00,139.00 L155.00,139.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="164,139.0 155.00,144.00 155.00,134.00" fill="#17324d"/>
+<rect x="166" y="102" width="124" height="74" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="228.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Overdrive &amp; EQ</text>
+<text x="228.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 4, 9, 18</text>
+<text x="228.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Clip, Bright, SLO</text>
+<path d="M290.00,139.00 L295.00,139.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="304,139.0 295.00,144.00 295.00,134.00" fill="#17324d"/>
+<rect x="306" y="102" width="116" height="74" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="364.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Phase Splitter</text>
+<text x="364.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Lab 7</text>
+<text x="364.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">LTP / Cathodyne</text>
+<path d="M422.00,139.00 L427.00,139.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="436,139.0 427.00,144.00 427.00,134.00" fill="#17324d"/>
+<rect x="438" y="102" width="130" height="74" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="503.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Power Tubes</text>
+<text x="503.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 2, 10, 17</text>
+<text x="503.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Push-Pull, SOA, UL</text>
+<path d="M568.00,139.00 L573.00,139.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="582,139.0 573.00,144.00 573.00,134.00" fill="#17324d"/>
+<rect x="584" y="102" width="178" height="74" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="673.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Real OPT → Speaker</text>
+<text x="673.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 3, 6, 19</text>
+<text x="673.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">N² Match, NFB, Iron</text>
+<rect x="26" y="200" width="366" height="78" rx="9" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="40.00" y="219.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#b65324">2. Iron Power Supply &amp; Sag (Labs 8 &amp; 19)</text>
+<rect x="40" y="228" width="104" height="40" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="92.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">3-Winding PT</text>
+<text x="92.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">HV + 6.3V + 5V</text>
+<path d="M144.00,248.00 L153.00,248.00" stroke="#b65324" stroke-width="1.8"/>
+<polygon points="162,248 153.00,253.00 153.00,243.00" fill="#b65324"/>
+<rect x="164" y="228" width="100" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="214.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">5AR4 / 5U4</text>
+<text x="214.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Blues Sag!</text>
+<path d="M264.00,248.00 L273.00,248.00" stroke="#b65324" stroke-width="1.8"/>
+<polygon points="282,248 273.00,253.00 273.00,243.00" fill="#b65324"/>
+<rect x="284" y="228" width="96" height="40" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="332.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">B+1 / 2 / 3</text>
+<text x="332.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Choke + RC</text>
+<rect x="408" y="200" width="366" height="78" rx="9" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="422.00" y="219.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#4d5e91">3. Real-Time SPICE Audio Engine (Labs 12–16)</text>
+<rect x="422" y="228" width="84" height="40" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="464.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">4× 192kHz</text>
+<text x="464.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Lab 15</text>
+<path d="M506.00,248.00 L509.00,248.00" stroke="#4d5e91" stroke-width="1.8"/>
+<polygon points="518,248 509.00,253.00 509.00,243.00" fill="#4d5e91"/>
+<rect x="520" y="228" width="118" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="579.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">FIXEDTRAP+Koren</text>
+<text x="579.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 12, 13, 14</text>
+<path d="M638.00,248.00 L641.00,248.00" stroke="#4d5e91" stroke-width="1.8"/>
+<polygon points="650,248 641.00,253.00 641.00,243.00" fill="#4d5e91"/>
+<rect x="652" y="228" width="110" height="40" rx="8" fill="#edf6f7" stroke="#4d5e91"/>
+<text x="707.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Schur 2×2 MNA</text>
+<text x="707.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Lab 16 (6 µs!)</text>
+<rect x="26" y="288" width="748" height="62" rx="9" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="400.00" y="309.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#17324d">From Equations → Interactive Labs → Audible Sound!</text>
+<text x="400.00" y="329.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Render offline stereo .WAVE comparisons OR play your real guitar live through all 20 amps in TubeAudioStudio!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Start Anywhere:  Beginners → Labs 1–5 (Core Tone)  ·  Builders → Labs 6–11 &amp; 17–19  ·  DSP/SPICE Devs → Labs 12–16!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Compare with the Transistor Preamp &amp; Power Amp Guides to see why solid-state amps drop both giant iron transformers!</text>
+</g>
+</svg>

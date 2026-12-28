@@ -86,6 +86,8 @@ current for the plate and less heat in `G2`!).
 The coolest trick with any power pentode is that **changing one single wire
 (pin `G2`)** completely changes the tube's personality:
 
+![Three-column schematic showing how wiring screen grid G2 to B+, to a 43% OPT tap, or to the plate turns the exact same EL34 into Pentode, Ultra-Linear, or Triode-Strapped mode.](../figures/pentode-three-modes-diagram.svg)
+
 ![Two-panel plot comparing EL34 in Pentode, Ultra-Linear (40% tap), and Triode-strapped modes on the left, and the full EL34 pentode plate curve family with a 2.5 kΩ speaker load line and shaded knee zone on the right.](../figures/pentode-three-modes-plot.svg)
 
 | Wiring mode | Where pin `G2` connects | SPICE line (`EL34`) | Plate resistance `rp` | Plain-English personality |

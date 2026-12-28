@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="378" viewBox="0 0 800 378" role="img" aria-labelledby="title description">
+<title id="title">Lab 6 Schematic: Global Negative Feedback (NFB), Damping &amp; Presence Cap</title>
+<desc id="description">Schematic of a tube amplifier loop showing global negative feedback returning from the 8-ohm speaker tap through Rnfb to the driver cathode, with a Presence capacitor shunting high-frequency feedback.</desc>
+<rect width="800" height="378" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 6 Schematic: Global Negative Feedback (NFB), Damping &amp; Presence Cap</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">One feedback resistor trades spare gain to cut THD &amp; output Z by 4× — while C_pres lifts highs for sparkling guitar Presence!</text>
+<rect x="26" y="72" width="748" height="244" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<circle cx="48.0" cy="152.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="48.00" y="138.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#17324d">In</text>
+<path d="M48.00,152.00 L77.00,152.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="86,152 77.00,157.00 77.00,147.00" fill="#17324d"/>
+<rect x="88" y="114" width="148" height="76" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="162.00" y="149.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Driver Stage</text>
+<text x="162.00" y="162.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Open Gain A = 100×</text>
+<path d="M236.00,152.00 L265.00,152.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="274,152 265.00,157.00 265.00,147.00" fill="#17324d"/>
+<rect x="276" y="114" width="162" height="76" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="357.00" y="149.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Power Tubes + OPT</text>
+<text x="357.00" y="162.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">High Z_out (~10 Ω)</text>
+<polyline points="438.0,152.0 566.0,152.0 566.0,166.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="520.0" cy="152.0" r="3.2" fill="#4d5e91"/>
+<polyline points="566.0,166.0 574.0,166.0 574.0,169.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,186.0 574.0,186.0 574.0,183.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="572" y="167" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="580,167 594,156 594,196 580,185" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="600.00" y="179.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω Spk</text>
+<polyline points="566.0,186.0 566.0,214.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,214.0 566.0,224.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,224.0 576.0,224.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="559.5,228.5 572.5,228.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="563.0,233.0 569.0,233.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="520.0,152.0 520.0,266.0 436.0,266.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,266.0 346.0,266.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="380.0,266.0 436.0,266.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="346.0,266.0 348.8,260.5 354.5,271.5 360.2,260.5 365.8,271.5 371.5,260.5 377.2,271.5 380.0,266.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="363.00" y="256.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">R_nfb (e.g. 27 kΩ)</text>
+<text x="363.00" y="282.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Global NFB loop (β)</text>
+<polyline points="290.0,266.0 162.0,266.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M162.00,266.00 L162.00,201.00" stroke="#4d5e91" stroke-width="2.2"/>
+<polygon points="162,192 167.00,201.00 157.00,201.00" fill="#4d5e91"/>
+<circle cx="162.0" cy="266.0" r="3.2" fill="#4d5e91"/>
+<polyline points="110.0,266.0 110.0,271.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.0,299.0 110.0,304.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.0,271.0 104.5,273.3 115.5,278.0 104.5,282.7 115.5,287.3 104.5,292.0 115.5,296.7 110.0,299.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100.00" y="285.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_kfb</text>
+<text x="100.00" y="296.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="110.0,266.0 162.0,266.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.0,304.0 110.0,314.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.0,314.0 120.0,314.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="103.5,318.5 116.5,318.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="107.0,323.0 113.0,323.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,266.0 224.0,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,289.5 224.0,304.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,280.5 234.0,280.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,289.5 234.0,289.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="237.00" y="285.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">C_pres</text>
+<text x="237.00" y="296.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">0.1 µF</text>
+<polyline points="162.0,266.0 224.0,266.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="224.0" cy="266.0" r="3.2" fill="#b65324"/>
+<polyline points="224.0,304.0 224.0,314.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,314.0 234.0,314.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="217.5,318.5 230.5,318.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="221.0,323.0 227.0,323.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="684.00" y="126.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">With 12 dB NFB:</text>
+<text x="684.00" y="144.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#17324d">• Gain ÷ 4</text>
+<text x="684.00" y="160.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">• THD ÷ 4!</text>
+<text x="684.00" y="176.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">• Damping × 4!</text>
+<text x="684.00" y="248.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b42318">Reversed OPT leads</text>
+<text x="684.00" y="263.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">= Positive Feedback</text>
+<text x="684.00" y="278.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">HOWLING OSCILLATOR!</text>
+<rect x="26" y="328" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="343.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Closed-Loop Formula:  A_cl = A / (1 + A·β)    |    Z_out_cl = Z_out / (1 + A·β)    |    Damping Factor = R_spk / Z_out</text>
+<text x="400.00" y="358.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Shunting the NFB ground leg with C_pres removes feedback ONLY in the treble — boosting highs cleanly!</text>
+</g>
+</svg>
