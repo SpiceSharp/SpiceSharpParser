@@ -1,6 +1,6 @@
 # Lab 9 Guide: Signal Levels, Volume Pots & Treble Bleed ("Bright Cap")
 
-[Open Interactive Lab 9](../interactive/tube-volume-bright-cap-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 8 Guide](tube-power-supply-sag-junior-guide.md) · [Lab 10 Guide →](tube-soa-dissipation-junior-guide.md)
+[Open Interactive Lab 9](../interactive/tube-volume-bright-cap-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 8 Guide](tube-power-supply-sag-junior-guide.md) · [Lab 10 Guide →](tube-soa-dissipation-junior-guide.md)
 
 **Have you ever turned your guitar amp's Volume knob down from `10` to `5` —
 and noticed the sound didn't just get quieter, it suddenly turned dark and

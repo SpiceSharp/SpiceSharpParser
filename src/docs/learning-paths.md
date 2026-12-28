@@ -70,7 +70,7 @@ program reads one result, check the loop over `model.Simulations` and
 Continue to [Advanced](#advanced), use [design exploration](articles/design-exploration.md)
 to choose resistors under a current limit, or explore vacuum-tube circuits
 through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
-and the [Eleven Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
+and the [Nineteen Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
 
 ## Advanced
 

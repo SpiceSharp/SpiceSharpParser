@@ -1,6 +1,6 @@
 # Lab 3 Guide: How Output Transformers & Speaker Matching Work
 
-[Open Interactive Lab 3](../interactive/tube-transformer-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 2 Guide](tube-push-pull-junior-guide.md) · [Lab 4 Guide: Overdrive & Tone →](tube-guitar-overdrive-junior-guide.md)
+[Open Interactive Lab 3](../interactive/tube-transformer-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 2 Guide](tube-push-pull-junior-guide.md) · [Lab 4 Guide: Overdrive & Tone →](tube-guitar-overdrive-junior-guide.md)
 
 **Have you ever wondered why every vacuum-tube amplifier has a big heavy block
 of iron and copper sitting right between the power tubes and the speaker jack?**
@@ -168,6 +168,10 @@ foreach (var (name, lSec) in new[] { ("Direct 8 Ω (N=1)   ", 15.0), ("Matched 5
 - **Why is `K1` set to `0.998` instead of `1.0`?**
   Real iron transformers have a tiny bit of leakage inductance (`~0.2%`). Using
   `0.995–0.999` is both more realistic and easier for SPICE solvers than `1.0`.
+- **Want to go deeper into real iron parasitics & Power Transformers?**
+  Continue to [Lab 19: Output & Power Transformers](tube-output-power-transformer-junior-guide.md)
+  for primary-inductance bass cutoff, leakage interleaving, SE air gaps,
+  `4/8/16 Ω` taps, and full Power Transformer `VA` + heater + `50/60 Hz` sizing!
 - **Where can I see a full transformer-coupled amplifier in this repo?**
   Check out [ecc83-el84-single-ended.cir](../../../circuits/vacuum-tubes/ecc83-el84-single-ended.cir)
   and the [300B SET HiFi Cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md)!

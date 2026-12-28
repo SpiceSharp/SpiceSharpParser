@@ -1,6 +1,6 @@
 # Lab 5 Guide: How Coupling Capacitors (`Cc`) & Audio Bandwidth Work
 
-[Open Interactive Lab 5](../interactive/tube-coupling-bandwidth-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 4 Guide](tube-guitar-overdrive-junior-guide.md) · [Lab 6 Guide →](tube-nfb-damping-junior-guide.md)
+[Open Interactive Lab 5](../interactive/tube-coupling-bandwidth-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 4 Guide](tube-guitar-overdrive-junior-guide.md) · [Lab 6 Guide →](tube-nfb-damping-junior-guide.md)
 
 **Stage 1's plate sits way up at `+172 V DC`, while Stage 2's grid needs to sit
 peacefully at `0 V DC` (or `−1.5 V` relative to its cathode).**

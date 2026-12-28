@@ -1,6 +1,6 @@
 # Lab 15 Guide: Oversampling (`1×` / `2×` / `4×`) & Aliasing — Why Tube Harmonics Fold Into "Digital Fizz"
 
-[Open Interactive Lab 15](../interactive/tube-aliasing-oversampling-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 14: Blocking Distortion](tube-blocking-distortion-junior-guide.md) · [Lab 16: Schur MNA Trick →](tube-schur-mna-junior-guide.md)
+[Open Interactive Lab 15](../interactive/tube-aliasing-oversampling-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 14: Blocking Distortion](tube-blocking-distortion-junior-guide.md) · [Lab 16: Schur MNA Trick →](tube-schur-mna-junior-guide.md)
 
 **Almost every beginner in digital audio asks this question at least once:**
 *"Human ears can only hear up to `20 kHz`, and a `48 kHz` soundcard already
@@ -71,11 +71,12 @@ space** before downsampling back to your `48 kHz` headphones:
    Nothing is left above `24 kHz` to fold back — leaving **pure, silky-smooth
    analog tube harmonics**!
 
-| Live `.TRAN` Rate Mode in `TubeAudioStudio` | Internal SPICE Step `dt` | Nyquist Wall | Audible Alias Fizz (`3.5 kHz` bend) | 3-Tube Crunch CPU |
+| Live `.TRAN` Rate Mode in `TubeAudioStudio` | Internal SPICE Step `dt` | Nyquist Wall | Audible Alias Fizz (`3.5 kHz` bend) | 3-Tube Crunch CPU (`DK-MNA`) |
 | --- | --- | --- | --- | --- |
-| **`1× Native` (`48 kHz`)** | `20.83 µs` | `24 kHz` | `~ −27 dBc` *(audible on high bends)* | `11.2%` |
+| **`¼× Eco` / `½× Safe` (`12 / 24 kHz`)** | `83.3 / 41.7 µs` | `6 / 12 kHz` | Economy / pure `SpiceSharp` 5-tube fallback | `~3% / ~6%` |
+| **`1× Native` (`48 kHz`)** | `20.83 µs` | `24 kHz` | `~ −27 dBc` *(audible on high bends)* | `~10–11%` |
 | **`Auto / 2× Hi-Res` (`96 kHz`)** | `10.42 µs` | `48 kHz` | `~ −51 dBc` *(clean studio default!)* | `~19%` |
-| **`4× Ultra` (`192 kHz`)** | `5.21 µs` | `96 kHz` | **`< −74 dBc` *(virtually alias-free!)* ** | `35.8%` |
+| **`4× Ultra` (`192 kHz`)** | `5.21 µs` | `96 kHz` | **`< −74 dBc` *(virtually alias-free!)* ** | `~36–37%` |
 
 ---
 

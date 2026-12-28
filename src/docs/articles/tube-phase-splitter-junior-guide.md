@@ -1,6 +1,6 @@
 # Lab 7 Guide: Phase Splitters (Inverters) — Cathodyne vs. Long-Tailed Pair
 
-[Open Interactive Lab 7](../interactive/tube-phase-splitter-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 6 Guide](tube-nfb-damping-junior-guide.md) · [Lab 8 Guide →](tube-power-supply-sag-junior-guide.md)
+[Open Interactive Lab 7](../interactive/tube-phase-splitter-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 6 Guide](tube-nfb-damping-junior-guide.md) · [Lab 8 Guide →](tube-power-supply-sag-junior-guide.md)
 
 **In [Lab 2](tube-push-pull-junior-guide.md), you saw that a Push-Pull output
 stage needs TWO opposite mirror-image inputs: when Tube A's grid swings UP

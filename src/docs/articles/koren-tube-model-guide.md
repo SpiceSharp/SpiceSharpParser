@@ -1,6 +1,6 @@
 # A Beginner's Visual Guide to the Koren Vacuum-Tube Model
 
-[Interactive Junior Playground](../interactive/koren-junior-playground.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [11 Junior Circuit Labs](tube-circuits-junior-labs.md) · [12-Tube Explorer](../interactive/vacuum-tubes-explorer.html)
+[Interactive Junior Playground](../interactive/koren-junior-playground.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [18 Junior Circuit Labs](tube-circuits-junior-labs.md) · [12-Tube Explorer](../interactive/vacuum-tubes-explorer.html)
 
 **Never touched a vacuum tube or SPICE before? You are in the right place.**
 You do not need an electrical engineering degree or calculus to understand how

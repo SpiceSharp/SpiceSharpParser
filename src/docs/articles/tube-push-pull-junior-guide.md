@@ -1,6 +1,6 @@
 # Lab 2 Guide: How Push-Pull Amps & Class A / AB / B Work
 
-[Open Interactive Lab 2](../interactive/tube-push-pull-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 1 Guide](tube-self-bias-junior-guide.md) · [Lab 3 Guide: Output Transformer →](tube-transformer-junior-guide.md)
+[Open Interactive Lab 2](../interactive/tube-push-pull-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 1 Guide](tube-self-bias-junior-guide.md) · [Lab 3 Guide: Output Transformer →](tube-transformer-junior-guide.md)
 
 **A single power tube (`EL84` or `EL34`) in Class A usually produces `4–10 W`
 of audio power. Yet pair just TWO of those same `EL34` tubes in a push-pull

@@ -1,6 +1,6 @@
 # Lab 10 Guide: Safe Operating Area (SOA) & Plate Dissipation ("How NOT to Melt a Tube!")
 
-[Open Interactive Lab 10](../interactive/tube-soa-dissipation-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 9 Guide](tube-volume-bright-cap-junior-guide.md) · [Lab 11 Guide →](tube-riaa-phono-junior-guide.md)
+[Open Interactive Lab 10](../interactive/tube-soa-dissipation-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 9 Guide](tube-volume-bright-cap-junior-guide.md) · [Lab 11 Guide →](tube-riaa-phono-junior-guide.md)
 
 **Here is the #1 trap every beginner hits when moving from SPICE to a real
 soldering iron: SPICE has NO smoke detector!**

@@ -44,15 +44,18 @@ dotnet run --project samples/tube-audio-studio -- --smoke-test
   18. **`EL34` Balanced Push-Pull HiFi** (matched pair cancelling `H2` / `H4`)
   19. **`KT88` 43% Ultra-Linear HiFi Power Amp** (octal `6SN7GT` driver + matched `KT88` pair with true 43% screen-tap feedback)
   20. **Dual-`ECC83` Passive RIAA Vinyl Phono** (`3180 / 318 / 75 µs` EQ)
-- **31 Curated Presets + `🎲 Surprise` + Instant `A ↔ B` Rig Compare:** Browse
+- **31 Curated Presets + Persistent `[User]` Presets + `🎲 Surprise` + Instant `A ↔ B` Rig Compare:** Browse
   31 signature presets across Clean, Crunch, High-Gain Metal, Fuzz & Lo-Fi,
-  Bass, Studio Mastering, and Audiophile HiFi; step with `◀` / `▶`, roll a random
-  rig with `🎲 Surprise`, or store any two rigs into **Snapshot A / B** and
-  toggle instantaneously (including mid-stream in Live WASAPI!).
+  Bass, Studio Mastering, and Audiophile HiFi; save or delete your own
+  persistent `[User]` presets (`%LocalAppData%\SpiceSharpParser\TubeAudioStudio\user-presets.json`);
+  step with `◀` / `▶`, roll a random rig with `🎲 Surprise`, lock the input track
+  when browsing rigs (`🔒 Lock`), or store any two rigs into **Snapshot A / B**
+  and toggle instantaneously (including mid-stream in Live WASAPI!).
 - **Real SPICE Tone & Power Controls:**
   - **⚡ Variac (`50% – 115%` B+):** Scales every high-voltage B+ / screen rail in
-    SPICE — dial down to `~72%` for spongy *Brown Sound* compression and watch
-    the live `.OP` plate voltage and SOA heat drop!
+    SPICE — dial down to `~72%` for spongy *Brown Sound* compression, watch the
+    live `.OP` plate voltage and SOA heat drop, and sweep B+ rails continuously
+    in real time inside the DK-MNA live engines without recompiling!
   - **✨ Presence / Brilliance (`0% – 100%`):** Passive real-SPICE `2.3 kHz`
     `±6 dB` shelf (dead flat at `50%`, `0 ms` live MNA updates).
   - **🔊 6 Real SPICE Speaker Cabinet Voicings:** `Bypass (Direct Flat)`,
@@ -61,8 +64,9 @@ dotnet run --project samples/tube-audio-studio -- --smoke-test
     and `4×10" Deep Bass Rig (2.2 kHz)`.
   - **✨ Bright Cap Switch & `CK` Cathode Bypass Switch:** `0 ms` live MNA toggle
     switches (`RSW_BRT` / `RSW_CK`).
-  - **🌊 Studio Room / Spring Reverb (`0% – 60%`):** Zero-allocation stereo
-    room / vintage amp spring reverb tail (completely bypassed at `0%`).
+  - **🌊 True-Stereo Studio Room / Spring Reverb (`0% – 60%`):** Zero-allocation,
+    sample-rate-invariant decorrelated stereo room / vintage amp spring reverb
+    tail (completely bypassed at `0%`).
 - **10 Built-In Musical Audition Tracks + Full 5-Minute `.mp3` / `.wav` Re-Amping:**
   Audition Rock Chords, Blues Groove, **Drop-D Metal Palm-Mute Chug**, **Funk
   Slap Bass (`41 Hz`)**, **Jazz Chord Melody**, Acoustic Arpeggio, **Studio Drum
@@ -74,8 +78,11 @@ dotnet run --project samples/tube-audio-studio -- --smoke-test
     circuit in SpiceSharpParser (`.OP` bias/SOA, `.AC` complex response, `.DC`
     Koren transfer curve, `.FOUR` harmonics) and processes a **full 5-minute
     `44.1 kHz` song in seconds**!
-  - **Full SPICE `.TRAN` Mode (Multi-Core Chunked):** Runs pure cycle-by-cycle
-    SpiceSharpParser transient simulation across CPU cores.
+  - **Full SPICE `.TRAN` Mode (Continuous `2×` DK-MNA + Multi-Core Fallback):**
+    Runs cycle-by-cycle Schur-complement `FixedTrapezoidal` `.TRAN` at `2×`
+    half-band oversampling with zero chunk-boundary pops (`10–25×` faster than
+    generic sparse `.TRAN`, with automatic fallback to multi-core crossfaded
+    `SpiceSharp` `.TRAN`).
 - **Full Music Player Deck & Live A/B Switching:** Play/Pause, Stop, continuous
   **Loop** mode, scrubbable song timeline (`0:03` up to `5:00`), click-to-seek
   on the full-song envelope, volume control, live playhead tracking, on-demand
@@ -91,10 +98,11 @@ dotnet run --project samples/tube-audio-studio -- --smoke-test
   bulb glow, rising electron streams, signal pulses, and Input/Output VU meters
   in sync with playback!
 - **Live Engineering Telemetry & Plots:** Scrubbable `25 ms` oscilloscope zoom,
-  `.AC` frequency response (`20 Hz – 25 kHz`), `.FOUR` harmonic bar chart
+  `.AC` frequency response (`20 Hz – 25 kHz`) with **hover readout cursor**,
+  exact SPICE `.DC` **Koren Transfer Curve** plot, `.FOUR` harmonic bar chart
   (`H2 – H7`), full attack-to-sustain envelope view, live **SOA Plate Heat**
-  smoke-detector badge, and a copy/save view of the exact generated `.cir`
-  SPICE netlist.
+  smoke-detector badge, and an instant live copy/save view of the exact
+  generated `.cir` SPICE netlist.
 
 ## Live WASAPI Real-Time Engine (`🎛 Live (WASAPI)` tab)
 
@@ -162,6 +170,15 @@ Audio COM interop).
 - **`.TRAN` Solver Rate Modes:** **⚡ Auto**, **`¼× Eco` (`12 kHz` Catmull-Rom
   upsampled)**, **`½× Safe` (`24 kHz`)**, **`1× Native` (`48 kHz`)**, **`2×
   Hi-Res` (`96 kHz`)**, and **`4× Ultra` (`192 kHz`)**.
+- **Live Stage Utilities (`🎛 Live (WASAPI)` tab):**
+  - **Pre-Amp Input Noise Gate:** Allocation-free hysteresis gate (`4 dB`
+    hysteresis, smooth `1.5 ms` attack / `45–65 ms` release) to tame single-coil
+    hum before high-gain tube stages.
+  - **Chromatic YIN Pitch Tuner (`LiveTuner`):** Real-time guitar/bass pitch
+    detector (`38 Hz – 1320 Hz`, sub-cent parabolic accuracy) running off the
+    audio thread on the scope buffer.
+  - **Live Stereo WAV Recording (`⏺ Rec`):** Capture a real-time stereo `.wav`
+    with **Left = Dry DI** and **Right = Live Tube Amp** for instant re-amping.
 - **Telemetry:** sample rate & engine period, estimated input→output latency,
   audio-thread DSP load (avg + peak), xruns, adaptive LTE step ratio & rejection
   counter, live SPICE bias/SOA & direct MNA pot-update counter, IN/OUT dBFS
@@ -187,6 +204,7 @@ Audio COM interop).
 ## Related Documentation
 
 - [Hear Your Tubes! Stereo `.WAVE` Audio Lab](../../src/docs/articles/tube-audio-wave-lab.md)
-- [Eleven Hands-On Junior Vacuum-Tube Circuit Labs](../../src/docs/articles/tube-circuits-junior-labs.md)
+- [Eighteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs](../../src/docs/articles/tube-circuits-junior-labs.md)
+- [17 Under-the-Hood `SpiceSharp` Solver Labs](../../src/docs/articles/spicesharp-under-the-hood-junior-labs.md)
 - [Dual-ECC83 Passive RIAA Phono Cookbook](../../circuits/cookbook/custom-components/tube-riaa-phono-preamp/README.md)
 - [Classic ECC83 Guitar Overdrive Cookbook](../../circuits/cookbook/custom-components/tube-guitar-overdrive-preamp/README.md)

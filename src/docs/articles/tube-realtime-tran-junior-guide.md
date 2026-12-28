@@ -1,6 +1,6 @@
 # Lab 12 Guide: How Real-Time SPICE `.TRAN` Works (`METHOD=FIXEDTRAP` & Breakpoint-Free `Wave`)
 
-[Open Interactive Lab 12](../interactive/tube-realtime-tran-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 11: RIAA Phono](tube-riaa-phono-junior-guide.md) · [Lab 13: Newton & Native Koren →](tube-newton-koren-junior-guide.md)
+[Open Interactive Lab 12](../interactive/tube-realtime-tran-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 11: RIAA Phono](tube-riaa-phono-junior-guide.md) · [Lab 13: Newton & Native Koren →](tube-newton-koren-junior-guide.md)
 
 **If you play live electric guitar through a `48 kHz` audio interface, your
 computer has only `20.8 microseconds` (`1 ÷ 48,000 s`) to solve the entire
@@ -89,7 +89,7 @@ array indexing (`index = (int)(time * sampleRate)`)** and **zero breakpoints**:
 | --- | --- | --- | --- |
 | **`METHOD=FIXEDTRAP`** | `2C / dt` *(constant!)* | **Exact 2nd-order** (zero artificial damping) | **Real-time 48–192 kHz audio** & uniform `.WAVE` rendering |
 | **`METHOD=TRAP`** *(default)* | `2C / dt(t)` *(varies)* | **Exact 2nd-order** with automatic step shrinking | General analog circuits & mixed sharp pulses |
-| **`METHOD=GEAR`** | 2nd-order BDF | Slight high-frequency numerical damping | Stiff switching supplies & digital clock edges |
+| **`METHOD=GEAR`** | 2nd-order BDF | L-stable Nyquist damping (tames stiff switch/choke ringing without Euler's treble loss — see [Solver Lab 14](solver-lab-14-bdf2-l-stability-junior-guide.md)) | Stiff switching supplies, chokes & live `DK-MNA Gear / BDF2` |
 | **`METHOD=EULER`** | `C / dt` *(1st-order)* | **Heavy treble roll-off / Q loss** | Fast rough sanity checks only (avoid for HiFi audio!) |
 
 ---

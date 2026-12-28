@@ -44,6 +44,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             "tube-schur-mna-junior-guide.md",
             "tube-ultralinear-srpp-junior-guide.md",
             "tube-cold-clipper-pre-eq-junior-guide.md",
+            "tube-output-power-transformer-junior-guide.md",
         };
 
         private readonly ITestOutputHelper output;
@@ -323,17 +324,69 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.InRange(vpCold, 286.0, 297.0);
                 Assert.True(vkCold > vkHot + 1.2, $"Expected 39k cold-clipper cathode ({vkCold:F2} V) well above 1.5k ({vkHot:F2} V).");
             }
+
+            // Lab 19 Quickstart: Interleaved OPT (15 mH leakage) keeps 20 kHz flat vs un-interleaved (300 mH leakage)
+            {
+                double Measure20kDropDb(double lLeak)
+                {
+                    var ckt = new Circuit(
+                        new VoltageSource("VIN", "in", "0", 0.0).SetParameter("acmag", 1.0),
+                        new Resistor("RS", "in", "p_dcr", 2_500.0),
+                        new Resistor("RPRI", "p_dcr", "p_leak", 120.0),
+                        new Inductor("LLEAK", "p_leak", "pri", lLeak),
+                        new Capacitor("CW", "pri", "0", 250e-12),
+                        new Inductor("LPRI", "pri", "0", 20.0),
+                        new Inductor("LSEC", "sec", "0", 20.0 / 650.0),
+                        new MutualInductance("K1", "LPRI", "LSEC", 0.9999),
+                        new Resistor("RSEC", "sec", "spk", 0.25),
+                        new Resistor("RSPK", "spk", "0", 8.0));
+
+                    var ac = new AC("ac", new DecadeSweep(10.0, 200_000.0, 20));
+                    var vSpk = new ComplexVoltageExport(ac, "spk");
+                    double mag1k = 0, mag20k = 0;
+                    foreach (int code in ac.Run(ckt))
+                    {
+                        if (Math.Abs(ac.Frequency - 1000.0) < 60.0)
+                        {
+                            mag1k = vSpk.Value.Magnitude;
+                        }
+
+                        if (Math.Abs(ac.Frequency - 20_000.0) < 1200.0)
+                        {
+                            mag20k = vSpk.Value.Magnitude;
+                        }
+                    }
+
+                    return 20.0 * Math.Log10(mag20k / mag1k);
+                }
+
+                double dropUninterleaved = Measure20kDropDb(0.300);
+                double dropInterleaved = Measure20kDropDb(0.015);
+                Assert.True(dropUninterleaved < -12.0, $"Expected severe 20 kHz roll-off with 300 mH leakage, got {dropUninterleaved:F2} dB.");
+                Assert.True(dropInterleaved > -1.0, $"Expected flat 20 kHz with 15 mH interleaved leakage, got {dropInterleaved:F2} dB.");
+            }
         }
 
         [Fact]
-        public void AllEighteenJuniorLabs_HaveMatchingGuidesInteractiveHtmlAndSvgFigures()
+        public void AllNineteenJuniorLabs_HaveMatchingGuidesInteractiveHtmlAndSvgFigures()
         {
             string articlesDir = FindRepoDirectory("src", "docs", "articles");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
 
-            (string guide, string html, string svg)[] newLabs =
+            (string guide, string html, string svg)[] allLabs =
             {
+                ("tube-self-bias-junior-guide.md", "tube-self-bias-lab.html", "tube-lab-self-bias-plot.svg"),
+                ("tube-push-pull-junior-guide.md", "tube-push-pull-lab.html", "tube-lab-push-pull-plot.svg"),
+                ("tube-transformer-junior-guide.md", "tube-transformer-lab.html", "tube-lab-transformer-plot.svg"),
+                ("tube-guitar-overdrive-junior-guide.md", "tube-guitar-overdrive-lab.html", "tube-lab-overdrive-tone-plot.svg"),
+                ("tube-coupling-bandwidth-junior-guide.md", "tube-coupling-bandwidth-lab.html", "tube-lab-coupling-bandwidth-plot.svg"),
+                ("tube-nfb-damping-junior-guide.md", "tube-nfb-damping-lab.html", "tube-lab-nfb-damping-plot.svg"),
+                ("tube-phase-splitter-junior-guide.md", "tube-phase-splitter-lab.html", "tube-lab-phase-splitter-plot.svg"),
+                ("tube-power-supply-sag-junior-guide.md", "tube-power-supply-sag-lab.html", "tube-lab-power-supply-plot.svg"),
+                ("tube-volume-bright-cap-junior-guide.md", "tube-volume-bright-cap-lab.html", "tube-lab-volume-bright-plot.svg"),
+                ("tube-soa-dissipation-junior-guide.md", "tube-soa-dissipation-lab.html", "tube-lab-soa-dissipation-plot.svg"),
+                ("tube-riaa-phono-junior-guide.md", "tube-riaa-phono-lab.html", "tube-lab-riaa-phono-plot.svg"),
                 ("tube-realtime-tran-junior-guide.md", "tube-realtime-tran-lab.html", "tube-lab-realtime-tran-plot.svg"),
                 ("tube-newton-koren-junior-guide.md", "tube-newton-koren-lab.html", "tube-lab-newton-koren-plot.svg"),
                 ("tube-blocking-distortion-junior-guide.md", "tube-blocking-distortion-lab.html", "tube-lab-blocking-distortion-plot.svg"),
@@ -341,11 +394,12 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 ("tube-schur-mna-junior-guide.md", "tube-schur-mna-lab.html", "tube-lab-schur-mna-plot.svg"),
                 ("tube-ultralinear-srpp-junior-guide.md", "tube-ultralinear-srpp-lab.html", "tube-lab-ultralinear-srpp-plot.svg"),
                 ("tube-cold-clipper-pre-eq-junior-guide.md", "tube-cold-clipper-pre-eq-lab.html", "tube-lab-cold-clipper-pre-eq-plot.svg"),
+                ("tube-output-power-transformer-junior-guide.md", "tube-output-power-transformer-lab.html", "tube-lab-output-power-transformer-plot.svg"),
             };
 
             string hubContent = File.ReadAllText(Path.Combine(articlesDir, "tube-circuits-junior-labs.md"));
 
-            foreach (var (guide, html, svg) in newLabs)
+            foreach (var (guide, html, svg) in allLabs)
             {
                 string guidePath = Path.Combine(articlesDir, guide);
                 string htmlPath = Path.Combine(interactiveDir, html);
@@ -358,11 +412,49 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.True(new FileInfo(svgPath).Length > 5000, $"SVG plot unexpectedly small: {svg}");
 
                 string guideText = File.ReadAllText(guidePath);
+                string htmlText = File.ReadAllText(htmlPath);
                 Assert.Contains(html, guideText);
                 Assert.Contains(svg, guideText);
+                Assert.Contains(guide, htmlText);
                 Assert.Contains(guide, hubContent);
                 Assert.Contains(html, hubContent);
                 Assert.Contains(svg, hubContent);
+            }
+        }
+
+        [Fact]
+        public void TubeDocumentation_HasNoBrokenLinksOrStaleStudioPaths()
+        {
+            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            var linkRegex = new Regex(@"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)", RegexOptions.Compiled);
+
+            foreach (string fileName in TubeArticleFiles)
+            {
+                string filePath = Path.Combine(articlesDir, fileName);
+                Assert.True(File.Exists(filePath), $"Missing tube doc article: {filePath}");
+
+                string markdown = File.ReadAllText(filePath);
+                Assert.DoesNotContain("tools/tube-audio-studio", markdown, StringComparison.OrdinalIgnoreCase);
+
+                foreach (Match match in linkRegex.Matches(markdown))
+                {
+                    string target = match.Groups[1].Value.Trim();
+                    if (target.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                        target.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                        target.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    Assert.False(
+                        target.StartsWith("file:///", StringComparison.OrdinalIgnoreCase),
+                        $"{fileName} contains non-portable file:/// link: {target}");
+
+                    string resolved = Path.GetFullPath(Path.Combine(articlesDir, target));
+                    Assert.True(
+                        File.Exists(resolved) || Directory.Exists(resolved),
+                        $"{fileName} contains broken relative link '{target}' (resolved: {resolved}).");
+                }
             }
         }
 

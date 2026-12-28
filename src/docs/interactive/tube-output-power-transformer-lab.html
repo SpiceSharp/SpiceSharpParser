@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 19: Output &amp; Power Transformers for Tube Amps — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.46rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.81rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.danger.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.81rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .meter-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.73rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.75rem; overflow-x: auto; line-height: 1.44; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lab 19: Output &amp; Power Transformers for Tube Amps (Real Iron, Bandwidth &amp; <code>VA</code> Sizing)</h1>
+      <p>Inspect real <code>OPT</code> primary inductance, leakage, air-gap saturation &amp; multi-tap speakers — then size a complete <code>PT</code> with <code>HV B+</code>, <code>6.3 V</code> heaters &amp; <code>50/60 Hz</code> core flux!</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="tube-cold-clipper-pre-eq-lab.html">← Lab 18: Cold-Clippers</a>
+      <a class="pill pill-teal" href="../articles/tube-output-power-transformer-junior-guide.md">Read Lab 19 Guide</a>
+      <a class="pill pill-orange" href="../articles/tube-circuits-junior-labs.md">All 19 Junior Labs Hub →</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="opt_hifi">1. HiFi Interleaved OPT (14 Hz – 75 kHz)</button>
+      <button class="btn" data-story="opt_guitar">2. Vintage Guitar OPT (5 H Punch &amp; Roll-Off)</button>
+      <button class="btn warn-btn" data-story="opt_nogap">3. SE Core Without Air Gap (DC Saturation!)</button>
+      <button class="btn" data-story="pt_el34">4. 30 W EL34 Power Transformer (195 VA Budget)</button>
+      <button class="btn warn-btn" data-story="pt_50hz">5. 60 Hz PT on 50 Hz Mains (+20% Flux Warning!)</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — HiFi Interleaved Output Transformer (<code>45 H</code>, <code>k = 0.9997</code>):</strong> Interleaving primary and secondary layers slashes leakage inductance down to <code>27 mH</code>, keeping response flat past <code>60 kHz</code> while <code>45 H</code> extends bass cleanly below <code>20 Hz</code>!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" id="tabOpt">Output Transformer (OPT) Workbench</button>
+      <button class="tab" id="tabPt">Power Transformer (PT) Sizer &amp; Flux Lab</button>
+    </div>
+    <div id="optTopBar" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Speaker Tap:</strong>
+      <button class="chip" data-tap="4">4 Ω</button>
+      <button class="chip active" data-tap="8">8 Ω</button>
+      <button class="chip" data-tap="16">16 Ω</button>
+    </div>
+    <div id="ptTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <strong style="font-size:0.80rem; color:var(--muted);">Amp Preset:</strong>
+      <button class="chip" data-amp="champ">5 W Champ SE</button>
+      <button class="chip" data-amp="el84">18 W EL84 PP</button>
+      <button class="chip active" data-amp="el34">30 W EL34 PP</button>
+      <button class="chip" data-amp="kt88">60 W KT88 UL</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Live E-I Iron Core, Air Gap &amp; B-H Magnetization Curve</h2>
+      <p class="card-sub" id="leftSub">Top: Core geometry &amp; speaker taps · Bottom: Live B-H flux trajectory (watch DC offset &amp; saturation!)</p>
+      <canvas id="cvLeft" width="410" height="315"></canvas>
+
+      <div class="meters">
+        <div class="meter teal" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Bass −3 dB Cutoff</div>
+          <div class="meter-val" id="m1Val">16.2 Hz</div>
+          <div class="meter-sub" id="m1Sub">R_eq / (2π · L_pri)</div>
+        </div>
+        <div class="meter" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Treble −3 dB Cutoff</div>
+          <div class="meter-val" id="m2Val">64.8 kHz</div>
+          <div class="meter-sub" id="m2Sub">L_leak = 27 mH · C_w = 220 pF</div>
+        </div>
+        <div class="meter" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Copper Efficiency η</div>
+          <div class="meter-val" id="m3Val">95.2%</div>
+          <div class="meter-sub" id="m3Sub">DCR insertion loss: −0.21 dB</div>
+        </div>
+        <div class="meter orange" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Core Flux Status</div>
+          <div class="meter-val" id="m4Val">0.82 T (Linear)</div>
+          <div class="meter-sub" id="m4Sub">Push-Pull CT cancels DC flux!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="mainTitle">Steinmetz Output Transformer Frequency Response (10 Hz – 200 kHz)</h2>
+        <p class="card-sub" id="mainSub">Teal = your live OPT · Dashed slate = ideal lossless K=1.0 · Orange dots = exact −3 dB bass &amp; treble cutoffs</p>
+        <canvas id="cvMain" width="760" height="268"></canvas>
+      </div>
+
+      <!-- OPT CONTROLS -->
+      <div class="card" id="ctrlOpt">
+        <h2>Output Transformer (OPT) Iron &amp; Winding Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Primary Inductance L_pri</span><span id="vLpri">45 H</span></div>
+            <input type="range" id="sLpri" min="5" max="60" step="1" value="45">
+            <div class="ctrl-hint">5–12 H = tight guitar · 30–60 H = deep 20 Hz HiFi iron</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Interleaving Coupling k</span><span id="vK">0.9997</span></div>
+            <input type="range" id="sK" min="0.9880" max="0.9998" step="0.0001" value="0.9997">
+            <div class="ctrl-hint">0.990 = un-interleaved (chokes treble!) · 0.9997 = HiFi interleaved</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Winding Capacitance C_w</span><span id="vCw">220 pF</span></div>
+            <input type="range" id="sCw" min="100" max="900" step="10" value="220">
+            <div class="ctrl-hint">Inter-layer capacitance resonates with L_leak at ultrasonic frequencies</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Tube Plate Resistance r_p</span><span id="vRp">2.5 kΩ (UL)</span></div>
+            <input type="range" id="sRp" min="0.7" max="40" step="0.3" value="2.5">
+            <div class="ctrl-hint">0.7 kΩ = 300B triode · 2.5 kΩ = EL34 UL · 38 kΩ = EL84 pentode</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <strong style="font-size:0.80rem;">Core Topology &amp; DC Bias:</strong>
+          <button class="chip active" data-core="pp">Push-Pull CT (DC Cancels)</button>
+          <button class="chip" data-core="se_gap">Single-Ended (Air-Gapped)</button>
+          <button class="chip danger" data-core="se_nogap">Single-Ended (NO Air Gap!)</button>
+        </div>
+      </div>
+
+      <!-- PT CONTROLS -->
+      <div class="card hidden" id="ctrlPt">
+        <h2>Power Transformer (PT) Windings, Rectifier &amp; Mains Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>HV Secondary (Vrms per half / total)</span><span id="vHv">280 Vrms</span></div>
+            <input type="range" id="sHv" min="200" max="400" step="5" value="280">
+            <div class="ctrl-hint">280–0–280 V CT or 280 V bridge → ~345–365 V loaded B+</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>DC B+ Load Current (I_DC)</span><span id="vIdc">210 mA</span></div>
+            <input type="range" id="sIdc" min="40" max="360" step="10" value="210">
+            <div class="ctrl-hint">Sum of all power-tube + screen + preamp plate currents</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>6.3 V Heater Bus Current</span><span id="vHtr">3.6 A</span></div>
+            <input type="range" id="sHtr" min="0.6" max="7.0" step="0.1" value="3.6">
+            <div class="ctrl-hint">ECC83 = 0.3 A · EL84 = 0.76 A · EL34 = 1.5 A · KT88 = 1.6 A</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>HV Winding + Rectifier Series R</span><span id="vRser">95 Ω</span></div>
+            <input type="range" id="sRser" min="35" max="260" step="5" value="95">
+            <div class="ctrl-hint">Lower R = sharper peak spikes! Higher R (5U4GB) = softer sag</div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <strong style="font-size:0.79rem;">Rectifier:</strong>
+          <button class="chip active" data-rect="ct_cap">Full-Wave CT (Cap)</button>
+          <button class="chip" data-rect="bridge_cap">Bridge (Cap)</button>
+          <button class="chip" data-rect="choke">Choke-Input (L first)</button>
+          <strong style="font-size:0.79rem; margin-left:8px;">Mains:</strong>
+          <button class="chip active" data-hz="60">60 Hz (US)</button>
+          <button class="chip" data-hz="50">50 Hz (EU)</button>
+          <strong style="font-size:0.79rem; margin-left:8px;">Core Spec:</strong>
+          <button class="chip active" data-spec="5060">50/60 Hz</button>
+          <button class="chip danger" data-spec="60only">60 Hz-Only!</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="spiceTitle">Live SpiceSharpParser Netlist (Steinmetz Real Output Transformer)</h2>
+        <pre id="codeSpice"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const st = {
+    mode: 'opt', // 'opt' | 'pt'
+    phase: 0,
+    // OPT state
+    lPri: 20,
+    k: 0.9997,
+    cW: 220, // pF
+    rP: 2.5, // kOhm
+    rPriDcr: 120,
+    rSecDcr: 0.25,
+    zPri: 5200,
+    tap: 8,
+    core: 'pp', // 'pp' | 'se_gap' | 'se_nogap'
+    // PT state
+    amp: 'el34',
+    vHv: 280,
+    iDc: 210, // mA
+    iHtr: 3.6, // A
+    i5v: 1.9, // A (tube rectifier filament, 0 for bridge)
+    rSer: 95, // Ohm
+    rect: 'ct_cap', // 'ct_cap' | 'bridge_cap' | 'choke'
+    mainsHz: 60,
+    coreSpec: '5060', // '5060' | '60only'
+  };
+
+  function setupCanvas(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = cv.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width));
+    const h = Math.round((cv.getAttribute('height') / cv.getAttribute('width')) * w);
+    if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+      cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+      cv._w = w; cv._h = h; cv._dpr = dpr;
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  // Complex helpers for exact Steinmetz OPT transfer function
+  const cAdd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const cMul = (a, b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+  const cDiv = (a, b) => {
+    const d = b[0]*b[0] + b[1]*b[1];
+    return [(a[0]*b[0] + a[1]*b[1]) / d, (a[1]*b[0] - a[0]*b[1]) / d];
+  };
+  const cInv = a => cDiv([1, 0], a);
+  const cAbs = a => Math.hypot(a[0], a[1]);
+
+  function effectiveOptLpri() {
+    // Ungapped SE core with 70 mA DC saturates silicon steel -> effective incremental inductance collapses ~6x!
+    if (st.core === 'se_nogap') return Math.max(1.8, st.lPri * 0.16);
+    if (st.core === 'se_gap') return st.lPri * 0.85;
+    return st.lPri;
+  }
+
+  function optMag(freq) {
+    const lEff = effectiveOptLpri();
+    const lLeak = Math.max(1e-6, (1 - st.k * st.k) * st.lPri);
+    const w = 2 * Math.PI * freq;
+    const rpOhms = st.rP * 1000;
+    const nSq = st.zPri / st.tap;
+    const rSecRef = st.rSecDcr * nSq;
+    const zLoad = [st.zPri + rSecRef, 0];
+    const yB = cAdd(cInv(zLoad), [0, w * st.cW * 1e-12]);
+    const zB = cInv(yB);
+    const zBranch = cAdd([0, w * lLeak], zB);
+    const yA = cAdd(cInv([0, w * lEff]), cInv(zBranch));
+    const zA = cInv(yA);
+    const vA = cDiv(zA, cAdd([rpOhms + st.rPriDcr, 0], zA));
+    const vB = cMul(vA, cDiv(zB, zBranch));
+    const vOut = cMul(vB, [st.zPri / (st.zPri + rSecRef), 0]);
+    return cAbs(vOut);
+  }
+
+  function computeOptMetrics() {
+    const lEff = effectiveOptLpri();
+    const lLeak = Math.max(1e-6, (1 - st.k * st.k) * st.lPri);
+    const ref = optMag(1000);
+    // Find exact -3 dB fLow and fHigh by scanning log grid
+    let fLow = 10, fHigh = 200000;
+    for (let i = 0; i <= 200; i++) {
+      const f = 10 * Math.pow(100, i / 200); // 10..1000
+      const db = 20 * Math.log10(Math.max(1e-6, optMag(f) / ref));
+      if (db >= -3.0) { fLow = f; break; }
+    }
+    for (let i = 0; i <= 220; i++) {
+      const f = 1000 * Math.pow(200, i / 220); // 1k..200k
+      const db = 20 * Math.log10(Math.max(1e-6, optMag(f) / ref));
+      if (db <= -3.0) { fHigh = f; break; }
+    }
+    const nSq = st.zPri / st.tap;
+    const rSecRef = st.rSecDcr * nSq;
+    const eff = st.zPri / (st.zPri + st.rPriDcr + rSecRef);
+    const lossDb = 20 * Math.log10(eff);
+    const bDc = st.core === 'pp' ? 0.0 : (st.core === 'se_gap' ? 0.62 : 1.52);
+    const bAc = 0.42 * Math.sqrt(20 / Math.max(5, st.lPri));
+    const bPeak = Math.min(1.88, bDc + bAc);
+    return { lEff, lLeak, ref, fLow, fHigh, eff, lossDb, bDc, bAc, bPeak };
+  }
+
+  function computePtMetrics() {
+    const f = st.mainsHz;
+    const period = 1 / f;
+    const N = 240;
+    const dt = period / N;
+    const vPk = st.vHv * Math.SQRT2;
+    const iLoad = st.iDc * 1e-3;
+    const cRes = 47e-6;
+    let vCap = st.rect === 'choke' ? st.vHv * 0.88 : vPk * 0.88;
+    const vDropDiode = st.rect === 'bridge_cap' ? 1.6 : 1.4;
+
+    if (st.rect !== 'choke') {
+      for (let cyc = 0; cyc < 14; cyc++) {
+        for (let k = 0; k < N; k++) {
+          const vAbs = Math.abs(vPk * Math.sin(2 * Math.PI * f * k * dt));
+          const iCh = Math.max(0, (vAbs - vDropDiode - vCap) / st.rSer);
+          vCap += (iCh - iLoad) * dt / cRes;
+        }
+      }
+    }
+
+    const wave = [];
+    const chokeWave = [];
+    let iSq = 0, vSum = 0, vMin = 1e9, vMax = -1e9, iPeak = 0;
+    for (let k = 0; k <= N; k++) {
+      const t = k * dt;
+      const s = Math.sin(2 * Math.PI * f * t);
+      let iInst = 0;
+      if (st.rect === 'choke') {
+        iInst = iLoad * Math.tanh(12 * s);
+        const vInst = st.vHv * 0.90 - iLoad * st.rSer * 0.45 + 1.8 * Math.cos(4 * Math.PI * f * t);
+        if (k < N) { vSum += vInst; vMin = Math.min(vMin, vInst); vMax = Math.max(vMax, vInst); }
+      } else {
+        const vAbs = Math.abs(vPk * s);
+        const iCh = Math.max(0, (vAbs - vDropDiode - vCap) / st.rSer);
+        if (k < N) {
+          vCap += (iCh - iLoad) * dt / cRes;
+          vSum += vCap; vMin = Math.min(vMin, vCap); vMax = Math.max(vMax, vCap);
+        }
+        iInst = (s >= 0 ? 1 : -1) * iCh;
+      }
+      if (k < N) { iSq += iInst * iInst; iPeak = Math.max(iPeak, Math.abs(iInst)); }
+      wave.push({ tMs: t * 1000, ma: iInst * 1000 });
+      chokeWave.push({ tMs: t * 1000, ma: iLoad * 1000 * Math.tanh(12 * s) });
+    }
+
+    const vDc = vSum / N;
+    const ripple = Math.max(0.2, vMax - vMin);
+    const iRmsA = Math.sqrt(iSq / N);
+    const rmsRatio = iRmsA / Math.max(1e-4, iLoad);
+
+    // VA calculation
+    const pDc = vDc * iLoad;
+    const vaHv = st.rect === 'ct_cap'
+      ? (st.vHv * iRmsA * 1.414) // both halves share window area
+      : (st.vHv * iRmsA);
+    const vaHtr = 6.3 * st.iHtr;
+    const i5vEff = st.rect === 'ct_cap' ? st.i5v : 0;
+    const va5v = 5.0 * i5vEff;
+    const vaRaw = vaHv + vaHtr + va5v;
+    const vaRec = Math.ceil((vaRaw * 1.22) / 5) * 5;
+
+    // Core flux B_max: base design is 1.35 T at rated frequency (50 Hz for universal, 60 Hz for 60only)
+    const ratedHz = st.coreSpec === '60only' ? 60 : 50;
+    const bBase = st.coreSpec === '60only' ? 1.35 : 1.32;
+    const bMax = bBase * (ratedHz / f);
+    const fluxDanger = bMax > 1.48;
+
+    return { vDc, ripple, iRmsA, iPeakA: iPeak, rmsRatio, pDc, vaHv, vaHtr, va5v, vaRaw, vaRec, bMax, fluxDanger, wave, chokeWave, periodMs: period * 1000, i5vEff };
+  }
+
+  function drawOptLeft(m) {
+    const { ctx, w, h } = setupCanvas($('cvLeft'));
+    ctx.save(); ctx.scale(w / 410, h / 315);
+
+    // Top half: Laminated E-I Core cross section + Gap + Taps
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px -apple-system, Arial, sans-serif'; ctx.textAlign = 'left';
+    const coreLabel = st.core === 'pp' ? 'Push-Pull Interleaved E-I Core (No Air Gap)' :
+      (st.core === 'se_gap' ? 'Single-Ended E-I Core + 0.2 mm Paper Air Gap' : 'WARNING: Single-Ended Core WITHOUT Air Gap!');
+    ctx.fillStyle = st.core === 'se_nogap' ? '#b42318' : '#17324d';
+    ctx.fillText(coreLabel, 14, 18);
+
+    // E lamination
+    ctx.fillStyle = st.core === 'se_nogap' ? '#d98a7c' : '#5f768a';
+    ctx.fillRect(36, 30, 142, 18); // top leg
+    ctx.fillRect(36, 118, 142, 18); // bottom leg
+    ctx.fillRect(36, 30, 20, 106); // left spine
+    ctx.fillRect(92, 48, 28, 70);  // center tongue
+
+    // Air gap vs butt joint
+    const gapPx = st.core === 'se_gap' ? 7 : 1;
+    if (st.core === 'se_gap') {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(178, 30, gapPx, 106);
+      ctx.fillStyle = '#92400e'; ctx.font = 'bold 9px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('GAP', 182, 148);
+    }
+    // I lamination bar
+    ctx.fillStyle = st.core === 'se_nogap' ? '#c96b5b' : '#4a6276';
+    ctx.fillRect(178 + gapPx, 30, 20, 106);
+
+    // Bobbin copper windings around center tongue
+    ctx.fillStyle = '#087e83';
+    ctx.fillRect(78, 56, 14, 54);
+    ctx.fillRect(120, 56, 14, 54);
+    ctx.fillStyle = '#b65324';
+    ctx.fillRect(72, 62, 6, 42);
+    ctx.fillRect(134, 62, 6, 42);
+
+    // Animated magnetic flux arrows inside core
+    const fluxGlow = st.core === 'se_nogap' ? 'rgba(180,35,24,0.85)' : 'rgba(8,126,131,0.75)';
+    ctx.strokeStyle = fluxGlow; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.lineDashOffset = -st.phase * 14;
+    ctx.strokeRect(46, 39, 142 + gapPx, 88);
+    ctx.setLineDash([]);
+
+    // Right side of top half: Multi-Tap Secondary Box
+    const nTap = Math.sqrt(st.zPri / st.tap);
+    const lSecMh = (st.lPri / (st.zPri / st.tap)) * 1000;
+    ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#b5dce0'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(220, 30, 176, 106, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Active Tap: ${st.tap} Ω (N = ${nTap.toFixed(1)}:1)`, 230, 48);
+    ctx.fillStyle = '#17324d'; ctx.font = '10.5px Arial, sans-serif';
+    ctx.fillText(`Turns scale: 1 : √2 : 2`, 230, 67);
+    ctx.fillText(`L_sec scale: 1 : 2 : 4`, 230, 83);
+    ctx.fillStyle = '#425d72'; ctx.font = 'bold 10.5px Arial, sans-serif';
+    ctx.fillText(`4 Ω → ${(st.lPri / (st.zPri/4) * 1000).toFixed(1)} mH`, 230, 102);
+    ctx.fillText(`8 Ω → ${(st.lPri / (st.zPri/8) * 1000).toFixed(1)} mH`, 230, 116);
+    ctx.fillText(`16 Ω → ${(st.lPri / (st.zPri/16) * 1000).toFixed(1)} mH`, 230, 130);
+
+    // Bottom half: Live B-H Magnetization Curve!
+    const bx = 46, by = 166, bw = 342, bh = 128;
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dce6ec'; ctx.lineWidth = 1.2;
+    ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+    // Axes
+    const cx = bx + bw / 2, cy = by + bh / 2;
+    ctx.strokeStyle = '#c5d6e0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(bx, cy); ctx.lineTo(bx + bw, cy); ctx.moveTo(cx, by); ctx.lineTo(cx, by + bh); ctx.stroke();
+
+    // Saturation ceiling bands (±1.5 T)
+    const satYTop = cy - (1.5 / 1.9) * (bh / 2);
+    const satYBot = cy + (1.5 / 1.9) * (bh / 2);
+    ctx.fillStyle = 'rgba(180,35,24,0.08)';
+    ctx.fillRect(bx, by, bw, satYTop - by);
+    ctx.fillRect(bx, satYBot, bw, by + bh - satYBot);
+
+    // Draw B-H tanh curve (steep for ungapped/PP, tilted linear for air-gapped SE!)
+    const slope = st.core === 'se_gap' ? 0.52 : 1.45;
+    const bhFunc = hVal => 1.68 * Math.tanh(slope * hVal);
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const hVal = -3.2 + 6.4 * i / 120;
+      const bVal = bhFunc(hVal);
+      const px = cx + (hVal / 3.2) * (bw / 2);
+      const py = cy - (bVal / 1.9) * (bh / 2);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Active operating excursion (DC offset + AC audio swing)
+    const hDc = st.core === 'pp' ? 0 : (st.core === 'se_gap' ? 0.78 : 1.75);
+    const hAmp = 0.55;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const hVal = hDc + hAmp * (-1 + 2 * i / 40);
+      const bVal = bhFunc(hVal);
+      const px = cx + (hVal / 3.2) * (bw / 2);
+      const py = cy - (bVal / 1.9) * (bh / 2);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = st.core === 'se_nogap' ? '#b42318' : '#087e83'; ctx.lineWidth = 4.2; ctx.stroke();
+
+    // Animated flux dot
+    const hCur = hDc + hAmp * Math.sin(st.phase);
+    const bCur = bhFunc(hCur);
+    ctx.beginPath();
+    ctx.arc(cx + (hCur / 3.2) * (bw / 2), cy - (bCur / 1.9) * (bh / 2), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = st.core === 'se_nogap' ? '#b42318' : '#b65324'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = '#425d72'; ctx.font = 'bold 9.5px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('B (Tesla) · Iron Saturation > 1.5 T', bx + 6, by + 13);
+    ctx.textAlign = 'right';
+    ctx.fillText('H (Magnetizing Current I_DC + I_AC)', bx + bw - 6, by + bh - 5);
+    ctx.restore();
+  }
+
+  function drawOptMain(m) {
+    const { ctx, w, h } = setupCanvas($('cvMain'));
+    const pad = { l: 50, r: 22, t: 24, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const fx = lf => pad.l + pw * (lf - 1.0) / 4.3; // 10 Hz..200 kHz
+    const fy = db => pad.t + ph * (1 - (db + 24) / 28); // -24..+4 dB
+
+    // Shade audible band 20 Hz .. 20 kHz
+    ctx.fillStyle = '#edf6f7';
+    ctx.fillRect(fx(Math.log10(20)), pad.t, fx(Math.log10(20000)) - fx(Math.log10(20)), ph);
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 10.5px Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('20 Hz – 20 kHz Audible Window', (fx(Math.log10(20)) + fx(Math.log10(20000))) / 2, pad.t + 14);
+
+    // Grid
+    ctx.font = '10.5px Arial, sans-serif';
+    for (const db of [-20, -15, -10, -5, -3, 0]) {
+      const y = fy(db);
+      ctx.strokeStyle = db === -3 ? '#e7bfa9' : '#e2ebf0';
+      ctx.setLineDash(db === -3 ? [5, 4] : []);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = db === -3 ? '#b65324' : '#425d72'; ctx.textAlign = 'right';
+      ctx.fillText(`${db} dB`, pad.l - 6, y + 4);
+    }
+    for (const [lf, lbl] of [[1,'10 Hz'],[2,'100 Hz'],[3,'1 kHz'],[4,'10 kHz'],[5,'100 kHz']]) {
+      const x = fx(lf);
+      ctx.strokeStyle = '#e2ebf0'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.textAlign = 'center'; ctx.fillText(lbl, x, pad.t + ph + 16);
+    }
+    ctx.strokeStyle = '#c5d6e0'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Ideal 0 dB reference
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, fy(0)); ctx.lineTo(pad.l + pw, fy(0)); ctx.stroke(); ctx.setLineDash([]);
+
+    // Live OPT Bode curve
+    ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const lf = 1.0 + 4.3 * i / 180;
+      const db = 20 * Math.log10(Math.max(1e-6, optMag(Math.pow(10, lf)) / m.ref));
+      const x = fx(lf), y = fy(Math.max(-25, Math.min(4, db)));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = st.core === 'se_nogap' ? '#b42318' : '#087e83'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Mark fLow and fHigh -3 dB points
+    const pts = [
+      [Math.log10(m.fLow), `f_low = ${m.fLow < 100 ? m.fLow.toFixed(1) : Math.round(m.fLow)} Hz`],
+      [Math.log10(m.fHigh), `f_high = ${m.fHigh >= 1000 ? (m.fHigh/1000).toFixed(1)+' kHz' : Math.round(m.fHigh)+' Hz'}`]
+    ];
+    for (const [lf, txt] of pts) {
+      if (lf >= 1.0 && lf <= 5.3) {
+        const px = fx(lf), py = fy(-3.0);
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#b65324'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#b65324'; ctx.font = 'bold 10.5px Arial, sans-serif';
+        ctx.textAlign = lf < 3 ? 'left' : 'right';
+        ctx.fillText(txt, px + (lf < 3 ? 8 : -8), py - 8);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPtLeft(p) {
+    const { ctx, w, h } = setupCanvas($('cvLeft'));
+    ctx.save(); ctx.scale(w / 410, h / 315);
+
+    // Primary side (Mains)
+    ctx.fillStyle = '#edf6f7'; ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(12, 46, 84, 150, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#087e83'; ctx.font = 'bold 11.5px Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Wall Mains', 54, 72);
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.fillText(st.mainsHz === 60 ? '120 Vrms' : '230 Vrms', 54, 96);
+    ctx.fillStyle = '#b65324'; ctx.font = 'bold 12px Arial, sans-serif';
+    ctx.fillText(`${st.mainsHz} Hz AC`, 54, 118);
+    ctx.fillStyle = '#425d72'; ctx.font = '10px Arial, sans-serif';
+    ctx.fillText(`I_pri ≈ ${(p.vaRaw / (st.mainsHz === 60 ? 120 : 230)).toFixed(2)} A`, 54, 146);
+    ctx.fillText('Fuse + Switch', 54, 166);
+
+    // Core block with animated flux density gauge
+    ctx.fillStyle = p.fluxDanger ? '#fef2f2' : '#f4f8fa';
+    ctx.strokeStyle = p.fluxDanger ? '#b42318' : '#17324d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(116, 36, 98, 170, 10); ctx.fill(); ctx.stroke();
+
+    // Animated iron lamination lines
+    ctx.strokeStyle = p.fluxDanger ? '#b42318' : '#5f768a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(158, 52); ctx.lineTo(158, 152); ctx.moveTo(170, 52); ctx.lineTo(170, 152); ctx.stroke();
+
+    // Primary coil arcs
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.2;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.arc(146, 66 + i * 18, 7, -Math.PI/2, Math.PI/2); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(96, 66); ctx.lineTo(146, 66); ctx.moveTo(96, 138); ctx.lineTo(146, 138); ctx.stroke();
+
+    // Three separate secondary coils (HV, 6.3V, 5V)
+    const secs = [
+      { y: 58, col: '#b65324', title: st.rect === 'ct_cap' ? `${st.vHv}-0-${st.vHv} V HV` : `${st.vHv} V HV`, sub: `${p.vaHv.toFixed(0)} VA (${(p.iRmsA*1000).toFixed(0)} mA rms)` },
+      { y: 118, col: '#087e83', title: `6.3 V Heaters`, sub: `${st.iHtr.toFixed(1)} A → ${p.vaHtr.toFixed(0)} VA (CT hum-null)` },
+      { y: 174, col: '#4d5e91', title: `5.0 V Rectifier`, sub: p.i5vEff > 0 ? `${p.i5vEff.toFixed(1)} A → ${p.va5v.toFixed(0)} VA (500 V isol!)` : `Not needed (Silicon Bridge)` },
+    ];
+    secs.forEach(s => {
+      ctx.strokeStyle = s.col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(182, s.y + 8, 7, Math.PI/2, -Math.PI/2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(182, s.y + 1); ctx.lineTo(234, s.y + 1); ctx.moveTo(182, s.y + 15); ctx.lineTo(234, s.y + 15); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = s.col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(234, s.y - 14, 164, 44, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = s.col; ctx.font = 'bold 11px Arial, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(s.title, 242, s.y + 3);
+      ctx.fillStyle = '#425d72'; ctx.font = '9.8px Arial, sans-serif';
+      ctx.fillText(s.sub, 242, s.y + 20);
+    });
+
+    // Flux density readout inside core
+    ctx.fillStyle = p.fluxDanger ? '#b42318' : '#17324d'; ctx.font = 'bold 11px Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`B_max = ${p.bMax.toFixed(2)} T`, 165, 174);
+    ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(p.fluxDanger ? 'SATURATING! HOT!' : 'Core Flux Safe', 165, 190);
+
+    // Bottom chassis rule card: 90° Orthogonal Mounting Diagram!
+    ctx.fillStyle = p.fluxDanger ? '#fef2f2' : '#edf6f7';
+    ctx.strokeStyle = p.fluxDanger ? '#f3c1bd' : '#b5dce0'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(12, 224, 386, 78, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = p.fluxDanger ? '#b42318' : '#087e83'; ctx.font = 'bold 11px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(p.fluxDanger
+      ? 'Faraday Law Alert: B_max = V / (4.44 · f · N · A) jumped +20% on 50 Hz!'
+      : 'Chassis Tip: Bolt Power & Output Transformers 90° Apart!', 22, 245);
+    ctx.fillStyle = '#17324d'; ctx.font = '10.2px Arial, sans-serif';
+    ctx.fillText(p.fluxDanger
+      ? 'Running a 60 Hz-only iron core at 50 Hz drives B past 1.5 T → buzzing & heat!'
+      : 'Rotating the OPT lamination stack 90° perpendicular to the PT cancels', 22, 265);
+    ctx.fillText(p.fluxDanger
+      ? 'Fix: Always specify a 50/60 Hz universal Power Transformer for EU/global amps.'
+      : '50/60 Hz stray magnetic hum induction by > 20 dB before drilling holes!', 22, 282);
+    ctx.restore();
+  }
+
+  function drawPtMain(p) {
+    const { ctx, w, h } = setupCanvas($('cvMain'));
+    // Top section (0..185): HV Secondary Current Waveform
+    const pad = { l: 54, r: 20, t: 22, b: 102 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const maxMa = Math.max(400, Math.ceil((p.iPeakA * 1000 * 1.18) / 100) * 100);
+    const fx = ms => pad.l + pw * (ms / p.periodMs);
+    const fy = ma => pad.t + ph * (0.5 - ma / (2 * maxMa));
+
+    ctx.font = '10px Arial, sans-serif';
+    for (const frac of [-1, -0.5, 0, 0.5, 1]) {
+      const ma = frac * maxMa;
+      const y = fy(ma);
+      ctx.strokeStyle = frac === 0 ? '#94a3b8' : '#e2ebf0';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#425d72'; ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(ma)} mA`, pad.l - 6, y + 4);
+    }
+    ctx.strokeStyle = '#c5d6e0'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    // Choke reference dashed teal
+    ctx.beginPath(); ctx.setLineDash([5, 3]);
+    p.chokeWave.forEach((pt, i) => {
+      const x = fx(pt.tMs), y = fy(pt.ma);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+
+    // Active secondary current orange
+    ctx.beginPath();
+    p.wave.forEach((pt, i) => {
+      const x = fx(pt.tMs), y = fy(pt.ma);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = st.rect === 'choke' ? '#087e83' : '#b65324'; ctx.lineWidth = 2.8; ctx.stroke();
+
+    ctx.fillStyle = '#b65324'; ctx.font = 'bold 10.5px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Peak = ${(p.iPeakA*1000).toFixed(0)} mA · I_rms = ${(p.iRmsA*1000).toFixed(0)} mA (${p.rmsRatio.toFixed(2)}× I_DC)`, pad.l + 8, pad.t + 14);
+    ctx.fillStyle = '#087e83'; ctx.textAlign = 'right';
+    ctx.fillText(`One ${st.mainsHz} Hz cycle (${p.periodMs.toFixed(1)} ms)`, pad.l + pw - 8, pad.t + 14);
+
+    // Bottom section: Stacked Horizontal VA Budget Bar
+    const by = h - 72, bh = 30, bx = pad.l, bw = pw;
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Total Power Transformer VA Breakdown (Recommended ≥ ${p.vaRec} VA):`, bx, by - 9);
+
+    const vaMargin = Math.max(5, p.vaRec - p.vaRaw);
+    const segs = [
+      { label: `HV B+ (${p.vaHv.toFixed(0)} VA)`, val: p.vaHv, col: '#b65324' },
+      { label: `6.3 V Htr (${p.vaHtr.toFixed(0)} VA)`, val: p.vaHtr, col: '#087e83' },
+      { label: `5 V (${p.va5v.toFixed(0)} VA)`, val: p.va5v, col: '#4d5e91' },
+      { label: `+22% Margin (${vaMargin.toFixed(0)} VA)`, val: vaMargin, col: '#94a3b8' },
+    ];
+    let curX = bx;
+    const total = p.vaRec;
+    segs.forEach(s => {
+      if (s.val <= 0.1) return;
+      const sw = (s.val / total) * bw;
+      ctx.fillStyle = s.col;
+      ctx.fillRect(curX, by, sw, bh);
+      if (sw > 68) {
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9.8px Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(s.label, curX + sw / 2, by + 19);
+      }
+      curX += sw;
+    });
+    ctx.strokeStyle = '#17324d'; ctx.lineWidth = 1.2; ctx.strokeRect(bx, by, bw, bh);
+
+    // Legend below bar
+    ctx.fillStyle = '#425d72'; ctx.font = '10px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`DC B+ Power = ${p.pDc.toFixed(1)} W  |  HV VA = ${p.vaHv.toFixed(0)} VA (${(p.vaHv/Math.max(1,p.pDc)).toFixed(2)}× P_DC)  |  Ripple = ${p.ripple.toFixed(1)} Vpp`, bx, by + bh + 18);
+  }
+
+  function updateSpice(m, p) {
+    if (st.mode === 'opt') {
+      const nSq = st.zPri / st.tap;
+      const lSecMh = (st.lPri / nSq) * 1000;
+      const lLeakMh = m.lLeak * 1000;
+      $('spiceTitle').textContent = `Live SpiceSharpParser Netlist — Real Output Transformer (${(st.zPri/1000).toFixed(1)} kΩ : ${st.tap} Ω)`;
+      $('codeSpice').textContent =
+`Real Output Transformer (${st.lPri} H, k=${st.k.toFixed(4)}, Cw=${st.cW} pF, ${st.tap} Ω tap)
+VIN in 0 DC 0 AC 1
+RS in p_dcr ${st.rP.toFixed(1)}k
+RPRI p_dcr p_leak ${st.rPriDcr}
+LLEAK p_leak pri ${lLeakMh.toFixed(1)}m
+CW pri 0 ${st.cW}p
+LPRI pri 0 ${m.lEff.toFixed(1)}
+LSEC sec 0 ${lSecMh.toFixed(2)}m
+K1 LPRI LSEC 0.9999
+RSEC sec spk ${st.rSecDcr}
+RSPK spk 0 ${st.tap}
+.AC DEC 25 10 200k
+.MEAS AC spk_1k FIND VM(spk) AT=1k
+.MEAS AC spk_20hz FIND VM(spk) AT=20
+.MEAS AC spk_20k FIND VM(spk) AT=20k
+.END`;
+    } else {
+      const vMains = st.mainsHz === 60 ? 120 : 230;
+      const vMainsPk = (vMains * Math.SQRT2).toFixed(1);
+      const lPri = 10.0;
+      const lHv = (lPri * Math.pow(st.vHv / vMains, 2)).toFixed(2);
+      const lHtr = (lPri * Math.pow(6.3 / vMains, 2) * 1000).toFixed(2);
+      const rLoad = Math.round(p.vDc / (st.iDc * 1e-3));
+      const rHtr = (6.3 / st.iHtr).toFixed(2);
+      $('spiceTitle').textContent = `Live SpiceSharpParser Netlist — ${st.mainsHz} Hz Power Transformer (${p.vaRec} VA Class)`;
+      $('codeSpice').textContent =
+`Tube Amp Power Transformer (${vMains} Vrms ${st.mainsHz} Hz -> ${st.vHv}-0-${st.vHv} V B+ & 6.3 V/${st.iHtr.toFixed(1)} A)
+VMAINS mains 0 SIN(0 ${vMainsPk} ${st.mainsHz})
+RPRI mains p_in 2.5
+LPRI p_in 0 ${lPri}
+LHV1 hv_a 0 ${lHv}
+LHV2 0 hv_b ${lHv}
+RHV1 hv_a d1_in ${Math.round(st.rSer * 0.6)}
+RHV2 hv_b d2_in ${Math.round(st.rSer * 0.6)}
+LHTR htr_raw 0 ${lHtr}m
+RHTR_DCR htr_raw htr_out 0.08
+RHEATERS htr_out 0 ${rHtr}
+K1 LPRI LHV1 0.996
+K2 LPRI LHV2 0.996
+K3 LPRI LHTR 0.996
+K4 LHV1 LHV2 0.996
+K5 LHV1 LHTR 0.996
+K6 LHV2 LHTR 0.996
+D1 d1_in bplus DRECT
+D2 d2_in bplus DRECT
+C1 bplus 0 47u IC=${Math.round(p.vDc)}
+RLOAD bplus 0 ${rLoad}
+.MODEL DRECT D(IS=1e-9 RS=1 N=1.5)
+.TRAN 0.2m 100m 50m 0.2m UIC
+.MEAS TRAN bplus_avg AVG V(bplus) FROM=50m TO=100m
+.MEAS TRAN heater_rms RMS V(htr_out) FROM=50m TO=100m
+.MEAS TRAN hv_half_rms RMS I(RHV1) FROM=50m TO=100m
+.END`;
+    }
+  }
+
+  function updateMeters(m, p) {
+    if (st.mode === 'opt') {
+      $('m1Lbl').textContent = 'Bass −3 dB Cutoff';
+      $('m1Val').textContent = `${m.fLow < 100 ? m.fLow.toFixed(1) : Math.round(m.fLow)} Hz`;
+      $('m1Sub').textContent = `Effective L_pri = ${m.lEff.toFixed(1)} H`;
+      $('boxM1').className = m.fLow > 85 ? 'meter orange' : 'meter teal';
+
+      $('m2Lbl').textContent = 'Treble −3 dB Cutoff';
+      $('m2Val').textContent = m.fHigh >= 1000 ? `${(m.fHigh / 1000).toFixed(1)} kHz` : `${Math.round(m.fHigh)} Hz`;
+      $('m2Sub').textContent = `L_leak = ${(m.lLeak * 1000).toFixed(1)} mH · C_w = ${st.cW} pF`;
+      $('boxM2').className = m.fHigh < 12000 ? 'meter orange' : 'meter';
+
+      $('m3Lbl').textContent = 'Copper Efficiency η';
+      $('m3Val').textContent = `${(m.eff * 100).toFixed(1)}%`;
+      $('m3Sub').textContent = `Insertion loss: ${m.lossDb.toFixed(2)} dB`;
+      $('boxM3').className = 'meter';
+
+      $('m4Lbl').textContent = 'Iron Core Flux Status';
+      $('m4Val').textContent = st.core === 'se_nogap' ? `${m.bPeak.toFixed(2)} T (SATURATED!)` : `${m.bPeak.toFixed(2)} T (Linear)`;
+      $('m4Sub').textContent = st.core === 'pp' ? 'Push-Pull CT cancels DC flux!' : (st.core === 'se_gap' ? '0.2 mm paper gap prevents DC sat.' : '70 mA DC crushed L_pri by 6×!');
+      $('boxM4').className = st.core === 'se_nogap' ? 'meter danger' : 'meter teal';
+    } else {
+      $('m1Lbl').textContent = 'Loaded B+ DC Rail';
+      $('m1Val').textContent = `${p.vDc.toFixed(0)} V DC`;
+      $('m1Sub').textContent = `${st.iDc} mA load · ${p.ripple.toFixed(1)} Vpp ripple`;
+      $('boxM1').className = 'meter teal';
+
+      $('m2Lbl').textContent = 'HV Secondary I_rms';
+      $('m2Val').textContent = `${(p.iRmsA * 1000).toFixed(0)} mA (${p.rmsRatio.toFixed(2)}×)`;
+      $('m2Sub').textContent = `Peak gulp: ${(p.iPeakA * 1000).toFixed(0)} mA`;
+      $('boxM2').className = p.rmsRatio > 1.3 ? 'meter orange' : 'meter teal';
+
+      $('m3Lbl').textContent = 'Recommended PT Rating';
+      $('m3Val').textContent = `≥ ${p.vaRec} VA`;
+      $('m3Sub').textContent = `HV ${p.vaHv.toFixed(0)} + Htr ${p.vaHtr.toFixed(0)} + 5V ${p.va5v.toFixed(0)} + 22%`;
+      $('boxM3').className = 'meter teal';
+
+      $('m4Lbl').textContent = 'Core Flux Density B_max';
+      $('m4Val').textContent = `${p.bMax.toFixed(2)} T ${p.fluxDanger ? '(DANGER!)' : '(Safe)'}`;
+      $('m4Sub').textContent = p.fluxDanger ? '60 Hz core saturating on 50 Hz!' : `${st.mainsHz} Hz mains · cool laminated steel`;
+      $('boxM4').className = p.fluxDanger ? 'meter danger' : 'meter';
+    }
+  }
+
+  function syncUI() {
+    const isOpt = st.mode === 'opt';
+    $('tabOpt').classList.toggle('active', isOpt);
+    $('tabPt').classList.toggle('active', !isOpt);
+    $('optTopBar').classList.toggle('hidden', !isOpt);
+    $('ptTopBar').classList.toggle('hidden', isOpt);
+    $('ctrlOpt').classList.toggle('hidden', !isOpt);
+    $('ctrlPt').classList.toggle('hidden', isOpt);
+
+    $('leftTitle').textContent = isOpt ? 'Live E-I Iron Core, Air Gap & B-H Magnetization Curve' : 'Multi-Winding Tube Amp Power Transformer & Core Flux';
+    $('leftSub').textContent = isOpt ? 'Top: Core geometry & 4/8/16 Ω taps · Bottom: Live B-H flux trajectory' : '120/230 V mains primary → HV B+ + 6.3 V heaters + isolated 5 V rectifier';
+    $('mainTitle').textContent = isOpt ? 'Steinmetz Output Transformer Frequency Response (10 Hz – 200 kHz)' : 'HV Secondary Current Spikes (Cap vs. Choke) & Full VA Budget';
+    $('mainSub').textContent = isOpt ? 'Teal = live OPT · Dashed slate = ideal K=1.0 · Orange dots = exact −3 dB cutoffs' : 'Top: Narrow cap-input current gulps vs. calm choke-input · Bottom: Total PT VA sizing';
+
+    $('sLpri').value = st.lPri; $('vLpri').textContent = `${st.lPri} H`;
+    $('sK').value = st.k; $('vK').textContent = st.k.toFixed(4);
+    $('sCw').value = st.cW; $('vCw').textContent = `${st.cW} pF`;
+    $('sRp').value = st.rP; $('vRp').textContent = `${st.rP.toFixed(1)} kΩ` + (st.rP <= 1.2 ? ' (300B)' : (st.rP <= 3.5 ? ' (UL)' : (st.rP >= 30 ? ' (EL84)' : '')));
+
+    $('sHv').value = st.vHv; $('vHv').textContent = `${st.vHv} Vrms`;
+    $('sIdc').value = st.iDc; $('vIdc').textContent = `${st.iDc} mA`;
+    $('sHtr').value = st.iHtr; $('vHtr').textContent = `${st.iHtr.toFixed(1)} A`;
+    $('sRser').value = st.rSer; $('vRser').textContent = `${st.rSer} Ω`;
+
+    document.querySelectorAll('[data-tap]').forEach(b => b.classList.toggle('active', Number(b.dataset.tap) === st.tap));
+    document.querySelectorAll('[data-core]').forEach(b => b.classList.toggle('active', b.dataset.core === st.core));
+    document.querySelectorAll('[data-amp]').forEach(b => b.classList.toggle('active', b.dataset.amp === st.amp));
+    document.querySelectorAll('[data-rect]').forEach(b => b.classList.toggle('active', b.dataset.rect === st.rect));
+    document.querySelectorAll('[data-hz]').forEach(b => b.classList.toggle('active', Number(b.dataset.hz) === st.mainsHz));
+    document.querySelectorAll('[data-spec]').forEach(b => b.classList.toggle('active', b.dataset.spec === st.coreSpec));
+
+    const m = computeOptMetrics();
+    const p = computePtMetrics();
+    updateMeters(m, p);
+    updateSpice(m, p);
+  }
+
+  function loadAmpPreset(key) {
+    st.amp = key;
+    if (key === 'champ') { st.vHv = 280; st.iDc = 60; st.iHtr = 0.9; st.i5v = 2.0; st.rSer = 180; st.rect = 'ct_cap'; }
+    else if (key === 'el84') { st.vHv = 260; st.iDc = 140; st.iHtr = 2.4; st.i5v = 1.9; st.rSer = 110; st.rect = 'ct_cap'; }
+    else if (key === 'el34') { st.vHv = 280; st.iDc = 210; st.iHtr = 3.6; st.i5v = 1.9; st.rSer = 95; st.rect = 'ct_cap'; }
+    else if (key === 'kt88') { st.vHv = 350; st.iDc = 300; st.iHtr = 4.4; st.i5v = 0.0; st.rSer = 65; st.rect = 'bridge_cap'; }
+    syncUI();
+  }
+
+  function loadStory(key) {
+    document.querySelectorAll('.stories .btn').forEach(b => b.classList.toggle('active', b.dataset.story === key));
+    const note = $('storyNote');
+    note.classList.remove('warn');
+    if (key === 'opt_hifi') {
+      st.mode = 'opt'; st.lPri = 20; st.k = 0.9997; st.cW = 220; st.rP = 2.5; st.tap = 8; st.core = 'pp';
+      note.innerHTML = '<strong>Story 1 — HiFi Interleaved Output Transformer (<code>20 H</code>, <code>k = 0.9997</code>):</strong> Alternating P-S-P-S-P layers drop leakage down to <code>12 mH</code>, keeping bandwidth flat from <code>~14 Hz</code> past <code>70 kHz</code> so global NFB stays rock-stable!';
+    } else if (key === 'opt_guitar') {
+      st.mode = 'opt'; st.lPri = 5; st.k = 0.9940; st.cW = 450; st.rP = 2.5; st.tap = 8; st.core = 'pp';
+      note.innerHTML = '<strong>Story 2 — Vintage Guitar OPT (<code>5 H</code>, <code>k = 0.994</code>):</strong> Compact guitar iron trims sub-bass around <code>~55 Hz</code> (tight, non-muddy low E!) and gently rounds treble above <code>~14 kHz</code>, acting like a natural built-in fizz filter!';
+    } else if (key === 'opt_nogap') {
+      st.mode = 'opt'; st.lPri = 18; st.k = 0.9990; st.cW = 280; st.rP = 2.5; st.tap = 8; st.core = 'se_nogap';
+      note.classList.add('warn');
+      note.innerHTML = '<strong>Story 3 — Single-Ended Core WITHOUT an Air Gap:</strong> One-way <code>70 mA</code> DC plate current slams the B-H operating point straight into the flat iron saturation shelf — crushing effective <code>L_pri</code> by <code>6×</code> and wiping out all bass below <code>~180 Hz</code>! Click <strong>Single-Ended (Air-Gapped)</strong> to watch the <code>0.2 mm</code> paper gap rescue the core!';
+    } else if (key === 'pt_el34') {
+      st.mode = 'pt'; st.mainsHz = 60; st.coreSpec = '5060'; loadAmpPreset('el34');
+      note.innerHTML = '<strong>Story 4 — Why a 30 W EL34 Amp Needs a ~195 VA Power Transformer:</strong> Narrow capacitor-input rectifier gulps push HV secondary RMS current way above <code>I_DC</code>! Add <code>6.3 V / 3.6 A</code> heaters + <code>5 V</code> rectifier filament + 22% thermal margin → <strong>~195+ VA</strong>! Try clicking <strong>Choke-Input</strong> to watch the spikes vanish!';
+    } else if (key === 'pt_50hz') {
+      st.mode = 'pt'; st.mainsHz = 50; st.coreSpec = '60only'; loadAmpPreset('el34');
+      note.classList.add('warn');
+      note.innerHTML = '<strong>Story 5 — Danger: Running a 60 Hz-Only Vintage PT on 50 Hz European Mains!</strong> By Faraday\'s law (<code>B_max ∝ V / f</code>), dropping mains frequency from <code>60 Hz → 50 Hz</code> pushes core flux <strong>+20% higher</strong> (<code>1.35 T → 1.62 T</code>) — straight into core saturation, loud buzzing, and overheating!';
+    }
+    syncUI();
+  }
+
+  function tick() {
+    st.phase = (st.phase + 0.055) % (Math.PI * 2);
+    const m = computeOptMetrics();
+    const p = computePtMetrics();
+    if (st.mode === 'opt') { drawOptLeft(m); drawOptMain(m); }
+    else { drawPtLeft(p); drawPtMain(p); }
+    requestAnimationFrame(tick);
+  }
+
+  // Event bindings
+  $('tabOpt').onclick = () => { st.mode = 'opt'; syncUI(); };
+  $('tabPt').onclick = () => { st.mode = 'pt'; syncUI(); };
+  document.querySelectorAll('.stories .btn').forEach(b => b.onclick = () => loadStory(b.dataset.story));
+  document.querySelectorAll('[data-tap]').forEach(b => b.onclick = () => { st.tap = Number(b.dataset.tap); syncUI(); });
+  document.querySelectorAll('[data-core]').forEach(b => b.onclick = () => { st.core = b.dataset.core; syncUI(); });
+  document.querySelectorAll('[data-amp]').forEach(b => b.onclick = () => loadAmpPreset(b.dataset.amp));
+  document.querySelectorAll('[data-rect]').forEach(b => b.onclick = () => { st.rect = b.dataset.rect; syncUI(); });
+  document.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { st.mainsHz = Number(b.dataset.hz); syncUI(); });
+  document.querySelectorAll('[data-spec]').forEach(b => b.onclick = () => { st.coreSpec = b.dataset.spec; syncUI(); });
+
+  $('sLpri').oninput = e => { st.lPri = parseFloat(e.target.value); syncUI(); };
+  $('sK').oninput = e => { st.k = parseFloat(e.target.value); syncUI(); };
+  $('sCw').oninput = e => { st.cW = parseFloat(e.target.value); syncUI(); };
+  $('sRp').oninput = e => { st.rP = parseFloat(e.target.value); syncUI(); };
+
+  $('sHv').oninput = e => { st.vHv = parseFloat(e.target.value); syncUI(); };
+  $('sIdc').oninput = e => { st.iDc = parseFloat(e.target.value); syncUI(); };
+  $('sHtr').oninput = e => { st.iHtr = parseFloat(e.target.value); syncUI(); };
+  $('sRser').oninput = e => { st.rSer = parseFloat(e.target.value); syncUI(); };
+
+  syncUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

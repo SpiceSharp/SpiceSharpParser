@@ -1,6 +1,6 @@
 # Lab 8 Guide: Power Supply, Rectifier "Sag" & `100/120 Hz` Hum Filtering
 
-[Open Interactive Lab 8](../interactive/tube-power-supply-sag-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 7 Guide](tube-phase-splitter-junior-guide.md) · [Lab 9 Guide →](tube-volume-bright-cap-junior-guide.md)
+[Open Interactive Lab 8](../interactive/tube-power-supply-sag-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 7 Guide](tube-phase-splitter-junior-guide.md) · [Lab 9 Guide →](tube-volume-bright-cap-junior-guide.md)
 
 **In beginner SPICE netlists, we always cheat on line 1 by writing `VB b 0 350`
 — pretending a magical, infinitely stiff `350 V` battery powers our amplifier.**
@@ -150,6 +150,10 @@ RPRE b2 0 68k
   pulls a massive current spike on startup that causes bright blue arcing
   inside the rectifier tube and destroys it! Put extra capacitance *after*
   `R_filt` (or a choke) instead.
+- **How do I size the actual Power Transformer (`VA`, `6.3 V` heaters, `5 V` filament, `50/60 Hz` flux)?**
+  Continue to [Lab 19: Output & Power Transformers](tube-output-power-transformer-junior-guide.md)
+  for a complete multi-winding SPICE Power Transformer netlist and interactive
+  `VA` & current-spike sizer!
 - **What is a "choke" (`CLC` filter)?**
   Replace `R_filt` (`1 kΩ` resistor) with a heavy iron-core inductor (`5–10 H`
   choke). The choke blocks `120 Hz` AC hum like a `~4 kΩ` resistor while passing

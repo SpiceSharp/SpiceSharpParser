@@ -1,6 +1,6 @@
 # How Pentodes Work — A Beginner's Visual & Animated Guide
 
-[Animated Pentode Lab](../interactive/pentode-junior-animation.html) · [How Triodes Work](triode-junior-guide.md) · [11 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
+[Animated Pentode Lab](../interactive/pentode-junior-animation.html) · [How Triodes Work](triode-junior-guide.md) · [18 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
 
 **Why do power amps use 4-pin pentodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`)
 instead of simple 3-pin triodes?**

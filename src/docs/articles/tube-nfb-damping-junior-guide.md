@@ -1,6 +1,6 @@
 # Lab 6 Guide: Global Negative Feedback (NFB), Damping Factor & Guitar "Presence"
 
-[Open Interactive Lab 6](../interactive/tube-nfb-damping-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 5 Guide](tube-coupling-bandwidth-junior-guide.md) · [Lab 7 Guide →](tube-phase-splitter-junior-guide.md)
+[Open Interactive Lab 6](../interactive/tube-nfb-damping-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 5 Guide](tube-coupling-bandwidth-junior-guide.md) · [Lab 7 Guide →](tube-phase-splitter-junior-guide.md)
 
 **A raw pentode output stage (like an `EL34` or `KT88`) has two awkward quirks:
 it produces around `6%` distortion AND its output impedance is weirdly high

@@ -1,6 +1,6 @@
 # Lab 16 Guide: The Schur-Complement Trick — Shrinking a 30-Node Amp into a `2×2` Tube Puzzle
 
-[Open Interactive Lab 16](../interactive/tube-schur-mna-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 15: Aliasing & Oversampling](tube-aliasing-oversampling-junior-guide.md) · [Lab 17: Ultra-Linear & SRPP →](tube-ultralinear-srpp-junior-guide.md)
+[Open Interactive Lab 16](../interactive/tube-schur-mna-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 15: Aliasing & Oversampling](tube-aliasing-oversampling-junior-guide.md) · [Lab 17: Ultra-Linear & SRPP →](tube-ultralinear-srpp-junior-guide.md)
 
 **Look inside a multi-stage guitar or HiFi amplifier netlist:**
 It might have `25` resistors and potentiometers, `10` coupling and tone-stack
@@ -14,10 +14,11 @@ though `90%` of the circuit (all resistors, pots, and `G = 2C/dt` companion
 conductances!) **didn't change at all**!
 
 This guide explains the **Schur-Complement / Discrete K-Method MNA Reduction**
-(implemented in [FastKorenMnaTranSolver.cs](file:///d:/dev/SpiceSharpParser/tools/tube-audio-studio/FastKorenMnaTranSolver.cs))
+(implemented in [FastKorenMnaTranSolver.cs](../../../samples/tube-audio-studio/FastKorenMnaTranSolver.cs))
 that shrinks an entire amplifier down to its **nonlinear tube ports** — running
-exact `FixedTrapezoidal` SPICE `.TRAN` at **`1.7%–12.4%` CPU** with **`~6 µs`
-glitch-free live knob updates**!
+exact `FixedTrapezoidal`, `Gear / BDF2`, and `FixedEuler` SPICE `.TRAN` at
+**`1.7%–12.4%` CPU** (up to `~30%` on 5-tube amps) with **`~6 µs` glitch-free
+live knob, switch, and Variac B+ rail updates**!
 
 > **Try turning live MNA knobs!** Open the offline
 > [Lab 16 Interactive Playground](../interactive/tube-schur-mna-lab.html) to
@@ -75,17 +76,19 @@ for one triode, `M = 3` for one pentode):
 
 ---
 
-## 2. What Happens When You Turn a Guitar Knob Mid-Note?
+## 2. What Happens When You Turn a Guitar Knob (or Variac!) Mid-Note?
 
-What if you twist the **Gain** or **Treble** potentiometer while holding a
-ringing guitar chord?
+What if you twist the **Gain**, **Treble**, or **⚡ Variac (`50%–115%` B+)**
+knob while holding a ringing guitar chord?
 - Changing a potentiometer changes **2 conductance entries** in the linear
-  matrix `A` — it does **not** erase the charge `v_cap[n − 1]` stored on any
-  capacitor!
+  matrix `A` (and sweeping the Variac scales the fixed DC rail entries in
+  `v_dc` via `SetGlobalRailScale`) — it does **not** erase the charge
+  `v_cap[n − 1]` stored on any capacitor!
 - On the audio thread, re-computing `A⁻¹` for a `28 × 28` circuit in
   pre-allocated arrays takes **`~6 microseconds`** (less than a third of *one*
-  `48 kHz` audio sample!) while keeping every coupling and cathode capacitor's
-  voltage `100%` intact — **zero clicks, zero pops, zero latency**!
+  `48 kHz` audio sample!) while ramping targets smoothly across short sub-steps
+  and keeping every coupling and cathode capacitor's voltage `100%` intact —
+  **zero clicks, zero pops, zero latency**!
 
 ---
 

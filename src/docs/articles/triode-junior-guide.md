@@ -1,6 +1,6 @@
 # How Triodes Work — A Beginner's Visual & Animated Guide
 
-[Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [11 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
+[Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [18 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
 
 **The triode is the simplest amplifying vacuum tube ever invented — just three
 electrodes inside a glass bulb (`P, G, K`).**

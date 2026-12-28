@@ -1,6 +1,6 @@
 # Lab 4 Guide: How Guitar Tube Overdrive & Passive Tone Stacks Work
 
-[Open Interactive Lab 4](../interactive/tube-guitar-overdrive-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 3 Guide](tube-transformer-junior-guide.md) · [Lab 5 Guide: Coupling & Bandwidth →](tube-coupling-bandwidth-junior-guide.md)
+[Open Interactive Lab 4](../interactive/tube-guitar-overdrive-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 3 Guide](tube-transformer-junior-guide.md) · [Lab 5 Guide: Coupling & Bandwidth →](tube-coupling-bandwidth-junior-guide.md)
 
 **Why do electric guitarists still love 70-year-old `ECC83` (`12AX7`) preamp
 tubes — and why does twisting the Bass, Mid, and Treble knobs on a tube amp

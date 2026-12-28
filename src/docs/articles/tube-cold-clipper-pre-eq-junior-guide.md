@@ -1,6 +1,6 @@
 # Lab 18 Guide: Cold-Clippers (`SLO 39 kΩ`), Cascaded High-Gain & Pre-EQ vs. Post-EQ (`Dumble` Snubbers)
 
-[Open Interactive Lab 18](../interactive/tube-cold-clipper-pre-eq-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 17: Ultra-Linear & SRPP](tube-ultralinear-srpp-junior-guide.md) · [Hear All 20 Amps in Studio →](tube-audio-wave-lab.md)
+[Open Interactive Lab 18](../interactive/tube-cold-clipper-pre-eq-lab.html) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 17: Ultra-Linear & SRPP](tube-ultralinear-srpp-junior-guide.md) · [Lab 19: Output & Power Transformers →](tube-output-power-transformer-junior-guide.md)
 
 **Why do two guitar amplifiers built from the exact same `ECC83` (`12AX7`) dual-triode tubes sound like completely different instruments?**
 - A **Soldano SLO-100 / 5150** screams with razor-tight, singing high-gain metal sustain without turning into muddy mush.

@@ -1,6 +1,6 @@
 # Lab 13 Guide: How Newton-Raphson & Native `KorenTriode` Solve a Nonlinear Tube in 3 Guesses
 
-[Open Interactive Lab 13](../interactive/tube-newton-koren-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 12: Real-Time `.TRAN`](tube-realtime-tran-junior-guide.md) · [Lab 14: Blocking Distortion →](tube-blocking-distortion-junior-guide.md)
+[Open Interactive Lab 13](../interactive/tube-newton-koren-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 12: Real-Time `.TRAN`](tube-realtime-tran-junior-guide.md) · [Lab 14: Blocking Distortion →](tube-blocking-distortion-junior-guide.md)
 
 **Here is the classic chicken-and-egg puzzle of every vacuum-tube circuit:**
 - To find the **plate current `Ip`** through an `ECC83`, you need to know its

@@ -1,15 +1,17 @@
 # Lab 14 Guide: Static Waveshaper + FIR vs. Full `.TRAN` — Grid-Current Blocking Distortion & Bloom
 
-[Open Interactive Lab 14](../interactive/tube-blocking-distortion-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 13: Newton & Native Koren](tube-newton-koren-junior-guide.md) · [Lab 15: Aliasing & Oversampling →](tube-aliasing-oversampling-junior-guide.md)
+[Open Interactive Lab 14](../interactive/tube-blocking-distortion-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 13: Newton & Native Koren](tube-newton-koren-junior-guide.md) · [Lab 15: Aliasing & Oversampling →](tube-aliasing-oversampling-junior-guide.md)
 
-**If you open the `.NET 10` [Tube Audio Studio](../../../tools/tube-audio-studio/README.md),
-you can switch live between two real-time engines:**
-1. **`⚡ Fast Koren + Minimum-Phase FIR`** (`~1.6%` CPU — solves SPICE `.OP`,
-   `.DC`, and `.AC`, then runs a 4×-oversampled Koren waveshaper + 1920-tap
-   cabinet/EQ FIR filter).
-2. **`🔬 Live Full SPICE .TRAN (FixedTrapezoidal)`** (`~2%–13%` CPU — solves
-   the full circuit's capacitors, inductors, and grid currents cycle-by-cycle
-   at `48–192 kHz`!).
+**If you open the `.NET 10` [Tube Audio Studio](../../../samples/tube-audio-studio/README.md),
+you can hot-swap live between two fundamentally different classes of real-time
+SPICE engine (across 9 selectable engine modes):**
+1. **`⚡ Fast Koren LUT + Minimum-Phase FIR`** (`~1.5%` CPU — solves SPICE `.OP`,
+   `.DC`, and `.AC`, then runs a `1×–8×`-oversampled Koren waveshaper +
+   1920-tap cabinet/EQ FIR filter).
+2. **`🚀 DK-MNA` & `🔬 Pure SpiceSharp` Live Full `.TRAN` (8 modes)** (`~2%–38%`
+   CPU — `FixedTrap`, `Gear/BDF2`, `FixedEuler`, adaptive LTE `Trap`/`Gear`, and
+   `Behavioral B-Src`, solving every capacitor, inductor, and grid current
+   cycle-by-cycle at `¼×`–`4×` `192 kHz`!).
 
 Beginners ask a great question: *"Wait — if both use the exact same Koren tube
 curve and frequency response, why do guitarists hear and feel a difference on

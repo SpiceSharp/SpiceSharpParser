@@ -1,6 +1,6 @@
 # Lab 11 Guide: Vinyl Phono Preamp & RIAA Equalization (`3180 / 318 / 75 µs`)
 
-[Open Interactive Lab 11](../interactive/tube-riaa-phono-lab.html) · [All 17 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 10 Guide](tube-soa-dissipation-junior-guide.md) · [Lab 12: Real-Time `.TRAN` →](tube-realtime-tran-junior-guide.md)
+[Open Interactive Lab 11](../interactive/tube-riaa-phono-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 10 Guide](tube-soa-dissipation-junior-guide.md) · [Lab 12: Real-Time `.TRAN` →](tube-realtime-tran-junior-guide.md)
 
 **Plug a vinyl turntable directly into a normal HiFi "AUX / Line" input and two
 terrible things happen at once: first it's almost completely silent (`5 mV`
@@ -163,9 +163,11 @@ RLOAD r_out 0 1Meg     ; Stage 2 ECC83 grid-leak resistor
   (`~500 mH`). Every MM cartridge manufacturer tunes its stylus + coil resonance
   to sound flat specifically when loaded by **`47 kΩ` in parallel with
   `100–250 pF`** (tonearm cable + `ECC83` Miller capacitance)!
-- **Congratulations — you finished all 11 Junior Vacuum-Tube Labs!**
-  Head back to the [11 Junior Labs Hub](tube-circuits-junior-labs.md) to review
-  the full signal chain from vinyl cartridge → `ECC83` preamp → tone stack →
-  phase splitter → `EL34` push-pull transformer → speaker + NFB loop, or dive
-  into our real full-amp simulation in
+- **Congratulations — you finished all 11 core analog vacuum-tube labs!**
+  Continue into **Labs 12–18** starting with
+  [Lab 12: Real-Time `.TRAN` & `FIXEDTRAP`](tube-realtime-tran-junior-guide.md)
+  to learn how real-time `48–192 kHz` SPICE audio, native Koren stamps,
+  blocking bloom, Schur MNA reduction, Ultra-Linear/SRPP, and SLO/Dumble
+  voicing work — or head back to the
+  [18 Junior Labs Hub](tube-circuits-junior-labs.md) and our full-amp
   [EL34 Push-Pull HiFi Amplifier Cookbook](../../../circuits/cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md)!

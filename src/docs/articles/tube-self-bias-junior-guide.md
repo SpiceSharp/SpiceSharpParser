@@ -1,6 +1,6 @@
 # Lab 1 Guide: How Self-Bias & Cathode Bypass Capacitors (`RK` / `CK`) Work
 
-[Open Interactive Lab 1](../interactive/tube-self-bias-lab.html) · [All 11 Junior Labs](tube-circuits-junior-labs.md) · [How Triodes Work](triode-junior-guide.md) · [Lab 2 Guide: Push-Pull →](tube-push-pull-junior-guide.md)
+[Open Interactive Lab 1](../interactive/tube-self-bias-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [How Triodes Work](triode-junior-guide.md) · [Lab 2 Guide: Push-Pull →](tube-push-pull-junior-guide.md)
 
 **If you look at beginner tube diagrams, you usually see a little `−1.5 V`
 battery wired to the grid. Then you open a real amplifier schematic — and the

@@ -1,13 +1,14 @@
-# Eighteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
+# Nineteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
 
 [Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [17 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
 
 Once you know how a single triode or pentode works, **Labs 1–11** explain the
 classic analog building blocks inside every real HiFi amp, guitar amp, and vinyl
-phono preamp — and **Labs 12–18** pull back the curtain on **how real-time
+phono preamp — and **Labs 12–19** pull back the curtain on **how real-time
 48–192 kHz SPICE `.TRAN` audio, Newton-Raphson native tube stamps, blocking
 distortion bloom, oversampling, Schur matrix reduction, Ultra-Linear / SRPP
-stages, and SLO cold-clippers / Dumble Miller snubbers work under the hood!**
+stages, SLO cold-clippers / Dumble Miller snubbers, and real-world Output &
+Power Transformer iron work under the hood!**
 
 | Lab | Big Beginner Question | Full Junior Guide | Interactive Offline Lab |
 | --- | --- | --- | --- |
@@ -29,6 +30,7 @@ stages, and SLO cold-clippers / Dumble Miller snubbers work under the hood!**
 | **Lab 16: Schur-Complement MNA Reduction** | *"How do you shrink a 30-node amp into a `2×2` puzzle with `6 µs` live knob turns?"* | [Read Lab 16 Guide](tube-schur-mna-junior-guide.md) | [Open Lab 16 →](../interactive/tube-schur-mna-lab.html) |
 | **Lab 17: `43%` Ultra-Linear & `SRPP` OTL** | *"How does a `43%` tap give pentode W + triode damping, and how does `SRPP` drive headphones?"* | [Read Lab 17 Guide](tube-ultralinear-srpp-junior-guide.md) | [Open Lab 17 →](../interactive/tube-ultralinear-srpp-lab.html) |
 | **Lab 18: Cold-Clippers & Pre-EQ (`SLO`/`Dumble`)** | *"Why does a `39 kΩ` cathode tighten metal gain, and how does a `22–180 pF` Miller snubber melt fizz?"* | [Read Lab 18 Guide](tube-cold-clipper-pre-eq-junior-guide.md) | [Open Lab 18 →](../interactive/tube-cold-clipper-pre-eq-lab.html) |
+| **Lab 19: Output & Power Transformers** | *"Why do real OPTs limit bass/treble and need air gaps — and why does a `30 W` amp need a `~195 VA` PT?"* | [Read Lab 19 Guide](tube-output-power-transformer-junior-guide.md) | [Open Lab 19 →](../interactive/tube-output-power-transformer-lab.html) |
 
 ---
 
@@ -411,10 +413,30 @@ fizz into silky vocal fusion lead!
 
 ---
 
+## Lab 19: Output & Power Transformers (`OPT` Real Iron & `PT` `VA` Sizing)
+
+> **Deep dive & dual interactive workbench:** Read the full
+> [Lab 19 Junior Guide](tube-output-power-transformer-junior-guide.md) (Steinmetz
+> `L_pri`/`L_leak`/`C_w` model, SE air-gap vs. PP DC cancellation, `4/8/16 Ω`
+> taps, multi-winding `PT` SPICE netlist, `1.6×` cap-input `VA` rule & `50/60 Hz`
+> flux!) or open
+> [tube-output-power-transformer-lab.html](../interactive/tube-output-power-transformer-lab.html).
+
+Real **Output Transformers (`OPT`)** add finite primary inductance (`L_pri` bass
+cutoff), leakage inductance + winding capacitance (`L_leak` + `C_w` treble limit
+cured by interleaving!), and SE air gaps to stop DC saturation — while real
+**Power Transformers (`PT`)** must supply `HV B+` (derated `~1.6–1.8×` for narrow
+capacitor-input current spikes!), `6.3 V` heaters, and isolated `5 V` rectifier
+filaments without saturating on `50 Hz` mains!
+
+![Lab 19 plot showing real output transformer Bode bandwidth across HiFi interleaved, guitar 10 H, and un-interleaved k=0.990 designs on the left, and power transformer capacitor-input RMS current spikes versus choke-input current on the right.](../figures/tube-lab-output-power-transformer-plot.svg)
+
+---
+
 ## Where to Go Next
 
-- **Listen to real vacuum-tube `.WAVE` audio (and re-amp your own `.wav` guitar tracks!):**
-  [.NET 10 WPF Tube Audio Studio GUI](../../../tools/tube-audio-studio/README.md) ·
+- **Listen to real vacuum-tube `.WAVE` audio (and re-amp your own `.wav`/`.mp3` guitar tracks or play live via WASAPI!):**
+  [.NET 10 WPF Tube Audio Studio GUI](../../../samples/tube-audio-studio/README.md) ·
   [Hear Your Tubes! Stereo `.WAVE` Audio Lab](tube-audio-wave-lab.md) ·
   [Runnable Stereo `.WAVE` Demo Netlist](../../../circuits/vacuum-tubes/tube-sound-wave-demo.cir)
 - **Complete runnable tube cookbook circuits with schematics, verified plots & xUnit tests:**

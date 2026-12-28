@@ -1495,6 +1495,134 @@ def _draw_cold_clipper_pre_eq_plot():
     f.save("tube-lab-cold-clipper-pre-eq", "")
 
 
+def _draw_output_power_transformer_plot():
+    """Lab 19: Real-World Output Transformer (OPT) Parasitics & Power Transformer (PT) VA / Current Spikes."""
+    f = Figure(
+        "Lab 19: Real Output Transformer bandwidth & Power Transformer VA/current spikes",
+        "Real output transformer Bode response showing primary inductance bass roll-off and leakage inductance treble roll-off on the left, and power transformer capacitor-input RMS current spikes versus choke-input current on the right.",
+        384,
+    )
+    f.text(26, 56, "Real iron adds bass (L_pri) & treble (L_leak) limits on OPTs — and sharp peak current spikes (1.6× VA!) on Power Transformers!",
+           MUTED, 12.0, "start")
+
+    # Left panel: Real OPT Steinmetz equivalent circuit (EL34 UL/triode drive rp = 2.5 kOhm, reflected Zp = 5.2 kOhm)
+    rp_tube = 2.5e3
+    zp_load = 5.2e3
+
+    def opt_gain_db(freq, l_pri, k_coup, c_w, r_pri=120.0, r_sec_ref=120.0):
+        l_leak = max(1e-6, (1.0 - k_coup * k_coup) * l_pri)
+        w = 2.0 * math.pi * freq
+        z_load = complex(zp_load + r_sec_ref, 0.0)
+        y_b = (1.0 / z_load) + complex(0.0, w * c_w)
+        z_b = 1.0 / y_b
+        z_branch = complex(0.0, w * l_leak) + z_b
+        y_a = (1.0 / complex(0.0, w * l_pri)) + (1.0 / z_branch)
+        z_a = 1.0 / y_a
+        v_a = z_a / (complex(rp_tube + r_pri, 0.0) + z_a)
+        v_b = v_a * (z_b / z_branch)
+        v_out = v_b * (zp_load / (zp_load + r_sec_ref))
+        return abs(v_out)
+
+    def opt_curve_norm(l_pri, k_coup, c_w, r_pri=120.0):
+        ref = opt_gain_db(1000.0, l_pri, k_coup, c_w, r_pri)
+        pts = []
+        for i in range(161):
+            lf = 1.0 + 4.3 * i / 160.0  # 10 Hz .. 200 kHz
+            db = 20.0 * math.log10(max(1e-6, opt_gain_db(10.0 ** lf, l_pri, k_coup, c_w, r_pri) / ref))
+            pts.append((lf, max(-24.0, db)))
+        return pts
+
+    p1 = _Panel(
+        f, (58, 108, 392, 316), (1.0, 5.3), (-22.0, 4.0),
+        [1, 2, 3, 4, 5], [-20, -15, -10, -5, 0],
+        "1. Real Output Transformer Bandwidth (10 Hz – 200 kHz)",
+        "1=10 Hz · 2=100 Hz · 3=1 kHz · 4=10 kHz · 5=100 kHz",
+        "log10(Frequency in Hz)  ·  Relative Level (dB)",
+    )
+    p1.shade_x(1.30, 4.30, TINT_TEAL, "20 Hz – 20 kHz Audio", 0.91, TEAL, 8.8)
+    p1.draw_grid()
+
+    # -3 dB dashed guide
+    y_3db = p1.fy(-3.0)
+    f.line(p1.x0, y_3db, p1.x1, y_3db, GRID, 1.4, "4 3")
+
+    hifi_pts = opt_curve_norm(20.0, 0.9997, 220e-12, 110.0)
+    guit_pts = opt_curve_norm(5.0, 0.9940, 450e-12, 180.0)
+    leak_pts = opt_curve_norm(15.0, 0.9900, 600e-12, 220.0)
+
+    p1.curve(leak_pts, ORANGE, 2.3, "6 4")
+    p1.curve(guit_pts, INDIGO, 2.5)
+    p1.curve(hifi_pts, TEAL, 3.0)
+
+    _halo_text(f, p1.fx(4.78), p1.fy(-1.0), "HiFi Interleaved", TEAL, 8.9, "middle", True)
+    _halo_text(f, p1.fx(4.78), p1.fy(-3.4), "(20 H, k=0.9997)", TEAL, 8.2, "middle", False)
+    _halo_text(f, p1.fx(1.35), p1.fy(-8.5), "Guitar 5 H", INDIGO, 8.8, "start", True)
+    _halo_text(f, p1.fx(3.98), p1.fy(-13.5), "Un-interleaved", ORANGE, 8.8, "end", True)
+    _halo_text(f, p1.fx(3.98), p1.fy(-15.9), "(k=0.990 choke!)", ORANGE, 8.2, "end", False)
+
+    # Right panel: Power Transformer secondary winding current waveform (Cap-Input narrow gulp vs Choke-Input)
+    # 60 Hz full-wave bridge/CT delivering I_DC = 150 mA into B+
+    p2 = _Panel(
+        f, (452, 108, 774, 266), (0.0, 16.67), (-720.0, 720.0),
+        [0, 4.17, 8.33, 12.5, 16.67], [-600, -300, 0, 300, 600],
+        "2. Power Transformer Secondary Current (I_DC = 150 mA)",
+        "One 60 Hz mains cycle (16.67 ms) · Narrow spikes heat copper!",
+        "Time (ms)  ·  HV Secondary Winding Current (mA)",
+    )
+    p2.draw_grid()
+    f.line(p2.x0, p2.fy(0.0), p2.x1, p2.fy(0.0), SLATE, 1.2)
+
+    # Simulate realistic steady-state cap-input full-wave secondary current (C1 = 47 uF, R_tot = 95 Ohm, Vpk = 396 V, I_dc = 150 mA)
+    dt = 16.67e-3 / 240.0
+    v_cap = 352.0
+    r_ser = 95.0
+    c_res = 47e-6
+    i_load = 0.150
+    for _ in range(12):  # settle steady state
+        for k in range(240):
+            t = k * dt
+            v_ac = 396.0 * math.sin(2.0 * math.pi * 60.0 * t)
+            v_abs = abs(v_ac)
+            i_ch = max(0.0, (v_abs - 1.4 - v_cap) / r_ser)
+            v_cap += (i_ch - i_load) * dt / c_res
+
+    cap_pts = []
+    choke_pts = []
+    i_sq_sum = 0.0
+    for k in range(241):
+        t_ms = 16.67 * k / 240.0
+        t = t_ms * 1e-3
+        s_val = math.sin(2.0 * math.pi * 60.0 * t)
+        v_ac = 396.0 * s_val
+        v_abs = abs(v_ac)
+        i_ch = max(0.0, (v_abs - 1.4 - v_cap) / r_ser)
+        if k < 240:
+            v_cap += (i_ch - i_load) * dt / c_res
+            i_sq_sum += i_ch * i_ch
+        i_signed_ma = (1.0 if s_val >= 0 else -1.0) * i_ch * 1000.0
+        cap_pts.append((t_ms, i_signed_ma))
+        # Choke-input draws nearly constant +-150 mA square wave (slightly rounded at zero crossings)
+        choke_ma = 150.0 * math.tanh(12.0 * s_val)
+        choke_pts.append((t_ms, choke_ma))
+
+    i_rms_ma = math.sqrt(i_sq_sum / 240.0) * 1000.0
+    i_peak_ma = max(abs(y) for _, y in cap_pts)
+    ratio = i_rms_ma / 150.0
+
+    p2.curve(choke_pts, TEAL, 2.5, "6 3")
+    p2.curve(cap_pts, ORANGE, 2.8)
+
+    _halo_text(f, p2.fx(4.8), p2.fy(560.0), f"Cap-Input Peak (~{i_peak_ma:.0f} mA!)", ORANGE, 8.7, "start", True)
+    _halo_text(f, p2.fx(4.8), p2.fy(425.0), f"I_rms = {i_rms_ma:.0f} mA ({ratio:.2f}× I_DC!)", ORANGE, 8.5, "start", True)
+    _halo_text(f, p2.fx(12.2), p2.fy(230.0), "Choke-Input (±150 mA, 1.0×)", TEAL, 8.5, "middle", True)
+
+    f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
+    f.text(613, 334, "30 W EL34 Amp Power Transformer Budget:", ORANGE, 9.7, "middle", bold=True)
+    f.text(613, 350, "HV (125 VA) + 6.3 V Heaters (26 VA) + 5 V (10 VA) + 20% ≈ 195 VA!", INK, 9.0, "middle", bold=True)
+
+    f.save("tube-lab-output-power-transformer", "")
+
+
 def draw():
     _draw_self_bias_plot()
     _draw_push_pull_plot()
@@ -1514,6 +1642,7 @@ def draw():
     _draw_schur_mna_plot()
     _draw_ultralinear_srpp_plot()
     _draw_cold_clipper_pre_eq_plot()
+    _draw_output_power_transformer_plot()
 
 
 if __name__ == "__main__":
