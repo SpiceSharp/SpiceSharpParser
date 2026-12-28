@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Op-Amps, Baxandall EQ &amp; GBW — Interactive Audio Lab</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #17324d; --muted: #526a82;
+    --grid: #dce4ec; --teal: #087e83; --orange: #b65324; --indigo: #4d5e91;
+    --danger: #b42318; --tint-teal: #e4f4f5; --tint-orange: #fdf1eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.35rem; }
+  header p { margin: 0; color: #c7d6e6; font-size: 0.92rem; }
+  main { max-width: 1120px; margin: 20px auto; padding: 0 16px 36px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1.5px solid var(--grid); background: var(--card); color: var(--ink); padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .panel.active { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(23,50,77,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--ink); }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.87rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl select { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--grid); font-size: 0.9rem; color: var(--ink); }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #f2f6fa; border: 1px solid var(--grid); border-radius: 8px; padding: 10px; text-align: center; }
+  .kpi .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; color: var(--teal); margin-top: 2px; }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.orange .val { color: var(--orange); }
+  canvas { width: 100%; height: 340px; display: block; border-radius: 8px; background: #fbfdff; border: 1px solid var(--grid); }
+  .note { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--tint-teal); border-left: 4px solid var(--teal); font-size: 0.88rem; }
+  .note.warn { background: var(--tint-orange); border-left-color: var(--orange); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset { border: 1px solid var(--grid); background: #f4f7fa; color: var(--ink); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .preset:hover { border-color: var(--teal); color: var(--teal); }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; margin: 10px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Op-Amps, Baxandall EQ &amp; Gain-Bandwidth — Interactive Junior Lab</h1>
+  <p>100% offline audio workbench · Explore negative feedback, virtual ground, active tone controls &amp; finite GBW · <a href="../articles/opamp-audio-junior-guide.md" style="color:#8be3e7">← Read Junior Guide</a></p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="topo">1. Topologies &amp; Rail Clipping</button>
+    <button class="tab" data-tab="bax">2. Active Baxandall Bass &amp; Treble EQ</button>
+    <button class="tab" data-tab="gbw">3. Finite GBW &amp; 2-Stage Split</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="topo" class="panel active">
+    <div class="card">
+      <h2>Circuit &amp; Power Rails</h2>
+      <div class="ctrl">
+        <label>Topology</label>
+        <select id="t_mode">
+          <option value="noninv">Non-Inverting Amp (Gain = 1 + Rf/Rg)</option>
+          <option value="inv">Inverting Amp (Gain = −Rf/Rin)</option>
+          <option value="buf">Unity Buffer (Gain = 1×)</option>
+          <option value="mix">2-Ch Virtual-Ground Summing Mixer</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Input Ch1 Peak</span><span id="t_vin1_v">0.50 V</span></label>
+        <input id="t_vin1" type="range" min="0.05" max="2.5" step="0.05" value="0.50">
+      </div>
+      <div class="ctrl" id="t_ch2_wrap" style="display:none">
+        <label><span>Input Ch2 Peak (2× freq)</span><span id="t_vin2_v">0.40 V</span></label>
+        <input id="t_vin2" type="range" min="0" max="2.0" step="0.05" value="0.40">
+      </div>
+      <div class="ctrl" id="t_rf_wrap">
+        <label><span>Feedback Resistor Rf</span><span id="t_rf_v">10.0 kΩ</span></label>
+        <input id="t_rf" type="range" min="1" max="100" step="1" value="10">
+      </div>
+      <div class="ctrl" id="t_rg_wrap">
+        <label><span>Input / Ground Resistor Rg</span><span id="t_rg_v">2.0 kΩ</span></label>
+        <input id="t_rg" type="range" min="1" max="20" step="0.5" value="2">
+      </div>
+      <div class="ctrl">
+        <label>Power Supply</label>
+        <select id="t_rail">
+          <option value="12">Studio Dual ±15 V (Max ±12 V clean)</option>
+          <option value="3.2">Guitar Pedal +9 V Single-Supply (Vref=4.5 V, ±3.2 V clean)</option>
+          <option value="1.5">Low-Voltage +5 V USB (Vref=2.5 V, ±1.5 V clean)</option>
+        </select>
+      </div>
+      <div class="note" id="t_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Voltage Gain</div><div class="val" id="t_gain">+6.0×</div></div>
+        <div class="kpi"><div class="lbl">Gain (dB)</div><div class="val" id="t_db">+15.6 dB</div></div>
+        <div class="kpi" id="t_clip_kpi"><div class="lbl">Output Peak</div><div class="val" id="t_vout">3.00 V</div></div>
+      </div>
+      <canvas id="c_topo" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="bax" class="panel">
+    <div class="card">
+      <h2>Baxandall Bass &amp; Treble Controls</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="setBax(50,50)">Flat (50/50)</button>
+        <button class="preset" onclick="setBax(95,50)">Warm Bass (+14 dB)</button>
+        <button class="preset" onclick="setBax(5,50)">Tight Bass Cut</button>
+        <button class="preset" onclick="setBax(85,85)">Loudness Smile</button>
+        <button class="preset" onclick="setBax(20,85)">Bright Presence</button>
+      </div>
+      <div class="ctrl">
+        <label><span>Bass Pot Position</span><span id="b_bass_v">50% (Flat)</span></label>
+        <input id="b_bass" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="ctrl">
+        <label><span>Treble Pot Position</span><span id="b_treb_v">50% (Flat)</span></label>
+        <input id="b_treb" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="note">
+        Notice how turning the pot past <strong>50%</strong> smoothly transitions from <strong>active cut</strong> to <strong>active boost</strong>, while <strong>1 kHz</strong> stays anchored near <strong>0.0 dB</strong>. Unlike passive tone stacks, you lose 0 dB of insertion gain when flat!
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">40 Hz (Bass)</div><div class="val" id="b_40">0.0 dB</div></div>
+        <div class="kpi"><div class="lbl">1 kHz (Mid)</div><div class="val" id="b_1k">0.0 dB</div></div>
+        <div class="kpi orange"><div class="lbl">12 kHz (Treble)</div><div class="val" id="b_12k">0.0 dB</div></div>
+      </div>
+      <canvas id="c_bax" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="gbw" class="panel">
+    <div class="card">
+      <h2>Op-Amp Speed &amp; Gain Budget</h2>
+      <div class="ctrl">
+        <label>Op-Amp Model</label>
+        <select id="g_chip">
+          <option value="1">LM741 / uA741 (GBW = 1 MHz — vintage!)</option>
+          <option value="3">TL072 JFET (GBW = 3 MHz — pedals)</option>
+          <option value="10" selected>NE5532 BJT (GBW = 10 MHz — studio classic)</option>
+          <option value="55">LM4562 (GBW = 55 MHz — ultra hi-fi)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Total Requested Gain</span><span id="g_db_v">+60 dB (1000×)</span></label>
+        <input id="g_db" type="range" min="0" max="70" step="2" value="60">
+      </div>
+      <label class="chk"><input id="g_split" type="checkbox" checked> Compare against 2-Stage Split (½ dB per stage)</label>
+      <div class="note" id="g_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi" id="g_bw1_kpi"><div class="lbl">1-Stage −3 dB BW</div><div class="val" id="g_bw1">10.0 kHz</div></div>
+        <div class="kpi" id="g_20k_kpi"><div class="lbl">1-Stage 20 kHz Droop</div><div class="val" id="g_20k">−7.0 dB</div></div>
+        <div class="kpi"><div class="lbl">2-Stage 20 kHz Droop</div><div class="val" id="g_20k2">−0.03 dB</div></div>
+      </div>
+      <canvas id="c_gbw" width="760" height="340"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function drawTopo() {
+  const mode = $('t_mode').value;
+  const vin1 = +$('t_vin1').value, vin2 = +$('t_vin2').value;
+  const rf = +$('t_rf').value, rg = +$('t_rg').value;
+  const rail = +$('t_rail').value;
+  $('t_vin1_v').textContent = vin1.toFixed(2) + ' V';
+  $('t_vin2_v').textContent = vin2.toFixed(2) + ' V';
+  $('t_rf_v').textContent = rf.toFixed(1) + ' kΩ';
+  $('t_rg_v').textContent = rg.toFixed(1) + ' kΩ';
+  $('t_ch2_wrap').style.display = mode === 'mix' ? '' : 'none';
+  $('t_rf_wrap').style.display = mode === 'buf' ? 'none' : '';
+  $('t_rg_wrap').style.display = (mode === 'buf' || mode === 'mix') ? 'none' : '';
+
+  let gain = 1;
+  if (mode === 'noninv') gain = 1 + rf / rg;
+  else if (mode === 'inv') gain = -rf / rg;
+  else if (mode === 'mix') gain = -rf / 10.0;
+
+  const db = 20 * Math.log10(Math.max(1e-6, Math.abs(gain)));
+  const rawPeak = mode === 'mix' ? Math.abs(gain) * (vin1 + vin2) : Math.abs(gain) * vin1;
+  const clipped = rawPeak > rail;
+  const shownPeak = Math.min(rawPeak, rail);
+
+  $('t_gain').textContent = (gain >= 0 ? '+' : '−') + Math.abs(gain).toFixed(2) + '×';
+  $('t_db').textContent = (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+  $('t_vout').textContent = shownPeak.toFixed(2) + ' V' + (clipped ? ' CLIP!' : '');
+  $('t_clip_kpi').className = 'kpi ' + (clipped ? 'warn' : '');
+
+  if (clipped) {
+    $('t_note').className = 'note warn';
+    $('t_note').innerHTML = `<strong>Rail Clipping!</strong> Requested output peak (${rawPeak.toFixed(2)} V) exceeds the clean swing (±${rail.toFixed(1)} V). Negative feedback momentarily breaks at the flat peaks until the waveform returns inside the rails.`;
+  } else if (mode === 'mix') {
+    $('t_note').className = 'note';
+    $('t_note').innerHTML = `<strong>Virtual Ground Active:</strong> The inverting (−) summing node stays pinned at <strong>0.000 V</strong>. Ch1 (1 kHz) and Ch2 (2 kHz) add together cleanly without leaking into each other!`;
+  } else {
+    $('t_note').className = 'note';
+    $('t_note').innerHTML = `<strong>Clean Linear Operation:</strong> Golden Rules hold! ${mode === 'inv' ? 'Phase is inverted 180° and Zin = Rg.' : 'Phase is non-inverted (0°) and Zin is multi-megaohm.'}`;
+  }
+
+  const c = $('c_topo'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 56, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const yMax = Math.max(rail * 1.25, 4);
+  const toY = v => pad.t + (H - pad.t - pad.b) * (0.5 - v / (2 * yMax));
+  const toX = t => pad.l + (W - pad.l - pad.r) * t;
+
+  // Grid & rails
+  ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 1;
+  [-rail, 0, rail].forEach(v => {
+    const y = toY(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+  });
+  ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#b42318'; ctx.lineWidth = 1.4;
+  [rail, -rail].forEach(v => {
+    ctx.beginPath(); ctx.moveTo(pad.l, toY(v)); ctx.lineTo(W - pad.r, toY(v)); ctx.stroke();
+  });
+  ctx.restore();
+  ctx.fillStyle = '#b42318'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText(`+Rail Ceiling (+${rail.toFixed(1)} V)`, pad.l + 8, toY(rail) - 5);
+  ctx.fillText(`−Rail Ceiling (−${rail.toFixed(1)} V)`, pad.l + 8, toY(-rail) + 14);
+
+  // Input trace
+  ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const vin = vin1 * Math.sin(2 * Math.PI * 2 * t) + (mode === 'mix' ? vin2 * Math.sin(2 * Math.PI * 4 * t) : 0);
+    const x = toX(t), y = toY(vin);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Output trace
+  ctx.strokeStyle = clipped ? '#b65324' : '#087e83'; ctx.lineWidth = 2.8; ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const vin = vin1 * Math.sin(2 * Math.PI * 2 * t) + (mode === 'mix' ? vin2 * Math.sin(2 * Math.PI * 4 * t) : 0);
+    const raw = gain * vin;
+    const vout = Math.max(-rail, Math.min(rail, raw));
+    const x = toX(t), y = toY(vout);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Legend
+  ctx.fillStyle = '#4d5e91'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText('— Input Signal', W - 260, 18);
+  ctx.fillStyle = clipped ? '#b65324' : '#087e83';
+  ctx.fillText('— Op-Amp Output', W - 140, 18);
+  ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+  ctx.fillText('0 V', 18, toY(0) + 4);
+  ctx.fillText('Time (2 cycles of 1 kHz = 2.0 ms)', W / 2 - 80, H - 10);
+}
+
+function setBax(b, t) { $('b_bass').value = b; $('b_treb').value = t; drawBax(); }
+
+function baxDb(freq, wb, wt) {
+  // Exact transfer function of the active Baxandall shelving bass + treble network
+  const w = 2 * Math.PI * freq;
+  const R1 = 10e3, R2 = 10e3, Rb = 47e3, Cb = 47e-9;
+  const Rb1 = Rb * (1 - wb) + 100, Rb2 = Rb * wb + 100;
+  // Parallel of Rb1+Rb2 and 1/(j*w*Cb) -> use delta-wye or exact nodal gain:
+  // Bass section: Z_in = R1 + Rb1 || ..., actually exact solving for Vout/Vin of bass network:
+  // Node b_left: (Vb1 - Vin)/R1 + Vb1/Rb1 + jwCb*(Vb1 - Vb2) = 0
+  // Node b_right: (Vb2 - Vout)/R2 + Vb2/Rb2 + jwCb*(Vb2 - Vb1) = 0
+  // Virtual ground current sum: Vb1/Rb1 + Vb2/Rb2 = 0 => Vb2 = -Vb1 * (Rb2 / Rb1)
+  const k = Rb2 / Rb1;
+  // Substitute Vb2 = -k*Vb1 into node 1:
+  // Vb1 * (1/R1 + 1/Rb1 + jwCb*(1+k)) = Vin/R1
+  // Node 2: Vout/R2 = Vb2*(1/R2 + 1/Rb2) + jwCb*(Vb2 - Vb1)
+  //                 = Vb1 * (-k*(1/R2 + 1/Rb2) - jwCb*(1+k))
+  const g1r = 1 / R1 + 1 / Rb1, g1i = w * Cb * (1 + k);
+  const numr = -k * (1 / R2 + 1 / Rb2), numi = -w * Cb * (1 + k);
+  const magBass = (R2 / R1) * Math.hypot(numr, numi) / Math.hypot(g1r, g1i);
+
+  // Treble active shelf centered around 3.2 kHz (±14 dB)
+  const ft = 3200, ratio = freq / ft;
+  const trebMax = Math.pow(10, 14 / 20);
+  const gT = Math.pow(trebMax, (wt - 0.5) * 2);
+  const magTreb = Math.sqrt((1 + (ratio * gT) ** 2) / (1 + (ratio / gT) ** 2));
+  // Normalize treble shelf slightly so max is ±14 dB
+  const magTrebNorm = Math.sqrt((1 + (ratio * Math.sqrt(gT)) ** 2) / (1 + (ratio / Math.sqrt(gT)) ** 2));
+  const total = magBass * Math.pow(magTrebNorm, 2);
+  return 20 * Math.log10(Math.max(1e-6, total));
+}
+
+function drawBax() {
+  const wb = +$('b_bass').value / 100, wt = +$('b_treb').value / 100;
+  $('b_bass_v').textContent = `${Math.round(wb * 100)}% (${wb > 0.52 ? 'Boost' : wb < 0.48 ? 'Cut' : 'Flat'})`;
+  $('b_treb_v').textContent = `${Math.round(wt * 100)}% (${wt > 0.52 ? 'Boost' : wt < 0.48 ? 'Cut' : 'Flat'})`;
+
+  const d40 = baxDb(40, wb, wt), d1k = baxDb(1000, wb, wt), d12k = baxDb(12000, wb, wt);
+  $('b_40').textContent = (d40 >= 0 ? '+' : '') + d40.toFixed(1) + ' dB';
+  $('b_1k').textContent = (d1k >= 0 ? '+' : '') + d1k.toFixed(1) + ' dB';
+  $('b_12k').textContent = (d12k >= 0 ? '+' : '') + d12k.toFixed(1) + ' dB';
+
+  const c = $('c_bax'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = f => pad.l + (W - pad.l - pad.r) * ((Math.log10(f) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)));
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((20 - db) / 40);
+
+  // Grid
+  ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 1;
+  [-15, -10, -5, 0, 5, 10, 15].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = db === 0 ? '#9ab0c4' : '#e4ebf2';
+    ctx.lineWidth = db === 0 ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText((db > 0 ? '+' : '') + db + ' dB', 8, y + 4);
+  });
+  [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(f => {
+    const x = toX(f);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
+    ctx.fillText(lbl, x - 10, H - 14);
+  });
+
+  // Fill area relative to 0 dB
+  ctx.beginPath();
+  ctx.moveTo(toX(20), toY(0));
+  for (let i = 0; i <= 240; i++) {
+    const f = 20 * Math.pow(1000, i / 240);
+    ctx.lineTo(toX(f), toY(baxDb(f, wb, wt)));
+  }
+  ctx.lineTo(toX(20000), toY(0));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(8, 126, 131, 0.13)';
+  ctx.fill();
+
+  // Curve
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 20 * Math.pow(1000, i / 240);
+    const x = toX(f), y = toY(baxDb(f, wb, wt));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Dots at 40 Hz, 1 kHz, 12 kHz
+  [[40, d40, '#087e83'], [1000, d1k, '#4d5e91'], [12000, d12k, '#b65324']].forEach(([f, d, col]) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(toX(f), toY(d), 5, 0, 7); ctx.fill();
+  });
+}
+
+function drawGbw() {
+  const gbwMhz = +$('g_chip').value;
+  const gbwHz = gbwMhz * 1e6;
+  const reqDb = +$('g_db').value;
+  const gainLin = Math.pow(10, reqDb / 20);
+  const showSplit = $('g_split').checked;
+  $('g_db_v').textContent = `+${reqDb} dB (${gainLin >= 100 ? Math.round(gainLin) : gainLin.toFixed(1)}×)`;
+
+  const bw1 = gbwHz / Math.max(1, gainLin);
+  const gStage = Math.sqrt(gainLin);
+  const bwStage = gbwHz / Math.max(1, gStage);
+
+  const resp1 = f => reqDb - 10 * Math.log10(1 + (f / bw1) ** 2);
+  const resp2 = f => reqDb - 20 * Math.log10(1 + (f / bwStage) ** 2);
+  const droop1 = resp1(20000) - reqDb;
+  const droop2 = resp2(20000) - reqDb;
+
+  $('g_bw1').textContent = bw1 >= 1e6 ? (bw1 / 1e6).toFixed(2) + ' MHz' : (bw1 / 1e3).toFixed(1) + ' kHz';
+  $('g_20k').textContent = droop1.toFixed(2) + ' dB';
+  $('g_20k2').textContent = droop2.toFixed(2) + ' dB';
+  $('g_bw1_kpi').className = 'kpi ' + (bw1 < 25000 ? 'warn' : '');
+  $('g_20k_kpi').className = 'kpi ' + (droop1 < -1.0 ? 'warn' : '');
+
+  if (droop1 < -1.0) {
+    $('g_note').className = 'note warn';
+    $('g_note').innerHTML = `<strong>Audible Treble Loss!</strong> Asking one ${gbwMhz} MHz chip for +${reqDb} dB shrinks its bandwidth to <strong>${$('g_bw1').textContent}</strong> (20 kHz drops ${droop1.toFixed(1)} dB). Splitting into two +${(reqDb / 2).toFixed(0)} dB stages recovers full bandwidth (${droop2.toFixed(2)} dB at 20 kHz)!`;
+  } else {
+    $('g_note').className = 'note';
+    $('g_note').innerHTML = `<strong>Plentiful Loop Gain:</strong> Bandwidth (${$('g_bw1').textContent}) sits comfortably above 20 kHz, keeping phase flat and distortion ultra-low across the entire audio band.`;
+  }
+
+  const c = $('c_gbw'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = f => pad.l + (W - pad.l - pad.r) * ((Math.log10(f) - Math.log10(100)) / (Math.log10(10e6) - Math.log10(100)));
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((80 - db) / 80);
+
+  // Audible shading up to 20 kHz
+  ctx.fillStyle = 'rgba(8, 126, 131, 0.08)';
+  ctx.fillRect(pad.l, pad.t, toX(20000) - pad.l, H - pad.t - pad.b);
+  ctx.fillStyle = '#087e83'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText('Audible Band (≤ 20 kHz)', pad.l + 8, pad.t + 16);
+
+  // Grid
+  [0, 20, 40, 60, 80].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(db + ' dB', 10, y + 4);
+  });
+  [100, 1000, 10000, 20000, 100000, 1e6, 10e6].forEach(f => {
+    const x = toX(f);
+    ctx.strokeStyle = f === 20000 ? '#087e83' : '#e4ebf2';
+    ctx.lineWidth = f === 20000 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = f === 20000 ? '#087e83' : '#526a82'; ctx.font = '11px system-ui';
+    const lbl = f >= 1e6 ? (f / 1e6) + 'M' : f >= 1000 ? (f / 1000) + 'k' : String(f);
+    ctx.fillText(lbl, x - 11, H - 14);
+  });
+
+  // Open-loop ceiling line
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9aaec2'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const f = 100 * Math.pow(1e5, i / 200);
+    const aol = Math.min(100, 20 * Math.log10(gbwHz / f));
+    const x = toX(f), y = toY(Math.min(80, Math.max(0, aol)));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke(); ctx.restore();
+
+  // 2-stage curve
+  if (showSplit) {
+    ctx.strokeStyle = '#087e83'; ctx.lineWidth = 2.8; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const f = 100 * Math.pow(1e5, i / 240);
+      const y = toY(Math.max(0, resp2(f)));
+      i === 0 ? ctx.moveTo(toX(f), y) : ctx.lineTo(toX(f), y);
+    }
+    ctx.stroke();
+  }
+
+  // 1-stage curve
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.8; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 100 * Math.pow(1e5, i / 240);
+    const y = toY(Math.max(0, resp1(f)));
+    i === 0 ? ctx.moveTo(toX(f), y) : ctx.lineTo(toX(f), y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText('— Single Stage', W - 265, 18);
+  if (showSplit) {
+    ctx.fillStyle = '#087e83';
+    ctx.fillText('— 2-Stage Split', W - 150, 18);
+  }
+}
+
+function renderAll() { drawTopo(); drawBax(); drawGbw(); }
+['t_mode', 't_vin1', 't_vin2', 't_rf', 't_rg', 't_rail'].forEach(id => $(id).addEventListener('input', drawTopo));
+['b_bass', 'b_treb'].forEach(id => $(id).addEventListener('input', drawBax));
+['g_chip', 'g_db', 'g_split'].forEach(id => $(id).addEventListener('input', drawGbw));
+renderAll();
+</script>
+</body>
+</html>

@@ -21,7 +21,151 @@ trade-offs — and shows you exactly when to choose **Tube**, **Transistor
 
 ---
 
-## 1. The Core Physics: High-Voltage Valve vs. Low-Voltage Silicon
+## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+
+Forget internet flame wars, `$500` golden power cords, and mysterious phrases
+like "velvety micro-dynamics." Pull up a chair at the kitchen table — in three
+minutes you are going to understand the **real, physical difference** between a
+vacuum tube and a transistor better than 95% of audio forums!
+
+First, what are these two parts *physically made of*?
+
+1. **A Vacuum Tube = A Tiny Glowing Light Bulb With a Screen Door Inside:**
+   Inside a sealed glass bottle with all the air sucked out (empty vacuum!), a
+   glowing orange heater boils a cloud of electrons off a hot metal strip (the
+   **Cathode**) — just like steam rising off a boiling kettle! At the top sits
+   a metal **Plate** pulled to a scary high voltage (`+250 V` to `+450 V`) that
+   attracts those electrons across the empty space. Right in the middle hangs a
+   wire mesh **Grid** (a screen door). Wiggle a tiny musical voltage onto that
+   screen door, and you smoothly control the whole cloud of electrons flying
+   past! Because it's a squishy cloud flying through empty space, pushing a tube
+   too hard feels like **squeezing a soft rubber nerf ball** — gradual,
+   stretchy, and forgiving!
+2. **A Transistor = A Microscopic Solid Silicon Sandwich:**
+   No glowing heater, no fragile glass, no empty vacuum, no `400 V` shock
+   danger! A transistor (`BJT`, `JFET`, or `MOSFET`) is a speck of solid silicon
+   crystal engineered so a tiny whisper of voltage or current at its control
+   leg opens a massive low-voltage highway (`5 V` to `60 V`, carrying `1` to
+   `15` amps!). Because modern solid-state amps pack enormous gain and wrap a
+   strict electronic "cruise control" (negative feedback) around it, they stay
+   **microscopically accurate** (`0.005%` error!) right up to the power-supply
+   ceiling — and then stop DEAD FLAT against a **brick wall**!
+
+Now here is the single "AHA!" sentence that ends 50 years of arguing:
+
+> **People only argue about Tubes vs. Transistors because they mix up TWO
+> completely different jobs: a *Transparent Window* vs. a *Musical Paintbrush*!**
+> - When you mix a song in a studio or play deep subwoofer bass in your living
+>   room, you want a **crystal-clear window** — zero extra color, razor-tight
+>   bass, cool efficiency, and dead truth. **Transistors & Class D win easily!**
+> - When you plug an electric guitar into a blues/rock amplifier — or listen to
+>   jazz on a classic speaker that loves a warm bass hug — you WANT a **musical
+>   paintbrush** that softly rounds peaks, adds subtle octave overtones, and lets
+>   the speaker breathe! **Vacuum Tubes (or JFETs / Hybrids / SPICE DSP!) shine!**
+
+Picture all three real-world amplifier families side by side:
+
+```text
+  1) FULL VACUUM TUBE AMP ("Warm Paintbrush — Heavy Iron!")
+     [ Guitar / Line ] -> [ ECC83 Tube Preamp ] -> [ EL34 Tubes ] -> [ Heavy OPT Iron ] -> [ 8 Ω Speaker ]
+       (Needs heavy 3-winding iron Power Transformer + glowing 6.3 V heaters + lethal 350 V B+!)
+
+  2) FULL TRANSISTOR AMP ("Crystal Window — Zero Heavy Iron!")
+     [ Guitar / Line ] -> [ BJT/Op-Amp/JFET Pre ] -> [ NPN+PNP or Class D ] -------------> [ 8 Ω Speaker ]
+       (Runs cool on touch-safe 12-48 V SMPS brick or batteries! Iron grip DF > 150!)
+
+  3) HYBRID AMP ("Best of Both Worlds!")
+     [ Guitar / Line ] -> [ ECC83 Tube Preamp ] -> [ JFET Buffer ] -> [ NPN+PNP OTL ] ---> [ 8 Ω Speaker ]
+       (Real glowing tube warmth up front + light, transformerless transistor muscle at the speaker!)
+```
+
+---
+
+## Plain-English Symbol & Word Decoder
+
+Every letter, shorthand, and audio buzzword in this guide is decoded right here
+in plain kitchen-table English:
+
+| Symbol / Term | Plain-English Meaning | Everyday Analogy |
+| --- | --- | --- |
+| **`B+`** | The high-voltage positive DC rail inside a vacuum-tube amp (usually `+250 V` to `+450 V` — **lethal!**). | A high-pressure industrial steam boiler compared to a transistor's garden hose. |
+| **`OPT` & `PT`** | **O**utput **T**ransformer (matches high-voltage tubes to an `8 Ω` speaker) and **P**ower **T**ransformer (steps wall power up/down). | Two heavy cast-iron gearboxes bolted inside every classic tube amp. |
+| **`OTL`** | **O**utput **T**ransformer**L**ess — driving a speaker directly with transistors (zero heavy `OPT`!). | A direct-drive electric bike with no heavy gears. |
+| **`BJT`** | Bipolar Junction Transistor (`NPN` / `PNP`) — the workhorse silicon transistor in HiFi Class AB amps. | A precision hydraulic power-steering valve. |
+| **`JFET`** | Junction Field-Effect Transistor (`J201`, `2N5457`) — a voltage-controlled silicon cousin to a vacuum triode! | A smooth, springy silicon valve that bends signals almost like a glowing glass tube. |
+| **`MOSFET`** | Metal-Oxide-Semiconductor Field-Effect Transistor — super-fast voltage-controlled power transistor. | A feather-touch industrial power switch. |
+| **`Class AB` / `Class D`** | **Class AB** = smooth continuous analog push-pull; **Class D** = ultra-fast `300–500 kHz` ON/OFF switching (`PWM`) smoothed by a tiny filter (`90%` cool efficiency!). | Smooth dimmer slider (`AB`) vs. blinking a flashlight `400,000` times/sec (`D`). |
+| **`NFB`** | **N**egative **F**eedback — feeding a small copy of the output back to the input upside-down to automatically erase distortion and lower `Z_out`! | Cruise control on a car: if a hill slows you down, it automatically adds gas to hold dead-steady speed! |
+| **`dB` (Decibel)** | A handy ear-friendly loudness ratio scale! **`+1.5 to +2 dB`** = clearly audible warm boost; **`+3 dB`** = `2×` power; **`+6 dB`** = `2×` voltage; **`+20 dB`** = `10×` voltage (`50 dB` = `316×`!). | Ear-scale steps: instead of saying "1.21× louder," engineers say "+1.67 dB!" |
+| **`THD`** | **T**otal **H**armonic **D**istortion — percentage of extra overtones created by clipping or nonlinearity (`0.01%` = invisible; `6%` = warm guitar crunch; `22%` = heavy overdrive!). | How much extra "flavor" or "grit" was added on top of a pure sine note. |
+| **`H1` (Fundamental)** | The original pure musical note you played (say, concert **A = `440 Hz`** or test tone **`1,000 Hz`**). | The main singer singing the actual melody note. |
+| **`H2` (2nd Harmonic)** | Exactly **`2×` the frequency** (`880 Hz` for A4) — **one exact musical octave higher!** Created whenever top and bottom halves of a wave bend *asymmetrically* (tubes & JFETs!). | A choir partner singing the exact same melody smoothly one octave higher — lush, fat, and musical! |
+| **`H3` (3rd Harmonic)** | **`3×` the frequency** (`1,320 Hz` — an octave + a musical fifth!). Created when top and bottom clip *symmetrically*. Gives crunchy rock punch in small amounts. | A power chord harmony — punchy and edgy! |
+| **`H5, H7, H9`** | High-order odd harmonics (`5×, 7×, 9×` the note!) — out-of-tune with normal musical chords! Created by razor-sharp **flat corners** on brick-wall clipping. | Angry "bees in a tin can" buzz! |
+| **`Z_out` & `Z_spk`** | Amplifier output impedance (`Z_out`) and real loudspeaker impedance (`Z_spk`, which changes wildly with frequency — NOT a flat `8 Ω`!). | How stiffly the amp holds voltage (`Z_out`) vs. how hard the speaker pushes back (`Z_spk`). |
+| **`DF` (Damping Factor)** | **`DF = 8 Ω / Z_out`**. `DF = 160` (`Z_out = 0.05 Ω`) = iron-fisted transistor grip; `DF = 3.2` (`Z_out = 2.5 Ω`) = springy tube grip! | Short solid steel leash (`DF = 160`) vs. stretchy bungee leash (`DF = 3.2`). |
+| **`f_0` (`65 Hz`)** | The speaker cone's natural mechanical "boing!" bass bounce frequency (where its electrical impedance spikes up to `30 Ω`!). | Pushing a child on a playground swing at its exact natural rhythm. |
+| **`R_m / L_m / C_m`** | Three SPICE circuit parts wired in parallel to imitate a speaker cone's physical mass, rubber surround springiness, and friction! | A virtual "mass-on-a-spring" made out of electrical symbols so SPICE hears a real speaker! |
+| **`L_vc`** | Voice-coil inductance (`0.6 mH`) — natural coil magnetism inside the speaker that makes impedance climb at high treble frequencies. | Inertia resisting super-fast back-and-forth shaking. |
+| **`Sag`** | Gentle power-supply voltage dip when a tube amp's rectifier works hard on a big guitar strum — feels like natural compression! | House lights dimming for half a second when the big air conditioner kicks on. |
+| **`ABX` Blind Test** | A fair listening test where you hear Amp A, Amp B, and Mystery Amp X (randomly A or B) without peeking, to separate real physics from placebo! | Tasting Coke vs. Pepsi blindfolded so the label color can't fool your brain. |
+| **`Darlington Pair`** | Two transistors chained together so their current gains **multiply** (`200 × 100 = 20,000×`!), letting a delicate preamp drive an `8 Ω` speaker with near-zero loading! | Two levers linked together: a pinky tap moves a boulder! |
+| **`V_TO` (JFET Pinch-Off)** | The negative Gate voltage (`−1.8 V` on `J2N5457`) that pinches the JFET's silicon channel completely shut (just like a tube grid's cutoff voltage!). | Stepping firmly on a garden hose until water stops completely. |
+
+---
+
+## 1. Everyday Intuition: Rubber Bumpers, Concrete Walls & Holding a Dog on a Leash
+
+Cut through 50 years of internet arguments with just **two crystal-clear physical images**:
+
+1. **Overdrive Clipping = Rubber Bumper (Tube / JFET) vs. Concrete Wall (High-NFB Transistor):**
+   * Push a **vacuum tube** (or a **JFET**) past its comfort zone and it leans into a **thick rubber bumper** — slowing down gradually, rounding off wave tips smoothly, and adding mostly **warm 2nd harmonic (`H2`, one musical octave up — like an acoustic chorus!)**.
+   * Push a **high-feedback solid-state power amp** past its supply rails and it stays razor-clean at `0.005%` THD all the way to `98%`... then slams straight into a **concrete wall**! Those razor-sharp flat corners spray harsh **5th, 7th, and 9th odd harmonics** — the notorious "bees-in-a-can" solid-state buzz.
+2. **Damping Factor = Bungee Leash (Tube `DF = 3`) vs. Solid Steel Bar (Transistor `DF = 160`):**
+   * A loudspeaker cone is a heavy mass on a bouncy spring (`65 Hz` resonance). A **transistor amp** (`Z_out = 0.05 Ω`) grips the cone with a **solid steel bar** — when the kick drum stops, the cone freezes instantly (**tight, surgical, deep bass**).
+   * A **tube amp** (`Z_out = 2.5 Ω`) holds the cone on a **springy bungee leash** — letting the cone's `65 Hz` bass peak and treble rise lift naturally by **`+1.5 to +2.5 dB`** even at whisper-quiet clean volume (**lush, warm, "blooming" 3D sound!**).
+
+> **Worked Example 1 — Why the *Exact Same* Bookshelf Speaker Sounds Warmer on a Tube Amp (Even Clean!):**
+> Suppose your speaker sits at **`8 Ω`** in the midrange (`500 Hz`) and climbs to **`30 Ω`** at its `65 Hz` bass resonance:
+> * **On a Transistor Amp (`Z_out = 0.05 Ω`):** Midrange gets `8 / 8.05 = 99.4%`; `65 Hz` bass gets `30 / 30.05 = 99.8%` → difference = **`+0.04 dB`** (completely flat!).
+> * **On a Tube Amp (`Z_out = 2.5 Ω`):** Midrange gets `8 / 10.5 = 76.2%`; `65 Hz` bass gets `30 / 32.5 = 92.3%` → difference = **`+1.67 dB` of FREE warm bass lift!** No mystery — pure Ohm's law!
+
+### Zero-Skipped-Steps Arithmetic Check for Worked Example 1!
+
+If you ever wondered *"Wait, how did `8` and `2.5` turn into `76.2%` and `+1.67 dB`?"*,
+look how tiny and simple those four steps are! The amp's internal impedance
+(`Z_out`) and your speaker (`Z_spk`) are literally just **two resistors sharing
+the same voltage** (a plain voltage divider!):
+
+```text
+  [ Amp Internal Voltage: 1.000 V ] ---> [ Z_out ] ---> (Speaker Voltage V_spk) ---> [ Z_spk ] ---> 0 V
+
+  Voltage reaching speaker = 1.000 V × Z_spk / (Z_out + Z_spk)
+
+  --- ON THE TUBE AMP (Z_out = 2.5 Ω) ---
+  At 500 Hz midrange (speaker = 8 Ω):
+    Total ohms = 2.5 + 8.0 = 10.5 Ω
+    Speaker share = 8.0 / 10.5 = 0.762 V  (76.2% of the amp's voltage!)
+
+  At 65 Hz bass bounce (speaker climbs to 30 Ω!):
+    Total ohms = 2.5 + 30.0 = 32.5 Ω
+    Speaker share = 30.0 / 32.5 = 0.923 V (92.3% of the amp's voltage!)
+
+  How much louder is 65 Hz bass than 500 Hz midrange?
+    Ratio = 0.923 / 0.762 = 1.211x taller wave!
+    In decibels: 20 × log10(1.211) = 20 × 0.0833 = +1.67 dB!  (Noticeable warm bass hug!)
+```
+
+Now repeat with the **Transistor Amp (`Z_out = 0.05 Ω`)**: `8 / 8.05 = 0.994 V`
+vs. `30 / 30.05 = 0.998 V` → ratio is `1.004×` → **`+0.04 dB`** (totally
+inaudible, ruler-flat!). No magic fairy dust — literally grade-school division!
+
+> **Worked Example 2 — Which Should *You* Choose? (Three Real-World Scenarios):**
+> * **Living-room subwoofer or studio mixing monitors:** **Transistor / Class-D wins hands down** — you want `0 Hz` DC reach, `DF > 150` tight bass control, `0.01%` truth, and cool efficiency.
+> * **Blues / classic rock electric guitar amp (`15–50 W`):** **Vacuum Tube (or Hybrid / JFET + SPICE DSP)** shines because dynamic pick-sensitive soft overdrive and rectifier sag are *part of the musical instrument*!
+> * **Your first hands-on DIY hardware build:** **Transistor / Op-Amp / JFET (`9–24 V`)** is touch-safe, cheap, and teaches all the same gain & biasing principles without lethal `350 V` DC rails!
+
+### The Core Physics: High-Voltage Valve vs. Low-Voltage Silicon
 
 At the circuit level, almost every practical difference between tube audio and
 transistor audio flows directly from **four physical contrasts**:
@@ -39,31 +183,36 @@ transistor audio flows directly from **four physical contrasts**:
 
 ---
 
-## 2. Inside Transistor Audio: Three Different Silicon Personalities!
+## 2. Inside Transistor Audio: Four Different Silicon Personalities!
 
-Saying "transistor audio" actually groups together **four very different
-circuits** — and beginners often confuse a cheap harsh clipping transistor amp
-with clean HiFi or warm JFET gear:
+Saying "transistor audio" is a bit like saying "wheeled vehicles" — it lumps a
+Formula 1 race car, a cozy vintage convertible, a dump truck, and a silent
+electric Tesla into one bucket! Beginners often judge ALL transistors by one
+cheap, harshly clipping practice amp, when solid-state silicon actually comes in
+**four completely distinct musical personalities**:
 
-1. **BJT Class AB (`2N3904`, `TIP31/32`, `2SC5200/2SA1943`):**
+1. **BJT Class AB (`2N3904`, `TIP31/32`, `2SC5200/2SA1943`) — *The Precision Bullet Train*:**
    The classic HiFi receiver, studio monitor, and PA workhorse. Huge open-loop
    gain wrapped in global negative feedback (`30–60 dB`) achieves astonishing
    clean specs (**`0.005% – 0.05%` THD**, `5 Hz – 100 kHz` flat, Damping Factor
-   `> 150`). See the [Transistor Preamp Guide](transistor-preamp-junior-guide.md)
+   `> 150`). Glass-clean and faithful — just keep it below its supply-rail
+   ceiling! See the [Transistor Preamp Guide](transistor-preamp-junior-guide.md)
    and [Transistor Power Amp Guide](transistor-amp-speaker-power-junior-guide.md).
-2. **JFET Analog (`J201`, `2N5457`, `LSK170`):**
+2. **JFET Analog (`J201`, `2N5457`, `LSK170`) — *The Vintage Convertible (Tube's Solid-State Twin!)*:**
    **The closest solid-state cousin to a vacuum triode!** High `1 MΩ` gate
-   input impedance (ideal for electric guitar and piezo pickups!) and a smooth
-   square-law curve (`I_D ∝ (1 − V_GS/V_P)²`) that produces warm, musical
-   **2nd-harmonic (`H2`)** overdrive — widely used in boutique guitar pedals
-   and studio preamps.
-3. **MOSFET Linear (`IRFP240`, `2SK1058`):**
-   Voltage-controlled like tubes, fast, and immune to BJT thermal runaway
-   (lateral audio MOSFETs have a negative current-temperature coefficient!).
-4. **Class D Switching (`TPA3116`, `Hypex`, `Purifi`):**
+   input impedance (ideal for electric guitar and piezo pickups — never dulls
+   your treble!) and a smooth square-law curve (`I_D ∝ (1 − V_GS/V_P)²`) that
+   produces warm, musical **2nd-harmonic (`H2`)** overdrive — widely used in
+   boutique guitar pedals ("amp-in-a-box" pedals!) and studio preamps.
+3. **MOSFET Linear (`IRFP240`, `2SK1058`) — *The Heavy-Duty Tow Truck*:**
+   Voltage-controlled like tubes, fast, rugged, and immune to BJT thermal
+   runaway (lateral audio MOSFETs naturally ease off their current as they get
+   hot!). Loved in big pro PA amplifiers and boutique Class A HiFi blocks.
+4. **Class D Switching (`TPA3116`, `Hypex`, `Purifi`) — *The Modern Electric Car*:**
    Turns MOSFETs rapidly ON/OFF (`300–500 kHz` PWM) through a tiny LC filter to
    hit **`88–94%` efficiency** — delivering `50–500 W` from a tiny cool box
-   powered by a lightweight isolated `SMPS` brick or battery!
+   powered by a lightweight isolated `SMPS` brick or battery! Modern top-tier
+   Class D amps measure cleaner than almost any linear amplifier ever built.
 
 ---
 
@@ -118,6 +267,65 @@ the speaker (`V_spk = V_amp × Z_spk / (Z_out + Z_spk)`):
 
 ---
 
+### Slow-Motion Freeze-Frame #1: Follow ONE Loud Note Through Tube vs. JFET vs. Brick-Wall Solid-State!
+
+Let's hit **PAUSE** on time and compare all three circuits from SPICE Lab A
+side-by-side so you can *literally see* with your own eyes why a tube and JFET
+sound warm while a rail-clamped transistor amp sounds buzzy!
+
+#### Freeze-Frame (a): Complete Silence / Idle (`0 V` Input)
+- **1. Koren `ECC83` Tube Stage (`+250 V` `B+`):**
+  - About **`1.0 mA`** of steady idle current flows from `+250 V` down through
+    the `100 kΩ` plate resistor `RP_T`, dropping `1.0 mA × 100 kΩ = 100 V`!
+  - So the plate `pt` rests calmly around **`+150 V`** (`250 − 100 = 150 V`),
+    and the cathode `kt` sits at `1.0 mA × 1.5 kΩ = +1.5 V` (making the Grid
+    `−1.5 V` below the Cathode — its cozy self-bias sweet spot!).
+  - The output coupling cap `CC_T (100 nF)` blocks the `+150 V` DC completely,
+    so `out_tube = 0.00 V`!
+- **2. Warm `J2N5457` JFET Stage (`+12 V` `Vcc_j`):**
+  - Exact low-voltage mini-twin of the tube! About **`1.6 mA`** flows through
+    the `3.3 kΩ` drain resistor `RD_J`, dropping `1.6 mA × 3.3 kΩ ≈ 5.3 V`, so
+    the drain `dj` rests right near **`+6.7 V`** (halfway inside `12 V`!) and
+    source `sj` sits at `1.6 mA × 470 Ω ≈ +0.75 V` (`V_GS = −0.75 V`, halfway
+    above pinch-off `V_TO = −1.8 V`!). `CC_J` blocks DC so `out_jfet = 0.00 V`!
+- **3. Brick-Wall Solid-State Rail Clamp (`±8.5 V` Clamps):**
+  - `VIN_S = 0.00 V` → both clamp diodes `D_TOP` and `D_BOT` are OFF →
+    `out_ss = 0.00 V`!
+
+#### Freeze-Frame (b): Positive Input Peak (`+1.4 V` Tube · `+0.55 V` JFET · `+18 V` Clamp)
+- **1. `ECC83` Tube:** Lifting the Grid by `+1.4 V` brings Grid-to-Cathode
+  near `0 V`, letting MORE electrons rush from Cathode to Plate! Extra current
+  through `RP_T (100 kΩ)` pulls the plate **DOWNWARD** (inverting!). Because
+  plate current rises more steeply on the open side than it drops on the
+  closed side, the downward peak stretches **softly and gently** — zero sharp
+  corner!
+- **2. `J2N5457` JFET:** Lifting the Gate by `+0.55 V` brings `V_GS` from
+  `−0.75 V` up to `−0.20 V` — opening the silicon channel wide and pulling
+  drain `dj` **DOWNWARD** along a smooth parabolic curve (`(1 − V_GS/V_P)²`)!
+- **3. Brick-Wall Solid-State:** Input rockets to `+18 V` through `1 kΩ`. The
+  instant `out_ss` tries to cross `+8.5 V + 0.65 V = +9.15 V`, diode `D_TOP`
+  slams wide open and **chops the entire top of the sine wave DEAD FLAT** like
+  a guillotine!
+
+#### Freeze-Frame (c): Negative Input Valley (`−1.4 V` Tube · `−0.55 V` JFET · `−18 V` Clamp)
+- **1. `ECC83` Tube:** Dropping the Grid by `−1.4 V` pushes `V_gk` down to
+  `−2.9 V` — gently squeezing the electron cloud toward cutoff! Plate voltage
+  rises smoothly toward `+250 V`, **rounding off softer** than the bottom half.
+  *Here is the magic secret:* because the top curve and bottom curve are
+  **slightly different shapes (asymmetric!)**, Fourier math puts most of the
+  distortion energy into **warm 2nd harmonic (`H2 = 5.23%`, one musical octave
+  up!)** while keeping harsh **`H5` tiny (`0.34%`)**!
+- **2. `J2N5457` JFET:** Dropping the Gate by `−0.55 V` pushes `V_GS` down to
+  `−1.30 V` (approaching `−1.8 V` pinch-off!) — gently rounding the upward peak
+  just like the tube! Result: **`H2 = 9.42%`**, **`5.6×` larger than `H5`!**
+- **3. Brick-Wall Solid-State:** Input dives to `−18 V`, and `D_BOT` chops the
+  bottom DEAD FLAT at `−9.15 V` — an **EXACT mirror image** of the flat top!
+  Because top and bottom are identically flat (**100% symmetric**), even
+  harmonics cancel to **`H2 = 0.00%`** and EVERY ounce of clipping energy
+  explodes into jagged odd harmonics (**`H3 = 22.04%`**, **`H5 = 4.09%`**)!
+
+---
+
 ## 4. Honest Pros & Cons Scorecard (No Myths!)
 
 | Category | Vacuum-Tube Amps | Transistor / Solid-State Amps | Winner / When to Pick |
@@ -142,6 +350,129 @@ and audiophile tube-preamp + Class-D power stacks) are so popular:
 - Feed that tube signal into a **complementary `NPN/PNP` Class AB or Class D
   transistor power amp** that drives `4–8 Ω` speakers directly with **zero
   Output Transformer**, massive clean power, tight bass, and cool efficiency!
+
+### Slow-Motion Freeze-Frame #2: Follow ONE Guitar Note Pin-by-Pin Through the Hybrid Amp!
+
+Ever wonder how a `+250 V` vacuum tube safely shakes hands with a `±15 V`
+transistor speaker stage without blowing anything up? Let's freeze time on our
+exact SPICE Circuit C below (`0.12 Vpk` guitar input → `8 Ω` speaker!):
+
+```text
+  [Guitar 0.12 Vpk] -> [ECC83 Tube (+250 V)] --(CC 1 µF blocks DC!)--> [JFET Buffer (470 kΩ!)]
+                                                                               │
+  [8 Ω Speaker] <--- [0.33 Ω] <--- [NPN/PNP Power] <--- [NPN/PNP Driver] <--- [4 Bias Diodes]
+                                        (±15 V Split Rail — ZERO Output Transformer!)
+```
+
+- **Freeze (a) — Silence (`0.00 V` input):**
+  1. `ECC83` plate `p1` sits happily at **`~+150 V DC`** (carrying `~1 mA`).
+  2. Coupling cap **`CC (1 µF)`** acts as an impenetrable DC wall! Right side
+     `buf_in` sits calmly at **`0.00 V DC`** (held there by `RJ_G = 470 kΩ` to
+     ground). Your `±15 V` transistors NEVER feel the `+250 V` `B+`!
+  3. The `J2N5457` JFET source-follower (`JBUF`) copies `buf_in` while acting
+     like a feather-light `470 kΩ` load so the tube never loses volume!
+  4. **Why FOUR diodes (`D1–D4`) instead of two?** Because we use a **Darlington
+     pair** (`QDN` driver + `QNP` power on top = `2` silicon `V_be` tolls =
+     `1.3 V`, plus `QDP` + `QPN` on bottom = `2` more tolls = `1.3 V` → **`4`
+     tolls total!**). The 4 diodes gently pre-open all four transistors for
+     silky Class AB operation while multiplying current gain to **`200 × 100 =
+     20,000×`**!
+- **Freeze (b) — Positive Guitar Peak (`+0.12 V` input):**
+  1. `ECC83` multiplies `+0.12 V` by `~−55×`, swinging plate `p1` downward by
+     **`~−6.6 V`** (with subtle warm tube rounding!).
+  2. `CC` passes that `−6.6 V` AC swing cleanly to `buf_in`.
+  3. `JBUF` follows downward, pulling the 4-diode string downward.
+  4. Bottom Darlington team (`QDP + QPN`) turns ON hard, pulling **`~0.56 A`**
+     through the `8 Ω` speaker (`~−4.5 V` peak across `8 Ω`) — while the
+     delicate `ECC83` tube barely noticed the `8 Ω` speaker was even there!
+- **Freeze (c) — Negative Guitar Valley (`−0.12 V` input):**
+  1. `ECC83` swings plate `p1` upward by **`~+6.6 V`**!
+  2. Top Darlington team (`QDN + QNP`) pushes **`~+0.56 A`** outward into the
+     `8 Ω` speaker (`~+4.5 V` peak → **`9.00 Vpp`**, **`3.19 Vrms`**,
+     **`1.27 W`** clean with ZERO heavy Output Transformer!).
+
+---
+
+## What If I Change a Part? (5 Concrete Everyday Scenarios & What You Actually Hear)
+
+Here are five real-world bench scenarios showing **exactly** why tube and
+transistor rules differ — and how one part change completely transforms what
+comes out of your speaker:
+
+### Scenario 1: Unplugging a Tube Amp's Speaker vs. Shorting a Transistor Amp's Speaker (Opposite Survival Rules!)
+- **Healthy Sweet Spot:** An `8 Ω` speaker is plugged snugly into the `8 Ω`
+  jack on both amps.
+- **Classic Mistake #A (Tube Amp with NO Speaker Plugged In — Open Circuit `∞ Ω`):**
+  You turn on your `50 W` tube guitar head without plugging in the speaker
+  cable and strum a big chord! Because the heavy iron `OPT` primary is a giant
+  inductor, suddenly cutting off load current triggers an enormous magnetic
+  collapse (**`V = L · dI/dt`**) — spiking plate voltage from `400 V` up to
+  **`2,000+ V`**! You hear a faint internal crackle and smell ozone as a blue
+  spark arcs across the tube socket or burns through the `OPT` winding!
+- **Classic Mistake #B (Transistor Amp with Shorted Speaker Wires — `0 Ω`):**
+  Two frayed copper strands touch behind your transistor stereo! A transistor
+  output acts like a stiff battery (`Z_out = 0.05 Ω`). By Ohm's law, `15 V /
+  0.1 Ω = 150 A` tries to surge through the output transistors! Instantly you
+  hear a **CLICK** (protection relay trips) — or a **POP** as the output
+  silicon shorts out! (Meanwhile, unplugging a transistor amp's speaker is
+  **100% harmless** — zero current flows!)
+- **1-Step Fix:** Memorize the **Opposite Survival Rule**: **Tube amps HATE
+  open circuits (never run unplugged!)** · **Transistor amps HATE short
+  circuits (never touch speaker wires together!)**.
+
+### Scenario 2: Deleting the `JFET` Buffer (`JBUF`) in the Hybrid Amp
+- **Healthy Sweet Spot (`JBUF` + `470 kΩ` input in place):** `ECC83` plate
+  (`100 kΩ`) drives a light `470 kΩ` load → loud, clear `9.00 Vpp` (`1.27 W`)
+  into the `8 Ω` speaker!
+- **Classic Mistake:** You save one transistor by wiring `CC` straight from the
+  tube plate `p1` into the `4.7 kΩ` / `4.7 kΩ` (`2.35 kΩ` parallel!) transistor
+  bias string.
+- **What You Actually Hear:** Volume **plummets to a sad, thin whisper** AND
+  the tube clips prematurely! Look at the voltage divider: `2.35 kΩ / (100 kΩ +
+  2.35 kΩ) = 0.023` — **`97.7%` of your tube's signal just vanished** into its
+  own plate resistor!
+- **1-Step Fix:** ALWAYS place a **high-impedance buffer** (like `JBUF` or an
+  op-amp/cathode follower) between a high-impedance tube plate (`~50–100 kΩ`)
+  and a low-impedance transistor power stage!
+
+### Scenario 3: Cranking Negative Feedback (`NFB`) Too High on a Guitar Amp
+- **Healthy Sweet Spot (`0–12 dB` gentle NFB):** Picking lightly stays sparkly
+  clean; digging in with your pick eases smoothly into chewy, warm `H2` crunch!
+- **Classic Mistake:** Wrapping `50 dB` of heavy HiFi negative feedback around
+  a guitar power stage hoping for "cleaner tone."
+- **What You Actually Hear:** The amp turns **stiff, sterile, and unforgiving**
+  up to 99% volume — then suddenly snaps into harsh, ugly brick-wall clipping
+  with zero warning! And the speaker's warm `65 Hz` resonance disappears as
+  `DF` jumps from `3` to `150`!
+- **1-Step Fix:** Use **heavy NFB (`30–60 dB`)** for **HiFi & studio
+  monitors** where accuracy is king, and **light/zero NFB (`0–12 dB`)** for
+  **guitar amps** where organic touch-sensitivity is king!
+
+### Scenario 4: Swapping Soft `J2N5457` JFET Overdrive for Hard `±8.5 V` Rail Clipping
+- **Healthy Sweet Spot (`ECC83` or `J2N5457`):** Warm `H2` dominates (`5.2%` to
+  `9.4%`) while harsh `H5` stays `6×–15×` smaller — sounds like classic creamy
+  blues/rock overdrive!
+- **Classic Mistake:** Driving a clean high-NFB solid-state power amp straight
+  into its power-supply rails (`out_ss` in Circuit A).
+- **What You Actually Hear:** Harsh, fizzy, fatiguing **"chainsaw / bees in a
+  tin can"** treble (`H2 = 0.00%`, `H3 = 22%`, `H5 = 4.1%`) with zero warmth!
+- **1-Step Fix:** Keep your solid-state power stage strictly in its clean zone
+  and create your overdrive **ahead** of it using a `JFET` stage, asymmetric
+  soft diode clipper, tube preamp, or real-time SPICE model!
+
+### Scenario 5: Giving a Solid-State Amp Authentic "Tube Speaker Feel" With ONE `$0.50` Resistor!
+- **Healthy Sweet Spot (Studio Monitor):** `Z_out = 0.05 Ω` (`DF = 160`) →
+  laser-flat `+0.05 dB` response and rock-tight bass.
+- **Experiment for Guitarists / Vintage-Warmth Lovers:** Suppose you love your
+  lightweight `1 kg` Class D amp, *except* your `8 Ω` guitar cabinet or
+  bookshelf speaker sounds a bit clinical and dry compared to your heavy tube
+  amp.
+- **What You Actually Hear If You Add a `2.2 Ω / 10 W` Resistor (or Mixed
+  Current-Feedback!) in Series With the Speaker:** Instantly, `DF` shifts from
+  `160` to `~3.6` — and your speaker's natural `65 Hz` bass bloom (`+2.0 dB`!)
+  and airy treble shimmer come right back to life! *(In professional amps,
+  engineers use **current-sensing feedback** instead of a power-wasting
+  resistor to dial in exact tube `Z_out` with zero heat loss!)*
 
 ---
 
@@ -234,6 +565,36 @@ Compare the exact `.FOUR` harmonics:
 - **Brick-Wall Rail Clamp (`out_ss`):** `H2 = 0.00%`, `H3 = 22.04%`,
   `H5 = 4.09%`, `THD = 22.58%` (zero even warmth, sharp odd grit!).
 
+#### Line-by-Line Plain-English SPICE Decoder (Circuit A)
+
+Remember the simple SPICE grammar: first letter = part type (`V` = source, `R` =
+resistor, `C` = capacitor, `D` = diode, `J` = JFET, `X` = subcircuit like a
+vacuum tube!), followed by wire names ("nodes"), followed by value/model!
+
+- `.INCLUDE "standard-analog.lib"` → Loads the built-in SpiceSharp library containing Norman Koren's realistic `ECC83` (12AX7) vacuum-tube math model!
+- **Section 1 — Vacuum Tube (`ECC83`):**
+  - `VB bplus 0 250` → High-voltage `+250 V` `B+` tube supply rail!
+  - `VIN_T gt_in 0 SIN(0 1.4 1k)` → Loud `1.4 Vpk` `1,000 Hz` sine wave driving the tube into warm overdrive!
+  - `RG_T gt_in gt 100k` → Grid-stopper resistor (`100 kΩ`) limiting grid current softly when the input swings positive.
+  - `RP_T bplus pt 100k` → Classic `100 kΩ` plate load resistor turning electron current wiggles into big voltage swings at `pt`.
+  - `RK_T kt 0 1.5k` & `CK_T kt 0 22u` → Cathode self-bias resistor (`1.5 kΩ` parks cathode at `~+1.5 V`) + `22 µF` bypass cap (gives full AC audio gain!).
+  - `X1 pt gt kt ECC83` → **Our glowing vacuum triode!** Pin order is ALWAYS **`Plate Grid Cathode`** (`pt`, `gt`, `kt`).
+  - `CC_T pt out_tube 100n` & `RL_T out_tube 0 1MEG` → `100 nF` coupling cap blocks the `+150 V` DC plate voltage completely, passing ONLY AC music into the `1 MΩ` load (`out_tube`).
+- **Section 2 — Warm `J2N5457` JFET:**
+  - `VCC_J vcc_j 0 12` → Touch-safe `+12 V` battery supply (`20×` lower voltage than the tube!).
+  - `VIN_J gj 0 SIN(0 0.55 1k)` → `0.55 Vpk` `1 kHz` tone pushing the JFET into its warm parabolic curve.
+  - `RD_J vcc_j dj 3.3k`, `RS_J sj 0 470`, `CS_J sj 0 100u` → Exact mini low-voltage twin of `RP_T`, `RK_T`, and `CK_T`!
+  - `J1 dj gj sj J2N5457` → **Our N-channel JFET!** Pin order is ALWAYS **`Drain Gate Source`** (exact twin of `Plate Grid Cathode`!).
+  - `CC_J dj out_jfet 10u` & `RL_J out_jfet 0 100k` → Blocks `+6.7 V` DC and feeds clean AC to `out_jfet`.
+- **Section 3 — Brick-Wall Solid-State Rail Clamp:**
+  - `VIN_S s_in 0 SIN(0 18 1k)` & `RS_CLIP s_in out_ss 1k` → Simulates a high-feedback solid-state amp trying to swing `±18 V`!
+  - `VP_CLAMP vp_c 0 8.5` & `VN_CLAMP 0 vn_c 8.5` → Supply-rail ceilings (`+8.5 V` and `−8.5 V`).
+  - `D_TOP out_ss vp_c DCLAMP` & `D_BOT vn_c out_ss DCLAMP` → Razor-sharp clamping diodes slamming `out_ss` dead flat at `±9.15 V`!
+- `.MODEL J2N5457 NJF(VTO=-1.8 BETA=1.3m LAMBDA=2m)` → Defines our N-channel JFET: pinches off at `−1.8 V`, smooth square-law gain `BETA=1.3 mA/V²`.
+- `.TRAN 10u 20m 0 10u` → Runs `20 ms` (`20` full musical cycles!) at `10 µs` resolution so all coupling caps settle completely.
+- `.FOUR 1k V(out_tube) V(out_jfet) V(out_ss)` → Breaks all three output waves down into exact musical harmonics (`H1, H2, H3, H4, H5...`) and `% THD`!
+- `.MEAS TRAN pp_tube / pp_jfet / pp_ss PP ... FROM=15m TO=20m` → Measures exact peak-to-peak (`PP`) voltage swing over the last `5 ms`.
+
 ### B. Clean Speaker Voicing: `DF = 160` Transistor (`0.05 Ω`) vs. `DF = 3.2` Tube (`2.5 Ω`) on a Real Resonant Speaker (`.AC`)
 
 Drives two identical real-world `8 Ω` loudspeaker models (`R_e = 6.4 Ω`,
@@ -273,6 +634,26 @@ Compute the `65 Hz` bass resonance boost (`20·log10(V_65 / V_400)`):
 - **Transistor (`DF = 160`):** `0.998 / 0.992` → **`+0.05 dB`** (razor-flat!).
 - **Tube (`DF = 3.2`):** `0.924 / 0.721` → **`+2.15 dB`** of warm acoustic bass
   lift purely from output impedance!
+
+#### Line-by-Line Plain-English SPICE Decoder (Circuit B)
+
+This clean little netlist proves the Damping Factor mystery in just `18` lines!
+
+- `VIN src 0 DC 0 AC 1` → A perfectly flat `1.000 V` AC test source feeding BOTH amps simultaneously from node `src`.
+- `RZ_SS src spk_ss 0.05` → **Amp 1 (Transistor `Z_out = 0.05 Ω`):** `DF = 8 / 0.05 = 160` — a rock-stiff steel bar!
+- `RE_SS spk_ss n1_ss 6.4` → Real copper DC resistance of the `8 Ω` speaker's voice coil (`6.4 Ω` — exactly what a multimeter measures!).
+- `LVC_SS n1_ss n2_ss 0.6m` → `0.6 mH` voice-coil inductance (causes speaker impedance to rise above `3 kHz`!).
+- `RM_SS n2_ss 0 24`, `LM_SS n2_ss 0 18m`, `CM_SS n2_ss 0 333u` → **The Mechanical Cone-Bounce Model!** Wired in parallel from `n2_ss` to ground, `18 mH` and `333 µF` form a resonant tank peaking right at the speaker's `65 Hz` bounce frequency! Let's check the baby-step math:
+  ```text
+  f_0 = 1 / (2π · √(L_m · C_m))
+      = 1 / (6.2832 × √(0.018 × 0.000333))
+      = 1 / (6.2832 × √(0.000005994))
+      = 1 / (6.2832 × 0.002448)  =  1 / 0.01538  ≈  65.0 Hz!
+  ```
+  Right at `65.0 Hz`, `L_m` and `C_m` cancel each other out, revealing `R_m = 24 Ω` in series with `R_e = 6.4 Ω` → total speaker impedance shoots up to **`30.4 Ω`**! At `400 Hz`, `C_m` shorts `R_m` out, dropping impedance back near **`6.6 Ω`**!
+- `RZ_TB src spk_tb 2.5` + `RE_TB..CM_TB` → **Amp 2 (Tube `Z_out = 2.5 Ω`, `DF = 3.2`):** The EXACT same speaker model wired behind a tube amp's higher `2.5 Ω` output impedance!
+- `.AC DEC 40 20 20k` → Sweeps every musical frequency from `20 Hz` deep sub-bass to `20,000 Hz` airy treble (`40` points per decade).
+- `.MEAS AC ss_400hz / ss_65hz / tb_400hz / tb_65hz` → Records the exact speaker voltage at midrange (`400 Hz`) vs. bass bounce (`65 Hz`) so you can verify `+0.05 dB` vs. `+2.15 dB` with zero guesswork!
 
 ### C. Hybrid Amplifier: `ECC83` Tube Preamp → Transformerless `NPN/PNP` OTL Power Stage Into `8 Ω`!
 
@@ -339,6 +720,28 @@ and complementary Darlington transistor pair (`β_total = 20,000`), and
 delivered straight into an **`8 Ω` speaker** at **`3.19 Vrms` (`9.00 Vpp`,
 `1.27 W`)** with **zero Output Transformer**!
 
+#### Line-by-Line Plain-English SPICE Decoder (Circuit C)
+
+- `.INCLUDE "standard-analog.lib"` → Loads our `ECC83` vacuum-tube model.
+- **Stage 1 (`VB..CC`) — Genuine High-Voltage Tube Preamp:**
+  - `VB bplus 0 250` & `VIN in 0 SIN(0 0.12 1k)` → `+250 V` tube rail and a realistic electric-guitar pickup level (`0.12 Vpk` at `1 kHz`).
+  - `RG in g1 1MEG` → High `1 MΩ` grid resistor so delicate guitar pickups keep all their sparkle!
+  - `RP bplus p1 100k`, `RK k1 0 1.5k`, `CK k1 0 22u`, `X1 p1 g1 k1 ECC83` → Classic `~55×` warm tube gain stage (`0.12 V × 55 ≈ 6.6 Vpk`!).
+  - `CC p1 buf_in 1u` → **High-voltage DC firewall!** Blocks `+150 V` DC completely while letting the `±6.6 V` AC music sail safely into the `±15 V` silicon side!
+- **Stage 2a (`VP..RJ_S`) — Feather-Light `JFET` Buffer:**
+  - `VP vcc 0 15` & `VN 0 vee 15` → Split `±15 V` solid-state rails (meaning speaker idles at `0.00 V DC` — NO output cap and NO `OPT`!).
+  - `RJ_G buf_in 0 470k` → Sets a feather-light `470 kΩ` load on the tube so the tube keeps `> 80%` of its full gain!
+  - `JBUF vcc buf_in j_out J2N5457` & `RJ_S j_out vee 4.7k` → JFET wired as a **Source Follower** (voltage gain `~1×`, huge input impedance, sturdy output drive!).
+- **Stage 2b (`RBIAS1..RBIAS2`) — 4-Diode Darlington Bias String:**
+  - `RBIAS1 vcc b_top 4.7k`, `D1`, `D2`, `D3`, `D4`, `RBIAS2 b_bot vee 4.7k` → Four silicon diodes in a row create a `~2.6 V` spread (`+1.3 V` above `j_out`, `−1.3 V` below `j_out`) — exactly matching the **two `V_be` tolls** stacked on the top Darlington pair plus **two `V_be` tolls** on the bottom Darlington pair!
+- **Stage 2c (`QDN..RSPK`) — Complementary Darlington `NPN/PNP` Power Stage:**
+  - `QDN vcc b_top dn QN_DRV` & `QDP vee b_bot dp QP_DRV` → Small-signal pre-driver transistors (`BF = 200`) taking tiny microamps from the bias string and boosting current `200×` to drive the big power bases `dn` and `dp`!
+  - `RDN dn spk 220` & `RDP dp spk 220` → Turn-off bleed resistors (`220 Ω`) helping the big power transistors shut off crisply and cleanly on fast musical transients!
+  - `QNP vcc dn en QN_PWR` & `QPN vee dp ep QP_PWR` → Big output power transistors (`BF = 100`) multiplying current ANOTHER `100×` (`200 × 100 = 20,000×` total current boost!).
+  - `REN en spk 0.33` & `REP ep spk 0.33` → Emitter ballast resistors preventing thermal runaway!
+  - `RSPK spk 0 8` → Our `8 Ω` loudspeaker wired directly to ground (`0`) — zero Output Transformer, zero output capacitor!
+- `.TRAN 10u 10m 0 10u` & `.MEAS TRAN spk_vrms / spk_pp ... FROM=5m TO=10m` → Simulates `10 ms` and confirms our tiny `0.12 V` guitar note arrives at the `8 Ω` speaker as a loud, clean **`3.19 Vrms` (`9.00 Vpp`)** wave!
+
 ### C# Quickstart: Measure Transistor vs. Tube Speaker Voicing in 20 Lines
 
 ```csharp
@@ -378,9 +781,18 @@ double tbBoost = 20.0 * Math.Log10(result.Model.Measurements["tb_65"].Single().V
 Console.WriteLine($"65 Hz Bass Voicing: Transistor (DF=160) = {ssBoost:+0.00} dB | Tube (DF=3.2) = {tbBoost:+0.00} dB");
 ```
 
+**What those 20 lines of C# do (plain English):**
+1. Embeds our exact Circuit B speaker-damping netlist directly in C# (`const string netlist`).
+2. `SpiceCompiler.CompileText(netlist)` builds both speaker circuits and prepares the `.AC` sweep (`20 Hz – 20 kHz`) plus all four `.MEAS` probes.
+3. Executes the frequency sweep in milliseconds and pulls out the exact magnitudes at `65 Hz` (`ss_65`, `tb_65`) and `400 Hz` (`ss_400`, `tb_400`).
+4. Applies `20.0 * Math.Log10(V_65 / V_400)` to convert voltage ratios into ear-scale decibels — printing **`+0.05 dB`** for the transistor amp vs. **`+2.15 dB`** for the tube amp right in your terminal!
+
 ---
 
-## 7. Quick Junior FAQ
+## 7. Wait, I'm Still Confused! (Honest Beginner Q&A)
+
+No question is "too basic" — these are the exact questions every beginner
+wishes someone had answered plainly on Day 1:
 
 - **Are "50 tube watts" really louder than "50 transistor watts"?**
   **No — a clean RMS watt is always `1 V × 1 A`!** The reason a `30 W` tube
@@ -404,3 +816,119 @@ Console.WriteLine($"65 Hz Bass Voicing: Transistor (DF=160) = {ssBoost:+0.00} dB
   Yes — either with a **Hybrid amp** (real `ECC83` tube preamp + Class D power
   stage), a **cascaded JFET analog preamp** (`J201` pedals), or **real-time
   oversampled SPICE simulation** like `TubeAudioStudio` ([Hear Your Tubes Lab](tube-audio-wave-lab.md))!
+- **Wait — if a tube amp has MORE distortion (`0.5%`–`6%`) than a transistor amp (`0.005%`), why on earth do people pay `$3,000` for it?!**
+  Think of **photography**! A crisp modern mirrorless camera (`0.005%`
+  transistor amp) captures every pore and dust speck with microscopic accuracy
+  — awesome for scientific imaging and studio mastering! Classic `35 mm`
+  vintage film (`tube amp`) adds subtle warm golden tint and soft highlight
+  roll-off that makes portraits feel alive and emotional! Accuracy and musical
+  enjoyment are two different dials — and now you know the exact physics behind
+  both!
+- **Wait — what IS a "harmonic" (`H2`, `H3`, `H5`) in real musical notes?**
+  Suppose you pluck the **A string (`440 Hz`)** on a guitar. A pure sine wave
+  only vibrates at `440 Hz` (`H1`). Whenever an amplifier gently bends that
+  wave, math says the bent shape equals your original `440 Hz` PLUS quieter
+  higher multiples:
+  - **`H2 = 2 × 440 = 880 Hz`:** One exact musical **octave** higher — blends
+    like velvet (makes notes sound richer and thicker!).
+  - **`H3 = 3 × 440 = 1,320 Hz`:** One octave + a **musical fifth** (`E`) —
+    punchy rock attitude in small doses, hollow/boxy if huge!
+  - **`H5 = 2,200 Hz`, `H7 = 3,080 Hz`, `H9 = 3,960 Hz`:** Clashing
+    non-chord intervals that sound piercing, metallic, and buzzy!
+- **Why does the Hybrid amp (Circuit C) need FOUR bias diodes (`D1–D4`) instead of TWO?**
+  Because it uses a **Darlington pair**! On the top half, the signal passes
+  through `QDN`'s Base-Emitter (`~0.65 V`) AND `QNP`'s Base-Emitter (`~0.65 V`)
+  — `1.30 V` total! Same on the bottom half (`QDP + QPN` = another `1.30 V`).
+  Four diodes in series (`4 × 0.65 V = 2.60 V`) perfectly cancel all four
+  silicon tolls so crossover stays silky smooth!
+- **If a Class D amp switches on and off `400,000` times per second, doesn't it sound choppy or "digital"?**
+  **No — Class D is actually 100% analog, NOT digital ("D" just came after
+  Classes A, B, and C)!** Human ears top out at `20,000 Hz`. Switching at
+  `400,000 Hz` (`20×` higher than bats can barely hear!) and passing through a
+  simple coil-and-capacitor smoothing filter erases the switching pulses
+  completely, leaving a pure, unbroken analog audio sine wave at your speaker!
+- **Why does the `J2N5457` JFET have a NEGATIVE `VTO = −1.8 V`?**
+  Unlike a normal `NPN` BJT (which starts OFF at `0 V` and needs `+0.65 V` to
+  turn ON), a `JFET` — just like a vacuum triode! — is **naturally wide OPEN
+  at `0 V`**, and you apply a **negative voltage** to its Gate (`0 V` down to
+  `−1.8 V`) to gradually pinch the channel closed! That's why putting a simple
+  resistor (`RS_J = 470 Ω`) under its Source automatically lifts the Source
+  above `0 V` (`+0.75 V`), making the Gate sit at `−0.75 V` relative to the
+  Source — identical to vacuum-tube cathode self-bias!
+- **How can a speaker be modeled by a resistor, inductor, AND capacitor (`RM / LM / CM`) when there is NO capacitor inside my loudspeaker?!**
+  One of the coolest tricks in physics! A speaker cone has **mechanical mass**
+  (stores kinetic energy → behaves electrically just like a **capacitor `C_m`**!)
+  and a **springy rubber surround** (stores elastic energy → behaves
+  electrically just like an **inductor `L_m`**!), plus **air/foam friction**
+  (wastes energy as heat → behaves like a **resistor `R_m`**!). Because the
+  moving coil converts motion back into electrical back-EMF voltage, the amp
+  literally *feels* that mass-and-spring bounce as an electrical `R-L-C` peak
+  at `65 Hz`!
+
+---
+
+## 30-Second Sanity Check (Predict Before Peeking!)
+
+Lock in your mastery with five quick puzzles — guess *before* opening each
+answer!
+
+1. **Puzzle 1 (Clean Blind Test):** You plug BOTH a `50 W` tube amp and a
+   `50 W` Class AB transistor amp into a perfectly flat **`8 Ω` dummy test
+   resistor** (NOT a real bouncy speaker!) and play music gently at `1 W`
+   (far below clipping). Will they sound radically different or shockingly
+   similar?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <strong>Shockingly similar!</strong> The two giant real-world differences —
+   <strong>soft clipping harmonics</strong> and <strong>speaker-impedance voicing
+   (Damping Factor)</strong> — both vanish when you play quietly below clipping
+   into a flat dummy resistor!
+   </details>
+
+2. **Puzzle 2 (Spot the Harmonic Signature):** You run `.FOUR` on a mystery
+   overdriven amp and see **`H2 = 0.00%`, `H3 = 21.5%`, `H5 = 4.2%`**. Is that
+   most likely a single-ended `ECC83` tube, a `J2N5457` JFET, or a high-NFB
+   brick-wall solid-state rail clamp?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <strong>High-NFB brick-wall solid-state rail clamp!</strong> Zero <code>H2</code>
+   (<code>0.00%</code>) is the dead giveaway of <strong>100% symmetric flat top-and-bottom
+   chopping</strong>, which pushes all clipping energy into odd harmonics (<code>H3, H5, H7</code>)!
+   </details>
+
+3. **Puzzle 3 (Real Speaker Warmth):** Your speaker's impedance is `8 Ω` in the
+   midrange and jumps to `32 Ω` at its `65 Hz` bass bounce. Which amp gives a
+   bigger automatic `+2 dB` bass bump: a transistor amp with **`DF = 160`
+   (`Z_out = 0.05 Ω`)** or a tube amp with **`DF = 3.2` (`Z_out = 2.5 Ω`)**?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <strong>The tube amp (<code>DF = 3.2</code>, <code>Z_out = 2.5 Ω</code>)!</strong>
+   Because its larger <code>2.5 Ω</code> output impedance creates a noticeable voltage
+   divider against <code>8 Ω</code> midrange (<code>8/10.5 = 76%</code>) that relaxes dramatically
+   when the speaker climbs to <code>32 Ω</code> at <code>65 Hz</code> (<code>32/34.5 = 93%</code> →
+   <code>+1.7 dB</code> free bass lift!).
+   </details>
+
+4. **Puzzle 4 (Opposite Safety Hazards):** Which mistake risks arcing a
+   transformer with `2,000 V` flyback spikes, and which mistake risks burning
+   out output transistors with `100 A` surge current:
+   **(A) Unplugging the speaker cable (`∞ Ω`)** vs. **(B) Touching the speaker
+   wires together (`0 Ω` short)**?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <strong>(A) Unplugging the speaker harms a TUBE amp</strong> (open circuit causes
+   huge inductive voltage spike across the <code>OPT</code>!) — harmless to a transistor amp.<br>
+   <strong>(B) Shorting the speaker wires harms a TRANSISTOR amp</strong> (stiff low-Z output
+   pushes massive runaway current into <code>0 Ω</code>!) — usually far gentler on a tube amp!
+   </details>
+
+5. **Puzzle 5 (The Hybrid Secret):** In our Hybrid amp (Circuit C), why did we
+   put a **`J2N5457` JFET buffer** between the `ECC83` tube plate (`100 kΩ`)
+   and the transistor output stage?
+   <details>
+   <summary>Peek at the Answer!</summary>
+   <strong>Impedance matching!</strong> Without the high-impedance JFET buffer
+   (<code>470 kΩ</code> input), the low-impedance transistor bias network would load
+   down the tube's <code>100 kΩ</code> plate resistor like a dead anchor — throwing away
+   over <code>95%</code> of the tube's signal!
+   </details>

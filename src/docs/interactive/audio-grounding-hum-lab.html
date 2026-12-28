@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audio Grounding, Balanced XLR &amp; Cable Loss — Interactive Lab</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #17324d; --muted: #526a82;
+    --grid: #dce4ec; --teal: #087e83; --orange: #b65324; --indigo: #4d5e91;
+    --danger: #b42318; --tint-teal: #e4f4f5; --tint-orange: #fdf1eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.35rem; }
+  header p { margin: 0; color: #c7d6e6; font-size: 0.92rem; }
+  main { max-width: 1120px; margin: 20px auto; padding: 0 16px 36px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1.5px solid var(--grid); background: var(--card); color: var(--ink); padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 335px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .panel.active { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(23,50,77,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.87rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl select { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--grid); font-size: 0.9rem; color: var(--ink); }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #f2f6fa; border: 1px solid var(--grid); border-radius: 8px; padding: 10px; text-align: center; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; color: var(--teal); margin-top: 2px; }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.orange .val { color: var(--orange); }
+  canvas { width: 100%; height: 340px; display: block; border-radius: 8px; background: #fbfdff; border: 1px solid var(--grid); }
+  .note { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--tint-teal); border-left: 4px solid var(--teal); font-size: 0.87rem; }
+  .note.warn { background: var(--tint-orange); border-left-color: var(--orange); }
+  .safety { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: #fdecec; border-left: 4px solid var(--danger); font-size: 0.82rem; color: #7a1710; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; margin: 10px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Audio Cables, Ground Loops, Balanced XLR &amp; Hum Hunting — Interactive Lab</h1>
+  <p>100% offline workbench · Watch XLR hum cancellation, Star Grounding &amp; guitar cable treble-loss live · <a href="../articles/audio-grounding-balanced-hum-junior-guide.md" style="color:#8be3e7">← Read Junior Guide</a></p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="xlr">1. Balanced XLR &amp; CMRR</button>
+    <button class="tab" data-tab="gnd">2. Daisy-Chain vs. Star Ground</button>
+    <button class="tab" data-tab="cab">3. Guitar Cable Capacitance &amp; Buffer</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="xlr" class="panel active">
+    <div class="card">
+      <h2>Cable &amp; Receiver Setup</h2>
+      <div class="ctrl">
+        <label>Cable Wiring</label>
+        <select id="x_mode">
+          <option value="unbal">Unbalanced TS/RCA (No Hum Cancellation)</option>
+          <option value="bal" selected>Balanced XLR Differential (Hot − Cold)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Receiver Resistor Matching (CMRR)</label>
+        <select id="x_tol">
+          <option value="0.05">5% Carbon Film (CMRR ≈ 32 dB)</option>
+          <option value="0.01" selected>1% Metal Film (CMRR ≈ 46 dB)</option>
+          <option value="0.001">0.1% Matched / INA134 (CMRR ≈ 66 dB)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Injected 60 Hz Cable Hum</span><span id="x_hum_v">0.40 Vpk</span></label>
+        <input id="x_hum" type="range" min="0" max="1.0" step="0.02" value="0.40">
+      </div>
+      <div class="ctrl">
+        <label><span>Audio Signal (480 Hz)</span><span id="x_sig_v">0.50 Vpk</span></label>
+        <input id="x_sig" type="range" min="0.1" max="1.0" step="0.05" value="0.50">
+      </div>
+      <div class="note" id="x_note"></div>
+      <div class="safety"><strong>Safety Rule:</strong> Never lift a wall-plug 3rd earth prong to fix hum. Use Balanced XLR or a signal-line isolation transformer!</div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">CMRR Rejection</div><div class="val" id="x_cmrr">46.1 dB</div></div>
+        <div class="kpi" id="x_rem_kpi"><div class="lbl">Residual Hum</div><div class="val" id="x_rem">2.0 mV</div></div>
+        <div class="kpi"><div class="lbl">Signal / Hum Ratio</div><div class="val" id="x_snr">54.0 dB</div></div>
+      </div>
+      <canvas id="c_xlr" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="gnd" class="panel">
+    <div class="card">
+      <h2>Chassis Ground Wiring</h2>
+      <div class="ctrl">
+        <label>Ground Architecture</label>
+        <select id="g_arch">
+          <option value="daisy">Daisy-Chain Ground (Shared Power/Preamp Trace)</option>
+          <option value="star">Star Grounding (Dedicated Return Wires to Node 0)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Power-Amp 120 Hz Ripple Current</span><span id="g_cur_v">2.0 A</span></label>
+        <input id="g_cur" type="range" min="0.2" max="5.0" step="0.1" value="2.0">
+      </div>
+      <div class="ctrl">
+        <label><span>Ground Wire / PCB Resistance</span><span id="g_res_v">0.20 Ω</span></label>
+        <input id="g_res" type="range" min="0.02" max="0.50" step="0.02" value="0.20">
+      </div>
+      <div class="ctrl">
+        <label><span>Preamp Voltage Gain</span><span id="g_gain_v">20× (+26 dB)</span></label>
+        <input id="g_gain" type="range" min="5" max="100" step="5" value="20">
+      </div>
+      <div class="note" id="g_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi" id="g_drop_kpi"><div class="lbl">Preamp Ground Bounce</div><div class="val" id="g_drop">400 mV</div></div>
+        <div class="kpi" id="g_out_kpi"><div class="lbl">120 Hz Output Buzz</div><div class="val" id="g_out">8.00 V</div></div>
+        <div class="kpi"><div class="lbl">Desired Signal (10 mV in)</div><div class="val" id="g_sig">0.20 V</div></div>
+      </div>
+      <canvas id="c_gnd" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="cab" class="panel">
+    <div class="card">
+      <h2>Guitar Pickup &amp; Shielded Cable</h2>
+      <div class="ctrl">
+        <label><span>Cable Length (30 pF/ft)</span><span id="c_len_v">20 ft (600 pF)</span></label>
+        <input id="c_len" type="range" min="3" max="60" step="1" value="20">
+      </div>
+      <div class="ctrl">
+        <label><span>Pickup Inductance L_pu</span><span id="c_ind_v">3.0 H (Single-Coil)</span></label>
+        <input id="c_ind" type="range" min="1.5" max="6.0" step="0.1" value="3.0">
+      </div>
+      <label class="chk"><input id="c_buf" type="checkbox"> Enable Unity Buffer at Guitar (Z_out = 100 Ω)</label>
+      <div class="note" id="c_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Cable Capacitance</div><div class="val" id="c_cap">600 pF</div></div>
+        <div class="kpi orange"><div class="lbl">Resonant Peak</div><div class="val" id="c_res">3.7 kHz</div></div>
+        <div class="kpi" id="c_6k_kpi"><div class="lbl">Level at 6 kHz</div><div class="val" id="c_6k">−3.5 dB</div></div>
+      </div>
+      <canvas id="c_cab" width="760" height="340"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function drawXlr() {
+  const mode = $('x_mode').value, tol = +$('x_tol').value;
+  const hum = +$('x_hum').value, sig = +$('x_sig').value;
+  $('x_hum_v').textContent = hum.toFixed(2) + ' Vpk';
+  $('x_sig_v').textContent = sig.toFixed(2) + ' Vpk';
+
+  const cmGain = mode === 'unbal' ? 1.0 : tol / (2.0 + tol);
+  const diffGain = mode === 'unbal' ? 1.0 : 2.0; // Hot - Cold = 2 * sig
+  const outSig = diffGain * sig;
+  const outHum = cmGain * hum;
+  const cmrrDb = -20 * Math.log10(Math.max(1e-6, cmGain));
+  const snrDb = 20 * Math.log10(outSig / Math.max(1e-6, outHum));
+
+  $('x_cmrr').textContent = mode === 'unbal' ? '0.0 dB' : cmrrDb.toFixed(1) + ' dB';
+  $('x_rem').textContent = outHum >= 0.1 ? outHum.toFixed(2) + ' V' : (outHum * 1000).toFixed(2) + ' mV';
+  $('x_snr').textContent = hum < 0.001 ? '∞ dB' : snrDb.toFixed(1) + ' dB';
+  $('x_rem_kpi').className = 'kpi ' + (outHum > 0.02 ? 'warn' : '');
+
+  if (mode === 'unbal') {
+    $('x_note').className = 'note warn';
+    $('x_note').innerHTML = `<strong>Unbalanced Hum Leak:</strong> 100% of the ${hum.toFixed(2)} V 60 Hz cable hum rides directly on top of your audio!`;
+  } else {
+    $('x_note').className = 'note';
+    $('x_note').innerHTML = `<strong>Balanced Subtraction Active:</strong> Hot − Cold doubles the music (${outSig.toFixed(2)} V) while knocking the 60 Hz hum down by <strong>${cmrrDb.toFixed(1)} dB</strong> to ${(outHum * 1000).toFixed(2)} mV!`;
+  }
+
+  const c = $('c_xlr'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 50, r: 20, t: 26, b: 30 };
+  ctx.clearRect(0, 0, W, H);
+
+  // Two stacked lanes: Top = Hot & Cold on cable; Bottom = Receiver Output
+  const midY1 = 102, midY2 = 250, amp = 56;
+  ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 1;
+  [midY1, midY2].forEach(y => { ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); });
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText('1. On the Cable (Audio + 60 Hz Hum riding together)', pad.l, 18);
+  ctx.fillText('2. At the Receiver Output (After Subtraction)', pad.l, 174);
+
+  const toX = t => pad.l + (W - pad.l - pad.r) * t;
+  const norm = Math.max(1.2, sig + hum, outSig + outHum);
+
+  // Hot wire
+  ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const v = sig * Math.sin(2 * Math.PI * 8 * t) + hum * Math.sin(2 * Math.PI * 1 * t);
+    const y = midY1 - (v / norm) * amp;
+    i === 0 ? ctx.moveTo(toX(t), y) : ctx.lineTo(toX(t), y);
+  }
+  ctx.stroke();
+
+  if (mode === 'bal') {
+    ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const t = i / 300;
+      const v = -sig * Math.sin(2 * Math.PI * 8 * t) + hum * Math.sin(2 * Math.PI * 1 * t);
+      const y = midY1 - (v / norm) * amp;
+      i === 0 ? ctx.moveTo(toX(t), y) : ctx.lineTo(toX(t), y);
+    }
+    ctx.stroke();
+  }
+
+  // Receiver output
+  ctx.strokeStyle = mode === 'unbal' && hum > 0.05 ? '#b42318' : '#087e83';
+  ctx.lineWidth = 2.6; ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const v = outSig * Math.sin(2 * Math.PI * 8 * t) + outHum * Math.sin(2 * Math.PI * 1 * t);
+    const y = midY2 - (v / Math.max(1.5, outSig + outHum)) * amp;
+    i === 0 ? ctx.moveTo(toX(t), y) : ctx.lineTo(toX(t), y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#b65324'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText('— Hot (+)', W - 180, 18);
+  if (mode === 'bal') { ctx.fillStyle = '#4d5e91'; ctx.fillText('— Cold (−)', W - 105, 18); }
+  ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+  ctx.fillText('Time (1 full cycle of 60 Hz hum = 16.7 ms)', W / 2 - 110, H - 8);
+}
+
+function drawGnd() {
+  const arch = $('g_arch').value;
+  const cur = +$('g_cur').value, res = +$('g_res').value, gain = +$('g_gain').value;
+  $('g_cur_v').textContent = cur.toFixed(1) + ' A';
+  $('g_res_v').textContent = res.toFixed(2) + ' Ω';
+  $('g_gain_v').textContent = `${gain}× (+${(20 * Math.log10(gain)).toFixed(1)} dB)`;
+
+  const drop = arch === 'daisy' ? cur * res : 0.00001;
+  const outBuzz = drop * gain;
+  const outSig = 0.010 * gain;
+
+  $('g_drop').textContent = arch === 'daisy' ? (drop * 1000).toFixed(0) + ' mV' : '0.00 mV';
+  $('g_out').textContent = arch === 'daisy' ? outBuzz.toFixed(2) + ' V' : '0.00 mV';
+  $('g_sig').textContent = outSig.toFixed(2) + ' V';
+  $('g_drop_kpi').className = 'kpi ' + (arch === 'daisy' ? 'warn' : '');
+  $('g_out_kpi').className = 'kpi ' + (arch === 'daisy' ? 'warn' : '');
+
+  if (arch === 'daisy') {
+    $('g_note').className = 'note warn';
+    $('g_note').innerHTML = `<strong>Shared Ground Contamination!</strong> The ${cur.toFixed(1)} A power-amp ripple drops ${(drop * 1000).toFixed(0)} mV across the ${res.toFixed(2)} Ω trace — your ${gain}× preamp amplifies it into <strong>${outBuzz.toFixed(2)} V of 120 Hz buzz</strong> (${(outBuzz / outSig).toFixed(1)}× louder than your music!).`;
+  } else {
+    $('g_note').className = 'note';
+    $('g_note').innerHTML = `<strong>Star Ground Clean!</strong> Power-amp ripple returns directly to the single Star Point (Node 0) on its own wire. The preamp's private ground wire carries zero ripple — buzz drops to <strong>0.00 mV</strong>!`;
+  }
+
+  const c = $('c_gnd'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 28, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const midY = H / 2 + 8;
+  ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, midY); ctx.lineTo(W - pad.r, midY); ctx.stroke();
+
+  const scale = Math.max(outSig * 1.4, outBuzz + outSig, 1.0);
+  const toX = t => pad.l + (W - pad.l - pad.r) * t;
+  const toY = v => midY - (v / scale) * (H / 2 - 44);
+
+  // Clean music reference
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const v = outSig * Math.sin(2 * Math.PI * 10 * t);
+    i === 0 ? ctx.moveTo(toX(t), toY(v)) : ctx.lineTo(toX(t), toY(v));
+  }
+  ctx.stroke(); ctx.restore();
+
+  // Actual preamp output
+  ctx.strokeStyle = arch === 'daisy' ? '#b42318' : '#087e83'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const t = i / 300;
+    const v = outSig * Math.sin(2 * Math.PI * 10 * t) + outBuzz * Math.sin(2 * Math.PI * 2 * t);
+    i === 0 ? ctx.moveTo(toX(t), toY(v)) : ctx.lineTo(toX(t), toY(v));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = arch === 'daisy' ? '#b42318' : '#087e83'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText(arch === 'daisy' ? '— Preamp Output (Buried in 120 Hz Buzz!)' : '— Preamp Output (Star Ground — Pure Clean Signal!)', pad.l, 18);
+  ctx.fillStyle = '#4d5e91'; ctx.font = '11px system-ui';
+  ctx.fillText('--- Desired Audio Signal Only', W - 190, 18);
+  ctx.fillStyle = '#526a82';
+  ctx.fillText(`±${scale.toFixed(1)} V`, 8, 42);
+  ctx.fillText('Time (2 cycles of 120 Hz ripple = 16.7 ms)', W / 2 - 110, H - 10);
+}
+
+function pickupDb(f, capPf, lH, buffered) {
+  const w = 2 * Math.PI * f;
+  if (buffered) {
+    // Guitar sees only 90 pF internal/patch cap; 100 Ohm buffer drives long cable effortlessly
+    const capShort = 90e-12;
+    const Rpu = 10e3, Rload = 250e3;
+    const zr = Rpu, zi = w * lH;
+    // Z_par = Rload || (1/jwC)
+    const yr = 1 / Rload, yi = w * capShort;
+    const zpDen = yr * yr + yi * yi;
+    const zpr = yr / zpDen, zpi = -yi / zpDen;
+    const tr = zr + zpr, ti = zi + zpi;
+    const puMag = Math.hypot(zpr, zpi) / Math.hypot(tr, ti);
+    const bufMag = 1 / Math.hypot(1, w * 100 * (capPf * 1e-12));
+    return 20 * Math.log10(Math.max(1e-6, puMag * bufMag));
+  }
+  const C = capPf * 1e-12, Rpu = 10e3, Rload = 250e3;
+  const zr = Rpu, zi = w * lH;
+  const yr = 1 / Rload, yi = w * C;
+  const zpDen = yr * yr + yi * yi;
+  const zpr = yr / zpDen, zpi = -yi / zpDen;
+  const tr = zr + zpr, ti = zi + zpi;
+  return 20 * Math.log10(Math.max(1e-6, Math.hypot(zpr, zpi) / Math.hypot(tr, ti)));
+}
+
+function drawCab() {
+  const len = +$('c_len').value, lH = +$('c_ind').value, buf = $('c_buf').checked;
+  const capPf = len * 30;
+  $('c_len_v').textContent = `${len} ft (${capPf} pF)`;
+  $('c_ind_v').textContent = `${lH.toFixed(1)} H (${lH < 3.5 ? 'Single-Coil' : 'Humbucker'})`;
+
+  const effCap = buf ? 90e-12 : capPf * 1e-12;
+  const fRes = 1 / (2 * Math.PI * Math.sqrt(lH * effCap));
+  const d6k = pickupDb(6000, capPf, lH, buf);
+
+  $('c_cap').textContent = capPf + ' pF';
+  $('c_res').textContent = (fRes / 1000).toFixed(1) + ' kHz';
+  $('c_6k').textContent = (d6k >= 0 ? '+' : '') + d6k.toFixed(1) + ' dB';
+  $('c_6k_kpi').className = 'kpi ' + (d6k < -6 ? 'warn' : '');
+
+  if (buf) {
+    $('c_note').className = 'note';
+    $('c_note').innerHTML = `<strong>Unity Buffer Engaged:</strong> Your pickup only sees the short patch cable, while the 100 Ω buffer drives the ${len} ft (${capPf} pF) stage cable effortlessly with zero treble loss!`;
+  } else if (d6k < -6) {
+    $('c_note').className = 'note warn';
+    $('c_note').innerHTML = `<strong>Severe Cable Tone-Suck!</strong> ${capPf} pF pulls the pickup's resonant peak down to <strong>${(fRes / 1000).toFixed(1)} kHz</strong>, burying 6 kHz treble by <strong>${d6k.toFixed(1)} dB</strong>!`;
+  } else {
+    $('c_note').className = 'note';
+    $('c_note').innerHTML = `<strong>Balanced Vintage Sparkle:</strong> Resonant peak sits at ${(fRes / 1000).toFixed(1)} kHz — try sliding to 50 ft to hear how a long coiled cable dulls your tone.`;
+  }
+
+  const c = $('c_cab'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = f => pad.l + (W - pad.l - pad.r) * ((Math.log10(f) - Math.log10(100)) / (Math.log10(20000) - Math.log10(100)));
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((15 - db) / 45);
+
+  [-25, -20, -15, -10, -5, 0, 5, 10].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = db === 0 ? '#9ab0c4' : '#e4ebf2'; ctx.lineWidth = db === 0 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText((db > 0 ? '+' : '') + db + ' dB', 8, y + 4);
+  });
+  [100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(f => {
+    const x = toX(f);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), x - 11, H - 12);
+  });
+
+  // Reference buffered curve (dashed)
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9db1c4'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 100 * Math.pow(200, i / 240);
+    const y = toY(Math.max(-30, Math.min(15, pickupDb(f, capPf, lH, true))));
+    i === 0 ? ctx.moveTo(toX(f), y) : ctx.lineTo(toX(f), y);
+  }
+  ctx.stroke(); ctx.restore();
+
+  // Active curve
+  ctx.strokeStyle = buf ? '#087e83' : '#b65324'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 100 * Math.pow(200, i / 240);
+    const y = toY(Math.max(-30, Math.min(15, pickupDb(f, capPf, lH, buf))));
+    i === 0 ? ctx.moveTo(toX(f), y) : ctx.lineTo(toX(f), y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = buf ? '#087e83' : '#b65324'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText(buf ? '— Buffered Cable Response' : `— Unbuffered ${len} ft Cable (${capPf} pF)`, pad.l + 8, 16);
+  ctx.fillStyle = '#6c8299';
+  ctx.fillText('--- Ideal Buffered Reference', W - 210, 16);
+}
+
+function renderAll() { drawXlr(); drawGnd(); drawCab(); }
+['x_mode', 'x_tol', 'x_hum', 'x_sig'].forEach(id => $(id).addEventListener('input', drawXlr));
+['g_arch', 'g_cur', 'g_res', 'g_gain'].forEach(id => $(id).addEventListener('input', drawGnd));
+['c_len', 'c_ind', 'c_buf'].forEach(id => $(id).addEventListener('input', drawCab));
+renderAll();
+</script>
+</body>
+</html>

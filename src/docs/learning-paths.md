@@ -67,11 +67,17 @@ expect 1.5 V, 2 V and 2.5 V. At 6 V, expect 3 V, 4 V and 5 V. If the
 program reads one result, check the loop over `model.Simulations` and
 [select the exports for each run](articles/intro.md#parameter-sweeps-step).
 
-Continue to [Advanced](#advanced), use [design exploration](articles/design-exploration.md)
+Continue to [Advanced](#advanced), start from absolute zero with the
+[Complete Junior Audio Circuits with SPICE Handbook](articles/audio-circuits-spice-junior-handbook.md),
+use [design exploration](articles/design-exploration.md)
 to choose resistors under a current limit, study discrete transistor audio stages
 in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior-guide.md),
 [Transistor Amps, Speakers & Power Junior Guide & Lab](articles/transistor-amp-speaker-power-junior-guide.md),
 [Transistor vs. Tube Audio Junior Guide & Lab](articles/transistor-vs-tube-audio-junior-guide.md),
+[Op-Amps, Active Filters & Baxandall EQ Lab](articles/opamp-audio-junior-guide.md),
+[Guitar Pedals & Diode Clipping Lab](articles/guitar-pedals-clipping-junior-guide.md),
+[Audio Cables, Ground Loops & Balanced XLR Lab](articles/audio-grounding-balanced-hum-junior-guide.md),
+[Decibels (`dB`), `dBu/dBV/dBFS` & Gain Staging Lab](articles/decibels-gain-staging-junior-guide.md),
 [Speaker Plots, Impedance `Z(f)` & Crossovers Lab](articles/speaker-impedance-plots-junior-guide.md),
 and [Speaker & Headphone Response Plots Lab](articles/speaker-headphone-response-junior-guide.md),
 or explore vacuum-tube circuits through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decibels (dB), dBu/dBV/dBFS &amp; Gain Staging — Interactive Lab</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #17324d; --muted: #526a82;
+    --grid: #dce4ec; --teal: #087e83; --orange: #b65324; --indigo: #4d5e91;
+    --danger: #b42318; --tint-teal: #e4f4f5; --tint-orange: #fdf1eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.35rem; }
+  header p { margin: 0; color: #c7d6e6; font-size: 0.92rem; }
+  main { max-width: 1120px; margin: 20px auto; padding: 0 16px 36px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1.5px solid var(--grid); background: var(--card); color: var(--ink); padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .panel.active { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(23,50,77,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.87rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl input[type="number"] { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--grid); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #f2f6fa; border: 1px solid var(--grid); border-radius: 8px; padding: 10px; text-align: center; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.15rem; font-weight: 800; color: var(--teal); margin-top: 2px; }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.orange .val { color: var(--orange); }
+  canvas { width: 100%; height: 340px; display: block; border-radius: 8px; background: #fbfdff; border: 1px solid var(--grid); }
+  .note { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--tint-teal); border-left: 4px solid var(--teal); font-size: 0.87rem; }
+  .note.warn { background: var(--tint-orange); border-left-color: var(--orange); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset { border: 1px solid var(--grid); background: #f4f7fa; color: var(--ink); padding: 5px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 600; cursor: pointer; }
+  .preset:hover { border-color: var(--teal); color: var(--teal); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Decibels (dB), dBu / dBV / dBFS &amp; Gain Staging — Interactive Junior Lab</h1>
+  <p>100% offline audio workbench · Master decibel conversions, 3-stage SNR gain staging &amp; amplifier wattage scaling · <a href="../articles/decibels-gain-staging-junior-guide.md" style="color:#8be3e7">← Read Junior Guide</a></p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="stage">1. 3-Stage Gain-Staging &amp; SNR Game</button>
+    <button class="tab" data-tab="conv">2. Live dBu / dBV / dBFS / Volts Converter</button>
+    <button class="tab" data-tab="pwr">3. Amp Watts vs. Perceived Loudness (+3/+10 dB)</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="stage" class="panel active">
+    <div class="card">
+      <h2>3-Stage Signal Chain (Mic → Preamp → EQ → Fader)</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="setStage(30, 10, 0)">Optimal (+30 / +10 / 0)</button>
+        <button class="preset" onclick="setStage(0, 0, 40)">Starved Input (Hiss!)</button>
+        <button class="preset" onclick="setStage(62, -22, 0)">Hidden Mid-Clip!</button>
+      </div>
+      <div class="ctrl">
+        <label><span>Input Source Level</span><span id="s_in_v">−36 dBu (12 mV)</span></label>
+        <input id="s_in" type="range" min="-60" max="-10" step="1" value="-36">
+      </div>
+      <div class="ctrl">
+        <label><span>Stage 1 (Mic Preamp Gain)</span><span id="s_g1_v">+30 dB</span></label>
+        <input id="s_g1" type="range" min="0" max="65" step="1" value="30">
+      </div>
+      <div class="ctrl">
+        <label><span>Stage 2 (EQ / Compressor Trim)</span><span id="s_g2_v">+10 dB</span></label>
+        <input id="s_g2" type="range" min="-24" max="30" step="1" value="10">
+      </div>
+      <div class="ctrl">
+        <label><span>Stage 3 (Output Fader)</span><span id="s_g3_v">0 dB</span></label>
+        <input id="s_g3" type="range" min="-24" max="40" step="1" value="0">
+      </div>
+      <div class="note" id="s_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi" id="s_out_kpi"><div class="lbl">Final Output</div><div class="val" id="s_out">+4.0 dBu</div></div>
+        <div class="kpi" id="s_snr_kpi"><div class="lbl">Final SNR</div><div class="val" id="s_snr">76.0 dB</div></div>
+        <div class="kpi" id="s_hd_kpi"><div class="lbl">Min Headroom</div><div class="val" id="s_hd">+14.0 dB</div></div>
+      </div>
+      <canvas id="c_stage" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="conv" class="panel">
+    <div class="card">
+      <h2>Instant Audio Level Converter</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="fromDbu(-50)">Dynamic Mic (−50 dBu)</button>
+        <button class="preset" onclick="fromDbv(-10)">Consumer (−10 dBV)</button>
+        <button class="preset" onclick="fromDbu(0)">0 dBu (0.775 V)</button>
+        <button class="preset" onclick="fromDbu(4)">Pro Line (+4 dBu)</button>
+        <button class="preset" onclick="fromDbu(22)">0 dBFS Clip (+22 dBu)</button>
+      </div>
+      <div class="ctrl">
+        <label>dBu (ref 0.7746 Vrms)</label>
+        <input id="cv_dbu" type="number" step="0.1" value="4.0">
+      </div>
+      <div class="ctrl">
+        <label>dBV (ref 1.000 Vrms)</label>
+        <input id="cv_dbv" type="number" step="0.1" value="1.78">
+      </div>
+      <div class="ctrl">
+        <label>Vrms (Volts RMS)</label>
+        <input id="cv_vrms" type="number" step="0.01" min="0.0001" value="1.228">
+      </div>
+      <div class="ctrl">
+        <label>dBFS (assuming +22 dBu = 0 dBFS studio cal)</label>
+        <input id="cv_dbfs" type="number" step="0.1" value="-18.0">
+      </div>
+      <div class="note">
+        Notice that <strong>dBu</strong> is always <strong>+2.22 dB higher</strong> than <strong>dBV</strong> for the exact same wire voltage — so Pro <strong>+4 dBu</strong> is <strong>+11.78 dB</strong> hotter than Consumer <strong>−10 dBV</strong>!
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Peak Voltage (Vpk)</div><div class="val" id="cv_vpk">1.74 V</div></div>
+        <div class="kpi orange"><div class="lbl">Peak-to-Peak (Vpp)</div><div class="val" id="cv_vpp">3.47 V</div></div>
+        <div class="kpi"><div class="lbl">Power into 8 Ω</div><div class="val" id="cv_w8">0.19 W</div></div>
+      </div>
+      <canvas id="c_conv" width="760" height="340"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="pwr" class="panel">
+    <div class="card">
+      <h2>Amplifier Power &amp; Speaker Sensitivity</h2>
+      <div class="ctrl">
+        <label><span>Amplifier A Power</span><span id="p_w1_v">50 W</span></label>
+        <input id="p_w1" type="range" min="1" max="500" step="1" value="50">
+      </div>
+      <div class="ctrl">
+        <label><span>Amplifier B Power (Upgrade)</span><span id="p_w2_v">100 W</span></label>
+        <input id="p_w2" type="range" min="1" max="1000" step="1" value="100">
+      </div>
+      <div class="ctrl">
+        <label><span>Speaker Sensitivity (1 W / 1 m)</span><span id="p_sens_v">88 dB SPL</span></label>
+        <input id="p_sens" type="range" min="80" max="102" step="1" value="88">
+      </div>
+      <div class="note" id="p_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Loudness Gain (B vs A)</div><div class="val" id="p_diff">+3.0 dB</div></div>
+        <div class="kpi orange"><div class="lbl">Perceived Loudness</div><div class="val" id="p_perc">1.23×</div></div>
+        <div class="kpi"><div class="lbl">Max SPL at 1 m (Amp B)</div><div class="val" id="p_spl">108.0 dB</div></div>
+      </div>
+      <canvas id="c_pwr" width="760" height="340"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function setStage(g1, g2, g3) { $('s_g1').value = g1; $('s_g2').value = g2; $('s_g3').value = g3; drawStage(); }
+
+function drawStage() {
+  const inDbu = +$('s_in').value;
+  const g1 = +$('s_g1').value, g2 = +$('s_g2').value, g3 = +$('s_g3').value;
+  const inV = 0.7746 * Math.pow(10, inDbu / 20);
+  $('s_in_v').textContent = `${inDbu} dBu (${inV < 0.1 ? (inV * 1000).toFixed(1) + ' mV' : inV.toFixed(2) + ' V'})`;
+  $('s_g1_v').textContent = (g1 >= 0 ? '+' : '') + g1 + ' dB';
+  $('s_g2_v').textContent = (g2 >= 0 ? '+' : '') + g2 + ' dB';
+  $('s_g3_v').textContent = (g3 >= 0 ? '+' : '') + g3 + ' dB';
+
+  const clip = 18.0; // +18 dBu headroom ceiling
+  // Stage input-referred noise floors (dBu): Preamp = -120, EQ = -76, Fader/Bus = -72
+  const n0 = -120, n2_in = -76, n3_in = -72;
+  const addNoise = (a, b) => 10 * Math.log10(Math.pow(10, a / 10) + Math.pow(10, b / 10));
+
+  const sig0 = inDbu, noi0 = n0;
+  const sig1Raw = sig0 + g1, clip1 = sig1Raw > clip, sig1 = Math.min(clip, sig1Raw), noi1 = noi0 + g1;
+  const sig2Raw = sig1 + g2, clip2 = sig2Raw > clip, sig2 = Math.min(clip, sig2Raw), noi2 = addNoise(noi1, n2_in) + g2;
+  const sig3Raw = sig2 + g3, clip3 = sig3Raw > clip, sig3 = Math.min(clip, sig3Raw), noi3 = addNoise(noi2, n3_in) + g3;
+
+  const snr = sig3 - noi3;
+  const minHd = Math.min(clip - sig1Raw, clip - sig2Raw, clip - sig3Raw);
+  const anyClip = clip1 || clip2 || clip3;
+
+  $('s_out').textContent = (sig3 >= 0 ? '+' : '') + sig3.toFixed(1) + ' dBu';
+  $('s_snr').textContent = snr.toFixed(1) + ' dB';
+  $('s_hd').textContent = (minHd >= 0 ? '+' : '') + minHd.toFixed(1) + ' dB';
+  $('s_out_kpi').className = 'kpi ' + (anyClip ? 'warn' : '');
+  $('s_snr_kpi').className = 'kpi ' + (snr < 55 ? 'warn' : '');
+  $('s_hd_kpi').className = 'kpi ' + (anyClip ? 'warn' : minHd < 6 ? 'orange' : '');
+
+  if (anyClip) {
+    $('s_note').className = 'note warn';
+    $('s_note').innerHTML = `<strong>Clipping Detected!</strong> ${clip1 ? 'Stage 1 (Preamp)' : clip2 ? 'Stage 2 (EQ)' : 'Stage 3 (Fader)'} slammed past the +18 dBu ceiling! Even if a later fader turns the volume back down, the clipping distortion is permanently baked in.`;
+  } else if (snr < 55) {
+    $('s_note').className = 'note warn';
+    $('s_note').innerHTML = `<strong>High Hiss Floor (SNR = ${snr.toFixed(1)} dB):</strong> Stage 1 is starved! Move gain earlier to Stage 1 so the signal rides high above Stage 2 & Stage 3's internal noise floors.`;
+  } else {
+    $('s_note').className = 'note';
+    $('s_note').innerHTML = `<strong>Healthy Studio Gain Staging!</strong> Clean SNR (${snr.toFixed(1)} dB) with ${minHd.toFixed(1)} dB of safe headroom against clipping at every stage.`;
+  }
+
+  const c = $('c_stage'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 56, r: 22, t: 28, b: 44 };
+  ctx.clearRect(0, 0, W, H);
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((26 - db) / 146); // +26 to -120 dBu
+
+  [-100, -80, -60, -40, -20, 0, 18].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = db === 18 ? '#b42318' : db === 0 ? '#9ab0c4' : '#e4ebf2';
+    ctx.lineWidth = db === 18 ? 1.8 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = db === 18 ? '#b42318' : '#526a82'; ctx.font = db === 18 ? 'bold 11px system-ui' : '11px system-ui';
+    ctx.fillText((db > 0 ? '+' : '') + db, 10, y + 4);
+  });
+  ctx.fillStyle = '#b42318'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText('+18 dBu Analog Clipping Ceiling', pad.l + 8, toY(18) - 6);
+
+  const stages = [
+    { name: 'Input Source', sig: sig0, noi: noi0, clipped: false },
+    { name: 'After Stage 1', sig: sig1, noi: noi1, clipped: clip1 },
+    { name: 'After Stage 2', sig: sig2, noi: noi2, clipped: clip2 },
+    { name: 'Final Output', sig: sig3, noi: noi3, clipped: clip3 },
+  ];
+  const colW = (W - pad.l - pad.r) / 4;
+  stages.forEach((st, i) => {
+    const cx = pad.l + colW * (i + 0.5);
+    const yTop = toY(Math.max(-120, Math.min(24, st.sig)));
+    const yNoi = toY(Math.max(-120, Math.min(24, st.noi)));
+    const yBot = toY(-120);
+
+    // Background meter slot
+    ctx.fillStyle = '#edf3f7';
+    ctx.fillRect(cx - 34, pad.t, 68, yBot - pad.t);
+    // Noise floor block
+    ctx.fillStyle = '#c8d6e3';
+    ctx.fillRect(cx - 32, yNoi, 64, Math.max(2, yBot - yNoi));
+    // Clean SNR signal bar
+    ctx.fillStyle = st.clipped ? '#b42318' : (st.sig - st.noi < 55 ? '#b65324' : '#087e83');
+    ctx.fillRect(cx - 32, yTop, 64, Math.max(4, yNoi - yTop));
+
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 11.5px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(st.name, cx, H - 22);
+    ctx.fillStyle = st.clipped ? '#b42318' : '#526a82'; ctx.font = '10.5px system-ui';
+    ctx.fillText(st.clipped ? 'CLIPPED!' : `SNR ${(st.sig - st.noi).toFixed(0)} dB`, cx, H - 7);
+    ctx.fillStyle = '#17324d'; ctx.font = 'bold 10.5px system-ui';
+    ctx.fillText(`${st.sig >= 0 ? '+' : ''}${st.sig.toFixed(0)} dBu`, cx, Math.max(pad.t + 12, yTop - 5));
+  });
+  ctx.textAlign = 'left';
+}
+
+let curDbu = 4.0;
+function syncConv(dbu) {
+  curDbu = Math.max(-90, Math.min(40, dbu));
+  const dbv = curDbu - 2.2185;
+  const vrms = 0.77459667 * Math.pow(10, curDbu / 20);
+  const dbfs = curDbu - 22.0;
+  $('cv_dbu').value = curDbu.toFixed(2);
+  $('cv_dbv').value = dbv.toFixed(2);
+  $('cv_vrms').value = vrms < 0.01 ? vrms.toFixed(5) : vrms.toFixed(3);
+  $('cv_dbfs').value = dbfs.toFixed(2);
+
+  const vpk = vrms * Math.SQRT2;
+  $('cv_vpk').textContent = vpk < 0.1 ? (vpk * 1000).toFixed(1) + ' mV' : vpk.toFixed(2) + ' V';
+  $('cv_vpp').textContent = (vpk * 2) < 0.1 ? (vpk * 2000).toFixed(1) + ' mV' : (vpk * 2).toFixed(2) + ' V';
+  const w8 = (vrms * vrms) / 8.0;
+  $('cv_w8').textContent = w8 < 0.01 ? (w8 * 1000).toFixed(2) + ' mW' : w8.toFixed(2) + ' W';
+  drawConv();
+}
+function fromDbu(v) { syncConv(v); }
+function fromDbv(v) { syncConv(v + 2.2185); }
+
+function drawConv() {
+  const c = $('c_conv'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 56, r: 24, t: 28, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = dbu => pad.l + (W - pad.l - pad.r) * ((dbu + 70) / 100); // -70 to +30 dBu
+
+  const marks = [
+    [-55, 'Mic (−55)', '#4d5e91'],
+    [-20, 'Guitar (−20)', '#087e83'],
+    [-7.78, '−10 dBV', '#b65324'],
+    [0, '0 dBu', '#526a82'],
+    [4, '+4 dBu Pro', '#087e83'],
+    [22, '0 dBFS Clip', '#b42318'],
+  ];
+  const barY = 140;
+  ctx.fillStyle = '#e7eff5';
+  ctx.fillRect(pad.l, barY, W - pad.l - pad.r, 34);
+  const curX = Math.max(pad.l, Math.min(W - pad.r, toX(curDbu)));
+  ctx.fillStyle = curDbu > 22 ? '#b42318' : '#087e83';
+  ctx.fillRect(pad.l, barY, curX - pad.l, 34);
+
+  marks.forEach(([dbu, lbl, col], idx) => {
+    const x = toX(dbu);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x, barY - 22); ctx.lineTo(x, barY + 56); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, x, idx % 2 === 0 ? barY - 28 : barY + 72);
+  });
+
+  // Pointer triangle
+  ctx.fillStyle = '#17324d';
+  ctx.beginPath(); ctx.moveTo(curX, barY - 2); ctx.lineTo(curX - 8, barY - 14); ctx.lineTo(curX + 8, barY - 14); ctx.closePath(); ctx.fill();
+  ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(`Current: ${curDbu >= 0 ? '+' : ''}${curDbu.toFixed(1)} dBu  =  ${(curDbu - 2.22).toFixed(1)} dBV  =  ${(0.7746 * Math.pow(10, curDbu / 20)).toFixed(3)} Vrms`, W / 2, 54);
+  ctx.textAlign = 'left';
+}
+
+function drawPwr() {
+  const w1 = +$('p_w1').value, w2 = +$('p_w2').value, sens = +$('p_sens').value;
+  $('p_w1_v').textContent = w1 + ' W';
+  $('p_w2_v').textContent = w2 + ' W';
+  $('p_sens_v').textContent = sens + ' dB SPL';
+
+  const diffDb = 10 * Math.log10(w2 / w1);
+  const perceived = Math.pow(2, diffDb / 10);
+  const spl1 = sens + 10 * Math.log10(w1);
+  const spl2 = sens + 10 * Math.log10(w2);
+
+  $('p_diff').textContent = (diffDb >= 0 ? '+' : '') + diffDb.toFixed(1) + ' dB';
+  $('p_perc').textContent = perceived.toFixed(2) + '×';
+  $('p_spl').textContent = spl2.toFixed(1) + ' dB';
+
+  $('p_note').innerHTML = `Going from <strong>${w1} W</strong> to <strong>${w2} W</strong> (${(w2 / w1).toFixed(1)}× watts) changes acoustic loudness by <strong>${diffDb >= 0 ? '+' : ''}${diffDb.toFixed(1)} dB</strong> — which sounds about <strong>${perceived.toFixed(2)}× as loud</strong>!`;
+
+  const c = $('c_pwr'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 56, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = w => pad.l + (W - pad.l - pad.r) * (Math.log10(w) / 3); // 1 W to 1000 W
+  const toY = spl => pad.t + (H - pad.t - pad.b) * ((132 - spl) / 52); // 80 to 132 dB
+
+  [85, 95, 105, 115, 125].forEach(s => {
+    const y = toY(s);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(s + ' dB', 10, y + 4);
+  });
+  [1, 10, 50, 100, 500, 1000].forEach(w => {
+    const x = toX(w);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(w + ' W', x - 12, H - 12);
+  });
+
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const w = Math.pow(10, 3 * i / 200);
+    const y = toY(sens + 10 * Math.log10(w));
+    i === 0 ? ctx.moveTo(toX(w), y) : ctx.lineTo(toX(w), y);
+  }
+  ctx.stroke();
+
+  [[w1, spl1, '#4d5e91', `Amp A: ${w1} W (${spl1.toFixed(1)} dB)`], [w2, spl2, '#b65324', `Amp B: ${w2} W (${spl2.toFixed(1)} dB)`]].forEach(([w, s, col, txt], i) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(toX(w), toY(s), 6, 0, 7); ctx.fill();
+    ctx.font = 'bold 11.5px system-ui';
+    ctx.fillText(txt, Math.min(W - 185, toX(w) + 10), toY(s) + (i === 0 ? 16 : -10));
+  });
+}
+
+function renderAll() { drawStage(); drawConv(); drawPwr(); }
+['s_in', 's_g1', 's_g2', 's_g3'].forEach(id => $(id).addEventListener('input', drawStage));
+['p_w1', 'p_w2', 'p_sens'].forEach(id => $(id).addEventListener('input', drawPwr));
+$('cv_dbu').addEventListener('input', e => syncConv(+e.target.value || 0));
+$('cv_dbv').addEventListener('input', e => syncConv((+e.target.value || 0) + 2.2185));
+$('cv_vrms').addEventListener('input', e => { const v = +e.target.value; if (v > 0) syncConv(20 * Math.log10(v / 0.77459667)); });
+$('cv_dbfs').addEventListener('input', e => syncConv((+e.target.value || 0) + 22.0));
+syncConv(4.0);
+renderAll();
+</script>
+</body>
+</html>

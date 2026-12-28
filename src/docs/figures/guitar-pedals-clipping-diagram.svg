@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Guitar Pedal Overdrive: Soft Clipping (Tube Screamer) vs. Hard Clipping (RAT/DS-1)</title>
+<desc id="description">Side-by-side schematics comparing soft feedback-loop diode clipping against hard shunt-to-ground diode clipping, plus asymmetric 2-vs-1 diodes and true versus buffered bypass.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Guitar Pedal Overdrive: Soft Clipping (Tube Screamer) vs. Hard Clipping (RAT/DS-1)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">Move the EXACT same two 1N4148 diodes from inside the feedback loop to ground — and creamy blues crunch turns into aggressive rock distortion!</text>
+<rect x="26" y="72" width="366" height="206" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Soft Clipping (Tube Screamer Style)</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">Diodes IN feedback loop → Gain drops smoothly to 1×!</text>
+<polygon points="202,190 202,234 248,212" fill="white" stroke="#087e83" stroke-width="2.1"/>
+<text x="210.00" y="206.00" text-anchor="middle" font-size="11" font-weight="700" fill="#b65324">−</text>
+<text x="210.00" y="224.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">+</text>
+<text x="224.00" y="245.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">4558 / TL072</text>
+<circle cx="52.0" cy="222.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="52.0,222.0 202.0,222.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46.00" y="226.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#17324d">In</text>
+<polyline points="248.0,212.0 336.0,212.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="336.0" cy="212.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="344.00" y="216.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">Out</text>
+<circle cx="290.0" cy="212.0" r="3.2" fill="#b65324"/>
+<polyline points="290.0,212.0 290.0,134.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="152.0,134.0 204.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238.0,134.0 290.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="204.0,134.0 206.8,128.5 212.5,139.5 218.2,128.5 223.8,139.5 229.5,128.5 235.2,139.5 238.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="221.00" y="124.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">Drive Pot (50–500 kΩ)</text>
+<rect x="176" y="154" width="92" height="24" rx="5" fill="#fff4e5" stroke="#b65324"/>
+<text x="222.00" y="170.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">D1 ⇄ D2 (0.65V)</text>
+<polyline points="152.0,166.0 176.0,166.0" fill="none" stroke="#b65324" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="268.0,166.0 290.0,166.0" fill="none" stroke="#b65324" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="152.0,134.0 152.0,202.0 202.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="152.0" cy="202.0" r="3.2" fill="#17324d"/>
+<polyline points="152.0,202.0 152.0,211.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="152.0,245.0 152.0,254.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="152.0,211.0 146.5,213.8 157.5,219.5 146.5,225.2 157.5,230.8 146.5,236.5 157.5,242.2 152.0,245.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="142.00" y="231.50" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">4.7k</text>
+<polyline points="152.0,254.0 152.0,264.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="142.0,264.0 162.0,264.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145.5,268.5 158.5,268.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="149.0,273.0 155.0,273.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="209.00" y="268.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">Clean signal STILL mixes through → warm, rounded blues!</text>
+<rect x="408" y="72" width="366" height="206" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#b65324">2. Hard Clipping (RAT / DS-1 Style)</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">Diodes shunt output straight to GND → Flat rock fuzz!</text>
+<rect x="426" y="146" width="112" height="64" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="482.00" y="175.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">High-Gain</text>
+<text x="482.00" y="188.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Op-Amp (+35 dB)</text>
+<polyline points="538.0,178.0 570.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="604.0,178.0 636.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="570.0,178.0 572.8,172.5 578.5,183.5 584.2,172.5 589.8,183.5 595.5,172.5 601.2,183.5 604.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="587.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_lim (1 kΩ)</text>
+<circle cx="636.0" cy="178.0" r="3.2" fill="#b42318"/>
+<polyline points="636.0,178.0 636.0,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="636.0,214.0 636.0,236.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="629,200.0 643,200.0 636,214.0" fill="#b42318"/>
+<polyline points="629.0,214.0 643.0,214.0" fill="none" stroke="#b42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="625.00" y="210.50" text-anchor="end" font-size="9.0" font-weight="700" fill="#b42318">D1</text>
+<polyline points="636.0,178.0 682.0,178.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="682.0" cy="178.0" r="3.2" fill="#b42318"/>
+<polyline points="682.0,178.0 682.0,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="682.0,214.0 682.0,236.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="675,214.0 689,214.0 682,200.0" fill="#b42318"/>
+<polyline points="675.0,200.0 689.0,200.0" fill="none" stroke="#b42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="693.00" y="210.50" text-anchor="start" font-size="9.0" font-weight="700" fill="#b42318">D2</text>
+<polyline points="636.0,236.0 682.0,236.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="659.0,236.0 659.0,246.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="649.0,246.0 669.0,246.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="652.5,250.5 665.5,250.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="656.0,255.0 662.0,255.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="682.0,178.0 740.0,178.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="740.0" cy="178.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="746.00" y="182.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">Out</text>
+<text x="591.00" y="268.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b65324">Clamps peaks hard at ±V_f → punchy, compressed rock!</text>
+<rect x="26" y="288" width="748" height="62" rx="9" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="38" y="298" width="168" height="42" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="122.00" y="316.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Germanium (0.3 V)</text>
+<text x="122.00" y="329.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Dark, squishy fuzz</text>
+<rect x="222" y="298" width="168" height="42" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="306.00" y="316.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Silicon 1N4148 (0.65 V)</text>
+<text x="306.00" y="329.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Classic crunch</text>
+<rect x="406" y="298" width="168" height="42" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="490.00" y="316.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Red LED (1.8 V!)</text>
+<text x="490.00" y="329.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Loud, open Marshall roar</text>
+<rect x="590" y="298" width="172" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="676.00" y="316.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Asymmetric (2 vs. 1)</text>
+<text x="676.00" y="329.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Adds warm even H2!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Pedalboard Tip — Buffered vs. True Bypass:  Put ONE Good Buffer Early on a Long Pedalboard to Stop 20 ft of Cable From Eating Treble!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Every diode overdrive pedal runs safely on a touch-safe 9 V battery — the single best first DIY electronics project!</text>
+</g>
+</svg>

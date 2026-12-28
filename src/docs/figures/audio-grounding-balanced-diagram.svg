@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</title>
+<desc id="description">Architecture diagram comparing unbalanced RCA/TS cables that pass hum straight into the amp against balanced XLR differential cancellation, alongside bad daisy-chain grounding versus clean star grounding.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">Balanced XLR subtracts identical hum right out of existence (CMRR &gt; 60 dB!), and Star Grounding stops amp current polluting preamps!</text>
+<rect x="26" y="72" width="748" height="138" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">1. Why Balanced XLR / TRS Kills Cable Hum (Differential Receiver Computes: V_hot − V_cold!)</text>
+<rect x="40" y="104" width="126" height="92" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="103.00" y="134.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Balanced Out</text>
+<text x="103.00" y="148.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Pin 2: +Signal</text>
+<text x="103.00" y="160.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Pin 3: −Signal</text>
+<text x="103.00" y="173.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Pin 1: Shield</text>
+<polyline points="166.0,126.0 484.0,126.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="166.0,166.0 484.0,166.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="166.0,188.0 484.0,188.0" fill="none" stroke="#5c869c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<text x="325.00" y="117.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Pin 2 (Hot):   +Audio  +  HUM</text>
+<text x="325.00" y="157.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Pin 3 (Cold):  −Audio  +  HUM</text>
+<text x="325.00" y="182.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">Pin 1 (Shield drains RF to chassis)</text>
+<rect x="486" y="104" width="152" height="92" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="562.00" y="134.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Diff Receiver</text>
+<text x="562.00" y="148.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(+Audio + HUM)</text>
+<text x="562.00" y="160.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">− (−Audio + HUM)</text>
+<text x="562.00" y="173.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">= 2× Audio + 0 HUM!</text>
+<path d="M638.00,150.00 L657.00,150.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="666,150 657.00,155.00 657.00,145.00" fill="#087e83"/>
+<rect x="668" y="118" width="92" height="64" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="714.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Clean Out</text>
+<text x="714.00" y="154.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">HUM GONE!</text>
+<text x="714.00" y="167.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(&gt; 60 dB)</text>
+<rect x="26" y="220" width="366" height="128" rx="9" fill="#fef2f2" stroke="#f0c6c2"/>
+<text x="209.00" y="240.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b42318">2. BAD: Daisy-Chain Ground (HUM TRAP!)</text>
+<rect x="42" y="254" width="96" height="42" rx="8" fill="#f3f7fa" stroke="#17324d"/>
+<text x="90.00" y="272.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Preamp</text>
+<text x="90.00" y="285.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">1 mV signal</text>
+<rect x="162" y="254" width="102" height="42" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="213.00" y="272.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Power Amp</text>
+<text x="213.00" y="285.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">3 A spikes!</text>
+<rect x="286" y="254" width="90" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="331.00" y="272.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">PSU Cap</text>
+<text x="331.00" y="285.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0 V Ref</text>
+<polyline points="90.0,296.0 90.0,318.0 331.0,318.0 331.0,296.0" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="213.0,296.0 213.0,318.0" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="209.00" y="336.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b42318">3 A PSU current rides on preamp wire → V = I·R = BUZZ!</text>
+<rect x="408" y="220" width="366" height="128" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="591.00" y="240.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#087e83">3. GOOD: Star Ground (Whisper-Quiet!)</text>
+<rect x="424" y="252" width="96" height="40" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="472.00" y="269.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Preamp</text>
+<text x="472.00" y="282.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Own wire</text>
+<rect x="542" y="252" width="100" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="592.00" y="269.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Power Amp</text>
+<text x="592.00" y="282.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Own wire</text>
+<rect x="664" y="252" width="94" height="40" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="711.00" y="269.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Speaker −</text>
+<text x="711.00" y="282.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Own wire</text>
+<circle cx="591.0" cy="322.0" r="5.5" fill="#087e83"/>
+<polyline points="472.0,292.0 591.0,322.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="592.0,292.0 591.0,322.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="711.0,292.0 591.0,322.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="591.00" y="339.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">ONE Central Star Point at Main PSU Cap (−) — ZERO shared buzz!</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Quick Hum Fix Between PC &amp; Powered Monitors:  Use Balanced TRS/XLR Cables OR a 1:1 Audio Isolation Transformer (Breaks Ground Loop)!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">SAFETY: NEVER snap off the 3rd safety-earth prong on a wall power plug to cure hum — that pin saves lives!</text>
+</g>
+</svg>

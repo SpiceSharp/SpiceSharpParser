@@ -1,6 +1,6 @@
 # A Beginner's Visual Guide to the Koren Vacuum-Tube Model
 
-[Interactive Junior Playground](../interactive/koren-junior-playground.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [18 Junior Circuit Labs](tube-circuits-junior-labs.md) · [12-Tube Explorer](../interactive/vacuum-tubes-explorer.html)
+[Interactive Junior Playground](../interactive/koren-junior-playground.html) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [12-Tube Explorer](../interactive/vacuum-tubes-explorer.html)
 
 **Never touched a vacuum tube or SPICE before? You are in the right place.**
 You do not need an electrical engineering degree or calculus to understand how
@@ -16,25 +16,127 @@ enough to follow every picture and line of code on this page.
 
 ---
 
-## 1. 60-Second Tube Dictionary (No Jargon!)
+## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
 
-Tube datasheets and circuit guides reuse a handful of short words. Here is
-what every single one means in everyday English:
+Before we look at a single formula, pull up a chair at the kitchen table. Forget
+every scary textbook diagram you have ever seen. A vacuum tube is actually one
+of the simplest physical gadgets humans ever built — and you already understand
+everything it does from three ordinary things around your house: **a glowing
+toaster, a garden hose, and a dimmer switch.**
 
-| Term | Symbol | Plain-English meaning |
+### 1. Why is it a glass bulb with all the air sucked out?
+Imagine trying to throw a ping-pong ball across a room filled with dense crowds
+of people — it would bounce off somebody after two feet and stop. Air is a
+dense crowd of gas molecules, and electrons are unimaginably tiny ping-pong
+balls. So engineers seal the metal parts inside a glass bottle and pump all the
+air out (**a vacuum**). Now electrons have an empty highway to fly straight
+across without bumping into air molecules!
+
+### 2. The three metal parts inside the bottle (Toaster + Magnet + Fence)
+- **At the bottom sits the Cathode (`K`) — the glowing toaster.** A tiny heater
+  warms this metal strip until it glows dull orange. Heat makes electrons
+  "boil off" the metal surface like steam rising off a hot mug of cocoa. They
+  hover in a little invisible cloud right above the cathode.
+- **At the top sits the Plate (`P`) — the giant vacuum cleaner.** We connect the
+  plate to a strong positive power supply (like `+250 V`, called `B+`). Since
+  electrons have a negative charge and **opposites attract**, the positive
+  plate pulls electrons upward across the empty glass room like a giant suction
+  fan. That steady river of flying electrons is the **plate current (`Ip`)**.
+- **Right in the middle — super close to the bottom — sits the Control Grid
+  (`G`) — the bossy traffic cop / garden-hose pinch.** The grid is just a tiny
+  spiral of thin wire with wide open gaps, like a chain-link fence. Because
+  electrons are negative, and **like charges push each other away**:
+  - If you make the grid wire slightly **negative** (like `−1.5 V`), it pushes
+    back against the electron cloud and **pinches the river narrower**.
+  - If you make the grid **very negative** (like `−4 V`), it builds an
+    invisible wall that pushes *every* electron back down to the toaster — the
+    river stops (**cutoff**).
+  - If you wiggle the grid wire gently with a tiny signal from a guitar pickup
+    or microphone (say `±0.5 V`), the grid opens and pinches the big river in
+    perfect sync with your music!
+
+### 3. Why does a tiny grid wiggle beat a giant `250 V` plate?
+Imagine two people yelling instructions at you: one person is standing **1 foot
+away** whispering in your ear (the **Control Grid `G`**), and another person is
+standing **100 feet away across a football field** shouting through a megaphone
+(the **Plate `P`**). Even though the megaphone is louder, the whisper right
+next to your ear has **100× more leverage**! That exact leverage ratio — `100`
+for an `ECC83` preamp tube — is what tube datasheets call **`μ` (`MU`)**.
+
+### 4. So why did Norman Koren invent the "Koren Model" in 1996?
+Here is the whole mystery behind the title of this page in one everyday picture:
+
+Suppose you want a computer simulator (SPICE) to predict how much water flows
+out of your faucet for any handle position.
+- **The 1930s textbook guess** acted like a **sharp brick stair step**: turn the
+  handle past zero and water instantly slams from "dead dry `0.000`" onto a
+  steep ramp with a sharp jagged corner.
+- Two problems happen with a sharp corner:
+  1. **Real glass tubes don't have sharp corners!** When you almost shut off a
+     real vacuum tube, a few energetic electrons still sneak over the grid
+     fence, so the current tapers off smoothly like a playground slide curving
+     gently into the grass.
+  2. **SPICE hates sharp cliffs!** SPICE finds circuit voltages by checking the
+     slope of the curve (like a blindfolded hiker feeling which way is downhill).
+     If the slope suddenly snaps from `0` to steep at a razor-sharp corner, the
+     computer gets confused and can bounce back and forth forever.
+
+In 1996, Norman Koren took a mathematical piece of **sandpaper** called
+**Softplus** and gently rounded off that one sharp corner! Away from cutoff, it
+acts just like the classic physics law; near cutoff, it curves smoothly just
+like a real glass bulb; and SPICE loves it because the slope is silky smooth
+everywhere. **That's the entire Koren vacuum-tube model!**
+
+---
+
+## 1. Plain-English Symbol & Word Decoder (Every Single Letter Explained!)
+
+Tube datasheets, schematics, and SPICE files love short two-letter codes. Keep
+this kitchen-table translator beside you — **not a single letter or math symbol
+is assumed!**
+
+### A. Inside the Glass Bulb (Pins & Electrodes)
+
+| Symbol | Spoken Name | Plain-English Meaning | Everyday Analogy |
+| --- | --- | --- | --- |
+| **`K`** | **Cathode** | Heated metal strip at the bottom that boils off free electrons (`−` charge). | A hot mug of cocoa steaming electrons into the air. |
+| **`P`**, **`Va`**, **`Vp`** | **Plate (Anode)** | Metal cylinder at the top connected to high positive voltage (`+`) that collects electrons (`a` = anode, `p` = plate — same pin!). | A strong suction fan pulling the steam upward. |
+| **`G`**, **`G1`**, **`Vg`** | **Control Grid** | Thin wire mesh sitting right above `K` that controls how many electrons get through. | A faucet handle or a pinch on a garden hose. |
+| **`G2`**, **`Vg2`** | **Screen Grid** | Second wire mesh *(pentodes only)* held at steady high `+` voltage to pull electrons steadily even when `P` swings wildly. | A motorized conveyor belt keeping flow steady. |
+| **`G3`** | **Suppressor Grid** | Third coarse mesh *(pentodes only)* tied to `K` (`0 V`) to bounce splashed electrons back into the plate. | A backboard net catching bounced tennis balls. |
+| **`Vpk`** | **Plate-to-Cathode Voltage** | Just `Vp − Vk`: how many volts higher the plate sits compared to the cathode. | The height of the waterfall from top to bottom. |
+| **`Vgk`** | **Grid-to-Cathode Voltage** | Just `Vg − Vk`: how negative (or positive) the grid feels from the cathode's viewpoint. | How far the faucet handle is turned from closed. |
+| **`Ip`**, **`Ia`** | **Plate Current** | How many electrons per second reach the plate, measured in milliamps (`mA`) or microamps (`µA`). | Gallons per minute flowing through the hose. |
+| **`Ig`**, **`Ig2`** | **Grid / Screen Current** | Electrons caught by the wire meshes (`Ig = 0` normally when `G` is negative; `Ig2` is a steady slice in pentodes). | Water droplets that hit the fence wires instead of passing through. |
+
+### B. Circuit, Power & Sound Words
+
+| Symbol | Spoken Name | Plain-English Meaning | Everyday Analogy |
+| --- | --- | --- | --- |
+| **`B+`** | **B-Plus Supply** | Main high-voltage DC power supply rail (commonly `+250 V` to `+450 V`). Named after old radio "B" batteries! | The elevated water tower feeding the whole house. |
+| **`Q`**, **`Vg0`** | **Bias / Q-point** | The tube's calm **Q**uiet resting voltage and current when nobody is playing a note. | A car idling smoothly in the driveway before you touch the gas pedal. |
+| **Cutoff** | **Cutoff** | Grid is so negative that the electron faucet shuts almost completely off (`Ip ≈ 0`). | Turning the garden hose nozzle all the way off. |
+| **`Rp`**, **`RL`** | **Plate / Load Resistor** | Resistor sitting above the plate that turns changing plate current into changing output voltage (`V = I × R`). | A narrow pipe section whose pressure changes when flow changes. |
+| **Load Line** | **DC Load Line** | Straight Ohm's-law line (`Ip = (B+ − Vp) / Rp`) showing every legal `(Vp, Ip)` pair the resistor allows. | A playground seesaw track the tube is bolted onto. |
+| **`μ`**, **`MU`** | **Amplification Factor** | How many volts on the plate equal `1 V` on the grid (the tube's maximum possible voltage leverage). | A crowbar's leverage ratio (`100×` on `ECC83`). |
+| **`gm`** | **Transconductance** | How many milliamps (`mA`) plate current jumps when you nudge the grid by `1 V`, measured in `mS` (milliSiemens = `mA/V`). | How touchy a car's gas pedal feels under your shoe. |
+| **`rp`** | **Plate Resistance** | How strongly the tube resists plate-voltage changes, measured in `kΩ` (thousands of ohms). | How stiff a spring is when you try to push it. |
+| **`H2`**, **`H3`**, **`THD`** | **Harmonics & Total Harmonic Distortion** | Extra musical overtones added when a wave bends gently. `H2` = 2× frequency (1 octave up, "warmth"); `H3` = 3× frequency ("crunch/buzz"); `THD` = total combined percentage. | Pressing a piano key and hearing a quiet octave shimmer (`H2`) or gravelly rasp (`H3`). |
+
+### C. Koren Model Knobs & Math Symbols Used Below
+
+| Symbol | Plain-English Meaning | Everyday Analogy |
 | --- | --- | --- |
-| **Cathode** | `K` | Heated metal strip that boils off electrons (the source of the stream). |
-| **Plate (Anode)** | `P`, `Va`, `Vp` | Positive metal plate that pulls electrons across the vacuum. |
-| **Control Grid** | `G`, `G1`, `Vg` | Wire mesh sitting right next to `K` — acts like a faucet handle. |
-| **Screen Grid** | `G2`, `Vg2` | Second wire mesh *(pentodes only)* held at high voltage to shield `K` from `P`. |
-| **B+ supply** | `B+` | The main high-voltage DC power supply (often `250 V`–`350 V`). |
-| **Bias / Q-point** | `Vg0`, `Q` | The tube's quiet resting state when no music is playing. |
-| **Cutoff** | — | Grid is so negative that the electron faucet shuts off (`Ip ≈ 0`). |
-| **Load line** | `Rp`, `RL` | Just a straight Ohm's-law line (`Ip = (B+ − Vp) / Rp`) set by the resistor above the plate. |
-| **Amplification factor** | `μ`, `MU` | How many plate volts are canceled by `1 V` on the grid (max voltage leverage). |
-| **Transconductance** | `gm` (`mS`) | How sensitive plate current is to a tiny wiggle on the grid (`mA per volt`). |
-| **Plate resistance** | `rp` (`kΩ`) | How much the tube resists plate-voltage changes (pentodes have huge `rp`). |
-| **Harmonics** | `H2`, `H3` | Extra musical overtones added by gentle curve bending (`H2` = octave / "warm"; `H3` = crunch / "buzzy"). |
+| **`KG1`** | Plate current **divider** (`2 / KG1`). **Warning:** bigger `KG1` means **LESS** current! | Putting a smaller pipe diameter into the formula. |
+| **`KG2`** | Pentode screen current **divider** (`1 / KG2`). Bigger `KG2` means less screen current. | Making the screen grid wires thinner so fewer electrons hit them. |
+| **`EX`** | Power-law bend exponent (usually `1.15` to `1.7`, near textbook `1.5`). | How aggressively the current ramps up once the faucet opens. |
+| **`KP`** | Cutoff-corner **roundness** knob. Small `KP` = wide, silky curve; huge `KP` = crisp corner. | Coarse vs. fine sandpaper on the cutoff corner. |
+| **`KVB`** | Low-voltage knee parameter (`~60 V` pentode knee; triode low-`Vp` curve softener). | The minimum water pressure needed before the top suction fan works cleanly. |
+| **`VCT`** | Contact potential (tiny built-in voltage offset, `~0.4 V` on `ECC83`) that slides the whole curve left or right. | A slight zero-offset on a bathroom scale. |
+| **`IG1`** | Positive-grid diode strength (how much current flows into `G` if `Vg` goes above `0 V`). | A one-way overflow flap that only opens if you over-push the grid. |
+| **`CGK`, `CGP`, `CPK`** | Tiny real-world capacitors (`~0.3–15 pF`) formed simply by metal electrodes sitting near each other inside the glass. | Invisible cobwebs that only slow down ultra-fast treble notes. |
+| **`mA`, `µA`, `kΩ`, `TΩ`, `pF`** | Everyday metric shortcuts: `mA` = `0.001 A` (thousandth of an amp), `µA` = `0.000001 A` (millionth), `kΩ` = `1,000 Ω`, `TΩ` = `1,000,000,000,000 Ω` (one trillion ohms!), `pF` = `10⁻¹² F` (trillionth of a farad). | Metric prefixes like millimeters and kilometers — just for electricity. |
+| **`ln(y)`, `exp(x)`, `sqrt(y)`, `**(-0.5)`, `atan(z)`** | Math tools you'll see in the C# and SPICE lines: `exp(x)` = `2.718^x` (grows fast for `+x`, shrinks toward `0` for `−x`); `ln(y)` undoes `exp`; `sqrt(y)` = square root; `y**(-0.5)` is SPICE's way of writing `1 / sqrt(y)`; `atan(z)` rises smoothly from `0` and flattens out at `1.57` (`π/2`). | `exp` and `ln` are paired opposites like "multiply by 10" and "divide by 10"; `atan` is a gentle ceiling ramp. |
 
 ---
 
@@ -103,6 +205,121 @@ Two beginner "aha!" moments happen right in that picture:
    tube curves squeeze together near cutoff). That mild lopsidedness adds a
    soft **2nd harmonic (`H2 ≈ 2.4%`, one musical octave up)** instead of harsh
    flat-top clipping!
+
+> **Worked Example 1 — Reading a Load Line Like a Playground Seesaw:**
+> Picture `B+ = 250 V` at the top and `0 V` at the bottom. Your `ECC83` sits on a seesaw controlled by `Rp = 100 kΩ`:
+> * Swap `Rp` from **`100 kΩ`** to **`220 kΩ`**: the same `0.5 mA` current change now swings **`110 V`** instead of `50 V` — **higher gain and richer compression**, at the cost of higher output impedance (`Z_out`).
+> * Swap `Rp` down to **`47 kΩ`**: lower gain, lower output impedance, and **cleaner, punchier HiFi headroom**!
+
+> **Worked Example 2 — What Does Koren's Smoothness Knob (`KP`) Actually *Sound* Like?**
+> Think of **`KP`** as how suddenly the tube's faucet shuts off near cutoff:
+> * **High `KP` (`600`, like `ECC83`):** Clean and linear across most of the grid range, then transitions fairly crisply near cutoff (**focused rock crunch**).
+> * **Low `KP` (`60`, like `300B`):** Curves gently across the entire sweep (**lush, creamy, butter-smooth audiophile warmth**)!
+
+### Slow-Motion Freeze-Frame: Follow ONE Musical Note Pin-by-Pin!
+
+Still wondering how a tiny `±0.5 V` music note magically turns into a huge
+`58.8 V` swing? Let's hit the **PAUSE** button on time and trace every single
+wire, resistor, and pin of our 3-part `ECC83` circuit at **three frozen
+instants**!
+
+First, picture the vertical voltage ladder from ceiling (`B+ = +250.0 V`) down
+to the floor (`Ground = 0.0 V`):
+
+```text
+   +250.0 V   [Node: bplus]   <-- Power supply ceiling (never moves!)
+       |
+     [ Rp ]   100 kΩ resistor (100,000 Ω)
+       |      Voltage lost here = Ip × 100,000 Ω
+       |      Handy shortcut: EVERY 1.00 mA drops EXACTLY 100.0 V!
+       |      (Because 0.001 A × 100,000 Ω = 100 V!)
+       |
+   [Node: plate]  <-- OUTPUT!  Vp = 250.0 V minus whatever Rp dropped
+       |
+    (  P  )
+   ( G - - )  <-- INPUT!  Tiny music wiggle enters here (no current!)
+    (  K  )       ECC83 Tube = voltage-controlled electron faucet
+       |
+     0.0 V    [Node: 0 (Ground)]  <-- Floor reference
+```
+
+Keep that one baby-step shortcut in your pocket:
+**Because `Rp = 100 kΩ`, every `0.10 mA` of current drops `10.0 V` across `Rp`,
+and every `0.01 mA` drops `1.0 V`!** Zero calculus — just multiply milliamps by
+`100`!
+
+#### Freeze-Frame A — Silence / Idle (No Music Playing Yet)
+The guitar string hasn't been plucked. The grid sits quietly at its bias
+voltage `Vg = −1.5 V`:
+1. **At Grid pin `G`:** `Vg = −1.5 V`, Cathode `K = 0.0 V`, so `Vgk = −1.5 − 0.0 = −1.5 V`. Because `G` is negative, **zero electrons touch the grid (`Ig = 0.000 mA`)**.
+2. **Inside the `ECC83` glass bulb:** With `Vgk = −1.5 V`, the faucet opens partway and lets **`Ip = 0.777 mA`** (rounded to `0.78 mA`) flow from Plate `P` down to Cathode `K`.
+3. **Across Plate Resistor `Rp` (`100 kΩ`):** That same `0.777 mA` must come down from `+250.0 V` through `Rp`.
+   - Voltage dropped across `Rp` = `0.777 mA × 100 kΩ` = **`77.7 V`**.
+4. **At Output Plate pin `P`:** Start at the `+250.0 V` ceiling and subtract the drop across `Rp`:
+   - `Vp = 250.0 V − 77.7 V =` **`172.3 V`**!
+   - This resting dot (`Vp = 172.3 V`, `Ip = 0.78 mA`) is our **Q-point**!
+
+#### Freeze-Frame B — Positive Peak of the Musical Note (`+0.5 V` arrives at the Grid!)
+Now a plucked note pushes the input wave UP by `+0.5 V`:
+1. **At Grid pin `G`:** Start at idle `−1.5 V` and add `+0.5 V`:
+   - `Vg = −1.5 V + 0.5 V =` **`−1.0 V`**.
+   - Notice `−1.0 V` is *less negative* than `−1.5 V` — the traffic cop stepped back!
+2. **Inside the `ECC83`:** The faucet opens **wider**! Plate current jumps from `0.777 mA` up to **`1.085 mA`** (rounded `1.09 mA`) — an extra `+0.308 mA` of electron traffic!
+3. **Across Plate Resistor `Rp` (`100 kΩ`):** More traffic squeezing through `Rp` burns up way more voltage:
+   - Voltage dropped across `Rp` = `1.085 mA × 100 kΩ` = **`108.5 V`**!
+4. **At Output Plate pin `P`:** Subtract that bigger drop from the `+250.0 V` ceiling:
+   - `Vp = 250.0 V − 108.5 V =` **`141.5 V`**!
+   - Compare to idle (`172.3 V`): `141.5 V − 172.3 V =` **`−30.8 V`**!
+   - **Aha!** A tiny **`+0.5 V`** nudge UP at the grid made the plate plunge **`−30.8 V`** DOWN!
+
+#### Freeze-Frame C — Negative Valley of the Musical Note (`−0.5 V` arrives at the Grid!)
+Half a millisecond later, the musical wave dips DOWN by `−0.5 V`:
+1. **At Grid pin `G`:** Start at idle `−1.5 V` and add `−0.5 V`:
+   - `Vg = −1.5 V − 0.5 V =` **`−2.0 V`**.
+   - Now `G` is *more negative* — the traffic cop steps forward and pinches the hose!
+2. **Inside the `ECC83`:** Plate current shrinks from `0.777 mA` down to **`0.497 mA`** (rounded `0.50 mA`) — a drop of `−0.280 mA`.
+3. **Across Plate Resistor `Rp` (`100 kΩ`):** Less current through `Rp` means a much smaller voltage drop:
+   - Voltage dropped across `Rp` = `0.497 mA × 100 kΩ` = **`49.7 V`**!
+4. **At Output Plate pin `P`:** Subtract that smaller drop from `+250.0 V`:
+   - `Vp = 250.0 V − 49.7 V =` **`200.3 V`**!
+   - Compare to idle (`172.3 V`): `200.3 V − 172.3 V =` **`+28.0 V`**!
+
+#### Put All Three Freeze-Frames Together!
+- **Total input wiggle:** from `−2.0 V` to `−1.0 V` = **`1.0 V` peak-to-peak**.
+- **Total output wiggle:** from `141.5 V` to `200.3 V` = `200.3 − 141.5 =` **`58.8 V` peak-to-peak**!
+- **Voltage Gain:** `58.8 V ÷ 1.0 V =` **`58.8×`** (written **`−58.8×`** because the wave flipped upside down!).
+- **Look closely at the warmth secret:** Going UP on the grid swung the plate by **`30.8 V`**, while going DOWN swung the plate by **`28.0 V`** — a gentle **`2.8 V` lopsidedness**! Because `−0.5 V` pushed the tube closer to the squeezed-together cutoff curves, the top half of the output wave rounded off just a little bit softer than the bottom half. That tiny lopsidedness is literally what produces **`H2 ≈ 2.4%`** (the famous warm tube shimmer)!
+
+---
+
+### What If I Change a Part? (4 Concrete Everyday Scenarios & What You Actually Hear)
+
+Understanding equations is nice, but knowing what happens to **the sound coming
+out of your speakers** when you change a part is where the lightbulb truly turns
+on!
+
+#### Scenario 1: The Healthy Sweet Spot (`ECC83` + `Rp = 100 kΩ` + `Vg = −1.5 V`)
+- **What happens electrically:** Idle plate sits comfortably near the middle (`172.3 V`), leaving plenty of room above (`77.7 V` up to `B+`) and below (`172.3 V` down to ground).
+- **What you actually hear:** Crisp, loud, sparkling boost (`58.8×` gain) with subtle golden `2.4% H2` warmth — classic Fender / Marshall clean preamp tone!
+
+#### Scenario 2: Beginner Mistake — Swapping `Rp` Way Too Big (`220 kΩ`+) or Way Too Small (`47 kΩ`)
+- **Too big (`Rp = 220 kΩ`):** Every `1 mA` now drops `220 V`! The load line lies almost flat, gain jumps higher, **but** the tube runs out of current headroom sooner and its high output resistance (`Z_out`) interacts with cable/Miller capacitance to dull sparkling highs.
+  - **What you hear:** Louder, **darker, thicker, more compressed bluesy saturation** — sometimes muddy if overdone!
+- **Too small (`Rp = 47 kΩ`):** Every `1 mA` only drops `47 V`. Gain drops noticeably, so the amp sounds quieter, **but** distortion shrinks and highs stay super bright.
+  - **What you hear:** **Cleaner, punchier, brighter HiFi clarity** with less crunch.
+- **Simple 1-step fix:** Start at **`Rp = 100 kΩ`** for `ECC83` — that's the classic goldilocks resistor found in almost every guitar amp and HiFi preamp on Earth!
+
+#### Scenario 3: The Classic SPICE Mistake — Doubling `KG1` Expecting Double the Current!
+- **The mistake:** A beginner wants a stronger tube and edits `KG1` from `1381` up to `2762`, thinking "bigger number = more current."
+- **What happens electrically:** Look at Step 4: `ip = (2 / KG1) * e1^EX`. Because `KG1` sits in the **bottom (denominator)** of the fraction, doubling `KG1` actually **cuts plate current in HALF** (`1.195 mA → 0.597 mA`)!
+- **What you hear (in a real amp simulation):** A **weak, quiet, starved, thin-sounding stage** that has half the punch you expected!
+- **Simple 1-step fix:** To get **MORE** current in a Koren model, make `KG1` **SMALLER** (e.g., divide `KG1` by `2` to double current)!
+
+#### Scenario 4: Swapping the Tube Itself (`ECC83` vs. `ECC82` vs. `300B`) on the Same `±0.5 V` Signal
+- **`ECC83` (`MU = 105.6`, `KP = 665`):** Massive `58.8×` boost (`58.8 Vpp` output). Push the input to `±2.0 V` and it launches into **singing rock overdrive**.
+- **`ECC82` (`MU ≈ 17.4`):** Only ~`12–14×` boost (`~13 Vpp` output), and it stays **dead clean** even on huge `±4 V` pedals — crisp HiFi line-stage sound, zero guitar crunch!
+- **`300B` (`MU ≈ 3.9`, `KP ≈ 60`):** Barely `3×` voltage boost on a tiny `100 kΩ` resistor (and wasted in a preamp!), **but** put it on a `3 kΩ` speaker transformer with `60 mA` of current and its low `KP = 60` gives **creamy, butter-smooth audiophile warmth**!
+- **Simple 1-step fix:** Match the tube to the job — **Preamp (`ECC83`)** for tiny signals, **Driver (`ECC82`/`6SN7GT`/`12BH7A`)** for clean big swings, **Power (`EL84`/`EL34`/`300B`)** for speakers!
 
 ---
 
@@ -219,20 +436,67 @@ side-by-side with that C# method:
 | `RPK P K 1T` and `RGK G K 1T` | Invisible `1 TΩ` (`10¹² Ω`) safety resistors so SPICE never hits a floating node when the tube is off. |
 | `CGK`, `CGP`, `CPK` | Tiny real-world capacitors (`~0.3–15 pF`) between the metal plates inside the glass bulb. |
 
-### Trace real `ECC83` numbers by hand
+### Trace real `ECC83` numbers by hand (Zero Skipped Math Steps!)
 
-Plug `ECC83`'s datasheet operating point (`Vpk = 250 V`, `Vgk = −2 V`) into the
-C# function:
+If formulas usually make your eyes glaze over, watch how friendly these five
+calculator taps really are! We will plug `ECC83`'s official Philips datasheet
+test point (`Vp = 250 V`, `Vg = −2 V`, `Vk = 0 V`) into the exact C# function
+above, one tiny baby step at a time:
 
-1. `denom = sqrt(3288 + 250²) = 256.5 V` *(slightly softened `250 V`)*
-2. `x = 665 * (1/105.6 + (−2 + 0.421) / 256.5) = +2.20` *(positive → ON)*
-3. `sp = ln(1 + exp(2.20)) = 2.31` *(slightly above `2.20`)*
-4. `e1 = 250 * 2.31 / 665 = 0.868 V`
-5. `ip = (2 / 1381) * 0.868^1.356 = 0.001195 A` = **`1.195 mA`** *(Philips datasheet: `1.20 mA`)*
+```text
+Given ECC83 constants:
+  MU = 105.6,  EX = 1.356,  KG1 = 1381,  KP = 665,  KVB = 3288,  VCT = 0.421
+Given voltages (measured from Cathode K = 0 V):
+  Vpk = 250 - 0 = 250 V
+  Vgk =  -2 - 0 =  -2 V
 
-Push the grid down to `Vgk = −4 V`:
-- `x = −2.98`, `sp = 0.0495`, `e1 = 0.0186 V`, `ip = 6.5 µA` — a smooth cutoff
-  tail.
+Step 1a — Softened plate voltage (denom):
+  250 × 250 = 62,500
+  62,500 + 3,288 = 65,788
+  sqrt(65,788) = 256.49 V  (rounds to 256.5 V — just slightly softer than 250 V!)
+
+Step 1b — Compare plate pull (+1/MU) vs. grid push ((Vgk + VCT) / denom):
+  Plate pull  = 1 / 105.6                = +0.009470
+  Grid + VCT  = -2.0 + 0.421             = -1.579 V
+  Grid push   = -1.579 / 256.49          = -0.006156
+  Net balance = +0.009470 - 0.006156     = +0.003314   (positive = tube is ON!)
+
+Step 1c — Multiply by KP (665) to get the dimensionless ON/OFF score x:
+  x = 665 × (+0.003314) = +2.204   (rounds to +2.20)
+
+Step 2 — Run Softplus = ln(1 + exp(x)) to smooth any cutoff corner:
+  exp(+2.204)       = 9.06     (e raised to the 2.204 power)
+  1 + 9.06          = 10.06
+  sp = ln(10.06)    = 2.308    (rounds to 2.31 — just a hair above 2.20!)
+
+Step 3 — Convert back to effective control volts E1 (divide right back by KP!):
+  250 × 2.308       = 577.0
+  e1 = 577.0 / 665  = 0.868 V  (that's the smooth "net pull" felt by the cathode!)
+
+Step 4 — Apply the 3/2-like power law (EX = 1.356) and divide by KG1:
+  0.868 ^ 1.356     = 0.8253
+  2 / 1381          = 0.0014482
+  ip = 0.0014482 × 0.8253 = 0.001195 A  =  1.195 mA!
+```
+
+Compare **`1.195 mA`** against the 1955 Philips glass-tube datasheet value of
+**`1.20 mA`** — off by less than half a percent!
+
+Now watch what happens when we make the grid twice as negative (`Vgk = −4 V`):
+```text
+  Grid + VCT  = -4.0 + 0.421        = -3.579 V
+  Grid push   = -3.579 / 256.49     = -0.013954
+  Net balance = +0.009470 - 0.013954 = -0.004484  (negative = tube is OFF!)
+  x           = 665 × (-0.004484)   = -2.98
+  exp(-2.98)  = 0.0507
+  sp          = ln(1 + 0.0507)      = 0.0495      (smooth positive tail, NEVER zero!)
+  e1          = 250 × 0.0495 / 665  = 0.0186 V
+  ip          = (2 / 1381) × 0.0186^1.356 = 0.0000065 A = 6.5 µA!
+```
+
+Notice how `softplus(−2.98) = 0.0495` never slams into a hard `0` wall — it
+leaves a gentle `6.5 µA` trickle, matching a real glass `ECC83` AND giving
+SPICE a smooth slope so Newton's method never stalls!
 
 ---
 
@@ -303,6 +567,36 @@ That changes the triode code in only **two places**:
 Look at the right panel: wiring `G2` to `250 V` produces a flat plateau, while
 wiring `G2` straight to `P` (**triode-strapped**) tilts it right back into a
 sloping triode curve — and **both cross at `(250 V, 99.3 mA)`**!
+
+### Baby-Step Pentode Check: Why Raising `Vp` From `250 V` to `300 V` Barely Moves `EL34`!
+
+Watch those exact two pentode ideas in action on `EL34` (`Vg2 = 250 V`, `Vg1 = −13.5 V`, `KVB = 58.9 V`):
+
+```text
+Step 1 — Screen Grid G2 sets the electron river (Notice Vp is NOT even in this step!):
+  1 / MU       =  1 / 10.8                        = +0.0926
+  G1 push      = -13.5 / sqrt(1 + 250²)           = -0.0540
+  VCT nudge    = (2.1 × 250) / (1 + 58.9² + 250²) = +0.0080
+  Net balance  = +0.0926 - 0.0540 + 0.0080        = +0.0466
+  x            = 114 × 0.0466                     = +5.31  (clearly ON!)
+  sp           = ln(1 + exp(5.31))                =  5.31
+  e1           = 250 × 5.31 / 114                 = 11.65 V
+  stream       = 11.65 ^ 1.296                    = 24.08
+  Screen Ig2   = (1 / 1629) × 24.08               = 0.0148 A = 14.8 mA!
+
+Step 2 — Now Plate P just collects from that fixed river using atan(Vp / 58.9):
+  At Vp = 250 V:  atan(250 / 58.9) = atan(4.24) = 1.340 rad
+                  Ip = (2 / 650) × 24.08 × 1.340 = 0.0993 A =  99.3 mA!
+
+  At Vp = 300 V:  atan(300 / 58.9) = atan(5.09) = 1.377 rad  (barely moved!)
+                  Ip = (2 / 650) × 24.08 × 1.377 = 0.1021 A = 102.1 mA!
+                  (And Ig2 is STILL 14.8 mA because Vg2 never changed!)
+```
+
+Now you can see the whole magic of a pentode in two lines of grade-school
+arithmetic: raising `Vp` by `+50 V` only nudged `atan(...)` from `1.340` to
+`1.377` (`+2.8%`), so `Ip` barely moved from `99.3 mA` to `102.1 mA`! That is
+why pentode plate curves look like flat tabletops!
 
 ---
 
@@ -393,6 +687,16 @@ X1 p g 0 ECC83
 **Expected:** `I(VP) ≈ −1.195 mA` (negative because current leaves the `+` pin
 of `VP` into the plate).
 
+**Line-by-Line Plain-English SPICE Decoder (Experiment 1):**
+- `ECC83 hand-calculation check` — Line 1 of every SPICE file is always just a **human title** (SPICE ignores it as a label).
+- `.INCLUDE "standard-analog.lib"` — Tells SPICE: *"Go open the built-in tube library file so you know what `ECC83` means!"*
+- `VP p 0 250` — A **`V`**oltage source named `VP`, with its **`+`** wire on node `p` (plate) and its **`−`** wire on node `0` (ground), set to **`250 V`**.
+- `VG g 0 -2` — A **`V`**oltage source named `VG`, between node `g` (grid) and `0` (ground), set to **`−2 V`**.
+- `X1 p g 0 ECC83` — **`X`** always means *"drop in a subcircuit component!"* Here we drop in instance `X1` of an `ECC83`, wiring its 3 pins in exact **`P, G, K`** order: Plate → `p`, Grid → `g`, Cathode → `0` (ground).
+- `.OP` — Tells SPICE: *"Run a DC **O**perating **P**oint check (find the quiet steady resting voltages and currents)."*
+- `.SAVE I(VP)` — Tells SPICE: *"Please record the current flowing through voltage source `VP`."*
+- `.END` — Marks the official bottom of the netlist.
+
 #### Experiment 2: Test the `KG1` gotcha with `.STEP PARAM`
 
 ```spice
@@ -410,6 +714,15 @@ X1 p g 0 ECC83 KG1={1381*scale}
 
 **Expected:** `scale=0.5` doubles current (`2.39 mA`), `scale=1` gives
 `1.195 mA`, and `scale=2` halves current (`0.597 mA`).
+
+**Line-by-Line Plain-English SPICE Decoder (Experiment 2):**
+- `Sweep KG1 on ECC83` — Title line.
+- `.INCLUDE "standard-analog.lib"` — Loads the built-in `ECC83` subcircuit definition.
+- `.PARAM scale=1` — Creates a named variable (like `double scale = 1;` in C#) that we can plug into formulas inside curly braces `{...}`.
+- `VP p 0 250` and `VG g 0 -2` — Same `250 V` plate supply and `−2 V` grid bias as Experiment 1.
+- `X1 p g 0 ECC83 KG1={1381*scale}` — Places our `ECC83` tube, **and overrides its default `KG1` parameter** using the math expression `{1381*scale}`. When `scale=0.5`, `KG1` becomes `690.5`; when `scale=2`, `KG1` becomes `2762`.
+- `.STEP PARAM scale LIST 0.5 1 2` — Tells SPICE: *"Run the whole simulation **3 separate times**, automatically swapping `scale` through `0.5`, then `1`, then `2`!"*
+- `.OP` / `.SAVE I(VP)` / `.END` — Runs the resting DC operating point for each of the 3 steps, saves the plate supply current, and finishes.
 
 #### Experiment 3: Wire `EL34` as a pentode vs. a triode
 
@@ -434,24 +747,75 @@ XTRI p2 p2 g2 0 EL34
 (`−102.1 mA`), while the triode-strapped total jumps to `−180.7 mA`
 (`157.8 mA` plate + `22.9 mA` screen)!
 
+**Line-by-Line Plain-English SPICE Decoder (Experiment 3):**
+- `EL34 pentode vs triode at 250 V` / `.INCLUDE "standard-analog.lib"` — Title + load tube library.
+- `VP1 p1 0 250`, `VS1 s1 0 250`, `VG1 g1 0 -13.5` — Three DC power supplies for **Tube #1 (Pentode)**: Plate `p1 = +250 V`, separate Screen `s1 = +250 V`, Control Grid `g1 = −13.5 V`.
+- `XPENT p1 s1 g1 0 EL34` — Places an `EL34` in **`P, G2, G1, K`** pin order: Plate → `p1`, Screen → `s1` (separate steady supply!), Control Grid → `g1`, Cathode → `0` (ground).
+- `VP2 p2 0 250`, `VG2 g2 0 -13.5` — Only **two** supplies for **Tube #2 (Triode-Strapped)** — notice there is no separate screen supply!
+- `XTRI p2 p2 g2 0 EL34` — Look closely at the first two pins: **`p2 p2`**! That single trick ties both Plate `P` and Screen `G2` to the exact same wire `p2`, turning the `EL34` pentode into a triode!
+- `.OP` / `.SAVE I(VP1) I(VS1) I(VP2)` / `.END` — Solves both side-by-side tubes at once and saves Tube #1's plate current (`I(VP1)`), Tube #1's screen current (`I(VS1)`), and Tube #2's combined plate+screen current (`I(VP2)`).
+
 ---
 
-## 11. Quick Junior FAQ
+## 11. Wait, I'm Still Confused! (Honest Beginner Q&A)
 
 - **Why is `I(VP)` negative in SPICE?**
   SPICE counts current as positive when flowing *into* a voltage source's `+`
-  pin. A power supply *delivers* current out of its `+` pin into the tube, so
-  `I(VP) = −Ip`.
+  pin. A power supply *delivers* current **out** of its `+` pin into the tube
+  plate, so SPICE puts a minus sign in front: `I(VP) = −Ip`. Think of your bank
+  account: sending `$10` *out* to a friend shows up as `−$10` on your statement!
+- **Wait — why is the grid voltage NEGATIVE (`−1.5 V`), and where do electrons go if `Ig = 0`?**
+  Electrons have a negative charge, so a negative grid *repels* them away from
+  touching the grid wires! They still squeeze right through the wide empty
+  spaces *between* the grid wires on their way to the positive `+250 V` plate —
+  so current flows cleanly from `K` to `P`, while **zero** current enters or
+  leaves the grid wire (`Ig = 0`)!
 - **Why does `BPLATE` say `2 / KG1` instead of `1 / KG1`?**
   Historical SPICE compatibility. Koren's 1996 formula added two power terms
   (`PWR + PWRS`) to zero out negative numbers, giving `2 * E1^EX` when positive.
-  Keeping `2` means standard published `KG1` numbers drop straight in.
+  Keeping `2` means standard published `KG1` numbers from tube websites drop
+  straight in without multiplying or dividing by 2.
+- **Why do we put `1 TΩ` (`1,000,000,000,000 Ω`) resistors across the tube pins?**
+  When a tube shuts off (`Ip ≈ 0`), SPICE's math solver can panic if a wire
+  appears completely disconnected ("floating node / singular matrix"). A `1 TΩ`
+  resistor conducts only `0.25 nanoamps` at `250 V` — completely invisible to
+  your ears and measurements, yet enough to keep SPICE's math rock-solid!
 - **Where are the heater (filament) pins?**
-  The model assumes the tube is already warmed up to operating temperature, so
-  heater pins are omitted to keep circuits simple and fast.
+  The model assumes the tube has already finished its 15-second warm-up and is
+  glowing steadily at operating temperature, so the `6.3 V` heater wires are
+  omitted to keep circuits simple and fast.
 - **What happens if `Vg` goes positive (`Vg > 0`)?**
   Plate current keeps rising smoothly (overflow-safe via the `x = 30` splice),
-  and `BGRID` turns on so the grid draws diode current `IG1 * Vgk^1.5`.
+  and `BGRID` turns on so the now-positive grid attracts electrons and draws
+  diode current `IG1 * Vgk^1.5` — creating classic guitar-amp overdrive!
+
+---
+
+## 12. 30-Second Sanity Check (Predict Before Peeking!)
+
+Test your new kitchen-table intuition on these 4 quick puzzles — **guess in
+your head first**, then click to peek!
+
+1. **Puzzle 1 (Load-Line Seesaw):** In our 3-part `ECC83` amplifier (`B+ = 250 V`, `Rp = 100 kΩ`), suppose the grid wiggles so that plate current rises to **`1.50 mA`**. What is the plate voltage `Vp` right now?
+   <details><summary>Click to peek at the answer</summary>
+   Every `1.00 mA` drops `100 V` across `100 kΩ`, so `1.50 mA` drops `150 V`. Subtract from the ceiling: `250.0 V − 150.0 V =` **`100.0 V`**! (Notice current went UP, so plate voltage went DOWN!)
+   </details>
+
+2. **Puzzle 2 (The `KG1` Trap):** An `ECC83` draws `1.20 mA` with `KG1 = 1381`. You edit your netlist to `KG1 = 2762` (twice as big). Will the new plate current be `2.40 mA` or `0.60 mA`?
+   <details><summary>Click to peek at the answer</summary>
+   **`0.60 mA`**! Because `KG1` is in the denominator (`2 / KG1`), doubling `KG1` cuts plate current in HALF!
+   </details>
+
+3. **Puzzle 3 (Grid Leverage Check):** An `ECC83` has `MU ≈ 100` and sits at `Vp = 200 V`. Roughly how negative must the grid be before the tube shuts almost completely OFF (cutoff)?
+   <details><summary>Click to peek at the answer</summary>
+   Divide plate voltage by `MU`: `200 V ÷ 100 = 2.0 V` → around **`−2 V` to `−3 V`**! (Koren's smooth Softplus tail keeps a tiny trickle until about `−3.5 V`.)
+   </details>
+
+4. **Puzzle 4 (Pentode Trick):** In Experiment 3, changing `VP1` from `250 V` to `300 V` barely moved the pentode's plate current (`99.3 mA → 102.1 mA`). Which wire would you have to raise from `250 V` to `300 V` to make the pentode's current jump dramatically?
+   <details><summary>Click to peek at the answer</summary>
+   The **Screen Grid `G2` (`VS1`)**! In a pentode, `G2` sits right in front of the cathode and controls electron acceleration, while the plate just collects whatever arrives!
+   </details>
+
 - **Where should I go next?**
   Play with the sliders in the
   [Koren Junior Playground](../interactive/koren-junior-playground.html),

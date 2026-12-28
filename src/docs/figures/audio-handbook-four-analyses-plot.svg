@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="490" viewBox="0 0 800 490" role="img" aria-labelledby="title description">
+<title id="title">Your 4 SPICE X-Ray Scopes on One Audio Preamp (.OP, .AC, .TRAN, .FOUR)</title>
+<desc id="description">Each SPICE command reveals a different physical truth — together they guarantee a circuit works before you touch a soldering iron.</desc>
+<rect width="800" height="490" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Your 4 SPICE X-Ray Scopes on One Audio Preamp (.OP, .AC, .TRAN, .FOUR)</text>
+<rect x="24" y="62" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="38.00" y="84.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#4d5e91">1. .OP  —  DC Operating Point (Idle Health Check)</text>
+<text x="38.00" y="100.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Freezes time with AC = 0 V to verify bias voltages &amp; headroom.</text>
+<rect x="60" y="116" width="32" height="124" rx="4" fill="#eef3f8" stroke="#dce6ec"/>
+<path d="M54.00,116.00 L98.00,116.00" stroke="#b42318" stroke-width="2.0"/>
+<text x="104.00" y="120.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b42318">+12.0 V Supply Rail (Top Ceiling)</text>
+<path d="M54.00,176.00 L98.00,176.00" stroke="#087e83" stroke-width="2.6"/>
+<circle cx="76.00" cy="176.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="104.00" y="174.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">V(collector) = +6.2 V  ← RIGHT IN THE MIDDLE!</text>
+<text x="104.00" y="188.00" text-anchor="start" font-size="8.6" font-weight="400" fill="#17324d">Room to swing ±5 V up &amp; down cleanly!</text>
+<path d="M54.00,224.00 L98.00,224.00" stroke="#b65324" stroke-width="1.8"/>
+<text x="104.00" y="227.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#b65324">V(emitter) = +1.0 V (Sets stable 1 mA bias)</text>
+<path d="M54.00,240.00 L98.00,240.00" stroke="#17324d" stroke-width="1.8"/>
+<text x="104.00" y="244.00" text-anchor="start" font-size="8.6" font-weight="400" fill="#425d72">0.0 V Ground (Bottom Floor)</text>
+<rect x="408" y="62" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="422.00" y="84.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#087e83">2. .AC  —  Frequency Response (20 Hz – 20 kHz)</text>
+<text x="422.00" y="100.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Shows flat midrange gain &amp; where bass/treble roll off (−3 dB).</text>
+<path d="M446.00,232.00 L760.00,232.00" stroke="#17324d" stroke-width="1.3"/>
+<path d="M446.00,114.00 L446.00,232.00" stroke="#17324d" stroke-width="1.3"/>
+<polyline points="446.0,232.0 448.6,232.0 451.3,232.0 453.9,232.0 456.6,232.0 459.2,232.0 461.8,232.0 464.5,232.0 467.1,232.0 469.7,232.0 472.4,232.0 475.0,229.7 477.7,226.5 480.3,223.4 482.9,220.3 485.6,217.2 488.2,214.1 490.9,211.0 493.5,207.9 496.1,204.8 498.8,201.8 501.4,198.8 504.1,195.8 506.7,192.8 509.3,189.8 512.0,186.9 514.6,184.1 517.2,181.2 519.9,178.5 522.5,175.8 525.2,173.1 527.8,170.5 530.4,168.0 533.1,165.6 535.7,163.3 538.4,161.1 541.0,159.0 543.6,157.0 546.3,155.1 548.9,153.3 551.5,151.7 554.2,150.2 556.8,148.8 559.5,147.5 562.1,146.4 564.7,145.3 567.4,144.4 570.0,143.5 572.7,142.8 575.3,142.1 577.9,141.5 580.6,141.0 583.2,140.5 585.8,140.2 588.5,139.8 591.1,139.5 593.8,139.2 596.4,139.0 599.0,138.8 601.7,138.7 604.3,138.5 607.0,138.4 609.6,138.3 612.2,138.2 614.9,138.1 617.5,138.0 620.2,138.0 622.8,137.9 625.4,137.9 628.1,137.9 630.7,137.8 633.3,137.8 636.0,137.8 638.6,137.8 641.3,137.8 643.9,137.8 646.5,137.8 649.2,137.8 651.8,137.8 654.5,137.8 657.1,137.8 659.7,137.9 662.4,137.9 665.0,137.9 667.6,138.0 670.3,138.0 672.9,138.1 675.6,138.2 678.2,138.3 680.8,138.4 683.5,138.5 686.1,138.7 688.8,138.8 691.4,139.0 694.0,139.2 696.7,139.5 699.3,139.8 701.9,140.2 704.6,140.6 707.2,141.0 709.9,141.5 712.5,142.1 715.1,142.8 717.8,143.5 720.4,144.4 723.1,145.3 725.7,146.4 728.3,147.5 731.0,148.8 733.6,150.2 736.3,151.7 738.9,153.4 741.5,155.1 744.2,157.0 746.8,159.0 749.4,161.1 752.1,163.4 754.7,165.7 757.4,168.1 760.0,170.6" fill="none" stroke="#b65324" stroke-width="2.0" stroke-dasharray="5,3"/>
+<polyline points="446.0,163.6 448.6,161.4 451.3,159.3 453.9,157.3 456.6,155.4 459.2,153.6 461.8,151.9 464.5,150.4 467.1,149.0 469.7,147.7 472.4,146.5 475.0,145.4 477.7,144.5 480.3,143.6 482.9,142.9 485.6,142.2 488.2,141.6 490.9,141.1 493.5,140.6 496.1,140.2 498.8,139.8 501.4,139.5 504.1,139.3 506.7,139.0 509.3,138.8 512.0,138.7 514.6,138.5 517.2,138.4 519.9,138.3 522.5,138.2 525.2,138.1 527.8,138.0 530.4,138.0 533.1,137.9 535.7,137.9 538.4,137.8 541.0,137.8 543.6,137.8 546.3,137.7 548.9,137.7 551.5,137.7 554.2,137.7 556.8,137.7 559.5,137.7 562.1,137.7 564.7,137.7 567.4,137.6 570.0,137.6 572.7,137.6 575.3,137.6 577.9,137.6 580.6,137.6 583.2,137.6 585.8,137.6 588.5,137.6 591.1,137.6 593.8,137.6 596.4,137.6 599.0,137.6 601.7,137.6 604.3,137.6 607.0,137.6 609.6,137.6 612.2,137.6 614.9,137.6 617.5,137.6 620.2,137.6 622.8,137.6 625.4,137.6 628.1,137.6 630.7,137.6 633.3,137.6 636.0,137.7 638.6,137.7 641.3,137.7 643.9,137.7 646.5,137.7 649.2,137.7 651.8,137.7 654.5,137.8 657.1,137.8 659.7,137.8 662.4,137.9 665.0,137.9 667.6,138.0 670.3,138.0 672.9,138.1 675.6,138.2 678.2,138.3 680.8,138.4 683.5,138.5 686.1,138.6 688.8,138.8 691.4,139.0 694.0,139.2 696.7,139.5 699.3,139.8 701.9,140.2 704.6,140.6 707.2,141.0 709.9,141.5 712.5,142.1 715.1,142.8 717.8,143.5 720.4,144.4 723.1,145.3 725.7,146.4 728.3,147.5 731.0,148.8 733.6,150.2 736.3,151.7 738.9,153.4 741.5,155.1 744.2,157.0 746.8,159.0 749.4,161.1 752.1,163.4 754.7,165.7 757.4,168.1 760.0,170.6" fill="none" stroke="#087e83" stroke-width="2.6"/>
+<text x="600.00" y="128.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Good Cap (1 µF): Flat +20 dB!</text>
+<text x="535.00" y="194.00" text-anchor="start" font-size="8.5" font-weight="700" fill="#b65324">Tiny Cap (10 nF): Bass gone!</text>
+<text x="469.63" y="245.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">20</text>
+<text x="524.50" y="245.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">100</text>
+<text x="603.00" y="245.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">1k</text>
+<text x="705.13" y="245.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">20k</text>
+<rect x="24" y="274" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="38.00" y="296.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#b65324">3. .TRAN  —  Virtual Oscilloscope (Volts vs. Time)</text>
+<text x="38.00" y="312.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Watch your actual 1 kHz sine wave stay clean — or clip flat!</text>
+<path d="M48.00,386.00 L374.00,386.00" stroke="#dce6ec" stroke-width="1.2"/>
+<path d="M48.00,344.00 L374.00,344.00" stroke="#b42318" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M48.00,428.00 L374.00,428.00" stroke="#b42318" stroke-width="1.2" stroke-dasharray="5 5"/>
+<polyline points="48.0,386.0 50.7,378.9 53.4,371.9 56.1,365.0 58.9,358.3 61.6,352.0 64.3,346.0 67.0,344.0 69.7,344.0 72.5,344.0 75.2,344.0 77.9,344.0 80.6,344.0 83.3,344.0 86.0,344.0 88.8,344.0 91.5,344.0 94.2,344.0 96.9,344.0 99.6,344.0 102.3,344.0 105.0,344.0 107.8,344.0 110.5,344.0 113.2,346.0 115.9,352.0 118.6,358.3 121.4,365.0 124.1,371.9 126.8,378.9 129.5,386.0 132.2,393.1 134.9,400.1 137.7,407.0 140.4,413.7 143.1,420.0 145.8,426.0 148.5,428.0 151.2,428.0 153.9,428.0 156.7,428.0 159.4,428.0 162.1,428.0 164.8,428.0 167.5,428.0 170.2,428.0 173.0,428.0 175.7,428.0 178.4,428.0 181.1,428.0 183.8,428.0 186.5,428.0 189.3,428.0 192.0,428.0 194.7,426.0 197.4,420.0 200.1,413.7 202.8,407.0 205.6,400.1 208.3,393.1 211.0,386.0 213.7,378.9 216.4,371.9 219.2,365.0 221.9,358.3 224.6,352.0 227.3,346.0 230.0,344.0 232.7,344.0 235.4,344.0 238.2,344.0 240.9,344.0 243.6,344.0 246.3,344.0 249.0,344.0 251.8,344.0 254.5,344.0 257.2,344.0 259.9,344.0 262.6,344.0 265.3,344.0 268.1,344.0 270.8,344.0 273.5,344.0 276.2,346.0 278.9,352.0 281.6,358.3 284.4,365.0 287.1,371.9 289.8,378.9 292.5,386.0 295.2,393.1 297.9,400.1 300.6,407.0 303.4,413.7 306.1,420.0 308.8,426.0 311.5,428.0 314.2,428.0 316.9,428.0 319.7,428.0 322.4,428.0 325.1,428.0 327.8,428.0 330.5,428.0 333.2,428.0 336.0,428.0 338.7,428.0 341.4,428.0 344.1,428.0 346.8,428.0 349.6,428.0 352.3,428.0 355.0,428.0 357.7,426.0 360.4,420.0 363.1,413.7 365.8,407.0 368.6,400.1 371.3,393.1 374.0,386.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-dasharray="5,3"/>
+<polyline points="48.0,386.0 50.7,382.9 53.4,379.8 56.1,376.7 58.9,373.8 61.6,371.0 64.3,368.4 67.0,365.9 69.7,363.7 72.5,361.7 75.2,360.0 77.9,358.6 80.6,357.5 83.3,356.7 86.0,356.2 88.8,356.0 91.5,356.2 94.2,356.7 96.9,357.5 99.6,358.6 102.3,360.0 105.0,361.7 107.8,363.7 110.5,365.9 113.2,368.4 115.9,371.0 118.6,373.8 121.4,376.7 124.1,379.8 126.8,382.9 129.5,386.0 132.2,389.1 134.9,392.2 137.7,395.3 140.4,398.2 143.1,401.0 145.8,403.6 148.5,406.1 151.2,408.3 153.9,410.3 156.7,412.0 159.4,413.4 162.1,414.5 164.8,415.3 167.5,415.8 170.2,416.0 173.0,415.8 175.7,415.3 178.4,414.5 181.1,413.4 183.8,412.0 186.5,410.3 189.3,408.3 192.0,406.1 194.7,403.6 197.4,401.0 200.1,398.2 202.8,395.3 205.6,392.2 208.3,389.1 211.0,386.0 213.7,382.9 216.4,379.8 219.2,376.7 221.9,373.8 224.6,371.0 227.3,368.4 230.0,365.9 232.7,363.7 235.4,361.7 238.2,360.0 240.9,358.6 243.6,357.5 246.3,356.7 249.0,356.2 251.8,356.0 254.5,356.2 257.2,356.7 259.9,357.5 262.6,358.6 265.3,360.0 268.1,361.7 270.8,363.7 273.5,365.9 276.2,368.4 278.9,371.0 281.6,373.8 284.4,376.7 287.1,379.8 289.8,382.9 292.5,386.0 295.2,389.1 297.9,392.2 300.6,395.3 303.4,398.2 306.1,401.0 308.8,403.6 311.5,406.1 314.2,408.3 316.9,410.3 319.7,412.0 322.4,413.4 325.1,414.5 327.8,415.3 330.5,415.8 333.2,416.0 336.0,415.8 338.7,415.3 341.4,414.5 344.1,413.4 346.8,412.0 349.6,410.3 352.3,408.3 355.0,406.1 357.7,403.6 360.4,401.0 363.1,398.2 365.8,395.3 368.6,392.2 371.3,389.1 374.0,386.0" fill="none" stroke="#087e83" stroke-width="2.5"/>
+<text x="54.00" y="339.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#b42318">Clipping Rail Ceiling</text>
+<text x="210.00" y="456.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Solid = Clean Sine (0.2% THD) · Dashed = Overdriven/Clipped!</text>
+<rect x="408" y="274" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="422.00" y="296.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#b42318">4. .FOUR  —  Harmonic Spectrum (THD &amp; Tone Color)</text>
+<text x="422.00" y="312.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Counts extra overtones (2 kHz, 3 kHz, 5 kHz...) added by the circuit.</text>
+<path d="M432.00,434.00 L760.00,434.00" stroke="#17324d" stroke-width="1.3"/>
+<rect x="448" y="330.0" width="30" height="104.0" rx="3" fill="#087e83" stroke="none"/>
+<text x="463.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H1</text>
+<text x="463.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">1 kHz</text>
+<text x="463.00" y="325.00" text-anchor="middle" font-size="7.8" font-weight="700" fill="#087e83">Fundamental</text>
+<rect x="500" y="419.44" width="30" height="14.560000000000002" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="515.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H2</text>
+<text x="515.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">2 kHz</text>
+<text x="515.00" y="414.44" text-anchor="middle" font-size="7.8" font-weight="700" fill="#4d5e91">Warm</text>
+<rect x="552" y="406.96" width="30" height="27.04" rx="3" fill="#b65324" stroke="none"/>
+<text x="567.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H3</text>
+<text x="567.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">3 kHz</text>
+<text x="567.00" y="401.96" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b65324">Crunch</text>
+<rect x="604" y="429.84" width="30" height="4.16" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="619.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H4</text>
+<text x="619.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">4 kHz</text>
+<rect x="656" y="421.52" width="30" height="12.48" rx="3" fill="#b42318" stroke="none"/>
+<text x="671.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H5</text>
+<text x="671.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">5 kHz</text>
+<text x="671.00" y="416.52" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b42318">Bite</text>
+<rect x="708" y="427.76" width="30" height="6.24" rx="3" fill="#b42318" stroke="none"/>
+<text x="723.00" y="447.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">H7</text>
+<text x="723.00" y="458.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">7 kHz</text>
+<text x="723.00" y="422.76" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b42318">Fizz</text>
+</g>
+</svg>

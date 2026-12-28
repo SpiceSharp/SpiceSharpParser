@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="490" viewBox="0 0 800 490" role="img" aria-labelledby="title description">
+<title id="title">The 4 Beginner Audio Superpowers (Memorize These and Read Any Schematic!)</title>
+<desc id="description">DC elevator biasing, RC frequency doorways, Audio-taper volume pots, and the 10× Impedance Bridging rule.</desc>
+<rect width="800" height="490" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The 4 Beginner Audio Superpowers (Memorize These and Read Any Schematic!)</text>
+<rect x="24" y="62" width="368" height="198" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="38.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#087e83">1. The DC 'Elevator' &amp; Coupling Capacitor</text>
+<text x="38.00" y="100.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">A +9 V battery can't swing below 0 V — lift AC to +4.5 V!</text>
+<path d="M30.00,185.00 L74.00,185.00" stroke="#dce6ec" stroke-width="1.2" stroke-dasharray="5 5"/>
+<polyline points="32.0,185.0 33.4,179.7 34.9,175.0 36.3,171.5 37.7,169.4 39.1,169.1 40.6,170.6 42.0,173.7 43.4,178.1 44.9,183.2 46.3,188.6 47.7,193.5 49.1,197.5 50.6,200.1 52.0,201.0 53.4,200.1 54.9,197.5 56.3,193.5 57.7,188.6 59.1,183.2 60.6,178.1 62.0,173.7 63.4,170.6 64.9,169.1 66.3,169.4 67.7,171.5 69.1,175.0 70.6,179.7 72.0,185.0" fill="none" stroke="#4d5e91" stroke-width="2.2"/>
+<text x="52.00" y="224.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">In: ±1 V</text>
+<text x="52.00" y="237.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#4d5e91">(0 V DC)</text>
+<path d="M174.00,148.00 L218.00,148.00" stroke="#dce6ec" stroke-width="1.2" stroke-dasharray="5 5"/>
+<polyline points="176.0,148.0 177.4,142.7 178.9,138.0 180.3,134.5 181.7,132.4 183.1,132.1 184.6,133.6 186.0,136.7 187.4,141.1 188.9,146.2 190.3,151.6 191.7,156.5 193.1,160.5 194.6,163.1 196.0,164.0 197.4,163.1 198.9,160.5 200.3,156.5 201.7,151.6 203.1,146.2 204.6,141.1 206.0,136.7 207.4,133.6 208.9,132.1 210.3,132.4 211.7,134.5 213.1,138.0 214.6,142.7 216.0,148.0" fill="none" stroke="#b65324" stroke-width="2.2"/>
+<text x="196.00" y="224.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">Inside: +4.5 V ± 1 V</text>
+<text x="196.00" y="237.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#b65324">(Safe mid-rail!)</text>
+<path d="M314.00,185.00 L358.00,185.00" stroke="#dce6ec" stroke-width="1.2" stroke-dasharray="5 5"/>
+<polyline points="316.0,185.0 317.4,179.7 318.9,175.0 320.3,171.5 321.7,169.4 323.1,169.1 324.6,170.6 326.0,173.7 327.4,178.1 328.9,183.2 330.3,188.6 331.7,193.5 333.1,197.5 334.6,200.1 336.0,201.0 337.4,200.1 338.9,197.5 340.3,193.5 341.7,188.6 343.1,183.2 344.6,178.1 346.0,173.7 347.4,170.6 348.9,169.1 350.3,169.4 351.7,171.5 353.1,175.0 354.6,179.7 356.0,185.0" fill="none" stroke="#087e83" stroke-width="2.2"/>
+<text x="336.00" y="224.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Out: ±1 V</text>
+<text x="336.00" y="237.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#087e83">(0 V DC)</text>
+<polyline points="94.0,166.0 118.5,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.5,166.0 152.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.5,156.0 118.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.5,156.0 127.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="123.00" y="152.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_in</text>
+<text x="123.00" y="187.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">blocks DC</text>
+<polyline points="240.0,166.0 264.5,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="273.5,166.0 298.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="264.5,156.0 264.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="273.5,156.0 273.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="269.00" y="152.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_out</text>
+<text x="269.00" y="187.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">blocks DC</text>
+<text x="196.00" y="118.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">+4.5 V Vref Bias</text>
+<path d="M38.00,206.00 L378.00,206.00" stroke="#cfdbe6" stroke-width="1.0" stroke-dasharray="5 5"/>
+<text x="355.00" y="203.00" text-anchor="end" font-size="8.0" font-weight="400" fill="#425d72">0 V GND</text>
+<rect x="408" y="62" width="368" height="198" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="422.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#b65324">2. RC Filters: Cap = Frequency Doorway</text>
+<text x="422.00" y="100.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">Cutoff f_c = 1 / (2π · R · C)  →  −3 dB (70.7% voltage)</text>
+<rect x="422" y="114" width="164" height="134" rx="7" fill="#edf6f7" stroke="#9fd3d6"/>
+<text x="504.00" y="130.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">HIGH-PASS (Blocks DC/Bass)</text>
+<polyline points="444.0,158.0 469.5,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.5,158.0 504.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="469.5,148.0 469.5,168.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.5,148.0 478.5,168.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="474.00" y="144.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C</text>
+<path d="M434.00,158.00 L444.00,158.00" stroke="#17324d" stroke-width="1.8"/>
+<path d="M504.00,158.00 L548.00,158.00" stroke="#17324d" stroke-width="1.8"/>
+<path d="M520.00,158.00 L520.00,170.00" stroke="#17324d" stroke-width="1.8"/>
+<rect x="514" y="170" width="12" height="26" rx="2" fill="#fff" stroke="#17324d"/>
+<path d="M520.00,196.00 L520.00,206.00" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="520.0,206.0 520.0,216.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="510.0,216.0 530.0,216.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="513.5,220.5 526.5,220.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="517.0,225.0 523.0,225.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="538.00" y="186.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#17324d">R</text>
+<text x="504.00" y="234.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#17324d">Treble passes · Bass cut</text>
+<rect x="598" y="114" width="164" height="134" rx="7" fill="#fdf2ec" stroke="#e5b89e"/>
+<text x="680.00" y="130.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">LOW-PASS (Tone Knob)</text>
+<path d="M610.00,158.00 L628.00,158.00" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="628.0,158.0 638.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="672.0,158.0 682.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="638.0,158.0 640.8,152.5 646.5,163.5 652.2,152.5 657.8,163.5 663.5,152.5 669.2,163.5 672.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="655.00" y="148.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R</text>
+<path d="M682.00,158.00 L742.00,158.00" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="710.0,158.0 710.0,177.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="710.0,186.5 710.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,177.5 720.0,177.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,186.5 720.0,186.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="723.00" y="185.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C</text>
+<polyline points="710.0,206.0 710.0,216.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,216.0 720.0,216.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="703.5,220.5 716.5,220.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="707.0,225.0 713.0,225.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="680.00" y="234.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#17324d">Bass passes · Treble shunted</text>
+<rect x="24" y="274" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="38.00" y="296.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#4d5e91">3. Why Volume Knobs Use 'Log' (Audio A-Taper)</text>
+<text x="38.00" y="312.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">Human ears hear logarithmically — Linear pots jump too fast!</text>
+<path d="M68.00,434.00 L358.00,434.00" stroke="#17324d" stroke-width="1.4"/>
+<path d="M68.00,330.00 L68.00,434.00" stroke="#17324d" stroke-width="1.4"/>
+<path d="M68.00,434.00 L358.00,330.00" stroke="#b65324" stroke-width="2.4" stroke-dasharray="5 5"/>
+<polyline points="68.0,434.0 75.2,434.0 82.5,433.9 89.8,433.7 97.0,433.5 104.2,433.1 111.5,432.7 118.8,432.1 126.0,431.4 133.2,430.6 140.5,429.7 147.8,428.7 155.0,427.5 162.2,426.2 169.5,424.7 176.8,423.1 184.0,421.4 191.2,419.5 198.5,417.4 205.8,415.2 213.0,412.9 220.2,410.4 227.5,407.7 234.8,404.9 242.0,401.9 249.2,398.7 256.5,395.4 263.8,391.9 271.0,388.2 278.2,384.4 285.5,380.3 292.8,376.1 300.0,371.7 307.2,367.2 314.5,362.4 321.8,357.5 329.0,352.4 336.2,347.1 343.5,341.6 350.8,335.9 358.0,330.0" fill="none" stroke="#087e83" stroke-width="2.8"/>
+<path d="M213.00,330.00 L213.00,434.00" stroke="#dce6ec" stroke-width="1.2" stroke-dasharray="5 5"/>
+<circle cx="213.00" cy="382.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<circle cx="213.00" cy="412.88" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="207.00" y="374.00" text-anchor="end" font-size="8.8" font-weight="700" fill="#b65324">Linear B: 50% V (−6 dB!)</text>
+<text x="219.00" y="424.88" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">Audio A: ~15–20% V (smooth!)</text>
+<text x="68.00" y="449.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">0%</text>
+<text x="213.00" y="449.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#17324d">50% Knob Turn</text>
+<text x="358.00" y="449.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">100%</text>
+<text x="44.00" y="382.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">V_out</text>
+<rect x="408" y="274" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="422.00" y="296.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#087e83">4. The 10× Impedance Bridging Rule</text>
+<text x="422.00" y="312.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Every connection is a hidden divider: V_in = V_src · Z_in / (Z_out + Z_in)</text>
+<rect x="424" y="326" width="336" height="56" rx="7" fill="#fdecec" stroke="#e2a3a3"/>
+<text x="436.00" y="344.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b42318">BAD: High-Z Pickup (50 kΩ) → Low-Z Input (10 kΩ)</text>
+<text x="436.00" y="362.00" text-anchor="start" font-size="9.0" font-weight="400" fill="#17324d">V_in = 10k / (50k + 10k) = 16.7% left! (−15.6 dB signal lost!)</text>
+<rect x="424" y="394" width="336" height="62" rx="7" fill="#edf6f7" stroke="#9fd3d6"/>
+<text x="436.00" y="412.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">GOOD: Pickup (50 kΩ) → Buffered Input (1 MΩ, Z_in ≥ 10× Z_out)</text>
+<text x="436.00" y="430.00" text-anchor="start" font-size="9.0" font-weight="400" fill="#17324d">V_in = 1000k / (50k + 1000k) = 95.2% preserved! (−0.4 dB)</text>
+<text x="436.00" y="446.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">Rule: Keep Output Z LOW and next stage's Input Z HIGH!</text>
+</g>
+</svg>

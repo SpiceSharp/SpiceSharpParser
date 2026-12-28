@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="455" viewBox="0 0 800 455" role="img" aria-labelledby="title description">
+<title id="title">The Complete Audio Signal Chain (From Sound Wave to Speaker)</title>
+<desc id="description">Every audio system — guitar amp, hi-fi stereo, or studio mixer — is just these 6 simple building blocks in a row.</desc>
+<rect width="800" height="455" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The Complete Audio Signal Chain (From Sound Wave to Speaker)</text>
+<rect x="26" y="86" width="112" height="104" rx="8" fill="#eef1f8" stroke="#4d5e91"/>
+<text x="82.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">1. Source</text>
+<text x="82.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Mic / Guitar</text>
+<text x="82.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">1 mV – 100 mV</text>
+<text x="82.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">High-Z (10kΩ)</text>
+<path d="M138.00,138.00 L148.00,138.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="152,138.0 145,133.5 145,142.5" fill="#17324d"/>
+<rect x="152" y="86" width="112" height="104" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="208.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">2. Buffer</text>
+<text x="208.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Unity (1×)</text>
+<text x="208.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zin ≥ 1 MΩ</text>
+<text x="208.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zout ≈ 100 Ω</text>
+<path d="M264.00,138.00 L274.00,138.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="278,138.0 271,133.5 271,142.5" fill="#17324d"/>
+<rect x="278" y="86" width="112" height="104" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="334.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">3. Preamp</text>
+<text x="334.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Voltage Gain</text>
+<text x="334.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+20 to +40 dB</text>
+<text x="334.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(10× to 100×)</text>
+<path d="M390.00,138.00 L400.00,138.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="404,138.0 397,133.5 397,142.5" fill="#17324d"/>
+<rect x="404" y="86" width="112" height="104" rx="8" fill="#fdf2ec" stroke="#b65324"/>
+<text x="460.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">4. Tone / FX</text>
+<text x="460.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">RC Filters, EQ</text>
+<text x="460.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Volume Pot or</text>
+<text x="460.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Diode Overdrive</text>
+<path d="M516.00,138.00 L526.00,138.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="530,138.0 523,133.5 523,142.5" fill="#17324d"/>
+<rect x="530" y="86" width="112" height="104" rx="8" fill="#fdf2ec" stroke="#b65324"/>
+<text x="586.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">5. Power Amp</text>
+<text x="586.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Current Gain</text>
+<text x="586.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Class-AB Driver</text>
+<text x="586.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zout &lt; 0.1 Ω</text>
+<path d="M642.00,138.00 L652.00,138.00" stroke="#17324d" stroke-width="2.2"/>
+<polygon points="656,138.0 649,133.5 649,142.5" fill="#17324d"/>
+<rect x="656" y="86" width="118" height="104" rx="8" fill="#fdecec" stroke="#b42318"/>
+<text x="715.00" y="122.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">6. Speaker</text>
+<text x="715.00" y="136.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">8 Ω Voice Coil</text>
+<text x="715.00" y="148.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Turns Volts &amp;</text>
+<text x="715.00" y="161.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Amps → Air!</text>
+<rect x="26" y="212" width="748" height="86" rx="10" fill="#f7fafc" stroke="#dce6ec"/>
+<text x="40.00" y="232.00" text-anchor="start" font-size="11.5" font-weight="700" fill="#17324d">How the Signal Grows Along the Chain (Voltage, Current &amp; Power):</text>
+<polyline points="42.0,264.0 44.2,262.6 46.4,261.4 48.7,260.5 50.9,260.1 53.1,260.1 55.3,260.5 57.6,261.4 59.8,262.6 62.0,264.0 64.2,265.4 66.4,266.6 68.7,267.5 70.9,267.9 73.1,267.9 75.3,267.5 77.6,266.6 79.8,265.4 82.0,264.0 84.2,262.6 86.4,261.4 88.7,260.5 90.9,260.1 93.1,260.1 95.3,260.5 97.6,261.4 99.8,262.6 102.0,264.0 104.2,265.4 106.4,266.6 108.7,267.5 110.9,267.9 113.1,267.9 115.3,267.5 117.6,266.6 119.8,265.4 122.0,264.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<text x="82.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#4d5e91">0.02 Vpk (Tiny!)</text>
+<polyline points="168.0,264.0 170.2,262.6 172.4,261.4 174.7,260.5 176.9,260.1 179.1,260.1 181.3,260.5 183.6,261.4 185.8,262.6 188.0,264.0 190.2,265.4 192.4,266.6 194.7,267.5 196.9,267.9 199.1,267.9 201.3,267.5 203.6,266.6 205.8,265.4 208.0,264.0 210.2,262.6 212.4,261.4 214.7,260.5 216.9,260.1 219.1,260.1 221.3,260.5 223.6,261.4 225.8,262.6 228.0,264.0 230.2,265.4 232.4,266.6 234.7,267.5 236.9,267.9 239.1,267.9 241.3,267.5 243.6,266.6 245.8,265.4 248.0,264.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<text x="208.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">0.02 Vpk (Stronger)</text>
+<polyline points="294.0,264.0 296.2,258.9 298.4,254.4 300.7,251.0 302.9,249.2 305.1,249.2 307.3,251.0 309.6,254.4 311.8,258.9 314.0,264.0 316.2,269.1 318.4,273.6 320.7,277.0 322.9,278.8 325.1,278.8 327.3,277.0 329.6,273.6 331.8,269.1 334.0,264.0 336.2,258.9 338.4,254.4 340.7,251.0 342.9,249.2 345.1,249.2 347.3,251.0 349.6,254.4 351.8,258.9 354.0,264.0 356.2,269.1 358.4,273.6 360.7,277.0 362.9,278.8 365.1,278.8 367.3,277.0 369.6,273.6 371.8,269.1 374.0,264.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<text x="334.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">0.50 Vpk (Line!)</text>
+<polyline points="420.0,264.0 422.2,258.9 424.4,254.4 426.7,251.0 428.9,249.2 431.1,249.2 433.3,251.0 435.6,254.4 437.8,258.9 440.0,264.0 442.2,269.1 444.4,273.6 446.7,277.0 448.9,278.8 451.1,278.8 453.3,277.0 455.6,273.6 457.8,269.1 460.0,264.0 462.2,258.9 464.4,254.4 466.7,251.0 468.9,249.2 471.1,249.2 473.3,251.0 475.6,254.4 477.8,258.9 480.0,264.0 482.2,269.1 484.4,273.6 486.7,277.0 488.9,278.8 491.1,278.8 493.3,277.0 495.6,273.6 497.8,269.1 500.0,264.0" fill="none" stroke="#b65324" stroke-width="2.1"/>
+<text x="460.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">0.50 Vpk (Shaped)</text>
+<polyline points="546.0,264.0 548.2,255.8 550.4,248.6 552.7,243.2 554.9,240.4 557.1,240.4 559.3,243.2 561.6,248.6 563.8,255.8 566.0,264.0 568.2,272.2 570.4,279.4 572.7,284.8 574.9,287.6 577.1,287.6 579.3,284.8 581.6,279.4 583.8,272.2 586.0,264.0 588.2,255.8 590.4,248.6 592.7,243.2 594.9,240.4 597.1,240.4 599.3,243.2 601.6,248.6 603.8,255.8 606.0,264.0 608.2,272.2 610.4,279.4 612.7,284.8 614.9,287.6 617.1,287.6 619.3,284.8 621.6,279.4 623.8,272.2 626.0,264.0" fill="none" stroke="#b65324" stroke-width="2.1"/>
+<text x="586.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">12 Vpk · 1.5 A!</text>
+<polyline points="675.0,264.0 677.2,255.8 679.4,248.6 681.7,243.2 683.9,240.4 686.1,240.4 688.3,243.2 690.6,248.6 692.8,255.8 695.0,264.0 697.2,272.2 699.4,279.4 701.7,284.8 703.9,287.6 706.1,287.6 708.3,284.8 710.6,279.4 712.8,272.2 715.0,264.0 717.2,255.8 719.4,248.6 721.7,243.2 723.9,240.4 726.1,240.4 728.3,243.2 730.6,248.6 732.8,255.8 735.0,264.0 737.2,272.2 739.4,279.4 741.7,284.8 743.9,287.6 746.1,287.6 748.3,284.8 750.6,279.4 752.8,272.2 755.0,264.0" fill="none" stroke="#b42318" stroke-width="2.1"/>
+<text x="715.00" y="291.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b42318">9 Watts Acoustic!</text>
+<rect x="26" y="314" width="748" height="118" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="40.00" y="336.00" text-anchor="start" font-size="11.5" font-weight="700" fill="#17324d">How SPICE Lets You Inspect Every Stage Safely on Your Computer (Zero Fried Parts!):</text>
+<rect x="40" y="348" width="172" height="72" rx="8" fill="#eef1f8" stroke="#4d5e91"/>
+<text x="126.00" y="368.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">.OP (DC Bias)</text>
+<text x="126.00" y="382.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Checks idle DC volts</text>
+<text x="126.00" y="394.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Is every stage centered</text>
+<text x="126.00" y="407.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">with headroom?</text>
+<rect x="222" y="348" width="172" height="72" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="308.00" y="368.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">.AC (Tone / EQ)</text>
+<text x="308.00" y="382.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Sweeps 20 Hz → 20 kHz</text>
+<text x="308.00" y="394.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Shows bass loss, treble</text>
+<text x="308.00" y="407.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">roll-off &amp; impedance Z</text>
+<rect x="404" y="348" width="172" height="72" rx="8" fill="#fdf2ec" stroke="#b65324"/>
+<text x="490.00" y="368.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">.TRAN (Scope)</text>
+<text x="490.00" y="382.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Plots V(t) over time</text>
+<text x="490.00" y="394.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Reveals clipping, sag,</text>
+<text x="490.00" y="407.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">startup &amp; ringing</text>
+<rect x="586" y="348" width="174" height="72" rx="8" fill="#fdecec" stroke="#b42318"/>
+<text x="673.00" y="368.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">.FOUR (Harmonics)</text>
+<text x="673.00" y="382.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Measures THD % &amp; H2–H9</text>
+<text x="673.00" y="394.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Proves hi-fi clean vs.</text>
+<text x="673.00" y="407.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">warm musical grit</text>
+</g>
+</svg>

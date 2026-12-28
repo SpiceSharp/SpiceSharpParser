@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audio Circuits with SPICE — Interactive Junior Handbook Lab</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #17324d; --muted: #526a82;
+    --grid: #dce4ec; --teal: #087e83; --orange: #b65324; --indigo: #4d5e91;
+    --danger: #b42318; --tint-teal: #e4f4f5; --tint-orange: #fdf1eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.38rem; }
+  header p { margin: 0; color: #c7d6e6; font-size: 0.92rem; }
+  header a { color: #8be3e7; font-weight: 600; }
+  main { max-width: 1150px; margin: 20px auto; padding: 0 16px 40px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1.5px solid var(--grid); background: var(--card); color: var(--ink); padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+  .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 350px 1fr; gap: 18px; }
+  @media (max-width: 880px) { .panel.active { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(23,50,77,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl select, .ctrl input[type="text"] { width: 100%; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--grid); font-size: 0.9rem; color: var(--ink); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-row.three { grid-template-columns: repeat(3, 1fr); }
+  .kpi { background: #f2f6fa; border: 1px solid var(--grid); border-radius: 8px; padding: 9px 6px; text-align: center; }
+  .kpi .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .kpi .val { font-size: 1.08rem; font-weight: 800; color: var(--teal); margin-top: 2px; }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.orange .val { color: var(--orange); }
+  .kpi.indigo .val { color: var(--indigo); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdff; border: 1px solid var(--grid); margin-bottom: 10px; }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--tint-teal); border-left: 4px solid var(--teal); font-size: 0.86rem; }
+  .note.warn { background: var(--tint-orange); border-left-color: var(--orange); }
+  .spice-box { background: #102438; color: #dbe9f6; border-radius: 8px; padding: 11px 13px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; white-space: pre; overflow-x: auto; line-height: 1.45; margin-top: 10px; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+  .preset { border: 1px solid var(--grid); background: #f4f7fa; color: var(--ink); padding: 5px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .preset:hover { border-color: var(--teal); color: var(--teal); }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; margin: 9px 0; cursor: pointer; }
+  .stage-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stage-pill { background: #f5f8fb; border: 1.5px solid var(--grid); border-radius: 8px; padding: 8px; text-align: center; font-size: 0.78rem; }
+  .stage-pill b { display: block; font-size: 0.85rem; color: var(--ink); }
+  .stage-pill span { color: var(--teal); font-weight: 800; font-size: 0.92rem; }
+  .stage-pill.clipped { border-color: var(--danger); background: #fdecec; }
+  .stage-pill.clipped span { color: var(--danger); }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 720px) { .ref-grid { grid-template-columns: 1fr; } }
+  .ref-card { background: #f7fafc; border: 1px solid var(--grid); border-radius: 8px; padding: 11px 13px; font-size: 0.85rem; }
+  .ref-card h3 { margin: 0 0 5px; font-size: 0.93rem; color: var(--teal); }
+  .ref-card code { background: #e8eff5; padding: 1px 5px; border-radius: 4px; font-weight: 700; color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Audio Circuits with SPICE — Complete Junior Handbook Interactive Lab</h1>
+  <p>100% offline beginner sandbox · Waves, Pots, DC Bias Elevator, RC Filters, 4-Stage Amp &amp; Live SPICE Generator · <a href="../articles/audio-circuits-spice-junior-handbook.md">← Read Full Handbook</a></p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="t1">1. Waves, Volume Pot &amp; DC Elevator</button>
+    <button class="tab" data-tab="t2">2. RC Filters &amp; 10× Impedance Rule</button>
+    <button class="tab" data-tab="t3">3. Complete 4-Stage Audio Chain</button>
+    <button class="tab" data-tab="t4">4. SPICE Unit &amp; Command Decoder</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="t1" class="panel active">
+    <div class="card">
+      <h2>Audio Signal, Pot Taper &amp; DC Bias</h2>
+      <div class="ctrl">
+        <label><span>Input Amplitude</span><span id="w_amp_v">1.00 Vpk</span></label>
+        <input id="w_amp" type="range" min="0.2" max="4.0" step="0.1" value="1.0">
+      </div>
+      <div class="ctrl">
+        <label><span>Volume Knob Rotation</span><span id="w_pot_v">50%</span></label>
+        <input id="w_pot" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="ctrl">
+        <label>Potentiometer Taper</label>
+        <select id="w_taper">
+          <option value="log" selected>Audio Log (A-Taper — smooth loudness!)</option>
+          <option value="lin">Linear (B-Taper — loud too fast!)</option>
+        </select>
+      </div>
+      <label class="chk"><input id="w_elev" type="checkbox" checked> Show +4.5 V DC "Elevator" Node (Single +9 V Supply)</label>
+      <div class="note" id="w_note"></div>
+      <div class="spice-box" id="w_spice"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Knob Gain</div><div class="val" id="w_gain">−15.9 dB</div></div>
+        <div class="kpi"><div class="lbl">Output Peak</div><div class="val" id="w_vout">0.16 V</div></div>
+        <div class="kpi orange"><div class="lbl">Mid-Rail Node</div><div class="val" id="w_mid">+4.50 V DC</div></div>
+        <div class="kpi indigo"><div class="lbl">Coupled Output DC</div><div class="val">0.00 V DC</div></div>
+      </div>
+      <canvas id="c_t1" width="760" height="330"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="t2" class="panel">
+    <div class="card">
+      <h2>RC Filter &amp; Impedance Matcher</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="setRc('hp',10,1000)">Good Coupling Cap (1 µF)</button>
+        <button class="preset" onclick="setRc('hp',10,10)">Bad Tiny Cap (10 nF!)</button>
+        <button class="preset" onclick="setRc('lp',10,4.7)">Guitar Tone Knob (3.4 kHz)</button>
+      </div>
+      <div class="ctrl">
+        <label>Filter Topology</label>
+        <select id="f_type">
+          <option value="hp">High-Pass (Series C → Shunt R — blocks DC/bass)</option>
+          <option value="lp">Low-Pass (Series R → Shunt C — cuts treble)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Resistor R</span><span id="f_r_v">10 kΩ</span></label>
+        <input id="f_r" type="range" min="1" max="100" step="1" value="10">
+      </div>
+      <div class="ctrl">
+        <label><span>Capacitor C (log scale)</span><span id="f_c_v">1000 nF (1.00 µF)</span></label>
+        <input id="f_c" type="range" min="0" max="3.5" step="0.05" value="3.0">
+      </div>
+      <hr style="border:none;border-top:1px solid var(--grid);margin:12px 0;">
+      <div class="ctrl">
+        <label><span>Impedance Test: Source Z_out</span><span id="f_zs_v">50 kΩ (Pickup)</span></label>
+        <input id="f_zs" type="range" min="0.1" max="100" step="0.5" value="50">
+      </div>
+      <div class="ctrl">
+        <label><span>Next Stage Input Z_in</span><span id="f_zl_v">10 kΩ</span></label>
+        <input id="f_zl" type="range" min="1" max="1000" step="5" value="10">
+      </div>
+      <label class="chk"><input id="f_buf" type="checkbox"> Insert 1× Unity Buffer (Z_in = 1 MΩ, Z_out = 50 Ω)</label>
+      <div class="note" id="f_note"></div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Cutoff f_c (−3 dB)</div><div class="val" id="f_fc">15.9 Hz</div></div>
+        <div class="kpi"><div class="lbl">50 Hz Bass</div><div class="val" id="f_50">−0.4 dB</div></div>
+        <div class="kpi orange"><div class="lbl">10 kHz Treble</div><div class="val" id="f_10k">0.0 dB</div></div>
+        <div class="kpi" id="f_z_kpi"><div class="lbl">Bridging Transfer</div><div class="val" id="f_z">16.7%</div></div>
+      </div>
+      <canvas id="c_t2" width="760" height="330"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="t3" class="panel">
+    <div class="card">
+      <h2>4-Stage End-to-End Audio System</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="setChain(50, true, 20, false, true)">Clean Hi-Fi (4.7 V)</button>
+        <button class="preset" onclick="setChain(50, false, 20, false, true)">No Buffer (Loaded!)</button>
+        <button class="preset" onclick="setChain(120, true, 30, true, true)">Warm Diode Overdrive</button>
+        <button class="preset" onclick="setChain(50, true, 20, false, false)">No Power Amp (Collapse!)</button>
+      </div>
+      <div class="ctrl">
+        <label><span>Guitar/Line Input (10 kΩ Z_out)</span><span id="a_in_v">50 mVpk</span></label>
+        <input id="a_in" type="range" min="10" max="250" step="5" value="50">
+      </div>
+      <label class="chk"><input id="a_buf" type="checkbox" checked> Stage 1: Enable High-Z Unity Buffer (1 MΩ)</label>
+      <div class="ctrl">
+        <label><span>Stage 2+3: Preamp + Driver Gain</span><span id="a_g_v">+40 dB (100×)</span></label>
+        <input id="a_g" type="range" min="6" max="50" step="2" value="40">
+      </div>
+      <label class="chk"><input id="a_od" type="checkbox"> Insert Soft Silicon Diode Overdrive (±0.7 V)</label>
+      <label class="chk"><input id="a_pwr" type="checkbox" checked> Stage 4: Enable Class-AB Speaker Driver (±15 V)</label>
+      <div class="note" id="a_note"></div>
+    </div>
+    <div class="card">
+      <div class="stage-strip">
+        <div class="stage-pill" id="st1"><b>1. After Buffer</b><span id="st1_v">50 mV</span></div>
+        <div class="stage-pill" id="st2"><b>2. Preamp+Drv</b><span id="st2_v">5.00 V</span></div>
+        <div class="stage-pill" id="st3"><b>3. At 8 Ω Spk</b><span id="st3_v">4.75 V</span></div>
+        <div class="stage-pill" id="st4"><b>4. Speaker Pwr</b><span id="st4_v">1.41 W</span></div>
+      </div>
+      <canvas id="c_t3_wave" width="760" height="200"></canvas>
+      <canvas id="c_t3_fft" width="760" height="145"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="t4" class="panel">
+    <div class="card">
+      <h2>Interactive SPICE Unit Decoder</h2>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Type any SPICE value below (try <code>1M</code> vs <code>1MEG</code>, <code>47n</code>, <code>2.2u</code>, <code>4.7k</code>, <code>100p</code>) to see what SPICE <em>actually</em> reads!</p>
+      <div class="preset-row">
+        <button class="preset" onclick="dec('1M')">1M (TRAP!)</button>
+        <button class="preset" onclick="dec('1MEG')">1MEG</button>
+        <button class="preset" onclick="dec('47n')">47n</button>
+        <button class="preset" onclick="dec('2.2u')">2.2u</button>
+        <button class="preset" onclick="dec('4.7k')">4.7k</button>
+        <button class="preset" onclick="dec('100p')">100p</button>
+      </div>
+      <div class="ctrl">
+        <label>SPICE Value String</label>
+        <input id="d_in" type="text" value="1M">
+      </div>
+      <div class="note" id="d_out"></div>
+    </div>
+    <div class="card">
+      <h2>The 6 SPICE Commands You Need for 99% of Audio Circuits</h2>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <h3>1. <code>.OP</code> — DC Operating Point</h3>
+          <p>Freezes time (AC = 0 V) and measures idle DC voltages. Check this first to confirm transistors sit near half-supply!</p>
+        </div>
+        <div class="ref-card">
+          <h3>2. <code>.AC DEC 25 20 20k</code> — Tone Sweep</h3>
+          <p>Sweeps 20 Hz to 20 kHz to plot bass roll-off, treble tilt, EQ curves, and speaker impedance <code>Z(f)</code>.</p>
+        </div>
+        <div class="ref-card">
+          <h3>3. <code>.TRAN 10u 10m 0 10u</code> — Scope</h3>
+          <p>Simulates real voltage vs. time. Always include the 4th number (<code>TMAX</code>) so sine waves stay razor-smooth!</p>
+        </div>
+        <div class="ref-card">
+          <h3>4. <code>.FOUR 1k V(out)</code> — Harmonics</h3>
+          <p>Computes exact THD % and individual harmonics (<code>H2</code> warm even vs. <code>H3/H5</code> crunchy odd).</p>
+        </div>
+        <div class="ref-card">
+          <h3>5. <code>.STEP PARAM c LIST 10n 100n 1u</code></h3>
+          <p>Automatically runs your circuit once per part value — awesome for sweeping tone caps or pot positions!</p>
+        </div>
+        <div class="ref-card">
+          <h3>6. <code>.MEAS AC g FIND VM(out) AT=1k</code></h3>
+          <p>Extracts exact numbers automatically so C# tests or your eyes see instant pass/fail specs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function drawT1() {
+  const amp = +$('w_amp').value, pct = +$('w_pot').value, taper = $('w_taper').value, showElev = $('w_elev').checked;
+  $('w_amp_v').textContent = amp.toFixed(2) + ' Vpk';
+  $('w_pot_v').textContent = pct + '%';
+
+  const t = pct / 100;
+  const frac = taper === 'log' ? Math.pow(t, 2.3) : t;
+  const vout = amp * frac;
+  const db = frac > 1e-4 ? 20 * Math.log10(frac) : -80;
+  const rTotal = 100; // 100k pot
+  const rBot = Math.max(0.01, rTotal * frac);
+  const rTop = Math.max(0.01, rTotal - rBot);
+
+  $('w_gain').textContent = frac < 1e-4 ? '−∞ dB' : db.toFixed(1) + ' dB';
+  $('w_vout').textContent = vout.toFixed(2) + ' V';
+  $('w_mid').textContent = showElev ? '+4.50 V DC' : 'Off';
+
+  $('w_note').innerHTML = taper === 'log'
+    ? `<strong>Audio Log (A-Taper):</strong> At ${pct}% knob turn, output is ${(frac * 100).toFixed(1)}% (${db.toFixed(1)} dB) — smooth, natural loudness across the whole sweep!`
+    : `<strong>Linear (B-Taper):</strong> At ${pct}% knob turn, output is already ${(frac * 100).toFixed(1)}% (${db.toFixed(1)} dB) — notice how halfway is only −6 dB below max!`;
+
+  $('w_spice').textContent =
+`* Auto-generated SPICE Netlist (${pct}% ${taper === 'log' ? 'Audio A-Taper' : 'Linear B-Taper'})
+VIN in 0 SIN(0 ${amp.toFixed(2)} 1k)
+R_TOP in out ${rTop.toFixed(2)}k
+R_BOT out 0  ${rBot.toFixed(2)}k
+.TRAN 10u 5m 0 10u
+.END`;
+
+  const c = $('c_t1'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 26, b: 34 };
+  ctx.clearRect(0, 0, W, H);
+  const yMin = -4.5, yMax = 9.5;
+  const toY = v => pad.t + (H - pad.t - pad.b) * ((yMax - v) / (yMax - yMin));
+  const toX = x => pad.l + (W - pad.l - pad.r) * x;
+
+  [0, 4.5, 9].forEach(v => {
+    const y = toY(v);
+    ctx.strokeStyle = v === 9 ? '#b42318' : v === 4.5 ? '#b65324' : '#9ab0c4';
+    ctx.lineWidth = v === 0 ? 1.5 : 1.1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(v === 9 ? '+9V Rail' : v === 4.5 ? '+4.5V' : '0 V', 6, y + 4);
+  });
+
+  // Input wave around 0V
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#4d5e91'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const x = i / 240, v = amp * Math.sin(2 * Math.PI * 2 * x);
+    i === 0 ? ctx.moveTo(toX(x), toY(v)) : ctx.lineTo(toX(x), toY(v));
+  }
+  ctx.stroke(); ctx.restore();
+
+  // Mid-rail elevator wave (+4.5 V DC + signal)
+  if (showElev) {
+    ctx.strokeStyle = '#b65324'; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const x = i / 240;
+      const v = Math.max(0.2, Math.min(8.8, 4.5 + amp * Math.sin(2 * Math.PI * 2 * x)));
+      i === 0 ? ctx.moveTo(toX(x), toY(v)) : ctx.lineTo(toX(x), toY(v));
+    }
+    ctx.stroke();
+  }
+
+  // Volume-knob coupled output around 0V
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const x = i / 240, v = vout * Math.sin(2 * Math.PI * 2 * x);
+    i === 0 ? ctx.moveTo(toX(x), toY(v)) : ctx.lineTo(toX(x), toY(v));
+  }
+  ctx.stroke();
+
+  ctx.font = 'bold 11.5px system-ui';
+  ctx.fillStyle = '#4d5e91'; ctx.fillText('--- Raw Input (0V DC)', pad.l + 6, 16);
+  ctx.fillStyle = '#087e83'; ctx.fillText('— Pot Output (0V DC)', pad.l + 170, 16);
+  if (showElev) { ctx.fillStyle = '#b65324'; ctx.fillText('— Inside +9V Amp (+4.5V Elevator)', pad.l + 340, 16); }
+}
+
+function setRc(type, rK, cNf) {
+  $('f_type').value = type;
+  $('f_r').value = rK;
+  $('f_c').value = Math.log10(cNf).toFixed(2);
+  drawT2();
+}
+
+function drawT2() {
+  const type = $('f_type').value;
+  const rK = +$('f_r').value;
+  const cNf = Math.pow(10, +$('f_c').value);
+  const zs = +$('f_zs').value, zl = +$('f_zl').value, buf = $('f_buf').checked;
+
+  $('f_r_v').textContent = rK + ' kΩ';
+  $('f_c_v').textContent = cNf >= 1000 ? `${Math.round(cNf)} nF (${(cNf / 1000).toFixed(2)} µF)` : `${cNf.toFixed(1)} nF`;
+  $('f_zs_v').textContent = zs.toFixed(1) + ' kΩ';
+  $('f_zl_v').textContent = zl + ' kΩ';
+
+  const fc = 1 / (2 * Math.PI * (rK * 1e3) * (cNf * 1e-9));
+  const respDb = f => {
+    const ratio = f / fc;
+    const mag = type === 'hp' ? ratio / Math.hypot(1, ratio) : 1 / Math.hypot(1, ratio);
+    return 20 * Math.log10(Math.max(1e-6, mag));
+  };
+  const d50 = respDb(50), d10k = respDb(10000);
+
+  const effTransfer = buf
+    ? (1000 / (zs + 1000)) * (zl / (0.05 + zl))
+    : zl / (zs + zl);
+  const ratioZ = buf ? 1000 / Math.max(0.1, zs) : zl / Math.max(0.1, zs);
+
+  $('f_fc').textContent = fc >= 1000 ? (fc / 1000).toFixed(2) + ' kHz' : fc.toFixed(1) + ' Hz';
+  $('f_50').textContent = d50.toFixed(1) + ' dB';
+  $('f_10k').textContent = d10k.toFixed(1) + ' dB';
+  $('f_z').textContent = (effTransfer * 100).toFixed(1) + '%';
+  $('f_z_kpi').className = 'kpi ' + (effTransfer < 0.85 ? 'warn' : '');
+
+  if (effTransfer < 0.85) {
+    $('f_note').className = 'note warn';
+    $('f_note').innerHTML = `<strong>Impedance Loading Warning!</strong> Z_in/Z_out = ${ratioZ.toFixed(1)}× (< 10× rule), throwing away <strong>${(100 - effTransfer * 100).toFixed(1)}%</strong> of your signal (${(20 * Math.log10(effTransfer)).toFixed(1)} dB). Toggle the <strong>Unity Buffer</strong> to rescue it!`;
+  } else {
+    $('f_note').className = 'note';
+    $('f_note').innerHTML = `<strong>Healthy 10× Bridging!</strong> ${(effTransfer * 100).toFixed(1)}% of voltage transfers cleanly. Filter cutoff sits at <strong>${$('f_fc').textContent}</strong> (${type === 'hp' ? 'blocks bass below f_c' : 'rolls off treble above f_c'}).`;
+  }
+
+  const c = $('c_t2'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 24, b: 36 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = f => pad.l + (W - pad.l - pad.r) * ((Math.log10(f) - Math.log10(10)) / 3.5);
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((3 - db) / 43);
+
+  [0, -3, -10, -20, -30, -40].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = db === -3 ? '#b65324' : '#e4ebf2'; ctx.lineWidth = db === -3 ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = db === -3 ? '#b65324' : '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(db + ' dB', 8, y + 4);
+  });
+  [20, 50, 100, 500, 1000, 5000, 10000, 20000].forEach(f => {
+    const x = toX(f);
+    ctx.strokeStyle = '#e4ebf2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), x - 10, H - 12);
+  });
+
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 10 * Math.pow(10, 3.5 * i / 240);
+    const y = toY(Math.max(-40, respDb(f)));
+    i === 0 ? ctx.moveTo(toX(f), y) : ctx.lineTo(toX(f), y);
+  }
+  ctx.stroke();
+
+  if (fc >= 10 && fc <= 31000) {
+    ctx.fillStyle = '#b65324'; ctx.beginPath(); ctx.arc(toX(fc), toY(-3.01), 5.5, 0, 7); ctx.fill();
+    ctx.font = 'bold 11px system-ui';
+    ctx.fillText(`f_c = ${$('f_fc').textContent} (−3 dB)`, Math.min(W - 155, toX(fc) + 10), toY(-3.01) - 8);
+  }
+}
+
+function setChain(inMv, buf, gDb, od, pwr) {
+  $('a_in').value = inMv; $('a_buf').checked = buf; $('a_g').value = gDb * 2; $('a_od').checked = od; $('a_pwr').checked = pwr;
+  drawT3();
+}
+
+function drawT3() {
+  const inMv = +$('a_in').value, buf = $('a_buf').checked, gDb = +$('a_g').value, od = $('a_od').checked, pwr = $('a_pwr').checked;
+  const gLin = Math.pow(10, gDb / 20);
+  $('a_in_v').textContent = inMv + ' mVpk';
+  $('a_g_v').textContent = `+${gDb} dB (${gLin >= 100 ? Math.round(gLin) : gLin.toFixed(1)}×)`;
+
+  const vIn = inMv / 1000;
+  // Without buffer, 10k source feeds 10k stage2 input -> 0.5x loss; with buffer -> 0.99x!
+  const vS1 = buf ? vIn * 0.99 : vIn * 0.50;
+  const rail = 13.5;
+
+  const N = 256;
+  const wave = [];
+  let maxDrv = 0, maxSpk = 0, railClipped = false;
+  for (let i = 0; i < N; i++) {
+    const ph = 2 * Math.PI * i / N;
+    let v = vS1 * Math.sin(ph);
+    // Stage 2+3 gain
+    if (od) {
+      // Soft silicon diode overdrive on first half of gain, then makeup to speaker
+      const pre = v * Math.sqrt(gLin) * 1.4;
+      const clipped = 0.70 * Math.tanh(pre / 0.75) + v;
+      v = clipped * (Math.sqrt(gLin) * 0.65);
+    } else {
+      v = v * gLin;
+    }
+    if (Math.abs(v) > rail) { railClipped = true; v = Math.max(-rail, Math.min(rail, v)); }
+    if (Math.abs(v) > maxDrv) maxDrv = Math.abs(v);
+    // Stage 4: Class-AB drives 8 Ohm cleanly (0.95x), without Class-AB 1k Zout collapses into 8 Ohm (8/1008)!
+    const vSpk = pwr ? v * 0.95 : v * (8 / 1008);
+    if (Math.abs(vSpk) > maxSpk) maxSpk = Math.abs(vSpk);
+    wave.push(vSpk);
+  }
+
+  // Exact DFT for H1..H7
+  const harms = [];
+  for (let h = 1; h <= 7; h++) {
+    let re = 0, im = 0;
+    for (let i = 0; i < N; i++) {
+      const a = 2 * Math.PI * h * i / N;
+      re += wave[i] * Math.cos(a); im -= wave[i] * Math.sin(a);
+    }
+    harms.push((2 / N) * Math.hypot(re, im));
+  }
+  const h1 = Math.max(1e-6, harms[0]);
+  const pct = harms.map(x => (x / h1) * 100);
+  const thd = Math.hypot(...pct.slice(1));
+  const vRms = Math.sqrt(wave.reduce((s, x) => s + x * x, 0) / N);
+  const pwrW = (vRms * vRms) / 8.0;
+
+  $('st1_v').textContent = (vS1 * 1000).toFixed(0) + ' mV';
+  $('st2_v').textContent = maxDrv.toFixed(2) + ' V';
+  $('st3_v').textContent = maxSpk < 0.2 ? (maxSpk * 1000).toFixed(0) + ' mV' : maxSpk.toFixed(2) + ' V';
+  $('st4_v').textContent = pwrW < 0.01 ? (pwrW * 1000).toFixed(2) + ' mW' : pwrW.toFixed(2) + ' W';
+  $('st2').className = 'stage-pill' + (railClipped ? ' clipped' : '');
+  $('st3').className = 'stage-pill' + (!pwr ? ' clipped' : '');
+
+  if (!pwr) {
+    $('a_note').className = 'note warn';
+    $('a_note').innerHTML = `<strong>Speaker Collapse!</strong> Without the Class-AB power stage, the preamp's 1 kΩ Z_out into an 8 Ω speaker drops your signal to <strong>${(maxSpk * 1000).toFixed(0)} mV (${(pwrW * 1000).toFixed(2)} mW)</strong>!`;
+  } else if (railClipped) {
+    $('a_note').className = 'note warn';
+    $('a_note').innerHTML = `<strong>Rail Clipping (±13.5 V)!</strong> Too much total gain slammed the driver into the ±15 V power supply (THD = ${thd.toFixed(1)}%). Lower input or gain for clean hi-fi!`;
+  } else if (od) {
+    $('a_note').className = 'note';
+    $('a_note').innerHTML = `<strong>Musical Diode Overdrive Active:</strong> Soft silicon clipping shapes warm crunch (THD = ${thd.toFixed(1)}%) while the Class-AB stage delivers <strong>${pwrW.toFixed(2)} W</strong> cleanly to the 8 Ω speaker!`;
+  } else {
+    $('a_note').className = 'note';
+    $('a_note').innerHTML = `<strong>Clean End-to-End Hi-Fi Chain!</strong> ${buf ? 'Buffer preserves 99% of source.' : 'No buffer lost 50% (-6 dB) at input!'} Speaker receives <strong>${pwrW.toFixed(2)} W RMS</strong> with THD = ${thd.toFixed(2)}%.`;
+  }
+
+  // Draw waveform
+  const cw = $('c_t3_wave'), ctx = cw.getContext('2d');
+  const W = cw.width, H = cw.height, pad = { l: 50, r: 18, t: 22, b: 22 };
+  ctx.clearRect(0, 0, W, H);
+  const yScale = Math.max(1.0, maxSpk * 1.25);
+  const toY = v => pad.t + (H - pad.t - pad.b) * (0.5 - v / (2 * yScale));
+  const toX = t => pad.l + (W - pad.l - pad.r) * t;
+  ctx.strokeStyle = '#dce4ec'; ctx.beginPath(); ctx.moveTo(pad.l, toY(0)); ctx.lineTo(W - pad.r, toY(0)); ctx.stroke();
+  ctx.strokeStyle = railClipped || !pwr ? '#b42318' : od ? '#b65324' : '#087e83';
+  ctx.lineWidth = 2.8; ctx.beginPath();
+  for (let i = 0; i <= 256; i++) {
+    const t = i / 256, idx = Math.floor((t * 2 % 1) * N);
+    i === 0 ? ctx.moveTo(toX(t), toY(wave[idx])) : ctx.lineTo(toX(t), toY(wave[idx]));
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText(`Speaker Voltage Waveform (8 Ω Load) — Peak: ${maxSpk.toFixed(2)} V · THD: ${thd.toFixed(1)}%`, pad.l + 4, 15);
+
+  // Draw harmonics H2..H7
+  const cf = $('c_t3_fft'), fctx = cf.getContext('2d');
+  const FW = cf.width, FH = cf.height, fp = { l: 50, r: 18, t: 22, b: 24 };
+  fctx.clearRect(0, 0, FW, FH);
+  fctx.fillStyle = '#17324d'; fctx.font = 'bold 11.5px system-ui';
+  fctx.fillText('Harmonic Distortion Spectrum (% of 1 kHz Fundamental)', fp.l, 15);
+  const bars = pct.slice(1);
+  const maxB = Math.max(30, ...bars);
+  const bw = (FW - fp.l - fp.r) / bars.length;
+  bars.forEach((val, idx) => {
+    const hNum = idx + 2, bh = (FH - fp.t - fp.b) * (val / maxB);
+    const bx = fp.l + idx * bw + bw * 0.2, by = FH - fp.b - bh;
+    fctx.fillStyle = hNum % 2 === 0 ? '#4d5e91' : '#b65324';
+    fctx.fillRect(bx, by, bw * 0.6, bh);
+    fctx.fillStyle = '#17324d'; fctx.font = 'bold 11px system-ui'; fctx.textAlign = 'center';
+    fctx.fillText('H' + hNum, bx + bw * 0.3, FH - 8);
+    fctx.fillStyle = '#526a82'; fctx.font = '10px system-ui';
+    fctx.fillText(val.toFixed(1) + '%', bx + bw * 0.3, Math.max(fp.t + 8, by - 4));
+  });
+  fctx.textAlign = 'left';
+}
+
+function dec(s) { $('d_in').value = s; drawT4(); }
+function drawT4() {
+  const raw = ($('d_in').value || '').trim();
+  const m = raw.match(/^([+-]?\d*\.?\d+)\s*([a-zA-Z]*)$/);
+  if (!m) {
+    $('d_out').className = 'note warn';
+    $('d_out').innerHTML = 'Enter a number plus optional SPICE suffix (e.g., <code>10k</code>, <code>47n</code>, <code>1MEG</code>, <code>1M</code>).';
+    return;
+  }
+  const num = parseFloat(m[1]), suf = m[2].toUpperCase();
+  let mult = 1, name = 'unit (×1)', warn = '';
+  if (suf.startsWith('MEG')) { mult = 1e6; name = 'Mega (×1,000,000)'; }
+  else if (suf.startsWith('G')) { mult = 1e9; name = 'Giga (×10⁹)'; }
+  else if (suf.startsWith('K')) { mult = 1e3; name = 'Kilo (×1,000)'; }
+  else if (suf.startsWith('M')) { mult = 1e-3; name = 'Milli (×0.001)'; warn = '<br><strong>WATCH OUT!</strong> SPICE is case-insensitive — <code>M</code> means <strong>milli (0.001)</strong>, NOT Mega! Write <code>MEG</code> for 1,000,000!'; }
+  else if (suf.startsWith('U')) { mult = 1e-6; name = 'Micro (×10⁻⁶)'; }
+  else if (suf.startsWith('N')) { mult = 1e-9; name = 'Nano (×10⁻⁹)'; }
+  else if (suf.startsWith('P')) { mult = 1e-12; name = 'Pico (×10⁻¹²)'; }
+  else if (suf.startsWith('F')) { mult = 1e-15; name = 'Femto (×10⁻¹⁵)'; }
+  const val = num * mult;
+  $('d_out').className = 'note' + (warn ? ' warn' : '');
+  $('d_out').innerHTML = `SPICE reads <code>${raw}</code> as <strong>${val.toExponential(3)}</strong> (${val >= 0.001 && val <= 1e7 ? val.toLocaleString() : val}) — Suffix: <strong>${name}</strong>.${warn}`;
+}
+
+function renderAll() { drawT1(); drawT2(); drawT3(); drawT4(); }
+['w_amp', 'w_pot', 'w_taper', 'w_elev'].forEach(id => $(id).addEventListener('input', drawT1));
+['f_type', 'f_r', 'f_c', 'f_zs', 'f_zl', 'f_buf'].forEach(id => $(id).addEventListener('input', drawT2));
+['a_in', 'a_buf', 'a_g', 'a_od', 'a_pwr'].forEach(id => $(id).addEventListener('input', drawT3));
+$('d_in').addEventListener('input', drawT4);
+renderAll();
+</script>
+</body>
+</html>

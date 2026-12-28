@@ -1,6 +1,6 @@
 # Lab 6 Guide: Global Negative Feedback (NFB), Damping Factor & Guitar "Presence"
 
-[Open Interactive Lab 6](../interactive/tube-nfb-damping-lab.html) · [All 18 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 5 Guide](tube-coupling-bandwidth-junior-guide.md) · [Lab 7 Guide →](tube-phase-splitter-junior-guide.md)
+[Open Interactive Lab 6](../interactive/tube-nfb-damping-lab.html) · [All 19 Junior Labs](tube-circuits-junior-labs.md) · [← Lab 5 Guide](tube-coupling-bandwidth-junior-guide.md) · [Lab 7 Guide →](tube-phase-splitter-junior-guide.md)
 
 **A raw pentode output stage (like an `EL34` or `KT88`) has two awkward quirks:
 it produces around `6%` distortion AND its output impedance is weirdly high
@@ -17,6 +17,53 @@ Negative Feedback (NFB)**.
 > dial `R_nfb`, turn up the guitar **Presence** capacitor, watch the bass
 > speaker cone stop ringing, and see what happens if you wire the transformer
 > backward!
+
+---
+
+## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+
+Imagine trying to steer a heavy shopping cart with **two wobbly front wheels** straight down a grocery aisle while blindfolded (**Zero Negative Feedback**):
+* You push the cart forward (`your music`) and hope for the best.
+* If the floor slopes slightly right, or the cart's wheels wobble (`6% pentode distortion`!), nobody corrects it — you crash straight into the cereal boxes!
+* Worse, when you stop pushing at the end of a bass drum hit, the heavy cart keeps coasting and bouncing backward on its own (**low Damping Factor = boomy, loose bass!**).
+
+Now take off the blindfold (**Global Negative Feedback — NFB!**):
+* You look straight at the **actual cart position** (`the real speaker output wire!`), compare it to where you *wanted* to go (`your input music`), and immediately push in the **opposite (negative) direction** to erase any wobble!
+* Notice the trade-off: instead of pushing wildly at full sprint (`100×` raw open-loop gain), you deliberately calm down to a crisp, controlled stride (`25×` closed-loop gain) — trading away `4×` of spare gain so you can keep tight eyes on the road!
+* In return for spending that `4×` of spare gain, **EVERY flaw shrinks `4×` at the exact same instant:**
+  * Cart wobble (distortion) drops **`4×`** (`6.0% → 1.5%`)!
+  * Loose coasting (output impedance `Rout`) drops **`4×`** (`10.0 Ω → 2.5 Ω`) — locking the speaker cone down like an electric brake!
+  * Frequency walls stretch **`~4×` wider** in both bass and treble!
+
+Now here is the coolest guitar-amp trick of all — **how the "Presence" knob works!**
+Suppose you're steering that cart cleanly, and you want **extra sizzle and sparkle ONLY on high-pitched treble** (`3–10 kHz`) while keeping bass super tight. You slip a tiny **capacitor (`C_pres`)** across the feedback return wire:
+* For deep bass and mids, the capacitor ignores the signal — so your eyes stay wide open and bass stays rock-tight!
+* For crisp high treble (`> 3 kHz`), the capacitor gently **slips sunglasses over your eyes ONLY for high frequencies** — quietly turning OFF negative feedback in the highs so the amp's raw sparkle jumps right back up!
+
+And what happens if you accidentally swap the two wires coming off the output transformer? Instead of steering *opposite* to a wobble (**Negative** Feedback), you accidentally steer *deeper INTO* the wobble (**Positive** Feedback!) — and within one millisecond your amp screams like a fire-truck siren!
+
+---
+
+## Plain-English Symbol & Word Decoder
+
+Every symbol, letter, and feedback term in Lab 6 decoded in plain human words:
+
+| Symbol or Term | Plain-English Translation | Everyday Analogy |
+| --- | --- | --- |
+| **Global NFB** | Negative Feedback wrapping all the way from the final speaker jack back to an earlier preamp tube's cathode! | Steering by watching the actual wheels at the front of the car. |
+| **Open-Loop Gain (`A`)** | The amp's wild, untamed raw amplification BEFORE connecting the feedback wire (`100×` = `40 dB` here). | Engine speed with no cruise control or speedometer. |
+| **Closed-Loop Gain** | The calm, accurate final gain AFTER connecting NFB (`25×` = `28 dB` here). | Steady cruise-control speed set on the highway. |
+| **`β` (Beta — Feedback Factor)** | The tiny fraction of speaker voltage sent back through the feedback divider (`RTAIL ÷ (RNFB + RTAIL)` ≈ `0.03` = `3%`). | How closely the cruise-control sensor watches your speedometer. |
+| **`(1 + A·β)` (Feedback Factor)** | The magic improvement multiplier (`4×` = `12 dB` here). Gain, THD, and `Rout` ALL divide by this exact same number! | The "strength dial" of your cruise control (`4×` stronger correction!). |
+| **`R_nfb` (`RNFB`)** | The single feedback resistor (`10 kΩ` here) carrying a tiny sample of speaker voltage backward to the driver cathode. | The messenger wire reporting actual speaker motion back to the driver. |
+| **`R_tail` (`RTAIL`)** | The small ground resistor (`330 Ω` here) at the driver cathode forming a voltage divider with `RNFB`. | The bottom half of the measuring ruler setting `β = 3%`. |
+| **`C_pres` (`CPRES`)** | Guitar **Presence** capacitor (`100–220 nF`) wired across `RTAIL` to short away high-frequency feedback so treble rises! | Selective sunglasses that turn off cruise control ONLY on high treble notes. |
+| **Output Impedance (`Rout`)** | How much internal resistance the amp shows to the speaker (`10 Ω` raw pentode → `2.5 Ω` with `12 dB` NFB!). | How spongy or rigid the brake pedal gripping the speaker cone feels. |
+| **Damping Factor (`DF`)** | Speaker load divided by amp output impedance (`8 Ω ÷ Rout`). Bigger `DF` = tighter, punchier bass stops! | How fast shock absorbers stop a car from bouncing after a pothole. |
+| **Back-EMF** | Unwanted reverse voltage generated by a heavy moving speaker cone acting like a mini electric generator after a beat stops. | A bicycle wheel still spinning after you stop pedaling. |
+| **Polarity (`180°` vs. `0°`)** | **Negative** (`180°` opposite) = subtracts error (stable!); **Positive** (`0°` same direction) = adds error (loud howling siren!). | Pushing a swing backward to stop it vs. pushing it forward into orbit! |
+| **Phase Margin** | Safety cushion before ultrasonic phase shifts inside a transformer accidentally turn Negative feedback into Positive feedback at `50–150 kHz`! | How much extra shoulder room exists before your car drifts off the highway. |
+| **Resonance / Depth** | The bass-end cousin of Presence: a small cap in *series* with `RNFB` that turns off NFB ONLY below `100 Hz` for huge sub-bass! | Turning off the bass brakes below `100 Hz` for massive stadium thump. |
 
 ---
 
@@ -66,6 +113,91 @@ dynamo!
 
 ---
 
+## Slow-Motion Freeze-Frame: Follow ONE Musical Note Around the NFB Loop!
+
+Most beginners think feedback sounds like a time-travel paradox (*"Wait — how can the output talk back to the input before the sound comes out?!"*). Electricity travels near the speed of light — millions of times faster than a `1 kHz` sound wave — so the loop settles instantaneously!
+
+Let's freeze time inside our **`12 dB` (`4×`) NFB amp** (`Raw open-loop gain A = 100×`, feedback fraction **`β = 0.03` = `3%`**, so `1 + A·β = 1 + (100 × 0.03) = 4`, final closed-loop gain = `100 ÷ 4 = 25×`) as ONE clean musical note (`Vin = ±0.40 V` peak) plays:
+
+### Frame 1: Total Silence (Idle / Resting State)
+No music is entering (`Vin = 0.00 V`):
+
+```text
+  Input Grid (in):       No signal yet                     -->  Vin    =   0.00 V
+  Speaker Output (spk):  Sitting dead still                -->  Vspk   =   0.00 V
+  Feedback at Cathode:   3% of 0.00 V                      -->  Vfb    =   0.00 V
+  Net Tube Error:        Vin − Vfb = 0.00 − 0.00           -->  Verror =   0.00 V  (quiet!)
+```
+
+### Frame 2: Positive Wave Peak (`Vin = +0.40 V` — Watch Self-Correction in Baby Steps!)
+Your musical note pushes Input Grid UP to **`+0.40 V`**:
+
+```text
+  Input Grid (in):       Music pushes UP                   -->  Vin    =  +0.40 V
+  Speaker Output (spk):  Settles smoothly at 25× (+0.40 V) -->  Vspk   = +10.00 V
+  Feedback at Cathode:   RNFB & RTAIL send 3% (0.03) back:
+                         0.03 × 10.00 V  =  +0.30 V        -->  Vfb    =  +0.30 V
+  Net Tube Error:        Grid MINUS Cathode:
+                         +0.40 V − 0.30 V  =  +0.10 V!     -->  Verror =  +0.10 V
+  Double-Check Amp:      Raw 100× amp amplifies Verror:
+                         100 × (+0.10 V)  =  +10.00 V!     EXACT CLOSED-LOOP MATCH!!
+```
+
+**NOW FREEZE AND WATCH THE `4×` DISTORTION MIRACLE!**
+Pretend the sloppy raw pentode suddenly adds an ugly **`+1.00 V` distortion lump** at the speaker! Watch what the `4×` loop does in a nanosecond:
+```text
+  Without NFB:  Full +1.00 V lump blasts straight out to your ears!
+  With 4× NFB:  Suppose Vspk only manages to creep UP by +0.25 V (to +10.25 V).
+                RNFB immediately reports 3% of +0.25 V (+0.0075 V) back to Cathode!
+                Net Verror shrinks by −0.0075 V!
+                The 100× amp pulls DOWN by:  100 × (−0.0075 V) = −0.75 V!
+                Final error left on speaker: +1.00 V − 0.75 V = ONLY +0.25 V!!  (4× CLEANER!!)
+```
+
+### Frame 3: Negative Wave Valley (`Vin = −0.40 V`) — PLUS Bass Drum Stops Dead!
+Half a cycle later, Input Grid swings DOWN to **`−0.40 V`**:
+
+```text
+  Input Grid (in):       Music pulls DOWN                  -->  Vin    =  −0.40 V
+  Speaker Output (spk):  Swings smoothly to                -->  Vspk   = −10.00 V
+  Feedback at Cathode:   0.03 × (−10.00 V) = −0.30 V       -->  Vfb    =  −0.30 V
+  Net Tube Error:        −0.40 V − (−0.30 V) = −0.10 V     -->  Verror =  −0.10 V
+  Double-Check Amp:      100 × (−0.10 V) = −10.00 V!       PERFECT MIRROR!
+```
+
+**Now the bass drum stops (`Vin = 0.00 V`), yet the loose paper speaker cone tries to bounce outward, generating `+1.00 V` of unwanted Back-EMF:**
+
+```text
+  Input Grid (in):       Song went silent!                 -->  Vin    =   0.00 V
+  Speaker Recoil:        Bouncing cone pushes +1.00 V back into speaker wire!
+  Feedback at Cathode:   RNFB immediately sends 3% (+0.03 V) to Cathode!
+  Net Tube Error:        0.00 V − (+0.03 V) = −0.03 V!     (OPPOSITE sign!)
+  Electric Brake:        100× amp fires −3.00 V straight back against the cone!
+  Result:                Effective Rout shrinks 4× (10.0 Ω -> 2.5 Ω) and Damping Factor
+                         jumps 4× (0.8 -> 3.2) — braking the cone DEAD STILL!!
+```
+
+---
+
+## What If I Change a Part? (4 Concrete Everyday Scenarios & What You Actually Hear)
+
+1. **Scenario 1 — The Balanced HiFi Sweet Spot (`RNFB = 10 kΩ`, `RTAIL = 330 Ω`, `CPRES = 0`):**
+   * **What happens:** Clean flat negative feedback across the whole `20 Hz – 20 kHz` band — slashes distortion `4×`, widens bandwidth, and raises Damping Factor from `0.8` to `3.2`.
+   * **What you actually hear:** Tight, crisp bass guitar notes where you can hear every single pluck, silky clear vocals, and zero bloated mud!
+2. **Scenario 2 — Guitar Rock Mod: Adding `CPRES = 150 nF` Across `RTAIL` (Turning Up "Presence"):**
+   * **What happens:** Above **`3.2 kHz`** (`1 ÷ (2π × 330 Ω × 150 nF)`), `CPRES` shorts the feedback wire toward ground — turning NFB OFF ONLY in the upper treble while keeping `100 Hz` bass tightly damped!
+   * **What you actually hear:** Palm-muted low strings stay heavy and punchy like a sledgehammer, while high strings and pick attack suddenly jump forward with shimmering, glassy Marshall crunch!
+3. **Scenario 3 — Beginner Mistake: Decreasing `RNFB` Way Too Low (`RNFB = 1 kΩ` → Over `25 dB` of Heavy NFB!):**
+   * **What goes wrong:** Pumping excessive NFB around a real iron output transformer eats up all your **Phase Margin** at `50–150 kHz`!
+   * **What you actually hear:** Even before full audible howling starts, the amp sounds strangely **sterile, brittle, and harsh** when it clips — or bursts into an invisible `80 kHz` ultrasonic oscillation that makes power tubes run scorching hot for "no reason"!
+   * **1-Step Fix:** Keep tube-amp global NFB in the sweet spot (**`6–12 dB`** for guitar amps; **`10–16 dB`** for HiFi), and verify wide `.AC` sweeps out to `200–500 kHz`!
+4. **Scenario 4 — The Classic First-Build Horror: Swapping the Two Output Transformer Secondary Wires!**
+   * **What goes wrong:** Flipping the transformer leads flips the feedback phase from `180°` (**Negative**) to `0°` (**Positive**)!
+   * **What you actually hear:** The nanosecond the tubes warm up, a **deafening ear-splitting motorcycle/boat-horn scream** erupts out of your speaker even with Volume at ZERO!
+   * **1-Step Fix:** Power off immediately! Do NOT panic — nothing is ruined! Simply **unsolder and swap the two secondary wires** (or the two primary plate wires on a push-pull transformer) to flip phase by `180°`, and the scream instantly turns into pure silent bliss!
+
+---
+
 ## 3. Secret Behind the Guitar "Presence" Knob!
 
 Every classic Marshall and Fender guitar amp has a **Presence** knob — and
@@ -79,6 +211,12 @@ beginners are always surprised to learn it is NOT a regular treble filter!
 - At **upper treble (`3 – 10 kHz`)**, `C_pres` shorts the feedback signal to
   ground → NFB disappears ONLY in the highs → the power stage jumps back up
   toward its raw open-loop gain, adding crisp, biting "presence" sparkle!
+
+> **Worked Real-World Example — Vox AC30 (`0 dB` NFB) vs. Marshall JCM800 (`~10 dB` NFB) vs. HiFi (`15–20 dB` NFB):**
+> * **Vox AC30 (Zero NFB!):** Raw, wild, chimey, loose interactive feel — the amp breathes with your speaker's resonance!
+> * **Marshall / Fender (`6–12 dB` NFB + Presence knob):** Tight, authoritative low-end chunk when palm-muting, plus adjustable upper-mid cut via the Presence knob!
+> * **Studio HiFi (`15–20 dB` NFB):** Slashes distortion below `0.2%` and raises Damping Factor high enough to grip modern bookshelf speakers cleanly!
+> * *Bonus trick:* Put a **"Resonance / Depth"** cap in *series* with `R_nfb` (blocking NFB ONLY below `100 Hz`), and you get the exact bass-end cousin of the Presence knob — instant massive stadium sub-bass punch!
 
 ---
 
@@ -148,6 +286,64 @@ CPRES k_drv  0      150n    ; Guitar Presence cap: lifts treble above ~3.2 kHz!
 .END
 ```
 
+### Line-by-Line Plain-English SPICE Decoder
+
+Every single line of the runnable NFB + Presence netlist above explained in plain kitchen-table English:
+
+```text
+Line 1:  Global Negative Feedback + Guitar Presence loop (runnable .AC check!)
+         -> Title line naming our simulation.
+
+Line 2:  * Open-loop amp model: ...
+         -> Any line starting with "*" is a friendly human comment — SPICE ignores it!
+
+Line 3:  VIN in 0 AC 1
+         -> Our 1 V AC test signal feeding the amp's input wire "in" relative to Ground "0".
+
+Line 4:  EAMP raw 0 in k_drv 100
+         -> A Voltage-Controlled Voltage Source ("E") modeling the entire tube amp cleanly!
+            Look at its 4 wires: it measures the DIFFERENCE between Input Grid ("in") and
+            Driver Cathode ("k_drv"), multiplies (V(in) − V(k_drv)) by 100×, and puts that
+            boosted signal on node "raw"! Notice how feeding voltage to "k_drv" AUTOMATICALLY
+            subtracts from "in" — that's Negative Feedback in 1 single line!
+
+Line 5:  ROUT raw spk 10
+         -> Models a raw pentode's loose 10 Ω output impedance sitting between "raw" and speaker "spk".
+
+Line 6:  RLOAD spk 0 8
+         -> Our 8 Ω loudspeaker load connected from "spk" down to Ground "0".
+
+Line 7:  RNFB spk k_drv 10k
+         -> THE global feedback wire! A 10 kΩ resistor carrying a tiny taste of real speaker voltage
+            ("spk") backward all the way to the driver cathode ("k_drv").
+
+Line 8:  RTAIL k_drv 0 330
+         -> 330 Ω cathode ground resistor forming a voltage divider with RNFB:
+            beta = 330 ÷ (10,000 + 330) = 0.03195 (~3.2% of speaker voltage reaches k_drv!).
+
+Line 9:  CPRES k_drv 0 150n
+         -> Our 150 nF Guitar Presence capacitor wired in parallel with RTAIL!
+            At 100 Hz bass, its reactance is giant (10.6 kΩ — invisible next to 330 Ω -> full NFB!).
+            At 8,000 Hz treble, its reactance shrinks to just 133 Ω — shorting away NFB so treble rises!
+            Its corner frequency: 1 ÷ (2π × 330 × 150n) = 3,215 Hz (~3.2 kHz)!
+
+Line 10: .AC DEC 30 10 200k
+         -> Sweeps frequency from 10 Hz all the way up to 200,000 Hz (ultrasonic safety check!),
+            testing 30 points per decade so any dangerous high-frequency peak shows up immediately!
+
+Line 11: .MEAS AC gain_100hz FIND VDB(spk) AT=100
+         -> Automatically measures speaker gain in decibels (VDB) at deep 100 Hz bass (full NFB!).
+
+Line 12: .MEAS AC gain_8khz FIND VDB(spk) AT=8k
+         -> Automatically measures speaker gain in dB at crisp 8 kHz treble — proving Presence boosts highs!
+
+Line 13: .PRINT AC VDB(spk) VP(spk)
+         -> Prints both Gain in dB ("VDB") AND Phase angle in degrees ("VP") across the sweep.
+
+Line 14: .END
+         -> End of netlist — run the sweep!
+```
+
 ---
 
 ## 7. Quick Junior FAQ
@@ -168,3 +364,37 @@ CPRES k_drv  0      150n    ; Guitar Presence cap: lifts treble above ~3.2 kHz!
   If you see a tall sharp spike (`+4 dB` or more) around `50 – 150 kHz`, reduce
   NFB slightly or add a small `47 – 100 pF` phase-lead capacitor in parallel
   with `R_nfb`!
+
+---
+
+## Wait, I'm Still Confused! (6 Honest Beginner Questions)
+
+1. **"Wait — if NFB makes the amp `4×` QUIETER (`100× → 25×` gain), does it make my `50 W` amp only put out `12.5 W`?!"**
+   **NO! Awesome question!** Maximum wattage stays **100% the full `50 W`!** All NFB changes is *how far you turn the Volume knob* to reach `50 W` (for example, turning Volume to `6` instead of `3`)! You didn't lose a single watt of muscle — you just traded extra sensitivity for `4×` cleaner, tighter sound!
+2. **"Why does putting feedback onto an earlier tube's CATHODE subtract it instead of adding it?"**
+   Remember **Lab 1**! A tube only cares about `Vgk = V(Grid) − V(Cathode)`! When a positive speaker wave returns through `RNFB` and pushes the driver's **Cathode UP** in the exact same direction as the input Grid, the difference `Grid − Cathode` **shrinks**! Pushing the Cathode up is built-in subtraction!
+3. **"Wait — why does a raw pentode (`EL34` / `EL84`) have such a weird, high `10 Ω` output impedance while a triode (`300B`) doesn't?"**
+   Because a pentode's screen grid shields the plate so strongly that plate current barely cares about plate voltage (giving pentodes huge internal plate resistance `rp` — `15 kΩ–40 kΩ` — which reflects through the transformer as `~10 Ω–25 Ω` at the speaker!). A triode like a `300B` has tiny `rp` (`~700 Ω`), giving natural damping even with `0 dB` NFB!
+4. **"How does adding a tiny `47–100 pF` capacitor across `RNFB` stop high-frequency howling?"**
+   That tiny capacitor is invisible to `20 Hz – 20 kHz` audio — **but** at dangerous `100 kHz` ultrasonic frequencies, it bypasses `RNFB` slightly and advances the phase angle (**phase lead!**), restoring healthy Phase Margin so the loop stays rock-solid instead of ringing!
+5. **"Wait — what if I turn a guitar amp's Presence knob to `10` AND turn its Treble knob to `10`? Aren't they doing the same thing?"**
+   Not quite! Your **Treble** knob sits in the *preamp* tone stack (Lab 4), shaping tone BEFORE overdrive/power tubes; your **Presence** knob sits inside the *power amp's* NFB loop, changing how the **power tubes and speaker interact** at `3–10 kHz` — giving an unmistakable open, 3D "air and bite" you can't get from a preamp Treble knob alone!
+6. **"Can NFB fix an amp that is already clipping flat against its `250 V` power supply rail?"**
+   No! Once the power tubes are slammed `100%` wide open or `100%` shut off, the loop runs out of spare voltage to correct anything — which is why heavy-NFB amps stay razor-clean right up to `99%` of max volume and then suddenly snap into harsh clipping when pushed past `100%`!
+
+---
+
+## 30-Second Sanity Check (Predict Before Peeking!)
+
+Guess first before checking the answers!
+
+1. **Puzzle 1:** A raw tube amp has `THD = 8.0%`, `Rout = 12.0 Ω`, and open-loop gain `80×`. You wire a global NFB loop with feedback factor `(1 + A·β) = 4` (`12 dB` NFB). Predict the new Gain, new THD, new `Rout`, and new Damping Factor into an `8 Ω` speaker!
+   * **Answer:** Divide ALL THREE by `4`:
+     * Gain = `80 ÷ 4 = 20×`!
+     * THD = `8.0% ÷ 4 = 2.0%`!
+     * `Rout` = `12.0 Ω ÷ 4 = 3.0 Ω`!
+     * Damping Factor = `8 Ω ÷ 3.0 Ω = 2.67` (up `4×` from `0.67`!)
+2. **Puzzle 2:** You want **STRONGER** negative feedback (tighter bass, lower distortion). Should you make `RNFB` **LARGER** (`22 kΩ`) or **SMALLER** (`4.7 kΩ`)?
+   * **Answer:** **SMALLER (`4.7 kΩ`)!** A smaller `RNFB` lets a *bigger* fraction (`β`) of the speaker voltage flow back to the driver cathode — creating stronger correction! (Infinite `RNFB` = open wire = ZERO feedback!)
+3. **Puzzle 3:** You finish wiring your brand-new tube amp, flip the power switch, and it immediately blasts a terrifying, nonstop loud squeal even with nothing plugged in! Before tearing the whole amp apart, what is the #1 simplest 30-second test to prove whether your NFB polarity is backwards?
+   * **Answer:** **Temporarily disconnect one leg of `RNFB`!** If the howling vanishes into dead silence the instant `RNFB` is lifted, your NFB wiring was `100%` backwards (Positive Feedback!) — simply swap the two output transformer secondary (or push-pull primary) wires and reconnect `RNFB`!

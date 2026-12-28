@@ -1,6 +1,6 @@
 # How Triodes Work — A Beginner's Visual & Animated Guide
 
-[Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [18 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
+[Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
 
 **The triode is the simplest amplifying vacuum tube ever invented — just three
 electrodes inside a glass bulb (`P, G, K`).**
@@ -13,6 +13,71 @@ work in plain English, with diagrams, plots, and an offline electron animation.
 > in your browser to watch glowing electrons bounce off cutoff, pulse cleanly
 > in Class A, get captured by a positive grid, and flip any of the 7 built-in
 > triodes between **Gain Stage** and **Cathode Follower** modes.
+
+---
+
+## Start Here: The Kitchen-Table Story (Zero Math, Zero Jargon!)
+
+Forget complicated schematics for two minutes and picture a **three-floor
+elevator shaft inside a sealed glass jar** with all the air pumped out:
+
+- **Ground Floor — The Cathode (`K`):** Imagine a glowing orange campfire. Heat
+  makes millions of tiny negatively charged sparks (**electrons**) float upward
+  into the empty glass shaft.
+- **Penthouse Roof — The Plate (`P`):** We hook the top metal plate to a strong
+  positive battery (`+250 V`, called `B+`). Opposite charges attract, so the
+  plate acts like a giant overhead vacuum cleaner pulling those sparks straight
+  up to the roof.
+- **Second Floor — The Control Grid (`G`):** Right above the campfire sits an
+  open wire screen — like a window screen with wide gaps. Because it sits
+  **super close** to the campfire, even a tiny negative voltage on that wire
+  screen acts like a strict nightclub bouncer:
+  - Make the screen **strongly negative (`−4 V`)** → the bouncer slams the door.
+    Every spark bounces back down to the campfire (**Cutoff**).
+  - Make the screen **gently negative (`−2 V`)** → a smooth, steady crowd
+    streams straight through the gaps without touching the screen wires
+    (**Class A Clean Amplification**). Because nobody touches the wires, your
+    delicate guitar pickup doesn't have to work hard at all (`Ig = 0`)!
+  - Make the screen **positive (`+1 V`)** → the bouncer vanishes AND the wire
+    screen itself starts grabbing passing sparks (**Positive-Grid Overdrive**),
+    softly squashing loud rock guitar peaks!
+
+### Why can this one 3-part bulb do TWO totally opposite jobs?
+Imagine holding a **long lever** (that's the triode):
+1. **Job 1 — The Megaphone ("Common-Cathode Gain Stage"):** Bolt the bottom
+   (`K`) to the floor (`0 V`), wiggle the grid (`G`), and read your signal off
+   the top (`P`). Now a whisper-quiet **`1 V`** wiggle makes the top swing a
+   giant **`59 V`** (upside-down)! Great for boosting tiny microphones or
+   guitars — **but** it's delicate and gets tired easily if you ask it to drive
+   long cables or heavy loads.
+2. **Job 2 — The Heavy-Duty Helper ("Cathode Follower"):** Bolt the top (`P`)
+   solidly to `+250 V`, put a resistor under the bottom (`K`), and take your
+   signal from `K`! Now there is **no volume boost** (`+0.93×`, right-side-up),
+   **but** the output becomes **`125×` stronger and stiffer** — able to push
+   long cables and heavy circuits effortlessly without losing a speck of treble!
+
+---
+
+## Plain-English Symbol & Word Decoder (Every Letter Explained!)
+
+Keep this quick cheat sheet next to you — zero mystery symbols allowed:
+
+| Symbol | Spoken Name | Plain-English Meaning | Everyday Analogy |
+| --- | --- | --- | --- |
+| **`P`**, **`Va`**, **`Vp`** | **Plate (Anode)** | Top positive metal electrode that collects electrons (`a` = anode, `p` = plate). | The suction fan on the ceiling. |
+| **`G`**, **`Vg`** | **Control Grid** | Wire mesh sitting close to the cathode that controls current flow. | The bouncer / faucet handle right above the source. |
+| **`K`**, **`Vk`** | **Cathode** | Heated bottom metal electrode that boils off free electrons. | The glowing orange campfire / toaster strip. |
+| **`Vgk`**, **`Vpk`** | **Relative Voltages** | `Vgk = Vg − Vk` and `Vpk = Vp − Vk`. A tube *only* cares about voltage differences relative to its own cathode `K`! | Measuring your height from the floor you're standing on, not sea level. |
+| **`Ip`**, **`Ig`** | **Plate & Grid Current** | `Ip` = electron flow reaching the plate (`mA`); `Ig` = electrons caught by the grid (`0` during normal negative bias!). | People reaching the roof (`Ip`) vs. bumping into the door frame (`Ig`). |
+| **`B+`** | **High-Voltage Supply** | Steady positive DC power rail (e.g., `+250 V` or `+300 V`) powering the tube. | The water tower at the top of the hill. |
+| **`Rp`**, **`RK`** | **Plate / Cathode Resistor** | `Rp` sits above `P` to turn current into big output voltage; `RK` sits below `K` in a Cathode Follower. | Turning flow (`mA`) into pressure (`V`) using Ohm's law (`V = I × R`). |
+| **`μ`** | **Amplification Factor** | Maximum possible voltage leverage (`1 V` on `G` offsets `μ` volts on `P`). | A seesaw lever ratio (`100.5×` on `ECC83`, `3.9×` on `300B`). |
+| **`gm`** | **Transconductance** | How many milliamps (`mA`) plate current moves per `1 V` nudge on the grid (`mS` = milliSiemens = `mA/V`). | How sensitive a car's gas pedal is. |
+| **`rp`** | **Plate Resistance** | Tube's own internal resistance to plate-voltage changes (`kΩ` or `Ω`). | How narrow or wide the tube's internal pipe is. |
+| **`||`** | **In Parallel** | Two resistors side-by-side sharing current: `R1 || R2 = (R1 × R2) / (R1 + R2)` (always smaller than either one alone!). | Opening a second checkout lane at the grocery store lowers total waiting resistance! |
+| **`CGP`**, **Miller Effect** | **Grid-to-Plate Capacitance** | Tiny metal-to-metal capacitor inside the glass (`1.6 pF` on `ECC83`) that *appears* `60×` larger (`~100 pF`) in an inverting gain stage! | Trying to push a door open while somebody on the other side pulls it 59× harder the opposite way. |
+| **`mA`, `µA`, `pF`, `kΩ`** | **Units** | `mA` = thousandth of an amp (`0.001 A`), `µA` = millionth (`0.000001 A`), `pF` = trillionth of a farad (`10⁻¹² F`), `kΩ` = `1,000 Ω`. | Just everyday metric sizing, like millimeters and grams. |
+| **`H2`**, **`H3`** | **2nd & 3rd Harmonics** | Gentle octave overtone (`H2`, warm & musical) vs. harsher odd overtone (`H3`, crunchy clipping). | Warm acoustic shimmer (`H2`) vs. rock fuzz (`H3`). |
 
 ---
 
@@ -62,6 +127,10 @@ Check both examples:
 - `ECC83`: `1.64 mS × 61.3 kΩ = 100.5` (huge gain, high internal resistance!)
 - `300B`: `5.46 mS × 0.709 kΩ = 3.87` (modest gain, ultra-low internal resistance — can push big speaker currents!)
 
+> **Everyday Intuition & Worked Example 1 — Sports Car (`ECC83`) vs. Tow Truck (`300B`):**
+> * You **can't** use a tiny `ECC83` (`rp = 61 kΩ`, `1 mA`) to push a heavy `8 Ω` speaker — it's like towing a boat with a bicycle! Its job is amplifying a **`50 mV` guitar pickup** up to **`3.0 V`** (`60×` boost!).
+> * You **wouldn't** plug a quiet `2 mV` microphone straight into a `300B` (`μ = 3.9`) — it would barely lift it to `6 mV`! Instead, you put an `ECC83` *in front* of the `300B` so the sports car builds voltage and the tow truck drives the speaker!
+
 ---
 
 ## 3. One Triode, Two Classic Jobs: Gain Stage vs. Cathode Follower
@@ -90,6 +159,96 @@ In a **Cathode Follower**, `Vp` doesn't swing at all (it's tied straight to
 Stage with a `12BH7A` Cathode Follower (as in
 [`ecc83-12bh7a.cir`](../../../circuits/vacuum-tubes/ecc83-12bh7a.cir)) is a
 timeless HiFi recipe!
+
+> **Worked Example 2 — Feel the Miller Effect With Real Guitar-Amp Numbers:**
+> Look at the `68 kΩ` input "grid-stopper" resistor sitting right on the grid of almost every Fender or Marshall `ECC83` input stage. Paired with `ECC83`'s `~100 pF` Miller input capacitance, calculate the low-pass cutoff:
+> `f_c = 1 / (2π × 68 kΩ × 100 pF) ≈ 23.4 kHz`!
+> That tiny `1.6 pF` glass capacitance multiplied `61×` by the Miller effect automatically turns the `68 kΩ` resistor into an invisible **AM-radio blocker** — letting every crisp `20 kHz` guitar harmonic pass while stopping `1 MHz` local radio stations from playing through your guitar amp!
+
+### Slow-Motion Freeze-Frame: Follow ONE Musical Note Through BOTH Triode Circuits!
+
+Let's freeze time and trace real numbers through **both** classic triode
+wirings with zero skipped arithmetic!
+
+#### Circuit A — Common-Cathode `ECC83` Gain Stage (`B+ = 250 V`, `Rp = 100 kΩ`, `K = 0 V`)
+Handy Ohm's-law trick: with `Rp = 100 kΩ`, every **`1.00 mA`** flowing through
+`Rp` drops **`100.0 V`** (`0.001 A × 100,000 Ω = 100 V`), and `Vp = 250.0 V − drop`:
+
+```text
+Freeze-Frame 1 — SILENCE / IDLE (Vg = -1.5 V):
+  1. Grid sits at -1.5 V, Cathode sits at 0.0 V  -->  Vgk = -1.5 V (Ig = 0!)
+  2. ECC83 conducts Ip = 0.777 mA (0.78 mA).
+  3. Drop across Rp (100 kΩ) = 0.777 mA × 100 kΩ = 77.7 V.
+  4. Plate output Vp = 250.0 V - 77.7 V = 172.3 V.  (Our quiet resting Q-point!)
+
+Freeze-Frame 2 — POSITIVE NOTE PEAK (+0.5 V wave arrives -> Vg = -1.0 V):
+  1. Grid moves UP to -1.5 + 0.5 = -1.0 V (less negative -> faucet opens wider!).
+  2. ECC83 current rises to Ip = 1.085 mA (1.09 mA).
+  3. Drop across Rp (100 kΩ) = 1.085 mA × 100 kΩ = 108.5 V.
+  4. Plate output Vp = 250.0 V - 108.5 V = 141.5 V.
+  5. Change from idle: 141.5 - 172.3 = -30.8 V! (Input went UP, plate plunged DOWN!)
+
+Freeze-Frame 3 — NEGATIVE NOTE VALLEY (-0.5 V wave arrives -> Vg = -2.0 V):
+  1. Grid moves DOWN to -1.5 - 0.5 = -2.0 V (more negative -> faucet pinches tighter!).
+  2. ECC83 current drops to Ip = 0.497 mA (0.50 mA).
+  3. Drop across Rp (100 kΩ) = 0.497 mA × 100 kΩ = 49.7 V.
+  4. Plate output Vp = 250.0 V - 49.7 V = 200.3 V.
+  5. Change from idle: 200.3 - 172.3 = +28.0 V! (Input went DOWN, plate rose UP!)
+
+TOTAL SCORE:
+  Input swing  = (-1.0 V) - (-2.0 V) =  1.0 V peak-to-peak
+  Output swing =  200.3 V - 141.5 V  = 58.8 V peak-to-peak  -->  Gain = -58.8x!
+  Output impedance Z_out = rp || Rp = (61.3 × 100) / (61.3 + 100) = 38.0 kΩ (high!)
+```
+
+#### Circuit B — `12BH7A` Cathode Follower (`B+ = 250 V`, `P = B+`, `RK = 18 kΩ` under `K`)
+Wait — beginners always ask: *"In the C# output below, why is `Vout(cathode) = 106.4 V` HIGHER than `Vin(grid) = 100.0 V`?!"* Watch how automatic self-balancing works in slow motion:
+
+```text
+Freeze-Frame 1 — INPUT AT +100.0 V (Grid G = +100.0 V):
+  1. Plate is bolted solidly to +250.0 V (never swings -> ZERO Miller effect!).
+  2. Current flows through RK (18 kΩ) to ground, lifting Cathode K up to +106.4 V.
+  3. Check the tube's own grid-to-cathode voltage:
+     Vgk = Vg - Vk = 100.0 V - 106.4 V = -6.4 V!
+     Aha!! Even though both pins are over +100 V, G is STILL 6.4 V MORE NEGATIVE
+     than K, so the tube sits comfortably in clean Class A with Ig = 0!
+  4. Check current through RK: Ik = 106.4 V ÷ 18,000 Ω = 5.91 mA.
+  5. Plate-to-cathode voltage: Vpk = 250.0 V - 106.4 V = 143.6 V.
+
+Freeze-Frame 2 — INPUT RISES +40.0 V TO +140.0 V (Grid G = +140.0 V):
+  1. Pushing G up opens the tube wider, sending more current down into RK.
+  2. Extra current through RK lifts Cathode K right up alongside G to +143.7 V!
+  3. Check new Vgk = 140.0 V - 143.7 V = -3.7 V (still negative, still zero grid current!).
+  4. Check new Ik = 143.7 V ÷ 18,000 Ω = 7.98 mA.
+  5. Check new Vpk = 250.0 V - 143.7 V = 106.3 V.
+
+TOTAL SCORE:
+  Input rise  = 140.0 V - 100.0 V = +40.0 V
+  Output rise = 143.7 V - 106.4 V = +37.3 V  -->  Gain = +37.3 ÷ 40.0 = +0.93x (right-side-up!)
+  Why does it resist heavy loads? Because if a load tries to pull K down, Vgk
+  instantly becomes LESS negative, opening the tube wider to shove K right back up!
+  Result: tiny ~300 Ω output impedance (125x stiffer than the ECC83 Gain Stage!).
+```
+
+---
+
+### What If I Change a Part? (4 Concrete Everyday Triode Scenarios & What You Actually Hear)
+
+1. **Scenario 1 — The Classic HiFi & Guitar Combo (`ECC83` Gain Stage → `12BH7A` Cathode Follower):**
+   - **What happens:** The `ECC83` boosts a quiet signal `~59×`, and the `12BH7A` Cathode Follower catches that signal with almost zero loading (`~3 pF`) and drives the outside world at a rock-solid `~300 Ω`.
+   - **What you hear:** **Full volume, sparkling highs, tight punchy lows**, and creamy even-harmonic warmth!
+2. **Scenario 2 — Beginner Mistake: Driving a Tone Stack or Long Cable Straight From an `ECC83` Plate (No Cathode Follower!):**
+   - **What happens:** The `ECC83` plate has a high `38 kΩ` output impedance. Connect a `500 pF` long guitar cable directly to it, and you accidentally build a low-pass filter at `f_c = 1 / (2π × 38 kΩ × 500 pF) = 8.4 kHz` — AND heavy loads drop the gain dramatically!
+   - **What you hear:** **Dull, dark, muffled, thin volume** — like someone threw a wool blanket over your speakers!
+   - **Simple 1-step fix:** Drop a **Cathode Follower** (`12BH7A` or `ECC82`) right after the gain stage; its `300 Ω` output pushes that same `500 pF` cable flat past `1,000 kHz`!
+3. **Scenario 3 — Swapping an `ECC83` (`μ = 100.5`) Out for an `ECC82` (`μ = 17.4`) in the Same Socket:**
+   - **What happens:** Because `ECC83` and `ECC82` share the same 9-pin glass base, guitarists actually swap them in real amps! Dropping `μ` from `100.5` down to `17.4` slashes stage voltage gain from `~59×` down to `~12×`.
+   - **What you hear:** An amp that used to roar with blues overdrive suddenly turns **much quieter, cleaner, stiffer, and super smooth** — awesome for jazz or acoustic guitars, disappointing if you wanted rock crunch!
+   - **Simple 1-step fix:** Keep `ECC83` for high-gain rock distortion, or try `ECC81` (`μ = 61`) as a middle ground!
+4. **Scenario 4 — Making the Input Grid-Stopper Resistor Way Too Big (`470 kΩ` instead of `68 kΩ`):**
+   - **What happens:** Remember `ECC83`'s `~100 pF` Miller capacitance! With `68 kΩ`, cutoff is `23.4 kHz` (above human hearing — crystal clear). Swap to `470 kΩ` and cutoff plunges to `1 / (2π × 470 kΩ × 100 pF) =` **`3.4 kHz`**!
+   - **What you hear:** Every cymbal shimmer, acoustic pick attack, and vocal "s" sound vanishes — **muddy, AM-radio dullness**!
+   - **Simple 1-step fix:** Use `10 kΩ–68 kΩ` on an `ECC83` grid stopper so radio stations get blocked without slicing off your music's treble!
 
 ---
 
@@ -203,18 +362,57 @@ X1 p g 0 ECC83
 Watch `-I(VG)` stay exactly `0` from `−4 V` to `0 V`, then wake up smoothly to
 `500 µA` at `+1 V`!
 
+### Line-by-Line Plain-English SPICE Decoder
+
+Never read a SPICE netlist before? Here is every single line of the netlist
+above translated into everyday English:
+
+- `ECC83 three-state sweep (cutoff -> Class A -> positive grid)` — Line 1 is
+  always just a friendly title note for humans.
+- `.INCLUDE "standard-analog.lib"` — Loads `SpiceSharpParser`'s built-in tube
+  models so SPICE knows what `ECC83` means.
+- `VP p 0 250` — Connects a **`V`**oltage source named `VP` with `+` on node
+  `p` (plate) and `−` on node `0` (ground), fixed at **`+250 V`**.
+- `VG g 0 -2` — Connects our control-grid **`V`**oltage source `VG` between
+  node `g` (grid) and `0` (ground), starting at a default of **`−2 V`** (the
+  `.DC` line below will automatically sweep this knob!).
+- `X1 p g 0 ECC83` — Places an `ECC83` subcircuit (`X` = subcircuit) using
+  exact **`P, G, K`** pin order: Plate → `p`, Grid → `g`, Cathode → `0`
+  (ground).
+- `.DC VG -4 1 0.5` — Tells SPICE: *"Turn knob `VG` slowly from **`−4 V`** up
+  to **`+1 V`** in **`0.5 V`** steps (`−4.0, −3.5, −3.0, …, 0.0, +0.5, +1.0 V`
+  — 11 steps total!) and solve the circuit at every step!"*
+- `.SAVE I(VP) I(VG)` — Records both plate current (`I(VP)`) and grid current
+  (`I(VG)`) at each of those 11 steps. Remember SPICE's sign quirk: current
+  leaving a source's `+` pin shows up negative, so `Ip = -I(VP)` and
+  `Ig = -I(VG)`.
+- `.END` — Marks the end of the circuit file.
+
 ---
 
-## 7. Quick Junior Triode FAQ
+## 7. Wait, I'm Still Confused! (Honest Beginner Triode Q&A)
 
 - **What is a "dual triode" (`ECC83`, `ECC82`, `ECC81`, `6SN7GT`, `12BH7A`, `ECC88`)?**
   Manufacturers often packed **two independent triodes** inside one glass bulb
-  to save space. Each subcircuit in `SpiceSharpParser` models **one section** —
-  just place two instances (`XA` and `XB`) to use both halves!
-- **Why does `300B` need `−61 V` on its grid while `ECC83` only needs `−2 V`?**
-  Look at `μ`! `ECC83` has `μ ≈ 100`, so `250 V / 100 = 2.5 V` of grid voltage
-  already shuts it off. `300B` has `μ ≈ 3.9`, so at `300 V` plate voltage you
-  need `300 / 3.9 ≈ 77 V` to shut it off (`−61 V` puts it right in Class A!).
+  to save space and socket cost (like putting two bedrooms inside one house!).
+  Each subcircuit in `SpiceSharpParser` models **one triode section** — just
+  place two instances (`XA` and `XB`) in your circuit to use both halves!
+- **Wait — why does `300B` need a huge `−61 V` on its grid while `ECC83` only needs `−2 V`?**
+  Look at `μ` (grid leverage)! `ECC83` has `μ ≈ 100`, so `250 V ÷ 100 = 2.5 V`
+  of negative grid voltage already cancels the plate's pull (`−2 V` sits right
+  in the sweet spot!). `300B` has tiny `μ ≈ 3.9`, so at `300 V` plate voltage
+  you need `300 ÷ 3.9 ≈ 77 V` to shut it off — meaning `−61 V` puts `300B`
+  right in its comfortable `59.3 mA` Class A sweet spot!
+- **Why does `ECC83` say `12AX7` in parentheses — are they different tubes?**
+  Nope — exact same tube! Europe used the Mullard-Philips naming code
+  (`ECC83`, `ECC82`, `ECC81`, `ECC88`), while the USA used RETMA codes
+  (`12AX7`, `12AU7`, `12AT7`, `6DJ8`). Just two nicknames for the same glass
+  bulb!
+- **Why does a Gain Stage flip my music upside-down — can my ears hear an upside-down wave?**
+  No! A single speaker pushing forward-then-backward sounds identical to
+  backward-then-forward (unless you flip *one* stereo speaker and not the
+  other!). And if you chain **two** inverting gain stages in a row, two flips
+  cancel out and put the wave right-side-up again!
 - **Why do triodes sound "warm"?**
   Because triode curves gently spread wider at high current and squeeze closer
   near cutoff, producing mild even-order **2nd harmonic (`H2`, one octave up)**
@@ -224,3 +422,29 @@ Watch `-I(VG)` stay exactly `0` from `−4 V` to `0 V`, then wake up smoothly to
   tiny Miller capacitance at high frequencies — see
   [How Pentodes Work](pentode-junior-guide.md) and the
   [300B Single-Ended Triode HiFi Cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md)!
+
+---
+
+## 8. 30-Second Sanity Check (Predict Before Peeking!)
+
+Try predicting these 4 triode puzzles before clicking the answers!
+
+1. **Puzzle 1 (Golden Triangle Math):** A mystery triode has transconductance `gm = 2.0 mS` and plate resistance `rp = 10 kΩ`. What is its amplification factor `μ`?
+   <details><summary>Click to peek at the answer</summary>
+   Use `μ = gm × rp`: `2.0 mS × 10 kΩ =` **`20`**! (Notice the handy unit magic: `mS` is `10⁻³` and `kΩ` is `10⁺³`, so they cancel right out and you just multiply the plain numbers `2.0 × 10 = 20` — almost identical to a `6SN7GT`!)
+   </details>
+
+2. **Puzzle 2 (Spotting Grid Current):** In the SPICE sweep above (`VG` from `−4 V` to `+1 V`), at `VG = −0.5 V`, is grid current `Ig` equal to `0` or nonzero?
+   <details><summary>Click to peek at the answer</summary>
+   **Exactly `0`!** Because `Vgk = −0.5 V` is still negative, electrons are repelled away from the grid wires. Grid current (`BGRID`) ONLY turns on once `Vgk > 0 V`!
+   </details>
+
+3. **Puzzle 3 (Gain Stage vs. Cathode Follower):** You just built a clean tube preamp, but plugging in a long 25-foot cable makes all the treble disappear. Which triode circuit should you add at the output — another `ECC83` Gain Stage or a `12BH7A` Cathode Follower?
+   <details><summary>Click to peek at the answer</summary>
+   A **`12BH7A` Cathode Follower**! Its tiny `~300 Ω` output impedance drives long cables effortlessly without losing treble, whereas another `ECC83` Gain Stage still has a high `~38 kΩ` output impedance!
+   </details>
+
+4. **Puzzle 4 (Miller Effect Multiplier):** Suppose a triode has `CGP = 1.5 pF` and runs in an inverting Gain Stage with voltage gain `−19×`. Roughly how big does `CGP` *look* at the input?
+   <details><summary>Click to peek at the answer</summary>
+   Multiply by `(1 + |Av|)`: `1.5 pF × (1 + 19) = 1.5 × 20 =` **`30 pF`**! (Much smaller than `ECC83`'s `~97 pF` because the gain is `19×` instead of `59×`!)
+   </details>

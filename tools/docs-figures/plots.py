@@ -1,6 +1,8 @@
 """Rebuild article plots from DocsFigures simulation samples. Python 3.11+, standard library."""
 import math
 
+import audio_essentials_guides
+import audio_handbook_guide
 import characteristics
 import html_explorer
 import integration
@@ -172,6 +174,8 @@ if __name__ == "__main__":
     transistor_vs_tube_guide.draw()
     speaker_plots_guide.draw()
     speaker_headphone_response_guide.draw()
+    audio_essentials_guides.draw()
+    audio_handbook_guide.draw()
     html_explorer.generate()
     timing("voltage-delay", "A pulse delayed by 2 ms", "The rising and falling edges shift by the same amount.",
            ["V(IN)", "V(OUT)"], 9, 1, 1, "ms")

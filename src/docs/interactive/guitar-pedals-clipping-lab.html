@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guitar Pedals &amp; Diode Clipping — Interactive Junior Lab</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --ink: #17324d; --muted: #526a82;
+    --grid: #dce4ec; --teal: #087e83; --orange: #b65324; --indigo: #4d5e91;
+    --danger: #b42318; --tint-teal: #e4f4f5; --tint-orange: #fdf1eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.35rem; }
+  header p { margin: 0; color: #c7d6e6; font-size: 0.92rem; }
+  main { max-width: 1120px; margin: 20px auto; padding: 0 16px 36px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1.5px solid var(--grid); background: var(--card); color: var(--ink); padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+  .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .panel.active { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(23,50,77,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.87rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl select { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--grid); font-size: 0.9rem; color: var(--ink); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #f2f6fa; border: 1px solid var(--grid); border-radius: 8px; padding: 9px 6px; text-align: center; }
+  .kpi .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.08rem; font-weight: 800; color: var(--teal); margin-top: 2px; }
+  .kpi.orange .val { color: var(--orange); }
+  .kpi.indigo .val { color: var(--indigo); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdff; border: 1px solid var(--grid); margin-bottom: 10px; }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--tint-teal); border-left: 4px solid var(--teal); font-size: 0.87rem; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset { border: 1px solid var(--grid); background: #f4f7fa; color: var(--ink); padding: 5px 10px; border-radius: 6px; font-size: 0.79rem; font-weight: 600; cursor: pointer; }
+  .preset:hover { border-color: var(--teal); color: var(--teal); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Guitar Pedals &amp; Diode Clipping — Interactive Junior Lab</h1>
+  <p>100% offline stompbox simulator · Compare Soft vs. Hard clipping, Diode Flavors, Asymmetric H2 &amp; the 720 Hz Mid-Hump · <a href="../articles/guitar-pedals-clipping-junior-guide.md" style="color:#8be3e7">← Read Junior Guide</a></p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="clip">1. Soft vs. Hard Clipping &amp; Harmonic FFT</button>
+    <button class="tab" data-tab="eq">2. Tube Screamer 720 Hz Mid-Hump Pre-EQ</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="clip" class="panel active">
+    <div class="card">
+      <h2>Stompbox Controls</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="preset('ts')">Tube Screamer</button>
+        <button class="preset" onclick="preset('sd1')">Boss SD-1 (Asym)</button>
+        <button class="preset" onclick="preset('rat')">ProCo RAT</button>
+        <button class="preset" onclick="preset('led')">Turbo RAT (LED)</button>
+        <button class="preset" onclick="preset('klon')">Klon (Ge)</button>
+      </div>
+      <div class="ctrl">
+        <label>Clipping Topology</label>
+        <select id="p_topo">
+          <option value="soft">Soft Feedback Clipping (Overdrive — blends 1× clean)</option>
+          <option value="hard">Hard Shunt-to-Ground Clipping (Distortion — flat wall)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Diode Pair</label>
+        <select id="p_diode">
+          <option value="si" selected>Symmetric Silicon 1N4148 (±0.65 V)</option>
+          <option value="ge">Symmetric Germanium 1N34A (±0.30 V)</option>
+          <option value="led">Symmetric Red LEDs (±1.70 V)</option>
+          <option value="asym">Asymmetric Silicon 2-vs-1 (+1.30 V / −0.65 V)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Drive Gain</span><span id="p_drv_v">25× (+28 dB)</span></label>
+        <input id="p_drv" type="range" min="2" max="80" step="1" value="25">
+      </div>
+      <div class="ctrl">
+        <label><span>Guitar Pick Input</span><span id="p_in_v">0.20 Vpk</span></label>
+        <input id="p_in" type="range" min="0.03" max="0.50" step="0.01" value="0.20">
+      </div>
+      <div class="note" id="p_note"></div>
+    </div>
+
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Peak Output</div><div class="val" id="k_pk">0.85 V</div></div>
+        <div class="kpi orange"><div class="lbl">THD</div><div class="val" id="k_thd">24.0%</div></div>
+        <div class="kpi indigo"><div class="lbl">H2 (Warm Even)</div><div class="val" id="k_h2">0.0%</div></div>
+        <div class="kpi"><div class="lbl">H3 (Crunch Odd)</div><div class="val" id="k_h3">22.0%</div></div>
+      </div>
+      <canvas id="c_wave" width="760" height="205"></canvas>
+      <canvas id="c_fft" width="760" height="165"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="eq" class="panel">
+    <div class="card">
+      <h2>Tube Screamer Filter Network</h2>
+      <div class="preset-row">
+        <button class="preset" onclick="setEq(47, 220, 51)">Stock TS-808 (720 Hz)</button>
+        <button class="preset" onclick="setEq(220, 220, 51)">Fat Bass Mod (154 Hz)</button>
+        <button class="preset" onclick="setEq(47, 47, 51)">Bright Treble Boost</button>
+      </div>
+      <div class="ctrl">
+        <label><span>Pre-EQ Bass Cap C_g (with 4.7 kΩ)</span><span id="e_cg_v">47 nF (f_hp = 721 Hz)</span></label>
+        <input id="e_cg" type="range" min="10" max="330" step="1" value="47">
+      </div>
+      <div class="ctrl">
+        <label><span>Post-Clip Treble Cap C_lp (with 1 kΩ)</span><span id="e_clp_v">220 nF (f_lp = 723 Hz)</span></label>
+        <input id="e_clp" type="range" min="22" max="470" step="1" value="220">
+      </div>
+      <div class="ctrl">
+        <label><span>Drive Pot R_f</span><span id="e_rf_v">51 kΩ</span></label>
+        <input id="e_rf" type="range" min="10" max="500" step="5" value="51">
+      </div>
+      <div class="note">
+        Cutting bass <strong>before</strong> clipping stops your low E string (82 Hz) from creating muddy intermodulation, while rolling off highs <strong>after</strong> clipping removes harsh diode fizz!
+      </div>
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">80 Hz (Low E)</div><div class="val" id="e_80">+7.0 dB</div></div>
+        <div class="kpi orange"><div class="lbl">Peak Mid-Hump</div><div class="val" id="e_pk">+16.0 dB</div></div>
+        <div class="kpi indigo"><div class="lbl">Peak Freq</div><div class="val" id="e_f">720 Hz</div></div>
+        <div class="kpi"><div class="lbl">10 kHz (Fizz)</div><div class="val" id="e_10k">−1.0 dB</div></div>
+      </div>
+      <canvas id="c_eq" width="760" height="330"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function preset(name) {
+  if (name === 'ts')   { $('p_topo').value = 'soft'; $('p_diode').value = 'si';   $('p_drv').value = 30; }
+  if (name === 'sd1')  { $('p_topo').value = 'soft'; $('p_diode').value = 'asym'; $('p_drv').value = 30; }
+  if (name === 'rat')  { $('p_topo').value = 'hard'; $('p_diode').value = 'si';   $('p_drv').value = 40; }
+  if (name === 'led')  { $('p_topo').value = 'hard'; $('p_diode').value = 'led';  $('p_drv').value = 45; }
+  if (name === 'klon') { $('p_topo').value = 'hard'; $('p_diode').value = 'ge';   $('p_drv').value = 25; }
+  drawClip();
+}
+
+function clipSample(vin, drv, topo, diode) {
+  const params = {
+    si:   { vp: 0.65, vn: 0.65, k: 0.12 },
+    ge:   { vp: 0.30, vn: 0.30, k: 0.16 },
+    led:  { vp: 1.70, vn: 1.70, k: 0.18 },
+    asym: { vp: 1.30, vn: 0.65, k: 0.12 },
+  }[diode];
+
+  if (topo === 'soft') {
+    // Non-inverting soft feedback clipper: vout = vin + clipped((drv - 1) * vin)
+    const diff = (drv - 1) * vin;
+    const lim = diff >= 0 ? params.vp : params.vn;
+    const soft = lim * Math.tanh(diff / (lim * 1.15));
+    return vin + soft;
+  } else {
+    // Hard shunt-to-ground clipper: sharper knee, no dry 1x blend
+    const raw = drv * vin;
+    const lim = raw >= 0 ? params.vp : params.vn;
+    const sharpness = 2.6;
+    return lim * Math.tanh(raw / (lim / sharpness)) / Math.tanh(sharpness);
+  }
+}
+
+function drawClip() {
+  const topo = $('p_topo').value, diode = $('p_diode').value;
+  const drv = +$('p_drv').value, vinPk = +$('p_in').value;
+  $('p_drv_v').textContent = `${drv}× (+${(20 * Math.log10(drv)).toFixed(1)} dB)`;
+  $('p_in_v').textContent = vinPk.toFixed(2) + ' Vpk';
+
+  const N = 256;
+  const wave = [];
+  let maxAbs = 0;
+  for (let i = 0; i < N; i++) {
+    const ph = 2 * Math.PI * i / N;
+    const y = clipSample(vinPk * Math.sin(ph), drv, topo, diode);
+    wave.push(y);
+    if (Math.abs(y) > maxAbs) maxAbs = Math.abs(y);
+  }
+
+  // Exact DFT for harmonics 1..9
+  const harms = [];
+  for (let h = 1; h <= 9; h++) {
+    let re = 0, im = 0;
+    for (let i = 0; i < N; i++) {
+      const ang = 2 * Math.PI * h * i / N;
+      re += wave[i] * Math.cos(ang);
+      im -= wave[i] * Math.sin(ang);
+    }
+    harms.push((2 / N) * Math.hypot(re, im));
+  }
+  const h1 = Math.max(1e-6, harms[0]);
+  const pct = harms.map(v => (v / h1) * 100);
+  const thd = Math.hypot(...pct.slice(1));
+
+  $('k_pk').textContent = maxAbs.toFixed(2) + ' V';
+  $('k_thd').textContent = thd.toFixed(1) + '%';
+  $('k_h2').textContent = pct[1].toFixed(1) + '%';
+  $('k_h3').textContent = pct[2].toFixed(1) + '%';
+
+  if (diode === 'asym') {
+    $('p_note').innerHTML = `<strong>Asymmetric 2-vs-1 Active!</strong> Positive peak swings twice as far as the negative peak, creating <strong>H2 = ${pct[1].toFixed(1)}%</strong> (warm, octave-up tube flavor) alongside H3 = ${pct[2].toFixed(1)}%.`;
+  } else if (topo === 'soft') {
+    $('p_note').innerHTML = `<strong>Soft Feedback Overdrive:</strong> Gain smoothly compresses toward 1× so your clean pick attack shines through. Upper harmonics (H5 = ${pct[4].toFixed(1)}%, H7 = ${pct[6].toFixed(1)}%) stay gentle and vocal.`;
+  } else {
+    $('p_note').innerHTML = `<strong>Hard Shunt Distortion:</strong> Brick-wall clipping flattens the peaks, boosting gritty upper odd harmonics (H3 = ${pct[2].toFixed(1)}%, H5 = ${pct[4].toFixed(1)}%, H7 = ${pct[6].toFixed(1)}%).`;
+  }
+
+  // Draw waveform (2 cycles)
+  const cw = $('c_wave'), ctx = cw.getContext('2d');
+  const W = cw.width, H = cw.height, pad = { l: 50, r: 18, t: 20, b: 24 };
+  ctx.clearRect(0, 0, W, H);
+  const yScale = Math.max(2.0, maxAbs * 1.25);
+  const toY = v => pad.t + (H - pad.t - pad.b) * (0.5 - v / (2 * yScale));
+  const toX = t => pad.l + (W - pad.l - pad.r) * t;
+
+  ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, toY(0)); ctx.lineTo(W - pad.r, toY(0)); ctx.stroke();
+  ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+  ctx.fillText(`+${yScale.toFixed(1)}V`, 6, pad.t + 8);
+  ctx.fillText('0 V', 18, toY(0) + 4);
+  ctx.fillText(`−${yScale.toFixed(1)}V`, 6, H - pad.b);
+
+  // Reference clean scaled input (normalized to same visual height)
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#9db1c4'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i <= 256; i++) {
+    const t = i / 256;
+    const v = maxAbs * Math.sin(2 * Math.PI * 2 * t);
+    i === 0 ? ctx.moveTo(toX(t), toY(v)) : ctx.lineTo(toX(t), toY(v));
+  }
+  ctx.stroke(); ctx.restore();
+
+  // Clipped output
+  ctx.strokeStyle = topo === 'soft' ? '#087e83' : '#b65324'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 256; i++) {
+    const t = i / 256;
+    const idx = Math.floor((t * 2 % 1) * N);
+    const x = toX(t), y = toY(wave[idx]);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = topo === 'soft' ? '#087e83' : '#b65324'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText(topo === 'soft' ? '— Soft Overdrive Output' : '— Hard Distortion Output', pad.l + 8, 15);
+  ctx.fillStyle = '#6c8299';
+  ctx.fillText('--- Pure Sine Reference', pad.l + 200, 15);
+
+  // Draw harmonic spectrum bars (H2..H9 relative to H1)
+  const cf = $('c_fft'), fctx = cf.getContext('2d');
+  const FW = cf.width, FH = cf.height, fp = { l: 50, r: 18, t: 24, b: 28 };
+  fctx.clearRect(0, 0, FW, FH);
+  fctx.fillStyle = '#17324d'; fctx.font = 'bold 12px system-ui';
+  fctx.fillText('Harmonic Distortion Spectrum (% of Fundamental H1)', fp.l, 16);
+
+  const bars = pct.slice(1); // H2..H9
+  const maxBar = Math.max(40, ...bars);
+  const bw = (FW - fp.l - fp.r) / bars.length;
+  bars.forEach((val, idx) => {
+    const hNum = idx + 2;
+    const isEven = hNum % 2 === 0;
+    const bh = (FH - fp.t - fp.b) * (val / maxBar);
+    const bx = fp.l + idx * bw + bw * 0.18;
+    const by = FH - fp.b - bh;
+    fctx.fillStyle = isEven ? '#4d5e91' : '#b65324';
+    fctx.fillRect(bx, by, bw * 0.64, bh);
+    fctx.fillStyle = '#17324d'; fctx.font = 'bold 11px system-ui'; fctx.textAlign = 'center';
+    fctx.fillText('H' + hNum, bx + bw * 0.32, FH - 10);
+    fctx.fillStyle = isEven ? '#4d5e91' : '#b65324'; fctx.font = '10px system-ui';
+    fctx.fillText(val.toFixed(1) + '%', bx + bw * 0.32, Math.max(fp.t + 8, by - 4));
+  });
+  fctx.textAlign = 'left';
+}
+
+function setEq(cg, clp, rf) { $('e_cg').value = cg; $('e_clp').value = clp; $('e_rf').value = rf; drawEq(); }
+
+function tsGainDb(f, cgNf, clpNf, rfK) {
+  const w = 2 * Math.PI * f;
+  const rg = 4700, cg = cgNf * 1e-9, rf = rfK * 1e3, cfb = 51e-12;
+  // Zg = rg - j/(w*cg)
+  const zgR = rg, zgI = -1 / (w * cg);
+  // Zf = rf || (1/jwCfb)
+  const denF = 1 + (w * rf * cfb) ** 2;
+  const zfR = rf / denF, zfI = -(w * rf * rf * cfb) / denF;
+  // Gain_stage = 1 + Zf / Zg
+  const zgMag2 = zgR * zgR + zgI * zgI;
+  const gr = 1 + (zfR * zgR + zfI * zgI) / zgMag2;
+  const gi = (zfI * zgR - zfR * zgI) / zgMag2;
+  const stageMag = Math.hypot(gr, gi);
+
+  // Post RC LPF: 1k + clp
+  const rlp = 1000, clp = clpNf * 1e-9;
+  const lpMag = 1 / Math.hypot(1, w * rlp * clp);
+  return 20 * Math.log10(Math.max(1e-6, stageMag * lpMag));
+}
+
+function drawEq() {
+  const cg = +$('e_cg').value, clp = +$('e_clp').value, rf = +$('e_rf').value;
+  const fhp = 1 / (2 * Math.PI * 4700 * cg * 1e-9);
+  const flp = 1 / (2 * Math.PI * 1000 * clp * 1e-9);
+  $('e_cg_v').textContent = `${cg} nF (f_hp = ${Math.round(fhp)} Hz)`;
+  $('e_clp_v').textContent = `${clp} nF (f_lp = ${Math.round(flp)} Hz)`;
+  $('e_rf_v').textContent = `${rf} kΩ`;
+
+  let pkDb = -99, pkF = 720;
+  for (let i = 0; i <= 240; i++) {
+    const f = 20 * Math.pow(1000, i / 240);
+    const d = tsGainDb(f, cg, clp, rf);
+    if (d > pkDb) { pkDb = d; pkF = f; }
+  }
+  const d80 = tsGainDb(80, cg, clp, rf), d10k = tsGainDb(10000, cg, clp, rf);
+  $('e_80').textContent = (d80 >= 0 ? '+' : '') + d80.toFixed(1) + ' dB';
+  $('e_pk').textContent = '+' + pkDb.toFixed(1) + ' dB';
+  $('e_f').textContent = Math.round(pkF) + ' Hz';
+  $('e_10k').textContent = (d10k >= 0 ? '+' : '') + d10k.toFixed(1) + ' dB';
+
+  const c = $('c_eq'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = { l: 54, r: 22, t: 24, b: 34 };
+  ctx.clearRect(0, 0, W, H);
+  const toX = f => pad.l + (W - pad.l - pad.r) * ((Math.log10(f) - Math.log10(20)) / 3);
+  const toY = db => pad.t + (H - pad.t - pad.b) * ((36 - db) / 48);
+
+  [-10, 0, 10, 20, 30].forEach(db => {
+    const y = toY(db);
+    ctx.strokeStyle = db === 0 ? '#9ab0c4' : '#e4ebf2'; ctx.lineWidth = db === 0 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText((db > 0 ? '+' : '') + db + ' dB', 8, y + 4);
+  });
+  [20, 80, 200, 720, 2000, 5000, 10000, 20000].forEach(f => {
+    const x = toX(f);
+    ctx.strokeStyle = f === 720 ? '#b65324' : '#e4ebf2'; ctx.lineWidth = f === 720 ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillStyle = f === 720 ? '#b65324' : '#526a82'; ctx.font = '11px system-ui';
+    ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), x - 11, H - 12);
+  });
+
+  ctx.strokeStyle = '#087e83'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const f = 20 * Math.pow(1000, i / 240);
+    const x = toX(f), y = toY(Math.max(-12, Math.min(36, tsGainDb(f, cg, clp, rf))));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#b65324'; ctx.beginPath(); ctx.arc(toX(pkF), toY(pkDb), 5.5, 0, 7); ctx.fill();
+  ctx.font = 'bold 11px system-ui';
+  ctx.fillText(`Mid-Hump Peak: ${Math.round(pkF)} Hz (+${pkDb.toFixed(1)} dB)`, Math.min(W - 210, toX(pkF) + 10), toY(pkDb) - 6);
+}
+
+function renderAll() { drawClip(); drawEq(); }
+['p_topo', 'p_diode', 'p_drv', 'p_in'].forEach(id => $(id).addEventListener('input', drawClip));
+['e_cg', 'e_clp', 'e_rf'].forEach(id => $(id).addEventListener('input', drawEq));
+renderAll();
+</script>
+</body>
+</html>

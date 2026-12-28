@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
+<title id="title">Audio Levels &amp; Gain Staging: From −50 dBu Mic Whisper to +20 dBu Power Amp</title>
+<desc id="description">Visual level ruler showing microphone, guitar, consumer line (-10 dBV), and pro line (+4 dBu) voltages alongside good versus bad gain staging between noise floor and clipping ceiling.</desc>
+<rect width="800" height="412" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Audio Levels &amp; Gain Staging: From −50 dBu Mic Whisper to +20 dBu Power Amp</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Good gain staging keeps your signal high above the hiss floor AND safely below the clipping ceiling at EVERY stage!</text>
+<rect x="26" y="72" width="748" height="108" rx="9" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">1. The Five Standard Audio Signal Levels (Know Your Volts &amp; dBu!)</text>
+<rect x="38" y="102" width="134" height="66" rx="8" fill="#f3f7fa" stroke="#425d72"/>
+<text x="105.00" y="126.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#425d72">Dynamic Mic</text>
+<text x="105.00" y="139.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−50 dBu</text>
+<text x="105.00" y="152.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(2.5 mVrms)</text>
+<path d="M172.00,135.00 L173.00,135.00" stroke="#17324d" stroke-width="1.8"/>
+<polygon points="182,135 173.00,140.00 173.00,130.00" fill="#17324d"/>
+<rect x="184" y="102" width="134" height="66" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="251.00" y="126.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Guitar Pickup</text>
+<text x="251.00" y="139.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−20 dBu</text>
+<text x="251.00" y="152.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(78 mVrms)</text>
+<path d="M318.00,135.00 L319.00,135.00" stroke="#17324d" stroke-width="1.8"/>
+<polygon points="328,135 319.00,140.00 319.00,130.00" fill="#17324d"/>
+<rect x="330" y="102" width="134" height="66" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="397.00" y="126.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Consumer Line</text>
+<text x="397.00" y="139.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−10 dBV</text>
+<text x="397.00" y="152.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(0.316 Vrms)</text>
+<path d="M464.00,135.00 L465.00,135.00" stroke="#17324d" stroke-width="1.8"/>
+<polygon points="474,135 465.00,140.00 465.00,130.00" fill="#17324d"/>
+<rect x="476" y="102" width="134" height="66" rx="8" fill="#edf6f7" stroke="#4d5e91"/>
+<text x="543.00" y="126.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Pro Studio Line</text>
+<text x="543.00" y="139.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+4 dBu</text>
+<text x="543.00" y="152.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(1.228 Vrms)</text>
+<path d="M610.00,135.00 L611.00,135.00" stroke="#17324d" stroke-width="1.8"/>
+<polygon points="620,135 611.00,140.00 611.00,130.00" fill="#17324d"/>
+<rect x="622" y="102" width="134" height="66" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="689.00" y="126.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">30 W Speaker</text>
+<text x="689.00" y="139.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+26 dBu</text>
+<text x="689.00" y="152.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(15.5 Vrms!)</text>
+<rect x="26" y="192" width="366" height="156" rx="9" fill="#fef2f2" stroke="#f0c6c2"/>
+<text x="209.00" y="212.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#b42318">2. BAD Gain Staging (Hiss OR Clipping!)</text>
+<rect x="40" y="224" width="156" height="54" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="118.00" y="242.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Mistake A: Too Quiet!</text>
+<text x="118.00" y="255.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Stage 1 low → Stage 2 +30 dB</text>
+<text x="118.00" y="268.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Amplifies hiss +30 dB!</text>
+<rect x="214" y="224" width="164" height="54" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="296.00" y="242.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Mistake B: Too Hot!</text>
+<text x="296.00" y="255.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Stage 1 clips (+20 dBu)</text>
+<text x="296.00" y="268.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Turning Stage 2 down can't fix it!</text>
+<text x="209.00" y="304.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#b42318">Once Stage 1 clips flat, turning down the master knob</text>
+<text x="209.00" y="320.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#b42318">only gives you QUIETER distortion!</text>
+<text x="209.00" y="338.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#17324d">Rule: Fix the FIRST stage in the chain first!</text>
+<rect x="408" y="192" width="366" height="156" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="591.00" y="212.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">3. GOOD Gain Staging (Sweet Spot!)</text>
+<rect x="424" y="226" width="334" height="54" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="591.00" y="250.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Target: −18 dBFS Average · −6 dBFS Peaks</text>
+<text x="591.00" y="263.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">18 dB clean headroom above peaks · 70+ dB above hiss!</text>
+<text x="591.00" y="304.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">Quick dB Mental Math Cheat Sheet:</text>
+<text x="591.00" y="321.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">+3 dB = 2× Power   ·   +6 dB = 2× Voltage</text>
+<text x="591.00" y="338.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#4d5e91">+10 dB = 10× Power (~2× Perceived Loudness!)   ·   +20 dB = 10× V</text>
+<rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why 0 dBu = 0.775 Vrms (Historic Oddity!):  It Is the Exact Voltage That Delivers 1 mW Into a Vintage 600 Ω Telephone Line!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">0 dBV = 1.000 Vrms (consumer audio) · 0 dBFS = Digital Full Scale (NEVER exceed 0.0 dBFS in a DAC/ADC!)</text>
+</g>
+</svg>

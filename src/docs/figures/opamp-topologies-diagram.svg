@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="406" viewBox="0 0 800 406" role="img" aria-labelledby="title description">
+<title id="title">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</title>
+<desc id="description">Three side-by-side schematics of a Unity Buffer, Non-Inverting Amplifier, and Inverting Amplifier / Mixer built with an audio op-amp.</desc>
+<rect width="800" height="406" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Rule 1: Inputs draw 0 current  ·  Rule 2: Negative feedback forces V(−) = V(+)  — that's all you need for 90% of audio chips!</text>
+<rect x="26" y="72" width="238" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="145.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. Unity Buffer (1×)</text>
+<text x="145.00" y="108.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#425d72">Z_in = MΩ · Z_out &lt; 1 Ω!</text>
+<polygon points="130,178 130,222 176,200" fill="white" stroke="#087e83" stroke-width="2.1"/>
+<text x="138.00" y="194.00" text-anchor="middle" font-size="11" font-weight="700" fill="#b65324">−</text>
+<text x="138.00" y="212.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">+</text>
+<text x="152.00" y="233.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">TL072</text>
+<circle cx="52.0" cy="210.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="52.0,210.0 130.0,210.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46.00" y="214.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#17324d">In</text>
+<polyline points="176.0,200.0 216.0,200.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="216.0" cy="200.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="224.00" y="204.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">Out</text>
+<circle cx="198.0" cy="200.0" r="3.2" fill="#b65324"/>
+<polyline points="198.0,200.0 198.0,152.0 104.0,152.0 104.0,190.0 130.0,190.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="152.00" y="144.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b65324">100% Feedback Wire!</text>
+<text x="145.00" y="294.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">A_v = +1.00× (0 dB)</text>
+<text x="145.00" y="312.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Drives long cables &amp; tone</text>
+<text x="145.00" y="326.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">stacks with ZERO loss!</text>
+<rect x="281" y="72" width="238" height="272" rx="10" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="400.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#4d5e91">2. Non-Inverting Amp</text>
+<text x="400.00" y="108.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#425d72">A_v = 1 + (R_f / R_g) = +11×</text>
+<polygon points="386,178 386,222 432,200" fill="white" stroke="#4d5e91" stroke-width="2.1"/>
+<text x="394.00" y="194.00" text-anchor="middle" font-size="11" font-weight="700" fill="#b65324">−</text>
+<text x="394.00" y="212.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">+</text>
+<text x="408.00" y="233.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">NE5532</text>
+<circle cx="306.0" cy="210.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="306.0,210.0 386.0,210.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300.00" y="214.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#17324d">In</text>
+<polyline points="432.0,200.0 472.0,200.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="472.0" cy="200.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="480.00" y="204.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">Out</text>
+<circle cx="456.0" cy="200.0" r="3.2" fill="#b65324"/>
+<polyline points="456.0,200.0 456.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,148.0 389.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="423.0,148.0 456.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="389.0,148.0 391.8,142.5 397.5,153.5 403.2,142.5 408.8,153.5 414.5,142.5 420.2,153.5 423.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="406.00" y="138.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_f = 10 kΩ</text>
+<polyline points="356.0,148.0 356.0,190.0 386.0,190.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="356.0" cy="190.0" r="3.2" fill="#17324d"/>
+<polyline points="356.0,190.0 356.0,208.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,242.0 356.0,260.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,208.0 350.5,210.8 361.5,216.5 350.5,222.2 361.5,227.8 350.5,233.5 361.5,239.2 356.0,242.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="346.00" y="225.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_g</text>
+<text x="346.00" y="236.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="356.0,260.0 356.0,270.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="346.0,270.0 366.0,270.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="349.5,274.5 362.5,274.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="353.0,279.0 359.0,279.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400.00" y="304.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91">High Z_in · Same phase (+)</text>
+<text x="400.00" y="322.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Great for guitar/mic preamps!</text>
+<rect x="536" y="72" width="238" height="272" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="655.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#b65324">3. Inverting / Mixer</text>
+<text x="655.00" y="108.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#425d72">A_v = −R_f / R_in  (Virtual GND!)</text>
+<polygon points="646,178 646,222 692,200" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="654.00" y="194.00" text-anchor="middle" font-size="11" font-weight="700" fill="#b65324">−</text>
+<text x="654.00" y="212.00" text-anchor="middle" font-size="11" font-weight="700" fill="#087e83">+</text>
+<text x="668.00" y="233.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">NE5532</text>
+<polyline points="646.0,210.0 624.0,210.0 624.0,248.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="624.0,248.0 624.0,258.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="614.0,258.0 634.0,258.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="617.5,262.5 630.5,262.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="621.0,267.0 627.0,267.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="550.0" cy="190.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="550.0,190.0 569.0,190.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="603.0,190.0 622.0,190.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="569.0,190.0 571.8,184.5 577.5,195.5 583.2,184.5 588.8,195.5 594.5,184.5 600.2,195.5 603.0,190.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="586.00" y="180.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_in</text>
+<text x="586.00" y="206.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">10k</text>
+<polyline points="622.0,190.0 646.0,190.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="622.0" cy="190.0" r="3.2" fill="#b42318"/>
+<polyline points="622.0,190.0 622.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="622.0,148.0 653.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="687.0,148.0 718.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="653.0,148.0 655.8,142.5 661.5,153.5 667.2,142.5 672.8,153.5 678.5,142.5 684.2,153.5 687.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="670.00" y="138.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_f = 100 kΩ</text>
+<polyline points="718.0,148.0 718.0,200.0 692.0,200.0 736.0,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="718.0" cy="200.0" r="3.2" fill="#b65324"/>
+<circle cx="736.0" cy="200.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="655.00" y="294.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b42318">V(−) sits at 0.00 V Virtual GND!</text>
+<text x="655.00" y="312.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">Add more R_in resistors to mix</text>
+<text x="655.00" y="326.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">multiple channels cleanly!</text>
+<rect x="26" y="356" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="371.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Single-Supply (+9 V / +12 V) Op-Amp Trick:  Tie the '+' Reference to a Buffered +Vcc/2 Virtual Ground &amp; Add Cin / Cout!</text>
+<text x="400.00" y="386.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never exceed the op-amp's ±V supply rails — and watch Gain-Bandwidth Product (f_max = GBW ÷ Gain)!</text>
+</g>
+</svg>
