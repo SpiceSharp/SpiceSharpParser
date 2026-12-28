@@ -28,6 +28,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <LangVersion>latest</LangVersion>
     <Version>3.4.4</Version>
+    <PackageIcon>favicon.png</PackageIcon>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|AnyCPU'">
@@ -37,6 +38,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Common\Mathematics\DcSweep.cs" LogicalName="SpiceSharpParser.Common.Mathematics.DcSweep.cs" />
+    <None Include="..\..\images\favicon.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
     <PackageReference Include="SpiceSharp" Version="3.2.3" />
     <PackageReference Include="SpiceSharpBehavioral" Version="3.2.0" />
