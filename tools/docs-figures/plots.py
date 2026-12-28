@@ -10,6 +10,7 @@ import koren_guide
 import matrices
 import newton
 import pentode_guide
+import power_tubes_guide
 import solver
 import solver_labs_guide
 import speaker_headphone_response_guide
@@ -163,6 +164,7 @@ if __name__ == "__main__":
     koren_guide.draw()
     triode_guide.draw()
     pentode_guide.draw()
+    power_tubes_guide.draw()
     tube_labs_guide.draw()
     tube_lab_diagrams.draw()
     tube_extra_figures.draw()

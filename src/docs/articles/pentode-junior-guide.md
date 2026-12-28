@@ -1,6 +1,6 @@
 # How Pentodes Work — A Beginner's Visual & Animated Guide
 
-[Animated Pentode Lab](../interactive/pentode-junior-animation.html) · [How Triodes Work](triode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
+[Start Here: Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md) · [Animated Pentode Lab](../interactive/pentode-junior-animation.html) · [How Triodes Work](triode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
 
 **Why do power amps use 4-pin pentodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`)
 instead of simple 3-pin triodes?**
@@ -14,6 +14,13 @@ can run offline in your browser.
 > Suppressor `G3` ON/OFF to see the famous "tetrode kink" appear and vanish,
 > and flip a live `EL34` between **Pentode**, **Ultra-Linear**, and **Triode**
 > modes.
+
+> **Still confused about why power tubes need a screen grid, a suppressor and
+> an output transformer?** Start with the slower, step-by-step
+> [Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md)
+> ([workbench](../interactive/power-tubes-junior-lab.html)) — it explains the
+> electron faucet, the OPT gearbox, the 43% ultra-linear tap and push-pull H2
+> cancellation from zero before returning here for the full 5-tube animation.
 
 ---
 

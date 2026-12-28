@@ -57,10 +57,13 @@ generate the SVG figure suites in
 [Beginner's Visual Guide to the Koren Vacuum-Tube Model](../../src/docs/articles/koren-tube-model-guide.md),
 [How Triodes Work](../../src/docs/articles/triode-junior-guide.md),
 [How Pentodes Work](../../src/docs/articles/pentode-junior-guide.md)
-and [Eleven Hands-On Junior Tube Labs](../../src/docs/articles/tube-circuits-junior-labs.md),
+and [Nineteen Hands-On Junior Tube Labs](../../src/docs/articles/tube-circuits-junior-labs.md),
 as well as the self-contained animated HTML explorer at
 [`src/docs/interactive/vacuum-tubes-explorer.html`](../../src/docs/interactive/vacuum-tubes-explorer.html).
-Both use [plotting.py](plotting.py) for axes, labels and SVG output.
+[power_tubes_guide.py](power_tubes_guide.py) evaluates the same Koren
+equations to draw the comparison and load-line figures for the
+[Power Tubes Junior Guide & Lab](../../src/docs/articles/power-tubes-junior-guide.md).
+All use [plotting.py](plotting.py) for axes, labels and SVG output.
 
 ## Reproduce the solver figures
 

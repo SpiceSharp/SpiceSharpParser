@@ -1,6 +1,6 @@
 # Junior Guide & Lab: Transistor Amps, Speakers & Powering Them Without Transformers
 
-[Open Interactive Workbench](../interactive/transistor-amp-speaker-power-lab.html) · [← Previous: Transistor Preamps Lab](transistor-preamp-junior-guide.md) · [Next: Transistor vs. Tube Audio →](transistor-vs-tube-audio-junior-guide.md) · [BJT Device Guide](bjt.md) · [Compare: Tube Output & Power Transformers (Lab 19)](tube-output-power-transformer-junior-guide.md)
+[Open Interactive Workbench](../interactive/transistor-amp-speaker-power-lab.html) · [← Previous: Transistor Preamps Lab](transistor-preamp-junior-guide.md) · [Next: Transistor vs. Tube Audio →](transistor-vs-tube-audio-junior-guide.md) · [BJT Device Guide](bjt.md) · [Compare: Power Tubes — Triodes, Pentodes & OPT](power-tubes-junior-guide.md) · [Tube Output & Power Transformers (Lab 19)](tube-output-power-transformer-junior-guide.md)
 
 **If you just came from vacuum-tube amplifiers (like [Lab 3](tube-transformer-junior-guide.md)
 and [Lab 19](tube-output-power-transformer-junior-guide.md)), you saw two

@@ -1,6 +1,6 @@
 # Nineteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs
 
-[Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [17 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
+[Start Here: Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md) · [Koren Beginner Guide](koren-tube-model-guide.md) · [How Triodes Work](triode-junior-guide.md) · [How Pentodes Work](pentode-junior-guide.md) · [Hear Your Tubes (`.WAVE` & Live WASAPI)](tube-audio-wave-lab.md) · [17 Under-the-Hood Solver Labs](spicesharp-under-the-hood-junior-labs.md)
 
 Once you know how a single triode or pentode works, **Labs 1–11** explain the
 classic analog building blocks inside every real HiFi amp, guitar amp, and vinyl
@@ -9,6 +9,12 @@ phono preamp — and **Labs 12–19** pull back the curtain on **how real-time
 distortion bloom, oversampling, Schur matrix reduction, Ultra-Linear / SRPP
 stages, SLO cold-clippers / Dumble Miller snubbers, and real-world Output &
 Power Transformer iron work under the hood!**
+
+> **Brand new to power tubes?** Start with the
+> [Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md)
+> ([workbench](../interactive/power-tubes-junior-lab.html)) — it explains
+> triodes, power triodes, pentodes, OPTs, ultra-linear/triode-strapped modes
+> and push-pull in plain language before these 19 labs.
 
 ![Master block map showing how all 19 junior tube labs fit together across the analog audio path, iron power supply, and real-time SPICE audio engine.](../figures/tube-amp-master-map-diagram.svg)
 

@@ -1,6 +1,6 @@
 # How Triodes Work — A Beginner's Visual & Animated Guide
 
-[Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
+[Start Here: Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md) · [Animated Triode Lab](../interactive/triode-junior-animation.html) · [How Pentodes Work](pentode-junior-guide.md) · [19 Junior Circuit Labs](tube-circuits-junior-labs.md) · [Koren Beginner Guide](koren-tube-model-guide.md)
 
 **The triode is the simplest amplifying vacuum tube ever invented — just three
 electrodes inside a glass bulb (`P, G, K`).**
@@ -13,6 +13,13 @@ work in plain English, with diagrams, plots, and an offline electron animation.
 > in your browser to watch glowing electrons bounce off cutoff, pulse cleanly
 > in Class A, get captured by a positive grid, and flip any of the 7 built-in
 > triodes between **Gain Stage** and **Cathode Follower** modes.
+
+> **Still confused about power triodes, pentodes and output transformers?**
+> Start with the slower, step-by-step
+> [Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md)
+> ([workbench](../interactive/power-tubes-junior-lab.html)) — it explains the
+> electron faucet, the OPT gearbox, ultra-linear/triode-strapped modes and
+> push-pull from zero before returning here for the full 7-triode animation.
 
 ---
 

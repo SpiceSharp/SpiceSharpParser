@@ -80,6 +80,8 @@ in the [Transistor Preamps Junior Guide & Lab](articles/transistor-preamp-junior
 [Decibels (`dB`), `dBu/dBV/dBFS` & Gain Staging Lab](articles/decibels-gain-staging-junior-guide.md),
 [Speaker Plots, Impedance `Z(f)` & Crossovers Lab](articles/speaker-impedance-plots-junior-guide.md),
 and [Speaker & Headphone Response Plots Lab](articles/speaker-headphone-response-junior-guide.md),
+[take the Power Tubes Junior Guide & Lab](articles/power-tubes-junior-guide.md)
+([workbench](interactive/power-tubes-junior-lab.html)),
 or explore vacuum-tube circuits through the [Beginner's Visual Koren Guide](articles/koren-tube-model-guide.md)
 and the [Nineteen Hands-On Junior Tube Labs](articles/tube-circuits-junior-labs.md).
 

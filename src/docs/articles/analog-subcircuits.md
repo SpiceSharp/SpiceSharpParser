@@ -102,7 +102,11 @@ sets it to 1 when the AM terminal is unused.
 
 ### Vacuum triodes
 
-> **New to triodes?** Read the illustrated
+> **New to triodes and power tubes?** Start with the
+> [Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md)
+> ([workbench](../interactive/power-tubes-junior-lab.html)) — it explains power
+> triodes, pentodes, output transformers, ultra-linear/triode-strapped wiring,
+> and push-pull from zero. Then read the illustrated
 > [How Triodes Work — Beginner's Visual & Animated Guide](triode-junior-guide.md)
 > or open the offline [Animated Triode Junior Lab](../interactive/triode-junior-animation.html)
 > to watch live electron flow in Cutoff, Class A, and Overdrive and compare a

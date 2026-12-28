@@ -23,6 +23,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             "koren-tube-model-guide.md",
             "triode-junior-guide.md",
             "pentode-junior-guide.md",
+            "power-tubes-junior-guide.md",
             "vacuum-tube-characteristics.md",
             "tube-circuits-junior-labs.md",
             "tube-audio-wave-lab.md",
