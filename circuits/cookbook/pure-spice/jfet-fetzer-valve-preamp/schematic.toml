@@ -1,0 +1,247 @@
+version = 1
+
+[schematic]
+netlist = "jfet-fetzer-valve-preamp.cir"
+output = "schematic.svg"
+title = "JFET Fetzer Valve 9 V guitar preamp"
+description = "A 9 V self-biased J201 N-channel JFET common-source guitar preamp with 1 megohm gate input impedance, 22 kilohm drain load, 2.5 kilohm source resistor bypassed by 1 microfarad, and 100 nanofarad input/output coupling capacitors."
+subtitle = "9 V Battery · J201 NJF · 1 MΩ Z_in · ~16× Gain · Warm Square-Law H2"
+
+[theme]
+font_size = 9.5
+unit = 2.0
+line_width = 1.9
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 4.25]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CIN"
+start = [0, 4.25]
+end = [3.5, 4.25]
+label = ""
+value = ""
+
+[[elements]]
+id = "RG"
+start = [3.5, 4.25]
+end = [3.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "J1"
+kind = "jfet-n"
+start = [7.5, 6.0]
+end = [7.5, 3.0]
+terminals = ["drain", "source"]
+flip = true
+label = ""
+value = ""
+
+[[elements]]
+id = "RD"
+start = [7.5, 9.0]
+end = [7.5, 6.0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [7.5, 3.0]
+end = [7.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "CS"
+start = [10.5, 3.0]
+end = [10.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "COUT"
+start = [7.5, 6.0]
+end = [12.5, 6.0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RLOAD"
+start = [13.5, 6.0]
+end = [13.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VDD"
+start = [16.5, 0]
+end = [16.5, 9.0]
+terminals = ["0", "vdd"]
+label = ""
+value = ""
+
+# Gate signal wire from CIN/RG junction directly into J1 gate arrow at (6.58, 4.25)
+[[wires]]
+node = "gate"
+points = [[3.5, 4.25], [6.58, 4.25]]
+color = "#087e83"
+
+# Source bypass branch from J1 source to CS
+[[wires]]
+node = "source"
+points = [[7.5, 3.0], [10.5, 3.0]]
+
+# Output branch from COUT to RLOAD
+[[wires]]
+node = "out"
+points = [[12.5, 6.0], [13.5, 6.0]]
+color = "#087e83"
+
+# Top +9 V supply rail from RD to VDD
+[[wires]]
+node = "vdd"
+points = [[7.5, 9.0], [16.5, 9.0]]
+color = "#b65324"
+
+# Shared ground bus along y = 0
+[[wires]]
+node = "0"
+points = [[0, 0], [3.5, 0], [7.5, 0], [10.5, 0], [13.5, 0], [16.5, 0]]
+
+[[junctions]]
+node = "gate"
+at = [3.5, 4.25]
+
+[[junctions]]
+node = "drain"
+at = [7.5, 6.0]
+
+[[junctions]]
+node = "source"
+at = [7.5, 3.0]
+
+[[junctions]]
+node = "0"
+at = [3.5, 0]
+
+[[junctions]]
+node = "0"
+at = [7.5, 0]
+
+[[junctions]]
+node = "0"
+at = [10.5, 0]
+
+[[junctions]]
+node = "0"
+at = [13.5, 0]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [7.5, 0]
+
+[[node_labels]]
+node = "in"
+at = [0.2, 4.8]
+location = "top"
+text = "in"
+
+[[node_labels]]
+node = "gate"
+at = [5.0, 4.6]
+location = "top"
+text = "gate (1 MΩ)"
+
+[[node_labels]]
+node = "drain"
+at = [7.15, 6.15]
+location = "left"
+text = "drain"
+
+[[node_labels]]
+node = "source"
+at = [9.0, 3.25]
+location = "top"
+text = "source"
+
+[[node_labels]]
+node = "out"
+at = [13.5, 6.35]
+location = "top"
+text = "out"
+
+[[node_labels]]
+node = "vdd"
+at = [12.0, 9.25]
+location = "top"
+text = "+9 V (vdd)"
+
+[[texts]]
+text = "VIN\n0.1 Vpk\n1 kHz"
+at = [-1.25, 2.15]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "CIN\n100 nF"
+at = [1.75, 5.1]
+location = "top"
+size = 8.5
+
+[[texts]]
+text = "RG\n1 MΩ"
+at = [4.2, 2.1]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "J1\nJ201"
+at = [8.2, 4.5]
+location = "right"
+size = 8.5
+color = "#087e83"
+
+[[texts]]
+text = "RD\n22 kΩ"
+at = [8.3, 7.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RS\n2.5 kΩ"
+at = [6.7, 1.5]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "CS\n1 µF"
+at = [11.3, 1.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "COUT\n100 nF"
+at = [10.0, 6.85]
+location = "top"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n1 MΩ"
+at = [14.3, 3.0]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "VDD\n9 V"
+at = [17.4, 4.5]
+location = "right"
+size = 8.5
+color = "#b65324"

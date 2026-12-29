@@ -1,0 +1,275 @@
+version = 1
+
+[schematic]
+netlist = "bjt-class-ab-audio-amplifier.cir"
+output = "schematic.svg"
+title = "Complementary BJT Class AB audio power amplifier"
+description = "A +/-15 V split-rail complementary NPN and PNP emitter-follower output stage biased by two silicon diodes and 330 ohm resistors with 0.33 ohm emitter ballast resistors driving an 8 ohm loudspeaker load."
+subtitle = "±15 V Split-Rail OTL · Diode-Biased Class AB · 0.33 Ω Ballast · 8 Ω Load"
+
+[theme]
+font_size = 9.5
+unit = 2.0
+line_width = 1.9
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 4]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 4]
+end = [3, 4]
+
+[[elements]]
+id = "RBIAS1"
+start = [6, 10.5]
+end = [6, 7]
+label = ""
+value = ""
+
+[[elements]]
+id = "D1"
+start = [6, 7]
+end = [6, 4]
+label = ""
+value = ""
+
+[[elements]]
+id = "D2"
+start = [6, 4]
+end = [6, 1]
+label = ""
+value = ""
+
+[[elements]]
+id = "RBIAS2"
+start = [6, 1]
+end = [6, -2.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "Q1"
+start = [11, 5.5]
+end = [11, 8.5]
+terminals = ["e_n", "vcc"]
+label = ""
+value = ""
+
+[[elements]]
+id = "Q2"
+start = [11, 2.5]
+end = [11, -0.5]
+terminals = ["e_p", "vee"]
+flip = true
+label = ""
+value = ""
+
+[[elements]]
+id = "RE1"
+start = [11, 5.5]
+end = [11, 4]
+label = ""
+value = ""
+
+[[elements]]
+id = "RE2"
+start = [11, 4]
+end = [11, 2.5]
+label = ""
+value = ""
+
+[[elements]]
+id = "RLOAD"
+start = [15, 4]
+end = [15, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "VCC"
+start = [19, 0]
+end = [19, 10.5]
+terminals = ["0", "vcc"]
+label = ""
+value = ""
+
+[[elements]]
+id = "VEE"
+start = [19, -2.5]
+end = [19, 0]
+terminals = ["vee", "0"]
+label = ""
+value = ""
+
+[[wires]]
+node = "input"
+points = [[3, 4], [6, 4]]
+
+[[wires]]
+node = "b_top"
+points = [[6, 7], [10.205, 7]]
+
+[[wires]]
+node = "b_bot"
+points = [[6, 1], [10.205, 1]]
+
+[[wires]]
+node = "vcc"
+points = [[6, 10.5], [19, 10.5]]
+
+[[wires]]
+node = "vcc"
+points = [[11, 8.5], [11, 10.5]]
+
+[[wires]]
+node = "vee"
+points = [[6, -2.5], [19, -2.5]]
+
+[[wires]]
+node = "vee"
+points = [[11, -0.5], [11, -2.5]]
+
+[[wires]]
+node = "speaker"
+points = [[11, 4], [15, 4]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [0, -4], [15, -4], [15, 0], [19, 0]]
+
+[[junctions]]
+node = "input"
+at = [6, 4]
+
+[[junctions]]
+node = "b_top"
+at = [6, 7]
+
+[[junctions]]
+node = "b_bot"
+at = [6, 1]
+
+[[junctions]]
+node = "vcc"
+at = [11, 10.5]
+
+[[junctions]]
+node = "vee"
+at = [11, -2.5]
+
+[[junctions]]
+node = "speaker"
+at = [11, 4]
+
+[[junctions]]
+node = "0"
+at = [15, 0]
+
+[[node_labels]]
+node = "input"
+at = [4.5, 4.6]
+
+[[node_labels]]
+node = "b_top"
+at = [8.1, 7.55]
+
+[[node_labels]]
+node = "b_bot"
+at = [8.1, 1.55]
+
+[[node_labels]]
+node = "speaker"
+at = [13.5, 4.6]
+
+[[node_labels]]
+node = "vcc"
+at = [15.0, 11.1]
+text = "+15 V"
+
+[[node_labels]]
+node = "vee"
+at = [15.0, -3.1]
+text = "−15 V"
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [15, -4]
+
+[[texts]]
+text = "VIN\n6 Vpk, 1 kHz"
+at = [0.55, 2.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "RBIAS1\n330 Ω"
+at = [5.4, 8.7]
+location = "left"
+size = 9
+
+[[texts]]
+text = "D1"
+at = [5.4, 5.5]
+location = "left"
+size = 9
+
+[[texts]]
+text = "D2"
+at = [5.4, 2.5]
+location = "left"
+size = 9
+
+[[texts]]
+text = "RBIAS2\n330 Ω"
+at = [5.4, -0.7]
+location = "left"
+size = 9
+
+[[texts]]
+text = "Q1\nNPN Power"
+at = [11.9, 7.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "Q2\nPNP Power"
+at = [11.9, 1.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "RE1 0.33 Ω"
+at = [10.25, 4.8]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "RE2 0.33 Ω"
+at = [10.25, 3.2]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n8 Ω"
+at = [15.5, 2.0]
+location = "right"
+size = 9.5
+
+[[texts]]
+text = "VCC\n+15 V"
+at = [19.6, 5.2]
+location = "right"
+size = 9
+
+[[texts]]
+text = "VEE\n−15 V"
+at = [19.6, -1.25]
+location = "right"
+size = 9

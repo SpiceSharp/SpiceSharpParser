@@ -418,7 +418,7 @@ size = 8.0
 
 [[texts]]
 text = "CK1\n2.2 µF"
-at = [8.2, 1.7]
+at = [8.45, 1.7]
 location = "right"
 size = 8.0
 
@@ -448,7 +448,7 @@ size = 8.0
 
 [[texts]]
 text = "CK2\n22 µF"
-at = [19.2, 1.7]
+at = [19.45, 1.7]
 location = "right"
 size = 8.0
 

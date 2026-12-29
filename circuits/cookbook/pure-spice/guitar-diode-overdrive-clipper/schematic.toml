@@ -1,0 +1,225 @@
+version = 1
+
+[schematic]
+netlist = "guitar-diode-overdrive-clipper.cir"
+output = "schematic.svg"
+title = "Guitar soft-clipping diode overdrive stage with 720 Hz mid-hump"
+description = "A non-inverting Tube-Screamer-style guitar overdrive stage with anti-parallel 1N4148 silicon diodes and a 1 nF treble-smoothing capacitor inside the 47 kilohm feedback loop, plus a 4.7 kilohm and 47 nF high-pass gain leg setting a 720 Hz mid-hump."
+subtitle = "Soft Feedback Diode Clipping (1N4148) · 720 Hz Mid-Hump · 3.4 kHz Treble Roll-Off"
+
+[theme]
+font_size = 9.5
+unit = 2.0
+line_width = 1.9
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 3.5]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 3.5]
+end = [2.5, 3.5]
+
+[[elements]]
+id = "RIN"
+start = [3.5, 3.5]
+end = [3.5, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RG"
+start = [5.8, 7.2]
+end = [5.8, 4.4]
+label = ""
+value = ""
+
+[[elements]]
+id = "CG"
+start = [5.8, 4.4]
+end = [5.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "EGAIN"
+kind = "block"
+start = [8.2, 3.5]
+end = [11.2, 3.5]
+terminals = ["in", "raw"]
+label = "EGAIN"
+value = "100k× (in−fb)"
+
+[[elements]]
+id = "RPOLE"
+start = [11.2, 3.5]
+end = [13.8, 3.5]
+
+[[elements]]
+id = "CPOLE"
+start = [13.8, 3.5]
+end = [13.8, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "EOUT"
+kind = "block"
+start = [13.8, 3.5]
+end = [16.8, 3.5]
+terminals = ["pole", "out"]
+label = "EOUT"
+value = "1× buffer"
+
+[[elements]]
+id = "RF"
+start = [17.8, 7.2]
+end = [8.2, 7.2]
+
+[[elements]]
+id = "CF"
+start = [17.8, 9.0]
+end = [8.2, 9.0]
+
+[[elements]]
+id = "D1"
+start = [8.2, 10.8]
+end = [17.8, 10.8]
+
+[[elements]]
+id = "D2"
+start = [17.8, 12.6]
+end = [8.2, 12.6]
+
+[[elements]]
+id = "RLOAD"
+start = [19.5, 3.5]
+end = [19.5, 0]
+label = ""
+value = ""
+
+[[wires]]
+node = "in"
+points = [[2.5, 3.5], [8.2, 3.5]]
+
+[[wires]]
+node = "fb"
+points = [[5.8, 7.2], [8.2, 7.2], [8.2, 12.6]]
+
+[[wires]]
+node = "out"
+points = [[16.8, 3.5], [19.5, 3.5]]
+
+[[wires]]
+node = "out"
+points = [[17.8, 3.5], [17.8, 12.6]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [19.5, 0]]
+
+[[junctions]]
+node = "in"
+at = [3.5, 3.5]
+
+[[junctions]]
+node = "fb"
+at = [8.2, 7.2]
+
+[[junctions]]
+node = "fb"
+at = [8.2, 9.0]
+
+[[junctions]]
+node = "fb"
+at = [8.2, 10.8]
+
+[[junctions]]
+node = "pole"
+at = [13.8, 3.5]
+
+[[junctions]]
+node = "out"
+at = [17.8, 3.5]
+
+[[junctions]]
+node = "out"
+at = [17.8, 7.2]
+
+[[junctions]]
+node = "out"
+at = [17.8, 9.0]
+
+[[junctions]]
+node = "out"
+at = [17.8, 10.8]
+
+[[junctions]]
+node = "0"
+at = [3.5, 0]
+
+[[junctions]]
+node = "0"
+at = [5.8, 0]
+
+[[junctions]]
+node = "0"
+at = [13.8, 0]
+
+[[node_labels]]
+node = "in"
+at = [2.9, 4.1]
+
+[[node_labels]]
+node = "fb"
+at = [7.1, 7.8]
+
+[[node_labels]]
+node = "out"
+at = [18.7, 4.15]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [19.5, 0]
+
+[[texts]]
+text = "VIN\n0.25 Vpk, 1 kHz"
+at = [0.55, 1.7]
+location = "right"
+size = 8.8
+
+[[texts]]
+text = "RIN\n1 MΩ"
+at = [3.95, 2.5]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RG\n4.7 kΩ"
+at = [5.25, 5.8]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "CG\n47 nF"
+at = [5.25, 2.0]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "CPOLE\n1.59 µF"
+at = [14.3, 1.7]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n100 kΩ"
+at = [20.0, 1.7]
+location = "right"
+size = 9

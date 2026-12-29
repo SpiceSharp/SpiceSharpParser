@@ -145,9 +145,9 @@
     <tspan x="223.20000000000002" dy="8.0">RK1</tspan>
     <tspan x="223.20000000000002" dy="8.0">1.5k</tspan>
   </text>
-  <text x="291.59999999999997" y="-80.8" dominant-baseline="ideographic" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
-    <tspan x="291.59999999999997" dy="8.0">CK1</tspan>
-    <tspan x="291.59999999999997" dy="8.0">2.2 µF</tspan>
+  <text x="300.59999999999997" y="-80.8" dominant-baseline="ideographic" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="300.59999999999997" dy="8.0">CK1</tspan>
+    <tspan x="300.59999999999997" dy="8.0">2.2 µF</tspan>
   </text>
   <text x="460.8" y="-128.0" dominant-baseline="ideographic" fill="#57667a" font-size="8.2" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
     <tspan x="460.8" dy="8.2">RGAIN2</tspan>
@@ -164,9 +164,9 @@
     <tspan x="619.1999999999999" dy="8.0">RK2</tspan>
     <tspan x="619.1999999999999" dy="8.0">1.5k</tspan>
   </text>
-  <text x="687.5999999999999" y="-80.8" dominant-baseline="ideographic" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
-    <tspan x="687.5999999999999" dy="8.0">CK2</tspan>
-    <tspan x="687.5999999999999" dy="8.0">22 µF</tspan>
+  <text x="696.5999999999999" y="-80.8" dominant-baseline="ideographic" fill="#57667a" font-size="8.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="696.5999999999999" dy="8.0">CK2</tspan>
+    <tspan x="696.5999999999999" dy="8.0">22 µF</tspan>
   </text>
   <text x="820.8" y="-270.29999999999995" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
     <tspan x="820.8" dy="8.5">X3</tspan>

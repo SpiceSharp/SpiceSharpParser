@@ -1,0 +1,38 @@
+Complementary BJT Class AB audio power amplifier
+VCC vcc 0 15
+VEE vee 0 -15
+VIN source 0 SIN(0 6 1k) AC 1
+RS source input 47
+RBIAS1 vcc b_top 330
+D1 b_top input DBIAS
+D2 input b_bot DBIAS
+RBIAS2 b_bot vee 330
+Q1 vcc b_top e_n QPOWER_N
+Q2 vee b_bot e_p QPOWER_P
+RE1 e_n speaker 0.33
+RE2 speaker e_p 0.33
+RLOAD speaker 0 8
+
+.MODEL DBIAS D(IS=1e-13 N=1.05 RS=0.5 CJO=10p)
+.MODEL QPOWER_N NPN(IS=1e-13 BF=120 VAF=80 RB=1 RC=0.1 RE=0.05 CJE=40p CJC=20p TF=15n)
+.MODEL QPOWER_P PNP(IS=1e-13 BF=120 VAF=80 RB=1 RC=0.1 RE=0.05 CJE=40p CJC=20p TF=15n)
+
+.OP
+.AC DEC 40 10 1Meg
+.TRAN 2u 10m 0 2u
+
+.MEAS OP idle_current FIND I(RE1) AT=0
+.MEAS OP dc_offset FIND V(speaker) AT=0
+.MEAS OP top_bias FIND V(b_top) AT=0
+.MEAS OP bot_bias FIND V(b_bot) AT=0
+.MEAS AC gain_20hz FIND VM(speaker) AT=20
+.MEAS AC gain_1khz FIND VM(speaker) AT=1k
+.MEAS AC gain_20khz FIND VM(speaker) AT=20k
+.MEAS TRAN speaker_pp PP V(speaker) FROM=6m TO=10m
+.MEAS TRAN speaker_rms RMS V(speaker) FROM=6m TO=10m
+.MEAS TRAN speaker_avg AVG V(speaker) FROM=6m TO=10m
+
+.FOUR 1k V(speaker)
+.SAVE V(source) V(input) V(b_top) V(b_bot) V(speaker)
+.PLOT AC VM(speaker)
+.END

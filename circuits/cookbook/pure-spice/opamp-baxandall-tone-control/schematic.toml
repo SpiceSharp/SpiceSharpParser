@@ -1,0 +1,241 @@
+version = 1
+
+[schematic]
+netlist = "opamp-baxandall-tone-control.cir"
+output = "schematic.svg"
+title = "Active Baxandall audio bass and treble tone control"
+description = "An inverting 10 MHz GBW op-amp tone stage with dual-branch Baxandall bass and treble shelving RC networks configured for warm bass and treble boost with near-unity midband gain."
+subtitle = "Active Inverting Baxandall Shelves · Bass + Treble Boost · 10 MHz GBW"
+
+[theme]
+font_size = 9.5
+unit = 2.0
+line_width = 1.9
+
+[[elements]]
+id = "VIN"
+kind = "source-sin"
+start = [0, 4]
+end = [0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "RS"
+start = [0, 4]
+end = [2.5, 4]
+
+[[elements]]
+id = "R1"
+start = [3.5, 8.5]
+end = [6.2, 8.5]
+
+[[elements]]
+id = "RBP1"
+start = [6.2, 8.5]
+end = [9.2, 8.5]
+
+[[elements]]
+id = "RBP2"
+start = [9.2, 8.5]
+end = [12.2, 8.5]
+
+[[elements]]
+id = "CB1"
+start = [6.2, 10.6]
+end = [9.2, 10.6]
+
+[[elements]]
+id = "CB2"
+start = [9.2, 10.6]
+end = [12.2, 10.6]
+
+[[elements]]
+id = "R2"
+start = [12.2, 8.5]
+end = [15.2, 8.5]
+
+[[elements]]
+id = "R3"
+start = [9.2, 8.5]
+end = [9.2, 4]
+label = ""
+value = ""
+
+[[elements]]
+id = "CT1"
+start = [3.5, 4]
+end = [6.2, 4]
+
+[[elements]]
+id = "RTP1"
+start = [6.2, 4]
+end = [9.2, 4]
+
+[[elements]]
+id = "RTP2"
+start = [10.2, 6.2]
+end = [13.2, 6.2]
+
+[[elements]]
+id = "CT2"
+start = [13.2, 6.2]
+end = [16.2, 6.2]
+
+[[elements]]
+id = "EGAIN"
+kind = "block"
+start = [11.0, 4]
+end = [13.6, 4]
+terminals = ["inv", "raw"]
+label = "EGAIN"
+value = "−100k×"
+
+[[elements]]
+id = "RPOLE"
+start = [13.6, 4]
+end = [16.0, 4]
+
+[[elements]]
+id = "CPOLE"
+start = [16.0, 4]
+end = [16.0, 0]
+label = ""
+value = ""
+
+[[elements]]
+id = "EOUT"
+kind = "block"
+start = [16.0, 4]
+end = [18.8, 4]
+terminals = ["pole", "out"]
+label = "EOUT"
+value = "1× buffer"
+
+[[elements]]
+id = "RLOAD"
+start = [20.8, 4]
+end = [20.8, 0]
+label = ""
+value = ""
+
+[[wires]]
+node = "in"
+points = [[2.5, 4], [3.5, 4], [3.5, 8.5]]
+
+[[wires]]
+node = "bn1"
+points = [[6.2, 8.5], [6.2, 10.6]]
+
+[[wires]]
+node = "bw"
+points = [[9.2, 8.5], [9.2, 10.6]]
+
+[[wires]]
+node = "bn2"
+points = [[12.2, 8.5], [12.2, 10.6]]
+
+[[wires]]
+node = "inv"
+points = [[9.2, 4], [11.0, 4]]
+
+[[wires]]
+node = "inv"
+points = [[10.2, 4], [10.2, 6.2]]
+
+[[wires]]
+node = "out"
+points = [[18.8, 4], [20.8, 4]]
+
+[[wires]]
+node = "out"
+points = [[19.6, 4], [19.6, 8.5], [15.2, 8.5]]
+
+[[wires]]
+node = "out"
+points = [[19.6, 6.2], [16.2, 6.2]]
+
+[[wires]]
+node = "0"
+points = [[0, 0], [20.8, 0]]
+
+[[junctions]]
+node = "in"
+at = [3.5, 4]
+
+[[junctions]]
+node = "bn1"
+at = [6.2, 8.5]
+
+[[junctions]]
+node = "bw"
+at = [9.2, 8.5]
+
+[[junctions]]
+node = "bn2"
+at = [12.2, 8.5]
+
+[[junctions]]
+node = "inv"
+at = [9.2, 4]
+
+[[junctions]]
+node = "inv"
+at = [10.2, 4]
+
+[[junctions]]
+node = "pole"
+at = [16.0, 4]
+
+[[junctions]]
+node = "out"
+at = [19.6, 4]
+
+[[junctions]]
+node = "out"
+at = [19.6, 6.2]
+
+[[junctions]]
+node = "0"
+at = [16.0, 0]
+
+[[node_labels]]
+node = "in"
+at = [2.9, 5.2]
+
+[[node_labels]]
+node = "inv"
+at = [9.8, 3.3]
+
+[[node_labels]]
+node = "out"
+at = [20.2, 4.7]
+
+[[symbols]]
+kind = "ground"
+node = "0"
+at = [20.8, 0]
+
+[[texts]]
+text = "VIN\n1 Vpk, 1 kHz"
+at = [0.55, 2.0]
+location = "right"
+size = 9
+
+[[texts]]
+text = "R3\n10 kΩ"
+at = [8.65, 7.2]
+location = "left"
+size = 8.5
+
+[[texts]]
+text = "CPOLE\n1.59 µF"
+at = [16.5, 2.0]
+location = "right"
+size = 8.5
+
+[[texts]]
+text = "RLOAD\n10 kΩ"
+at = [21.3, 2.0]
+location = "right"
+size = 9

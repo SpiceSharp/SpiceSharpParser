@@ -94,7 +94,7 @@ value = ""
 [[elements]]
 id = "RP2B"
 start = [14.5, 14]
-end = [14.5, 6]
+end = [14.5, 11.2]
 label = ""
 value = ""
 
@@ -107,8 +107,8 @@ value = ""
 
 [[elements]]
 id = "CC2A"
-start = [11.5, 10.5]
-end = [17.5, 10.5]
+start = [15.5, 10.5]
+end = [18.0, 10.5]
 
 [[elements]]
 id = "RG3A"
@@ -189,7 +189,7 @@ value = ""
 
 [[elements]]
 id = "RCH2"
-start = [29.6, 14]
+start = [29.6, 9.6]
 end = [29.6, 8.2]
 label = ""
 value = ""
@@ -203,7 +203,7 @@ value = ""
 
 [[elements]]
 id = "CC3A"
-start = [28, 11.2]
+start = [30.2, 11.2]
 end = [32, 11.2]
 
 [[elements]]
@@ -275,12 +275,16 @@ node = "kpi"
 points = [[11.5, 7.5], [11.5, 2.5], [14.5, 2.5], [14.5, 3]]
 
 [[wires]]
+node = "pia"
+points = [[11.5, 10.5], [15.5, 10.5]]
+
+[[wires]]
 node = "pib"
-points = [[14.5, 6], [16, 6], [16, 4]]
+points = [[14.5, 11.2], [14.5, 6], [16, 6], [16, 4]]
 
 [[wires]]
 node = "g3a"
-points = [[17.5, 10.5], [21.6, 10.5], [21.6, 9.55]]
+points = [[18.0, 10.5], [21.6, 10.5], [21.6, 9.55]]
 
 [[wires]]
 node = "g3b"
@@ -300,7 +304,11 @@ points = [[23.4, 4.15], [25.6, 4.15], [25.6, 9.85]]
 
 [[wires]]
 node = "pa"
-points = [[22.5, 11.2], [28, 11.2]]
+points = [[22.5, 11.2], [30.2, 11.2]]
+
+[[wires]]
+node = "bplus"
+points = [[29.6, 14], [29.6, 9.6]]
 
 [[wires]]
 node = "pb"
@@ -626,7 +634,7 @@ size = 9
 
 [[texts]]
 text = "VBPLUS\n360 V"
-at = [40.0, 7.0]
+at = [40.45, 7.0]
 location = "right"
 size = 9
 

@@ -310,7 +310,7 @@ at = [7.1, 7.1]
 
 [[node_labels]]
 node = "bpre"
-at = [8.75, 9.45]
+at = [9.0, 9.45]
 
 [[node_labels]]
 node = "p2"

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="459.1400000000001pt" width="730.2454999999998pt" viewBox="-76.7095 -422.50000000000006 730.2454999999998 459.1400000000001" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">JFET Fetzer Valve 9 V guitar preamp</title>
+  <desc id="desc">A 9 V self-biased J201 N-channel JFET common-source guitar preamp with 1 megohm gate input impedance, 22 kilohm drain load, 2.5 kilohm source resistor bypassed by 1 microfarad, and 100 nanofarad input/output coupling capacitors.</desc>
+  <circle cx="0" cy="-76.5" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="594" cy="-162" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <path d="M 126.0,-153.0 L 181.44,-153 L 236.88,-153" style="stroke:#087e83;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-108.0 L 324,-108 L 378,-108" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 450.0,-216.0 L 468,-216 L 486,-216" style="stroke:#087e83;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-324.0 L 432,-324 L 594,-324" style="stroke:#b65324;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 63,-0 L 126,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 126.0,-0.0 L 198,-0 L 270,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-0.0 L 324,-0 L 378,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 378.0,-0.0 L 432,-0 L 486,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 486.0,-0.0 L 540,-0 L 594,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-153.0 L 0,-94.5 L 0,-94.5 M 0,-58.5 L 0,-58.5 L 0,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -8.999999999999995,-76.5 L -8.25,-74.637 L -7.5,-72.9 L -6.75,-71.409 L -6,-70.265 L -5.25,-69.545 L -4.5,-69.3 L -3.75,-69.545 L -3,-70.265 L -2.25,-71.409 L -1.5,-72.9 L -0.75,-74.637 L 0,-76.5 L 0.75,-78.363 L 1.5,-80.1 L 2.25,-81.591 L 3,-82.735 L 3.75,-83.455 L 4.5,-83.7 L 5.25,-83.455 L 6,-82.735 L 6.75,-81.591 L 7.5,-80.1 L 8.25,-78.363 L 9,-76.5" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-153.0 L 59.76,-153 M 59.76,-162 L 59.76,-144 M 66.24,-162 L 66.24,-144 M 66.24,-153 L 126,-153" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 126.0,-153.0 L 126,-94.5 L 135,-91.5 L 117,-85.5 L 135,-79.5 L 117,-73.5 L 135,-67.5 L 117,-61.5 L 126,-58.5 L 126,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-216.0 L 270,-186 L 270,-171 L 252,-171 L 252,-153 L 270,-153 L 270,-138 L 270,-108" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 252.0,-175.79999999999998 L 252,-148.2" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 252.0,-153.0 L 237,-153" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 252.0,-153.0 L 250.2,-153" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 243.2 -153 L 250.2 -156.6 L 250.2 -149.4 Z" style="stroke:#243247;fill:#243247;stroke-linecap:butt;stroke-linejoin:miter;" />
+  <path d="M 270.0,-324.0 L 270,-288 L 279,-285 L 261,-279 L 279,-273 L 261,-267 L 279,-261 L 261,-255 L 270,-252 L 270,-216" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-108.0 L 270,-72 L 279,-69 L 261,-63 L 279,-57 L 261,-51 L 279,-45 L 261,-39 L 270,-36 L 270,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 378.0,-108.0 L 378,-57.24 M 387,-57.24 L 369,-57.24 M 387,-50.76 L 369,-50.76 M 378,-50.76 L 378,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-216.0 L 356.76,-216 M 356.76,-225 L 356.76,-207 M 363.24,-225 L 363.24,-207 M 363.24,-216 L 450,-216" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 486.0,-216.0 L 486,-126 L 495,-123 L 477,-117 L 495,-111 L 477,-105 L 495,-99 L 477,-93 L 486,-90 L 486,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 594.0,-0.0 L 594,-144 L 594,-144 M 594,-180 L 594,-180 L 594,-324" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 597.6,-153.0 L 590.4,-153" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 594.0,-167.4 L 594,-174.6" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 597.6,-171.0 L 590.4,-171" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 270.0,-0.0 L 270,14.4 L 261,14.4 L 279,14.4 M 263.7,18.72 L 276.3,18.72 M 268.2,23.04 L 271.8,23.04" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="3.6" y="-184.89999999999998" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="3.6" dy="8.5">in</tspan>
+  </text>
+  <text x="176.4" y="-177.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="176.4" dy="8.5">gate (1 MΩ)</tspan>
+  </text>
+  <text x="253.8" y="-233.5" dominant-baseline="hanging" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="253.8" dy="8.5">drain</tspan>
+  </text>
+  <text x="320.40000000000003" y="-129.10000000000002" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="320.40000000000003" dy="8.5">source</tspan>
+  </text>
+  <text x="482.40000000000003" y="-240.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="482.40000000000003" dy="8.5">out</tspan>
+  </text>
+  <text x="428.40000000000003" y="-345.09999999999997" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="428.40000000000003" dy="8.5">+9 V (vdd)</tspan>
+  </text>
+  <text x="-48.6" y="-89.5" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="-48.6" dy="8.5">VIN</tspan>
+    <tspan x="-48.6" dy="8.5">0.1 Vpk</tspan>
+    <tspan x="-48.6" dy="8.5">1 kHz</tspan>
+  </text>
+  <text x="59.4" y="-199.95" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="59.4" dy="8.5">CIN</tspan>
+    <tspan x="59.4" dy="8.5">100 nF</tspan>
+  </text>
+  <text x="147.60000000000002" y="-96.2" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="147.60000000000002" dy="8.5">RG</tspan>
+    <tspan x="147.60000000000002" dy="8.5">1 MΩ</tspan>
+  </text>
+  <text x="291.59999999999997" y="-182.6" dominant-baseline="ideographic" fill="#087e83" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="291.59999999999997" dy="8.5">J1</tspan>
+    <tspan x="291.59999999999997" dy="8.5">J201</tspan>
+  </text>
+  <text x="295.20000000000005" y="-290.59999999999997" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="295.20000000000005" dy="8.5">RD</tspan>
+    <tspan x="295.20000000000005" dy="8.5">22 kΩ</tspan>
+  </text>
+  <text x="237.60000000000002" y="-66.1" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="237.60000000000002" dy="8.5">RS</tspan>
+    <tspan x="237.60000000000002" dy="8.5">2.5 kΩ</tspan>
+  </text>
+  <text x="403.20000000000005" y="-74.6" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="403.20000000000005" dy="8.5">CS</tspan>
+    <tspan x="403.20000000000005" dy="8.5">1 µF</tspan>
+  </text>
+  <text x="356.40000000000003" y="-262.95" dominant-baseline="central" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="356.40000000000003" dy="8.5">COUT</tspan>
+    <tspan x="356.40000000000003" dy="8.5">100 nF</tspan>
+  </text>
+  <text x="511.20000000000005" y="-128.60000000000002" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="511.20000000000005" dy="8.5">RLOAD</tspan>
+    <tspan x="511.20000000000005" dy="8.5">1 MΩ</tspan>
+  </text>
+  <text x="622.8" y="-182.6" dominant-baseline="ideographic" fill="#b65324" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="622.8" dy="8.5">VDD</tspan>
+    <tspan x="622.8" dy="8.5">9 V</tspan>
+  </text>
+  <text x="-48.6" y="-408.90000000000003" dominant-baseline="ideographic" fill="#172235" font-size="16.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-48.6" dy="16.5">JFET Fetzer Valve 9 V guitar preamp</tspan>
+  </text>
+  <text x="-48.6" y="-375.7" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-48.6" dy="8.5">9 V Battery · J201 NJF · 1 MΩ Z_in · ~16× Gain · Warm Square-Law H2</tspan>
+  </text>
+  <circle cx="126" cy="-153" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="270" cy="-216" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="270" cy="-108" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="126" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="270" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="378" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="486" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+</svg>

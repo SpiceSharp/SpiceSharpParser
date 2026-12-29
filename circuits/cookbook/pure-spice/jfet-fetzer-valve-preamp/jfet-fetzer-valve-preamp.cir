@@ -1,0 +1,33 @@
+JFET Fetzer Valve 9 V guitar preamp with square-law H2 warmth
+VDD vdd 0 DC 9
+VIN in 0 SIN(0 0.1 1k) AC 1
+CIN in gate 100n
+RG gate 0 1Meg
+RD vdd drain 22k
+RS source 0 2.5k
+CS source 0 1u
+J1 drain gate source J201_M
+COUT drain out 100n
+RLOAD out 0 1Meg
+
+.MODEL J201_M NJF(VTO=-1.2 BETA=0.6m LAMBDA=2m)
+
+.OP
+.AC DEC 40 20 50k
+.TRAN 5u 12m 0 5u
+
+.MEAS OP drain_dc FIND V(drain) AT=0
+.MEAS OP source_dc FIND V(source) AT=0
+.MEAS OP gate_dc FIND V(gate) AT=0
+.MEAS AC gain_40hz FIND VM(out) AT=40
+.MEAS AC gain_100hz FIND VM(out) AT=100
+.MEAS AC gain_1khz FIND VM(out) AT=1k
+.MEAS AC gain_20khz FIND VM(out) AT=20k
+.MEAS TRAN out_pp PP V(out) FROM=8m TO=12m
+.MEAS TRAN out_pos_peak MAX V(out) FROM=8m TO=12m
+.MEAS TRAN out_neg_peak MIN V(out) FROM=8m TO=12m
+
+.FOUR 1k V(out)
+.SAVE V(in) V(gate) V(drain) V(source) V(out)
+.PLOT AC VM(out)
+.END

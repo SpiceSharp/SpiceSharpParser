@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="669.74pt" width="770.6359999999999pt" viewBox="-31.599999999999994 -489.1 770.6359999999999 669.74" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Complementary BJT Class AB audio power amplifier</title>
+  <desc id="desc">A +/-15 V split-rail complementary NPN and PNP emitter-follower output stage biased by two silicon diodes and 330 ohm resistors with 0.33 ohm emitter ballast resistors driving an 8 ohm loudspeaker load.</desc>
+  <circle cx="0" cy="-72" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <polygon points="225,-204.3 216,-191.7 207,-204.3 " style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <polygon points="225,-96.3 216,-83.7 207,-96.3 " style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <circle cx="684" cy="-189" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="684" cy="45" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <path d="M 108.0,-144.0 L 162,-144 L 216,-144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-252.0 L 291.69,-252 L 367.38,-252" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-36.0 L 291.69,-36 L 367.38,-36" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-378.0 L 450,-378 L 684,-378" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-306.0 L 396,-342 L 396,-378" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,90.0 L 450,90 L 684,90" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,18.0 L 396,54 L 396,90" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-144.0 L 468,-144 L 540,-144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 0,72 L 0,144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,144.0 L 270,144 L 540,144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 540.0,144.0 L 540,72 L 540,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 540.0,-0.0 L 612,-0 L 684,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-144.0 L 0,-90 L 0,-90 M 0,-54 L 0,-54 L 0,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -8.999999999999996,-72.0 L -8.25,-70.137 L -7.5,-68.4 L -6.75,-66.909 L -6,-65.765 L -5.25,-65.045 L -4.5,-64.8 L -3.75,-65.045 L -3,-65.765 L -2.25,-66.909 L -1.5,-68.4 L -0.75,-70.137 L 0,-72 L 0.75,-73.863 L 1.5,-75.6 L 2.25,-77.091 L 3,-78.235 L 3.75,-78.955 L 4.5,-79.2 L 5.25,-78.955 L 6,-78.235 L 6.75,-77.091 L 7.5,-75.6 L 8.25,-73.863 L 9,-72" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-144.0 L 36,-144 L 39,-153 L 45,-135 L 51,-153 L 57,-135 L 63,-153 L 69,-135 L 72,-144 L 108,-144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-378.0 L 216,-333 L 225,-330 L 207,-324 L 225,-318 L 207,-312 L 225,-306 L 207,-300 L 216,-297 L 216,-252" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-252.0 L 216,-204.3 M 225,-191.7 L 207,-191.7 M 216,-191.7 L 216,-144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-144.0 L 216,-96.3 M 225,-83.7 L 207,-83.7 M 216,-83.7 L 216,-36" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 216.0,-36.0 L 216,9 L 225,12 L 207,18 L 225,24 L 207,30 L 225,36 L 207,42 L 216,45 L 216,90" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-198.0 L 396,-232.2 L 380.88,-244.8 L 380.88,-259.2 L 396,-271.8 L 396,-306" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 380.88,-238.5 L 380.88,-265.5" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 380.88,-252.0 L 367.38,-252" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-232.20000000000002 L 387.794,-239.038" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 382.416 -243.52 L 390.099 -241.804 L 385.489 -236.273 Z" style="stroke:#243247;fill:#243247;stroke-linecap:butt;stroke-linejoin:miter;" />
+  <path d="M 396.0,-90.0 L 396,-55.8 L 380.88,-43.2 L 380.88,-28.8 L 396,-16.2 L 396,18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 380.88,-49.5 L 380.88,-22.5" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 380.88,-36.0 L 367.38,-36" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-55.800000000000004 L 387.794,-48.962" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 382.416 -44.48 L 385.489 -51.727 L 390.099 -46.196 Z" style="stroke:#243247;fill:#243247;stroke-linecap:butt;stroke-linejoin:miter;" />
+  <path d="M 396.0,-198.0 L 396,-189 L 405,-186 L 387,-180 L 405,-174 L 387,-168 L 405,-162 L 387,-156 L 396,-153 L 396,-144" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 396.0,-144.0 L 396,-135 L 405,-132 L 387,-126 L 405,-120 L 387,-114 L 405,-108 L 387,-102 L 396,-99 L 396,-90" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 540.0,-144.0 L 540,-90 L 549,-87 L 531,-81 L 549,-75 L 531,-69 L 549,-63 L 531,-57 L 540,-54 L 540,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 684.0,-0.0 L 684,-171 L 684,-171 M 684,-207 L 684,-207 L 684,-378" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 687.6,-180.0 L 680.4,-180" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 684.0,-194.4 L 684,-201.6" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 687.6,-198.0 L 680.4,-198" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 684.0,90.0 L 684,63 L 684,63 M 684,27 L 684,27 L 684,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 687.6,54.0 L 680.4,54" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 684.0,39.6 L 684,32.4" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 687.6,36.0 L 680.4,36" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 540.0,144.0 L 540,158.4 L 531,158.4 L 549,158.4 M 533.7,162.72 L 546.3,162.72 M 538.2,167.04 L 541.8,167.04" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="54.0" y="-166.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="54.0" dy="9.5">RS</tspan>
+  </text>
+  <text x="54.0" y="-139.9" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="54.0" dy="8.5">47 Ω</tspan>
+  </text>
+  <text x="158.4" y="-177.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="158.4" dy="8.5">input</tspan>
+  </text>
+  <text x="288.0" y="-283.9" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="288.0" dy="8.5">b_top</tspan>
+  </text>
+  <text x="288.0" y="-67.9" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="288.0" dy="8.5">b_bot</tspan>
+  </text>
+  <text x="482.40000000000003" y="-177.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="482.40000000000003" dy="8.5">speaker</tspan>
+  </text>
+  <text x="536.4" y="-411.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="536.4" dy="8.5">+15 V</tspan>
+  </text>
+  <text x="536.4" y="99.5" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="536.4" dy="8.5">−15 V</tspan>
+  </text>
+  <text x="16.200000000000003" y="-93.60000000000001" dominant-baseline="ideographic" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="16.200000000000003" dy="9.0">VIN</tspan>
+    <tspan x="16.200000000000003" dy="9.0">6 Vpk, 1 kHz</tspan>
+  </text>
+  <text x="190.8" y="-325.79999999999995" dominant-baseline="hanging" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="190.8" dy="9.0">RBIAS1</tspan>
+    <tspan x="190.8" dy="9.0">330 Ω</tspan>
+  </text>
+  <text x="190.8" y="-210.6" dominant-baseline="hanging" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="190.8" dy="9.0">D1</tspan>
+  </text>
+  <text x="190.8" y="-102.60000000000001" dominant-baseline="hanging" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="190.8" dy="9.0">D2</tspan>
+  </text>
+  <text x="190.8" y="12.599999999999998" dominant-baseline="hanging" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="190.8" dy="9.0">RBIAS2</tspan>
+    <tspan x="190.8" dy="9.0">330 Ω</tspan>
+  </text>
+  <text x="424.8" y="-274.6" dominant-baseline="ideographic" fill="#57667a" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="424.8" dy="9.5">Q1</tspan>
+    <tspan x="424.8" dy="9.5">NPN Power</tspan>
+  </text>
+  <text x="424.8" y="-58.6" dominant-baseline="ideographic" fill="#57667a" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="424.8" dy="9.5">Q2</tspan>
+    <tspan x="424.8" dy="9.5">PNP Power</tspan>
+  </text>
+  <text x="365.40000000000003" y="-184.89999999999998" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="365.40000000000003" dy="8.5">RE1 0.33 Ω</tspan>
+  </text>
+  <text x="365.40000000000003" y="-127.30000000000001" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="365.40000000000003" dy="8.5">RE2 0.33 Ω</tspan>
+  </text>
+  <text x="554.4" y="-94.60000000000001" dominant-baseline="ideographic" fill="#57667a" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="554.4" dy="9.5">RLOAD</tspan>
+    <tspan x="554.4" dy="9.5">8 Ω</tspan>
+  </text>
+  <text x="702.0" y="-208.79999999999998" dominant-baseline="ideographic" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="702.0" dy="9.0">VCC</tspan>
+    <tspan x="702.0" dy="9.0">+15 V</tspan>
+  </text>
+  <text x="702.0" y="23.4" dominant-baseline="ideographic" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="702.0" dy="9.0">VEE</tspan>
+    <tspan x="702.0" dy="9.0">−15 V</tspan>
+  </text>
+  <text x="-3.6" y="-475.5" dominant-baseline="ideographic" fill="#172235" font-size="16.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-3.6" dy="16.5">Complementary BJT Class AB audio power amplifier</tspan>
+  </text>
+  <text x="-3.6" y="-442.29999999999995" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="-3.6" dy="8.5">±15 V Split-Rail OTL · Diode-Biased Class AB · 0.33 Ω Ballast · 8 Ω Load</tspan>
+  </text>
+  <circle cx="216" cy="-144" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="216" cy="-252" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="216" cy="-36" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="396" cy="-378" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="396" cy="90" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="396" cy="-144" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="540" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+</svg>

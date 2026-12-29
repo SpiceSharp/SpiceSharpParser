@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" height="572.5400000000001pt" width="799.634pt" viewBox="-31.599999999999994 -535.9000000000001 799.634 572.5400000000001" style="background-color:#ffffff;" role="img" aria-labelledby="title desc" data-generator="spicesharp-cookbook-schematic 0.1.0">
+  <title id="title">Guitar soft-clipping diode overdrive stage with 720 Hz mid-hump</title>
+  <desc id="desc">A non-inverting Tube-Screamer-style guitar overdrive stage with anti-parallel 1N4148 silicon diodes and a 1 nF treble-smoothing capacitor inside the 47 kilohm feedback loop, plus a 4.7 kilohm and 47 nF high-pass gain leg setting a 720 Hz mid-hump.</desc>
+  <circle cx="0" cy="-63" r="18" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;" />
+  <polygon points="461.7,-397.8 474.3,-388.8 461.7,-379.8 " style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <polygon points="474.3,-444.6 461.7,-453.6 474.3,-462.6 " style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 90.0,-126.0 L 192.6,-126 L 295.2,-126" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 208.79999999999998,-259.2 L 252,-259.2 L 295.2,-259.2" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 295.2,-259.2 L 295.2,-356.4 L 295.2,-453.6" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 604.8000000000001,-126.0 L 653.4,-126 L 702,-126" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 640.8000000000001,-126.0 L 640.8,-289.8 L 640.8,-453.6" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-0.0 L 351,-0 L 702,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-126.0 L 0,-81 L 0,-81 M 0,-45 L 0,-45 L 0,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M -8.999999999999996,-63.0 L -8.25,-61.137 L -7.5,-59.4 L -6.75,-57.909 L -6,-56.765 L -5.25,-56.045 L -4.5,-55.8 L -3.75,-56.045 L -3,-56.765 L -2.25,-57.909 L -1.5,-59.4 L -0.75,-61.137 L 0,-63 L 0.75,-64.863 L 1.5,-66.6 L 2.25,-68.091 L 3,-69.235 L 3.75,-69.955 L 4.5,-70.2 L 5.25,-69.955 L 6,-69.235 L 6.75,-68.091 L 7.5,-66.6 L 8.25,-64.863 L 9,-63" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 0.0,-126.0 L 27,-126 L 30,-135 L 36,-117 L 42,-135 L 48,-117 L 54,-135 L 60,-117 L 63,-126 L 90,-126" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 126.0,-126.0 L 126,-81 L 135,-78 L 117,-72 L 135,-66 L 117,-60 L 135,-54 L 117,-48 L 126,-45 L 126,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 208.79999999999998,-259.2 L 208.8,-226.8 L 217.8,-223.8 L 199.8,-217.8 L 217.8,-211.8 L 199.8,-205.8 L 217.8,-199.8 L 199.8,-193.8 L 208.8,-190.8 L 208.8,-158.4" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 208.79999999999998,-158.4 L 208.8,-82.44 M 217.8,-82.44 L 199.8,-82.44 M 217.8,-75.96 L 199.8,-75.96 M 208.8,-75.96 L 208.8,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 295.2,-126.0 L 324,-126 L 324,-145.8 L 374.4,-145.8 L 374.4,-106.2 L 324,-106.2 L 324,-126 M 374.4,-126 L 403.2,-126" style="stroke:#243247;fill:#f4f8fd;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 403.2,-126.0 L 432,-126 L 435,-135 L 441,-117 L 447,-135 L 453,-117 L 459,-135 L 465,-117 L 468,-126 L 496.8,-126" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 496.8,-126.0 L 496.8,-66.24 M 505.8,-66.24 L 487.8,-66.24 M 505.8,-59.76 L 487.8,-59.76 M 496.8,-59.76 L 496.8,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 496.8,-126.0 L 525.6,-126 L 525.6,-145.8 L 576,-145.8 L 576,-106.2 L 525.6,-106.2 L 525.6,-126 M 576,-126 L 604.8,-126" style="stroke:#243247;fill:#f4f8fd;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 640.8000000000001,-259.2 L 486,-259.2 L 483,-250.2 L 477,-268.2 L 471,-250.2 L 465,-268.2 L 459,-250.2 L 453,-268.2 L 450,-259.2 L 295.2,-259.2" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 640.8000000000001,-324.0 L 471.24,-324 M 471.24,-315 L 471.24,-333 M 464.76,-315 L 464.76,-333 M 464.76,-324 L 295.2,-324" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 295.2,-388.8 L 461.7,-388.8 M 474.3,-397.8 L 474.3,-379.8 M 474.3,-388.8 L 640.8,-388.8" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 640.8000000000001,-453.59999999999997 L 474.3,-453.6 M 461.7,-444.6 L 461.7,-462.6 M 461.7,-453.6 L 295.2,-453.6" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 702.0,-126.0 L 702,-81 L 711,-78 L 693,-72 L 711,-66 L 693,-60 L 711,-54 L 693,-48 L 702,-45 L 702,-0" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <path d="M 702.0,-0.0 L 702,14.4 L 693,14.4 L 711,14.4 M 695.7,18.72 L 708.3,18.72 M 700.2,23.04 L 703.8,23.04" style="stroke:#243247;fill:none;stroke-width:1.9;stroke-dasharray:-;stroke-linecap:round;stroke-linejoin:round;" />
+  <text x="45.0" y="-148.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="45.0" dy="9.5">RS</tspan>
+  </text>
+  <text x="45.0" y="-121.89999999999999" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="45.0" dy="8.5">1k Ω</tspan>
+  </text>
+  <text x="349.2" y="-158.9" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="349.2" dy="9.5">EGAIN</tspan>
+  </text>
+  <text x="349.2" y="-111.10000000000001" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="349.2" dy="8.5">100k× (in−fb)</tspan>
+  </text>
+  <text x="450.0" y="-148.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="450.0" dy="9.5">RPOLE</tspan>
+  </text>
+  <text x="450.0" y="-121.89999999999999" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="450.0" dy="8.5">1k Ω</tspan>
+  </text>
+  <text x="550.8000000000001" y="-158.9" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="550.8000000000001" dy="9.5">EOUT</tspan>
+  </text>
+  <text x="550.8000000000001" y="-111.10000000000001" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="550.8000000000001" dy="8.5">1× buffer</tspan>
+  </text>
+  <text x="468.0" y="-281.3" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="9.5">RF</tspan>
+  </text>
+  <text x="468.0" y="-255.10000000000002" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="8.5">47k Ω</tspan>
+  </text>
+  <text x="468.0" y="-346.1" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="9.5">CF</tspan>
+  </text>
+  <text x="468.0" y="-319.90000000000003" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="8.5">1n F</tspan>
+  </text>
+  <text x="468.0" y="-410.90000000000003" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="9.5">D1</tspan>
+  </text>
+  <text x="468.0" y="-384.70000000000005" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="8.5">D1N4148</tspan>
+  </text>
+  <text x="468.0" y="-475.70000000000005" dominant-baseline="ideographic" fill="#172235" font-size="9.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="9.5">D2</tspan>
+  </text>
+  <text x="468.0" y="-449.5" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="468.0" dy="8.5">D1N4148</tspan>
+  </text>
+  <text x="108.0" y="-152.49999999999997" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="108.0" dy="8.5">in</tspan>
+  </text>
+  <text x="259.2" y="-285.7" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="259.2" dy="8.5">fb</tspan>
+  </text>
+  <text x="676.8000000000001" y="-154.3" dominant-baseline="central" fill="#1976d2" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="end">
+    <tspan x="676.8000000000001" dy="8.5">out</tspan>
+  </text>
+  <text x="23.400000000000002" y="-75.19999999999999" dominant-baseline="ideographic" fill="#57667a" font-size="8.8" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="23.400000000000002" dy="8.8">VIN</tspan>
+    <tspan x="23.400000000000002" dy="8.8">0.25 Vpk, 1 kHz</tspan>
+  </text>
+  <text x="145.79999999999998" y="-103.39999999999999" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="145.79999999999998" dy="8.5">RIN</tspan>
+    <tspan x="145.79999999999998" dy="8.5">1 MΩ</tspan>
+  </text>
+  <text x="192.6" y="-213.70000000000002" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="192.6" dy="8.5">RG</tspan>
+    <tspan x="192.6" dy="8.5">4.7 kΩ</tspan>
+  </text>
+  <text x="192.6" y="-76.89999999999999" dominant-baseline="hanging" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="middle">
+    <tspan x="192.6" dy="8.5">CG</tspan>
+    <tspan x="192.6" dy="8.5">47 nF</tspan>
+  </text>
+  <text x="518.4" y="-74.6" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="518.4" dy="8.5">CPOLE</tspan>
+    <tspan x="518.4" dy="8.5">1.59 µF</tspan>
+  </text>
+  <text x="723.6" y="-75.6" dominant-baseline="ideographic" fill="#57667a" font-size="9.0" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="723.6" dy="9.0">RLOAD</tspan>
+    <tspan x="723.6" dy="9.0">100 kΩ</tspan>
+  </text>
+  <text x="3.6" y="-522.3" dominant-baseline="ideographic" fill="#172235" font-size="16.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="16.5">Guitar soft-clipping diode overdrive stage with 720 Hz mid-hump</tspan>
+  </text>
+  <text x="3.6" y="-489.09999999999997" dominant-baseline="ideographic" fill="#57667a" font-size="8.5" font-family="Segoe UI, DejaVu Sans, sans-serif" text-anchor="start">
+    <tspan x="3.6" dy="8.5">Soft Feedback Diode Clipping (1N4148) · 720 Hz Mid-Hump · 3.4 kHz Treble Roll-Off</tspan>
+  </text>
+  <circle cx="126" cy="-126" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="295.2" cy="-259.2" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="295.2" cy="-324" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="295.2" cy="-388.8" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="496.8" cy="-126" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="640.8" cy="-126" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="640.8" cy="-259.2" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="640.8" cy="-324" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="640.8" cy="-388.8" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="126" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="208.8" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+  <circle cx="496.8" cy="-0" r="2.7" style="stroke:#243247;fill:#243247;stroke-width:1.9;stroke-dasharray:-;" />
+</svg>

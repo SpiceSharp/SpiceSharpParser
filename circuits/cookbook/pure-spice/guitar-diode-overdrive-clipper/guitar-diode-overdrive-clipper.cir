@@ -1,0 +1,37 @@
+Guitar soft-clipping diode overdrive stage with 720 Hz mid-hump
+VIN source 0 SIN(0 0.25 1k) AC 1
+RS source in 1k
+RIN in 0 1Meg
+EGAIN raw 0 in fb 100k
+RPOLE raw pole 1k
+CPOLE pole 0 1.59u
+EOUT out 0 pole 0 1
+RF out fb 47k
+CF out fb 1n
+D1 fb out D1N4148
+D2 out fb D1N4148
+RG fb gcap 4.7k
+CG gcap 0 47n
+RLOAD out 0 100k
+
+.MODEL D1N4148 D(IS=2.52n N=1.752 RS=0.568 CJO=4p TT=11.5n)
+
+.OP
+.AC DEC 40 20 50k
+.TRAN 2u 10m 0 2u
+
+.MEAS OP out_dc FIND V(out) AT=0
+.MEAS OP fb_dc FIND V(fb) AT=0
+.MEAS AC gain_80hz FIND VM(out) AT=80
+.MEAS AC gain_200hz FIND VM(out) AT=200
+.MEAS AC gain_720hz FIND VM(out) AT=720
+.MEAS AC gain_1khz FIND VM(out) AT=1k
+.MEAS AC gain_10khz FIND VM(out) AT=10k
+.MEAS TRAN out_pp PP V(out) FROM=6m TO=10m
+.MEAS TRAN out_pos_peak MAX V(out) FROM=6m TO=10m
+.MEAS TRAN out_neg_peak MIN V(out) FROM=6m TO=10m
+
+.FOUR 1k V(out)
+.SAVE V(source) V(in) V(fb) V(out)
+.PLOT AC VM(out)
+.END
