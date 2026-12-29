@@ -76,6 +76,40 @@ prediction against the simulated result.
 
 To reproduce the figures locally, see [Generating the figures](../../tools/docs-figures/README.md).
 
+## Very Easy Audio Basics
+
+New to analog audio? Start with these short, one-idea articles. Each page has a plain-English decoder, one figure, and small SPICE checks you can run in seconds.
+
+| Topic | One-sentence takeaway |
+| --- | --- |
+| [Volume knobs & potentiometers](articles/audio-basics-volume-potentiometers.md) | Audio taper feels natural, but a high-value pot plus cable capacitance can dull treble. |
+| [Phase, polarity & summing](articles/audio-basics-phase-polarity-summing.md) | A polarity flip cancels at every frequency; a delay creates a comb of peaks and notches. |
+| [Negative feedback](articles/audio-basics-negative-feedback.md) | Feedback trades excess gain for stable gain, lower distortion, and more bandwidth. |
+| [Clean power: ripple & PSRR](articles/audio-basics-power-supply-ripple.md) | Bigger reservoir capacitance, filtering, and high PSRR keep 100/120 Hz ripple out of the audio. |
+| [Microphones & pickups](articles/audio-basics-microphones-pickups.md) | Dynamic mics, piezo pickups, and condenser phantom power need different electrical interfaces. |
+| [Audio transformers](articles/audio-basics-audio-transformers.md) | Turns ratio sets voltage and current, its square sets impedance, and finite inductance limits bass. |
+
+## Easy Tube Amp and Preamp Circuits
+
+Want plain-English walkthroughs of classic tube preamp and power-amp building blocks? Each article pairs a color-coded schematic diagram with SPICE-verified plots and runnable netlists.
+
+| Circuit | One-sentence takeaway |
+| --- | --- |
+| [Tube cathode follower](articles/tube-topology-cathode-follower.md) | Trades voltage gain (`0.96×`) for a low `~108 Ω` output impedance that drives `600 Ω` loads without collapsing. |
+| [Direct-coupled preamp & active CCS load](articles/tube-topology-direct-coupled-preamp.md) | Wires `V1` plate straight to `V2` cathode follower with zero interstage cap, and uses a CCS to unlock full `μ ≈ 100×`. |
+| [Cascode & grounded-grid stages](articles/tube-topology-cascode-ground-grid.md) | Defeats Miller capacitance for wide high-frequency bandwidth (`80×` cascode, ruler-flat `1 MHz` grounded-grid). |
+| [Choke loading & parafeed output](articles/tube-topology-choke-parafeed.md) | Drops `< 1 V` DC for huge plate headroom and drives a compact `2.5:1` transformer with zero DC core flux. |
+| [Paraphase phase splitter](articles/tube-topology-paraphase.md) | Uses two inverting `ECC83` triodes and one divider resistor (`14.9 kΩ`) for balanced `65×` `180°`-opposite push-pull drive. |
+| [Parallel single-ended 300B power amp](articles/tube-topology-parallel-single-ended.md) | Parallels two `300B` triodes into half the primary impedance (`1.75 kΩ`) for exact `2×` power (`5.91 W`) at identical `3.63%` THD. |
+
+## JFET and MOSFET Audio Circuits
+
+Bridge vacuum tubes and solid-state audio: a high-impedance JFET input, Fetzer-valve overdrive, source-follower buffers, and Class A/AB power MOSFET stages, all with SPICE-checked figures and runnable netlists.
+
+| Circuit / topic | One-sentence takeaway |
+| --- | --- |
+| [JFET & MOSFET Audio Circuits: tube-like stages, Hi-Z buffers & power MOSFETs](articles/jfet-mosfet-audio-circuits-junior-guide.md) ([lab](interactive/jfet-mosfet-audio-lab.html) · [Fetzer cookbook](../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md)) | Square-law JFETs give `1 MΩ+` inputs and `H2` warmth; MOSFETs add zero gate current, fast switching, and thermally stable Class AB power (`8.84 W` into `8 Ω`). |
+
 ## Audio guides
 
 Start with the [Complete Zero-to-Hero Audio Circuits with SPICE Handbook](articles/audio-circuits-spice-junior-handbook.md) ([interactive lab](interactive/audio-circuits-spice-handbook-lab.html)). Then pick the track you need:
@@ -84,11 +118,11 @@ Start with the [Complete Zero-to-Hero Audio Circuits with SPICE Handbook](articl
 | --- | --- |
 | **Foundations** | [Audio handbook](articles/audio-circuits-spice-junior-handbook.md), [Signal chain, levels & impedance](articles/analog-audio-signal-chain-levels-junior-guide.md), [Decibels (`dB/dBu/dBV/dBFS`) & gain staging](articles/decibels-gain-staging-junior-guide.md) ([lab](interactive/decibels-gain-staging-lab.html)), [Audio specs decoder](articles/audio-specs-decoder-junior-guide.md) |
 | **Tone & filters** | [Filters, EQ & tone controls](articles/audio-filters-eq-tone-controls-junior-guide.md), [Op-amps, active filters & Baxandall EQ](articles/opamp-audio-junior-guide.md) ([lab](interactive/opamp-audio-lab.html)), [Guitar pedals & diode clipping](articles/guitar-pedals-clipping-junior-guide.md) ([lab](interactive/guitar-pedals-clipping-lab.html)) |
-| **Amplifiers & speakers** | [Audio amplifier classes & topologies](articles/audio-amplifier-classes-junior-guide.md), [Transistor preamps](articles/transistor-preamp-junior-guide.md) ([lab](interactive/transistor-preamp-lab.html)), [Transistor power amps & speakers](articles/transistor-amp-speaker-power-junior-guide.md) ([lab](interactive/transistor-amp-speaker-power-lab.html)), [Transistor vs. tube audio](articles/transistor-vs-tube-audio-junior-guide.md) ([lab](interactive/transistor-vs-tube-audio-lab.html)), [Speaker impedance `Z(f)` & crossovers](articles/speaker-impedance-plots-junior-guide.md) ([lab](interactive/speaker-impedance-plots-lab.html)), [Speaker & headphone response](articles/speaker-headphone-response-junior-guide.md) ([lab](interactive/speaker-headphone-response-lab.html)) |
-| **Tubes** | [Power tubes](articles/power-tubes-junior-guide.md) ([lab](interactive/power-tubes-junior-lab.html)), [Triodes](articles/triode-junior-guide.md), [Pentodes](articles/pentode-junior-guide.md), [Koren tube model](articles/koren-tube-model-guide.md), [19 tube labs](articles/tube-circuits-junior-labs.md), [Hear your tubes (`.WAVE`)](articles/tube-audio-wave-lab.md), [12-tube explorer](interactive/vacuum-tubes-explorer.html) |
+| **Amplifiers & speakers** | [Audio amplifier classes & topologies](articles/audio-amplifier-classes-junior-guide.md), [Transistor preamps](articles/transistor-preamp-junior-guide.md) ([lab](interactive/transistor-preamp-lab.html)), [Transistor power amps & speakers](articles/transistor-amp-speaker-power-junior-guide.md) ([lab](interactive/transistor-amp-speaker-power-lab.html)), [Transistor vs. tube audio](articles/transistor-vs-tube-audio-junior-guide.md) ([lab](interactive/transistor-vs-tube-audio-lab.html)), [JFET & MOSFET audio circuits](articles/jfet-mosfet-audio-circuits-junior-guide.md) ([lab](interactive/jfet-mosfet-audio-lab.html)), [Heat, heatsinks & thermal runaway](articles/audio-thermal-heat-management-junior-guide.md) ([lab](interactive/audio-thermal-heat-lab.html)), [Speaker impedance `Z(f)` & crossovers](articles/speaker-impedance-plots-junior-guide.md) ([lab](interactive/speaker-impedance-plots-lab.html)), [Speaker & headphone response](articles/speaker-headphone-response-junior-guide.md) ([lab](interactive/speaker-headphone-response-lab.html)) |
+| **Tubes** | [Easy Tube Amp & Preamp Circuits](#easy-tube-amp-and-preamp-circuits), [Power tubes](articles/power-tubes-junior-guide.md) ([lab](interactive/power-tubes-junior-lab.html)), [Triodes](articles/triode-junior-guide.md), [Pentodes](articles/pentode-junior-guide.md), [Koren tube model](articles/koren-tube-model-guide.md), [19 tube labs](articles/tube-circuits-junior-labs.md), [Hear your tubes (`.WAVE`)](articles/tube-audio-wave-lab.md), [12-tube explorer](interactive/vacuum-tubes-explorer.html) |
 | **Troubleshooting** | [Audio cables, ground loops & balanced XLR](articles/audio-grounding-balanced-hum-junior-guide.md) ([lab](interactive/audio-grounding-hum-lab.html)), [Audio noise, hiss, hum & distortion](articles/audio-noise-distortion-troubleshooter-junior-guide.md) |
 
-`Audio Specs Decoder`, `Audio Amplifier Classes`, and the new signal-chain, filter, and noise guides are the newer additions; specialized solver labs are linked from the [learning paths](learning-paths.md#audio-path) when you want to go deeper.
+The [Very Easy Audio Basics](#very-easy-audio-basics) series, `Audio Specs Decoder`, `Audio Amplifier Classes`, and the signal-chain, filter, and noise guides are the newer additions; specialized solver labs are linked from the [learning paths](learning-paths.md#audio-path) when you want to go deeper.
 
 ## Articles
 
@@ -125,7 +159,7 @@ Start with the [Complete Zero-to-Hero Audio Circuits with SPICE Handbook](articl
 | Controlled voltage sources | [E voltage-controlled](articles/vcvs.md), [H current-controlled](articles/ccvs.md), [BVDelay delayed voltage](articles/voltage-delay.md) |
 | Controlled current sources | [G voltage-controlled](articles/vccs.md), [F current-controlled](articles/cccs.md) |
 | Behavioral modeling | [B sources](articles/behavioral-source.md), [LAPLACE transfer sources](articles/laplace.md) |
-| Semiconductors | [D diodes](articles/diode.md), [Q bipolar transistors](articles/bjt.md) ([Preamps](articles/transistor-preamp-junior-guide.md) · [Power Amps](articles/transistor-amp-speaker-power-junior-guide.md) · [Transistor vs. Tube Audio](articles/transistor-vs-tube-audio-junior-guide.md)), [J JFETs](articles/jfet.md), [M MOSFETs](articles/mosfet.md) |
+| Semiconductors | [D diodes](articles/diode.md), [Q bipolar transistors](articles/bjt.md) ([Preamps](articles/transistor-preamp-junior-guide.md) · [Power Amps](articles/transistor-amp-speaker-power-junior-guide.md) · [Transistor vs. Tube Audio](articles/transistor-vs-tube-audio-junior-guide.md)), [J JFETs](articles/jfet.md), [M MOSFETs](articles/mosfet.md) ([Audio Circuits](articles/jfet-mosfet-audio-circuits-junior-guide.md)) |
 | Switches and lines | [S voltage switches](articles/voltage-switch.md), [W current switches](articles/current-switch.md), [T transmission lines](articles/transmission-line.md) |
 
 ### Optional components

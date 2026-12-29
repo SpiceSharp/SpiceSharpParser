@@ -617,12 +617,7 @@ Ever wonder how a `+250 V` vacuum tube safely shakes hands with a `±15 V`
 transistor speaker stage without blowing anything up? Let's freeze time on our
 exact SPICE Circuit C below (`0.12 Vpk` guitar input → `8 Ω` speaker!):
 
-```text
-  [Guitar 0.12 Vpk] -> [ECC83 Tube (+250 V)] --(CC 1 µF blocks DC!)--> [JFET Buffer (470 kΩ!)]
-                                                                               │
-  [8 Ω Speaker] <--- [0.33 Ω] <--- [NPN/PNP Power] <--- [NPN/PNP Driver] <--- [4 Bias Diodes]
-                                        (±15 V Split Rail — ZERO Output Transformer!)
-```
+![Signal-flow diagram of a hybrid amplifier pairing a +250 V ECC83 tube preamp, 1 uF coupling capacitor, 470 kOhm JFET buffer, and +/-15 V Class AB NPN/PNP output stage driving an 8 ohm speaker with zero output transformer.](../figures/transistor-vs-tube-hybrid-amp-diagram.svg)
 
 - **Freeze (a) — Silence (`0.00 V` input):**
   1. `ECC83` plate `p1` sits happily at **`~+150 V DC`** (carrying `~1 mA`).

@@ -4,7 +4,7 @@ In hi-fi audio, distortion is the enemy. In electric guitar, **controlled distor
 
 So why does a Tube Screamer sound smooth, vocal, and bluesy while a RAT sounds gritty, edgy, and aggressive? It comes down to just **three simple circuit tricks**: *where* you place the diodes, *what kind* of diodes you pick, and *how* you shape the bass before clipping.
 
-> **Interactive workbench:** Open [guitar-pedals-clipping-lab.html](../interactive/guitar-pedals-clipping-lab.html) (works 100% offline) to swap **Soft vs. Hard** clipping, switch between **Germanium, Silicon, Red LED, and Asymmetric `2-vs-1` diodes**, inspect the live **Harmonic Spectrum (`H2, H3, H5, H7`)**, and sweep the famous **720 Hz Tube Screamer Mid-Hump**!
+> **Interactive workbench & cookbook:** Open [guitar-pedals-clipping-lab.html](../interactive/guitar-pedals-clipping-lab.html) (works 100% offline) to swap **Soft vs. Hard** clipping, switch between **Germanium, Silicon, Red LED, and Asymmetric `2-vs-1` diodes**, inspect the live **Harmonic Spectrum (`H2, H3, H5, H7`)**, and sweep the famous **720 Hz Tube Screamer Mid-Hump** — or run the standalone [Guitar Soft-Clipping Overdrive Cookbook](../../../circuits/cookbook/pure-spice/guitar-diode-overdrive-clipper/README.md).
 
 ![Soft vs Hard Diode Clipping Diagram](../figures/guitar-pedals-clipping-diagram.svg)
 
@@ -178,19 +178,7 @@ Stack a `720 Hz` high-pass **before** clipping with a `723 Hz` low-pass **after*
 
 ## Slow-Motion Freeze-Frame: Follow ONE Guitar Note Pin-by-Pin!
 
-Let's freeze time and follow **ONE real `1 kHz` guitar note (`0.200 V` peak)** through **BOTH** Lab 1 stages (`Soft Tube Screamer` vs. `Hard ProCo RAT` — identical `48×` linear gain, identical `1N4148` Silicon diodes!) using tiny baby-step arithmetic!
-
-```text
-SOFT CLIPPER (Tube Screamer):
-  in (+0.200 V) ──▶ (+) Op-Amp ──▶ soft_out (+0.71 V!)
-                         ▲             │
-  GND ──[ RG = 1 kΩ ]──( s_fb = +0.200 V )──[ RF=47k || DS1 & DS2 (+0.51 V drop!) ]──┘
-
-HARD CLIPPER (ProCo RAT):
-  in (+0.200 V) ──▶ [ Clean 48× Op-Amp ] ──( clean_amp = +9.60 V! )──[ R_SER = 4.7 kΩ ]──( hard_out = +0.61 V! )
-                                                                                                   │
-                                                                                      [ DH1 & DH2 to 0 V GND ]
-```
+Let's freeze time and follow **ONE real `1 kHz` guitar note (`0.200 V` peak)** through **BOTH** Lab 1 stages shown in [the Soft vs. Hard Clipping schematic above](../figures/guitar-pedals-clipping-diagram.svg) (`Soft Tube Screamer` with `RF = 47 kΩ || DS1/DS2` and `RG = 1 kΩ` vs. `Hard ProCo RAT` with a clean `48×` stage driving `R_SER = 4.7 kΩ` into shunt diodes `DH1/DH2` to ground — identical `48×` linear gain, identical `1N4148` Silicon diodes!) using tiny baby-step arithmetic!
 
 ### Freeze-Frame (a): Silence / Idle (`t = 0.00 ms`, `V_in = 0.000 V`)
 * Your fingers are off the strings (`V_in = 0.000 V`).

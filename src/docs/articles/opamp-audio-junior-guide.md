@@ -4,7 +4,7 @@ Open almost any audio mixer, guitar pedal, studio preamp, or headphone amplifier
 
 At first glance, an op-amp schematic looks intimidating because of all the wires looping from the output back to the input. In reality, op-amps are **easier** to design with than single transistors! Once you learn the **Two Golden Rules of Negative Feedback**, you can read 90% of all modern audio schematics in seconds.
 
-> **Interactive workbench:** Open [opamp-audio-lab.html](../interactive/opamp-audio-lab.html) right in your browser (works 100% offline) to experiment with inverting/non-inverting gain, live virtual-ground summing, a real-time Bass & Treble Baxandall EQ curve, and a Gain-Bandwidth (`GBW`) treble-rolloff visualizer.
+> **Interactive workbench & cookbook:** Open [opamp-audio-lab.html](../interactive/opamp-audio-lab.html) right in your browser (works 100% offline) to experiment with inverting/non-inverting gain, live virtual-ground summing, a real-time Bass & Treble Baxandall EQ curve, and a Gain-Bandwidth (`GBW`) treble-rolloff visualizer — or run the standalone [Active Baxandall Tone Control Cookbook](../../../circuits/cookbook/pure-spice/opamp-baxandall-tone-control/README.md).
 
 ![Op-Amp Audio Topologies Diagram](../figures/opamp-topologies-diagram.svg)
 
@@ -196,15 +196,9 @@ Audio waveforms swing **both positive and negative**. How do you power an op-amp
 
 ## Slow-Motion Freeze-Frame: Follow ONE Musical Note Pin-by-Pin!
 
-Let's freeze time and trace **ONE real musical note** (`0.500 V` peak `1 kHz` tone) through **Lab 1's Inverting Amplifier (`R_in = 1 kΩ`, `R_f = 10 kΩ`, powered by `±15 V` dual rails)** using tiny baby-step arithmetic — NO skipped steps and NO memorized formulas!
+Let's freeze time and trace **ONE real musical note** (`0.500 V` peak `1 kHz` tone) through **Lab 1's Inverting Amplifier (`R_in = 1 kΩ`, `R_f = 10 kΩ`, powered by `±15 V` dual rails)** and the **2-Channel Summing Mixer** using tiny baby-step arithmetic — NO skipped steps and NO memorized formulas!
 
-```text
-                +0.500 mA flowing →             +0.500 mA MUST keep going →
-in1 (+0.500 V) ──[ R_in = 1 kΩ ]──( inv_sum )──[ R_f = 10 kΩ ]──( inv_out = −5.00 V! )
-                                       │
-                                       ├──▶ (−) pin  (draws 0.000 mA! Golden Rule #1)
-                             GND 0 V ──┴──▶ (+) pin  (so (−) sits at 0.000 V! Golden Rule #2)
-```
+![Two-panel schematic showing op-amp virtual ground in a -10x inverting amplifier (+0.50 V to -5.00 V) and a 2-channel zero-bleed summing mixer (+1.0 V and +0.5 V summing to -1.50 V).](../figures/opamp-virtual-ground-mixer-diagram.svg)
 
 ### Freeze-Frame (a): Silence / Idle (`t = 0.00 ms`, `V_in = 0.000 V`)
 1. The `+` pin is wired straight to `0.000 V` ground.
@@ -237,13 +231,9 @@ Half a millisecond later, the musical wave dips down to **`−0.500 V`**:
    `V_out = 0.000 V + 5.00 V =` **`+5.00 V`**!!
 
 ### Bonus 10-Second Freeze-Frame: Lab 1's 2-Channel Summing Mixer!
-Same exact math — just add a second wire (`in2 = +0.500 V`) feeding the SAME `0.000 V` virtual ground (`mix_sum`) through `R2 = 10 kΩ` alongside `in1 = +1.000 V` through `R1 = 10 kΩ`, with `R_f = 10 kΩ`:
-```text
-Channel 1 current:  +1.000 V ÷ 10,000 Ω = +0.100 mA  ──┐
-                                                       ├──▶ Total = +0.150 mA through R_f (10 kΩ)!
-Channel 2 current:  +0.500 V ÷ 10,000 Ω = +0.050 mA  ──┘
-Drop across R_f:    0.00015 A × 10,000 Ω = 1.500 V  ──▶ V(mix_out) = 0.000 V − 1.500 V = −1.500 V!
-```
+Same exact math (see Panel 2 of the virtual-ground diagram above) — add a second wire (`in2 = +0.500 V`) feeding the SAME `0.000 V` virtual ground (`mix_sum`) through `R2 = 10 kΩ` alongside `in1 = +1.000 V` through `R1 = 10 kΩ`, with `R_f = 10 kΩ`:
+- Channel 1 pushes `+1.000 V ÷ 10 kΩ = +0.100 mA` and Channel 2 pushes `+0.500 V ÷ 10 kΩ = +0.050 mA` into `mix_sum`.
+- Both currents merge (`+0.150 mA` total) through `R_f = 10 kΩ`, dropping `1.500 V` so `V(mix_out) = −1.500 V`!
 Notice why Channel 1 NEVER leaks backward into Channel 2: because `mix_sum` stays locked at `0.000 V`, turning Channel 1's knob up or down changes ONLY Channel 1's current — Channel 2's current stays `0.500 V ÷ 10 kΩ = 0.050 mA` untouched!
 
 ---

@@ -1,6 +1,6 @@
 # Junior Guide & Lab: Transistor Amps, Speakers & Powering Them Without Transformers
 
-[Open Interactive Workbench](../interactive/transistor-amp-speaker-power-lab.html) · [← Previous: Transistor Preamps Lab](transistor-preamp-junior-guide.md) · [Next: Transistor vs. Tube Audio →](transistor-vs-tube-audio-junior-guide.md) · [BJT Device Guide](bjt.md) · [Compare: Power Tubes — Triodes, Pentodes & OPT](power-tubes-junior-guide.md) · [Tube Output & Power Transformers (Lab 19)](tube-output-power-transformer-junior-guide.md)
+[Open Interactive Workbench](../interactive/transistor-amp-speaker-power-lab.html) · [Heat & Heatsinks Guide](audio-thermal-heat-management-junior-guide.md) · [Class AB BJT Amplifier Cookbook](../../../circuits/cookbook/pure-spice/bjt-class-ab-audio-amplifier/README.md) · [← Previous: Transistor Preamps Lab](transistor-preamp-junior-guide.md) · [Next: Transistor vs. Tube Audio →](transistor-vs-tube-audio-junior-guide.md) · [BJT Device Guide](bjt.md) · [Compare: Power Tubes — Triodes, Pentodes & OPT](power-tubes-junior-guide.md) · [Tube Output & Power Transformers (Lab 19)](tube-output-power-transformer-junior-guide.md)
 
 **If you just came from vacuum-tube amplifiers (like [Lab 3](tube-transformer-junior-guide.md)
 and [Lab 19](tube-output-power-transformer-junior-guide.md)), you saw two
@@ -127,27 +127,7 @@ amplifiers small, light, cheap, and loud:
 Put both tricks together and here is the entire life story of a musical note
 inside a modern transformerless transistor amplifier:
 
-```text
-  [ Wall Socket / Car Battery / Laptop Brick ]
-                       │
-                       ▼
-  [ Safe DC Power Supply ]  --->  Fills big "bathtub" storage caps with steady DC
-                       │
-      ┌────────────────┴────────────────┐
-      ▼                                 ▼
- [ Preamp Stage ]               [ NPN + PNP Tag-Team ]
- (Makes tiny 0.1 V               (Doesn't boost voltage —
-  music tall: ±10 V,              boosts MUSCLE/current 100x
-  gentle trickle of mA)           so it can shove the 8 Ω cone!)
-                                        │
-                                        ▼
-                       [ Safety Rule: ZERO steady DC! ]
-                       (Blocked by C_out, OR cancelled by ±V,
-                        OR cancelled by Bridge-Tied Load BTL!)
-                                        │
-                                        ▼
-                        [ 8 Ω Loudspeaker Cone ]  --->  BOOM! Music!
-```
+![Block diagram of a solid-state audio power amplifier showing DC power supply rails feeding a voltage preamp stage, complementary NPN/PNP current stage, zero-DC speaker coupling, and an 8 ohm loudspeaker.](../figures/transistor-amp-power-architecture-diagram.svg)
 
 Keep that simple map in your head — literally EVERY formula, graph, and SPICE
 line in this entire guide is just zooming into one of those five boxes!
@@ -431,27 +411,9 @@ Let's hit **PAUSE** on time and trace a single `1,000 Hz` sine wave (`±6.00 V`
 input, matching our SPICE Circuit A below!) through EVERY resistor, diode,
 transistor leg, and speaker wire in our **`±15 V` Split-Rail Class AB** stage.
 
-First, here is the simple map of the circuit we are freezing:
+First, here is the schematic of the `±15 V` Class AB stage we are freezing (and its thermal stabilization on the right):
 
-```text
-               +15.0 V (vcc)
-               ┌──────┴───────┐
-           [RBIAS1 330 Ω]     │ (Collector)
-               │              ▼
-      b_top ───┼─────────► [ QNA (NPN) ]   <-- Push Helper!
-               │              │ (Emitter = ea_n)
-            [ D1 ]        [REA1 0.33 Ω]
-               │              │
-   in (music) ─┤              ├──────────► out_ab ──► [ 8 Ω Speaker ] ──► 0 V (GND)
-               │              │
-            [ D2 ]        [REA2 0.33 Ω]
-               │              │ (Emitter = ea_p)
-      b_bot ───┼─────────► [ QPA (PNP) ]   <-- Pull Helper!
-               │              ▲
-           [RBIAS2 330 Ω]     │ (Collector)
-               └──────┬───────┘
-               -15.0 V (vee)
-```
+![Two-panel schematic showing a +/-15 V diode-biased Class AB NPN/PNP output stage with 0.33 ohm emitter ballast resistors driving an 8 ohm speaker, alongside the thermal runaway loop and heatsink-tracking cure.](../figures/transistor-amp-class-ab-thermal-diagram.svg)
 
 #### Freeze-Frame (a): Complete Silence / Idle (`V_in = 0.00 V`)
 1. **Bias String (`RBIAS1 → D1 → D2 → RBIAS2`):** Current flows steadily from
@@ -634,23 +596,10 @@ at a small idle current (**`I_q ≈ 20–50 mA`**):
 
 A silicon transistor's turn-on voltage `V_be` **drops by `−2 mV` for every
 `+1 °C` it heats up!** Think of it like a **broken shower thermostat that opens
-the hot water valve *wider* whenever the pipe gets hotter**:
-
-```text
-  Power transistor gets +50 °C hotter during a loud chorus
-        │
-        ▼
-  Its turn-on toll V_be drops by:  50 °C × 2 mV/°C = 100 mV (0.10 V easier to turn ON!)
-        │
-        ▼
-  If bias diodes stayed cool on the PCB, they STILL push the old 1.30 V spread!
-        │
-        ▼
-  Extra 0.10 V on silicon Base-Emitter multiplies idle current by ~10x–40x!
-        │
-        ▼
-  More current -> EVEN MORE HEAT -> V_be drops MORE -> runaway loop -> POP! (Magic smoke!)
-```
+the hot water valve *wider* whenever the pipe gets hotter** (shown in Panel 2 of
+[the Class AB & thermal diagram above](../figures/transistor-amp-class-ab-thermal-diagram.svg)):
+`+50 °C` of extra heat lowers `V_be` by `100 mV`, so fixed cool bias diodes push
+`10×–40×` more idle current, generating even more heat until the stage fails.
 
 Two simple hardware rules completely prevent thermal runaway:
 1. **Thermally couple the bias diodes / `V_be` multiplier transistor directly

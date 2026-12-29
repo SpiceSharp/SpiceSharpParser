@@ -12,6 +12,8 @@ You do **not** need an electrical engineering degree, expensive bench oscillosco
 
 ![The Complete Audio Signal Chain](../figures/audio-handbook-signal-chain-diagram.svg)
 
+> **Need an even gentler start?** Try the **Very Easy Audio Basics** mini-series first: [volume pots](audio-basics-volume-potentiometers.md) · [phase & summing](audio-basics-phase-polarity-summing.md) · [negative feedback](audio-basics-negative-feedback.md) · [clean power](audio-basics-power-supply-ripple.md) · [microphones & pickups](audio-basics-microphones-pickups.md) · [audio transformers](audio-basics-audio-transformers.md).
+>
 > **Choose your path (you do not have to read this 17,000-word handbook front to back):**
 > - **First pass (about 30 minutes):** [Chapters 1–6](#chapter-1-what-is-sound-and-how-does-it-become-electricity) — sound, SPICE, parts, analyses, filters, impedance.
 > - **Build a real chain:** [Chapters 7–11](#chapter-7-dc-biasing--the-elevator-analogy--single-supply-audio) — biasing, gain stages, clipping, power amps, speakers.
@@ -406,6 +408,8 @@ Here is the plain-English family tree of the four active "faucets" you will meet
 | **JFET** (`2N5457`, `J201`) | **`J`** | Voltage-controlled garden hose; feather-light `1 MΩ+` Gate input; clips warmly like a tube | Electric guitar buffers, piezo pickups, warm amp-in-a-box pedals |
 | **Op-Amp Chip** (`TL072`, `NE5532`) | **`X`** | 20+ matched transistors inside one tiny 8-pin chip; two resistors set exact gain (`1 + R_f/R_g`) | Clean mixers, EQ tone controls, headphone amps, distortion pedals |
 | **Vacuum Tube** (`12AX7`, `EL34`) | **`X`** | Glowing glass heater-valve running on `150–400 V`; ultra-soft musical saturation | Classic guitar amps and lush vintage studio compressors |
+
+For the full solid-state bridge from JFET square-law warmth and `1 MΩ+` buffers to the Fetzer Valve and Class A/AB power MOSFET stages, see [JFET & MOSFET Audio Circuits](jfet-mosfet-audio-circuits-junior-guide.md).
 
 ---
 

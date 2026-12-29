@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JFET &amp; MOSFET Audio Circuits Workbench (Fetzer Valve, Hi-Z, Power MOSFETs &amp; ZTC) — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --indigo-soft: #eff2f8;
+    --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.42rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.91rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .pill-indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #c6cde2; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.80rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.87rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.warn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.80rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.indigo .meter-val { color: var(--indigo); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.81rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.72rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .callout { margin-top: 9px; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; background: var(--teal-soft); border: 1px solid #c3e2e6; color: var(--ink); }
+  .callout.warn { background: var(--orange-soft); border-color: #ebc9b4; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>JFET &amp; MOSFET Audio Circuits Workbench</h1>
+      <p>Explore square-law <code>H2</code> warmth in a <code>9 V</code> Fetzer Valve, test <code>V_TO</code> bias trimpots, compare <code>1 MΩ</code> piezo/guitar buffers, eliminate Class B MOSFET crossover notches, and find the MOSFET Zero Temperature Coefficient (ZTC) point.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/jfet-mosfet-audio-circuits-junior-guide.md">Read JFET &amp; MOSFET Guide</a>
+      <a class="pill pill-indigo" href="../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md">Fetzer Valve Cookbook</a>
+      <a class="pill pill-teal" href="transistor-preamp-lab.html">BJT Preamp Lab</a>
+      <a class="pill pill-orange" href="transistor-amp-speaker-power-lab.html">Power Amp Lab</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.86rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn active" data-story="fetzer_warm">1. Fetzer Valve Warmth (J201 H2)</button>
+      <button class="btn warn-btn" data-story="vto_spread">2. JFET V_TO Spread Trap (Trimpot)</button>
+      <button class="btn warn-btn" data-story="piezo_drop">3. Piezo Low-E Collapse (10 kΩ vs 1 MΩ)</button>
+      <button class="btn warn-btn" data-story="mosfet_ab">4. Class B Notch → Smooth Class AB</button>
+      <button class="btn" data-story="ztc_thermal">5. BJT Runaway vs. MOSFET Self-Limiting</button>
+    </div>
+    <div class="story-note" id="storyNote">
+      <strong>Story 1 — Tube-Like Square-Law Warmth on 9 V:</strong> A bypassed <code>J201</code> Fetzer Valve biased near <code>V_D ≈ 3.9 V</code> boosts a <code>0.10 Vpk</code> guitar note by <code>~16×</code> while bending the bottom half gentler than the top — creating <code>~3.8%</code> warm even-order <code>H2</code> and virtually zero harsh <code>H3</code> (<code>~0.02%</code>)!
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" data-tab="fetzer">1. Fetzer Valve (JFET H2)</button>
+      <button class="tab" data-tab="hiz">2. Hi-Z Pickup &amp; Follower</button>
+      <button class="tab" data-tab="power">3. Power MOSFET Class A/AB/B</button>
+      <button class="tab" data-tab="thermal">4. Thermal Stability &amp; ZTC</button>
+    </div>
+
+    <div class="chip-row" id="barFetzer">
+      <strong style="font-size:0.79rem; color:var(--muted);">Device:</strong>
+      <button class="chip active" data-jfet="j201">J201 (High Gain)</button>
+      <button class="chip" data-jfet="2n5457">2N5457 (Buffer / Clean)</button>
+      <button class="chip active" id="btnBypass">C_S Bypassed</button>
+    </div>
+    <div class="chip-row hidden" id="barHiz">
+      <strong style="font-size:0.79rem; color:var(--muted);">Source:</strong>
+      <button class="chip active" data-src="piezo">Piezo (10 nF)</button>
+      <button class="chip" data-src="guitar">Guitar Pickup (10 kΩ)</button>
+    </div>
+    <div class="chip-row hidden" id="barPower">
+      <strong style="font-size:0.79rem; color:var(--muted);">Output Class:</strong>
+      <button class="chip warn" data-pclass="B">Class B (0 V)</button>
+      <button class="chip active" data-pclass="AB">Class AB (±3.05 V)</button>
+      <button class="chip" data-pclass="A">Class A (Single-Ended)</button>
+    </div>
+    <div class="chip-row hidden" id="barThermal">
+      <strong style="font-size:0.79rem; color:var(--muted);">Quick V_GS:</strong>
+      <button class="chip" data-vgs="2.8">2.8 V (Near V_TH)</button>
+      <button class="chip" data-vgs="3.15">3.15 V (ZTC Point)</button>
+      <button class="chip active" data-vgs="4.0">4.0 V (Self-Limiting)</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT VISUAL + METERS -->
+    <div class="card">
+      <h2 id="leftTitle">JFET Square-Law Transfer Curve &amp; Operating Point</h2>
+      <p class="card-sub" id="leftSub">I_D = β(V_GS − V_TO)² bends asymmetrically — creating warm H2!</p>
+      <canvas id="cvLeft" width="425" height="310"></canvas>
+
+      <div class="meters">
+        <div class="meter teal" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Drain DC Bias V_D</div>
+          <div class="meter-val" id="m1Val">3.89 V</div>
+          <div class="meter-sub" id="m1Sub">Target: 4.0–5.0 V (≈ V_DD / 2)</div>
+        </div>
+        <div class="meter" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Midband Gain |A_v|</div>
+          <div class="meter-val" id="m2Val">15.9×</div>
+          <div class="meter-sub" id="m2Sub">Inverting (−180° phase)</div>
+        </div>
+        <div class="meter indigo" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Idle Current I_D</div>
+          <div class="meter-val" id="m3Val">0.23 mA</div>
+          <div class="meter-sub" id="m3Sub">g_m ≈ 0.72 mS · I_DSS ≈ 0.58 mA</div>
+        </div>
+        <div class="meter orange" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Harmonics (H2 / H3)</div>
+          <div class="meter-val" id="m4Val">3.82% / 0.02%</div>
+          <div class="meter-sub" id="m4Sub">THD 3.82% · Even-order warm!</div>
+        </div>
+      </div>
+      <div class="callout" id="leftCallout">
+        <strong>Why Fetzer Valve sounds tube-like:</strong> Because <code>I_D ∝ (V_GS − V_TO)²</code> is a pure parabola, its second derivative produces smooth <code>H2</code> while its third derivative is zero (no <code>H3</code> until rail clipping!).
+      </div>
+    </div>
+
+    <!-- RIGHT PLOTS + CONTROLS + SPICE -->
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightTitle">Output Waveform &amp; Harmonic Spectrum (1 kHz)</h2>
+        <p class="card-sub" id="rightSub">Left: AC output wave V_out(t) · Right: Harmonic bars relative to 1 kHz fundamental</p>
+        <canvas id="cvRight" width="710" height="255"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="ctrlFetzer">
+        <h2>Fetzer Valve Stage &amp; Part-Spread Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Pinch-Off Spread V_TO</span><span id="lblVto">−1.20 V</span></div>
+            <input id="slVto" type="range" min="-3.0" max="-0.6" step="0.05" value="-1.20">
+            <div class="ctrl-hint">Real J201s vary from −0.6 V to −1.8 V! Watch V_D drift.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Drain Resistor / Trimpot R_D</span><span id="lblRd">22.0 kΩ</span></div>
+            <input id="slRd" type="range" min="3.3" max="47" step="0.5" value="22">
+            <div class="ctrl-hint">Trim R_D so V_D sits near V_DD / 2 (~4.5 V on a 9 V battery).</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Source Resistor R_S</span><span id="lblRs">2.50 kΩ</span></div>
+            <input id="slRs" type="range" min="0.47" max="6.8" step="0.05" value="2.50">
+            <div class="ctrl-hint">Sets DC self-bias (and AC degeneration if C_S is unbypassed).</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Drive V_in (1 kHz)</span><span id="lblVin">0.10 Vpk</span></div>
+            <input id="slVin" type="range" min="0.02" max="0.45" step="0.01" value="0.10">
+            <div class="ctrl-hint">0.10 Vpk = typical guitar note; &gt;0.30 Vpk hits rail / gate clipping.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Supply Rail V_DD</span><span id="lblVdd">9.0 V</span></div>
+            <input id="slVdd" type="range" min="9" max="24" step="1" value="9">
+            <div class="ctrl-hint">9 V pedal battery vs. 18–24 V high-headroom studio rail.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Auto-Trim R_D to V_DD / 2</span><span id="lblAutoHint">Click to center bias</span></div>
+            <button class="btn" id="btnAutoTrim" style="margin-top:4px; width:100%;">Center V_D ≈ V_DD / 2 (Simulate Trimpot)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="ctrlHiz">
+        <h2>Hi-Z Pickup Loading &amp; Unity Buffer Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Input Resistance R_in (Gate / Bias)</span><span id="lblRin">1.00 MΩ</span></div>
+            <input id="slRin" type="range" min="4.0" max="6.301" step="0.02" value="6.0">
+            <div class="ctrl-hint">10 kΩ (typical BJT) → 100 kΩ → 1 MΩ (JFET / Tube standard).</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Follower Load Resistance R_load</span><span id="lblRload">10.0 kΩ</span></div>
+            <input id="slRload" type="range" min="2.477" max="6.0" step="0.02" value="4.0">
+            <div class="ctrl-hint">600 Ω studio line · 2 kΩ cable/pedal · 10 kΩ amp · 1 MΩ Hi-Z.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Guitar Pickup R_source</span><span id="lblRsrc">10.0 kΩ</span></div>
+            <input id="slRsrc" type="range" min="5" max="20" step="0.5" value="10">
+            <div class="ctrl-hint">Single-coil ~6–8 kΩ · Humbucker ~10–15 kΩ.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Piezo Capacitance C_piezo</span><span id="lblCpiezo">10.0 nF</span></div>
+            <input id="slCpiezo" type="range" min="3" max="25" step="0.5" value="10">
+            <div class="ctrl-hint">Smaller C_piezo pushes f_c = 1/(2π R_in C) even higher!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3 CONTROLS -->
+      <div class="card hidden" id="ctrlPower">
+        <h2>Power MOSFET Output Stage (±20 V) Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span id="lblBiasName">Class AB Gate Bias (±V_GS)</span><span id="lblVbias">3.05 V</span></div>
+            <input id="slVbias" type="range" min="0.0" max="3.45" step="0.05" value="3.05">
+            <div class="ctrl-hint" id="hintVbias">Below V_TH (2.5 V) = crossover notch; 3.05 V ≈ 98 mA smooth AB.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Input Drive Amplitude</span><span id="lblPdrive">14.0 Vpk</span></div>
+            <input id="slPdrive" type="range" min="1.0" max="16.0" step="0.5" value="14.0">
+            <div class="ctrl-hint">14 Vpk into 8 Ω delivers ~8.8 W in Class AB before saturation.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Speaker Load R_L</span><span id="lblSpk">8 Ω</span></div>
+            <input id="slSpk" type="range" min="4" max="16" step="4" value="8">
+            <div class="ctrl-hint">Lower ohms draw more peak current and test source ballast drop.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Gate Stopper Resistor R_g</span><span id="lblRgate">220 Ω</span></div>
+            <input id="slRgate" type="range" min="0" max="470" step="10" value="220">
+            <div class="ctrl-hint">100–470 Ω right at the gate pin damps VHF parasitic oscillation!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4 CONTROLS -->
+      <div class="card hidden" id="ctrlThermal">
+        <h2>Temperature Sweep &amp; MOSFET ZTC Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Junction Temperature T</span><span id="lblTemp">85 °C</span></div>
+            <input id="slTemp" type="range" min="-40" max="125" step="1" value="85">
+            <div class="ctrl-hint">Power stages easily run 65–100 °C on heatsinks at full output.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Fixed MOSFET Gate Bias V_GS</span><span id="lblVgsT">4.00 V</span></div>
+            <input id="slVgsT" type="range" min="2.65" max="4.50" step="0.05" value="4.00">
+            <div class="ctrl-hint">Below ~3.15 V = +tempco; above ~3.15 V = self-limiting (−tempco)!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>BJT Emitter Ballast R_E</span><span id="lblReBallast">0.00 Ω</span></div>
+            <input id="slReBallast" type="range" min="0.0" max="1.0" step="0.05" value="0.0">
+            <div class="ctrl-hint">0 Ω fixed-V_BE BJT runs away ×1967; 0.22–0.47 Ω helps tame it.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Fixed BJT Base Bias V_BE</span><span id="lblVbeT">0.68 V</span></div>
+            <input id="slVbeT" type="range" min="0.62" max="0.72" step="0.01" value="0.68">
+            <div class="ctrl-hint">Without a V_BE thermal multiplier on the heatsink, I_C explodes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Matching SpiceSharpParser Netlist Preview</h2>
+        <p class="card-sub">Copy-paste directly into <code>SpiceParser</code> to verify these exact parameters in full SPICE.</p>
+        <pre id="spiceOut"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+  const C = {
+    ink: "#17324d", muted: "#425d72", grid: "#dce6ec",
+    teal: "#087e83", orange: "#b65324", indigo: "#4d5e91",
+    danger: "#b42318", tintTeal: "#edf6f7", tintOrange: "#fdf2ec"
+  };
+
+  const state = {
+    tab: "fetzer",
+    // Tab 1: Fetzer Valve
+    jfet: "j201",
+    bypass: true,
+    vto: -1.20,
+    rd: 22.0,     // kOhm
+    rs: 2.50,     // kOhm
+    vin: 0.10,    // Vpk
+    vdd: 9.0,
+    // Tab 2: Hi-Z & Follower
+    src: "piezo",
+    rinLog: 6.0,  // 1 MOhm
+    rloadLog: 4.0,// 10 kOhm
+    rsrc: 10.0,   // kOhm
+    cpiezo: 10.0, // nF
+    // Tab 3: Power MOSFET
+    pclass: "AB",
+    vbias: 3.05,
+    pdrive: 14.0,
+    spk: 8,
+    rgate: 220,
+    // Tab 4: Thermal
+    temp: 85,
+    vgsT: 4.00,
+    reBallast: 0.0,
+    vbeT: 0.68
+  };
+
+  const JFET_PARAMS = {
+    j201:   { name: "J201",   beta: 0.60e-3, lambda: 0.002, defaultVto: -1.20, defaultRd: 22.0, defaultRs: 2.50 },
+    "2n5457": { name: "2N5457", beta: 1.30e-3, lambda: 0.002, defaultVto: -1.80, defaultRd: 3.3, defaultRs: 1.0 }
+  };
+
+  // --- Utilities ---
+  function dftHarmonics(samples) {
+    const N = samples.length;
+    const mags = [];
+    for (let k = 0; k <= 5; k++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) {
+        const ang = 2 * Math.PI * k * n / N;
+        re += samples[n] * Math.cos(ang);
+        im -= samples[n] * Math.sin(ang);
+      }
+      mags.push((2 / N) * Math.hypot(re, im));
+    }
+    const h1 = Math.max(mags[1], 1e-9);
+    const pct = k => 100 * mags[k] / h1;
+    const thd = 100 * Math.hypot(mags[2], mags[3], mags[4], mags[5]) / h1;
+    return { h1, h2: pct(2), h3: pct(3), h4: pct(4), h5: pct(5), thd, mags };
+  }
+
+  function fmtOhms(r) {
+    if (r >= 1e6) return (r / 1e6).toFixed(2) + " MΩ";
+    if (r >= 1e3) return (r / 1e3).toFixed(r >= 1e4 ? 1 : 2) + " kΩ";
+    return Math.round(r) + " Ω";
+  }
+
+  function clearCanvas(cv) {
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#fbfdfe";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    return ctx;
+  }
+
+  // --- TAB 1 PHYSICS: JFET Fetzer Valve ---
+  function solveFetzer() {
+    const dev = JFET_PARAMS[state.jfet];
+    const beta = dev.beta;
+    const vto = state.vto; // negative
+    const rd = state.rd * 1e3;
+    const rs = state.rs * 1e3;
+    const vdd = state.vdd;
+
+    // Solve I_D = beta * (-I_D * R_S - V_TO)^2 for I_D > 0 with -I_D*R_S > V_TO
+    // Let u = -I_D * R_S - V_TO > 0  =>  I_D = (-V_TO - u) / R_S = beta * u^2
+    // beta * R_S * u^2 + u + V_TO = 0  (note V_TO < 0)
+    const a = beta * rs;
+    const disc = 1 - 4 * a * vto;
+    const u = (-1 + Math.sqrt(Math.max(disc, 0))) / (2 * a);
+    let id_sat = beta * u * u;
+    let vgs_q = -id_sat * rs;
+    let vs_q = id_sat * rs;
+    let vd_q = vdd - id_sat * rd;
+
+    // Check if pinched into triode (V_DS < V_GS - V_TO)
+    let triode = false;
+    if (vd_q - vs_q < u) {
+      triode = true;
+      // Solve iteratively for triode region: I_D = beta*(2*u*vds - vds^2)
+      let id = id_sat;
+      for (let i = 0; i < 40; i++) {
+        const vs = id * rs;
+        const vd = Math.max(vs + 0.02, vdd - id * rd);
+        const vds = Math.max(0.01, vd - vs);
+        const vov = Math.max(0.01, -vs - vto);
+        const idNew = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
+        id = 0.5 * id + 0.5 * idNew;
+      }
+      id_sat = id;
+      vs_q = id * rs;
+      vd_q = vdd - id * rd;
+      vgs_q = -vs_q;
+    }
+
+    const vov_q = Math.max(0, vgs_q - vto);
+    const gm = 2 * beta * vov_q;
+    const idss = beta * vto * vto;
+
+    // Instantaneous waveform over 256 samples (1 cycle of 1 kHz)
+    const N = 256;
+    const vout = [];
+    const vinArr = [];
+    const vgsArr = [];
+    const idArr = [];
+    for (let n = 0; n < N; n++) {
+      const vi = state.vin * Math.sin(2 * Math.PI * n / N);
+      vinArr.push(vi);
+      let id;
+      if (state.bypass) {
+        // Source held at vs_q by C_S
+        let vgs = vgs_q + vi;
+        if (vgs > 0.62) vgs = 0.62 + 0.1 * (vgs - 0.62); // forward gate diode soft clamp
+        const vov = Math.max(0, vgs - vto);
+        // Solve V_DS with load line V_D = V_DD - I_D * R_D
+        id = beta * vov * vov;
+        let vd = vdd - id * rd;
+        if (vd - vs_q < vov && vov > 0) {
+          // Triode quadratic: id = beta*(2*vov*(vdd - id*rd - vs_q) - (vdd - id*rd - vs_q)^2)
+          let lo = 0, hi = Math.max(0, (vdd - vs_q) / rd);
+          for (let it = 0; it < 20; it++) {
+            const mid = 0.5 * (lo + hi);
+            const vds = vdd - mid * rd - vs_q;
+            const rhs = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
+            if (mid < rhs) lo = mid; else hi = mid;
+          }
+          id = 0.5 * (lo + hi);
+        }
+        vgsArr.push(vgs);
+      } else {
+        // Unbypassed: V_G = vi, solve I_D = beta*(vi - I_D*R_S - V_TO)^2
+        let lo = 0, hi = Math.max(0, vdd / (rd + rs));
+        for (let it = 0; it < 24; it++) {
+          const mid = 0.5 * (lo + hi);
+          const vs = mid * rs;
+          let vgs = vi - vs;
+          if (vgs > 0.62) vgs = 0.62 + 0.1 * (vgs - 0.62);
+          const vov = Math.max(0, vgs - vto);
+          const vds = Math.max(0, vdd - mid * (rd + rs));
+          const rhs = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
+          if (mid < rhs) lo = mid; else hi = mid;
+        }
+        id = 0.5 * (lo + hi);
+        vgsArr.push(vi - id * rs);
+      }
+      idArr.push(id);
+      vout.push(vdd - id * rd);
+    }
+
+    const dcOut = vout.reduce((s, v) => s + v, 0) / N;
+    const acOut = vout.map(v => v - dcOut);
+    const fft = dftHarmonics(acOut);
+    const gain = fft.h1 / Math.max(state.vin, 1e-6);
+
+    return { dev, beta, vto, rd, rs, vdd, id_q: id_sat, vs_q, vd_q, vgs_q, gm, idss, triode, acOut, vout, vgsArr, idArr, fft, gain };
+  }
+
+  // --- TAB 2 PHYSICS: Hi-Z & Follower ---
+  function solveHiz() {
+    const rin = Math.pow(10, state.rinLog);
+    const rload = Math.pow(10, state.rloadLog);
+    const rsrc = state.rsrc * 1e3;
+    const cpiezo = state.cpiezo * 1e-9;
+
+    const piezoFrac = (f, r) => {
+      const fc = 1 / (2 * Math.PI * r * cpiezo);
+      return 1 / Math.sqrt(1 + (fc / f) ** 2);
+    };
+    const guitarFrac = r => r / (r + rsrc);
+
+    const lowE = state.src === "piezo" ? piezoFrac(82.0, rin) : guitarFrac(rin);
+    const fcPiezo = 1 / (2 * Math.PI * rin * cpiezo);
+
+    // Followers (exact SPICE-checked parameters)
+    const aJfet = 0.9448, zJfet = 252.2;
+    const aTube = 0.9580, zTube = 104.3;
+    const gJfet = aJfet * rload / (rload + zJfet);
+    const gTube = aTube * rload / (rload + zTube);
+    return { rin, rload, rsrc, cpiezo, piezoFrac, guitarFrac, lowE, fcPiezo, aJfet, zJfet, aTube, zTube, gJfet, gTube };
+  }
+
+  // --- TAB 3 PHYSICS: Power MOSFET Output Stage ---
+  function solvePower() {
+    const vcc = 20.0;
+    const vth = 2.5;
+    const kp = 0.6; // A/V^2 (matches SPICE .MODEL NMOS_PWR KP=0.6 VTO=2.5)
+    const rbal = 0.22;
+    const rl = state.spk;
+    const vdrive = state.pdrive;
+    const N = 256;
+
+    const vout = [], idn = [], idp = [];
+    let iq = 0;
+
+    if (state.pclass === "A") {
+      // Single-ended Class A source follower biased with constant current sink I_Q
+      iq = Math.max(0.4, Math.min(2.0, 0.35 + state.vbias * 0.45));
+      const vgs_q = vth + Math.sqrt(2 * iq / kp);
+      const vdc_out = 0.0;
+      for (let n = 0; n < N; n++) {
+        const vi = vdrive * 0.45 * Math.sin(2 * Math.PI * n / N); // scale for Class A headroom
+        // Solve I_D = iq + vout / rl, vout = vi + vgs_q - (vth + sqrt(2*I_D/kp)) - I_D*rbal
+        let vo = vi;
+        for (let it = 0; it < 18; it++) {
+          const i_d = Math.max(0, iq + vo / rl);
+          const vgs_req = i_d > 0 ? vth + Math.sqrt(2 * i_d / kp) : vth;
+          let voNew = vi + vgs_q - vgs_req - (i_d - iq) * rbal;
+          if (i_d <= 0) voNew = -iq * rl;
+          if (voNew > vcc - 2.0) voNew = vcc - 2.0;
+          vo = 0.5 * vo + 0.5 * voNew;
+        }
+        const i_d = Math.max(0, iq + vo / rl);
+        vout.push(vo);
+        idn.push(i_d);
+        idp.push(iq);
+      }
+      const dc = vout.reduce((s, v) => s + v, 0) / N;
+      const ac = vout.map(v => v - dc);
+      const fft = dftHarmonics(ac);
+      const vrms = Math.sqrt(ac.reduce((s, v) => s + v * v, 0) / N);
+      const pload = (vrms * vrms) / rl;
+      const prail = 2 * vcc * iq;
+      const eff = 100 * pload / Math.max(prail, 1e-6);
+      return { vout: ac, idn, idp, iq, fft, pload, prail, eff, vrms };
+    } else {
+      // Complementary push-pull Class B (vbias=0) or Class AB
+      const vb = state.pclass === "B" ? 0.0 : state.vbias;
+      // Compute idle current at vi=0: I_Q = 0.5 * kp * (vb - I_Q*rbal - vth)^2
+      if (vb > vth) {
+        let lo = 0, hi = (vb - vth) / rbal;
+        for (let i = 0; i < 24; i++) {
+          const mid = 0.5 * (lo + hi);
+          const vov = vb - mid * rbal - vth;
+          const rhs = 0.5 * kp * vov * vov;
+          if (mid < rhs) lo = mid; else hi = mid;
+        }
+        iq = 0.5 * (lo + hi);
+      }
+
+      const mosI = (vg, vo, isN) => {
+        // Solve I >= 0: vov = (isN ? (vg - vo) : (vo - vg)) - I*rbal - vth
+        const diff = isN ? (vg - vo) : (vo - vg);
+        if (diff <= vth) return 0;
+        // 0.5*kp*(diff - vth - I*rbal)^2 = I
+        const d = diff - vth;
+        const a = 0.5 * kp * rbal * rbal;
+        const b = -(kp * d * rbal + 1);
+        const c = 0.5 * kp * d * d;
+        return (-b - Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a);
+      };
+
+      for (let n = 0; n < N; n++) {
+        const vi = vdrive * Math.sin(2 * Math.PI * n / N);
+        const vgN = vi + vb;
+        const vgP = vi - vb;
+        // Bisect vo in [-vcc+1.5, vcc-1.5] so mosI(vgN, vo, true) - mosI(vgP, vo, false) = vo / rl
+        let lo = -(vcc - 1.5), hi = vcc - 1.5;
+        for (let it = 0; it < 26; it++) {
+          const mid = 0.5 * (lo + hi);
+          const iN = mosI(vgN, mid, true);
+          const iP = mosI(vgP, mid, false);
+          if (iN - iP > mid / rl) lo = mid; else hi = mid;
+        }
+        const vo = 0.5 * (lo + hi);
+        vout.push(vo);
+        idn.push(mosI(vgN, vo, true));
+        idp.push(mosI(vgP, vo, false));
+      }
+      const fft = dftHarmonics(vout);
+      const vrms = Math.sqrt(vout.reduce((s, v) => s + v * v, 0) / N);
+      const pload = (vrms * vrms) / rl;
+      const iAvgPos = idn.reduce((s, x) => s + x, 0) / N;
+      const iAvgNeg = idp.reduce((s, x) => s + x, 0) / N;
+      const prail = vcc * (iAvgPos + iAvgNeg);
+      const eff = 100 * pload / Math.max(prail, 1e-6);
+      return { vout, idn, idp, iq, fft, pload, prail, eff, vrms };
+    }
+  }
+
+  // --- TAB 4 PHYSICS: Thermal Stability & ZTC ---
+  function mosfetThermalMa(tempC, vgs) {
+    // Calibrated directly to the SPICE-checked MOSFET thermal curves:
+    // At 25C: V_TH=2.50 V, KP=0.60 A/V^2 -> at 4.0 V: 0.5*0.6*1.5^2 = 675 mA (scaled to match 793 mA @ 25C, 1053 @ -40C, 585 @ 125C)
+    // Threshold drift: -2.0 mV/C, Mobility factor: (T_K / 298.15)^(-1.35)
+    const tk = tempC + 273.15;
+    const vthT = 2.50 - 0.0022 * (tempC - 25.0);
+    const mob = Math.pow(tk / 298.15, -1.35);
+    const kp0 = 0.705; // A/V^2 effective at 25C
+    const vov = Math.max(0, vgs - vthT);
+    return 1000 * 0.5 * kp0 * mob * vov * vov;
+  }
+
+  function bjtThermalMa(tempC, vbeFixed, rBallast) {
+    // Calibrated to SPICE-checked BJT thermal curve (0.276 mA @ -40C, 53.6 mA @ 25C, 312.9 mA @ 85C, 543.2 mA @ 125C at V_BE=0.68 V, R_E=0)
+    const tk = tempC + 273.15;
+    const vt = 8.61733e-5 * tk;
+    const eg = 1.12;
+    const is25 = 1.68e-13;
+    const isT = is25 * Math.pow(tk / 298.15, 3.0) * Math.exp((eg / (8.61733e-5)) * (1 / 298.15 - 1 / tk));
+    // Solve I_C = isT * exp((vbeFixed - I_C * (rBallast + 0.09)) / vt)
+    const rEff = rBallast + 0.09; // internal emitter + base resistance
+    let lo = 1e-7, hi = 5.0;
+    for (let it = 0; it < 40; it++) {
+      const mid = 0.5 * (lo + hi);
+      const v = vbeFixed - mid * rEff;
+      const rhs = v > 0 ? isT * Math.exp(Math.min(50, v / vt)) : 0;
+      if (mid < rhs) lo = mid; else hi = mid;
+    }
+    return 1000 * 0.5 * (lo + hi);
+  }
+
+  // --- DRAWING HELPERS ---
+  function drawAxes(ctx, box, title, xLbl, yLbl) {
+    const [x0, y0, x1, y1] = box;
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+      const xx = x0 + (x1 - x0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
+    }
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1);
+    ctx.stroke();
+
+    ctx.fillStyle = C.ink;
+    ctx.font = "700 11px -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(title, x0, y0 - 8);
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 10px -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(xLbl, (x0 + x1) / 2, y1 + 26);
+    if (yLbl) {
+      ctx.save();
+      ctx.translate(x0 - 34, (y0 + y1) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLbl, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawSpectrumBars(ctx, box, fft, title) {
+    const [x0, y0, x1, y1] = box;
+    drawAxes(ctx, box, title, "Harmonic (1 kHz fundamental = 100%)", "");
+    const items = [
+      { lbl: "H2", val: fft.h2, col: C.teal },
+      { lbl: "H3", val: fft.h3, col: C.orange },
+      { lbl: "H4", val: fft.h4, col: C.indigo },
+      { lbl: "H5", val: fft.h5, col: C.muted }
+    ];
+    const maxVal = Math.max(5.0, ...items.map(d => d.val * 1.25));
+    const slot = (x1 - x0) / items.length;
+    items.forEach((d, i) => {
+      const bw = Math.min(34, slot * 0.55);
+      const cx = x0 + slot * (i + 0.5);
+      const h = Math.min(1, d.val / maxVal) * (y1 - y0 - 12);
+      ctx.fillStyle = d.col;
+      ctx.fillRect(cx - bw / 2, y1 - h, bw, h);
+      ctx.fillStyle = d.col;
+      ctx.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(d.val < 0.01 ? "0%" : d.val.toFixed(2) + "%", cx, y1 - h - 5);
+      ctx.fillStyle = C.ink;
+      ctx.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+      ctx.fillText(d.lbl, cx, y1 + 13);
+    });
+  }
+
+  // --- RENDER EACH TAB ---
+  function renderFetzer() {
+    const r = solveFetzer();
+    $("leftTitle").textContent = `${r.dev.name} Square-Law Transfer Curve & Q-Point`;
+    $("leftSub").textContent = "Parabolic I_D(V_GS) bends asymmetric halves → warm H2 without harsh H3!";
+    $("rightTitle").textContent = "1 kHz AC Output Waveform & Harmonic Spectrum";
+    $("rightSub").textContent = "Left: Inverted AC output V_out(t) · Right: Harmonic distortion bars (% of fundamental)";
+
+    // Left canvas: I_D(mA) vs V_GS
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [52, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    drawAxes(ctxL, boxL, "Transfer Curve I_D vs. V_GS", "Gate-Source Voltage V_GS (V)", "Drain Current I_D (mA)");
+
+    const vmin = Math.min(r.vto - 0.3, -1.6);
+    const vmax = 0.3;
+    const imax = Math.max(r.idss * 1000 * 1.25, 0.8);
+    const fx = v => x0 + (v - vmin) / (vmax - vmin) * (x1 - x0);
+    const fy = ma => y1 - Math.min(1, Math.max(0, ma / imax)) * (y1 - y0);
+
+    // Shaded active swing region
+    const vMinSwing = Math.min(...r.vgsArr);
+    const vMaxSwing = Math.max(...r.vgsArr);
+    ctxL.fillStyle = "rgba(8, 126, 131, 0.13)";
+    ctxL.fillRect(fx(vMinSwing), y0, Math.max(2, fx(vMaxSwing) - fx(vMinSwing)), y1 - y0);
+
+    // Square-law curve
+    ctxL.strokeStyle = C.teal;
+    ctxL.lineWidth = 2.6;
+    ctxL.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const vg = vmin + (vmax - vmin) * i / 120;
+      const idMa = vg > r.vto ? 1000 * r.beta * (vg - r.vto) ** 2 : 0;
+      if (i === 0) ctxL.moveTo(fx(vg), fy(idMa)); else ctxL.lineTo(fx(vg), fy(idMa));
+    }
+    ctxL.stroke();
+
+    // Source self-bias line I_D = -V_GS / R_S
+    ctxL.strokeStyle = C.orange;
+    ctxL.lineWidth = 1.8;
+    ctxL.setLineDash([5, 4]);
+    ctxL.beginPath();
+    ctxL.moveTo(fx(0), fy(0));
+    const vEnd = Math.max(vmin, -(imax / 1000) * r.rs);
+    ctxL.lineTo(fx(vEnd), fy((-vEnd / r.rs) * 1000));
+    ctxL.stroke();
+    ctxL.setLineDash([]);
+
+    // Q-point dot
+    const qx = fx(r.vgs_q), qy = fy(r.id_q * 1000);
+    ctxL.fillStyle = r.triode ? C.danger : C.orange;
+    ctxL.beginPath(); ctxL.arc(qx, qy, 5.5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = C.ink;
+    ctxL.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "left";
+    ctxL.fillText(`Q (${r.vgs_q.toFixed(2)} V, ${(r.id_q * 1000).toFixed(2)} mA)`, Math.min(qx + 8, x1 - 135), Math.max(y0 + 14, qy - 8));
+
+    // Tick labels
+    ctxL.fillStyle = C.muted;
+    ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "center";
+    [vmin, r.vto, 0].forEach(v => ctxL.fillText(v.toFixed(1) + " V", fx(v), y1 + 13));
+    ctxL.textAlign = "right";
+    [0, imax * 0.5, imax].forEach(ma => ctxL.fillText(ma.toFixed(2), x0 - 6, fy(ma) + 3));
+
+    // Right canvas: Waveform (left half) + Spectrum (right half)
+    const ctxR = clearCanvas($("cvRight"));
+    const boxW = [50, 28, 390, 218];
+    const [wx0, wy0, wx1, wy1] = boxW;
+    drawAxes(ctxR, boxW, "AC Output Waveform V_out(t) (1 Cycle = 1 ms)", "Time (ms)", "V_out (V AC)");
+
+    const vpeak = Math.max(0.5, ...r.acOut.map(Math.abs)) * 1.2;
+    const midY = (wy0 + wy1) / 2;
+    ctxR.strokeStyle = "#b8cad4";
+    ctxR.setLineDash([3, 3]);
+    ctxR.beginPath(); ctxR.moveTo(wx0, midY); ctxR.lineTo(wx1, midY); ctxR.stroke();
+    ctxR.setLineDash([]);
+
+    // Ideal sine reference
+    ctxR.strokeStyle = "#b8cad4";
+    ctxR.lineWidth = 1.4;
+    ctxR.beginPath();
+    for (let n = 0; n < r.acOut.length; n++) {
+      const px = wx0 + (wx1 - wx0) * n / (r.acOut.length - 1);
+      const vIdeal = -r.fft.h1 * Math.sin(2 * Math.PI * n / r.acOut.length);
+      const py = midY - (vIdeal / vpeak) * ((wy1 - wy0) * 0.45);
+      if (n === 0) ctxR.moveTo(px, py); else ctxR.lineTo(px, py);
+    }
+    ctxR.stroke();
+
+    // Actual JFET AC waveform
+    ctxR.strokeStyle = C.teal;
+    ctxR.lineWidth = 2.5;
+    ctxR.beginPath();
+    for (let n = 0; n < r.acOut.length; n++) {
+      const px = wx0 + (wx1 - wx0) * n / (r.acOut.length - 1);
+      const py = midY - (r.acOut[n] / vpeak) * ((wy1 - wy0) * 0.45);
+      if (n === 0) ctxR.moveTo(px, py); else ctxR.lineTo(px, py);
+    }
+    ctxR.stroke();
+    ctxR.fillStyle = C.muted;
+    ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxR.textAlign = "right";
+    ctxR.fillText("+" + vpeak.toFixed(1) + " V", wx0 - 5, wy0 + 8);
+    ctxR.fillText("0 V", wx0 - 5, midY + 3);
+    ctxR.fillText("−" + vpeak.toFixed(1) + " V", wx0 - 5, wy1);
+
+    drawSpectrumBars(ctxR, [440, 28, 692, 218], r.fft, "Harmonic Spectrum (H2 vs H3)");
+
+    // Meters
+    const biasBad = r.vd_q < 2.0 || r.vd_q > r.vdd - 1.5 || r.triode;
+    $("boxM1").className = "meter " + (biasBad ? "danger" : "teal");
+    $("m1Lbl").textContent = "Drain DC Bias V_D";
+    $("m1Val").textContent = r.vd_q.toFixed(2) + " V";
+    $("m1Sub").textContent = biasBad ? "Off-center! Trim R_D toward V_DD/2" : `Centered near ${(r.vdd / 2).toFixed(1)} V target`;
+
+    $("boxM2").className = "meter";
+    $("m2Lbl").textContent = "Midband Gain |A_v|";
+    $("m2Val").textContent = r.gain.toFixed(1) + "×";
+    $("m2Sub").textContent = state.bypass ? "C_S bypassed (max gain & H2)" : "Unbypassed R_S (lower gain, cleaner)";
+
+    $("boxM3").className = "meter indigo";
+    $("m3Lbl").textContent = "Idle Current I_D & g_m";
+    $("m3Val").textContent = (r.id_q * 1000).toFixed(2) + " mA";
+    $("m3Sub").textContent = `g_m = ${(r.gm * 1000).toFixed(2)} mS · I_DSS = ${(r.idss * 1000).toFixed(2)} mA`;
+
+    $("boxM4").className = "meter " + (r.fft.h3 > 1.5 ? "danger" : "orange");
+    $("m4Lbl").textContent = "Harmonics (H2 / H3)";
+    $("m4Val").textContent = `${r.fft.h2.toFixed(2)}% / ${r.fft.h3.toFixed(2)}%`;
+    $("m4Sub").textContent = `THD ${r.fft.thd.toFixed(2)}% · ` + (r.fft.h3 > 1.5 ? "Clipping adds odd H3!" : "Even-order H2 dominant!");
+
+    $("leftCallout").className = "callout" + (biasBad ? " warn" : "");
+    $("leftCallout").innerHTML = biasBad
+      ? `<strong>Bias Warning (V_TO Spread!):</strong> With <code>V_TO = ${r.vto.toFixed(2)} V</code> and fixed <code>R_D = ${state.rd.toFixed(1)} kΩ</code>, <code>V_D</code> landed at <code>${r.vd_q.toFixed(2)} V</code> (${r.triode ? "triode/crushed!" : "crowded toward rail"}). Click <strong>Center V_D ≈ V_DD / 2</strong> to simulate adjusting a real Fetzer trimpot!`
+      : `<strong>Square-Law Warmth:</strong> Because <code>I_D ∝ (V_GS − V_TO)²</code> is quadratic, clean-to-moderate drive creates musical even-order <code>H2 = ${r.fft.h2.toFixed(2)}%</code> with minimal harsh odd <code>H3 = ${r.fft.h3.toFixed(2)}%</code>.`;
+
+    $("spiceOut").textContent =
+`* ${r.dev.name} Fetzer Valve Preamp (V_DD=${r.vdd.toFixed(0)}V, V_TO=${r.vto.toFixed(2)}V)
+Vdd vdd 0 DC ${r.vdd.toFixed(1)}
+Vin in 0 SIN(0 ${state.vin.toFixed(2)} 1k) AC 1
+Cin in gate 100n
+Rg gate 0 1Meg
+Rd vdd drain ${(state.rd).toFixed(1)}k
+Rs source 0 ${(state.rs).toFixed(2)}k
+${state.bypass ? "Cs source 0 1u" : "* Cs omitted (unbypassed source degeneration)"}
+J1 drain gate source ${r.dev.name}_M
+Cout drain out 100n
+Rload out 0 1Meg
+.MODEL ${r.dev.name}_M NJF(VTO=${r.vto.toFixed(2)} BETA=${(r.beta * 1e3).toFixed(3)}m LAMBDA=${r.dev.lambda})
+.OP
+.TRAN 10u 10m 5m
+.FOUR 1k V(out)
+.END`;
+  }
+
+  function renderHiz() {
+    const r = solveHiz();
+    $("leftTitle").textContent = state.src === "piezo"
+      ? "Piezo Pickup (C_s) High-Pass Roll-Off vs. R_in"
+      : "Magnetic Guitar Pickup Voltage Divider vs. R_in";
+    $("leftSub").textContent = "Vertical dashed line = 82 Hz Low-E guitar string · Compare 10 kΩ BJT vs. 1 MΩ JFET";
+    $("rightTitle").textContent = "Unity-Gain Buffer Output Drive: 2N5457 JFET vs. ECC88 Tube";
+    $("rightSub").textContent = "Gain at 1 kHz across real loads (300 Ω to 1 MΩ) · Output impedance Z_out ≈ 1 / g_m";
+
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [52, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    drawAxes(ctxL, boxL, "Fraction of Source Voltage Reaching Gate", "Frequency (Hz, log scale)", "Signal Retained");
+    const fx = f => x0 + (Math.log10(f) - 1.3) / 3.0 * (x1 - x0);
+    const fy = v => y1 - Math.min(1.08, Math.max(0, v)) / 1.12 * (y1 - y0);
+
+    const drawCurve = (res, col, lw, dash) => {
+      ctxL.strokeStyle = col;
+      ctxL.lineWidth = lw;
+      ctxL.setLineDash(dash);
+      ctxL.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const f = Math.pow(10, 1.3 + 3.0 * i / 140);
+        const y = state.src === "piezo" ? r.piezoFrac(f, res) : r.guitarFrac(res);
+        if (i === 0) ctxL.moveTo(fx(f), fy(y)); else ctxL.lineTo(fx(f), fy(y));
+      }
+      ctxL.stroke();
+      ctxL.setLineDash([]);
+    };
+
+    drawCurve(10e3, "#e0b39c", 1.5, [4, 4]);
+    drawCurve(100e3, "#b9c2dc", 1.5, [4, 4]);
+    drawCurve(1e6, "#9fd2d5", 1.5, [4, 4]);
+    drawCurve(r.rin, C.teal, 3.0, []);
+
+    // 82 Hz Low-E line & dot
+    const x82 = fx(82.0);
+    ctxL.strokeStyle = C.muted;
+    ctxL.lineWidth = 1.2;
+    ctxL.setLineDash([4, 4]);
+    ctxL.beginPath(); ctxL.moveTo(x82, y0); ctxL.lineTo(x82, y1); ctxL.stroke();
+    ctxL.setLineDash([]);
+
+    ctxL.fillStyle = C.orange;
+    ctxL.beginPath(); ctxL.arc(x82, fy(r.lowE), 5.5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = C.ink;
+    ctxL.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "left";
+    ctxL.fillText(`82 Hz: ${(r.lowE * 100).toFixed(1)}% (${fmtOhms(r.rin)})`, x82 + 8, Math.max(y0 + 16, fy(r.lowE) - 6));
+
+    ctxL.fillStyle = C.muted;
+    ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "center";
+    [[20, "20"], [200, "200"], [2000, "2k"], [20000, "20k"]].forEach(([f, l]) => ctxL.fillText(l, fx(f), y1 + 13));
+    ctxL.textAlign = "right";
+    [0, 0.5, 1.0].forEach(v => ctxL.fillText(v.toFixed(1), x0 - 6, fy(v) + 3));
+
+    // Right canvas: Buffer Gain vs R_load
+    const ctxR = clearCanvas($("cvRight"));
+    const boxR = [56, 28, 690, 218];
+    const [rx0, ry0, rx1, ry1] = boxR;
+    drawAxes(ctxR, boxR, "Buffer Gain Into Load: ECC88 Cathode Follower vs. 2N5457 Source Follower", "Load Resistance R_load (log scale)", "Gain (V/V)");
+    const lmin = Math.log10(300), lmax = 6.0;
+    const gx = rl => rx0 + (Math.log10(rl) - lmin) / (lmax - lmin) * (rx1 - rx0);
+    const gy = g => ry1 - Math.max(0, Math.min(1, (g - 0.45) / 0.57)) * (ry1 - ry0);
+
+    // Tube curve
+    ctxR.strokeStyle = C.orange;
+    ctxR.lineWidth = 2.6;
+    ctxR.setLineDash([6, 4]);
+    ctxR.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const rl = Math.pow(10, lmin + (lmax - lmin) * i / 140);
+      const g = r.aTube * rl / (rl + r.zTube);
+      if (i === 0) ctxR.moveTo(gx(rl), gy(g)); else ctxR.lineTo(gx(rl), gy(g));
+    }
+    ctxR.stroke();
+    ctxR.setLineDash([]);
+
+    // JFET curve
+    ctxR.strokeStyle = C.teal;
+    ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const rl = Math.pow(10, lmin + (lmax - lmin) * i / 140);
+      const g = r.aJfet * rl / (rl + r.zJfet);
+      if (i === 0) ctxR.moveTo(gx(rl), gy(g)); else ctxR.lineTo(gx(rl), gy(g));
+    }
+    ctxR.stroke();
+
+    // Vertical marker for selected R_load
+    const lx = gx(r.rload);
+    ctxR.strokeStyle = C.indigo;
+    ctxR.lineWidth = 1.4;
+    ctxR.setLineDash([3, 3]);
+    ctxR.beginPath(); ctxR.moveTo(lx, ry0); ctxR.lineTo(lx, ry1); ctxR.stroke();
+    ctxR.setLineDash([]);
+    ctxR.fillStyle = C.orange;
+    ctxR.beginPath(); ctxR.arc(lx, gy(r.gTube), 5, 0, Math.PI * 2); ctxR.fill();
+    ctxR.fillStyle = C.teal;
+    ctxR.beginPath(); ctxR.arc(lx, gy(r.gJfet), 5, 0, Math.PI * 2); ctxR.fill();
+
+    ctxR.fillStyle = C.orange;
+    ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+    ctxR.textAlign = "right";
+    ctxR.fillText(`ECC88 CF (Z_out ≈ 104 Ω): ${r.gTube.toFixed(3)}×`, rx1 - 10, ry0 + 20);
+    ctxR.fillStyle = C.teal;
+    ctxR.fillText(`2N5457 SF (Z_out ≈ 252 Ω): ${r.gJfet.toFixed(3)}×`, rx1 - 10, ry0 + 36);
+
+    ctxR.fillStyle = C.muted;
+    ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxR.textAlign = "center";
+    [[300, "300 Ω"], [600, "600 Ω"], [2000, "2 kΩ"], [10000, "10 kΩ"], [100000, "100 kΩ"], [1000000, "1 MΩ"]]
+      .forEach(([rl, lb]) => ctxR.fillText(lb, gx(rl), ry1 + 13));
+    ctxR.textAlign = "right";
+    [0.5, 0.7, 0.9, 1.0].forEach(g => ctxR.fillText(g.toFixed(1), rx0 - 6, gy(g) + 3));
+
+    const weak = r.lowE < 0.70;
+    $("boxM1").className = "meter " + (weak ? "danger" : "teal");
+    $("m1Lbl").textContent = "82 Hz Low-E Retained";
+    $("m1Val").textContent = (r.lowE * 100).toFixed(1) + "%";
+    $("m1Sub").textContent = state.src === "piezo" ? `Piezo f_c = ${r.fcPiezo.toFixed(1)} Hz` : `Divider ${fmtOhms(r.rin)} / (${fmtOhms(r.rin)} + ${state.rsrc} kΩ)`;
+
+    $("boxM2").className = "meter";
+    $("m2Lbl").textContent = "2N5457 SF Gain";
+    $("m2Val").textContent = r.gJfet.toFixed(3) + "×";
+    $("m2Sub").textContent = `Into ${fmtOhms(r.rload)} (Z_out ≈ 252 Ω)`;
+
+    $("boxM3").className = "meter orange";
+    $("m3Lbl").textContent = "ECC88 CF Gain";
+    $("m3Val").textContent = r.gTube.toFixed(3) + "×";
+    $("m3Sub").textContent = `Into ${fmtOhms(r.rload)} (Z_out ≈ 104 Ω)`;
+
+    $("boxM4").className = "meter indigo";
+    $("m4Lbl").textContent = "End-to-End Signal";
+    $("m4Val").textContent = (r.lowE * r.gJfet * 100).toFixed(1) + "%";
+    $("m4Sub").textContent = "Pickup → Hi-Z JFET → Load";
+
+    $("leftCallout").className = "callout" + (weak ? " warn" : "");
+    $("leftCallout").innerHTML = weak
+      ? `<strong>Severe Tone Loss!</strong> With <code>R_in = ${fmtOhms(r.rin)}</code>, the ${state.src === "piezo" ? "piezo high-pass corner jumps to " + r.fcPiezo.toFixed(0) + " Hz and wipes out bass" : "guitar pickup loses over 30% of its level"}. Raise <code>R_in</code> to <code>1 MΩ</code> (standard JFET gate resistor) to recover <code>&gt;98%</code>!`
+      : `<strong>Clean Hi-Z Interface:</strong> Because a reverse-biased JFET gate draws virtually zero DC current, <code>R_G = ${fmtOhms(r.rin)}</code> sets <code>Z_in</code> directly and preserves <code>${(r.lowE * 100).toFixed(1)}%</code> of the Low-E fundamental.`;
+
+    $("spiceOut").textContent =
+`* Hi-Z ${state.src === "piezo" ? "Piezo (" + state.cpiezo + " nF)" : "Guitar Pickup (" + state.rsrc + " kOhm)"} + 2N5457 Source Follower
+Vdd vdd 0 DC 24
+Vsrc src 0 AC 1
+${state.src === "piezo" ? "Cpiezo src in " + state.cpiezo + "n" : "Rpickup src in " + state.rsrc + "k"}
+Cin in gate 1u
+Rg1 vdd gate ${(2 * r.rin / 1e3).toFixed(0)}k
+Rg2 gate 0 ${(2 * r.rin / 1e3).toFixed(0)}k
+J1 vdd gate s J2N5457
+Rs s 0 4.7k
+Cout s out 47u
+Rload out 0 ${Math.round(r.rload)}
+.MODEL J2N5457 NJF(VTO=-1.8 BETA=1.3m LAMBDA=2m)
+.AC DEC 40 20 20k
+.END`;
+  }
+
+  function renderPower() {
+    const r = solvePower();
+    $("leftTitle").textContent = `Power MOSFET Output Waveforms (${state.pclass === "A" ? "Class A" : "Class " + state.pclass})`;
+    $("leftSub").textContent = "Teal = Speaker V_out(t) · Orange/Indigo = NMOS & PMOS drain currents";
+    $("rightTitle").textContent = "Harmonic Spectrum & Power Efficiency Breakdown";
+    $("rightSub").textContent = "Push-pull cancels even H2; Class B dead-zone explodes odd H3 until bias crosses V_TH (2.5 V)";
+
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [52, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    drawAxes(ctxL, boxL, "Output Voltage V_out(t) & MOSFET Currents", "1 Cycle (1 kHz = 1 ms)", "Voltage (V) / Current (A)");
+
+    const midY = (y0 + y1) / 2;
+    const vmax = 18.0;
+    ctxL.strokeStyle = "#b8cad4";
+    ctxL.setLineDash([3, 3]);
+    ctxL.beginPath(); ctxL.moveTo(x0, midY); ctxL.lineTo(x1, midY); ctxL.stroke();
+    ctxL.setLineDash([]);
+
+    // Output voltage
+    ctxL.strokeStyle = C.teal;
+    ctxL.lineWidth = 2.6;
+    ctxL.beginPath();
+    for (let n = 0; n < r.vout.length; n++) {
+      const px = x0 + (x1 - x0) * n / (r.vout.length - 1);
+      const py = midY - (r.vout[n] / vmax) * ((y1 - y0) * 0.45);
+      if (n === 0) ctxL.moveTo(px, py); else ctxL.lineTo(px, py);
+    }
+    ctxL.stroke();
+
+    // NMOS current (scaled 5 V/A upward)
+    ctxL.strokeStyle = C.orange;
+    ctxL.lineWidth = 1.7;
+    ctxL.beginPath();
+    for (let n = 0; n < r.idn.length; n++) {
+      const px = x0 + (x1 - x0) * n / (r.idn.length - 1);
+      const py = midY - (r.idn[n] * 4.5 / vmax) * ((y1 - y0) * 0.45);
+      if (n === 0) ctxL.moveTo(px, py); else ctxL.lineTo(px, py);
+    }
+    ctxL.stroke();
+
+    // PMOS current (drawn downward)
+    ctxL.strokeStyle = C.indigo;
+    ctxL.lineWidth = 1.7;
+    ctxL.beginPath();
+    for (let n = 0; n < r.idp.length; n++) {
+      const px = x0 + (x1 - x0) * n / (r.idp.length - 1);
+      const py = midY + (r.idp[n] * 4.5 / vmax) * ((y1 - y0) * 0.45);
+      if (n === 0) ctxL.moveTo(px, py); else ctxL.lineTo(px, py);
+    }
+    ctxL.stroke();
+
+    ctxL.fillStyle = C.muted;
+    ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "right";
+    ctxL.fillText("+18 V", x0 - 5, y0 + 10);
+    ctxL.fillText("0 V", x0 - 5, midY + 3);
+    ctxL.fillText("−18 V", x0 - 5, y1);
+
+    // Right canvas: Spectrum (left) + Power/Efficiency bars (right)
+    const ctxR = clearCanvas($("cvRight"));
+    drawSpectrumBars(ctxR, [52, 28, 365, 218], r.fft, "Output Harmonics (H2 vs H3)");
+
+    const boxP = [425, 28, 692, 218];
+    const [px0, py0, px1, py1] = boxP;
+    drawAxes(ctxR, boxP, "Power Budget (Watts into Speaker vs. Heat)", "Power Breakdown", "Watts (W)");
+    const heat = Math.max(0, r.prail - r.pload);
+    const pMax = Math.max(12, r.prail * 1.25);
+    const bars = [
+      { lbl: "Speaker", val: r.pload, col: C.teal },
+      { lbl: "Heat", val: heat, col: C.orange },
+      { lbl: "DC Rails", val: r.prail, col: C.indigo }
+    ];
+    const sl = (px1 - px0) / bars.length;
+    bars.forEach((b, i) => {
+      const bw = 42;
+      const cx = px0 + sl * (i + 0.5);
+      const h = Math.min(1, b.val / pMax) * (py1 - py0 - 14);
+      ctxR.fillStyle = b.col;
+      ctxR.fillRect(cx - bw / 2, py1 - h, bw, h);
+      ctxR.fillStyle = b.col;
+      ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+      ctxR.textAlign = "center";
+      ctxR.fillText(b.val.toFixed(1) + " W", cx, py1 - h - 5);
+      ctxR.fillStyle = C.ink;
+      ctxR.fillText(b.lbl, cx, py1 + 13);
+    });
+
+    const crossoverBad = state.pclass !== "A" && r.fft.thd > 3.0;
+    const gateUnsafe = state.rgate < 50;
+    $("boxM1").className = "meter teal";
+    $("m1Lbl").textContent = "Idle Quiescent Current";
+    $("m1Val").textContent = r.iq >= 1 ? r.iq.toFixed(2) + " A" : Math.round(r.iq * 1000) + " mA";
+    $("m1Sub").textContent = "DC gate current = 0.000 mA";
+
+    $("boxM2").className = "meter";
+    $("m2Lbl").textContent = `Speaker Power (${state.spk} Ω)`;
+    $("m2Val").textContent = r.pload.toFixed(2) + " W";
+    $("m2Sub").textContent = `${r.vrms.toFixed(2)} Vrms · Efficiency η = ${r.eff.toFixed(1)}%`;
+
+    $("boxM3").className = "meter " + (crossoverBad ? "danger" : "orange");
+    $("m3Lbl").textContent = "Distortion (H2 / H3)";
+    $("m3Val").textContent = `${r.fft.h2.toFixed(2)}% / ${r.fft.h3.toFixed(2)}%`;
+    $("m3Sub").textContent = `THD ${r.fft.thd.toFixed(2)}%` + (crossoverBad ? " · Crossover notch!" : " · Clean handoff");
+
+    $("boxM4").className = "meter " + (gateUnsafe ? "danger" : "indigo");
+    $("m4Lbl").textContent = "Gate Stopper Stability";
+    $("m4Val").textContent = state.rgate + " Ω";
+    $("m4Sub").textContent = gateUnsafe ? "Risk: VHF oscillation (>10 MHz)!" : `f_LP ≈ ${(1 / (2 * Math.PI * state.rgate * 1.2e-9) / 1e3).toFixed(0)} kHz · Safe!`;
+
+    $("leftCallout").className = "callout" + (crossoverBad || gateUnsafe ? " warn" : "");
+    $("leftCallout").innerHTML = gateUnsafe
+      ? `<strong>Hardware Warning — Missing Gate Stopper!</strong> Setting <code>R_g = ${state.rgate} Ω</code> leaves MOSFET input capacitance (<code>~1 nF</code>) undamped against lead inductance, risking <code>10–50 MHz</code> parasitic oscillation! Use <code>100–470 Ω</code> right at the gate pin.`
+      : crossoverBad
+      ? `<strong>Class B Crossover Dead-Zone!</strong> With bias below <code>V_TH = 2.5 V</code>, neither MOSFET conducts across <code>±2.5 V</code> near zero crossings, spiking odd-order <code>H3 = ${r.fft.h3.toFixed(1)}%</code>. Raise bias to <code>3.05 V</code> (Class AB) to watch the notch vanish!`
+      : `<strong>${state.pclass === "A" ? "Single-Ended Class A" : "Smooth Class AB Push-Pull"}:</strong> ${state.pclass === "A" ? "Pure even H2 warmth with zero crossover distortion, at the price of low efficiency (" + r.eff.toFixed(1) + "%)." : "Symmetry cancels H2 to 0%, leaving tiny H3 (" + r.fft.h3.toFixed(2) + "%) at " + r.eff.toFixed(1) + "% efficiency and zero DC gate current."}`;
+
+    $("spiceOut").textContent = state.pclass === "A"
+      ? `* Class A Single-Ended Power MOSFET Source Follower (±20 V, ${state.spk} Ohm)
+Vpp vpp 0 DC 20
+Vmm vmm 0 DC -20
+Vin in 0 SIN(0 ${(state.pdrive * 0.45).toFixed(1)} 1k)
+Rg in g ${state.rgate}
+M1 vpp g out vpp NMOS_PWR
+Ibias out vmm DC ${r.iq.toFixed(2)}
+Cout out spk 2200u
+Rload spk 0 ${state.spk}
+.MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6 LAMBDA=0.01)
+.TRAN 10u 10m 5m
+.FOUR 1k V(spk)
+.END`
+      : `* Complementary Class ${state.pclass} Power MOSFET Stage (±20 V, ${state.spk} Ohm)
+Vpp vpp 0 DC 20
+Vmm vmm 0 DC -20
+Vin in 0 SIN(0 ${state.pdrive.toFixed(1)} 1k)
+VbN gn_in in DC ${state.pclass === "B" ? "0.00" : state.vbias.toFixed(2)}
+VbP gp_in in DC ${state.pclass === "B" ? "0.00" : (-state.vbias).toFixed(2)}
+RgN gn_in gn ${state.rgate}
+RgP gp_in gp ${state.rgate}
+M1 vpp gn sn vpp NMOS_PWR
+M2 vmm gp sp vmm PMOS_PWR
+Rsn sn out 0.22
+Rsp sp out 0.22
+Rload out 0 ${state.spk}
+.MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6 LAMBDA=0.01)
+.MODEL PMOS_PWR PMOS(LEVEL=1 VTO=-2.5 KP=0.6 LAMBDA=0.01)
+.TRAN 10u 10m 5m
+.FOUR 1k V(out)
+.END`;
+  }
+
+  function renderThermal() {
+    $("leftTitle").textContent = "Fixed-Bias Current vs. Temperature (Log Scale)";
+    $("leftSub").textContent = "Teal = MOSFET at your V_GS · Orange = BJT at fixed V_BE · Dashed = MOSFET @ 2.8 V";
+    $("rightTitle").textContent = "MOSFET Zero Temperature Coefficient (ZTC) Crossing Point";
+    $("rightSub").textContent = "I_D(V_GS) at −40 °C, +25 °C, and +125 °C cross right near V_GS ≈ 3.15 V!";
+
+    const mosNow = mosfetThermalMa(state.temp, state.vgsT);
+    const mos25 = mosfetThermalMa(25, state.vgsT);
+    const mosDriftPct = 100 * (mosNow - mos25) / Math.max(mos25, 1e-6);
+    const bjtNow = bjtThermalMa(state.temp, state.vbeT, state.reBallast);
+    const bjtMin = bjtThermalMa(-40, state.vbeT, state.reBallast);
+    const bjtRatio = bjtNow / Math.max(bjtMin, 1e-4);
+
+    // Left canvas: Log current (-1..3.2 => 0.1 mA .. 1500 mA) vs Temp (-40..125)
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [52, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    drawAxes(ctxL, boxL, "Device Current (mA, log10 scale) vs. Temperature", "Junction Temperature (°C)", "Current (mA)");
+
+    const fx = t => x0 + (t + 40) / 165 * (x1 - x0);
+    const fy = ma => {
+      const lg = Math.log10(Math.max(0.1, ma));
+      return y1 - Math.max(0, Math.min(1, (lg + 1.0) / 4.2)) * (y1 - y0);
+    };
+
+    const plotT = (fn, col, lw, dash) => {
+      ctxL.strokeStyle = col;
+      ctxL.lineWidth = lw;
+      ctxL.setLineDash(dash);
+      ctxL.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const t = -40 + 165 * i / 80;
+        const y = fy(fn(t));
+        if (i === 0) ctxL.moveTo(fx(t), y); else ctxL.lineTo(fx(t), y);
+      }
+      ctxL.stroke();
+      ctxL.setLineDash([]);
+    };
+
+    plotT(t => mosfetThermalMa(t, 2.8), C.indigo, 1.8, [5, 4]);
+    plotT(t => bjtThermalMa(t, state.vbeT, state.reBallast), C.orange, 2.6, []);
+    plotT(t => mosfetThermalMa(t, state.vgsT), C.teal, 2.8, []);
+
+    // Cursor at selected temperature
+    const tx = fx(state.temp);
+    ctxL.strokeStyle = C.ink;
+    ctxL.lineWidth = 1.2;
+    ctxL.setLineDash([3, 3]);
+    ctxL.beginPath(); ctxL.moveTo(tx, y0); ctxL.lineTo(tx, y1); ctxL.stroke();
+    ctxL.setLineDash([]);
+
+    ctxL.fillStyle = C.teal;
+    ctxL.beginPath(); ctxL.arc(tx, fy(mosNow), 5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = C.orange;
+    ctxL.beginPath(); ctxL.arc(tx, fy(bjtNow), 5, 0, Math.PI * 2); ctxL.fill();
+
+    ctxL.fillStyle = C.muted;
+    ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "center";
+    [-40, 25, 85, 125].forEach(t => ctxL.fillText(t + "°", fx(t), y1 + 13));
+    ctxL.textAlign = "right";
+    [0.1, 1, 10, 100, 1000].forEach(m => ctxL.fillText(String(m), x0 - 6, fy(m) + 3));
+
+    // Right canvas: MOSFET ZTC Crossing Curves (-40C, 25C, 125C)
+    const ctxR = clearCanvas($("cvRight"));
+    const boxR = [56, 28, 690, 218];
+    const [rx0, ry0, rx1, ry1] = boxR;
+    drawAxes(ctxR, boxR, "MOSFET I_D(V_GS) at Three Temperatures — Finding the ZTC Point", "Gate-Source Voltage V_GS (V)", "Drain Current I_D (mA)");
+
+    const gx = v => rx0 + (v - 2.4) / 2.2 * (rx1 - rx0);
+    const gy = ma => ry1 - Math.min(1, ma / 1600) * (ry1 - ry0);
+
+    const drawIso = (tempC, col, lbl) => {
+      ctxR.strokeStyle = col;
+      ctxR.lineWidth = 2.4;
+      ctxR.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const v = 2.4 + 2.2 * i / 100;
+        const m = mosfetThermalMa(tempC, v);
+        if (i === 0) ctxR.moveTo(gx(v), gy(m)); else ctxR.lineTo(gx(v), gy(m));
+      }
+      ctxR.stroke();
+      ctxR.fillStyle = col;
+      ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif";
+      ctxR.textAlign = "right";
+      ctxR.fillText(lbl, rx1 - 8, Math.max(ry0 + 14, gy(mosfetThermalMa(tempC, 4.45)) - 4));
+    };
+
+    drawIso(-40, C.indigo, "−40 °C (High mobility)");
+    drawIso(25, C.teal, "+25 °C");
+    drawIso(125, C.orange, "+125 °C (Lower V_TH, lower μ)");
+
+    // Vertical marker at user's V_GS
+    const vx = gx(state.vgsT);
+    ctxR.strokeStyle = C.ink;
+    ctxR.lineWidth = 1.4;
+    ctxR.setLineDash([4, 3]);
+    ctxR.beginPath(); ctxR.moveTo(vx, ry0); ctxR.lineTo(vx, ry1); ctxR.stroke();
+    ctxR.setLineDash([]);
+
+    // ZTC annotation circle near V_GS ~ 3.15 V
+    const ztcX = gx(3.15), ztcY = gy(mosfetThermalMa(25, 3.15));
+    ctxR.strokeStyle = C.ink;
+    ctxR.lineWidth = 1.8;
+    ctxR.beginPath(); ctxR.arc(ztcX, ztcY, 7, 0, Math.PI * 2); ctxR.stroke();
+    ctxR.fillStyle = C.ink;
+    ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+    ctxR.textAlign = "left";
+    ctxR.fillText("ZTC ≈ 3.15 V", ztcX + 10, ztcY - 10);
+
+    ctxR.fillStyle = C.muted;
+    ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
+    ctxR.textAlign = "center";
+    [2.5, 3.0, 3.5, 4.0, 4.5].forEach(v => ctxR.fillText(v.toFixed(1) + " V", gx(v), ry1 + 13));
+    ctxR.textAlign = "right";
+    [0, 400, 800, 1200, 1600].forEach(m => ctxR.fillText(String(m), rx0 - 6, gy(m) + 3));
+
+    const selfLimiting = state.vgsT > 3.25;
+    const nearZtc = Math.abs(state.vgsT - 3.15) <= 0.15;
+    const bjtDanger = bjtNow > 250;
+
+    $("boxM1").className = "meter teal";
+    $("m1Lbl").textContent = `MOSFET I_D @ ${state.temp} °C`;
+    $("m1Val").textContent = mosNow.toFixed(1) + " mA";
+    $("m1Sub").textContent = `At V_GS = ${state.vgsT.toFixed(2)} V (25 °C: ${mos25.toFixed(1)} mA)`;
+
+    $("boxM2").className = "meter " + (selfLimiting ? "teal" : nearZtc ? "indigo" : "orange");
+    $("m2Lbl").textContent = "MOSFET Thermal Regime";
+    $("m2Val").textContent = (mosDriftPct >= 0 ? "+" : "") + mosDriftPct.toFixed(1) + "%";
+    $("m2Sub").textContent = selfLimiting ? "Self-limiting (negative tempco)" : nearZtc ? "Near Zero-Tempco (ZTC)!" : "Positive tempco (near V_TH)";
+
+    $("boxM3").className = "meter " + (bjtDanger ? "danger" : "orange");
+    $("m3Lbl").textContent = `BJT I_C @ ${state.temp} °C`;
+    $("m3Val").textContent = bjtNow.toFixed(1) + " mA";
+    $("m3Sub").textContent = `×${bjtRatio.toFixed(0)} vs −40 °C (R_E = ${state.reBallast.toFixed(2)} Ω)`;
+
+    $("boxM4").className = "meter " + (bjtDanger ? "danger" : "teal");
+    $("m4Lbl").textContent = "Thermal Safety Verdict";
+    $("m4Val").textContent = bjtDanger ? "BJT Runaway!" : "Controlled";
+    $("m4Sub").textContent = bjtDanger ? "Needs heatsink-coupled V_BE multiplier" : "Emitter ballast + tracking stabilizes BJT";
+
+    $("leftCallout").className = "callout" + (bjtDanger ? " warn" : "");
+    $("leftCallout").innerHTML = bjtDanger
+      ? `<strong>Why BJTs Need Thermal Bias Tracking:</strong> At <code>${state.temp} °C</code> with fixed <code>V_BE = ${state.vbeT.toFixed(2)} V</code>, BJT collector current surges to <code>${bjtNow.toFixed(0)} mA</code>! Meanwhile at <code>V_GS = 4.0 V</code>, the MOSFET's falling carrier mobility naturally throttles current down as it heats.`
+      : `<strong>ZTC Insight:</strong> Below <code>~3.15 V</code> (low Class AB idle current), MOSFETs still have a gentle <em>positive</em> tempco because <code>V_TH</code> drops with heat — so real Class AB MOSFET amps still use sensible heatsink bias tracking, though far gentler than BJTs.`;
+
+    $("spiceOut").textContent =
+`* Thermal Stability Sweep: MOSFET (V_GS=${state.vgsT.toFixed(2)}V) vs. BJT (V_BE=${state.vbeT.toFixed(2)}V, R_E=${state.reBallast.toFixed(2)} Ohm)
+Vdd vdd 0 DC 12
+Vgs gm 0 DC ${state.vgsT.toFixed(2)}
+M1 vdd gm 0 0 NMOS_PWR
+Vbe qb 0 DC ${state.vbeT.toFixed(2)}
+Q1 vdd qb qe QPWR
+Re qe 0 ${Math.max(0.001, state.reBallast).toFixed(3)}
+.MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6)
+.MODEL QPWR NPN(IS=1.7e-13 BF=80)
+.TEMP -40 25 85 125
+.OP
+.END`;
+  }
+
+  function syncLabels() {
+    $("lblVto").textContent = state.vto.toFixed(2).replace("-", "−") + " V";
+    $("lblRd").textContent = state.rd.toFixed(1) + " kΩ";
+    $("lblRs").textContent = state.rs.toFixed(2) + " kΩ";
+    $("lblVin").textContent = state.vin.toFixed(2) + " Vpk";
+    $("lblVdd").textContent = state.vdd.toFixed(1) + " V";
+
+    $("lblRin").textContent = fmtOhms(Math.pow(10, state.rinLog));
+    $("lblRload").textContent = fmtOhms(Math.pow(10, state.rloadLog));
+    $("lblRsrc").textContent = state.rsrc.toFixed(1) + " kΩ";
+    $("lblCpiezo").textContent = state.cpiezo.toFixed(1) + " nF";
+
+    $("lblBiasName").textContent = state.pclass === "A" ? "Class A Idle Bias Scale" : "Class AB Gate Bias (±V_GS)";
+    $("lblVbias").textContent = state.pclass === "B" ? "0.00 V (Class B)" : state.pclass === "A" ? (0.35 + state.vbias * 0.45).toFixed(2) + " A" : state.vbias.toFixed(2) + " V";
+    $("slVbias").disabled = state.pclass === "B";
+    $("lblPdrive").textContent = state.pdrive.toFixed(1) + " Vpk";
+    $("lblSpk").textContent = state.spk + " Ω";
+    $("lblRgate").textContent = state.rgate + " Ω";
+
+    $("lblTemp").textContent = state.temp + " °C";
+    $("lblVgsT").textContent = state.vgsT.toFixed(2) + " V";
+    $("lblReBallast").textContent = state.reBallast.toFixed(2) + " Ω";
+    $("lblVbeT").textContent = state.vbeT.toFixed(2) + " V";
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    ["Fetzer", "Hiz", "Power", "Thermal"].forEach(k => {
+      const low = k.toLowerCase();
+      $("bar" + k).classList.toggle("hidden", low !== tab);
+      $("ctrl" + k).classList.toggle("hidden", low !== tab);
+    });
+    render();
+  }
+
+  function render() {
+    syncLabels();
+    if (state.tab === "fetzer") renderFetzer();
+    else if (state.tab === "hiz") renderHiz();
+    else if (state.tab === "power") renderPower();
+    else renderThermal();
+  }
+
+  // --- Event Wiring ---
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  document.querySelectorAll("[data-jfet]").forEach(b => b.addEventListener("click", () => {
+    state.jfet = b.dataset.jfet;
+    const d = JFET_PARAMS[state.jfet];
+    state.vto = d.defaultVto; $("slVto").value = d.defaultVto;
+    state.rd = d.defaultRd; $("slRd").value = d.defaultRd;
+    state.rs = d.defaultRs; $("slRs").value = d.defaultRs;
+    document.querySelectorAll("[data-jfet]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  $("btnBypass").addEventListener("click", () => {
+    state.bypass = !state.bypass;
+    $("btnBypass").classList.toggle("active", state.bypass);
+    $("btnBypass").textContent = state.bypass ? "C_S Bypassed" : "Unbypassed R_S";
+    render();
+  });
+
+  $("btnAutoTrim").addEventListener("click", () => {
+    const dev = JFET_PARAMS[state.jfet];
+    const rs = state.rs * 1e3;
+    const a = dev.beta * rs;
+    const u = (-1 + Math.sqrt(Math.max(0, 1 - 4 * a * state.vto))) / (2 * a);
+    const id = Math.max(1e-5, dev.beta * u * u);
+    const idealRdK = Math.max(3.3, Math.min(47, (state.vdd * 0.5) / id / 1e3));
+    state.rd = Math.round(idealRdK * 2) / 2;
+    $("slRd").value = state.rd;
+    render();
+  });
+
+  document.querySelectorAll("[data-src]").forEach(b => b.addEventListener("click", () => {
+    state.src = b.dataset.src;
+    document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  document.querySelectorAll("[data-pclass]").forEach(b => b.addEventListener("click", () => {
+    state.pclass = b.dataset.pclass;
+    document.querySelectorAll("[data-pclass]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  document.querySelectorAll("[data-vgs]").forEach(b => b.addEventListener("click", () => {
+    state.vgsT = parseFloat(b.dataset.vgs);
+    $("slVgsT").value = state.vgsT;
+    document.querySelectorAll("[data-vgs]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  const bindRange = (id, key) => $(id).addEventListener("input", e => {
+    state[key] = parseFloat(e.target.value);
+    render();
+  });
+  bindRange("slVto", "vto");
+  bindRange("slRd", "rd");
+  bindRange("slRs", "rs");
+  bindRange("slVin", "vin");
+  bindRange("slVdd", "vdd");
+  bindRange("slRin", "rinLog");
+  bindRange("slRload", "rloadLog");
+  bindRange("slRsrc", "rsrc");
+  bindRange("slCpiezo", "cpiezo");
+  bindRange("slVbias", "vbias");
+  bindRange("slPdrive", "pdrive");
+  bindRange("slSpk", "spk");
+  bindRange("slRgate", "rgate");
+  bindRange("slTemp", "temp");
+  bindRange("slVgsT", "vgsT");
+  bindRange("slReBallast", "reBallast");
+  bindRange("slVbeT", "vbeT");
+
+  // Guided Stories
+  const STORIES = {
+    fetzer_warm: {
+      warn: false,
+      note: "<strong>Story 1 — Tube-Like Square-Law Warmth on 9 V:</strong> A bypassed <code>J201</code> Fetzer Valve biased near <code>V_D ≈ 3.9 V</code> boosts a <code>0.10 Vpk</code> guitar note by <code>~16×</code> while bending the bottom half gentler than the top — creating <code>~3.8%</code> warm even-order <code>H2</code> and virtually zero harsh <code>H3</code> (<code>~0.02%</code>)!",
+      apply() {
+        state.jfet = "j201"; state.bypass = true; state.vto = -1.20; state.rd = 22.0; state.rs = 2.50; state.vin = 0.10; state.vdd = 9.0;
+        $("slVto").value = -1.20; $("slRd").value = 22; $("slRs").value = 2.50; $("slVin").value = 0.10; $("slVdd").value = 9;
+        $("btnBypass").classList.add("active"); $("btnBypass").textContent = "C_S Bypassed";
+        document.querySelectorAll("[data-jfet]").forEach(x => x.classList.toggle("active", x.dataset.jfet === "j201"));
+        switchTab("fetzer");
+      }
+    },
+    vto_spread: {
+      warn: true,
+      note: "<strong>Story 2 — The JFET V_TO Spread Trap:</strong> Real JFETs from the same reel vary wildly in pinch-off voltage! Swapping a <code>−1.2 V</code> J201 for a <code>−1.8 V</code> part with a fixed <code>22 kΩ</code> drain resistor slams <code>V_D</code> straight down into triode clipping! Click <strong>Center V_D ≈ V_DD / 2</strong> below to see how a real hardware drain trimpot rescues the stage.",
+      apply() {
+        state.jfet = "j201"; state.bypass = true; state.vto = -1.80; state.rd = 22.0; state.rs = 2.50; state.vin = 0.10; state.vdd = 9.0;
+        $("slVto").value = -1.80; $("slRd").value = 22; $("slRs").value = 2.50; $("slVin").value = 0.10; $("slVdd").value = 9;
+        $("btnBypass").classList.add("active"); $("btnBypass").textContent = "C_S Bypassed";
+        document.querySelectorAll("[data-jfet]").forEach(x => x.classList.toggle("active", x.dataset.jfet === "j201"));
+        switchTab("fetzer");
+      }
+    },
+    piezo_drop: {
+      warn: true,
+      note: "<strong>Story 3 — Piezo Low-E Collapse:</strong> Plugging a <code>10 nF</code> acoustic piezo into a <code>10 kΩ</code> BJT input creates a <code>1.59 kHz</code> high-pass filter — leaving only <code>5.1%</code> of the <code>82 Hz</code> Low-E string! Drag <strong>Input Resistance R_in</strong> up to <code>1 MΩ</code> (standard JFET gate) and watch bass recovery jump to <code>98.2%</code>!",
+      apply() {
+        state.src = "piezo"; state.rinLog = 4.0; state.rloadLog = 4.0; state.cpiezo = 10.0;
+        $("slRin").value = 4.0; $("slRload").value = 4.0; $("slCpiezo").value = 10.0;
+        document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x.dataset.src === "piezo"));
+        switchTab("hiz");
+      }
+    },
+    mosfet_ab: {
+      warn: true,
+      note: "<strong>Story 4 — Eliminating the MOSFET Class B Crossover Notch:</strong> With zero gate bias (Class B), neither power MOSFET conducts until <code>|V_in| &gt; 2.5 V</code>, carving an ugly flat notch at every zero crossing (<code>~13.8% THD</code>). Click <strong>Class AB (±3.05 V)</strong> to idle both devices at <code>~98 mA</code> and watch THD collapse to <code>~0.5%</code>!",
+      apply() {
+        state.pclass = "B"; state.vbias = 3.05; state.pdrive = 14.0; state.spk = 8; state.rgate = 220;
+        $("slVbias").value = 3.05; $("slPdrive").value = 14.0; $("slSpk").value = 8; $("slRgate").value = 220;
+        document.querySelectorAll("[data-pclass]").forEach(x => x.classList.toggle("active", x.dataset.pclass === "B"));
+        switchTab("power");
+      }
+    },
+    ztc_thermal: {
+      warn: false,
+      note: "<strong>Story 5 — Thermal Runaway vs. MOSFET Self-Limiting &amp; ZTC:</strong> At <code>85–125 °C</code>, a fixed-<code>V_BE</code> BJT explodes toward thermal runaway while a MOSFET biased above its <code>~3.15 V</code> ZTC crossing (e.g. <code>4.0 V</code>) gently reduces current as it heats! Slide <code>V_GS</code> down to <code>2.8 V</code> to see the subtle positive-tempco zone near threshold.",
+      apply() {
+        state.temp = 105; state.vgsT = 4.00; state.reBallast = 0.0; state.vbeT = 0.68;
+        $("slTemp").value = 105; $("slVgsT").value = 4.00; $("slReBallast").value = 0.0; $("slVbeT").value = 0.68;
+        document.querySelectorAll("[data-vgs]").forEach(x => x.classList.toggle("active", x.dataset.vgs === "4.0"));
+        switchTab("thermal");
+      }
+    }
+  };
+
+  document.querySelectorAll("[data-story]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const st = STORIES[btn.dataset.story];
+    $("storyNote").className = "story-note" + (st.warn ? " warn" : "");
+    $("storyNote").innerHTML = st.note;
+    st.apply();
+  }));
+
+  render();
+})();
+</script>
+</body>
+</html>

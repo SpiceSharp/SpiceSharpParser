@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat in Tube &amp; Transistor Audio Circuits Workbench — SpiceSharpParser</title>
+<style>
+  :root {
+    --ink: #17324d; --muted: #425d72; --grid: #dce6ec;
+    --teal: #087e83; --teal-soft: #edf6f7;
+    --orange: #b65324; --orange-soft: #fdf2ec;
+    --indigo: #4d5e91; --indigo-soft: #eff2f8;
+    --danger: #b42318; --danger-soft: #fef2f2;
+    --bg: #f6f9fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px 36px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--grid); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.40rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.90rem; }
+  .links { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-decoration: none; }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #b5dce0; }
+  .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #e7bfa9; }
+  .pill-indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #c6cde2; }
+
+  .stories { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .story-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .btn { cursor: pointer; border: 1px solid #c5d6e0; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; font-size: 0.80rem; font-weight: 600; }
+  .btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.warn-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn.danger-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .story-note { background: var(--teal-soft); border-left: 4px solid var(--teal); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.87rem; }
+  .story-note.warn { background: var(--orange-soft); border-left-color: var(--orange); }
+  .story-note.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mode-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tab { cursor: pointer; border: 2px solid var(--grid); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 800; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { cursor: pointer; border: 1px solid var(--grid); background: var(--card); color: var(--ink); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.warn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .chip.danger.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .main-grid { display: grid; grid-template-columns: 455px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 12px; padding: 13px 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 0.98rem; }
+  .card-sub { margin: 0 0 8px; font-size: 0.80rem; color: var(--muted); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #fbfdfe; border: 1px solid #e6eef3; }
+
+  .meters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .meter { background: #f4f8fa; border: 1px solid var(--grid); border-radius: 8px; padding: 7px 9px; }
+  .meter-lbl { font-size: 0.70rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .meter-val { font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .meter-sub { font-size: 0.72rem; color: var(--muted); }
+  .meter.teal .meter-val { color: var(--teal); }
+  .meter.orange .meter-val { color: var(--orange); }
+  .meter.indigo .meter-val { color: var(--indigo); }
+  .meter.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .meter.danger .meter-val { color: var(--danger); }
+
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+  @media (max-width: 640px) { .sliders { grid-template-columns: 1fr; } }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 0.81rem; font-weight: 700; }
+  .ctrl-top span:last-child { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ctrl-hint { font-size: 0.72rem; color: var(--muted); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 9px 11px; background: #13283d; color: #e8f1f6; border-radius: 8px; font-size: 0.74rem; overflow-x: auto; line-height: 1.44; }
+  .callout { margin-top: 9px; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; background: var(--teal-soft); border: 1px solid #c3e2e6; color: var(--ink); }
+  .callout.warn { background: var(--orange-soft); border-color: #ebc9b4; }
+  .callout.danger { background: var(--danger-soft); border-color: #f3c1bd; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Heat in Tube &amp; Transistor Audio Circuits Workbench</h1>
+      <p>Size heatsinks with Thermal Ohm's Law, discover Class AB's <code>40%</code> volume heat trap, watch a vacuum tube visibly <strong>red-plate</strong>, and stop BJT thermal runaway with heatsink-mounted bias tracking.</p>
+    </div>
+    <div class="links">
+      <a class="pill pill-teal" href="../articles/audio-thermal-heat-management-junior-guide.md">Read Thermal Guide</a>
+      <a class="pill pill-orange" href="tube-soa-dissipation-lab.html">Tube SOA Lab 10</a>
+      <a class="pill pill-teal" href="transistor-amp-speaker-power-lab.html">Power Amp Lab</a>
+      <a class="pill pill-indigo" href="jfet-mosfet-audio-lab.html">JFET &amp; MOSFET Lab</a>
+    </div>
+  </header>
+
+  <div class="stories">
+    <div class="story-btns">
+      <strong style="font-size:0.86rem; margin-right:4px;">Guided Stories:</strong>
+      <button class="btn danger-btn active" data-story="dry_mica">1. Dry-Mica Meltdown (70 °C → 152 °C)</button>
+      <button class="btn warn-btn" data-story="ab_hump">2. Class AB 40% Volume Heat Peak</button>
+      <button class="btn warn-btn" data-story="four_ohm">3. 8 Ω → 4 Ω Doubles Heat Stress</button>
+      <button class="btn danger-btn" data-story="red_plate">4. Leaky Grid Cap → EL84 Red-Plating!</button>
+      <button class="btn" data-story="bjt_runaway">5. Stopping BJT Thermal Runaway</button>
+    </div>
+    <div class="story-note danger" id="storyNote">
+      <strong>Story 1 — The Dry-Mica Meltdown Trap:</strong> Mounting a <code>15 W</code> output transistor on a small <code>4.5 °C/W</code> heatsink with a <strong>dry mica washer</strong> (<code>2.8 °C/W</code>, no paste!) pushes silicon junction temperature straight to <strong><code>152.5 °C</code></strong> — over the <code>150 °C</code> destruction limit! Click <strong>Paste+Mica (0.3)</strong> and lower <code>R_θSA</code> to <code>1.5 °C/W</code> to cool it right down to <code>70.0 °C</code>.
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button class="tab active" data-tab="stack">1. Heatsink &amp; Thermal Stack</button>
+      <button class="tab" data-tab="classes">2. Class A / AB / D Heat Curve</button>
+      <button class="tab" data-tab="tube">3. Tube Red-Plating &amp; Filaments</button>
+      <button class="tab" data-tab="runaway">4. Thermal Runaway &amp; Loop Gain</button>
+    </div>
+
+    <div class="chip-row" id="barStack">
+      <strong style="font-size:0.79rem; color:var(--muted);">Interface R_θCS:</strong>
+      <button class="chip" data-rcs="0.1">Direct (0.1)</button>
+      <button class="chip" data-rcs="0.3">Paste+Mica (0.3)</button>
+      <button class="chip" data-rcs="0.9">Silicone Pad (0.9)</button>
+      <button class="chip danger active" data-rcs="2.8">Dry Mica TRAP (2.8)</button>
+    </div>
+    <div class="chip-row hidden" id="barClasses">
+      <strong style="font-size:0.79rem; color:var(--muted);">Signal:</strong>
+      <button class="chip warn active" data-crest="sine">Continuous Sine (3 dB crest)</button>
+      <button class="chip" data-crest="music">Real Music (12 dB crest)</button>
+    </div>
+    <div class="chip-row hidden" id="barTube">
+      <strong style="font-size:0.79rem; color:var(--muted);">Power Tube:</strong>
+      <button class="chip active" data-tube="el84">EL84 (12 W)</button>
+      <button class="chip" data-tube="el34">EL34 (25 W)</button>
+      <button class="chip" data-tube="6l6gc">6L6GC (30 W)</button>
+      <button class="chip" data-tube="300b">300B (40 W)</button>
+    </div>
+    <div class="chip-row hidden" id="barRunaway">
+      <strong style="font-size:0.79rem; color:var(--muted);">BJT Protection:</strong>
+      <button class="chip danger" data-rpreset="fixed">Fixed V_BE (Runaway!)</button>
+      <button class="chip active" data-rpreset="tracked">Heatsink Tracked + 0.33 Ω</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <h2 id="leftTitle">Silicon-to-Air Thermal Stack (Ohm's Law of Heat)</h2>
+      <p class="card-sub" id="leftSub">Every °C/W in series adds ΔT = P × R_θ on top of ambient air T_A</p>
+      <canvas id="cvLeft" width="425" height="312"></canvas>
+
+      <div class="meters">
+        <div class="meter danger" id="boxM1">
+          <div class="meter-lbl" id="m1Lbl">Silicon Junction T_J</div>
+          <div class="meter-val" id="m1Val">152.5 °C</div>
+          <div class="meter-sub" id="m1Sub">Limit: 150 °C (target ≤ 110 °C)</div>
+        </div>
+        <div class="meter orange" id="boxM2">
+          <div class="meter-lbl" id="m2Lbl">Heatsink Temp T_S</div>
+          <div class="meter-val" id="m2Val">92.5 °C</div>
+          <div class="meter-sub" id="m2Sub">Case tab T_C = 134.5 °C</div>
+        </div>
+        <div class="meter indigo" id="boxM3">
+          <div class="meter-lbl" id="m3Lbl">Total Thermal R_θJA</div>
+          <div class="meter-val" id="m3Val">8.50 °C/W</div>
+          <div class="meter-sub" id="m3Sub">1.2 + 2.8 + 4.5 °C/W</div>
+        </div>
+        <div class="meter" id="boxM4">
+          <div class="meter-lbl" id="m4Lbl">Safe Margin to 150 °C</div>
+          <div class="meter-val" id="m4Val">−2.5 °C</div>
+          <div class="meter-sub" id="m4Sub">OVER LIMIT — MELTDOWN!</div>
+        </div>
+      </div>
+      <div class="callout danger" id="leftCallout"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 id="rightTitle">20-Minute SPICE RC Warm-Up Curve</h2>
+        <p class="card-sub" id="rightSub">Fast die jump across R_θJC + R_θCS followed by slow aluminum heatsink climb</p>
+        <canvas id="cvRight" width="710" height="258"></canvas>
+      </div>
+
+      <!-- TAB 1 CONTROLS -->
+      <div class="card" id="ctrlStack">
+        <h2>Heatsink &amp; Thermal Stack Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Transistor Heat Power P_diss</span><span id="lblPdiss">15.0 W</span></div>
+            <input id="slPdiss" type="range" min="1" max="40" step="0.5" value="15">
+            <div class="ctrl-hint">Continuous watts turned into heat inside one output device.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Ambient Air Temperature T_A</span><span id="lblTamb">25 °C</span></div>
+            <input id="slTamb" type="range" min="15" max="60" step="1" value="25">
+            <div class="ctrl-hint">25 °C open bench vs. 45–50 °C inside a closed rack enclosure!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Heatsink Thermal Resistance R_θSA</span><span id="lblRsa">4.50 °C/W</span></div>
+            <input id="slRsa" type="range" min="0.3" max="12.0" step="0.1" value="4.5">
+            <div class="ctrl-hint">Smaller = bigger heatsink! 0.4 = big fin · 1.5 = medium · 12 = tiny clip.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Package Junction-to-Case R_θJC</span><span id="lblRjc">1.20 °C/W</span></div>
+            <input id="slRjc" type="range" min="0.5" max="3.0" step="0.1" value="1.2">
+            <div class="ctrl-hint">TO-3 / TO-264 ~0.7–1.2 °C/W · TO-220 ~1.5–2.5 °C/W.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Heatsink Thermal Mass C_th</span><span id="lblCth">60 J/°C</span></div>
+            <input id="slCth" type="range" min="20" max="300" step="10" value="60">
+            <div class="ctrl-hint">Heavy aluminum slows warm-up (τ = R_θSA × C_th) and absorbs music peaks.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Quick Fix Preset</span><span>Compare Builds</span></div>
+            <button class="btn" id="btnGoodFin" style="margin-top:4px; width:100%;">Switch to Good 1.5 °C/W Fin + Paste (0.3)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS -->
+      <div class="card hidden" id="ctrlClasses">
+        <h2>Amplifier Class, Volume &amp; Speaker Load Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Volume / Drive (% of Rail V_CC)</span><span id="lblDrivePct">64% (12.7 Vpk)</span></div>
+            <input id="slDrivePct" type="range" min="0" max="95" step="1" value="64">
+            <div class="ctrl-hint">Watch Class AB peak right at 63.7% voltage (40.5% power) then cool!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Supply Rail ±V_CC</span><span id="lblVcc">±20 V</span></div>
+            <input id="slVcc" type="range" min="12" max="50" step="1" value="20">
+            <div class="ctrl-hint">Heat scales with V_CC²! Doubling rail voltage quadruples peak heat.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Speaker Load Impedance R_L</span><span id="lblRload">8 Ω</span></div>
+            <input id="slRload" type="range" min="4" max="16" step="4" value="8">
+            <div class="ctrl-hint">4 Ω pulls nearly 2× the current and ~2× the heat of an 8 Ω speaker!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Class A Idle Bias Current I_Q</span><span id="lblIqA">1.50 A</span></div>
+            <input id="slIqA" type="range" min="0.5" max="2.5" step="0.1" value="1.5">
+            <div class="ctrl-hint">Sets Class A idle heat (2 × V_CC × I_Q) at complete silence.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3 CONTROLS -->
+      <div class="card hidden" id="ctrlTube">
+        <h2>Vacuum Tube Bias, Fault Leak &amp; Chassis Cap Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Plate Supply B+ Voltage</span><span id="lblBplus">250 V</span></div>
+            <input id="slBplus" type="range" min="180" max="460" step="5" value="250">
+            <div class="ctrl-hint">Higher B+ demands proportionally lower idle current to stay under P_max.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Idle Plate Current (% of P_max)</span><span id="lblBiasPct">158% (RED-PLATE!)</span></div>
+            <input id="slBiasPct" type="range" min="30" max="180" step="2" value="158">
+            <div class="ctrl-hint">≤70% Class AB · ≤90% Class A · &gt;100% triggers glowing cherry-red anode!</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Number of Output Tubes in Chassis</span><span id="lblTubeCount">2 tubes</span></div>
+            <input id="slTubeCount" type="range" min="1" max="4" step="1" value="2">
+            <div class="ctrl-hint">Multiplies total plate + screen + 6.3 V heater watts inside your cabinet.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Air Temp Near Electrolytic Filter Caps</span><span id="lblCapTemp">65 °C</span></div>
+            <input id="slCapTemp" type="range" min="35" max="105" step="1" value="65">
+            <div class="ctrl-hint">Every +10 °C halves electrolytic cap lifespan (Arrhenius rule)!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4 CONTROLS -->
+      <div class="card hidden" id="ctrlRunaway">
+        <h2>Thermal Runaway &amp; Electro-Thermal Stability Controls</h2>
+        <div class="sliders">
+          <div>
+            <div class="ctrl-top"><span>Junction Temperature T_J</span><span id="lblRunTemp">100 °C</span></div>
+            <input id="slRunTemp" type="range" min="25" max="125" step="1" value="100">
+            <div class="ctrl-hint">Compare Fixed-V_BE BJT vs. Tracked BJT vs. Power MOSFET at 4.0 V.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Heatsink Thermal Tracking Coupling</span><span id="lblTrackPct">100% (Bolted)</span></div>
+            <input id="slTrackPct" type="range" min="0" max="100" step="5" value="100">
+            <div class="ctrl-hint">0% = bias diodes off-heatsink (runaway!) · 100% = bolted right onto heatsink.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>BJT Emitter Ballast Resistor R_E</span><span id="lblReBal">0.33 Ω</span></div>
+            <input id="slReBal" type="range" min="0.01" max="1.0" step="0.01" value="0.33">
+            <div class="ctrl-hint">Local negative feedback drops dI_C/dT and balances paralleled BJTs.</div>
+          </div>
+          <div>
+            <div class="ctrl-top"><span>Heatsink R_θJA (For Stability Loop S)</span><span id="lblRjaLoop">2.5 °C/W</span></div>
+            <input id="slRjaLoop" type="range" min="0.5" max="8.0" step="0.1" value="2.5">
+            <div class="ctrl-hint">Stable when electro-thermal loop gain S = (dP/dT) × R_θJA &lt; 1.0!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Matching SpiceSharpParser Netlist Preview</h2>
+        <p class="card-sub">Copy-paste directly into <code>SpiceParser</code> to verify this exact thermal scenario.</p>
+        <pre id="spiceOut"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+  const C = {
+    ink: "#17324d", muted: "#425d72", grid: "#dce6ec",
+    teal: "#087e83", orange: "#b65324", indigo: "#4d5e91",
+    danger: "#b42318", tintTeal: "#edf6f7", tintOrange: "#fdf2ec", tintDanger: "#fef2f2"
+  };
+
+  const TUBES = {
+    el84:  { name: "EL84 (6BQ5)",  pmax: 12, pg2max: 2.0, vheat: 6.3, iheat: 0.76, bplusDef: 250, pg2Frac: 0.11 },
+    el34:  { name: "EL34 (6CA7)",  pmax: 25, pg2max: 8.0, vheat: 6.3, iheat: 1.50, bplusDef: 380, pg2Frac: 0.14 },
+    "6l6gc": { name: "6L6GC",      pmax: 30, pg2max: 5.0, vheat: 6.3, iheat: 0.90, bplusDef: 400, pg2Frac: 0.08 },
+    "300b": { name: "300B Triode", pmax: 40, pg2max: 0.0, vheat: 5.0, iheat: 1.20, bplusDef: 350, pg2Frac: 0.0 }
+  };
+
+  const state = {
+    tab: "stack",
+    // Tab 1: Stack
+    pdiss: 15.0, tamb: 25, rjc: 1.2, rcs: 2.8, rsa: 4.5, cth: 60,
+    // Tab 2: Classes
+    drivePct: 64, vcc: 20, rload: 8, iqA: 1.5, crest: "sine",
+    // Tab 3: Tube
+    tube: "el84", bplus: 250, biasPct: 158, tubeCount: 2, capTemp: 65,
+    // Tab 4: Runaway
+    runTemp: 100, trackPct: 100, reBal: 0.33, rjaLoop: 2.5
+  };
+
+  function clearCanvas(cv) {
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#fbfdfe";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    return ctx;
+  }
+
+  function drawAxes(ctx, box, title, xLbl, yLbl) {
+    const [x0, y0, x1, y1] = box;
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+      const xx = x0 + (x1 - x0) * i / 4;
+      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
+    }
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.font = "700 11px -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(title, x0, y0 - 8);
+    ctx.fillStyle = C.muted;
+    ctx.font = "600 10px -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(xLbl, (x0 + x1) / 2, y1 + 26);
+    if (yLbl) {
+      ctx.save();
+      ctx.translate(x0 - 34, (y0 + y1) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLbl, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  // --- TAB 1: THERMAL STACK & RC WARM-UP ---
+  function renderStack() {
+    const rja = state.rjc + state.rcs + state.rsa;
+    const dT_sa = state.pdiss * state.rsa;
+    const dT_cs = state.pdiss * state.rcs;
+    const dT_jc = state.pdiss * state.rjc;
+    const ts = state.tamb + dT_sa;
+    const tc = ts + dT_cs;
+    const tj = tc + dT_jc;
+    const margin = 150 - tj;
+    const dead = tj >= 150;
+    const warm = tj > 110 && tj < 150;
+
+    $("leftTitle").textContent = "Thermal Stack Thermometer (Die → Paste → Heatsink → Air)";
+    $("leftSub").textContent = "Each thermal resistor adds ΔT = P_diss × R_θ on top of ambient air T_A";
+    $("rightTitle").textContent = "20-Minute SPICE RC Warm-Up Curve (T_J & Heatsink T_S)";
+    $("rightSub").textContent = "Fast internal die jump (R_θJC + R_θCS) + slow aluminum heatsink time constant τ = R_θSA × C_th";
+
+    // Left canvas: Visual Thermal Stack Ladder
+    const ctxL = clearCanvas($("cvLeft"));
+    const stages = [
+      { lbl: "Silicon Die (T_J)", temp: tj, drop: `ΔT_JC = +${dT_jc.toFixed(1)} °C (${state.rjc.toFixed(1)} °C/W)`, col: dead ? C.danger : warm ? C.orange : C.teal },
+      { lbl: "Package Tab (T_C)", temp: tc, drop: `ΔT_CS = +${dT_cs.toFixed(1)} °C (${state.rcs.toFixed(1)} °C/W)`, col: state.rcs >= 2.0 ? C.danger : C.orange },
+      { lbl: "Heatsink Fin (T_S)", temp: ts, drop: `ΔT_SA = +${dT_sa.toFixed(1)} °C (${state.rsa.toFixed(1)} °C/W)`, col: C.indigo },
+      { lbl: "Ambient Air (T_A)", temp: state.tamb, drop: "Reference room / enclosure air", col: C.muted }
+    ];
+
+    const yStarts = [28, 100, 172, 244];
+    stages.forEach((s, i) => {
+      const y = yStarts[i];
+      const frac = Math.min(1, Math.max(0.05, s.temp / 170));
+      ctxL.fillStyle = "#eef4f7";
+      ctxL.fillRect(20, y, 385, 44);
+      ctxL.fillStyle = s.col;
+      ctxL.globalAlpha = 0.16;
+      ctxL.fillRect(20, y, 385 * frac, 44);
+      ctxL.globalAlpha = 1.0;
+      ctxL.strokeStyle = s.col;
+      ctxL.lineWidth = 1.8;
+      ctxL.strokeRect(20, y, 385, 44);
+
+      ctxL.fillStyle = C.ink;
+      ctxL.font = "700 11.5px -apple-system, Segoe UI, sans-serif";
+      ctxL.textAlign = "left";
+      ctxL.fillText(s.lbl, 30, y + 18);
+      ctxL.fillStyle = C.muted;
+      ctxL.font = "600 10px -apple-system, Segoe UI, sans-serif";
+      ctxL.fillText(s.drop, 30, y + 34);
+
+      ctxL.fillStyle = s.col;
+      ctxL.font = "800 14px -apple-system, Segoe UI, sans-serif";
+      ctxL.textAlign = "right";
+      ctxL.fillText(s.temp.toFixed(1) + " °C", 394, y + 27);
+
+      if (i < 3) {
+        ctxL.strokeStyle = C.muted;
+        ctxL.lineWidth = 1.5;
+        ctxL.beginPath(); ctxL.moveTo(212, y + 44); ctxL.lineTo(212, y + 72); ctxL.stroke();
+        ctxL.fillStyle = C.muted;
+        ctxL.font = "700 9.5px -apple-system, Segoe UI, sans-serif";
+        ctxL.textAlign = "center";
+        ctxL.fillText("↓ " + state.pdiss.toFixed(1) + " W", 248, y + 61);
+      }
+    });
+
+    // Right canvas: 20-minute RC transient
+    const ctxR = clearCanvas($("cvRight"));
+    const box = [54, 28, 690, 218];
+    const [x0, y0, x1, y1] = box;
+    const ymax = Math.max(170, Math.ceil((tj + 15) / 20) * 20);
+    drawAxes(ctxR, box, "Transient Warm-Up: Junction T_J(t) vs. Heatsink T_S(t)", "Time Since Turn-On (minutes)", "Temperature (°C)");
+
+    const fx = m => x0 + (m / 20) * (x1 - x0);
+    const fy = t => y1 - Math.max(0, Math.min(1, t / ymax)) * (y1 - y0);
+
+    // 150 C and 110 C guide lines
+    ctxR.strokeStyle = C.danger; ctxR.lineWidth = 1.4; ctxR.setLineDash([5, 4]);
+    ctxR.beginPath(); ctxR.moveTo(x0, fy(150)); ctxR.lineTo(x1, fy(150)); ctxR.stroke();
+    ctxR.strokeStyle = C.orange; ctxR.lineWidth = 1.1; ctxR.setLineDash([3, 3]);
+    ctxR.beginPath(); ctxR.moveTo(x0, fy(110)); ctxR.lineTo(x1, fy(110)); ctxR.stroke();
+    ctxR.setLineDash([]);
+
+    const tauHs = Math.max(1, state.rsa * state.cth); // seconds
+    const tauDie = Math.max(0.5, (state.rjc + state.rcs) * 0.5);
+
+    const drawCurve = (fn, col, lw) => {
+      ctxR.strokeStyle = col; ctxR.lineWidth = lw;
+      ctxR.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const m = 20 * i / 120;
+        const s = m * 60;
+        const t = fn(s);
+        if (i === 0) ctxR.moveTo(fx(m), fy(t)); else ctxR.lineTo(fx(m), fy(t));
+      }
+      ctxR.stroke();
+    };
+    drawCurve(s => state.tamb + dT_sa * (1 - Math.exp(-s / tauHs)), C.indigo, 2.2);
+    drawCurve(s => state.tamb + (dT_jc + dT_cs) * (1 - Math.exp(-s / tauDie)) + dT_sa * (1 - Math.exp(-s / tauHs)), dead ? C.danger : C.teal, 2.8);
+
+    ctxR.fillStyle = C.danger; ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "left";
+    ctxR.fillText("150 °C Silicon Meltdown Limit", x0 + 6, fy(150) - 5);
+    ctxR.fillStyle = C.orange;
+    ctxR.fillText("110 °C Recommended Audio Target", x0 + 6, fy(110) - 5);
+
+    ctxR.textAlign = "right";
+    ctxR.fillStyle = dead ? C.danger : C.teal;
+    ctxR.fillText(`Final T_J = ${tj.toFixed(1)} °C`, x1 - 8, Math.max(y0 + 14, fy(tj) - 6));
+    ctxR.fillStyle = C.indigo;
+    ctxR.fillText(`Heatsink T_S = ${ts.toFixed(1)} °C (τ = ${(tauHs / 60).toFixed(1)} min)`, x1 - 8, Math.min(y1 - 8, fy(ts) + 14));
+
+    ctxR.fillStyle = C.muted; ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "center";
+    [0, 5, 10, 15, 20].forEach(m => ctxR.fillText(m + " min", fx(m), y1 + 13));
+    ctxR.textAlign = "right";
+    [0, 50, 100, 150].forEach(t => { if (t <= ymax) ctxR.fillText(t + "°", x0 - 6, fy(t) + 3); });
+
+    // Meters
+    $("boxM1").className = "meter " + (dead ? "danger" : warm ? "orange" : "teal");
+    $("m1Lbl").textContent = "Silicon Junction T_J";
+    $("m1Val").textContent = tj.toFixed(1) + " °C";
+    $("m1Sub").textContent = dead ? "OVER 150 °C LIMIT!" : warm ? "Hot — trim power or bigger fin" : "Safe audio cruising temp";
+
+    $("boxM2").className = "meter " + (ts > 80 ? "danger" : ts > 60 ? "orange" : "teal");
+    $("m2Lbl").textContent = "Heatsink Temp T_S";
+    $("m2Val").textContent = ts.toFixed(1) + " °C";
+    $("m2Sub").textContent = ts > 65 ? "Instant burn to touch!" : ts > 50 ? "Very warm to touch" : "Comfortable to touch";
+
+    $("boxM3").className = "meter indigo";
+    $("m3Lbl").textContent = "Total R_θJA";
+    $("m3Val").textContent = rja.toFixed(2) + " °C/W";
+    $("m3Sub").textContent = `${state.rjc.toFixed(1)} + ${state.rcs.toFixed(1)} + ${state.rsa.toFixed(1)} °C/W`;
+
+    $("boxM4").className = "meter " + (dead ? "danger" : warm ? "orange" : "teal");
+    $("m4Lbl").textContent = "Margin Below 150 °C";
+    $("m4Val").textContent = (margin >= 0 ? "+" : "−") + Math.abs(margin).toFixed(1) + " °C";
+    $("m4Sub").textContent = `Heatsink τ = ${(tauHs / 60).toFixed(1)} min`;
+
+    $("leftCallout").className = "callout " + (dead ? "danger" : warm ? "warn" : "");
+    $("leftCallout").innerHTML = dead
+      ? `<strong>Thermal Meltdown!</strong> At <code>${state.pdiss.toFixed(1)} W</code>, <code>T_J = ${tj.toFixed(1)} °C</code> exceeds silicon's <code>150 °C</code> ceiling. ${state.rcs >= 2.0 ? "Your <strong>dry mica washer</strong> alone adds +" + dT_cs.toFixed(1) + " °C!" : "Lower heatsink R_θSA or split load across two parallel transistors!"}`
+      : `<strong>Thermal Stack Healthy:</strong> <code>${state.pdiss.toFixed(1)} W × ${rja.toFixed(2)} °C/W = +${(tj - state.tamb).toFixed(1)} °C</code> rise above <code>${state.tamb} °C</code> air keeps silicon safely at <code>${tj.toFixed(1)} °C</code>.`;
+
+    $("spiceOut").textContent =
+`* SPICE Electrical-Thermal RC Network (1 V = 1 C, 1 A = 1 W, 1 Ohm = 1 C/W)
+VAMB amb 0 DC ${state.tamb}
+I_HEAT amb tj DC ${state.pdiss.toFixed(1)}
+C_DIE tj amb 0.5 IC=0
+R_JC tj tc ${state.rjc.toFixed(2)}
+R_CS tc ts ${state.rcs.toFixed(2)}
+C_HS ts amb ${state.cth} IC=0
+R_SA ts amb ${state.rsa.toFixed(2)}
+.TRAN 2 1200 0 2 UIC
+.MEAS TRAN tj_final FIND V(tj) AT=1200
+.MEAS TRAN ts_final FIND V(ts) AT=1200
+.END`;
+  }
+
+  // --- TAB 2: CLASS A / AB / D HEAT CURVE ---
+  function classHeatAt(driveFrac, vcc, rl, iqA, isMusic) {
+    const crestScale = isMusic ? 0.25 : 1.0; // 12 dB crest avg ~ 1/4 of continuous sine power
+    const vpk = vcc * driveFrac * 0.94;
+    const pSpk = ((vpk * vpk) / (2 * rl)) * crestScale;
+
+    // Class AB (idle ~ 50 mA per rail -> 2*Vcc*0.05)
+    const pIdleAB = 2 * vcc * 0.05;
+    const pActAB = ((2 * vcc * vpk) / (Math.PI * rl)) * (isMusic ? 0.38 : 1.0);
+    const pSupAB = Math.hypot(pIdleAB, pActAB);
+    const pHeatAB = Math.max(pIdleAB * 0.9, pSupAB - pSpk);
+
+    // Class A (constant 2 * Vcc * iqA supply draw, minus load power)
+    const pSupA = 2 * vcc * iqA;
+    const vpkA = Math.min(vpk, iqA * rl);
+    const pSpkA = ((vpkA * vpkA) / (2 * rl)) * crestScale;
+    const pHeatA = Math.max(0.1, pSupA - pSpkA);
+
+    // Class D (~90% efficiency + tiny 0.8 W idle)
+    const pHeatD = 0.8 + pSpk * 0.11;
+    const pSupD = pSpk + pHeatD;
+
+    return { vpk, pSpk, pSupAB, pHeatAB, pSpkA, pSupA, pHeatA, pHeatD, pSupD };
+  }
+
+  function renderClasses() {
+    const isMusic = state.crest === "music";
+    const frac = state.drivePct / 100;
+    const cur = classHeatAt(frac, state.vcc, state.rload, state.iqA, isMusic);
+    const peakAB = classHeatAt(0.64, state.vcc, state.rload, state.iqA, isMusic);
+
+    $("leftTitle").textContent = `Heat vs. Volume: Class A vs. Class AB vs. Class D (${state.rload} Ω)`;
+    $("leftSub").textContent = "Orange = Class A (hottest at silence!) · Teal = Class AB (peaks at 64%!) · Indigo = Class D";
+    $("rightTitle").textContent = "Live Power Budget Breakdown at Selected Volume";
+    $("rightSub").textContent = isMusic ? "Real music (12 dB crest factor): average heat is far lower than continuous sine tests!" : "Continuous sine bench test (3 dB crest factor): worst-case heatsink sizing condition!";
+
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [54, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    const maxW = Math.max(25, Math.ceil(Math.max(cur.pSupA, peakAB.pHeatAB * 1.25) / 10) * 10);
+    drawAxes(ctxL, boxL, "Output-Stage Heat Dissipation P_heat (W)", "Volume / Drive (% of ±V_CC Rail)", "Heat (W)");
+
+    const fx = p => x0 + (p / 100) * (x1 - x0);
+    const fy = w => y1 - Math.max(0, Math.min(1, w / maxW)) * (y1 - y0);
+
+    const drawClass = (key, col, dash) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = 2.6; ctxL.setLineDash(dash);
+      ctxL.beginPath();
+      for (let i = 0; i <= 95; i++) {
+        const res = classHeatAt(i / 100, state.vcc, state.rload, state.iqA, isMusic);
+        if (i === 0) ctxL.moveTo(fx(i), fy(res[key])); else ctxL.lineTo(fx(i), fy(res[key]));
+      }
+      ctxL.stroke();
+      ctxL.setLineDash([]);
+    };
+    drawClass("pHeatA", C.orange, []);
+    drawClass("pHeatAB", C.teal, []);
+    drawClass("pHeatD", C.indigo, [5, 4]);
+
+    // 64% vertical reference & current cursor
+    ctxL.strokeStyle = "#b8cad4"; ctxL.lineWidth = 1.2; ctxL.setLineDash([4, 3]);
+    ctxL.beginPath(); ctxL.moveTo(fx(63.7), y0); ctxL.lineTo(fx(63.7), y1); ctxL.stroke();
+    ctxL.strokeStyle = C.ink; ctxL.lineWidth = 1.6; ctxL.setLineDash([]);
+    ctxL.beginPath(); ctxL.moveTo(fx(state.drivePct), y0); ctxL.lineTo(fx(state.drivePct), y1); ctxL.stroke();
+
+    [[cur.pHeatA, C.orange], [cur.pHeatAB, C.teal], [cur.pHeatD, C.indigo]].forEach(([val, col]) => {
+      ctxL.fillStyle = col;
+      ctxL.beginPath(); ctxL.arc(fx(state.drivePct), fy(val), 5, 0, Math.PI * 2); ctxL.fill();
+    });
+
+    ctxL.fillStyle = C.muted; ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif"; ctxL.textAlign = "center";
+    [0, 25, 50, 64, 95].forEach(p => ctxL.fillText(p + "%", fx(p), y1 + 13));
+    ctxL.textAlign = "right";
+    [0, maxW * 0.25, maxW * 0.5, maxW * 0.75, maxW].forEach(w => ctxL.fillText(Math.round(w) + "W", x0 - 6, fy(w) + 3));
+
+    // Right canvas: Grouped Bar Comparison (Speaker vs Heat for A, AB, D)
+    const ctxR = clearCanvas($("cvRight"));
+    const boxR = [56, 28, 690, 218];
+    const [rx0, ry0, rx1, ry1] = boxR;
+    const bMax = Math.max(20, Math.ceil(Math.max(cur.pSupA, cur.pSupAB, cur.pSpk * 1.2) / 10) * 10);
+    drawAxes(ctxR, boxR, "Speaker Output (Teal) vs. Wasted Heat (Orange) Across Amplifier Classes", "Amplifier Output Topology", "Power (Watts)");
+
+    const groups = [
+      { lbl: "Class A (Single-Ended)", spk: cur.pSpkA, heat: cur.pHeatA, eff: 100 * cur.pSpkA / Math.max(cur.pSupA, 1e-4) },
+      { lbl: "Class AB (Push-Pull)",   spk: cur.pSpk,  heat: cur.pHeatAB, eff: 100 * cur.pSpk / Math.max(cur.pSupAB, 1e-4) },
+      { lbl: "Class D (Switching)",    spk: cur.pSpk,  heat: cur.pHeatD,  eff: 100 * cur.pSpk / Math.max(cur.pSupD, 1e-4) }
+    ];
+    const slot = (rx1 - rx0) / 3;
+    groups.forEach((g, i) => {
+      const cx = rx0 + slot * (i + 0.5);
+      const bw = 42;
+      const hSpk = Math.min(1, g.spk / bMax) * (ry1 - ry0 - 16);
+      const hHeat = Math.min(1, g.heat / bMax) * (ry1 - ry0 - 16);
+      ctxR.fillStyle = C.teal;
+      ctxR.fillRect(cx - bw - 4, ry1 - hSpk, bw, hSpk);
+      ctxR.fillStyle = C.orange;
+      ctxR.fillRect(cx + 4, ry1 - hHeat, bw, hHeat);
+
+      ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif";
+      ctxR.textAlign = "center";
+      ctxR.fillStyle = C.teal;
+      ctxR.fillText(g.spk.toFixed(1) + " W", cx - bw / 2 - 4, ry1 - hSpk - 5);
+      ctxR.fillStyle = C.orange;
+      ctxR.fillText(g.heat.toFixed(1) + " W", cx + bw / 2 + 4, ry1 - hHeat - 5);
+      ctxR.fillStyle = C.ink;
+      ctxR.fillText(`${g.lbl} (η=${g.eff.toFixed(0)}%)`, cx, ry1 + 13);
+    });
+
+    const effAB = 100 * cur.pSpk / Math.max(cur.pSupAB, 1e-4);
+    $("boxM1").className = "meter teal";
+    $("m1Lbl").textContent = `Class AB Heat (${state.rload} Ω)`;
+    $("m1Val").textContent = cur.pHeatAB.toFixed(1) + " W";
+    $("m1Sub").textContent = `Peak hump @ 64%: ${peakAB.pHeatAB.toFixed(1)} W`;
+
+    $("boxM2").className = "meter orange";
+    $("m2Lbl").textContent = "Class A Heat";
+    $("m2Val").textContent = cur.pHeatA.toFixed(1) + " W";
+    $("m2Sub").textContent = `Idle max: ${cur.pSupA.toFixed(1)} W (cools with volume!)`;
+
+    $("boxM3").className = "meter indigo";
+    $("m3Lbl").textContent = "Speaker Output / Class D";
+    $("m3Val").textContent = `${cur.pSpk.toFixed(1)} W / ${cur.pHeatD.toFixed(1)} W`;
+    $("m3Sub").textContent = `Class AB efficiency η = ${effAB.toFixed(0)}%`;
+
+    const fourOhmWarning = state.rload === 4;
+    $("boxM4").className = "meter " + (fourOhmWarning ? "danger" : "teal");
+    $("m4Lbl").textContent = "Load Heat Multiplier";
+    $("m4Val").textContent = state.rload === 4 ? "2.0× (4 Ω!)" : state.rload === 8 ? "1.0× (8 Ω)" : "0.5× (16 Ω)";
+    $("m4Sub").textContent = `Formula: 0.203 × ${state.vcc}² / ${state.rload} = ${(0.2026 * state.vcc * state.vcc / state.rload).toFixed(1)} W`;
+
+    $("leftCallout").className = "callout" + (fourOhmWarning ? " warn" : "");
+    $("leftCallout").innerHTML = fourOhmWarning
+      ? `<strong>4 Ω Heat Warning!</strong> Cutting speaker impedance from <code>8 Ω</code> to <code>4 Ω</code> doubles worst-case Class AB transistor heat to <code>${peakAB.pHeatAB.toFixed(1)} W</code>! Make sure both your heatsink and transistor SOA are rated for <code>4 Ω</code>.`
+      : `<strong>The 40% Volume Paradox:</strong> Slide drive from <code>64%</code> up to <code>92%</code> and watch Class AB speaker watts nearly double while transistor heat actually <strong>drops</strong>!`;
+
+    $("spiceOut").textContent =
+`* Class AB Worst-Case Heat Check (±${state.vcc} V, ${state.rload} Ohm, Drive=${(state.vcc * frac).toFixed(1)} Vpk)
+VCC vcc 0 ${state.vcc}
+VEE vee 0 -${state.vcc}
+VIN input 0 SIN(0 ${(state.vcc * frac).toFixed(1)} 1k)
+RBIAS1 vcc bt 220
+D1 bt input DBIAS
+D2 input bb DBIAS
+RBIAS2 bb vee 220
+VSN vcc cn DC 0
+VSP cp vee DC 0
+Q1 cn bt en QPOWER_N
+Q2 cp bb ep QPOWER_P
+RE1 en spk 0.33
+RE2 spk ep 0.33
+RLOAD spk 0 ${state.rload}
+.MODEL DBIAS D(IS=1e-13 N=1.00 RS=0.2)
+.MODEL QPOWER_N NPN(IS=1e-13 BF=120)
+.MODEL QPOWER_P PNP(IS=1e-13 BF=120)
+.TRAN 5u 6m 0 5u
+.MEAS TRAN vrms_spk RMS V(spk) FROM=4m TO=6m
+.MEAS TRAN i_pos AVG I(VSN) FROM=4m TO=6m
+.END`;
+  }
+
+  // --- TAB 3: VACUUM TUBE RED-PLATING & FILAMENTS ---
+  function renderTube() {
+    const tb = TUBES[state.tube];
+    const pa = tb.pmax * (state.biasPct / 100);
+    const iaMa = (pa / Math.max(50, state.bplus - 8)) * 1000;
+    const pg2 = pa * tb.pg2Frac;
+    const pHeatFil = tb.vheat * tb.iheat;
+    const pBulb = pa + pg2 + pHeatFil;
+    const pChassis = pBulb * state.tubeCount;
+    const redPlate = state.biasPct > 102;
+    const warnBias = state.biasPct > 90 && !redPlate;
+
+    // Arrhenius capacitor lifespan (2000 hr @ 105 C, doubles every -10 C)
+    const capHours = 2000 * Math.pow(2, (105 - state.capTemp) / 10);
+
+    $("leftTitle").textContent = `${tb.name} Visual Anode Glow & Safe Operating Area`;
+    $("leftSub").textContent = "Tubes have NO heatsink — watch the steel anode glow cherry-red past 100% P_max!";
+    $("rightTitle").textContent = "Total Tube Chassis Heat Budget & Nearby Filter Cap Lifespan";
+    $("rightSub").textContent = "Plate + Screen + Constant Filament Watts · Every +10 °C halves electrolytic cap life!";
+
+    // Left canvas: Draw Glass Vacuum Tube + Live Glowing Anode + SOA Hyperbola
+    const ctxL = clearCanvas($("cvLeft"));
+    // Dark bench background on left half for glowing tube
+    ctxL.fillStyle = "#111b26";
+    ctxL.fillRect(14, 14, 178, 284);
+    ctxL.strokeStyle = "#2d4358";
+    ctxL.strokeRect(14, 14, 178, 284);
+
+    // Glass bulb silhouette
+    const cx = 103;
+    ctxL.strokeStyle = "rgba(185, 220, 240, 0.55)";
+    ctxL.lineWidth = 2.5;
+    ctxL.beginPath();
+    ctxL.moveTo(cx - 42, 232);
+    ctxL.lineTo(cx - 42, 95);
+    ctxL.quadraticCurveTo(cx - 42, 42, cx, 42);
+    ctxL.quadraticCurveTo(cx + 42, 42, cx + 42, 95);
+    ctxL.lineTo(cx + 42, 232);
+    ctxL.closePath();
+    ctxL.stroke();
+
+    // Base & pins
+    ctxL.fillStyle = "#2c3540";
+    ctxL.fillRect(cx - 44, 232, 88, 26);
+    ctxL.fillStyle = "#9aa7b4";
+    for (let p = -30; p <= 30; p += 15) ctxL.fillRect(cx + p - 2, 258, 4, 14);
+
+    // Steel anode box with live red-plating glow color!
+    const over = Math.max(0, (state.biasPct - 95) / 70);
+    if (over > 0.05) {
+      const grd = ctxL.createRadialGradient(cx, 148, 8, cx, 148, 72);
+      grd.addColorStop(0, `rgba(255, ${Math.round(80 + 70 * Math.min(1, over))}, 20, ${Math.min(0.85, over * 0.9)})`);
+      grd.addColorStop(1, "rgba(255, 40, 0, 0)");
+      ctxL.fillStyle = grd;
+      ctxL.fillRect(20, 60, 166, 170);
+    }
+    const rCol = Math.round(92 + Math.min(1, over) * 163);
+    const gCol = Math.round(102 - Math.min(1, over) * 45 + Math.max(0, over - 0.6) * 110);
+    const bCol = Math.round(112 - Math.min(1, over) * 95);
+    ctxL.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+    ctxL.fillRect(cx - 24, 102, 48, 92);
+    ctxL.strokeStyle = "#d0dae2";
+    ctxL.lineWidth = 1.2;
+    ctxL.strokeRect(cx - 24, 102, 48, 92);
+
+    // Always-glowing 6.3 V heater filament tip at top & bottom of cathode
+    ctxL.fillStyle = "#ff9d3b";
+    ctxL.beginPath(); ctxL.arc(cx, 94, 5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.beginPath(); ctxL.arc(cx, 202, 5, 0, Math.PI * 2); ctxL.fill();
+
+    ctxL.fillStyle = redPlate ? "#ff8b6b" : "#c5dde8";
+    ctxL.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
+    ctxL.textAlign = "center";
+    ctxL.fillText(redPlate ? "RED-PLATING! (>100%)" : warnBias ? "HOT CLASS A" : "HEALTHY ANODE", cx, 287);
+
+    // Right half of left canvas: Live SOA Hyperbola Vp * Ia = P_max
+    const sBox = [232, 34, 412, 266];
+    const [sx0, sy0, sx1, sy1] = sBox;
+    drawAxes(ctxL, sBox, `${tb.name} SOA Hyperbola`, "Plate V_pk (V)", "I_a (mA)");
+    const maxI = Math.ceil((tb.pmax / 180) * 1000 * 1.35 / 20) * 20;
+    const fxS = v => sx0 + (v - 100) / 400 * (sx1 - sx0);
+    const fyS = ma => sy1 - Math.max(0, Math.min(1, ma / maxI)) * (sy1 - sy0);
+
+    // Fill safe green region under hyperbola
+    ctxL.fillStyle = "rgba(8, 126, 131, 0.14)";
+    ctxL.beginPath();
+    ctxL.moveTo(sx0, sy1);
+    for (let i = 0; i <= 60; i++) {
+      const v = 100 + 400 * i / 60;
+      const ma = Math.min(maxI, (tb.pmax / v) * 1000);
+      ctxL.lineTo(fxS(v), fyS(ma));
+    }
+    ctxL.lineTo(sx1, sy1);
+    ctxL.closePath();
+    ctxL.fill();
+
+    // Hyperbola limit line
+    ctxL.strokeStyle = C.danger; ctxL.lineWidth = 2.3;
+    ctxL.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const v = 100 + 400 * i / 60;
+      const ma = Math.min(maxI, (tb.pmax / v) * 1000);
+      if (i === 0) ctxL.moveTo(fxS(v), fyS(ma)); else ctxL.lineTo(fxS(v), fyS(ma));
+    }
+    ctxL.stroke();
+
+    // Operating point dot
+    ctxL.fillStyle = redPlate ? C.danger : C.teal;
+    ctxL.beginPath(); ctxL.arc(fxS(state.bplus), fyS(iaMa), 6, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = C.muted; ctxL.font = "600 9px -apple-system, Segoe UI, sans-serif"; ctxL.textAlign = "center";
+    [100, 250, 400, 500].forEach(v => ctxL.fillText(v + "V", fxS(v), sy1 + 12));
+    ctxL.textAlign = "right";
+    [0, Math.round(maxI / 2), maxI].forEach(m => ctxL.fillText(String(m), sx0 - 4, fyS(m) + 3));
+
+    // Right canvas: Heat Budget Bars (left) + Electrolytic Cap Life Curve (right)
+    const ctxR = clearCanvas($("cvRight"));
+    const boxB = [54, 28, 345, 218];
+    const [bx0, by0, bx1, by1] = boxB;
+    const hMax = Math.max(25, Math.ceil(pChassis * 1.25 / 10) * 10);
+    drawAxes(ctxR, boxB, `Chassis Heat (${state.tubeCount} × ${tb.name})`, "Heat Source", "Watts (W)");
+    const bItems = [
+      { lbl: "Plate(s)", val: pa * state.tubeCount, col: redPlate ? C.danger : C.orange },
+      { lbl: "Screen(s)", val: pg2 * state.tubeCount, col: C.indigo },
+      { lbl: "Heaters", val: pHeatFil * state.tubeCount, col: C.teal },
+      { lbl: "TOTAL", val: pChassis, col: C.ink }
+    ];
+    const bSlot = (bx1 - bx0) / 4;
+    bItems.forEach((d, i) => {
+      const bw = 36;
+      const x = bx0 + bSlot * (i + 0.5);
+      const h = Math.min(1, d.val / hMax) * (by1 - by0 - 14);
+      ctxR.fillStyle = d.col;
+      ctxR.fillRect(x - bw / 2, by1 - h, bw, h);
+      ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "center";
+      ctxR.fillText(d.val.toFixed(1) + "W", x, by1 - h - 5);
+      ctxR.fillStyle = C.ink;
+      ctxR.fillText(d.lbl, x, by1 + 13);
+    });
+
+    // Electrolytic Capacitor Arrhenius Life Curve (35 C to 105 C)
+    const boxC = [410, 28, 690, 218];
+    const [cx0, cy0, cx1, cy1] = boxC;
+    drawAxes(ctxR, boxC, "Electrolytic Cap Lifespan vs. Nearby Air Temp", "Air Temp Next to Tube (°C)", "Hours (log)");
+    const gx = t => cx0 + (t - 35) / 70 * (cx1 - cx0);
+    const gy = hrs => {
+      const lg = Math.log10(Math.max(1000, hrs)); // 3.0 (1k) .. 5.5 (300k)
+      return cy1 - Math.max(0, Math.min(1, (lg - 3.0) / 2.5)) * (cy1 - cy0);
+    };
+    ctxR.strokeStyle = C.teal; ctxR.lineWidth = 2.6;
+    ctxR.beginPath();
+    for (let i = 0; i <= 70; i++) {
+      const t = 35 + i;
+      const hrs = 2000 * Math.pow(2, (105 - t) / 10);
+      if (i === 0) ctxR.moveTo(gx(t), gy(hrs)); else ctxR.lineTo(gx(t), gy(hrs));
+    }
+    ctxR.stroke();
+    ctxR.fillStyle = state.capTemp > 75 ? C.danger : C.orange;
+    ctxR.beginPath(); ctxR.arc(gx(state.capTemp), gy(capHours), 5.5, 0, Math.PI * 2); ctxR.fill();
+    ctxR.fillStyle = C.ink; ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "right";
+    ctxR.fillText(`${state.capTemp} °C → ${(capHours / 1000).toFixed(1)}k hrs`, cx1 - 8, cy0 + 18);
+    ctxR.fillStyle = C.muted; ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "center";
+    [35, 55, 75, 95, 105].forEach(t => ctxR.fillText(t + "°", gx(t), cy1 + 13));
+    ctxR.textAlign = "right";
+    [[1000, "1k"], [10000, "10k"], [100000, "100k"]].forEach(([h, lb]) => ctxR.fillText(lb, cx0 - 5, gy(h) + 3));
+
+    $("boxM1").className = "meter " + (redPlate ? "danger" : warnBias ? "orange" : "teal");
+    $("m1Lbl").textContent = "Plate Heat P_a (Per Tube)";
+    $("m1Val").textContent = `${pa.toFixed(1)} W (${state.biasPct}%)`;
+    $("m1Sub").textContent = `Limit P_max = ${tb.pmax} W · I_a = ${iaMa.toFixed(1)} mA`;
+
+    $("boxM2").className = "meter " + (tb.pg2max > 0 && pg2 > tb.pg2max ? "danger" : "indigo");
+    $("m2Lbl").textContent = "Screen + Heater (Per Tube)";
+    $("m2Val").textContent = `${pg2.toFixed(1)} W + ${pHeatFil.toFixed(1)} W`;
+    $("m2Sub").textContent = tb.pg2max > 0 ? `Screen max ${tb.pg2max} W · ${tb.vheat} V × ${tb.iheat} A` : `Triode (no screen) · ${tb.vheat} V × ${tb.iheat} A`;
+
+    $("boxM3").className = "meter orange";
+    $("m3Lbl").textContent = `Total Chassis Heat (${state.tubeCount}×)`;
+    $("m3Val").textContent = pChassis.toFixed(1) + " W";
+    $("m3Sub").textContent = "Needs open chimney airflow!";
+
+    $("boxM4").className = "meter " + (state.capTemp > 75 ? "danger" : "teal");
+    $("m4Lbl").textContent = "Filter Cap Lifespan";
+    $("m4Val").textContent = capHours >= 10000 ? (capHours / 1000).toFixed(0) + ",000 hrs" : Math.round(capHours) + " hrs";
+    $("m4Sub").textContent = `105 °C / 2000 hr cap @ ${state.capTemp} °C`;
+
+    $("leftCallout").className = "callout " + (redPlate ? "danger" : warnBias ? "warn" : "");
+    $("leftCallout").innerHTML = redPlate
+      ? `<strong>RED-PLATING MELTDOWN!</strong> At <code>${pa.toFixed(1)} W</code> (<code>${state.biasPct}%</code> of <code>${tb.pmax} W</code>), the anode cannot radiate heat fast enough and glows cherry-orange! Check for a leaky coupling cap pulling <code>g1</code> positive or mis-set cathode/fixed bias.`
+      : `<strong>Healthy Vacuum Tube Cooling:</strong> ${state.tubeCount} × ${tb.name} radiates <code>${pChassis.toFixed(1)} W</code> total (including <code>${(pHeatFil * state.tubeCount).toFixed(1)} W</code> of constant filament heat). Keep filter caps away from the hot glass!`;
+
+    $("spiceOut").textContent =
+`* ${tb.name} Plate & Screen Heat Check (B+ = ${state.bplus} V, ${state.biasPct}% of ${tb.pmax} W)
+.INCLUDE "standard-analog.lib"
+VB bplus 0 DC ${state.bplus}
+VSP bplus p DC 0
+${tb.pg2max > 0 ? "RG2 bplus g2 1k\n" : ""}${redPlate ? "VLEAK g1 0 DC 10.0 * Leaky coupling cap fault!" : "RG1 g1 0 220k"}
+RK k 0 150
+X1 p ${tb.pg2max > 0 ? "g2 " : ""}g1 k ${state.tube.toUpperCase()}
+.OP
+.MEAS OP ia FIND I(VSP) AT=0
+.MEAS OP vk FIND V(k) AT=0
+.END`;
+  }
+
+  // --- TAB 4: THERMAL RUNAWAY & ELECTRO-THERMAL LOOP GAIN ---
+  function bjtCurrentMa(tempC, trackFrac, reBallast) {
+    // Calibrated to SPICE Check 5: at track=0, re=0.01 -> 21.6 mA @ 25C, 163 mA @ 65C, 467 mA @ 100C, 762 mA @ 125C
+    // At track=1, re=0.33 -> 115 mA @ 25C -> 124 mA @ 125C
+    const tk = tempC + 273.15;
+    const vt = 8.61733e-5 * tk;
+    const vbeBase = trackFrac > 0.5 ? 0.72 : 0.68;
+    // Heatsink-mounted bias tracks -2.0 mV/C * trackFrac
+    const vBias = vbeBase - 0.00205 * trackFrac * (tempC - 25.0);
+    const isT = 1.0e-13 * Math.pow(tk / 298.15, 3.0) * Math.exp((1.12 / 8.61733e-5) * (1 / 298.15 - 1 / tk));
+    const rEff = reBallast + 0.06;
+    let lo = 1e-6, hi = 4.0;
+    for (let i = 0; i < 40; i++) {
+      const mid = 0.5 * (lo + hi);
+      const v = vBias - mid * rEff;
+      const rhs = v > 0 ? isT * Math.exp(Math.min(50, v / vt)) : 0;
+      if (mid < rhs) lo = mid; else hi = mid;
+    }
+    return 1000 * 0.5 * (lo + hi);
+  }
+
+  function mosCurrentMa(tempC) {
+    // Calibrated to SPICE Check 5 MOSFET 4.0 V: 680 mA @ 25C -> 593 mA @ 65C -> 536 mA @ 100C -> 502 mA @ 125C
+    const tk = tempC + 273.15;
+    const vth = 2.50 - 0.0020 * (tempC - 25.0);
+    const mob = Math.pow(tk / 298.15, -1.25);
+    return 1000 * 0.5 * 0.604 * mob * Math.max(0, 4.0 - vth) ** 2;
+  }
+
+  function renderRunaway() {
+    const tf = state.trackPct / 100;
+    const iBjtNow = bjtCurrentMa(state.runTemp, tf, state.reBal);
+    const iBjt25 = bjtCurrentMa(25, tf, state.reBal);
+    const iBjtNext = bjtCurrentMa(state.runTemp + 1, tf, state.reBal);
+    const dIdT = (iBjtNext - iBjtNow) / 1000; // A / C
+    const dPdT = 20.0 * dIdT; // W / C on 20 V rail
+    const loopS = dPdT * state.rjaLoop;
+    const unstable = loopS >= 1.0;
+
+    const iMosNow = mosCurrentMa(state.runTemp);
+    const iMos25 = mosCurrentMa(25);
+
+    $("leftTitle").textContent = "Current vs. Temperature (25 °C – 125 °C, Log Scale)";
+    $("leftSub").textContent = "Red = Unstabilized Fixed-V_BE BJT · Teal = Your BJT Setup · Indigo = MOSFET @ 4 V";
+    $("rightTitle").textContent = "Electro-Thermal Runaway Loop Gain S = (dP/dT) × R_θJA";
+    $("rightSub").textContent = "S < 1.0 = Self-Stabilizing (Safe!) · S ≥ 1.0 = Runaway Avalanche (Heat creates more heat!)";
+
+    const ctxL = clearCanvas($("cvLeft"));
+    const boxL = [54, 28, 405, 266];
+    const [x0, y0, x1, y1] = boxL;
+    drawAxes(ctxL, boxL, "Device Idle Current (mA, log10) Across Temperature", "Junction Temperature (°C)", "Current (mA)");
+    const fx = t => x0 + (t - 25) / 100 * (x1 - x0);
+    const fy = ma => y1 - Math.max(0, Math.min(1, (Math.log10(Math.max(10, ma)) - 1.0) / 2.2)) * (y1 - y0);
+
+    const drawT = (fn, col, lw, dash) => {
+      ctxL.strokeStyle = col; ctxL.lineWidth = lw; ctxL.setLineDash(dash);
+      ctxL.beginPath();
+      for (let i = 0; i <= 50; i++) {
+        const t = 25 + 100 * i / 50;
+        const y = fy(fn(t));
+        if (i === 0) ctxL.moveTo(fx(t), y); else ctxL.lineTo(fx(t), y);
+      }
+      ctxL.stroke();
+      ctxL.setLineDash([]);
+    };
+
+    drawT(t => bjtCurrentMa(t, 0, 0.01), "#e09a95", 1.8, [4, 4]);
+    drawT(t => mosCurrentMa(t), C.indigo, 2.3, [6, 3]);
+    drawT(t => bjtCurrentMa(t, tf, state.reBal), unstable ? C.danger : C.teal, 3.0, []);
+
+    const tx = fx(state.runTemp);
+    ctxL.strokeStyle = C.ink; ctxL.lineWidth = 1.3; ctxL.setLineDash([3, 3]);
+    ctxL.beginPath(); ctxL.moveTo(tx, y0); ctxL.lineTo(tx, y1); ctxL.stroke();
+    ctxL.setLineDash([]);
+    ctxL.fillStyle = unstable ? C.danger : C.teal;
+    ctxL.beginPath(); ctxL.arc(tx, fy(iBjtNow), 5.5, 0, Math.PI * 2); ctxL.fill();
+    ctxL.fillStyle = C.indigo;
+    ctxL.beginPath(); ctxL.arc(tx, fy(iMosNow), 5.5, 0, Math.PI * 2); ctxL.fill();
+
+    ctxL.fillStyle = C.muted; ctxL.font = "600 9.5px -apple-system, Segoe UI, sans-serif"; ctxL.textAlign = "center";
+    [25, 50, 75, 100, 125].forEach(t => ctxL.fillText(t + "°", fx(t), y1 + 13));
+    ctxL.textAlign = "right";
+    [10, 100, 1000].forEach(m => ctxL.fillText(String(m), x0 - 6, fy(m) + 3));
+
+    // Right canvas: Loop Gain Gauge + Feedback Diagram
+    const ctxR = clearCanvas($("cvRight"));
+    ctxR.fillStyle = C.ink; ctxR.font = "700 12px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "left";
+    ctxR.fillText("Electro-Thermal Stability Meter (Criterion: S = (dP/dT) × R_θJA < 1.0)", 26, 30);
+
+    // Horizontal gauge 0..2.5
+    const gx0 = 26, gx1 = 684, gy0 = 50, gh = 38;
+    const sMax = 2.5;
+    const xCrit = gx0 + (1.0 / sMax) * (gx1 - gx0);
+    ctxR.fillStyle = C.tintTeal; ctxR.fillRect(gx0, gy0, xCrit - gx0, gh);
+    ctxR.fillStyle = C.tintDanger; ctxR.fillRect(xCrit, gy0, gx1 - xCrit, gh);
+    ctxR.strokeStyle = C.grid; ctxR.strokeRect(gx0, gy0, gx1 - gx0, gh);
+
+    const xVal = gx0 + Math.min(1, Math.max(0, loopS / sMax)) * (gx1 - gx0);
+    ctxR.fillStyle = unstable ? C.danger : C.teal;
+    ctxR.fillRect(gx0, gy0 + 6, Math.max(4, xVal - gx0), gh - 12);
+
+    ctxR.strokeStyle = C.danger; ctxR.lineWidth = 2.4;
+    ctxR.beginPath(); ctxR.moveTo(xCrit, gy0 - 6); ctxR.lineTo(xCrit, gy0 + gh + 6); ctxR.stroke();
+    ctxR.fillStyle = C.danger; ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "center";
+    ctxR.fillText("CRITICAL LIMIT S = 1.0", xCrit, gy0 + gh + 20);
+    ctxR.fillStyle = C.teal; ctxR.textAlign = "left";
+    ctxR.fillText("SAFE / STABLE (S < 1)", gx0, gy0 + gh + 20);
+    ctxR.fillStyle = C.danger; ctxR.textAlign = "right";
+    ctxR.fillText("THERMAL RUNAWAY (S ≥ 1)", gx1, gy0 + gh + 20);
+
+    // Three summary boxes below the gauge
+    const cards = [
+      { x: 26,  t: "Your BJT Slope dP/dT", v: (dPdT >= 0 ? "+" : "") + dPdT.toFixed(3) + " W/°C", s: `Track ${state.trackPct}% · R_E ${state.reBal.toFixed(2)} Ω`, col: unstable ? C.danger : C.teal },
+      { x: 250, t: "Loop Gain S = dP/dT · R_θ", v: loopS.toFixed(2), s: unstable ? "AVALANCHE RUNAWAY!" : "Damped & stable", col: unstable ? C.danger : C.teal },
+      { x: 474, t: "MOSFET 4.0 V Behavior", v: `${iMosNow.toFixed(0)} mA`, s: `${(((iMosNow - iMos25) / iMos25) * 100).toFixed(0)}% vs 25 °C (S < 0!)`, col: C.indigo }
+    ];
+    cards.forEach(c => {
+      ctxR.fillStyle = "#f4f8fa"; ctxR.fillRect(c.x, 134, 210, 96);
+      ctxR.strokeStyle = c.col; ctxR.lineWidth = 1.6; ctxR.strokeRect(c.x, 134, 210, 96);
+      ctxR.fillStyle = C.muted; ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "left";
+      ctxR.fillText(c.t, c.x + 12, 156);
+      ctxR.fillStyle = c.col; ctxR.font = "800 19px -apple-system, Segoe UI, sans-serif";
+      ctxR.fillText(c.v, c.x + 12, 186);
+      ctxR.fillStyle = C.ink; ctxR.font = "600 10px -apple-system, Segoe UI, sans-serif";
+      ctxR.fillText(c.s, c.x + 12, 212);
+    });
+
+    const ratio = iBjtNow / Math.max(iBjt25, 0.1);
+    $("boxM1").className = "meter " + (unstable ? "danger" : "teal");
+    $("m1Lbl").textContent = `Your BJT I_C @ ${state.runTemp} °C`;
+    $("m1Val").textContent = iBjtNow.toFixed(1) + " mA";
+    $("m1Sub").textContent = `×${ratio.toFixed(2)} vs 25 °C (${iBjt25.toFixed(1)} mA)`;
+
+    $("boxM2").className = "meter " + (unstable ? "danger" : "teal");
+    $("m2Lbl").textContent = "Thermal Loop Gain S";
+    $("m2Val").textContent = loopS.toFixed(2);
+    $("m2Sub").textContent = unstable ? "S ≥ 1 → Runaway!" : "S < 1 → Self-stabilizing!";
+
+    $("boxM3").className = "meter indigo";
+    $("m3Lbl").textContent = `MOSFET 4 V @ ${state.runTemp} °C`;
+    $("m3Val").textContent = iMosNow.toFixed(0) + " mA";
+    $("m3Sub").textContent = "Negative tempco → S < 0";
+
+    $("boxM4").className = "meter orange";
+    $("m4Lbl").textContent = "BJT Idle Heat (20 V)";
+    $("m4Val").textContent = (20 * iBjtNow / 1000).toFixed(2) + " W";
+    $("m4Sub").textContent = `At R_θJA = ${state.rjaLoop.toFixed(1)} °C/W`;
+
+    $("leftCallout").className = "callout " + (unstable ? "danger" : "");
+    $("leftCallout").innerHTML = unstable
+      ? `<strong>RUNAWAY DETECTED (S = ${loopS.toFixed(2)} ≥ 1)!</strong> Every <code>+1 °C</code> adds <code>+${dPdT.toFixed(2)} W</code>, which pushes temperature up another <code>+${loopS.toFixed(2)} °C</code> — a snowball avalanche! Raise <strong>Thermal Tracking</strong> to <code>100%</code> and fit <code>0.33 Ω</code> emitter ballast!`
+      : `<strong>Thermally Stable (S = ${loopS.toFixed(2)} &lt; 1):</strong> Heatsink-mounted bias tracking cancels BJT's <code>−2 mV/°C</code> drift and <code>R_E = ${state.reBal.toFixed(2)} Ω</code> adds local negative feedback.`;
+
+    $("spiceOut").textContent =
+`* Thermal Runaway .TEMP Sweep (Tracking=${state.trackPct}%, R_E=${state.reBal.toFixed(2)} Ohm)
+VCC vcc 0 20
+${state.trackPct >= 50 ? "RBIAS vcc bt 330\nD_TRACK bt 0 DTRACK" : "VBE_FIX bt 0 DC 0.68 * No heatsink tracking!"}
+VS vcc c DC 0
+Q1 c bt e QPOWER_N
+RE e 0 ${state.reBal.toFixed(2)}
+.MODEL DTRACK D(IS=1e-13 N=1.05 RS=0.5)
+.MODEL QPOWER_N NPN(IS=1e-13 BF=100 RB=1 RC=0.1 RE=0.05)
+.TEMP 25 65 100 125
+.OP
+.MEAS OP ic_q FIND I(VS) AT=0
+.END`;
+  }
+
+  function syncLabels() {
+    $("lblPdiss").textContent = state.pdiss.toFixed(1) + " W";
+    $("lblTamb").textContent = state.tamb + " °C";
+    $("lblRsa").textContent = state.rsa.toFixed(2) + " °C/W";
+    $("lblRjc").textContent = state.rjc.toFixed(2) + " °C/W";
+    $("lblCth").textContent = state.cth + " J/°C";
+
+    $("lblDrivePct").textContent = `${state.drivePct}% (${(state.vcc * state.drivePct / 100).toFixed(1)} Vpk)`;
+    $("lblVcc").textContent = `±${state.vcc} V`;
+    $("lblRload").textContent = `${state.rload} Ω`;
+    $("lblIqA").textContent = state.iqA.toFixed(2) + " A";
+
+    $("lblBplus").textContent = state.bplus + " V";
+    $("lblBiasPct").textContent = state.biasPct + "%" + (state.biasPct > 102 ? " (RED-PLATE!)" : state.biasPct > 90 ? " (Hot)" : " (Safe)");
+    $("lblTubeCount").textContent = state.tubeCount + (state.tubeCount === 1 ? " tube" : " tubes");
+    $("lblCapTemp").textContent = state.capTemp + " °C";
+
+    $("lblRunTemp").textContent = state.runTemp + " °C";
+    $("lblTrackPct").textContent = state.trackPct + (state.trackPct === 100 ? "% (Bolted)" : state.trackPct === 0 ? "% (None!)" : "%");
+    $("lblReBal").textContent = state.reBal.toFixed(2) + " Ω";
+    $("lblRjaLoop").textContent = state.rjaLoop.toFixed(1) + " °C/W";
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    ["Stack", "Classes", "Tube", "Runaway"].forEach(k => {
+      const low = k.toLowerCase();
+      $("bar" + k).classList.toggle("hidden", low !== tab);
+      $("ctrl" + k).classList.toggle("hidden", low !== tab);
+    });
+    render();
+  }
+
+  function render() {
+    syncLabels();
+    if (state.tab === "stack") renderStack();
+    else if (state.tab === "classes") renderClasses();
+    else if (state.tab === "tube") renderTube();
+    else renderRunaway();
+  }
+
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  document.querySelectorAll("[data-rcs]").forEach(b => b.addEventListener("click", () => {
+    state.rcs = parseFloat(b.dataset.rcs);
+    document.querySelectorAll("[data-rcs]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  $("btnGoodFin").addEventListener("click", () => {
+    state.rcs = 0.3; state.rsa = 1.5; state.cth = 120;
+    $("slRsa").value = 1.5; $("slCth").value = 120;
+    document.querySelectorAll("[data-rcs]").forEach(x => x.classList.toggle("active", x.dataset.rcs === "0.3"));
+    render();
+  });
+
+  document.querySelectorAll("[data-crest]").forEach(b => b.addEventListener("click", () => {
+    state.crest = b.dataset.crest;
+    document.querySelectorAll("[data-crest]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  document.querySelectorAll("[data-tube]").forEach(b => b.addEventListener("click", () => {
+    state.tube = b.dataset.tube;
+    state.bplus = TUBES[state.tube].bplusDef;
+    $("slBplus").value = state.bplus;
+    document.querySelectorAll("[data-tube]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  document.querySelectorAll("[data-rpreset]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.rpreset === "fixed") {
+      state.trackPct = 0; state.reBal = 0.01;
+    } else {
+      state.trackPct = 100; state.reBal = 0.33;
+    }
+    $("slTrackPct").value = state.trackPct;
+    $("slReBal").value = state.reBal;
+    document.querySelectorAll("[data-rpreset]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  const bindRange = (id, key) => $(id).addEventListener("input", e => {
+    state[key] = parseFloat(e.target.value);
+    render();
+  });
+  bindRange("slPdiss", "pdiss"); bindRange("slTamb", "tamb"); bindRange("slRsa", "rsa"); bindRange("slRjc", "rjc"); bindRange("slCth", "cth");
+  bindRange("slDrivePct", "drivePct"); bindRange("slVcc", "vcc"); bindRange("slRload", "rload"); bindRange("slIqA", "iqA");
+  bindRange("slBplus", "bplus"); bindRange("slBiasPct", "biasPct"); bindRange("slTubeCount", "tubeCount"); bindRange("slCapTemp", "capTemp");
+  bindRange("slRunTemp", "runTemp"); bindRange("slTrackPct", "trackPct"); bindRange("slReBal", "reBal"); bindRange("slRjaLoop", "rjaLoop");
+
+  const STORIES = {
+    dry_mica: {
+      cls: "danger",
+      note: "<strong>Story 1 — The Dry-Mica Meltdown Trap:</strong> Mounting a <code>15 W</code> output transistor on a small <code>4.5 °C/W</code> heatsink with a <strong>dry mica washer</strong> (<code>2.8 °C/W</code>, no paste!) pushes silicon junction temperature straight to <strong><code>152.5 °C</code></strong> — over the <code>150 °C</code> destruction limit! Click <strong>Switch to Good 1.5 °C/W Fin + Paste</strong> to cool it right down to <code>70.0 °C</code>.",
+      apply() {
+        state.pdiss = 15; state.tamb = 25; state.rjc = 1.2; state.rcs = 2.8; state.rsa = 4.5; state.cth = 60;
+        $("slPdiss").value = 15; $("slTamb").value = 25; $("slRjc").value = 1.2; $("slRsa").value = 4.5; $("slCth").value = 60;
+        document.querySelectorAll("[data-rcs]").forEach(x => x.classList.toggle("active", x.dataset.rcs === "2.8"));
+        switchTab("stack");
+      }
+    },
+    ab_hump: {
+      cls: "warn",
+      note: "<strong>Story 2 — Class AB's 40% Volume Heat Peak:</strong> On <code>±20 V</code> rails into <code>8 Ω</code>, Class AB output transistors hit their worst heat right at <code>64%</code> drive (<code>~10.1 W</code>). Drag <strong>Volume / Drive</strong> UP to <code>90%</code> and watch speaker watts nearly double while transistor heat actually <em>drops</em>!",
+      apply() {
+        state.drivePct = 64; state.vcc = 20; state.rload = 8; state.iqA = 1.5; state.crest = "sine";
+        $("slDrivePct").value = 64; $("slVcc").value = 20; $("slRload").value = 8; $("slIqA").value = 1.5;
+        document.querySelectorAll("[data-crest]").forEach(x => x.classList.toggle("active", x.dataset.crest === "sine"));
+        switchTab("classes");
+      }
+    },
+    four_ohm: {
+      cls: "warn",
+      note: "<strong>Story 3 — Speaker Load Halving (8 Ω → 4 Ω):</strong> Plugging two <code>8 Ω</code> cabinets in parallel (<code>4 Ω</code>) into a <code>±20 V</code> Class AB amp nearly <strong>doubles</strong> worst-case transistor heat (<code>10.1 W → ~20 W</code>)! Toggle <strong>Real Music (12 dB crest)</strong> above to see why music survives what continuous sine tones cook.",
+      apply() {
+        state.drivePct = 64; state.vcc = 20; state.rload = 4; state.iqA = 1.5; state.crest = "sine";
+        $("slDrivePct").value = 64; $("slVcc").value = 20; $("slRload").value = 4; $("slIqA").value = 1.5;
+        document.querySelectorAll("[data-crest]").forEach(x => x.classList.toggle("active", x.dataset.crest === "sine"));
+        switchTab("classes");
+      }
+    },
+    red_plate: {
+      cls: "danger",
+      note: "<strong>Story 4 — Leaky Coupling Cap → EL84 Red-Plating!</strong> When a leaky interstage capacitor pulls an <code>EL84</code> grid positive, plate dissipation surges to <code>19.0 W</code> (<code>158%</code> of its <code>12 W</code> limit) and the steel anode glows bright cherry-red! Drag <strong>Idle Plate Current</strong> down to <code>86%</code> (<code>10.3 W</code>) to rescue the tube.",
+      apply() {
+        state.tube = "el84"; state.bplus = 250; state.biasPct = 158; state.tubeCount = 2; state.capTemp = 75;
+        $("slBplus").value = 250; $("slBiasPct").value = 158; $("slTubeCount").value = 2; $("slCapTemp").value = 75;
+        document.querySelectorAll("[data-tube]").forEach(x => x.classList.toggle("active", x.dataset.tube === "el84"));
+        switchTab("tube");
+      }
+    },
+    bjt_runaway: {
+      cls: "",
+      note: "<strong>Story 5 — Stopping BJT Thermal Runaway:</strong> With <code>0%</code> heatsink tracking and <code>0.01 Ω</code> ballast, electro-thermal loop gain <code>S &gt; 1.0</code> triggers a self-reinforcing runaway avalanche (<code>×35</code> current surge!). Click <strong>Heatsink Tracked + 0.33 Ω</strong> to drop <code>S</code> well below <code>1.0</code> and lock bias rock-steady.",
+      apply() {
+        state.runTemp = 100; state.trackPct = 0; state.reBal = 0.01; state.rjaLoop = 3.0;
+        $("slRunTemp").value = 100; $("slTrackPct").value = 0; $("slReBal").value = 0.01; $("slRjaLoop").value = 3.0;
+        document.querySelectorAll("[data-rpreset]").forEach(x => x.classList.toggle("active", x.dataset.rpreset === "fixed"));
+        switchTab("runaway");
+      }
+    }
+  };
+
+  document.querySelectorAll("[data-story]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-story]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const st = STORIES[btn.dataset.story];
+    $("storyNote").className = "story-note " + st.cls;
+    $("storyNote").innerHTML = st.note;
+    st.apply();
+  }));
+
+  render();
+})();
+</script>
+</body>
+</html>

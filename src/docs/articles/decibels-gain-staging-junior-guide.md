@@ -193,29 +193,7 @@ Even in total silence, Stage 2's internal electronics generate **`1.00 mV` (`0.0
 ### Freeze-Frame (b): Positive Wave Peak (`V_music = +10.0 mV = +0.010 V`!)
 Now watch the exact baby-step arithmetic through EVERY single wire in both chains:
 
-```text
-=== CASE A: BAD GAIN STAGING (0 dB Early + 40 dB Late) ===
-  Input (+10.0 mV)
-      │
-      ▼  [ Stage 1: ×1.00 (0 dB — starved!) ]
-  Node sig_b1 = +10.0 mV  ──▶  (Stage 2 adds 1.00 mV hiss right here!)
-      │                        Notice: Music is only 10× louder than hiss (20 dB SNR)!
-      ▼  [ Stage 2: ×100.0 (+40 dB — cranked way up!) ]
-  Output Music (out_sig_bad) = +10.0 mV × 100 = +1,000 mV = +1.000 V!
-  Output Hiss  (out_noi_bad) =   1.0 mV × 100 =    100 mV =  0.100 V!
-  Final SNR = 20 × log10(1.000 ÷ 0.100) = 20 × log10(10) = 20.00 dB! (NOISY!)
-
-=== CASE B: OPTIMAL GAIN STAGING (+30 dB Early + 10 dB Late) ===
-  Input (+10.0 mV)
-      │
-      ▼  [ Stage 1: ×31.6228 (+30 dB — healthy early gain!) ]
-  Node sig_g1 = +10.0 mV × 31.6228 = +316.23 mV!  ──▶  (Stage 2 adds the EXACT same 1.00 mV hiss!)
-      │                                                 Notice: Music now towers 316× above hiss (50 dB SNR)!
-      ▼  [ Stage 2: ×3.16228 (+10 dB — gentle finish!) ]
-  Output Music (out_sig_opt) = +316.23 mV × 3.16228 = +1,000 mV = +1.000 V! (EXACT SAME VOLUME!)
-  Output Hiss  (out_noi_opt) =    1.00 mV × 3.16228 =   3.162 mV = 0.00316 V!
-  Final SNR = 20 × log10(1.000 ÷ 0.003162) = 20 × log10(316.2) = 50.00 dB! (+30.0 dB CLEANER!)
-```
+![Two-row gain-staging comparison diagram contrasting 0 dB early + 40 dB late (20 dB SNR, 100 mV hiss) against +30 dB early + 10 dB late (50 dB SNR, 3.16 mV hiss) at identical 1.000 V output.](../figures/decibels-gain-staging-comparison-diagram.svg)
 
 ### Freeze-Frame (c): Negative Wave Valley (`V_music = −10.0 mV`) — Plus Lab 1's `2× V = 4× Power` Check!
 * At the negative wave valley (`−10.0 mV`), both chains flip cleanly to **`−1.000 V`** music peak, while the random hiss remains `100 mV` (bad) vs. `3.162 mV` (optimal).

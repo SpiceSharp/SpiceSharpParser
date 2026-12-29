@@ -123,6 +123,8 @@ the gate capacitances can still draw current as the gate voltage changes.
 For the deeper solver picture, see
 [How SpiceSharp Solves Circuits](solver/device-stamps.md#m-mosfet).
 
+For audio design, see [JFET & MOSFET Audio Circuits: tube-like stages, Hi-Z buffers & power MOSFETs](jfet-mosfet-audio-circuits-junior-guide.md).
+
 ---
 
 **[Intermediate path · 5 of 6](../learning-paths.md#intermediate)** · [← Diode curve](diode.md) · [Test a tolerance →](mc.md)

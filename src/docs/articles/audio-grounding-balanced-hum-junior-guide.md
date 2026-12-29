@@ -197,15 +197,7 @@ Let's freeze time and trace **BOTH** Lab 1 (how a `5%` resistor leaks `60 Hz` hu
 
 ### Trace A: Lab 1 Balanced Differential Receiver Fighting `1.000 V` Peak `60 Hz` Hum
 
-```text
-                        R1 = 10.0 kΩ              R2 = 10.0 kΩ
-V_HUM (+1.000 V) ──┬───[ 10.0 kΩ ]───( inv_n )───[ 10.0 kΩ ]───( bal_out )
-                   │                     │
-                   │                  (−) Op-Amp ──▶ bal_out!
-                   │                  (+)
-                   └───[ 10.0 kΩ ]───( noninv_n )───[ R4 ]─── GND (0 V)
-                        R3 = 10.0 kΩ
-```
+![Schematic of a balanced unity-gain differential op-amp receiver with R1-R4 = 10 kOhm showing how 5%, 1%, and 0.1% resistor matching determine common-mode hum rejection (CMRR).](../figures/audio-cmrr-diff-amp-diagram.svg)
 
 1. **Freeze-Frame (a) — Silence / Zero Hum (`V_hum = 0.000 V`):**
    * No hum on the cable → `noninv_n = 0.000 V`, `inv_n = 0.000 V`, `bal_out = 0.000 V`.
