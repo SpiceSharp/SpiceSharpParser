@@ -3,8 +3,8 @@
 <desc id="description">Four panels: conceptual noise spectrum with 50/60 Hz hum, 100/120 Hz ripple spikes and broadband hiss; harmonic spectra for clean, soft and hard clipping; SINAD versus signal level with noise-limited and clipping-limited regions; and a diagnostic frequency map of hum, ripple, switching whine, hiss and crackle.</desc>
 <rect width="800" height="630" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Audio noise &amp; distortion: spectra, SINAD &amp; symptoms</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">Noise is everything that is not the signal; distortion is the signal changing shape. Measure both, then trace the source.</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Audio noise &amp; distortion: spectra, SINAD &amp; symptoms</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.7" font-weight="400" fill="#425d72">Noise is everything that is not the signal; distortion is the signal changing shape. Measure both, then trace the source.</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Noise spectrum: hum spikes over a hiss floor</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">50/60 Hz hum, 100/120 Hz ripple harmonics and broadband floor</text>
 <path d="M58.00,278.00 L386.00,278.00" stroke="#dce6ec" stroke-width="1"/>
@@ -49,11 +49,11 @@
 <circle cx="187.31" cy="201.50" r="4.6" fill="#a33a3a" stroke="white" stroke-width="1.8"/>
 <path d="M204.82,261.00 L204.82,214.25" stroke="#a33a3a" stroke-width="2.1"/>
 <circle cx="204.82" cy="214.25" r="4.6" fill="#a33a3a" stroke="white" stroke-width="1.8"/>
-<text x="131.47" y="146.75" text-anchor="start" font-size="7.7" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">50/60 Hz hum</text>
+<text x="122.47" y="146.75" text-anchor="end" font-size="7.7" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">50/60 Hz hum</text>
 <text x="161.39" y="134.25" text-anchor="start" font-size="7.4" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100/120 Hz ripple + harmonics</text>
 <text x="63.96" y="218.50" text-anchor="start" font-size="7.6" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1/f rise</text>
 <text x="381.03" y="253.00" text-anchor="end" font-size="7.7" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">broadband hiss floor</text>
-<text x="452.00" y="84.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">2. Harmonic recipe: clean vs soft vs hard clipping</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">2. Harmonic recipe: clean vs soft vs hard clipping</text>
 <text x="452.00" y="99.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Harmonic level relative to the 1 kHz fundamental (dB)</text>
 <path d="M452.00,278.00 L774.00,278.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="445.00" y="282.00" text-anchor="end" font-size="9.6" font-weight="400" fill="#425d72">−80</text>
@@ -112,7 +112,12 @@
 <rect x="634.00" y="115.00" width="8" height="8" rx="1" fill="#a33a3a" stroke="none"/>
 <text x="646.00" y="122.50" text-anchor="start" font-size="7.1" font-weight="700" fill="#17324d">hard/symmetric</text>
 <text x="58.00" y="338.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">3. SINAD vs. signal level: find the sweet spot</text>
-<text x="58.00" y="353.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Noise dominates low levels; clipping distortion dominates near 0 dBFS</text>
+<text x="58.00" y="353.00" text-anchor="start" font-size="8.5" font-weight="400" fill="#425d72">Noise dominates low levels; clipping distortion dominates near 0 dBFS</text>
+<rect x="58.00" y="362.00" width="191.33" height="160.00" rx="0" fill="#edf6f7" stroke="none"/>
+<text x="153.67" y="384.40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">noise-limited</text>
+<rect x="249.33" y="362.00" width="114.80" height="160.00" rx="0" fill="#f1f8f0" stroke="none"/>
+<text x="306.73" y="384.40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">sweet spot</text>
+<rect x="364.13" y="362.00" width="21.87" height="160.00" rx="0" fill="#fde8dc" stroke="none"/>
 <path d="M58.00,522.00 L386.00,522.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="51.00" y="526.00" text-anchor="end" font-size="9.6" font-weight="400" fill="#425d72">40</text>
 <path d="M58.00,495.33 L386.00,495.33" stroke="#dce6ec" stroke-width="1"/>
@@ -147,16 +152,11 @@
 <path d="M386.00,362.00 L386.00,522.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="222.00" y="557.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Signal level vs. clipping (dBFS)</text>
 <polyline points="58.00,522.00 59.82,521.11 61.64,520.22 63.47,519.33 65.29,518.44 67.11,517.56 68.93,516.67 70.76,515.78 72.58,514.89 74.40,514.00 76.22,513.11 78.04,512.22 79.87,511.33 81.69,510.44 83.51,509.56 85.33,508.67 87.16,507.78 88.98,506.89 90.80,506.00 92.62,505.11 94.44,504.22 96.27,503.33 98.09,502.44 99.91,501.56 101.73,500.67 103.56,499.78 105.38,498.89 107.20,498.00 109.02,497.11 110.84,496.22 112.67,495.33 114.49,494.44 116.31,493.56 118.13,492.67 119.96,491.78 121.78,490.89 123.60,490.00 125.42,489.11 127.24,488.22 129.07,487.33 130.89,486.45 132.71,485.56 134.53,484.67 136.36,483.78 138.18,482.89 140.00,482.00 141.82,481.11 143.64,480.22 145.47,479.33 147.29,478.45 149.11,477.56 150.93,476.67 152.76,475.78 154.58,474.89 156.40,474.00 158.22,473.11 160.04,472.22 161.87,471.34 163.69,470.45 165.51,469.56 167.33,468.67 169.16,467.78 170.98,466.89 172.80,466.00 174.62,465.12 176.44,464.23 178.27,463.34 180.09,462.45 181.91,461.56 183.73,460.67 185.56,459.79 187.38,458.90 189.20,458.01 191.02,457.12 192.84,456.23 194.67,455.34 196.49,454.46 198.31,453.57 200.13,452.68 201.96,451.79 203.78,450.91 205.60,450.02 207.42,449.13 209.24,448.24 211.07,447.36 212.89,446.47 214.71,445.58 216.53,444.70 218.36,443.81 220.18,442.92 222.00,442.04 223.82,441.15 225.64,440.26 227.47,439.38 229.29,438.49 231.11,437.61 232.93,436.72 234.76,435.84 236.58,434.96 238.40,434.07 240.22,433.19 242.04,432.31 243.87,431.42 245.69,430.54 247.51,429.66 249.33,428.78 251.16,427.90 252.98,427.02 254.80,426.14 256.62,425.27 258.44,424.39 260.27,423.52 262.09,422.64 263.91,421.77 265.73,420.90 267.56,420.03 269.38,419.16 271.20,418.29 273.02,417.42 274.84,416.56 276.67,415.70 278.49,414.84 280.31,413.98 282.13,413.12 283.96,412.27 285.78,411.42 287.60,410.57 289.42,409.73 291.24,408.89 293.07,408.06 294.89,407.22 296.71,406.40 298.53,405.58 300.36,404.77 302.18,403.96 304.00,403.16 305.82,402.37 307.64,401.59 309.47,400.82 311.29,400.07 313.11,399.33 314.93,398.60 316.76,397.91 318.58,397.23 320.40,396.59 322.22,395.99 324.04,395.43 325.87,394.93 327.69,394.50 329.51,394.16 331.33,393.94 333.16,393.85 334.98,393.95 336.80,394.26 338.62,394.84 340.44,395.75 342.27,397.05 344.09,398.79 345.91,401.02 347.73,403.78 349.56,407.08 351.38,410.91 353.20,415.25 355.02,420.05 356.84,425.26 358.67,430.80 360.49,436.61 362.31,442.60 364.13,448.68 365.96,454.77 367.78,460.78 369.60,466.63 371.42,472.25 373.24,477.57 375.07,482.56 376.89,487.17 378.71,491.40 380.53,495.24 382.36,498.70 384.18,501.78 386.00,504.52" fill="none" stroke="#087e83" stroke-width="2.7" stroke-linejoin="round"/>
-<rect x="58.00" y="362.00" width="191.33" height="160.00" rx="0" fill="#edf6f7" stroke="none"/>
-<text x="153.67" y="384.40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">noise-limited</text>
-<rect x="249.33" y="362.00" width="114.80" height="160.00" rx="0" fill="#f1f8f0" stroke="none"/>
-<text x="306.73" y="384.40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">sweet spot</text>
-<rect x="364.13" y="362.00" width="21.87" height="160.00" rx="0" fill="#fde8dc" stroke="none"/>
-<text x="375.07" y="378.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#425d72">clipping</text>
+<text x="381.63" y="376.67" text-anchor="end" font-size="7.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">clip</text>
 <circle cx="333.16" cy="393.85" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
-<text x="333.16" y="409.85" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">peak ≈ 88 dB near -10 dBFS</text>
-<text x="452.00" y="338.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">4. Symptom fingerprints across the audio band</text>
-<text x="452.00" y="353.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Where to look first when you hear hum, buzz, whine, hiss or crackle</text>
+<text x="306.73" y="490.00" text-anchor="middle" font-size="7.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">peak ≈ 88 dB @ -10 dBFS</text>
+<text x="452.00" y="338.00" text-anchor="start" font-size="11.3" font-weight="700" fill="#17324d">4. Symptom fingerprints across the audio band</text>
+<text x="452.00" y="353.00" text-anchor="start" font-size="8.4" font-weight="400" fill="#425d72">Where to look first when you hear hum, buzz, whine, hiss or crackle</text>
 <path d="M452.00,362.00 L452.00,522.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="452.00" y="539.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">10</text>
 <path d="M532.50,362.00 L532.50,522.00" stroke="#dce6ec" stroke-width="1"/>

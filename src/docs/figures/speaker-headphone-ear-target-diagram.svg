@@ -3,8 +3,8 @@
 <desc id="description">Architecture diagram comparing free-field speaker propagation through the outer ear pinna and ear canal against over-ear headphones and in-ear monitors, explaining target curves and the 1/8th impedance rule.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.9" font-weight="700" fill="#17324d">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Your outer ear (pinna) &amp; ear canal naturally boost 3 kHz by +10–14 dB — headphones bypass it, so they must bake that peak in!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.0" font-weight="700" fill="#17324d">Why Speakers Measure Flat While Neutral Headphones Peak +10 dB at 3 kHz!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">Your outer ear (pinna) &amp; ear canal naturally boost 3 kHz by +10–14 dB — headphones bypass it, so they must bake that peak in!</text>
 <rect x="26" y="72" width="748" height="86" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#087e83">1. Loudspeaker in Free Air → Target Curve = FLAT 0 dB On-Axis (Gentle Downward Tilt in Real Room!)</text>
 <rect x="40" y="102" width="132" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
@@ -61,7 +61,7 @@
 <text x="638.00" y="312.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Golden 1/8th Amp Rule!</text>
 <text x="638.00" y="325.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Keep Amp Z_out ≤ Z_hp / 8 (≤ 1 Ω IEM!)</text>
 <rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why 'Flat' on a Headphone Rig Sounds Terrible:  A Flat Coupler Measurement Means Missing the Ear's Natural +10 dB 3 kHz Presence!</text>
-<text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Always compare raw headphone graphs against a Target Curve (Harman 2018/2019 or Diffuse-Field Tilt) — NOT a horizontal 0 dB line!</text>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Why 'Flat' on a Headphone Rig Sounds Terrible:  A Flat Coupler Measurement Means Missing the Ear's Natural +10 dB 3 kHz Presence!</text>
+<text x="400.00" y="390.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#17324d">Always compare raw headphone graphs against a Target Curve (Harman 2018/2019 or Diffuse-Field Tilt) — NOT a horizontal 0 dB line!</text>
 </g>
 </svg>

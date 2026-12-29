@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="382" viewBox="0 0 800 382" role="img" aria-labelledby="title description">
+<title id="title">Reservoir Capacitance, Ripple and PSRR</title>
+<desc id="description">Left panel compares SPICE ripple voltages for 47, 220 and 1000 microfarad reservoir capacitors with a simple 1 over C estimate. Right panel shows how power-supply rejection reduces 100 mV of rail ripple.</desc>
+<rect width="800" height="382" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Reservoir Capacitance, Ripple and PSRR</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">Bigger reservoir capacitors reduce 100 Hz ripple; a circuit with high PSRR ignores what remains on its supply rail.</text>
+<text x="78.00" y="92.00" text-anchor="start" font-size="11.3" font-weight="700" fill="#17324d">1. Full-Wave Ripple vs Reservoir Capacitance</text>
+<text x="78.00" y="107.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">1 kΩ load, 50 Hz mains → 100 Hz ripple</text>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="71.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M78.00,260.44 L372.00,260.44" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="264.44" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M78.00,204.89 L372.00,204.89" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="208.89" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M78.00,149.33 L372.00,149.33" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="153.33" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M91.08,116.00 L91.08,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="91.08" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">47</text>
+<path d="M216.29,116.00 L216.29,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="216.29" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">220</text>
+<path d="M339.11,116.00 L339.11,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="339.11" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1000</text>
+<path d="M78.00,116.00 L372.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M78.00,116.00 L78.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M372.00,116.00 L372.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Reservoir capacitance (µF, log scale)</text>
+<polyline points="78.00,116.00 79.47,116.00 80.94,116.00 82.41,116.00 83.88,116.00 85.35,119.37 86.82,122.90 88.29,126.37 89.76,129.78 91.23,133.12 92.70,136.40 94.17,139.63 95.64,142.80 97.11,145.91 98.58,148.96 100.05,151.96 101.52,154.91 102.99,157.80 104.46,160.64 105.93,163.43 107.40,166.17 108.87,168.86 110.34,171.50 111.81,174.10 113.28,176.65 114.75,179.15 116.22,181.61 117.69,184.02 119.16,186.39 120.63,188.72 122.10,191.00 123.57,193.25 125.04,195.45 126.51,197.62 127.98,199.74 129.45,201.83 130.92,203.88 132.39,205.90 133.86,207.87 135.33,209.82 136.80,211.72 138.27,213.59 139.74,215.43 141.21,217.24 142.68,219.01 144.15,220.76 145.62,222.47 147.09,224.15 148.56,225.79 150.03,227.41 151.50,229.01 152.97,230.57 154.44,232.10 155.91,233.61 157.38,235.09 158.85,236.54 160.32,237.97 161.79,239.37 163.26,240.75 164.73,242.10 166.20,243.42 167.67,244.73 169.14,246.01 170.61,247.26 172.08,248.50 173.55,249.71 175.02,250.90 176.49,252.07 177.96,253.22 179.43,254.35 180.90,255.45 182.37,256.54 183.84,257.61 185.31,258.66 186.78,259.69 188.25,260.70 189.72,261.69 191.19,262.67 192.66,263.62 194.13,264.57 195.60,265.49 197.07,266.40 198.54,267.29 200.01,268.16 201.48,269.02 202.95,269.86 204.42,270.69 205.89,271.51 207.36,272.31 208.83,273.09 210.30,273.86 211.77,274.62 213.24,275.36 214.71,276.09 216.18,276.81 217.65,277.51 219.12,278.20 220.59,278.88 222.06,279.55 223.53,280.20 225.00,280.85 226.47,281.48 227.94,282.10 229.41,282.71 230.88,283.30 232.35,283.89 233.82,284.47 235.29,285.03 236.76,285.59 238.23,286.14 239.70,286.67 241.17,287.20 242.64,287.72 244.11,288.22 245.58,288.72 247.05,289.21 248.52,289.69 249.99,290.17 251.46,290.63 252.93,291.09 254.40,291.53 255.87,291.97 257.34,292.40 258.81,292.83 260.28,293.24 261.75,293.65 263.22,294.05 264.69,294.45 266.16,294.83 267.63,295.22 269.10,295.59 270.57,295.95 272.04,296.31 273.51,296.67 274.98,297.02 276.45,297.36 277.92,297.69 279.39,298.02 280.86,298.34 282.33,298.66 283.80,298.97 285.27,299.28 286.74,299.58 288.21,299.87 289.68,300.16 291.15,300.45 292.62,300.73 294.09,301.00 295.56,301.27 297.03,301.53 298.50,301.79 299.97,302.05 301.44,302.30 302.91,302.55 304.38,302.79 305.85,303.02 307.32,303.26 308.79,303.49 310.26,303.71 311.73,303.93 313.20,304.15 314.67,304.36 316.14,304.57 317.61,304.78 319.08,304.98 320.55,305.18 322.02,305.37 323.49,305.56 324.96,305.75 326.43,305.93 327.90,306.11 329.37,306.29 330.84,306.46 332.31,306.64 333.78,306.80 335.25,306.97 336.72,307.13 338.19,307.29 339.66,307.45 341.13,307.60 342.60,307.75 344.07,307.90 345.54,308.05 347.01,308.19 348.48,308.33 349.95,308.47 351.42,308.60 352.89,308.73 354.36,308.86 355.83,308.99 357.30,309.12 358.77,309.24 360.24,309.36 361.71,309.48 363.18,309.60 364.65,309.71 366.12,309.83 367.59,309.94 369.06,310.05 370.53,310.15 372.00,310.26" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<polyline points="91.08,179.44 216.29,282.33 339.11,308.44" fill="none" stroke="#087e83" stroke-width="2.7" stroke-linejoin="round"/>
+<circle cx="91.08" cy="179.44" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="82.08" y="213.44" text-anchor="start" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2.46 V</text>
+<circle cx="216.29" cy="282.33" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="210.29" y="299.33" text-anchor="end" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.61 V</text>
+<circle cx="339.11" cy="308.44" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="339.11" y="295.44" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.14 V</text>
+<rect x="250" y="124" width="122" height="42" rx="5" fill="white" stroke="#cbd8df"/>
+<path d="M258.00,137.00 L282.00,137.00" stroke="#b65324" stroke-width="2.2" stroke-dasharray="5 5"/>
+<text x="289.00" y="141.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b65324">I/(100·C)</text>
+<path d="M258.00,155.00 L282.00,155.00" stroke="#087e83" stroke-width="2.7"/>
+<text x="289.00" y="159.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#087e83">SPICE</text>
+<text x="450.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Output Ripple After Supply Rejection</text>
+<text x="450.00" y="99.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">100 mV of 100 Hz ripple on the rail</text>
+<text x="462.00" y="124.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#b65324">0 dB PSRR</text>
+<rect x="462.0" y="132.0" width="224.0" height="18" rx="3" fill="#b65324" stroke="none"/>
+<text x="694.00" y="146.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100 mV</text>
+<text x="462.00" y="170.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#4d5e91">20 dB PSRR</text>
+<rect x="462.0" y="178.0" width="149.3" height="18" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="619.33" y="192.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">10 mV</text>
+<text x="462.00" y="216.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#087e83">40 dB PSRR</text>
+<rect x="462.0" y="224.0" width="74.7" height="18" rx="3" fill="#087e83" stroke="none"/>
+<text x="544.67" y="238.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1 mV</text>
+<text x="462.00" y="262.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#087e83">60 dB PSRR</text>
+<rect x="462.0" y="270.0" width="3.0" height="18" rx="3" fill="#087e83" stroke="none"/>
+<text x="473.00" y="284.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.1 mV</text>
+<rect x="450" y="316" width="304" height="44" rx="8" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="602.00" y="335.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#087e83">20 dB = 10× smaller ripple</text>
+<text x="602.00" y="350.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#087e83">60 dB = 1000× smaller ripple</text>
+<text x="424.00" y="367.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

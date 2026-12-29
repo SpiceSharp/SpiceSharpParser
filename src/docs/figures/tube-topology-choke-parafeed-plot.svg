@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="392" viewBox="0 0 800 392" role="img" aria-labelledby="title description">
+<title id="title">Choke Loading and Parafeed: More Gain, More Headroom, Transformer Output</title>
+<desc id="description">Left panel compares ECC88 frequency response with a 10 kOhm plate resistor, an undamped 100 H plate choke, and a choke damped with 100 kOhm. Right panel shows a 2.5:1 parafeed output transformer driving 600 Ohm with the same 100 H plate choke.</desc>
+<rect width="800" height="392" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.4" font-weight="700" fill="#17324d">Choke Loading and Parafeed: More Gain, More Headroom, Transformer Output</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.3" font-weight="400" fill="#425d72">A plate choke drops only ~0.8 V DC (Vp = 149.2 V vs 77.7 V), boosting both midband gain and available voltage swing.</text>
+<text x="78.00" y="92.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">1. Resistor vs Plate Choke (100 kΩ load)</text>
+<text x="78.00" y="107.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">10 kΩ resistor · 100 H choke · 100 kΩ damping</text>
+<path d="M78.00,326.00 L380.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="330.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">18</text>
+<path d="M78.00,284.00 L380.00,284.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="288.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M78.00,242.00 L380.00,242.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="246.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">22</text>
+<path d="M78.00,200.00 L380.00,200.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="204.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">24</text>
+<path d="M78.00,158.00 L380.00,158.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="162.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">26</text>
+<path d="M78.00,116.00 L380.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">28</text>
+<path d="M78.00,116.00 L78.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="78.00" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M148.36,116.00 L148.36,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="148.36" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M249.03,116.00 L249.03,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="249.03" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1k</text>
+<path d="M349.70,116.00 L349.70,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="349.70" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10k</text>
+<path d="M380.00,116.00 L380.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="380.00" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20k</text>
+<path d="M78.00,116.00 L380.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,326.00 L380.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,116.00 L78.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M380.00,116.00 L380.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="229.00" y="361.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Frequency (Hz, log scale)</text>
+<polyline points="78.00,242.77 148.36,240.92 249.03,240.85 380.00,240.85" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="78.00" cy="242.77" r="3.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="148.36" cy="240.92" r="3.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="249.03" cy="240.85" r="3.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="380.00" cy="240.85" r="3.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<polyline points="78.00,191.10 148.36,180.61 249.03,180.19 380.00,180.18" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<circle cx="78.00" cy="191.10" r="3.2" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="148.36" cy="180.61" r="3.2" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="249.03" cy="180.19" r="3.2" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="380.00" cy="180.18" r="3.2" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<polyline points="78.00,170.69 148.36,159.05 249.03,158.57 380.00,158.57" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="78.00" cy="170.69" r="3.2" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="148.36" cy="159.05" r="3.2" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="249.03" cy="158.57" r="3.2" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="380.00" cy="158.57" r="3.2" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<rect x="92" y="266" width="204" height="48" rx="5" fill="white" stroke="#cbd8df"/>
+<path d="M100.00,278.00 L120.00,278.00" stroke="#087e83" stroke-width="2.3"/>
+<text x="126.00" y="282.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83">100 H choke (26.0×, Vp=149 V)</text>
+<path d="M100.00,293.00 L120.00,293.00" stroke="#4d5e91" stroke-width="2.3" stroke-dasharray="5 5"/>
+<text x="126.00" y="297.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#4d5e91">Choke + 100 kΩ damp (24.9×)</text>
+<path d="M100.00,308.00 L120.00,308.00" stroke="#b65324" stroke-width="2.3"/>
+<text x="126.00" y="312.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324">10 kΩ resistor (22.1×, Vp=78 V)</text>
+<text x="480.00" y="92.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">2. Parafeed Output Into 600 Ω</text>
+<text x="480.00" y="107.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">1 V AC in · 2.5:1 OPT (12.5 H/2 H) · 0 V DC out</text>
+<path d="M480.00,326.00 L742.00,326.00" stroke="#425d72" stroke-width="1"/>
+<text x="473.00" y="330.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M480.00,291.00 L742.00,291.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="295.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M480.00,256.00 L742.00,256.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="260.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">2</text>
+<path d="M480.00,221.00 L742.00,221.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="225.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">3</text>
+<path d="M480.00,186.00 L742.00,186.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="190.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">4</text>
+<path d="M480.00,151.00 L742.00,151.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="155.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M480.00,116.00 L742.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="473.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">6</text>
+<path d="M480.00,116.00 L480.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="480.00" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M541.04,116.00 L541.04,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="541.04" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M628.38,116.00 L628.38,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="628.38" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1k</text>
+<path d="M715.71,116.00 L715.71,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="715.71" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10k</text>
+<path d="M742.00,116.00 L742.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="742.00" y="343.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20k</text>
+<path d="M480.00,116.00 L742.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M480.00,326.00 L742.00,326.00" stroke="#425d72" stroke-width="1"/>
+<path d="M480.00,116.00 L480.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M742.00,116.00 L742.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="611.00" y="361.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Frequency (Hz, log scale)</text>
+<polyline points="480.00,217.18 541.04,155.09 628.38,149.48 742.00,149.94" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="480.00" cy="217.18" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="541.04" cy="155.09" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="628.38" cy="149.48" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="742.00" cy="149.94" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="488.00" y="233.15" text-anchor="start" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">3.11 V</text>
+<text x="628.38" y="138.60" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">5.04 V midband</text>
+<text x="736.00" y="165.95" text-anchor="end" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">5.03 V</text>
+<text x="424.00" y="377.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

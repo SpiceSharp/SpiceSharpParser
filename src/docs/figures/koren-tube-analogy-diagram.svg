@@ -3,7 +3,7 @@
 <desc id="description">Visual comparison of a triode and pentode alongside the 4-step Koren calculation using ECC83 numbers.</desc>
 <rect width="800" height="506" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Inside a vacuum tube — and Koren's 4-step pipeline</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Inside a vacuum tube — and Koren's 4-step pipeline</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="13" font-weight="400" fill="#425d72">Think of a vacuum tube as an electron faucet controlled by a wire mesh near the hot emitter</text>
 <rect x="26" y="72" width="362" height="212" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="42.00" y="95.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Triode (3 pins: P, G, K)</text>

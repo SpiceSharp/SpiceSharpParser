@@ -3,7 +3,7 @@
 <desc id="description">At the 159 Hz cutoff the gain is −3 dB and phase lag is 45 degrees.</desc>
 <rect width="800" height="460" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">RC low-pass response</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">RC low-pass response</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Gain (dB)</text>
 <path d="M90.00,212.00 L758.00,212.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="80.00" y="217.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−80</text>

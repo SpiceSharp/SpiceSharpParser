@@ -3,7 +3,7 @@
 <desc id="description">Parafeed Class A1 output stage delivers 52.43 V/V gain at 1 kHz and 5.15 V peak-to-peak across 8 Ω.</desc>
 <rect width="800" height="492" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">ECC83 + EL84 single-ended amplifier (8 Ω load)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">ECC83 + EL84 single-ended amplifier (8 Ω load)</text>
 <text x="90.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Speaker gain, VM(speaker) (V/V)</text>
 <path d="M90.00,206.00 L758.00,206.00" stroke="#425d72" stroke-width="1"/>
 <text x="80.00" y="211.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>

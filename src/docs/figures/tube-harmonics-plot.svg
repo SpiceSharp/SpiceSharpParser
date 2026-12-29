@@ -3,7 +3,7 @@
 <desc id="description">Simulated H2, H3, H4 and THD across all twelve tubes, ECC83 drive level with positive-grid onset, EL34 pentode versus triode load sweep showing the H2 null, and single-ended versus balanced push-pull EL34.</desc>
 <rect width="800" height="652" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Harmonic distortion analysis (.FOUR 1 kHz)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Harmonic distortion analysis (.FOUR 1 kHz)</text>
 <path d="M26.00,56.00 L48.00,56.00" stroke="#087e83" stroke-width="2.6"/>
 <text x="54.00" y="60.00" text-anchor="start" font-size="12.5" font-weight="700" fill="#087e83">H2 (2nd harmonic)</text>
 <path d="M198.00,56.00 L220.00,56.00" stroke="#b65324" stroke-width="2.6"/>
@@ -94,10 +94,10 @@
 <polyline points="469.18,269.97 476.36,269.88 497.91,269.27 533.82,267.02 569.73,263.08 605.64,257.17 641.55,248.89 677.45,237.83 706.18,210.20 734.91,179.05 778.00,138.71" fill="none" stroke="#b65324" stroke-width="2.5" stroke-linejoin="round"/>
 <polyline points="469.18,270.00 476.36,270.00 497.91,269.99 533.82,269.95 569.73,269.81 605.64,269.53 641.55,268.97 677.45,267.98 706.18,254.48 734.91,243.57 778.00,238.24" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <text x="671.71" y="129.78" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Vg=0V</text>
-<text x="727.73" y="159.90" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">THD</text>
-<text x="620.00" y="212.69" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H2</text>
-<text x="742.09" y="183.33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H3</text>
-<text x="756.45" y="235.91" text-anchor="middle" font-size="9.2" font-weight="400" fill="#4d5e91" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H4</text>
+<text x="725.73" y="158.90" text-anchor="end" font-size="9.6" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">THD</text>
+<text x="622.00" y="229.69" text-anchor="start" font-size="9.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H2</text>
+<text x="748.09" y="182.33" text-anchor="start" font-size="9.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H3</text>
+<text x="754.45" y="234.91" text-anchor="end" font-size="9.2" font-weight="400" fill="#4d5e91" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H4</text>
 <text x="620.00" y="308.00" text-anchor="middle" font-size="12" font-weight="700" fill="#425d72">Input drive Vin (Vpk)  ·  Vertical: %</text>
 <text x="66.00" y="364.00" text-anchor="start" font-size="14" font-weight="700" fill="#17324d">EL34 distortion vs. load RL</text>
 <text x="66.00" y="380.00" text-anchor="start" font-size="11.5" font-weight="400" fill="#425d72">Va = Vg2 = 250 V, Vg1 = −13.5 V, Vin = 8 Vpk</text>
@@ -127,10 +127,10 @@
 <polyline points="66.00,532.38 85.75,529.51 101.55,527.10 113.40,525.28 145.00,520.63 184.50,515.73 224.00,512.12 303.00,508.36 382.00,507.75" fill="none" stroke="#b65324" stroke-width="2.3" stroke-linejoin="round"/>
 <polyline points="66.00,540.19 85.75,542.67 101.55,543.84 113.40,544.22 145.00,543.69 184.50,542.54 224.00,541.69 303.00,540.62 382.00,540.02" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <circle cx="101.55" cy="544.97" r="4.3" fill="#b65324" stroke="white" stroke-width="1.8"/>
-<text x="109.45" y="530.99" text-anchor="start" font-size="9.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H2 null (0.13%)</text>
-<text x="255.60" y="458.14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Pent H2</text>
-<text x="310.90" y="503.30" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Pent H3</text>
-<text x="287.20" y="535.83" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Triode THD</text>
+<text x="107.08" y="481.22" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">H2 null (0.13%)</text>
+<text x="253.60" y="457.14" text-anchor="end" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Pent H2</text>
+<text x="310.90" y="502.30" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Pent H3</text>
+<text x="287.20" y="534.83" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Triode THD</text>
 <text x="224.00" y="584.00" text-anchor="middle" font-size="12" font-weight="700" fill="#425d72">Plate load RL (kΩ)  ·  Vertical: distortion (%)</text>
 <text x="462.00" y="364.00" text-anchor="start" font-size="14" font-weight="700" fill="#17324d">Single-ended vs. push-pull EL34</text>
 <text x="462.00" y="380.00" text-anchor="start" font-size="11.5" font-weight="400" fill="#425d72">Balanced push-pull cancels H2 &amp; H4 (~−86 dB)</text>

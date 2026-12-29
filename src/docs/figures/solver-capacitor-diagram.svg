@@ -3,7 +3,7 @@
 <desc id="description">The same ideal capacitor is open at DC, contributes a complex admittance in AC and uses stored charge in a transient solve.</desc>
 <rect width="800" height="372" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">One capacitor, three ways to load the circuit</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">One capacitor, three ways to load the circuit</text>
 <rect x="29.0" y="160" width="218" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
 <text x="138.00" y="185.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">C1 out 0 1u</text>
 <text x="138.00" y="208.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">One capacitor entity</text>

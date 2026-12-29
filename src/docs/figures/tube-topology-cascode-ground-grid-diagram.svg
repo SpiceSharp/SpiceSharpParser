@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Schematic: Common-Cathode vs. Cascode vs. Grounded-Grid (HF Bandwidth)</title>
+<desc id="description">Three-column schematic comparing an ECC88 common-cathode stage suffering from Miller capacitance, a stacked two-triode cascode shielding the lower plate, and a grounded-grid stage driven at the cathode.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.9" font-weight="700" fill="#17324d">Schematic: Common-Cathode vs. Cascode vs. Grounded-Grid (HF Bandwidth)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">Miller effect multiplies Cgp in a normal stage; Cascode holds V1's plate still, and Grounded-Grid grounds G.</text>
+<rect x="26" y="72" width="238" height="264" rx="10" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="145.00" y="90.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#b65324">1. Common-Cathode</text>
+<polyline points="168.0,122.0 168.0,112.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="156.0,112.0 180.0,112.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="168.00" y="107.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+180 V)</text>
+<polyline points="168.0,122.0 168.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,164.0 168.0,172.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,130.0 162.5,132.8 173.5,138.5 162.5,144.2 173.5,149.8 162.5,155.5 173.5,161.2 168.0,164.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178.00" y="147.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="178.00" y="158.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">10 kΩ</text>
+<circle cx="168.0" cy="202.0" r="20" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="158.0,193.0 178.0,193.0" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,193.0 168.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="158.0,202.0 178.0,202.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="158.0,202.0 146.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,213.0 160.0,211.0 176.0,211.0 176.0,213.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,211.0 168.0,226.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="192.00" y="205.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">ECC88</text>
+<polyline points="168.0,172.0 168.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56.0,202.0 78.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="112.0,202.0 134.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="78.0,202.0 80.8,196.5 86.5,207.5 92.2,196.5 97.8,207.5 103.5,196.5 109.2,207.5 112.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="95.00" y="192.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">Rsrc</text>
+<text x="95.00" y="218.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">100 kΩ</text>
+<polyline points="134.0,202.0 146.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="56.0" cy="202.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="168.0,226.0 168.0,232.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,266.0 168.0,272.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,232.0 162.5,234.8 173.5,240.5 162.5,246.2 173.5,251.8 162.5,257.5 173.5,263.2 168.0,266.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178.00" y="249.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RK||CK</text>
+<text x="178.00" y="260.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">220 Ω</text>
+<polyline points="168.0,272.0 168.0,282.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="158.0,282.0 178.0,282.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="161.5,286.5 174.5,286.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.0,291.0 171.0,291.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="168.0" cy="174.0" r="3.2" fill="#17324d"/>
+<polyline points="168.0,174.0 222.0,174.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="222.0" cy="174.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="230.00" y="178.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#b65324">Out</text>
+<rect x="38" y="296" width="214" height="34" rx="5" fill="white" stroke="#e7bfa9"/>
+<text x="145.00" y="310.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318">Miller C_in ≈ 37 pF!</text>
+<text x="145.00" y="323.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">100 kHz gain drops 22.7 → 9.1×</text>
+<rect x="280" y="72" width="240" height="264" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="400.00" y="90.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#4d5e91">2. Stacked Cascode</text>
+<polyline points="424.0,122.0 424.0,112.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="412.0,112.0 436.0,112.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="424.00" y="107.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+240 V)</text>
+<polyline points="424.0,122.0 424.0,127.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,153.0 424.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,127.0 418.5,129.2 429.5,133.5 418.5,137.8 429.5,142.2 418.5,146.5 429.5,150.8 424.0,153.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="434.00" y="140.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="434.00" y="151.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">10 kΩ</text>
+<circle cx="424.0" cy="182.0" r="20" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
+<polyline points="414.0,173.0 434.0,173.0" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,173.0 424.0,158.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="414.0,182.0 434.0,182.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="414.0,182.0 402.0,182.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="416.0,193.0 416.0,191.0 432.0,191.0 432.0,193.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,191.0 424.0,206.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="448.00" y="185.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">V2</text>
+<polyline points="424.0,158.0 424.0,158.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="424.0" cy="158.0" r="3.2" fill="#17324d"/>
+<polyline points="424.0,158.0 484.0,158.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="484.0" cy="158.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="490.00" y="162.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#4d5e91">Out</text>
+<polyline points="402.0,182.0 344.0,182.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,182.0 344.0,193.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,202.5 344.0,214.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="334.0,193.5 354.0,193.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="334.0,202.5 354.0,202.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="331.00" y="198.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">Cg2</text>
+<text x="331.00" y="209.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 µF</text>
+<polyline points="344.0,214.0 344.0,224.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="334.0,224.0 354.0,224.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="337.5,228.5 350.5,228.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="341.0,233.0 347.0,233.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.00" y="172.00" text-anchor="start" font-size="7.8" font-weight="400" fill="#425d72">+96 V DC</text>
+<circle cx="424.0" cy="246.0" r="20" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="414.0,237.0 434.0,237.0" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,237.0 424.0,222.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="414.0,246.0 434.0,246.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="414.0,246.0 402.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="416.0,257.0 416.0,255.0 432.0,255.0 432.0,257.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,255.0 424.0,270.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="448.00" y="249.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">V1</text>
+<polyline points="424.0,206.0 424.0,222.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="296.0,246.0 319.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="353.0,246.0 376.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="319.0,246.0 321.8,240.5 327.5,251.5 333.2,240.5 338.8,251.5 344.5,240.5 350.2,251.5 353.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.00" y="263.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">Rsrc (100 kΩ)</text>
+<polyline points="376.0,246.0 402.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="296.0" cy="246.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="424.0,270.0 424.0,275.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,299.0 424.0,304.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="424.0,275.0 418.5,277.0 429.5,281.0 418.5,285.0 429.5,289.0 418.5,293.0 429.5,297.0 424.0,299.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="434.00" y="287.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RK||CK</text>
+<text x="434.00" y="298.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">220 Ω</text>
+<polyline points="424.0,304.0 424.0,314.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="414.0,314.0 434.0,314.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="417.5,318.5 430.5,318.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="421.0,323.0 427.0,323.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="288.00" y="314.00" text-anchor="start" font-size="8.0" font-weight="700" fill="#4d5e91">V1 gain ≈ −1× (tiny Miller!)</text>
+<text x="288.00" y="326.00" text-anchor="start" font-size="8.0" font-weight="400" fill="#425d72">80× gain · 70× @ 100 kHz</text>
+<rect x="536" y="72" width="238" height="264" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="655.00" y="90.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#087e83">3. Grounded-Grid</text>
+<polyline points="678.0,122.0 678.0,112.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="666.0,112.0 690.0,112.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="678.00" y="107.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+180 V)</text>
+<polyline points="678.0,122.0 678.0,130.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,164.0 678.0,172.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,130.0 672.5,132.8 683.5,138.5 672.5,144.2 683.5,149.8 672.5,155.5 683.5,161.2 678.0,164.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="688.00" y="147.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP</text>
+<text x="688.00" y="158.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">10 kΩ</text>
+<circle cx="678.0" cy="202.0" r="20" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="668.0,193.0 688.0,193.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,193.0 678.0,178.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="668.0,202.0 688.0,202.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="668.0,202.0 656.0,202.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="670.0,213.0 670.0,211.0 686.0,211.0 686.0,213.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,211.0 678.0,226.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="702.00" y="205.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">ECC88</text>
+<polyline points="678.0,172.0 678.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="678.0" cy="174.0" r="3.2" fill="#17324d"/>
+<polyline points="678.0,174.0 734.0,174.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="734.0" cy="174.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="740.00" y="178.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">Out</text>
+<polyline points="656.0,202.0 614.0,202.0 614.0,224.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="614.0,224.0 614.0,234.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="604.0,234.0 624.0,234.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="607.5,238.5 620.5,238.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="611.0,243.0 617.0,243.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.00" y="194.00" text-anchor="end" font-size="8.6" font-weight="700" fill="#087e83">G = 0 V!</text>
+<circle cx="678.0" cy="248.0" r="3.2" fill="#17324d"/>
+<polyline points="594.0,248.0 631.5,248.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="640.5,248.0 678.0,248.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="631.5,238.0 631.5,258.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="640.5,238.0 640.5,258.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="636.00" y="234.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cin</text>
+<text x="636.00" y="269.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
+<circle cx="558.0" cy="248.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="558.0,248.0 594.0,248.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="558.00" y="238.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#b65324">In (50 Ω)</text>
+<polyline points="678.0,226.0 678.0,232.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,266.0 678.0,272.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,232.0 672.5,234.8 683.5,240.5 672.5,246.2 683.5,251.8 672.5,257.5 683.5,263.2 678.0,266.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="688.00" y="249.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RK</text>
+<text x="688.00" y="260.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">220 Ω</text>
+<polyline points="678.0,272.0 678.0,282.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="668.0,282.0 688.0,282.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="671.5,286.5 684.5,286.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="675.0,291.0 681.0,291.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="548" y="296" width="214" height="34" rx="5" fill="white" stroke="#9ecfd4"/>
+<text x="655.00" y="310.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Grid shields plate from K!</text>
+<text x="655.00" y="323.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">Flat 17.4× past 1 MHz!</text>
+<rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Why Cascode Wins for High-Z Inputs:  High Input Z + Pentode-Like Gain (80×) + Triode Low Noise + Wide Bandwidth</text>
+<text x="400.00" y="378.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#17324d">Grounded-Grid has low input impedance (≈ 1/gm ≈ 110 Ω), making it ideal for 50 Ω RF/MC sources, while Cascode accepts high-Z sources cleanly.</text>
+</g>
+</svg>

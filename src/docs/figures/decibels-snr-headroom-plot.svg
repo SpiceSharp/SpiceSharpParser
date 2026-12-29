@@ -3,9 +3,9 @@
 <desc id="description">Voltage and power ratios versus decibels on the left, and signal-to-noise ratio across optimal versus starved gain staging on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Decibel Multipliers (Voltage vs. Power) &amp; Gain-Staging SNR Penalty</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Remember: Voltage uses 20·log10 (every +6 dB doubles V), while Power uses 10·log10 (every +3 dB doubles Watts)!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Decibel Cheat Chart (Log Scale: 0=1×, 1=10×, 2=100×)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.0" font-weight="700" fill="#17324d">Decibel Multipliers (Voltage vs. Power) &amp; Gain-Staging SNR Penalty</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.4" font-weight="400" fill="#425d72">Remember: Voltage uses 20·log10 (every +6 dB doubles V), while Power uses 10·log10 (every +3 dB doubles Watts)!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="10.9" font-weight="700" fill="#17324d">1. Decibel Cheat Chart (Log Scale: 0=1×, 1=10×, 2=100×)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Power grows TWICE as fast in dB because P = V² / R!</text>
 <path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
 <text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
@@ -33,13 +33,13 @@
 <polyline points="58.00,316.00 62.17,313.40 66.35,310.80 70.53,308.20 74.70,305.60 78.88,303.00 83.05,300.40 87.22,297.80 91.40,295.20 95.58,292.60 99.75,290.00 103.92,287.40 108.10,284.80 112.28,282.20 116.45,279.60 120.62,277.00 124.80,274.40 128.97,271.80 133.15,269.20 137.32,266.60 141.50,264.00 145.68,261.40 149.85,258.80 154.03,256.20 158.20,253.60 162.38,251.00 166.55,248.40 170.72,245.80 174.90,243.20 179.07,240.60 183.25,238.00 187.43,235.40 191.60,232.80 195.78,230.20 199.95,227.60 204.12,225.00 208.30,222.40 212.47,219.80 216.65,217.20 220.82,214.60 225.00,212.00 229.18,209.40 233.35,206.80 237.53,204.20 241.70,201.60 245.88,199.00 250.05,196.40 254.22,193.80 258.40,191.20 262.57,188.60 266.75,186.00 270.93,183.40 275.10,180.80 279.27,178.20 283.45,175.60 287.62,173.00 291.80,170.40 295.98,167.80 300.15,165.20 304.32,162.60 308.50,160.00 312.68,157.40 316.85,154.80 321.02,152.20 325.20,149.60 329.38,147.00 333.55,144.40 337.73,141.80 341.90,139.20 346.07,136.60 350.25,134.00 354.43,131.40 358.60,128.80 362.77,126.20 366.95,123.60 371.12,121.00 375.30,118.40 379.48,115.80 383.65,113.20 387.82,110.60 392.00,108.00" fill="none" stroke="#b65324" stroke-width="2.9" stroke-linejoin="round"/>
 <polyline points="58.00,316.00 62.17,314.70 66.35,313.40 70.53,312.10 74.70,310.80 78.88,309.50 83.05,308.20 87.22,306.90 91.40,305.60 95.58,304.30 99.75,303.00 103.92,301.70 108.10,300.40 112.28,299.10 116.45,297.80 120.62,296.50 124.80,295.20 128.97,293.90 133.15,292.60 137.32,291.30 141.50,290.00 145.68,288.70 149.85,287.40 154.03,286.10 158.20,284.80 162.38,283.50 166.55,282.20 170.72,280.90 174.90,279.60 179.07,278.30 183.25,277.00 187.43,275.70 191.60,274.40 195.78,273.10 199.95,271.80 204.12,270.50 208.30,269.20 212.47,267.90 216.65,266.60 220.82,265.30 225.00,264.00 229.18,262.70 233.35,261.40 237.53,260.10 241.70,258.80 245.88,257.50 250.05,256.20 254.22,254.90 258.40,253.60 262.57,252.30 266.75,251.00 270.93,249.70 275.10,248.40 279.27,247.10 283.45,245.80 287.62,244.50 291.80,243.20 295.98,241.90 300.15,240.60 304.32,239.30 308.50,238.00 312.68,236.70 316.85,235.40 321.02,234.10 325.20,232.80 329.38,231.50 333.55,230.20 337.73,228.90 341.90,227.60 346.07,226.30 350.25,225.00 354.43,223.70 358.60,222.40 362.77,221.10 366.95,219.80 371.12,218.50 375.30,217.20 379.48,215.90 383.65,214.60 387.82,213.30 392.00,212.00" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round" stroke-dasharray="6 3"/>
 <circle cx="108.10" cy="284.80" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
-<text x="116.10" y="274.80" text-anchor="start" font-size="8.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+3 dB = 2× W</text>
+<text x="68.02" y="245.28" text-anchor="start" font-size="8.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+3 dB = 2× W</text>
 <circle cx="225.00" cy="212.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
-<text x="233.00" y="202.00" text-anchor="start" font-size="8.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+10 dB = 10× W</text>
+<text x="214.98" y="196.40" text-anchor="end" font-size="8.3" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+10 dB = 10× W</text>
 <circle cx="158.20" cy="284.80" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
-<text x="166.20" y="298.80" text-anchor="start" font-size="8.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+6 dB = 2× V</text>
+<text x="171.56" y="301.44" text-anchor="start" font-size="8.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+6 dB = 2× V</text>
 <circle cx="392.00" cy="212.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
-<text x="384.00" y="226.00" text-anchor="end" font-size="8.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+20 dB = 10× V</text>
+<text x="385.32" y="261.92" text-anchor="end" font-size="8.3" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">+20 dB = 10× V</text>
 <text x="448.00" y="84.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">2. Gain Staging Dynamic-Range Window (dBu)</text>
 <text x="448.00" y="99.00" text-anchor="start" font-size="10.5" font-weight="400" fill="#425d72">Same two stages (+40 dB total) — HUGE noise difference!</text>
 <path d="M446.00,124.50 L774.00,124.50" stroke="#b42318" stroke-width="1.6" stroke-dasharray="5 5"/>
@@ -61,7 +61,7 @@
 <text x="728.00" y="299.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">CLIPPED FLAT!</text>
 <rect x="452" y="316" width="322" height="46" rx="7" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="613.00" y="334.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Friis Noise Rule (in Plain English):</text>
-<text x="613.00" y="350.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#17324d">Give Stage 1 healthy clean gain FIRST so later stages never amplify hiss!</text>
+<text x="613.00" y="350.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#17324d">Give Stage 1 healthy clean gain FIRST so later stages never amplify hiss!</text>
 <text x="424.00" y="377.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>
 </svg>

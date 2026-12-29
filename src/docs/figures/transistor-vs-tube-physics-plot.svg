@@ -3,7 +3,7 @@
 <desc id="description">A speaker's impedance is not flat: its 65 Hz bass peak turns amplifier output impedance Z_out into a tone control. Real model: Re=6.4 ohm, Lvc=0.6 mH, 65 Hz cone resonance.</desc>
 <rect width="800" height="438" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why the same speaker sounds different: impedance &amp; damping</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.5" font-weight="700" fill="#17324d">Why the same speaker sounds different: impedance &amp; damping</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.7" font-weight="400" fill="#425d72">V_spk = V_amp × Z_spk / (Z_out + Z_spk)   ·   DF = 8 Ω / Z_out   ·   lower Z_out grips the cone harder</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#17324d">1. Real 8 Ω speaker impedance Z_spk(f)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">Not flat: ~30 Ω at 65 Hz, ~6.5 Ω midband, rising in treble</text>
@@ -37,7 +37,7 @@
 <text x="145.47" y="153.26" text-anchor="start" font-size="8.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">≈ 30 Ω at 65 Hz</text>
 <circle cx="200.36" cy="269.40" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
 <text x="204.36" y="285.40" text-anchor="start" font-size="8.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">≈ 6.5 Ω at 400 Hz</text>
-<text x="452.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#17324d">2. Speaker voltage response (normalized at 400 Hz)</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="10.5" font-weight="700" fill="#17324d">2. Speaker voltage response (normalized at 400 Hz)</text>
 <text x="452.00" y="99.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">Same speaker! Only the amplifier's Z_out changed</text>
 <rect x="486.35" y="108.00" width="44.01" height="198.00" rx="0" fill="#fff4e5" stroke="none"/>
 <text x="508.35" y="125.82" text-anchor="middle" font-size="8.0" font-weight="700" fill="#b65324">65 Hz</text>

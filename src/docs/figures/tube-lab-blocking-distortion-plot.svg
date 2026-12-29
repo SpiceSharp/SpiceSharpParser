@@ -3,10 +3,10 @@
 <desc id="description">Coupling capacitor charging during a loud guitar burst shifting ECC83 grid bias negative and recovering over 40 ms on the left, versus static memoryless waveshaper bias on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 14: Why full .TRAN beats static waveshapers — blocking distortion &amp; bloom</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Positive grid peaks draw IG1 current into coupling cap CC — pushing bias colder mid-chord and blooming back!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Live .TRAN Grid Voltage &amp; Dynamic Bias Shift</text>
-<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">4.5 Vpk pick attack (4–24 ms) charges CC = 10 nF negative!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.3" font-weight="700" fill="#17324d">Lab 14: Why full .TRAN beats static waveshapers — blocking distortion &amp; bloom</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.8" font-weight="400" fill="#425d72">Positive grid peaks draw IG1 current into coupling cap CC — pushing bias colder mid-chord and blooming back!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="12.1" font-weight="700" fill="#17324d">1. Live .TRAN Grid Voltage &amp; Dynamic Bias Shift</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="10.5" font-weight="400" fill="#425d72">4.5 Vpk pick attack (4–24 ms) charges CC = 10 nF negative!</text>
 <rect x="80.27" y="108.00" width="111.33" height="208.00" rx="0" fill="#fff4e5" stroke="none"/>
 <text x="135.93" y="126.72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324">Loud Pick Attack</text>
 <path d="M58.00,306.55 L392.00,306.55" stroke="#dce6ec" stroke-width="1"/>
@@ -41,8 +41,8 @@
 <polyline points="58.00,168.13 392.00,168.13" fill="none" stroke="#4d5e91" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 4"/>
 <text x="197.17" y="255.49" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Shifted DC Bias (−Vcap) → blooms back!</text>
 <text x="380.87" y="156.22" text-anchor="end" font-size="9.0" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Grid clamp (+1.3 V)</text>
-<text x="452.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Static Waveshaper vs. Shifted .TRAN Curve</text>
-<text x="452.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Charging CC slides the tube's operating curve right!</text>
+<text x="452.00" y="84.00" text-anchor="start" font-size="11.6" font-weight="700" fill="#17324d">2. Static Waveshaper vs. Shifted .TRAN Curve</text>
+<text x="452.00" y="99.00" text-anchor="start" font-size="10.9" font-weight="400" fill="#425d72">Charging CC slides the tube's operating curve right!</text>
 <path d="M452.00,316.00 L774.00,316.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="445.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">50</text>
 <path d="M452.00,265.27 L774.00,265.27" stroke="#dce6ec" stroke-width="1"/>
@@ -73,7 +73,8 @@
 <circle cx="613.00" cy="202.13" r="4.50" fill="#4d5e91" stroke="white" stroke-width="1.2"/>
 <circle cx="613.00" cy="115.84" r="4.80" fill="#087e83" stroke="white" stroke-width="1.2"/>
 <text x="464.07" y="219.61" text-anchor="start" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Static LUT/FIR (frozen Q)</text>
-<text x="623.06" y="130.32" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">During Attack (.TRAN bias shift!)</text>
+<text x="767.96" y="125.25" text-anchor="end" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">During Attack</text>
+<text x="767.96" y="141.48" text-anchor="end" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">(.TRAN bias shift!)</text>
 <text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>
 </svg>

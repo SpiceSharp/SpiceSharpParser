@@ -3,10 +3,10 @@
 <desc id="description">Thevenin source resistance of a 1 MOhm versus 100 kOhm pot across rotation on the left, and normalized treble response with and without bright caps on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.4" font-weight="700" fill="#17324d">Lab 9: Why volume pots lose treble at 50% — and how Bright Caps fix it</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">At 50% volume, a 1 MΩ pot puts 250 kΩ in series with ECC83's 100 pF Miller cap — rolling off treble until you add a Bright Cap!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.8" font-weight="700" fill="#17324d">Lab 9: Why volume pots lose treble at 50% — and how Bright Caps fix it</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">At 50% volume, a 1 MΩ pot puts 250 kΩ in series with ECC83's 100 pF Miller cap — rolling off treble until you add a Bright Cap!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Pot Source Resistance Peaks at 50%!</text>
-<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">R_th = α·(1 − α)·R_pot · Worst mud happens right at halfway!</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="9.7" font-weight="400" fill="#425d72">R_th = α·(1 − α)·R_pot · Worst mud happens right at halfway!</text>
 <path d="M58.00,316.00 L386.00,316.00" stroke="#425d72" stroke-width="1"/>
 <text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
 <path d="M58.00,264.00 L386.00,264.00" stroke="#dce6ec" stroke-width="1"/>
@@ -37,8 +37,8 @@
 <circle cx="222.00" cy="130.29" r="5.2" fill="#b65324" stroke="white" stroke-width="1.8"/>
 <text x="222.00" y="120.63" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1 MΩ guitar pot: 250 kΩ peak!</text>
 <text x="222.00" y="283.31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100 kΩ HiFi pot: only 25 kΩ!</text>
-<text x="456.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Treble Response at 50% Volume (1 MΩ + 100 pF)</text>
-<text x="456.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">100 Hz – 10 kHz (log scale) · Compare 0 pF, 100 pF, 680 pF</text>
+<text x="456.00" y="84.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">2. Treble Response at 50% Volume (1 MΩ + 100 pF)</text>
+<text x="456.00" y="99.00" text-anchor="start" font-size="10.1" font-weight="400" fill="#425d72">100 Hz – 10 kHz (log scale) · Compare 0 pF, 100 pF, 680 pF</text>
 <path d="M456.00,316.00 L772.00,316.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="449.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−12</text>
 <path d="M456.00,264.00 L772.00,264.00" stroke="#dce6ec" stroke-width="1"/>

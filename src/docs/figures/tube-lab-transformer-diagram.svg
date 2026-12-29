@@ -3,8 +3,8 @@
 <desc id="description">Schematic of a single-ended EL84 power stage coupled to an 8-ohm speaker via an N-to-1 output transformer showing voltage step-down, current step-up, and N-squared impedance reflection.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.9" font-weight="700" fill="#17324d">Lab 3 Schematic: Output Transformer Impedance Gearbox (Z_p = N² × R_spk)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">High-voltage, low-current tubes cannot drive 8 Ω directly — an N : 1 transformer transforms 8 Ω into N² × 8 Ω = 5.2 kΩ!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.7" font-weight="700" fill="#17324d">Lab 3 Schematic: Output Transformer Impedance Gearbox (Z_p = N² × R_spk)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">High-voltage, low-current tubes cannot drive 8 Ω directly — an N : 1 transformer transforms 8 Ω into N² × 8 Ω = 5.2 kΩ!</text>
 <rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <circle cx="170.0" cy="202.0" r="22" fill="white" stroke="#b65324" stroke-width="1.8"/>
 <polyline points="160.0,190.0 180.0,190.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -41,12 +41,13 @@
 <polyline points="440.0,206.0 452.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="430.00" y="120.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">OPT (N = 25.5 : 1)</text>
 <text x="430.00" y="220.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Z_p = 25.5² × 8 = 5.2 kΩ</text>
-<polyline points="360.0,130.0 360.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="348.0,120.0 372.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="360.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+250 V)</text>
-<polyline points="360.0,130.0 408.0,130.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="326.0,130.0 326.0,120.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="314.0,120.0 338.0,120.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="326.00" y="115.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+250 V)</text>
+<polyline points="326.0,130.0 408.0,130.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="170.0,176.0 170.0,152.0 350.0,152.0 350.0,206.0 408.0,206.0" fill="none" stroke="#087e83" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="286.00" y="144.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">High V (~200 Vpk) · Low I (~48 mA)</text>
+<text x="294.00" y="174.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">High V (~200 Vpk)</text>
+<text x="294.00" y="187.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Low I (~48 mA)</text>
 <polyline points="452.0,130.0 582.0,130.0 582.0,158.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="452.0,206.0 582.0,206.0 582.0,178.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="582.0,158.0 590.0,158.0 590.0,161.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>

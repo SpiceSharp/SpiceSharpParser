@@ -3,7 +3,7 @@
 <desc id="description">The RC pulse train uses short steps at each pulse edge and larger steps between edges. The vertical axis uses a logarithmic scale.</desc>
 <rect width="800" height="398" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">From picoseconds to microseconds in one run</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">From picoseconds to microseconds in one run</text>
 <text x="100.00" y="60.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Step duration (log scale)</text>
 <text x="81.00" y="82.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">100 µs</text>
 <path d="M90.00,77.00 L758.00,77.00" stroke="#dce6ec" stroke-width="1"/>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="388" viewBox="0 0 800 388" role="img" aria-labelledby="title description">
+<title id="title">Why Order Matters: Bad Gain Staging (20 dB SNR) vs. Optimal (50 dB SNR)</title>
+<desc id="description">Top row shows 0 dB early gain followed by +40 dB late gain amplifying 1 mV of mid-chain noise to 100 mV for 20 dB SNR. Bottom row shows +30 dB early gain followed by +10 dB late gain delivering the same 1 V output with 30 dB better SNR.</desc>
+<rect width="800" height="388" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.5" font-weight="700" fill="#17324d">Why Order Matters: Bad Gain Staging (20 dB SNR) vs. Optimal (50 dB SNR)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.4" font-weight="400" fill="#425d72">Both chains produce the EXACT same +1.000 V output volume — but boosting early towers over downstream hiss by +30 dB!</text>
+<rect x="26" y="72" width="748" height="120" rx="10" fill="#fef2f2" stroke="#e2a3a3"/>
+<text x="42.00" y="92.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#b42318">CASE A — Bad Gain Staging: 0 dB Early + 40 dB Late (Noisy!)</text>
+<rect x="42" y="104" width="102" height="68" rx="8" fill="white" stroke="#17324d"/>
+<text x="93.00" y="129.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Input</text>
+<text x="93.00" y="142.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+10.0 mV</text>
+<text x="93.00" y="155.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">music</text>
+<path d="M144.00,138.00 L159.00,138.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="168,138 159.00,143.00 159.00,133.00" fill="#b65324"/>
+<rect x="170" y="104" width="130" height="68" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="235.00" y="129.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Stage 1: ×1</text>
+<text x="235.00" y="142.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0 dB (starved!)</text>
+<text x="235.00" y="155.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Out = +10.0 mV</text>
+<path d="M300.00,138.00 L317.00,138.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="326,138 317.00,143.00 317.00,133.00" fill="#b65324"/>
+<rect x="328" y="104" width="124" height="68" rx="8" fill="white" stroke="#b42318"/>
+<text x="390.00" y="129.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">+1.0 mV Hiss</text>
+<text x="390.00" y="142.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Mid-chain noise</text>
+<text x="390.00" y="155.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">SNR = 20 dB</text>
+<path d="M452.00,138.00 L467.00,138.00" stroke="#b42318" stroke-width="2.0"/>
+<polygon points="476,138 467.00,143.00 467.00,133.00" fill="#b42318"/>
+<rect x="478" y="104" width="130" height="68" rx="8" fill="#fff4e5" stroke="#b42318"/>
+<text x="543.00" y="129.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Stage 2: ×100</text>
+<text x="543.00" y="142.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+40 dB (cranked!)</text>
+<text x="543.00" y="155.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Boosts hiss 100×!</text>
+<path d="M608.00,138.00 L623.00,138.00" stroke="#b42318" stroke-width="2.0"/>
+<polygon points="632,138 623.00,143.00 623.00,133.00" fill="#b42318"/>
+<rect x="634" y="104" width="124" height="68" rx="8" fill="white" stroke="#b42318"/>
+<text x="696.00" y="129.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">SNR = 20 dB</text>
+<text x="696.00" y="142.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Music: 1.000 V</text>
+<text x="696.00" y="155.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Hiss: 100 mV!</text>
+<rect x="26" y="206" width="748" height="120" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="42.00" y="226.00" text-anchor="start" font-size="11.0" font-weight="700" fill="#087e83">CASE B — Optimal Gain Staging: +30 dB Early + 10 dB Late (+30 dB Cleaner!)</text>
+<rect x="42" y="238" width="102" height="68" rx="8" fill="white" stroke="#17324d"/>
+<text x="93.00" y="263.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Input</text>
+<text x="93.00" y="276.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+10.0 mV</text>
+<text x="93.00" y="289.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">music</text>
+<path d="M144.00,272.00 L159.00,272.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="168,272 159.00,277.00 159.00,267.00" fill="#087e83"/>
+<rect x="170" y="238" width="130" height="68" rx="8" fill="white" stroke="#087e83"/>
+<text x="235.00" y="263.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Stage 1: ×31.6</text>
+<text x="235.00" y="276.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+30 dB (healthy!)</text>
+<text x="235.00" y="289.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Out = +316 mV</text>
+<path d="M300.00,272.00 L317.00,272.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="326,272 317.00,277.00 317.00,267.00" fill="#087e83"/>
+<rect x="328" y="238" width="124" height="68" rx="8" fill="white" stroke="#4d5e91"/>
+<text x="390.00" y="263.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">+1.0 mV Hiss</text>
+<text x="390.00" y="276.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Same 1 mV noise!</text>
+<text x="390.00" y="289.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">SNR = 50 dB</text>
+<path d="M452.00,272.00 L467.00,272.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="476,272 467.00,277.00 467.00,267.00" fill="#087e83"/>
+<rect x="478" y="238" width="130" height="68" rx="8" fill="white" stroke="#087e83"/>
+<text x="543.00" y="263.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Stage 2: ×3.16</text>
+<text x="543.00" y="276.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+10 dB (gentle!)</text>
+<text x="543.00" y="289.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Hiss only ×3.16</text>
+<path d="M608.00,272.00 L623.00,272.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="632,272 623.00,277.00 623.00,267.00" fill="#087e83"/>
+<rect x="634" y="238" width="124" height="68" rx="8" fill="white" stroke="#087e83"/>
+<text x="696.00" y="263.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">SNR = 50 dB</text>
+<text x="696.00" y="276.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Music: 1.000 V</text>
+<text x="696.00" y="289.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Hiss: 3.16 mV!</text>
+<rect x="26" y="338" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="353.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">Studio Gain-Staging Rule:  Apply Clean Gain Early (Quiet Preamp) — Without Clipping Peaks — So Later Hiss Stays Buried!</text>
+<text x="400.00" y="368.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Same +40 dB total gain, same 1.000 V output, same 1.0 mV mid-stage hiss — 31.6× (30.0 dB) less noise at the output!</text>
+</g>
+</svg>

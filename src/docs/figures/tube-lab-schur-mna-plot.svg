@@ -3,8 +3,8 @@
 <desc id="description">Full MNA matrix size versus reduced nonlinear tube port count across four real tube amplifiers on the left, and live 48 kHz real-time SPICE .TRAN CPU load on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.3" font-weight="400" fill="#425d72">Pre-inverting all linear R/C/L/pot stamps once collapses 20–38 MNA equations onto just M = 2..12 tube ports!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.3" font-weight="700" fill="#17324d">Lab 16: The Schur-complement trick — shrinking a 30-node amp to a 2×2 puzzle</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.6" font-weight="400" fill="#425d72">Pre-inverting all linear R/C/L/pot stamps once collapses 20–38 MNA equations onto just M = 2..12 tube ports!</text>
 <text x="50.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Full MNA Size (N) vs. Tube Ports (M)</text>
 <text x="50.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Dense LU costs O(N³) — shrinking 34 → 10 is ~39× fewer ops!</text>
 <text x="154.00" y="138.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#17324d">ECC83 Clean</text>
@@ -63,7 +63,7 @@
 <rect x="552" y="295" width="55.8" height="15" rx="3" fill="#087e83" stroke="none"/>
 <text x="613.80" y="306.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">12.4% (8.1× real-time)</text>
 <rect x="438" y="327" width="338" height="32" rx="6" fill="#fff4e5" stroke="#e7bfa9"/>
-<text x="607.00" y="347.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">Turn any Gain/EQ knob live → A⁻¹ re-projects in ~6 µs (0 glitches!)</text>
+<text x="607.00" y="347.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b65324">Turn any Gain/EQ knob live → A⁻¹ re-projects in ~6 µs (0 glitches!)</text>
 <text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>
 </svg>

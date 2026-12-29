@@ -3,7 +3,7 @@
 <desc id="description">At 2.5 V the rising edges of V(IN) and V(MID) are 6.94 µs apart.</desc>
 <rect width="800" height="340" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Propagation delay through an RC filter</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Propagation delay through an RC filter</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Voltage (V)</text>
 <path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
 <text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>

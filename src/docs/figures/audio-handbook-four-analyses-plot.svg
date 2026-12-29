@@ -3,7 +3,7 @@
 <desc id="description">Each SPICE command reveals a different physical truth — together they guarantee a circuit works before you touch a soldering iron.</desc>
 <rect width="800" height="490" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.4" font-weight="700" fill="#17324d">Your 4 SPICE X-Ray Scopes on One Audio Preamp (.OP, .AC, .TRAN, .FOUR)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.6" font-weight="700" fill="#17324d">Your 4 SPICE X-Ray Scopes on One Audio Preamp (.OP, .AC, .TRAN, .FOUR)</text>
 <rect x="24" y="62" width="368" height="196" rx="10" fill="#ffffff" stroke="#dce6ec"/>
 <text x="38.00" y="84.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#4d5e91">1. .OP  —  DC Operating Point (Idle Health Check)</text>
 <text x="38.00" y="100.00" text-anchor="start" font-size="9.4" font-weight="400" fill="#425d72">Freezes time with AC = 0 V to verify bias voltages &amp; headroom.</text>

@@ -3,81 +3,81 @@
 <desc id="description">Three aligned waveform panels showing Tube A lopsided positive distortion, Tube B mirror-image lopsided distortion, and their center-tapped transformer subtraction yielding a pure symmetric sine.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Lab 2 Visual Proof: How Push-Pull Erases Even-Harmonic H2 Straight to 0.00%!</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Both tubes distort identically in opposite directions — when the OPT subtracts (I_A − I_B), the asymmetric H2 bulge cancels out!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.1" font-weight="700" fill="#17324d">Lab 2 Visual Proof: How Push-Pull Erases Even-Harmonic H2 Straight to 0.00%!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">Both tubes distort identically in opposite directions — when the OPT subtracts (I_A − I_B), the asymmetric H2 bulge cancels out!</text>
 <text x="46.00" y="90.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Tube A Current (I_A)</text>
-<text x="46.00" y="105.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#425d72">+Vin → top stretches, bottom squashes (+H2!)</text>
-<path d="M46.00,263.54 L260.00,263.54" stroke="#dce6ec" stroke-width="1"/>
+<text x="46.00" y="105.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">+Vin → top stretches, bottom squashes (+H2!)</text>
+<path d="M46.00,263.54 L246.00,263.54" stroke="#dce6ec" stroke-width="1"/>
 <text x="39.00" y="267.54" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">−1</text>
-<path d="M46.00,201.23 L260.00,201.23" stroke="#425d72" stroke-width="1"/>
+<path d="M46.00,201.23 L246.00,201.23" stroke="#425d72" stroke-width="1"/>
 <text x="39.00" y="205.23" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M46.00,138.92 L260.00,138.92" stroke="#dce6ec" stroke-width="1"/>
+<path d="M46.00,138.92 L246.00,138.92" stroke="#dce6ec" stroke-width="1"/>
 <text x="39.00" y="142.92" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">1</text>
 <path d="M46.00,114.00 L46.00,276.00" stroke="#425d72" stroke-width="1"/>
 <text x="46.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M153.00,114.00 L153.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="153.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
-<path d="M260.00,114.00 L260.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="260.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
-<path d="M46.00,114.00 L260.00,114.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M46.00,276.00 L260.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M146.00,114.00 L146.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="146.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
+<path d="M246.00,114.00 L246.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="246.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
+<path d="M46.00,114.00 L246.00,114.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M46.00,276.00 L246.00,276.00" stroke="#dce6ec" stroke-width="1"/>
 <path d="M46.00,114.00 L46.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M260.00,114.00 L260.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="153.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
-<path d="M46.00,201.23 L260.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
-<polyline points="46.00,193.75 48.14,190.36 50.28,186.84 52.42,183.22 54.56,179.50 56.70,175.72 58.84,171.89 60.98,168.04 63.12,164.19 65.26,160.37 67.40,156.60 69.54,152.91 71.68,149.32 73.82,145.88 75.96,142.59 78.10,139.49 80.24,136.60 82.38,133.95 84.52,131.55 86.66,129.43 88.80,127.60 90.94,126.09 93.08,124.90 95.22,124.04 97.36,123.52 99.50,123.35 101.64,123.52 103.78,124.04 105.92,124.90 108.06,126.09 110.20,127.60 112.34,129.43 114.48,131.55 116.62,133.95 118.76,136.60 120.90,139.49 123.04,142.59 125.18,145.88 127.32,149.32 129.46,152.91 131.60,156.60 133.74,160.37 135.88,164.19 138.02,168.04 140.16,171.89 142.30,175.72 144.44,179.50 146.58,183.22 148.72,186.84 150.86,190.36 153.00,193.75 155.14,197.01 157.28,200.12 159.42,203.07 161.56,205.85 163.70,208.45 165.84,210.89 167.98,213.14 170.12,215.22 172.26,217.12 174.40,218.86 176.54,220.42 178.68,221.83 180.82,223.09 182.96,224.20 185.10,225.18 187.24,226.03 189.38,226.77 191.52,227.39 193.66,227.91 195.80,228.34 197.94,228.68 200.08,228.94 202.22,229.13 204.36,229.23 206.50,229.27 208.64,229.23 210.78,229.13 212.92,228.94 215.06,228.68 217.20,228.34 219.34,227.91 221.48,227.39 223.62,226.77 225.76,226.03 227.90,225.18 230.04,224.20 232.18,223.09 234.32,221.83 236.46,220.42 238.60,218.86 240.74,217.12 242.88,215.22 245.02,213.14 247.16,210.89 249.30,208.45 251.44,205.85 253.58,203.07 255.72,200.12 257.86,197.01 260.00,193.75" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linejoin="round"/>
-<rect x="100" y="120" width="106" height="20" rx="10" fill="white" stroke="#b65324"/>
-<text x="153.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">H2 = +16.5%</text>
-<text x="298.00" y="90.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">2. Tube B Current (I_B)</text>
-<text x="298.00" y="105.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#425d72">−Vin → EXACT same upward H2 bulge!</text>
-<path d="M298.00,263.54 L512.00,263.54" stroke="#dce6ec" stroke-width="1"/>
-<text x="291.00" y="267.54" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">−1</text>
-<path d="M298.00,201.23 L512.00,201.23" stroke="#425d72" stroke-width="1"/>
-<text x="291.00" y="205.23" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M298.00,138.92 L512.00,138.92" stroke="#dce6ec" stroke-width="1"/>
-<text x="291.00" y="142.92" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">1</text>
-<path d="M298.00,114.00 L298.00,276.00" stroke="#425d72" stroke-width="1"/>
-<text x="298.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M405.00,114.00 L405.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="405.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
-<path d="M512.00,114.00 L512.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="512.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
-<path d="M298.00,114.00 L512.00,114.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M298.00,276.00 L512.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M298.00,114.00 L298.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M512.00,114.00 L512.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="405.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
-<path d="M298.00,201.23 L512.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
-<polyline points="298.00,193.75 300.14,197.01 302.28,200.12 304.42,203.07 306.56,205.85 308.70,208.45 310.84,210.89 312.98,213.14 315.12,215.22 317.26,217.12 319.40,218.86 321.54,220.42 323.68,221.83 325.82,223.09 327.96,224.20 330.10,225.18 332.24,226.03 334.38,226.77 336.52,227.39 338.66,227.91 340.80,228.34 342.94,228.68 345.08,228.94 347.22,229.13 349.36,229.23 351.50,229.27 353.64,229.23 355.78,229.13 357.92,228.94 360.06,228.68 362.20,228.34 364.34,227.91 366.48,227.39 368.62,226.77 370.76,226.03 372.90,225.18 375.04,224.20 377.18,223.09 379.32,221.83 381.46,220.42 383.60,218.86 385.74,217.12 387.88,215.22 390.02,213.14 392.16,210.89 394.30,208.45 396.44,205.85 398.58,203.07 400.72,200.12 402.86,197.01 405.00,193.75 407.14,190.36 409.28,186.84 411.42,183.22 413.56,179.50 415.70,175.72 417.84,171.89 419.98,168.04 422.12,164.19 424.26,160.37 426.40,156.60 428.54,152.91 430.68,149.32 432.82,145.88 434.96,142.59 437.10,139.49 439.24,136.60 441.38,133.95 443.52,131.55 445.66,129.43 447.80,127.60 449.94,126.09 452.08,124.90 454.22,124.04 456.36,123.52 458.50,123.35 460.64,123.52 462.78,124.04 464.92,124.90 467.06,126.09 469.20,127.60 471.34,129.43 473.48,131.55 475.62,133.95 477.76,136.60 479.90,139.49 482.04,142.59 484.18,145.88 486.32,149.32 488.46,152.91 490.60,156.60 492.74,160.37 494.88,164.19 497.02,168.04 499.16,171.89 501.30,175.72 503.44,179.50 505.58,183.22 507.72,186.84 509.86,190.36 512.00,193.75" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round"/>
-<rect x="352" y="120" width="106" height="20" rx="10" fill="white" stroke="#087e83"/>
-<text x="405.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">H2 = +16.5%</text>
-<text x="550.00" y="90.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">3. Speaker (I_A − I_B)</text>
-<text x="550.00" y="105.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#425d72">Bulges subtract → PURE symmetric wave!</text>
-<path d="M550.00,263.54 L764.00,263.54" stroke="#dce6ec" stroke-width="1"/>
-<text x="543.00" y="267.54" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">−1</text>
-<path d="M550.00,201.23 L764.00,201.23" stroke="#425d72" stroke-width="1"/>
-<text x="543.00" y="205.23" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M550.00,138.92 L764.00,138.92" stroke="#dce6ec" stroke-width="1"/>
-<text x="543.00" y="142.92" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">1</text>
-<path d="M550.00,114.00 L550.00,276.00" stroke="#425d72" stroke-width="1"/>
-<text x="550.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0</text>
-<path d="M657.00,114.00 L657.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="657.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
-<path d="M764.00,114.00 L764.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="764.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
-<path d="M550.00,114.00 L764.00,114.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M550.00,276.00 L764.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M550.00,114.00 L550.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M764.00,114.00 L764.00,276.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="657.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
-<path d="M550.00,201.23 L764.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
-<polyline points="550.00,201.23 552.14,197.57 554.28,193.93 556.42,190.31 558.56,186.74 560.70,183.23 562.84,179.78 564.98,176.43 567.12,173.16 569.26,170.01 571.40,166.99 573.54,164.10 575.68,161.35 577.82,158.76 579.96,156.34 582.10,154.10 584.24,152.04 586.38,150.18 588.52,148.52 590.66,147.06 592.80,145.82 594.94,144.80 597.08,144.00 599.22,143.43 601.36,143.09 603.50,142.97 605.64,143.09 607.78,143.43 609.92,144.00 612.06,144.80 614.20,145.82 616.34,147.06 618.48,148.52 620.62,150.18 622.76,152.04 624.90,154.10 627.04,156.34 629.18,158.76 631.32,161.35 633.46,164.10 635.60,166.99 637.74,170.01 639.88,173.16 642.02,176.43 644.16,179.78 646.30,183.23 648.44,186.74 650.58,190.31 652.72,193.93 654.86,197.57 657.00,201.23 659.14,204.89 661.28,208.53 663.42,212.15 665.56,215.72 667.70,219.23 669.84,222.68 671.98,226.04 674.12,229.30 676.26,232.45 678.40,235.47 680.54,238.37 682.68,241.11 684.82,243.70 686.96,246.12 689.10,248.36 691.24,250.42 693.38,252.28 695.52,253.94 697.66,255.40 699.80,256.64 701.94,257.66 704.08,258.46 706.22,259.03 708.36,259.37 710.50,259.49 712.64,259.37 714.78,259.03 716.92,258.46 719.06,257.66 721.20,256.64 723.34,255.40 725.48,253.94 727.62,252.28 729.76,250.42 731.90,248.36 734.04,246.12 736.18,243.70 738.32,241.11 740.46,238.37 742.60,235.47 744.74,232.45 746.88,229.30 749.02,226.04 751.16,222.68 753.30,219.23 755.44,215.72 757.58,212.15 759.72,208.53 761.86,204.89 764.00,201.23" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linejoin="round"/>
-<rect x="604" y="120" width="106" height="20" rx="10" fill="white" stroke="#4d5e91"/>
-<text x="657.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">H2 = 0.00%!</text>
-<text x="279.00" y="198.00" text-anchor="middle" font-size="22" font-weight="700" fill="#17324d">−</text>
-<text x="531.00" y="198.00" text-anchor="middle" font-size="22" font-weight="700" fill="#17324d">=</text>
+<path d="M246.00,114.00 L246.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="146.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
+<path d="M46.00,201.23 L246.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
+<polyline points="46.00,193.75 48.00,190.36 50.00,186.84 52.00,183.22 54.00,179.50 56.00,175.72 58.00,171.89 60.00,168.04 62.00,164.19 64.00,160.37 66.00,156.60 68.00,152.91 70.00,149.32 72.00,145.88 74.00,142.59 76.00,139.49 78.00,136.60 80.00,133.95 82.00,131.55 84.00,129.43 86.00,127.60 88.00,126.09 90.00,124.90 92.00,124.04 94.00,123.52 96.00,123.35 98.00,123.52 100.00,124.04 102.00,124.90 104.00,126.09 106.00,127.60 108.00,129.43 110.00,131.55 112.00,133.95 114.00,136.60 116.00,139.49 118.00,142.59 120.00,145.88 122.00,149.32 124.00,152.91 126.00,156.60 128.00,160.37 130.00,164.19 132.00,168.04 134.00,171.89 136.00,175.72 138.00,179.50 140.00,183.22 142.00,186.84 144.00,190.36 146.00,193.75 148.00,197.01 150.00,200.12 152.00,203.07 154.00,205.85 156.00,208.45 158.00,210.89 160.00,213.14 162.00,215.22 164.00,217.12 166.00,218.86 168.00,220.42 170.00,221.83 172.00,223.09 174.00,224.20 176.00,225.18 178.00,226.03 180.00,226.77 182.00,227.39 184.00,227.91 186.00,228.34 188.00,228.68 190.00,228.94 192.00,229.13 194.00,229.23 196.00,229.27 198.00,229.23 200.00,229.13 202.00,228.94 204.00,228.68 206.00,228.34 208.00,227.91 210.00,227.39 212.00,226.77 214.00,226.03 216.00,225.18 218.00,224.20 220.00,223.09 222.00,221.83 224.00,220.42 226.00,218.86 228.00,217.12 230.00,215.22 232.00,213.14 234.00,210.89 236.00,208.45 238.00,205.85 240.00,203.07 242.00,200.12 244.00,197.01 246.00,193.75" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linejoin="round"/>
+<rect x="93" y="120" width="106" height="20" rx="10" fill="white" stroke="#b65324"/>
+<text x="146.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">H2 = +16.5%</text>
+<text x="304.00" y="90.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">2. Tube B Current (I_B)</text>
+<text x="304.00" y="105.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#425d72">−Vin → EXACT same upward H2 bulge!</text>
+<path d="M304.00,263.54 L504.00,263.54" stroke="#dce6ec" stroke-width="1"/>
+<text x="297.00" y="267.54" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">−1</text>
+<path d="M304.00,201.23 L504.00,201.23" stroke="#425d72" stroke-width="1"/>
+<text x="297.00" y="205.23" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">0</text>
+<path d="M304.00,138.92 L504.00,138.92" stroke="#dce6ec" stroke-width="1"/>
+<text x="297.00" y="142.92" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">1</text>
+<path d="M304.00,114.00 L304.00,276.00" stroke="#425d72" stroke-width="1"/>
+<text x="304.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0</text>
+<path d="M404.00,114.00 L404.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="404.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
+<path d="M504.00,114.00 L504.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="504.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
+<path d="M304.00,114.00 L504.00,114.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M304.00,276.00 L504.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M304.00,114.00 L304.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M504.00,114.00 L504.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="404.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
+<path d="M304.00,201.23 L504.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
+<polyline points="304.00,193.75 306.00,197.01 308.00,200.12 310.00,203.07 312.00,205.85 314.00,208.45 316.00,210.89 318.00,213.14 320.00,215.22 322.00,217.12 324.00,218.86 326.00,220.42 328.00,221.83 330.00,223.09 332.00,224.20 334.00,225.18 336.00,226.03 338.00,226.77 340.00,227.39 342.00,227.91 344.00,228.34 346.00,228.68 348.00,228.94 350.00,229.13 352.00,229.23 354.00,229.27 356.00,229.23 358.00,229.13 360.00,228.94 362.00,228.68 364.00,228.34 366.00,227.91 368.00,227.39 370.00,226.77 372.00,226.03 374.00,225.18 376.00,224.20 378.00,223.09 380.00,221.83 382.00,220.42 384.00,218.86 386.00,217.12 388.00,215.22 390.00,213.14 392.00,210.89 394.00,208.45 396.00,205.85 398.00,203.07 400.00,200.12 402.00,197.01 404.00,193.75 406.00,190.36 408.00,186.84 410.00,183.22 412.00,179.50 414.00,175.72 416.00,171.89 418.00,168.04 420.00,164.19 422.00,160.37 424.00,156.60 426.00,152.91 428.00,149.32 430.00,145.88 432.00,142.59 434.00,139.49 436.00,136.60 438.00,133.95 440.00,131.55 442.00,129.43 444.00,127.60 446.00,126.09 448.00,124.90 450.00,124.04 452.00,123.52 454.00,123.35 456.00,123.52 458.00,124.04 460.00,124.90 462.00,126.09 464.00,127.60 466.00,129.43 468.00,131.55 470.00,133.95 472.00,136.60 474.00,139.49 476.00,142.59 478.00,145.88 480.00,149.32 482.00,152.91 484.00,156.60 486.00,160.37 488.00,164.19 490.00,168.04 492.00,171.89 494.00,175.72 496.00,179.50 498.00,183.22 500.00,186.84 502.00,190.36 504.00,193.75" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round"/>
+<rect x="351" y="120" width="106" height="20" rx="10" fill="white" stroke="#087e83"/>
+<text x="404.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">H2 = +16.5%</text>
+<text x="562.00" y="90.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">3. Speaker (I_A − I_B)</text>
+<text x="562.00" y="105.00" text-anchor="start" font-size="8.9" font-weight="400" fill="#425d72">Bulges subtract → PURE symmetric wave!</text>
+<path d="M562.00,263.54 L762.00,263.54" stroke="#dce6ec" stroke-width="1"/>
+<text x="555.00" y="267.54" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">−1</text>
+<path d="M562.00,201.23 L762.00,201.23" stroke="#425d72" stroke-width="1"/>
+<text x="555.00" y="205.23" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">0</text>
+<path d="M562.00,138.92 L762.00,138.92" stroke="#dce6ec" stroke-width="1"/>
+<text x="555.00" y="142.92" text-anchor="end" font-size="9.5" font-weight="400" fill="#425d72">1</text>
+<path d="M562.00,114.00 L562.00,276.00" stroke="#425d72" stroke-width="1"/>
+<text x="562.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0</text>
+<path d="M662.00,114.00 L662.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="662.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">0.5</text>
+<path d="M762.00,114.00 L762.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="762.00" y="293.00" text-anchor="middle" font-size="9.5" font-weight="400" fill="#425d72">1</text>
+<path d="M562.00,114.00 L762.00,114.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M562.00,276.00 L762.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M562.00,114.00 L562.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M762.00,114.00 L762.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="662.00" y="311.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One audio cycle</text>
+<path d="M562.00,201.23 L762.00,201.23" stroke="#5c869c" stroke-width="1.0"/>
+<polyline points="562.00,201.23 564.00,197.57 566.00,193.93 568.00,190.31 570.00,186.74 572.00,183.23 574.00,179.78 576.00,176.43 578.00,173.16 580.00,170.01 582.00,166.99 584.00,164.10 586.00,161.35 588.00,158.76 590.00,156.34 592.00,154.10 594.00,152.04 596.00,150.18 598.00,148.52 600.00,147.06 602.00,145.82 604.00,144.80 606.00,144.00 608.00,143.43 610.00,143.09 612.00,142.97 614.00,143.09 616.00,143.43 618.00,144.00 620.00,144.80 622.00,145.82 624.00,147.06 626.00,148.52 628.00,150.18 630.00,152.04 632.00,154.10 634.00,156.34 636.00,158.76 638.00,161.35 640.00,164.10 642.00,166.99 644.00,170.01 646.00,173.16 648.00,176.43 650.00,179.78 652.00,183.23 654.00,186.74 656.00,190.31 658.00,193.93 660.00,197.57 662.00,201.23 664.00,204.89 666.00,208.53 668.00,212.15 670.00,215.72 672.00,219.23 674.00,222.68 676.00,226.04 678.00,229.30 680.00,232.45 682.00,235.47 684.00,238.37 686.00,241.11 688.00,243.70 690.00,246.12 692.00,248.36 694.00,250.42 696.00,252.28 698.00,253.94 700.00,255.40 702.00,256.64 704.00,257.66 706.00,258.46 708.00,259.03 710.00,259.37 712.00,259.49 714.00,259.37 716.00,259.03 718.00,258.46 720.00,257.66 722.00,256.64 724.00,255.40 726.00,253.94 728.00,252.28 730.00,250.42 732.00,248.36 734.00,246.12 736.00,243.70 738.00,241.11 740.00,238.37 742.00,235.47 744.00,232.45 746.00,229.30 748.00,226.04 750.00,222.68 752.00,219.23 754.00,215.72 756.00,212.15 758.00,208.53 760.00,204.89 762.00,201.23" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linejoin="round"/>
+<rect x="609" y="120" width="106" height="20" rx="10" fill="white" stroke="#4d5e91"/>
+<text x="662.00" y="133.50" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">H2 = 0.00%!</text>
+<text x="269.00" y="198.00" text-anchor="middle" font-size="22" font-weight="700" fill="#17324d">−</text>
+<text x="527.00" y="198.00" text-anchor="middle" font-size="22" font-weight="700" fill="#17324d">=</text>
 <rect x="26" y="330" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="345.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Two-Line Algebra Proof:   I_A = +a₁·x + a₂·x²   &amp;   I_B = −a₁·x + a₂·x²    ⇒    I_A − I_B = 2·a₁·x  (a₂·x² VANISHES!)</text>
+<text x="400.00" y="345.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Two-Line Algebra Proof:   I_A = +a₁·x + a₂·x²   &amp;   I_B = −a₁·x + a₂·x²    ⇒    I_A − I_B = 2·a₁·x  (a₂·x² VANISHES!)</text>
 <text x="400.00" y="360.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Notice odd harmonics (a₃·x³) keep opposite signs and ADD together — which is why push-pull power crunch is crisp odd H3!</text>
 </g>
 </svg>

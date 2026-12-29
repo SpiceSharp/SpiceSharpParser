@@ -3,7 +3,7 @@
 <desc id="description">Four panels: low-pass/high-pass/band-pass/notch magnitude curves, second-order low-pass resonance versus Q, Baxandall-style bass and treble boost/cut shelves, and a 2.5 kHz two-way crossover showing flat in-phase sum versus a deep reversed-polarity null.</desc>
 <rect width="800" height="630" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Audio filters and tone controls: shapes, Q, shelves and crossover phase</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.8" font-weight="700" fill="#17324d">Audio filters and tone controls: shapes, Q, shelves and crossover phase</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">A filter is a frequency-dependent voltage divider. Its shape is set by corner frequency, slope, Q and phase.</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Four filter shapes (1 kHz corner)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Low-pass, high-pass, band-pass (Q = 2) and notch (Q = 3)</text>
@@ -41,7 +41,7 @@
 <text x="342.27" y="143.00" text-anchor="start" font-size="7.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">LP</text>
 <text x="63.47" y="143.00" text-anchor="start" font-size="7.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">HP</text>
 <text x="216.53" y="124.00" text-anchor="middle" font-size="7.8" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">BP</text>
-<text x="243.87" y="268.00" text-anchor="middle" font-size="7.6" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">notch</text>
+<text x="256.99" y="260.50" text-anchor="start" font-size="7.6" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">notch</text>
 <text x="452.00" y="84.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">2. Q sets resonance and peak height</text>
 <text x="452.00" y="99.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Second-order low-pass at 1 kHz: Q = 0.5, 0.707, 2 and 5</text>
 <path d="M452.00,278.00 L774.00,278.00" stroke="#dce6ec" stroke-width="1"/>
@@ -117,7 +117,7 @@
 <text x="369.60" y="366.43" text-anchor="end" font-size="7.7" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">treble boost</text>
 <text x="369.60" y="521.57" text-anchor="end" font-size="7.7" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">treble cut</text>
 <text x="452.00" y="338.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">4. 2-way crossover: polarity decides the sum</text>
-<text x="452.00" y="353.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">2.5 kHz 12 dB/oct low-pass + high-pass; flat sum vs wrong-polarity null</text>
+<text x="452.00" y="353.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">2.5 kHz 12 dB/oct low-pass + high-pass; flat sum vs wrong-polarity null</text>
 <path d="M452.00,522.00 L774.00,522.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="445.00" y="526.00" text-anchor="end" font-size="9.6" font-weight="400" fill="#425d72">−40</text>
 <path d="M452.00,488.67 L774.00,488.67" stroke="#dce6ec" stroke-width="1"/>
@@ -152,7 +152,8 @@
 <text x="468.10" y="402.00" text-anchor="start" font-size="7.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">LP</text>
 <text x="757.90" y="402.00" text-anchor="end" font-size="7.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">HP</text>
 <text x="714.97" y="384.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#177a4f" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">in-phase sum ≈ flat</text>
-<text x="677.18" y="515.33" text-anchor="middle" font-size="7.5" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">wrong polarity → deep null</text>
+<text x="668.81" y="495.33" text-anchor="end" font-size="7.4" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">wrong polarity</text>
+<text x="668.81" y="510.33" text-anchor="end" font-size="7.4" font-weight="700" fill="#a33a3a" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">→ deep null</text>
 <rect x="58" y="580" width="716" height="28" rx="6" fill="#edf6f7" stroke="#dce6ec"/>
 <text x="416.00" y="598.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#17324d">Corner sets where; order sets slope (6/12/18/24 dB per octave); Q sets resonance; phase sets whether drivers add or cancel.</text>
 <text x="424.00" y="615.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>

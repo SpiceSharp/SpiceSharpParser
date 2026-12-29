@@ -3,8 +3,8 @@
 <desc id="description">Side-by-side schematics of a real output transformer equivalent model with Rpri, Lleak, Cw, Lpri, and 4/8/16 ohm speaker taps alongside a 3-winding tube amp power transformer.</desc>
 <rect width="800" height="410" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Inside the two heaviest iron blocks on every tube amp: real OPT parasitics (left) and the 3 isolated PT windings (right)!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Lab 19 Schematic: Real Steinmetz OPT Model &amp; 3-Winding Tube Power Transformer</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Inside the two heaviest iron blocks on every tube amp: real OPT parasitics (left) and the 3 isolated PT windings (right)!</text>
 <rect x="26" y="72" width="378" height="276" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="215.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Real Output Transformer (Steinmetz OPT)</text>
 <text x="215.00" y="109.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">L_pri sets bass · L_leak + C_w set treble · Taps scale 1 : √2 : 2</text>
@@ -42,11 +42,11 @@
 <text x="272.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">L_pri (10–45 H)</text>
 <text x="272.00" y="248.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Air gap in SE!</text>
 <polyline points="206.0,178.0 250.0,178.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="250.0,252.0 250.0,262.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="240.0,262.0 260.0,262.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="243.5,266.5 256.5,266.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="247.0,271.0 253.0,271.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="250.0,234.0 250.0,252.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250.0,234.0 234.0,234.0 234.0,256.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="234.0,256.0 234.0,266.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,266.0 244.0,266.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="227.5,270.5 240.5,270.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="231.0,275.0 237.0,275.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="294.0,178.0 344.0,178.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="294.0,198.0 344.0,198.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="294.0,214.0 344.0,214.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,7 +84,7 @@
 <text x="660.00" y="278.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Floats at +360 V — ISOLATED!</text>
 <text x="597.00" y="332.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b42318">60 Hz PT on 50 Hz mains → +20% core flux (B_max)!</text>
 <rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Chassis Layout Golden Rule:  Mount the PT and OPT 90° Orthogonal to Each Other to Cancel 50/60 Hz Magnetic Hum Pickup!</text>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Chassis Layout Golden Rule:  Mount the PT and OPT 90° Orthogonal to Each Other to Cancel 50/60 Hz Magnetic Hum Pickup!</text>
 <text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never power up a tube amp without a speaker (or dummy load) plugged into the OPT secondary!</text>
 </g>
 </svg>

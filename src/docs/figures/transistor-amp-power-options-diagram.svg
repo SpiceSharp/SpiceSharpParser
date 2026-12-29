@@ -3,8 +3,8 @@
 <desc id="description">Three safe transistor power supply architectures comparing a 50/60 Hz iron transformer with 10,000 uF caps, an isolated 100 kHz SMPS brick with BTL, and battery power, plus a critical safety warning against un-isolated mains droppers.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.2" font-weight="700" fill="#17324d">How to Power Transistor Amps: Linear Iron vs. Safe Iron-Free SMPS &amp; Battery</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Ditch heavy 50/60 Hz iron SAFELY using isolated 100 kHz SMPS bricks or batteries — NEVER un-isolated mains droppers!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.0" font-weight="700" fill="#17324d">How to Power Transistor Amps: Linear Iron vs. Safe Iron-Free SMPS &amp; Battery</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Ditch heavy 50/60 Hz iron SAFELY using isolated 100 kHz SMPS bricks or batteries — NEVER un-isolated mains droppers!</text>
 <rect x="26" y="72" width="748" height="84" rx="8" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">Option A — Classic Linear Iron PT (Easy ±V Split Rails · Heavy · Zero Switching Noise)</text>
 <rect x="40" y="102" width="118" height="42" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>

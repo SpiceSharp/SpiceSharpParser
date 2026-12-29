@@ -3,9 +3,9 @@
 <desc id="description">ECC83 plate curve and 100 kOhm load line showing Newton tangent iterations converging in 3 guesses on the left, and behavioral subcircuit versus native C# Koren component comparison on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Analytic partial derivatives (gm &amp; gp) shoot a tangent straight onto the load line — converging to &lt; 1 µV in 3 steps!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Newton Tangent Shooting (ECC83, Vgk = −1.5 V)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.9" font-weight="700" fill="#17324d">Lab 13: How Newton-Raphson &amp; native KorenTriode solve a tube in 3 guesses</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.1" font-weight="400" fill="#425d72">Analytic partial derivatives (gm &amp; gp) shoot a tangent straight onto the load line — converging to &lt; 1 µV in 3 steps!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">1. Newton Tangent Shooting (ECC83, Vgk = −1.5 V)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Start at Vp = 240 V → tangent hits 100 kΩ load line!</text>
 <path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
 <text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
@@ -49,10 +49,10 @@
 <circle cx="279.43" cy="253.79" r="3.60" fill="#b65324" stroke="white" stroke-width="1.2"/>
 <circle cx="279.36" cy="253.85" r="5.20" fill="#087e83" stroke="white" stroke-width="1.2"/>
 <text x="363.74" y="144.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Guess 0: 240 V</text>
-<text x="271.66" y="236.25" text-anchor="end" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Converged: 172.3 V, 0.78 mA</text>
+<text x="68.28" y="242.40" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Converged: 172.3 V, 0.78 mA</text>
 <text x="111.95" y="138.40" text-anchor="start" font-size="9.3" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100 kΩ Load Line</text>
-<text x="440.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Behavioral .SUBCKT vs. Native C# Component</text>
-<text x="440.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Fusing Koren math + CGK/CGP/CPK into 1 C# class (Fix #3)</text>
+<text x="440.00" y="84.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">2. Behavioral .SUBCKT vs. Native C# Component</text>
+<text x="440.00" y="99.00" text-anchor="start" font-size="10.4" font-weight="400" fill="#425d72">Fusing Koren math + CGK/CGP/CPK into 1 C# class (Fix #3)</text>
 <text x="440.00" y="132.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#17324d">Circuit Entities per Pentode (EL34 / KT88)</text>
 <rect x="528" y="143" width="198.0" height="20" rx="4" fill="#b65324" stroke="none"/>
 <text x="520.00" y="157.00" text-anchor="end" font-size="10.0" font-weight="700" fill="#b65324">Behavioral</text>
@@ -69,7 +69,7 @@
 <text x="598.00" y="271.00" text-anchor="start" font-size="10.0" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">37.4 ms (3.1× faster = 2.7× RT!)</text>
 <rect x="440" y="297" width="336" height="61" rx="7" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="608.00" y="315.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#17324d">Newton Error Shrinks Quadratically Each Step:</text>
-<text x="608.00" y="332.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Iter 0: 67.7 V  →  Iter 1: 5.42 V  →  Iter 2: 55.88 mV  →  Iter 3: &lt; 1 µV!</text>
+<text x="608.00" y="332.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Iter 0: 67.7 V  →  Iter 1: 5.42 V  →  Iter 2: 55.88 mV  →  Iter 3: &lt; 1 µV!</text>
 <text x="608.00" y="348.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">1 Sqrt + 1 Exp + 1 Log + 1 Pow + 1 ElementSet.Add() per tube</text>
 <text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>

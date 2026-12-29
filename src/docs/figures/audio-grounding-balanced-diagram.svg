@@ -3,8 +3,8 @@
 <desc id="description">Architecture diagram comparing unbalanced RCA/TS cables that pass hum straight into the amp against balanced XLR differential cancellation, alongside bad daisy-chain grounding versus clean star grounding.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="19.0" font-weight="700" fill="#17324d">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">Balanced XLR subtracts identical hum right out of existence (CMRR &gt; 60 dB!), and Star Grounding stops amp current polluting preamps!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.6" font-weight="700" fill="#17324d">Killing 60 Hz Audio Buzz: Balanced XLR Cancellation &amp; Star Grounding</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.5" font-weight="400" fill="#425d72">Balanced XLR subtracts identical hum right out of existence (CMRR &gt; 60 dB!), and Star Grounding stops amp current polluting preamps!</text>
 <rect x="26" y="72" width="748" height="138" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">1. Why Balanced XLR / TRS Kills Cable Hum (Differential Receiver Computes: V_hot − V_cold!)</text>
 <rect x="40" y="104" width="126" height="92" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
@@ -60,7 +60,7 @@
 <polyline points="711.0,292.0 591.0,322.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="591.00" y="339.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">ONE Central Star Point at Main PSU Cap (−) — ZERO shared buzz!</text>
 <rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Quick Hum Fix Between PC &amp; Powered Monitors:  Use Balanced TRS/XLR Cables OR a 1:1 Audio Isolation Transformer (Breaks Ground Loop)!</text>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">Quick Hum Fix Between PC &amp; Powered Monitors:  Use Balanced TRS/XLR Cables OR a 1:1 Audio Isolation Transformer (Breaks Ground Loop)!</text>
 <text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">SAFETY: NEVER snap off the 3rd safety-earth prong on a wall power plug to cure hum — that pin saves lives!</text>
 </g>
 </svg>

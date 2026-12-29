@@ -3,8 +3,8 @@
 <desc id="description">Side-by-side schematics of a single-triode Cathodyne phase splitter and a twin-triode Long-Tailed Pair differential phase inverter.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="15.7" font-weight="700" fill="#17324d">Lab 7 Schematic: Cathodyne (Concertina) vs. Long-Tailed Pair (LTP) Phase Splitters</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Push-pull amps need two mirror-image signals (+Out and −Out) — here are the two classic tube circuits that split 1 wave into 2!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.3" font-weight="700" fill="#17324d">Lab 7 Schematic: Cathodyne (Concertina) vs. Long-Tailed Pair (LTP) Phase Splitters</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.0" font-weight="400" fill="#425d72">Push-pull amps need two mirror-image signals (+Out and −Out) — here are the two classic tube circuits that split 1 wave into 2!</text>
 <rect x="26" y="72" width="344" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="198.00" y="94.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. Cathodyne / Concertina (1 Triode)</text>
 <text x="198.00" y="110.00" text-anchor="middle" font-size="9.3" font-weight="400" fill="#425d72">Exact RP = RK → Gain = −0.96× &amp; +0.96×!</text>
@@ -69,8 +69,8 @@
 <polyline points="660.0,134.0 660.0,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="660.0,178.0 660.0,188.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="660.0,144.0 654.5,146.8 665.5,152.5 654.5,158.2 665.5,163.8 654.5,169.5 665.5,175.2 660.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="670.00" y="161.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RP2</text>
-<text x="670.00" y="172.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<text x="650.00" y="161.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">RP2</text>
+<text x="650.00" y="172.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
 <circle cx="500.0" cy="214.0" r="20" fill="white" stroke="#b65324" stroke-width="1.8"/>
 <polyline points="490.0,205.0 510.0,205.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="500.0,205.0 500.0,190.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -103,22 +103,22 @@
 <polyline points="721.0,279.0 727.0,279.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="500.0,238.0 500.0,250.0 660.0,250.0 660.0,238.0" fill="none" stroke="#4d5e91" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="580.0" cy="250.0" r="3.2" fill="#4d5e91"/>
-<polyline points="580.0,250.0 580.0,261.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="580.0,295.0 580.0,306.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="580.0,261.0 574.5,263.8 585.5,269.5 574.5,275.2 585.5,280.8 574.5,286.5 585.5,292.2 580.0,295.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="590.00" y="278.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">R_tail</text>
-<text x="590.00" y="289.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">22 kΩ</text>
-<polyline points="580.0,306.0 580.0,316.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="570.0,316.0 590.0,316.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="573.5,320.5 586.5,320.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="577.0,325.0 583.0,325.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="580.0,250.0 580.0,255.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="580.0,289.0 580.0,294.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="580.0,255.0 574.5,257.8 585.5,263.5 574.5,269.2 585.5,274.8 574.5,280.5 585.5,286.2 580.0,289.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="590.00" y="272.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">R_tail</text>
+<text x="590.00" y="283.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">22 kΩ</text>
+<polyline points="580.0,294.0 580.0,304.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="570.0,304.0 590.0,304.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="573.5,308.5 586.5,308.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="577.0,313.0 583.0,313.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="500.0" cy="182.0" r="3.2" fill="#17324d"/>
-<text x="466.00" y="174.00" text-anchor="end" font-size="8.8" font-weight="700" fill="#b65324">−Out</text>
+<text x="486.00" y="186.00" text-anchor="end" font-size="8.8" font-weight="700" fill="#b65324">−Out</text>
 <circle cx="660.0" cy="182.0" r="3.2" fill="#17324d"/>
-<text x="694.00" y="174.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">+Out</text>
+<text x="674.00" y="186.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">+Out</text>
 <text x="580.00" y="330.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324">Use 82 kΩ / 100 kΩ plates for perfect rock-amp balance!</text>
 <rect x="26" y="356" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="371.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Marshall &amp; Fender Love LTP:  Delivers High Gain + Classic Push-Pull Overdrive + Easy NFB Return on V2 Grid!</text>
+<text x="400.00" y="371.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Why Marshall &amp; Fender Love LTP:  Delivers High Gain + Classic Push-Pull Overdrive + Easy NFB Return on V2 Grid!</text>
 <text x="400.00" y="386.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Why HiFi Amps Love Cathodyne:  Exact unity balance with almost zero distortion (uses 1 half of a dual triode)!</text>
 </g>
 </svg>

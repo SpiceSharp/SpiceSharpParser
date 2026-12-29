@@ -3,7 +3,7 @@
 <desc id="description">The same diode drops 0.770 V at −40 °C, 0.657 V at 25 °C and 0.549 V at 85 °C.</desc>
 <rect width="800" height="340" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Diode voltage at three temperatures</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Diode voltage at three temperatures</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(OUT) in volts</text>
 <path d="M90.00,270.00 L758.00,270.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0.5</text>

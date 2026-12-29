@@ -3,8 +3,8 @@
 <desc id="description">Side-by-side schematics comparing an inverting ECC83 common-cathode voltage amplifier against a non-inverting 12BH7A cathode follower buffer.</desc>
 <rect width="800" height="396" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">One Triode, Two Classic Circuits: Common-Cathode Gain vs. Cathode Follower</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Same 3-pin triode, two completely different superpowers: take output from Plate P for −59× boost, or Cathode K for low-Z drive!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.5" font-weight="700" fill="#17324d">One Triode, Two Classic Circuits: Common-Cathode Gain vs. Cathode Follower</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.7" font-weight="400" fill="#425d72">Same 3-pin triode, two completely different superpowers: take output from Plate P for −59× boost, or Cathode K for low-Z drive!</text>
 <rect x="26" y="72" width="366" height="264" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="209.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Common-Cathode Voltage Gain (ECC83)</text>
 <text x="209.00" y="109.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#425d72">Output from PLATE (P) → Big −59× Inverted Boost!</text>
@@ -85,7 +85,7 @@
 <text x="714.00" y="232.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">+Out</text>
 <text x="591.00" y="324.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#b65324">Gain ≈ +0.95× · Low Z_out (~300 Ω!) · Cin ≈ 3 pF!</text>
 <rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="363.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Classic Pairing:  Common-Cathode Gain Stage (Boosts Voltage) → Cathode Follower (Drives Tone Stacks &amp; Long Cables!)</text>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Classic Pairing:  Common-Cathode Gain Stage (Boosts Voltage) → Cathode Follower (Drives Tone Stacks &amp; Long Cables!)</text>
 <text x="400.00" y="378.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Notice the Cathode Follower has NO Miller multiplication because its plate is tied straight to AC ground (B+)!</text>
 </g>
 </svg>

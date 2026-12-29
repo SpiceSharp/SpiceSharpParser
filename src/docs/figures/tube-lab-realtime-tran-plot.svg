@@ -3,9 +3,9 @@
 <desc id="description">RLC audio resonance comparing exact analog, FixedTrapezoidal (G=2C/dt), and artificially damped FixedEuler (G=C/dt) at 48 kHz on the left, plus 48 kHz wavefile= step counts on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Lab 12: Real-time SPICE .TRAN (METHOD=FIXEDTRAP &amp; breakpoint-free Wave)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">FixedTrapezoidal turns every capacitor into G = 2C/dt + memory current — preserving treble Q with zero PWL breakpoint stalls!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. 5 kHz Audio Ringing @ 48 kHz (dt = 20.8 µs)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.6" font-weight="700" fill="#17324d">Lab 12: Real-time SPICE .TRAN (METHOD=FIXEDTRAP &amp; breakpoint-free Wave)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">FixedTrapezoidal turns every capacitor into G = 2C/dt + memory current — preserving treble Q with zero PWL breakpoint stalls!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="12.8" font-weight="700" fill="#17324d">1. 5 kHz Audio Ringing @ 48 kHz (dt = 20.8 µs)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Euler kills treble Q; FixedTrap tracks true analog!</text>
 <path d="M58.00,316.00 L392.00,316.00" stroke="#425d72" stroke-width="1"/>
 <text x="51.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
@@ -35,8 +35,8 @@
 <polyline points="58.00,316.00 64.96,305.62 71.92,268.85 78.88,211.29 85.83,156.07 92.79,123.39 99.75,123.28 106.71,152.85 113.67,198.48 120.62,241.87 127.58,267.19 134.54,266.72 141.50,242.96 148.46,206.79 155.42,172.70 162.38,153.09 169.33,153.90 176.29,172.99 183.25,201.65 190.21,228.43 197.17,243.61 204.12,242.62 211.08,227.29 218.04,204.58 225.00,183.55 231.96,171.81 238.92,172.87 245.88,185.17 252.83,203.16 259.79,219.67 266.75,228.75 273.71,227.70 280.67,217.83 287.62,203.58 294.58,190.62 301.54,183.61 308.50,184.61 315.46,192.52 322.42,203.80 329.38,213.98 336.33,219.39 343.29,218.47 350.25,212.12 357.21,203.19 364.17,195.21 371.12,191.03 378.08,191.87 385.04,196.95 392.00,204.02" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round"/>
 <text x="111.44" y="121.49" text-anchor="start" font-size="9.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">FixedTrap = True Analog!</text>
 <text x="208.30" y="241.79" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Backward Euler (dulls treble!)</text>
-<text x="440.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Why Breakpoint-Free Wave + FixedTrap Wins</text>
-<text x="440.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Measured 0.5 s ECC83 WAV re-amp (Core Fixes #1 &amp; #2)</text>
+<text x="440.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#17324d">2. Why Breakpoint-Free Wave + FixedTrap Wins</text>
+<text x="440.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Measured 0.5 s ECC83 WAV re-amp (Core Fixes #1 &amp; #2)</text>
 <text x="440.00" y="133.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#17324d">Transient Time-Steps Solved (per 1 s @ 48 kHz)</text>
 <rect x="522" y="144" width="208.0" height="22" rx="4" fill="#b65324" stroke="none"/>
 <text x="514.00" y="159.00" text-anchor="end" font-size="10.2" font-weight="700" fill="#b65324">Old PWL</text>
@@ -53,7 +53,7 @@
 <text x="561.00" y="279.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">207 ms (6.5× faster!)</text>
 <rect x="440" y="304" width="336" height="54" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
 <text x="608.00" y="322.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087e83">One-Line Real-Time SPICE Upgrade:</text>
-<text x="608.00" y="338.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#17324d">.OPTIONS METHOD=FIXEDTRAP   +   r.UseCustomComponents()</text>
+<text x="608.00" y="338.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">.OPTIONS METHOD=FIXEDTRAP   +   r.UseCustomComponents()</text>
 <text x="608.00" y="352.00" text-anchor="middle" font-size="9.4" font-weight="400" fill="#425d72">Zero PWL order-1 drops · Zero per-iteration TIME allocations</text>
 <text x="424.00" y="369.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>

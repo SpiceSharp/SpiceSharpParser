@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title description">
+<title id="title">Audio Transformers: Reflected Impedance, Bass Limit &amp; Ground Isolation</title>
+<desc id="description">Left: a 17.68:1 output transformer reflects an 8 ohm loudspeaker to 2.5 kilohms at the primary while blocking DC. Right: primary magnetizing inductance L_p sets the bass cutoff, and a 1:1 transformer breaks ground loops.</desc>
+<rect width="800" height="360" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.5" font-weight="700" fill="#17324d">Audio Transformers: Reflected Impedance, Bass Limit &amp; Ground Isolation</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.7" font-weight="400" fill="#425d72">Magnetic coupling scales voltage by 1/n, current by n, and impedance by n² — with zero wire path for DC or ground hum!</text>
+<rect x="26" y="72" width="366" height="220" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">1. Turns Ratio &amp; Reflected Load (n = 17.68 : 1)</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Impedance scales by n²:  17.68² × 8 Ω = 2,500 Ω</text>
+<circle cx="72" cy="176" r="14" fill="white" stroke="#b65324" stroke-width="1.9"/>
+<polyline points="64.0,176.0 64.4,175.2 64.9,174.5 65.3,173.8 65.8,173.1 66.2,172.6 66.7,172.1 67.1,171.8 67.6,171.6 68.0,171.5 68.4,171.6 68.9,171.8 69.3,172.1 69.8,172.6 70.2,173.1 70.7,173.8 71.1,174.5 71.6,175.2 72.0,176.0 72.4,176.8 72.9,177.5 73.3,178.2 73.8,178.9 74.2,179.4 74.7,179.9 75.1,180.2 75.6,180.4 76.0,180.5 76.4,180.4 76.9,180.2 77.3,179.9 77.8,179.4 78.2,178.9 78.7,178.2 79.1,177.5 79.6,176.8 80.0,176.0" fill="none" stroke="#b65324" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="72.00" y="138.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">1 V AC</text>
+<polyline points="203.5,149.0 203.5,203.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="208.5,149.0 208.5,203.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M196.0,147.0 A7.2,7.2 0 0,1 196.0,161.5 A7.2,7.2 0 0,1 196.0,176.0 A7.2,7.2 0 0,1 196.0,190.5 A7.2,7.2 0 0,1 196.0,205.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M216.0,147.0 A7.2,7.2 0 0,0 216.0,161.5 A7.2,7.2 0 0,0 216.0,176.0 A7.2,7.2 0 0,0 216.0,190.5 A7.2,7.2 0 0,0 216.0,205.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="196.0,147.0 184.0,147.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196.0,205.0 184.0,205.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="216.0,147.0 228.0,147.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="216.0,205.0 228.0,205.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206.00" y="137.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">n = 17.68 : 1</text>
+<text x="206.00" y="219.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">DC blocked</text>
+<polyline points="72.0,162.0 72.0,147.0 184.0,147.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="72.0,190.0 72.0,205.0 184.0,205.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="134.00" y="138.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">Z_p = 2.5 kΩ</text>
+<text x="134.00" y="220.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">I_p = 0.40 mA</text>
+<polyline points="228.0,147.0 292.0,147.0 292.0,166.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="228.0,205.0 292.0,205.0 292.0,186.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292.0,166.0 300.0,166.0 300.0,169.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292.0,186.0 300.0,186.0 300.0,183.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="298" y="167" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="306,167 320,156 320,196 306,185" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="326.00" y="179.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω</text>
+<text x="266.00" y="138.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">56.6 mV</text>
+<text x="266.00" y="220.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">I_s = 7.07 mA</text>
+<rect x="42" y="250" width="334" height="30" rx="6" fill="white" stroke="#9ecfd4"/>
+<text x="209.00" y="269.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">V_s = V_p / n   ·   I_s = n · I_p   ·   Z_p = n² · Z_s</text>
+<rect x="408" y="72" width="366" height="220" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#4d5e91">2. Bass Limit (L_p) &amp; 1:1 Isolation</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Shunt magnetizing inductance L_p steals bass when ω·L_p drops</text>
+<rect x="424" y="118" width="334" height="86" rx="7" fill="white" stroke="#cbd8df"/>
+<circle cx="444.0" cy="146.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="444.0,146.0 468.0,146.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="502.0,146.0 526.0,146.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="468.0,146.0 470.8,140.5 476.5,151.5 482.2,140.5 487.8,151.5 493.5,140.5 499.2,151.5 502.0,146.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="485.00" y="137.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_s (2.5k)</text>
+<circle cx="526.0" cy="146.0" r="3.2" fill="#4d5e91"/>
+<polyline points="526.0,146.0 620.0,146.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="526.0,146.0 526.0,160.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="514" y="160" width="24" height="22" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="526.00" y="175.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#4d5e91">L_p</text>
+<polyline points="526.0,182.0 526.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="444.0,194.0 620.0,194.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="620.0,146.0 620.0,160.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="604" y="160" width="32" height="22" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="620.00" y="175.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#087e83">R_ref</text>
+<polyline points="620.0,182.0 620.0,194.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">f_-3dB =</text>
+<text x="700.00" y="164.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#4d5e91">(R_s||R_ref)</text>
+<text x="700.00" y="179.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#4d5e91">/ (2π · L_p)</text>
+<rect x="424" y="214" width="334" height="68" rx="7" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="591.00" y="230.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">1:1 DI / Isolation Transformer Breaks Signal Ground Loops</text>
+<rect x="438" y="240" width="96" height="32" rx="8" fill="white" stroke="#b65324"/>
+<text x="486.00" y="253.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Source</text>
+<text x="486.00" y="266.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">GND A (0.0 V)</text>
+<path d="M536.00,256.00 L549.00,256.00" stroke="#b65324" stroke-width="1.8"/>
+<polygon points="558,256 549.00,261.00 549.00,251.00" fill="#b65324"/>
+<rect x="560" y="240" width="62" height="32" rx="8" fill="white" stroke="#4d5e91"/>
+<text x="591.00" y="253.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">1 : 1</text>
+<text x="591.00" y="266.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">No wire!</text>
+<path d="M624.00,256.00 L637.00,256.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="646,256 637.00,261.00 637.00,251.00" fill="#087e83"/>
+<rect x="648" y="240" width="96" height="32" rx="8" fill="white" stroke="#087e83"/>
+<text x="696.00" y="253.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Mixer</text>
+<text x="696.00" y="266.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">GND B (+0.2 V)</text>
+<rect x="26" y="306" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="321.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Big Bass Needs Big Iron:  At 2.5 kΩ || 2.5 kΩ, 2 H Rolls Off at 99 Hz (−14 dB @ 20 Hz) vs. 50 H Flat to 4 Hz!</text>
+<text x="400.00" y="336.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Use a signal-side 1:1 isolation transformer (DI box) to break hum loops — never disconnect mains safety earth!</text>
+</g>
+</svg>

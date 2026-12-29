@@ -3,7 +3,7 @@
 <desc id="description">Row 2 visits columns 1, 2 and 5. Column 2 visits rows 1, 2 and 4. Both paths visit the same stored entry at row 2, column 2.</desc>
 <rect width="800" height="354" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two ways to reach the same sparse entry</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Two ways to reach the same sparse entry</text>
 <text x="93.00" y="78.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">1</text>
 <text x="48.00" y="111.00" text-anchor="middle" font-size="15" font-weight="700" fill="#17324d">1</text>
 <rect x="74" y="87" width="38" height="38" rx="4" fill="white" stroke="#dce6ec"/>

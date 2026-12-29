@@ -3,7 +3,7 @@
 <desc id="description">The capacitor recharges near each positive peak. Current flows through the diode in short bursts.</desc>
 <rect width="800" height="456" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How a capacitor smooths a rectified sine wave</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">How a capacitor smooths a rectified sine wave</text>
 <path d="M500.00,58.00 L531.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>
 <text x="538.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(ac)</text>
 <path d="M640.00,58.00 L671.00,58.00" stroke="#087e83" stroke-width="3"/>

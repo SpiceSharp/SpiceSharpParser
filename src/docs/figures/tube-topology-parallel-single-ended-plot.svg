@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" role="img" aria-labelledby="title description">
+<title id="title">Parallel Single-Ended 300B: Twice the Current, Twice the Power</title>
+<desc id="description">Three panels compare one 300B with two 300B triodes in parallel single-ended operation: idle current, output power into 8 Ohms, and total harmonic distortion at the same 45 V peak 1 kHz drive.</desc>
+<rect width="800" height="400" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.6" font-weight="700" fill="#17324d">Parallel Single-Ended 300B: Twice the Current, Twice the Power</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.3" font-weight="400" fill="#425d72">Same +300 V B+, −60 V bias, and 45 Vpk drive — each parallel 300B runs at the exact same 63.9 mA / 19.1 W.</text>
+<text x="68.00" y="104.00" text-anchor="start" font-size="12.8" font-weight="700" fill="#17324d">Idle Current</text>
+<text x="68.00" y="119.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">total B+ draw (mA)</text>
+<path d="M68.00,326.00 L250.00,326.00" stroke="#425d72" stroke-width="1"/>
+<text x="61.00" y="330.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">0</text>
+<path d="M68.00,286.40 L250.00,286.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="61.00" y="290.40" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">30</text>
+<path d="M68.00,246.80 L250.00,246.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="61.00" y="250.80" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">60</text>
+<path d="M68.00,207.20 L250.00,207.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="61.00" y="211.20" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">90</text>
+<path d="M68.00,167.60 L250.00,167.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="61.00" y="171.60" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">120</text>
+<path d="M68.00,128.00 L250.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="61.00" y="132.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">150</text>
+<path d="M113.50,128.00 L113.50,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M204.50,128.00 L204.50,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M68.00,128.00 L250.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M68.00,326.00 L250.00,326.00" stroke="#425d72" stroke-width="1"/>
+<path d="M68.00,128.00 L68.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M250.00,128.00 L250.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<rect x="97.12" y="241.65" width="32.76" height="84.35" rx="3" fill="#b65324" stroke="none"/>
+<text x="113.50" y="233.65" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">63.9 mA</text>
+<text x="113.50" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">1× 300B</text>
+<rect x="188.12" y="157.30" width="32.76" height="168.70" rx="3" fill="#b65324" stroke="none"/>
+<text x="204.50" y="149.30" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">127.8 mA</text>
+<text x="204.50" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">2× parallel</text>
+<text x="302.00" y="104.00" text-anchor="start" font-size="12.8" font-weight="700" fill="#17324d">Output Power</text>
+<text x="302.00" y="119.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">into 8 Ω speaker (W)</text>
+<path d="M302.00,326.00 L492.00,326.00" stroke="#425d72" stroke-width="1"/>
+<text x="295.00" y="330.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">0</text>
+<path d="M302.00,297.71 L492.00,297.71" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="301.71" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">1</text>
+<path d="M302.00,269.43 L492.00,269.43" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="273.43" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">2</text>
+<path d="M302.00,241.14 L492.00,241.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="245.14" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">3</text>
+<path d="M302.00,212.86 L492.00,212.86" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="216.86" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">4</text>
+<path d="M302.00,184.57 L492.00,184.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="188.57" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">5</text>
+<path d="M302.00,156.29 L492.00,156.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="160.29" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">6</text>
+<path d="M302.00,128.00 L492.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="295.00" y="132.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">7</text>
+<path d="M349.50,128.00 L349.50,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M444.50,128.00 L444.50,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M302.00,128.00 L492.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M302.00,326.00 L492.00,326.00" stroke="#425d72" stroke-width="1"/>
+<path d="M302.00,128.00 L302.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M492.00,128.00 L492.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<rect x="332.40" y="242.27" width="34.20" height="83.73" rx="3" fill="#087e83" stroke="none"/>
+<text x="349.50" y="234.27" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2.96 W</text>
+<text x="349.50" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">1× 300B</text>
+<rect x="427.40" y="158.83" width="34.20" height="167.17" rx="3" fill="#087e83" stroke="none"/>
+<text x="444.50" y="150.83" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">5.91 W</text>
+<text x="444.50" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">2× parallel</text>
+<text x="544.00" y="104.00" text-anchor="start" font-size="12.8" font-weight="700" fill="#17324d">Distortion</text>
+<text x="544.00" y="119.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">THD at 1 kHz (%)</text>
+<path d="M544.00,326.00 L740.00,326.00" stroke="#425d72" stroke-width="1"/>
+<text x="537.00" y="330.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">0</text>
+<path d="M544.00,286.40 L740.00,286.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="537.00" y="290.40" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">1</text>
+<path d="M544.00,246.80 L740.00,246.80" stroke="#dce6ec" stroke-width="1"/>
+<text x="537.00" y="250.80" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">2</text>
+<path d="M544.00,207.20 L740.00,207.20" stroke="#dce6ec" stroke-width="1"/>
+<text x="537.00" y="211.20" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">3</text>
+<path d="M544.00,167.60 L740.00,167.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="537.00" y="171.60" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">4</text>
+<path d="M544.00,128.00 L740.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="537.00" y="132.00" text-anchor="end" font-size="10.5" font-weight="400" fill="#425d72">5</text>
+<path d="M593.00,128.00 L593.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M691.00,128.00 L691.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M544.00,128.00 L740.00,128.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M544.00,326.00 L740.00,326.00" stroke="#425d72" stroke-width="1"/>
+<path d="M544.00,128.00 L544.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M740.00,128.00 L740.00,326.00" stroke="#dce6ec" stroke-width="1"/>
+<rect x="575.36" y="182.25" width="35.28" height="143.75" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="593.00" y="174.25" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">3.63%</text>
+<text x="593.00" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">1× 300B</text>
+<rect x="673.36" y="182.25" width="35.28" height="143.75" rx="3" fill="#4d5e91" stroke="none"/>
+<text x="691.00" y="174.25" text-anchor="middle" font-size="10.0" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">3.63%</text>
+<text x="691.00" y="345.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">2× parallel</text>
+<rect x="26" y="362" width="748" height="28" rx="6" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="381.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Parallel single-ended halves the required primary load (3.5 kΩ → 1.75 kΩ) and doubles the choke and B+ current rating.</text>
+<text x="424.00" y="385.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

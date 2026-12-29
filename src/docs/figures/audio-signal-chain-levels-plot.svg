@@ -3,45 +3,45 @@
 <desc id="description">Four panels: nominal audio levels in dBu, voltage bridging versus input/output impedance ratio, coupling-capacitor bass corner for 10 kΩ/100 kΩ/1 MΩ inputs, and cable-capacitance treble roll-off versus length for microphone, line and guitar source impedances.</desc>
 <rect width="800" height="630" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="20.2" font-weight="700" fill="#17324d">Analog audio signal chain: levels, loading and cable capacitance</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.4" font-weight="700" fill="#17324d">Analog audio signal chain: levels, loading and cable capacitance</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="11.2" font-weight="400" fill="#425d72">Match levels and impedance at every block: sources are tiny, loads should be light, and cables add capacitance.</text>
-<text x="84.00" y="88.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Signal levels from microphone to speaker</text>
-<text x="84.00" y="103.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Nominal RMS level on the dBu scale (0 dBu = 0.775 V RMS)</text>
-<path d="M111.45,112.00 L111.45,278.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="111.45" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−60</text>
-<path d="M166.36,112.00 L166.36,278.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="166.36" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−40</text>
-<path d="M221.27,112.00 L221.27,278.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="221.27" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−20</text>
-<path d="M276.18,112.00 L276.18,278.00" stroke="#425d72" stroke-width="1"/>
-<text x="276.18" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">0</text>
-<path d="M331.09,112.00 L331.09,278.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="331.09" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">20</text>
+<text x="58.00" y="88.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">1. Signal levels from microphone to speaker</text>
+<text x="58.00" y="103.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Nominal RMS level on the dBu scale (0 dBu = 0.775 V RMS)</text>
+<path d="M87.82,112.00 L87.82,278.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="87.82" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−60</text>
+<path d="M147.45,112.00 L147.45,278.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="147.45" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−40</text>
+<path d="M207.09,112.00 L207.09,278.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="207.09" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">−20</text>
+<path d="M266.73,112.00 L266.73,278.00" stroke="#425d72" stroke-width="1"/>
+<text x="266.73" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">0</text>
+<path d="M326.36,112.00 L326.36,278.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="326.36" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">20</text>
 <path d="M386.00,112.00 L386.00,278.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="386.00" y="295.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">40</text>
-<path d="M84.00,112.00 L386.00,112.00" stroke="#dce6ec" stroke-width="1"/>
-<path d="M84.00,278.00 L386.00,278.00" stroke="#425d72" stroke-width="1"/>
-<path d="M84.00,112.00 L84.00,278.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,112.00 L386.00,112.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M58.00,278.00 L386.00,278.00" stroke="#425d72" stroke-width="1"/>
+<path d="M58.00,112.00 L58.00,278.00" stroke="#dce6ec" stroke-width="1"/>
 <path d="M386.00,112.00 L386.00,278.00" stroke="#dce6ec" stroke-width="1"/>
-<text x="235.00" y="313.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Level (dBu): −60 = 0.78 mV · 0 = 0.78 V · +20 = 7.75 V</text>
-<rect x="84.00" y="123.41" width="27.45" height="8" rx="2" fill="#087e83" stroke="none"/>
-<circle cx="111.45" cy="127.41" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
-<text x="86.00" y="120.41" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Dynamic microphone: −60 dBu (0.78 mV)</text>
-<rect x="84.00" y="147.60" width="109.82" height="8" rx="2" fill="#4d5e91" stroke="none"/>
-<circle cx="193.82" cy="151.60" r="5" fill="#4d5e91" stroke="white" stroke-width="2"/>
-<text x="86.00" y="144.60" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Guitar pickup (nominal): −30 dBu (25 mV)</text>
-<rect x="84.00" y="171.79" width="170.77" height="8" rx="2" fill="#b65324" stroke="none"/>
-<circle cx="254.77" cy="175.79" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
-<text x="86.00" y="168.79" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Consumer RCA line: −10 dBV ≈ −7.8 dBu (0.32 V)</text>
-<rect x="84.00" y="195.98" width="203.16" height="8" rx="2" fill="#087e83" stroke="none"/>
-<circle cx="287.16" cy="199.98" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
-<text x="86.00" y="192.98" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Pro balanced line: +4 dBu (1.23 V)</text>
-<rect x="84.00" y="220.17" width="250.39" height="8" rx="2" fill="#b65324" stroke="none"/>
-<circle cx="334.39" cy="224.17" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
-<text x="86.00" y="217.17" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Speaker amp, 10 W into 8 Ω: +21 dBu (8.9 V)</text>
-<rect x="84.00" y="244.36" width="269.60" height="8" rx="2" fill="#a33a3a" stroke="none"/>
-<circle cx="353.60" cy="248.36" r="5" fill="#a33a3a" stroke="white" stroke-width="2"/>
-<text x="86.00" y="241.36" text-anchor="start" font-size="7.9" font-weight="700" fill="#17324d">Speaker amp, 50 W into 8 Ω: +28 dBu (20.0 V)</text>
+<text x="222.00" y="313.00" text-anchor="middle" font-size="11.3" font-weight="700" fill="#425d72">Level (dBu): −60 = 0.78 mV · 0 = 0.78 V · +20 = 7.75 V</text>
+<rect x="58.00" y="123.41" width="29.82" height="8" rx="2" fill="#087e83" stroke="none"/>
+<circle cx="87.82" cy="127.41" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="60.00" y="120.41" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Dynamic microphone: −60 dBu (0.78 mV)</text>
+<rect x="58.00" y="147.60" width="119.27" height="8" rx="2" fill="#4d5e91" stroke="none"/>
+<circle cx="177.27" cy="151.60" r="5" fill="#4d5e91" stroke="white" stroke-width="2"/>
+<text x="60.00" y="144.60" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Guitar pickup (nominal): −30 dBu (25 mV)</text>
+<rect x="58.00" y="171.79" width="185.47" height="8" rx="2" fill="#b65324" stroke="none"/>
+<circle cx="243.47" cy="175.79" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="60.00" y="168.79" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Consumer RCA: −10 dBV (−7.8 dBu, 0.32 V)</text>
+<rect x="58.00" y="195.98" width="220.65" height="8" rx="2" fill="#087e83" stroke="none"/>
+<circle cx="278.65" cy="199.98" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<text x="60.00" y="192.98" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Pro balanced line: +4 dBu (1.23 V)</text>
+<rect x="58.00" y="220.17" width="271.94" height="8" rx="2" fill="#b65324" stroke="none"/>
+<circle cx="329.94" cy="224.17" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="60.00" y="217.17" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Speaker amp 10 W (8 Ω): +21 dBu (8.9 V)</text>
+<rect x="58.00" y="244.36" width="292.81" height="8" rx="2" fill="#a33a3a" stroke="none"/>
+<circle cx="350.81" cy="248.36" r="5" fill="#a33a3a" stroke="white" stroke-width="2"/>
+<text x="60.00" y="241.36" text-anchor="start" font-size="7.4" font-weight="700" fill="#17324d">Speaker amp 50 W (8 Ω): +28 dBu (20.0 V)</text>
 <text x="452.00" y="88.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">2. Voltage bridging: keep Z_in ≥ 10 × Z_out</text>
 <text x="452.00" y="103.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Load voltage relative to the unloaded source voltage</text>
 <path d="M452.00,278.00 L774.00,278.00" stroke="#dce6ec" stroke-width="1"/>
@@ -72,7 +72,7 @@
 <polyline points="452.00,257.75 454.01,254.85 456.02,251.97 458.04,249.11 460.05,246.27 462.06,243.44 464.07,240.63 466.09,237.85 468.10,235.08 470.11,232.34 472.12,229.62 474.14,226.92 476.15,224.24 478.16,221.59 480.18,218.97 482.19,216.38 484.20,213.81 486.21,211.28 488.23,208.77 490.24,206.29 492.25,203.85 494.26,201.44 496.27,199.07 498.29,196.73 500.30,194.43 502.31,192.17 504.32,189.94 506.34,187.75 508.35,185.61 510.36,183.50 512.38,181.44 514.39,179.41 516.40,177.43 518.41,175.50 520.42,173.61 522.44,171.76 524.45,169.96 526.46,168.20 528.48,166.49 530.49,164.83 532.50,163.21 534.51,161.64 536.52,160.11 538.54,158.63 540.55,157.19 542.56,155.80 544.58,154.45 546.59,153.15 548.60,151.90 550.61,150.68 552.62,149.51 554.64,148.38 556.65,147.30 558.66,146.25 560.67,145.25 562.69,144.28 564.70,143.35 566.71,142.46 568.73,141.61 570.74,140.79 572.75,140.01 574.76,139.26 576.77,138.54 578.79,137.85 580.80,137.20 582.81,136.57 584.83,135.97 586.84,135.40 588.85,134.86 590.86,134.34 592.88,133.85 594.89,133.38 596.90,132.93 598.91,132.50 600.92,132.10 602.94,131.71 604.95,131.34 606.96,131.00 608.98,130.67 610.99,130.35 613.00,130.05 615.01,129.77 617.02,129.50 619.04,129.25 621.05,129.01 623.06,128.78 625.08,128.56 627.09,128.36 629.10,128.16 631.11,127.98 633.12,127.80 635.14,127.64 637.15,127.48 639.16,127.33 641.17,127.19 643.19,127.06 645.20,126.93 647.21,126.82 649.23,126.70 651.24,126.60 653.25,126.50 655.26,126.40 657.27,126.31 659.29,126.23 661.30,126.15 663.31,126.07 665.33,126.00 667.34,125.93 669.35,125.86 671.36,125.80 673.38,125.75 675.39,125.69 677.40,125.64 679.41,125.59 681.42,125.55 683.44,125.50 685.45,125.46 687.46,125.42 689.48,125.39 691.49,125.35 693.50,125.32 695.51,125.29 697.52,125.26 699.54,125.23 701.55,125.21 703.56,125.18 705.58,125.16 707.59,125.14 709.60,125.12 711.61,125.10 713.62,125.08 715.64,125.06 717.65,125.05 719.66,125.03 721.67,125.02 723.69,125.00 725.70,124.99 727.71,124.98 729.73,124.97 731.74,124.95 733.75,124.94 735.76,124.93 737.77,124.93 739.79,124.92 741.80,124.91 743.81,124.90 745.83,124.89 747.84,124.89 749.85,124.88 751.86,124.87 753.88,124.87 755.89,124.86 757.90,124.86 759.91,124.85 761.92,124.85 763.94,124.84 765.95,124.84 767.96,124.84 769.98,124.83 771.99,124.83 774.00,124.82" fill="none" stroke="#087e83" stroke-width="2.7" stroke-linejoin="round"/>
 <path d="M452.00,131.15 L774.00,131.15" stroke="#425d72" stroke-width="1.1" stroke-dasharray="5 4"/>
 <circle cx="532.50" cy="163.21" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
-<text x="532.50" y="153.21" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1:1 = −6.0 dB</text>
+<text x="540.50" y="177.21" text-anchor="start" font-size="7.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1:1 = −6.0 dB</text>
 <circle cx="613.00" cy="130.05" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
 <text x="613.00" y="120.05" text-anchor="middle" font-size="7.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">10:1 = −0.83 dB</text>
 <circle cx="693.50" cy="125.32" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
@@ -116,9 +116,9 @@
 <path d="M165.15,503.82 L183.15,503.82" stroke="#4d5e91" stroke-width="2.6"/>
 <text x="188.15" y="506.82" text-anchor="start" font-size="7.6" font-weight="700" fill="#4d5e91">Z_in = 1 MΩ · f_c = 1.6 Hz</text>
 <circle cx="156.60" cy="398.36" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
-<text x="191.39" y="390.36" text-anchor="middle" font-size="7.8" font-weight="700" fill="#425d72" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">−3 dB</text>
+<text x="377.25" y="409.36" text-anchor="end" font-size="7.8" font-weight="700" fill="#425d72" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">−3 dB</text>
 <text x="452.00" y="338.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#17324d">4. Cable capacitance steals treble</text>
-<text x="452.00" y="353.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">100 pF/m cable: cutoff frequency falls as length × source impedance rises</text>
+<text x="452.00" y="353.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">100 pF/m cable: cutoff frequency falls as length × source impedance rises</text>
 <path d="M452.00,522.00 L774.00,522.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="445.00" y="526.00" text-anchor="end" font-size="9.6" font-weight="400" fill="#425d72">1k</text>
 <path d="M452.00,476.29 L774.00,476.29" stroke="#dce6ec" stroke-width="1"/>

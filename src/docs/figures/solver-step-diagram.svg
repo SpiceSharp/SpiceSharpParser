@@ -3,7 +3,7 @@
 <desc id="description">Propose a step. Solve at the candidate time and check the estimated integration error. Failure at either check leads to a shorter retry from the same accepted state.</desc>
 <rect width="800" height="356" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Two checks before time advances</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Two checks before time advances</text>
 <rect x="30.0" y="72" width="222" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
 <text x="141.00" y="97.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Propose a time</text>
 <text x="141.00" y="120.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">Last accepted time + h</text>

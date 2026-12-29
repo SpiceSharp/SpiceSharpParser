@@ -3,8 +3,8 @@
 <desc id="description">Frequency response comparing unbypassed RK, small 1 uF CK bass shelf, and full 22 uF bypass, alongside the gain versus H2 distortion tradeoff.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Lab 1: Self-bias cathode bypass cap (RK = 1.5 kΩ, ECC83)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Grid sits at 0 V DC — RK lifts Cathode K to +1.32 V automatically, creating Vgk = −1.32 V with no battery!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Lab 1: Self-bias cathode bypass cap (RK = 1.5 kΩ, ECC83)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">Grid sits at 0 V DC — RK lifts Cathode K to +1.32 V automatically, creating Vgk = −1.32 V with no battery!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. How CK shapes gain &amp; bass response</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">10 Hz – 10 kHz (log scale)</text>
 <rect x="58.00" y="108.00" width="101.21" height="208.00" rx="0" fill="#fff4e5" stroke="none"/>

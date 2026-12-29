@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="374" viewBox="0 0 800 374" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="412" viewBox="0 0 800 412" role="img" aria-labelledby="title description">
 <title id="title">Lab 5 Schematic: Coupling Cap (Cc) DC Wall &amp; Miller Treble Corner</title>
 <desc id="description">Schematic of two coupled triode stages showing Cc blocking +172 V DC into Rg for the bass high-pass corner and R_drive plus Miller Cin forming the treble low-pass corner.</desc>
-<rect width="800" height="374" fill="white"/>
+<rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="19.8" font-weight="700" fill="#17324d">Lab 5 Schematic: Coupling Cap (Cc) DC Wall &amp; Miller Treble Corner</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">One coupling cap strips +172 V DC off the audio signal — while two simple RC corners frame the 20 Hz – 20 kHz window!</text>
-<rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.4" font-weight="700" fill="#17324d">Lab 5 Schematic: Coupling Cap (Cc) DC Wall &amp; Miller Treble Corner</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">One coupling cap strips +172 V DC off the audio signal — while two simple RC corners frame the 20 Hz – 20 kHz window!</text>
+<rect x="26" y="72" width="748" height="276" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <polyline points="130.0,108.0 130.0,98.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="118.0,98.0 142.0,98.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="130.00" y="93.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+250 V)</text>
@@ -28,7 +28,7 @@
 <polyline points="127.0,263.0 133.0,263.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="130.0,222.0 130.0,244.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="130.0" cy="168.0" r="3.2" fill="#17324d"/>
-<text x="176.00" y="152.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318">+172 V DC!</text>
+<text x="170.00" y="136.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b42318">+172 V DC!</text>
 <polyline points="130.0,168.0 218.5,168.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="227.5,168.0 316.0,168.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="218.5,158.0 218.5,178.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -36,32 +36,32 @@
 <text x="223.00" y="154.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cc = 22 nF</text>
 <text x="223.00" y="189.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">BLOCKS +172 V DC!</text>
 <circle cx="316.0" cy="168.0" r="3.2" fill="#17324d"/>
-<polyline points="316.0,168.0 316.0,200.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="316.0,234.0 316.0,266.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="316.0,200.0 310.5,202.8 321.5,208.5 310.5,214.2 321.5,219.8 310.5,225.5 321.5,231.2 316.0,234.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="306.00" y="217.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">Rg</text>
-<text x="306.00" y="228.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 MΩ</text>
-<polyline points="316.0,266.0 316.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="306.0,276.0 326.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="309.5,280.5 322.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="313.0,285.0 319.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="356.00" y="152.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">0.0 V DC!</text>
+<polyline points="316.0,168.0 316.0,186.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,220.0 316.0,238.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,186.0 310.5,188.8 321.5,194.5 310.5,200.2 321.5,205.8 310.5,211.5 321.5,217.2 316.0,220.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="306.00" y="203.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">Rg</text>
+<text x="306.00" y="214.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 MΩ</text>
+<polyline points="316.0,238.0 316.0,248.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="306.0,248.0 326.0,248.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="309.5,252.5 322.5,252.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="313.0,257.0 319.0,257.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.00" y="136.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">0.0 V DC!</text>
 <polyline points="316.0,168.0 385.0,168.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="419.0,168.0 488.0,168.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="385.0,168.0 387.8,162.5 393.5,173.5 399.2,162.5 404.8,173.5 410.5,162.5 416.2,173.5 419.0,168.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="402.00" y="157.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_stop (10–120 kΩ)</text>
 <text x="402.00" y="184.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Series drive R</text>
 <circle cx="488.0" cy="168.0" r="3.2" fill="#17324d"/>
-<polyline points="488.0,168.0 488.0,212.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="488.0,221.5 488.0,266.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="478.0,212.5 498.0,212.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="478.0,221.5 498.0,221.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="501.00" y="217.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">C_Miller</text>
-<text x="501.00" y="228.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">~99 pF!</text>
-<polyline points="488.0,266.0 488.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="478.0,276.0 498.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="481.5,280.5 494.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="485.0,285.0 491.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="488.0,168.0 488.0,198.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="488.0,207.5 488.0,238.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.0,198.5 498.0,198.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.0,207.5 498.0,207.5" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="501.00" y="203.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">C_Miller</text>
+<text x="501.00" y="214.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">~99 pF!</text>
+<polyline points="488.0,238.0 488.0,248.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="478.0,248.0 498.0,248.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="481.5,252.5 494.5,252.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="485.0,257.0 491.0,257.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="620.0" cy="198.0" r="20" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
 <polyline points="610.0,189.0 630.0,189.0" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="620.0,189.0 620.0,174.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,14 +84,14 @@
 <polyline points="610.0,254.0 630.0,254.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="613.5,258.5 626.5,258.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="617.0,263.0 623.0,263.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="186" y="250" width="210" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
-<text x="291.00" y="271.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Bass High-Pass Corner</text>
-<text x="291.00" y="284.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">f_low = 1 / (2π · (R_out1 + Rg) · Cc)</text>
-<rect x="424" y="250" width="224" height="48" rx="8" fill="#fff4e5" stroke="#b65324"/>
-<text x="536.00" y="271.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Treble Low-Pass Corner</text>
-<text x="536.00" y="284.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">f_high = 1 / (2π · R_drive · C_Miller)</text>
-<rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Miller Multiplier:  C_in = C_gk + C_gp × (1 + |A_v|)   →   ECC83 (60× gain) turns 1.6 pF into ~99 pF!</text>
-<text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Driving a 12BH7A Cathode Follower (A_v ≈ 0.95× → C_in ≈ 3 pF) opens treble bandwidth past 150 kHz!</text>
+<rect x="186" y="286" width="210" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="291.00" y="307.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Bass High-Pass Corner</text>
+<text x="291.00" y="320.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">f_low = 1 / (2π · (R_out1 + Rg) · Cc)</text>
+<rect x="424" y="286" width="224" height="48" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="536.00" y="307.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Treble Low-Pass Corner</text>
+<text x="536.00" y="320.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">f_high = 1 / (2π · R_drive · C_Miller)</text>
+<rect x="26" y="362" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="377.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Miller Multiplier:  C_in = C_gk + C_gp × (1 + |A_v|)   →   ECC83 (60× gain) turns 1.6 pF into ~99 pF!</text>
+<text x="400.00" y="392.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Driving a 12BH7A Cathode Follower (A_v ≈ 0.95× → C_in ≈ 3 pF) opens treble bandwidth past 150 kHz!</text>
 </g>
 </svg>

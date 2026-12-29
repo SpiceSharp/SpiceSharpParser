@@ -3,7 +3,7 @@
 <desc id="description">DC elevator biasing, RC frequency doorways, Audio-taper volume pots, and the 10× Impedance Bridging rule.</desc>
 <rect width="800" height="490" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">The 4 Beginner Audio Superpowers (Memorize These and Read Any Schematic!)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.5" font-weight="700" fill="#17324d">The 4 Beginner Audio Superpowers (Memorize These and Read Any Schematic!)</text>
 <rect x="24" y="62" width="368" height="198" rx="10" fill="#ffffff" stroke="#dce6ec"/>
 <text x="38.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#087e83">1. The DC 'Elevator' &amp; Coupling Capacitor</text>
 <text x="38.00" y="100.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">A +9 V battery can't swing below 0 V — lift AC to +4.5 V!</text>
@@ -33,7 +33,7 @@
 <text x="269.00" y="187.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">blocks DC</text>
 <text x="196.00" y="118.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">+4.5 V Vref Bias</text>
 <path d="M38.00,206.00 L378.00,206.00" stroke="#cfdbe6" stroke-width="1.0" stroke-dasharray="5 5"/>
-<text x="355.00" y="203.00" text-anchor="end" font-size="8.0" font-weight="400" fill="#425d72">0 V GND</text>
+<text x="122.00" y="217.00" text-anchor="middle" font-size="8.0" font-weight="400" fill="#425d72">0 V GND</text>
 <rect x="408" y="62" width="368" height="198" rx="10" fill="#ffffff" stroke="#dce6ec"/>
 <text x="422.00" y="84.00" text-anchor="start" font-size="12.0" font-weight="700" fill="#b65324">2. RC Filters: Cap = Frequency Doorway</text>
 <text x="422.00" y="100.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">Cutoff f_c = 1 / (2π · R · C)  →  −3 dB (70.7% voltage)</text>
@@ -96,7 +96,7 @@
 <text x="436.00" y="344.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b42318">BAD: High-Z Pickup (50 kΩ) → Low-Z Input (10 kΩ)</text>
 <text x="436.00" y="362.00" text-anchor="start" font-size="9.0" font-weight="400" fill="#17324d">V_in = 10k / (50k + 10k) = 16.7% left! (−15.6 dB signal lost!)</text>
 <rect x="424" y="394" width="336" height="62" rx="7" fill="#edf6f7" stroke="#9fd3d6"/>
-<text x="436.00" y="412.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">GOOD: Pickup (50 kΩ) → Buffered Input (1 MΩ, Z_in ≥ 10× Z_out)</text>
+<text x="436.00" y="412.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#087e83">GOOD: Pickup (50 kΩ) → Buffered Input (1 MΩ, Z_in ≥ 10× Z_out)</text>
 <text x="436.00" y="430.00" text-anchor="start" font-size="9.0" font-weight="400" fill="#17324d">V_in = 1000k / (50k + 1000k) = 95.2% preserved! (−0.4 dB)</text>
 <text x="436.00" y="446.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">Rule: Keep Output Z LOW and next stage's Input Z HIGH!</text>
 </g>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352" viewBox="0 0 800 352" role="img" aria-labelledby="title description">
+<title id="title">Inside a Volume Potentiometer &amp; Its Midpoint Cable Trap</title>
+<desc id="description">Left: a potentiometer acts as two series resistors R_TOP and R_BOT sharing one movable wiper. Right: at 50% rotation, the wiper presents R_pot/4 source resistance driving cable capacitance and next-stage load.</desc>
+<rect width="800" height="352" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Inside a Volume Potentiometer &amp; Its Midpoint Cable Trap</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.5" font-weight="400" fill="#425d72">A volume knob splits one resistor into two — and at halfway (x = 0.5), its output resistance peaks at R_pot / 4.</text>
+<rect x="26" y="72" width="366" height="212" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Inside a Volume Potentiometer</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Two series resistors sharing one movable wiper (0 ≤ x ≤ 1)</text>
+<circle cx="112.0" cy="134.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="104.00" y="138.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">IN</text>
+<polyline points="112.0,134.0 168.0,134.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,134.0 168.0,146.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,180.0 168.0,192.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,146.0 162.5,148.8 173.5,154.5 162.5,160.2 173.5,165.8 162.5,171.5 173.5,177.2 168.0,180.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158.00" y="163.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_TOP</text>
+<text x="158.00" y="174.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">R_pot·(1 − x)</text>
+<circle cx="168.0" cy="192.0" r="3.2" fill="#087e83"/>
+<polyline points="168.0,192.0 168.0,203.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,237.0 168.0,248.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,203.0 162.5,205.8 173.5,211.5 162.5,217.2 173.5,222.8 162.5,228.5 173.5,234.2 168.0,237.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158.00" y="220.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_BOT</text>
+<text x="158.00" y="231.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">R_pot·x</text>
+<polyline points="168.0,248.0 168.0,258.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="158.0,258.0 178.0,258.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="161.5,262.5 174.5,262.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.0,267.0 171.0,267.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M204.00,192.00 L183.00,192.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="174,192 183.00,187.00 183.00,197.00" fill="#087e83"/>
+<polyline points="202.0,192.0 274.0,192.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="274.0" cy="192.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="282.00" y="196.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">OUT (wiper)</text>
+<rect x="204" y="126" width="174" height="48" rx="6" fill="white" stroke="#b9dce0"/>
+<text x="291.00" y="143.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">Unloaded Divider</text>
+<text x="291.00" y="157.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b65324">Linear: V_out = V_in · x</text>
+<text x="291.00" y="169.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">Audio:  V_out ≈ V_in · x³</text>
+<text x="291.00" y="232.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">x = 0 → muted (0 V)</text>
+<text x="291.00" y="246.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">x = 1 → full level (0 dB)</text>
+<rect x="408" y="72" width="366" height="212" rx="10" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#b65324">2. Midpoint Trap (x = 50% Rotation)</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">R_TOP || R_BOT = R_pot / 4 forms a treble RC filter with cable!</text>
+<circle cx="444.0" cy="164.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="444.00" y="151.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">V_in/2</text>
+<polyline points="444.0,164.0 488.0,164.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="522.0,164.0 566.0,164.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="488.0,164.0 490.8,158.5 496.5,169.5 502.2,158.5 507.8,169.5 513.5,158.5 519.2,169.5 522.0,164.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="505.00" y="154.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_wiper</text>
+<text x="505.00" y="180.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">R_pot / 4</text>
+<circle cx="566.0" cy="164.0" r="3.2" fill="#087e83"/>
+<polyline points="566.0,164.0 664.0,164.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,164.0 566.0,189.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,198.5 566.0,224.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,189.5 576.0,189.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,198.5 576.0,198.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="553.00" y="194.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">C_cable</text>
+<text x="553.00" y="205.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 nF</text>
+<polyline points="566.0,224.0 566.0,234.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,234.0 576.0,234.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="559.5,238.5 572.5,238.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="563.0,243.0 569.0,243.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="664.0" cy="164.0" r="3.2" fill="#4d5e91"/>
+<polyline points="664.0,164.0 664.0,177.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="664.0,211.0 664.0,224.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="664.0,177.0 658.5,179.8 669.5,185.5 658.5,191.2 669.5,196.8 658.5,202.5 669.5,208.2 664.0,211.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674.00" y="194.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">R_in</text>
+<text x="674.00" y="205.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">≥ 10× R_pot</text>
+<polyline points="664.0,224.0 664.0,234.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="654.0,234.0 674.0,234.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="657.5,238.5 670.5,238.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="661.0,243.0 667.0,243.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="424" y="250" width="334" height="24" rx="5" fill="white" stroke="#e7bfa9"/>
+<text x="591.00" y="266.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">10 kΩ pot → −0.4 dB @ 20 kHz   |   100 kΩ pot → −10.1 dB!</text>
+<rect x="26" y="298" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="313.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Design Rule:  Keep Pot Resistance Moderate (10–50 kΩ) and Next-Stage Input Impedance ≥ 10× the Pot!</text>
+<text x="400.00" y="328.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Lower wiper resistance keeps cables bright; high input impedance preserves both level and smooth audio taper.</text>
+</g>
+</svg>

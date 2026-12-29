@@ -3,7 +3,7 @@
 <desc id="description">For v² − 2, the absolute residual falls from 1 to 0.25, 0.00694, about 6 millionths and finally about 4.5 trillionths. Only the last point meets the example target of 0.000001.</desc>
 <rect width="800" height="372" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How quickly does the residual shrink?</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">How quickly does the residual shrink?</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Logarithm of the absolute residual (base 10)</text>
 <path d="M90.00,302.00 L758.00,302.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="80.00" y="307.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−12</text>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title description">
+<title id="title">Linear Audio Power Supply: Transformer, Bridge, Reservoir &amp; RC Filter</title>
+<desc id="description">Schematic of a 12 V AC secondary driving a 4-diode full-wave bridge rectifier, a 47 to 1000 microfarad reservoir capacitor, and an RC post-filter producing a quiet DC audio rail.</desc>
+<rect width="800" height="360" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.8" font-weight="700" fill="#17324d">Linear Audio Power Supply: Transformer, Bridge, Reservoir &amp; RC Filter</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Each stage removes more 50/60 Hz mains wiggle: bridge flips both halves → reservoir fills gaps → RC filter polishes rail.</text>
+<rect x="26" y="72" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<polyline points="93.5,126.0 93.5,178.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="98.5,126.0 98.5,178.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M86.0,124.0 A7.0,7.0 0 0,1 86.0,138.0 A7.0,7.0 0 0,1 86.0,152.0 A7.0,7.0 0 0,1 86.0,166.0 A7.0,7.0 0 0,1 86.0,180.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M106.0,124.0 A7.0,7.0 0 0,0 106.0,138.0 A7.0,7.0 0 0,0 106.0,152.0 A7.0,7.0 0 0,0 106.0,166.0 A7.0,7.0 0 0,0 106.0,180.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="86.0,124.0 74.0,124.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="86.0,180.0 74.0,180.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106.0,124.0 118.0,124.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106.0,180.0 118.0,180.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="96.00" y="114.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">12 V AC</text>
+<text x="96.00" y="194.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">50/60 Hz</text>
+<text x="46.00" y="156.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#425d72">Mains</text>
+<polyline points="118.0,124.0 164.0,124.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.0,180.0 164.0,180.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="116" width="116" height="72" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="222.00" y="143.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b65324">Bridge Rectifier</text>
+<text x="222.00" y="156.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">4 Diodes (D1–D4)</text>
+<text x="222.00" y="169.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−1.4 V drop</text>
+<polyline points="280.0,132.0 376.0,132.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.0,174.0 316.0,174.0 316.0,206.0 684.0,206.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,206.0 316.0,216.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="306.0,216.0 326.0,216.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="309.5,220.5 322.5,220.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="313.0,225.0 319.0,225.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="376.0" cy="132.0" r="3.2" fill="#087e83"/>
+<polyline points="376.0,132.0 376.0,164.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="376.0,173.5 376.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="366.0,164.5 386.0,164.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="366.0,173.5 386.0,173.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389.00" y="169.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C_filt</text>
+<text x="389.00" y="180.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">47–1000 µF</text>
+<circle cx="376.0" cy="206.0" r="3.2" fill="#17324d"/>
+<text x="364.00" y="114.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">Unfiltered (+15.6 V)</text>
+<polyline points="376.0,132.0 441.0,132.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="475.0,132.0 540.0,132.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="441.0,132.0 443.8,126.5 449.5,137.5 455.2,126.5 460.8,137.5 466.5,126.5 472.2,137.5 475.0,132.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="458.00" y="149.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_filt (100 Ω)</text>
+<circle cx="540.0" cy="132.0" r="3.2" fill="#087e83"/>
+<polyline points="540.0,132.0 540.0,164.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="540.0,173.5 540.0,206.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="530.0,164.5 550.0,164.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="530.0,173.5 550.0,173.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="553.00" y="169.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">C_post</text>
+<text x="553.00" y="180.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">1000 µF</text>
+<circle cx="540.0" cy="206.0" r="3.2" fill="#17324d"/>
+<polyline points="540.0,132.0 684.0,132.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="684.0" cy="132.0" r="3.2" fill="#087e83"/>
+<polyline points="684.0,132.0 684.0,152.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="684.0,186.0 684.0,206.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="684.0,152.0 678.5,154.8 689.5,160.5 678.5,166.2 689.5,171.8 678.5,177.5 689.5,183.2 684.0,186.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="694.00" y="169.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">R_load</text>
+<text x="694.00" y="180.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">Audio Stage</text>
+<circle cx="684.0" cy="206.0" r="3.2" fill="#17324d"/>
+<text x="642.00" y="116.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Quiet DC Rail (−36 dB ripple!)</text>
+<rect x="46" y="232" width="150" height="52" rx="6" fill="white" stroke="#cbd8df"/>
+<text x="121.00" y="246.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">1. Secondary AC</text>
+<polyline points="62.0,261.0 65.3,258.8 68.6,256.8 71.8,255.4 75.1,254.6 78.4,254.6 81.7,255.4 84.9,256.8 88.2,258.8 91.5,261.0 94.8,263.2 98.1,265.2 101.3,266.6 104.6,267.4 107.9,267.4 111.2,266.6 114.4,265.2 117.7,263.2 121.0,261.0 124.3,258.8 127.6,256.8 130.8,255.4 134.1,254.6 137.4,254.6 140.7,255.4 143.9,256.8 147.2,258.8 150.5,261.0 153.8,263.2 157.1,265.2 160.3,266.6 163.6,267.4 166.9,267.4 170.2,266.6 173.4,265.2 176.7,263.2 180.0,261.0" fill="none" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="121.00" y="278.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#425d72">16.97 Vpk sine</text>
+<rect x="220" y="232" width="160" height="52" rx="6" fill="white" stroke="#cbd8df"/>
+<text x="300.00" y="246.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">2. After Bridge</text>
+<polyline points="236.0,266.0 239.2,264.4 242.4,262.9 245.6,261.5 248.8,260.1 252.0,258.9 255.2,257.9 258.4,257.1 261.6,256.5 264.8,256.1 268.0,256.0 271.2,256.1 274.4,256.5 277.6,257.1 280.8,257.9 284.0,258.9 287.2,260.1 290.4,261.5 293.6,262.9 296.8,264.4 300.0,266.0 303.2,264.4 306.4,262.9 309.6,261.5 312.8,260.1 316.0,258.9 319.2,257.9 322.4,257.1 325.6,256.5 328.8,256.1 332.0,256.0 335.2,256.1 338.4,256.5 341.6,257.1 344.8,257.9 348.0,258.9 351.2,260.1 354.4,261.5 357.6,262.9 360.8,264.4 364.0,266.0" fill="none" stroke="#b65324" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300.00" y="278.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#425d72">100 Hz half-sine pulses</text>
+<rect x="404" y="232" width="166" height="52" rx="6" fill="white" stroke="#cbd8df"/>
+<text x="487.00" y="246.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">3. After C_filt</text>
+<polyline points="420.0,258.0 423.4,258.4 426.7,258.8 430.1,259.2 433.4,259.6 436.8,260.0 440.1,260.4 443.4,260.8 446.8,261.2 450.1,261.6 453.5,258.0 456.9,258.4 460.2,258.8 463.6,259.2 466.9,259.6 470.2,260.0 473.6,260.4 476.9,260.8 480.3,261.2 483.6,261.6 487.0,258.0 490.4,258.4 493.7,258.8 497.1,259.2 500.4,259.6 503.8,260.0 507.1,260.4 510.4,260.8 513.8,261.2 517.1,261.6 520.5,258.0 523.9,258.4 527.2,258.8 530.5,259.2 533.9,259.6 537.2,260.0 540.6,260.4 544.0,260.8 547.3,261.2 550.6,261.6 554.0,258.0" fill="none" stroke="#b65324" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="487.00" y="278.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#425d72">0.14–2.46 Vpp sawtooth</text>
+<rect x="594" y="232" width="160" height="52" rx="6" fill="white" stroke="#cbd8df"/>
+<text x="674.00" y="246.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">4. After RC + PSRR</text>
+<polyline points="610.0,259.0 738.0,259.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674.00" y="278.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#425d72">Sub-mV quiet DC!</text>
+<rect x="26" y="306" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="321.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">Ripple Estimate:  V_ripple ≈ I_load / (2 · f_mains · C)   ·   Double C = Half Ripple   ·   +60 dB PSRR = 1,000× Quieter!</text>
+<text x="400.00" y="336.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Safety reminder: model low-voltage secondaries in SPICE, keep charging pulses off signal grounds, and never lift mains earth.</text>
+</g>
+</svg>

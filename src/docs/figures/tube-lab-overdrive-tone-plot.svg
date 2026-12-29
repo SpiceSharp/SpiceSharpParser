@@ -3,10 +3,10 @@
 <desc id="description">Normalized ECC83 waveforms progressing from clean to warm crunch to grid-diode lead clipping, alongside exact Marshall/Fender passive tone-stack curves.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="20.8" font-weight="700" fill="#17324d">Lab 4: ECC83 guitar overdrive &amp; classic passive FMV tone stack</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Cranking drive moves from smooth cutoff rounding (H2) into positive-grid diode clipping (H3) — shaped by passive RC tone knobs!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. ECC83 Waveforms: Clean → Crunch → Lead</text>
-<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Top clips via grid-diode (IG1) · Bottom rounds smoothly into cutoff</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.9" font-weight="700" fill="#17324d">Lab 4: ECC83 guitar overdrive &amp; classic passive FMV tone stack</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.0" font-weight="400" fill="#425d72">Cranking drive moves from smooth cutoff rounding (H2) into positive-grid diode clipping (H3) — shaped by passive RC tone knobs!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">1. ECC83 Waveforms: Clean → Crunch → Lead</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="8.9" font-weight="400" fill="#425d72">Top clips via grid-diode (IG1) · Bottom rounds smoothly into cutoff</text>
 <path d="M58.00,295.20 L386.00,295.20" stroke="#dce6ec" stroke-width="1"/>
 <text x="51.00" y="299.20" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−1</text>
 <path d="M58.00,253.60 L386.00,253.60" stroke="#dce6ec" stroke-width="1"/>

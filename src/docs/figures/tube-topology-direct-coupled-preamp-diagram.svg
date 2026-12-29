@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Schematic: Direct-Coupled ECC83 Preamp (CC + CF) &amp; Active CCS Load</title>
+<desc id="description">Schematic of a two-triode ECC83 preamp where the gain stage plate connects directly to the cathode follower grid without a coupling capacitor, plus an inset showing constant-current-source active loading.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.1" font-weight="700" fill="#17324d">Schematic: Direct-Coupled ECC83 Preamp (CC + CF) &amp; Active CCS Load</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.4" font-weight="400" fill="#425d72">Wire V1's plate straight to V2's grid (no interstage cap), or swap RP for a CCS to unlock full μ.</text>
+<rect x="26" y="72" width="488" height="264" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="270.00" y="90.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">Direct-Coupled Gain Stage (V1) + Cathode Follower (V2)</text>
+<polyline points="172.0,124.0 362.0,124.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="267.0,124.0 267.0,114.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="255.0,114.0 279.0,114.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="267.00" y="109.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+300 V)</text>
+<circle cx="172.0" cy="124.0" r="3.2" fill="#b65324"/>
+<circle cx="362.0" cy="124.0" r="3.2" fill="#b65324"/>
+<polyline points="172.0,124.0 172.0,134.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,168.0 172.0,178.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,134.0 166.5,136.8 177.5,142.5 166.5,148.2 177.5,153.8 166.5,159.5 177.5,165.2 172.0,168.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="162.00" y="151.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">RP</text>
+<text x="162.00" y="162.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<circle cx="172.0" cy="208.0" r="20" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="162.0,199.0 182.0,199.0" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,199.0 172.0,184.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="162.0,208.0 182.0,208.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="162.0,208.0 150.0,208.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="164.0,219.0 164.0,217.0 180.0,217.0 180.0,219.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,217.0 172.0,232.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="196.00" y="211.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">V1 (ECC83)</text>
+<polyline points="172.0,178.0 172.0,184.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64.0" cy="208.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="56.00" y="212.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">In</text>
+<polyline points="64.0,208.0 150.0,208.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,232.0 172.0,252.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,286.0 172.0,306.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.0,252.0 166.5,254.8 177.5,260.5 166.5,266.2 177.5,271.8 166.5,277.5 177.5,283.2 172.0,286.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="162.00" y="269.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">RK1</text>
+<text x="162.00" y="280.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1.5 kΩ</text>
+<circle cx="172.0" cy="240.0" r="3.2" fill="#17324d"/>
+<polyline points="172.0,240.0 236.0,240.0" fill="none" stroke="#087e83" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,240.0 236.0,268.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,277.5 236.0,306.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="226.0,268.5 246.0,268.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="226.0,277.5 246.0,277.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="249.00" y="273.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">CK1</text>
+<text x="249.00" y="284.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">100 µF</text>
+<polyline points="172.0,306.0 236.0,306.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="172.0" cy="306.0" r="3.2" fill="#17324d"/>
+<polyline points="172.0,306.0 172.0,316.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="162.0,316.0 182.0,316.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.5,320.5 178.5,320.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="169.0,325.0 175.0,325.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="362.0" cy="180.0" r="20" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="352.0,171.0 372.0,171.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,171.0 362.0,156.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="352.0,180.0 372.0,180.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="352.0,180.0 340.0,180.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="354.0,191.0 354.0,189.0 370.0,189.0 370.0,191.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,189.0 362.0,204.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="386.00" y="183.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">V2 (ECC83)</text>
+<polyline points="362.0,124.0 362.0,156.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="172.0" cy="180.0" r="3.2" fill="#087e83"/>
+<polyline points="172.0,180.0 340.0,180.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="266.00" y="170.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">DIRECT WIRE!</text>
+<text x="266.00" y="194.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b65324">+196.5 V DC (no cap)</text>
+<polyline points="362.0,204.0 362.0,238.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,272.0 362.0,306.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,238.0 356.5,240.8 367.5,246.5 356.5,252.2 367.5,257.8 356.5,263.5 367.5,269.2 362.0,272.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.00" y="255.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">RK2</text>
+<text x="352.00" y="266.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<polyline points="362.0,306.0 362.0,316.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="352.0,316.0 372.0,316.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355.5,320.5 368.5,320.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="359.0,325.0 365.0,325.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="362.0" cy="212.0" r="3.2" fill="#17324d"/>
+<polyline points="362.0,212.0 409.5,212.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="418.5,212.0 466.0,212.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="409.5,202.0 409.5,222.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="418.5,202.0 418.5,222.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="414.00" y="198.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cout</text>
+<text x="414.00" y="233.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
+<circle cx="466.0" cy="212.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="474.00" y="216.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#087e83">Out</text>
+<text x="392.00" y="242.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#b65324">+196.6 V DC</text>
+<rect x="530" y="72" width="244" height="264" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="652.00" y="90.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#4d5e91">Upgrade: Active CCS Load</text>
+<polyline points="618.0,124.0 618.0,114.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="606.0,114.0 630.0,114.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="618.00" y="109.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+300 V)</text>
+<polyline points="618.0,124.0 618.0,142.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,172.0 618.0,190.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="618.0" cy="157.0" r="15" fill="white" stroke="#4d5e91" stroke-width="2.0"/>
+<polyline points="618.0,149.0 618.0,164.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="618.0,166.0 613.5,159.0 622.5,159.0" fill="#4d5e91"/>
+<text x="638.00" y="157.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#4d5e91">I_CCS</text>
+<text x="638.00" y="168.50" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">0.85 mA</text>
+<circle cx="618.0" cy="224.0" r="20" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="608.0,215.0 628.0,215.0" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,215.0 618.0,200.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="608.0,224.0 628.0,224.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="608.0,224.0 596.0,224.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="610.0,235.0 610.0,233.0 626.0,233.0 626.0,235.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,233.0 618.0,248.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="642.00" y="227.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">V1</text>
+<polyline points="618.0,190.0 618.0,200.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="618.0" cy="192.0" r="3.2" fill="#4d5e91"/>
+<polyline points="618.0,192.0 710.0,192.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="716.00" y="196.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#4d5e91">To V2</text>
+<polyline points="570.0,224.0 596.0,224.0" fill="none" stroke="#b65324" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="618.0,248.0 618.0,266.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="546" y="272" width="212" height="52" rx="8" fill="white" stroke="#9ecfd4"/>
+<text x="652.00" y="289.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Why Gain Jumps 61× → 100.5×</text>
+<text x="652.00" y="302.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">AC load Z → ∞, so stage hits full μ!</text>
+<text x="652.00" y="315.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Even into 2 kΩ: 79.4× (vs 3.05× unbuf)</text>
+<rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Direct-Coupled Magic:  V1 Plate (+196.5 V) Biases V2 Grid Automatically   ·   V2 Cathode Follows at +196.6 V</text>
+<text x="400.00" y="378.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#17324d">Check heater-to-cathode voltage rating (Vhk_max) in real hardware — V2's cathode sits ~200 V above ground, so elevate the heater supply!</text>
+</g>
+</svg>

@@ -3,8 +3,8 @@
 <desc id="description">Side-by-side schematic comparing a beta-sensitive 1-resistor bias common-emitter stage against a rock-steady voltage-divider stage with split emitter resistor RE1/RE2 and bypass capacitor CE.</desc>
 <rect width="800" height="420" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Transistor Preamp Biasing: Naive 1-Resistor Trap vs. Divider + Split-RE</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">Pinning V_B with a stiff divider + RE locks DC bias near V_CC/2 across β = 100–400; splitting RE cuts THD &gt; 130×!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Transistor Preamp Biasing: Naive 1-Resistor Trap vs. Divider + Split-RE</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.4" font-weight="400" fill="#425d72">Pinning V_B with a stiff divider + RE locks DC bias near V_CC/2 across β = 100–400; splitting RE cuts THD &gt; 130×!</text>
 <rect x="26" y="72" width="336" height="286" rx="10" fill="#fef2f2" stroke="#f0c6c2"/>
 <text x="194.00" y="94.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#b42318">1. Naive 1-Resistor Bias (TRAP!)</text>
 <text x="194.00" y="110.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#425d72">I_C = β · I_B  →  swapping β slams Q1 into saturation!</text>
@@ -18,11 +18,12 @@
 <polyline points="140.0,163.0 134.5,165.8 145.5,171.5 134.5,177.2 145.5,182.8 134.5,188.5 145.5,194.2 140.0,197.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="130.00" y="180.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b42318">R_B</text>
 <text x="130.00" y="191.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1.5 MΩ</text>
-<polyline points="210.0,136.0 210.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="210.0,186.0 210.0,202.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="210.0,152.0 204.5,154.8 215.5,160.5 204.5,166.2 215.5,171.8 204.5,177.5 215.5,183.2 210.0,186.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="220.00" y="169.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">R_C</text>
-<text x="220.00" y="180.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">4.7 kΩ</text>
+<polyline points="210.0,136.0 210.0,146.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,180.0 210.0,190.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,146.0 204.5,148.8 215.5,154.5 204.5,160.2 215.5,165.8 204.5,171.5 215.5,177.2 210.0,180.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220.00" y="163.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">R_C</text>
+<text x="220.00" y="174.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">4.7 kΩ</text>
+<polyline points="210.0,190.0 210.0,202.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="202.0" cy="224.0" r="18" fill="white" stroke="#b42318" stroke-width="1.8"/>
 <polyline points="184.0,224.0 196.0,224.0" fill="none" stroke="#b42318" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="196.0,214.0 196.0,234.0" fill="none" stroke="#b42318" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -46,14 +47,15 @@
 <polyline points="203.5,300.5 216.5,300.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="207.0,305.0 213.0,305.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="210.0" cy="198.0" r="3.2" fill="#17324d"/>
-<polyline points="210.0,198.0 247.5,198.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="256.5,198.0 294.0,198.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="247.5,188.0 247.5,208.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="256.5,188.0 256.5,208.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="252.00" y="184.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_out</text>
-<text x="252.00" y="219.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
-<circle cx="294.0" cy="198.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
-<text x="302.00" y="202.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#17324d">Out</text>
+<polyline points="210.0,198.0 236.0,198.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,198.0 263.5,198.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="272.5,198.0 300.0,198.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="263.5,188.0 263.5,208.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="272.5,188.0 272.5,208.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="268.00" y="184.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_out</text>
+<text x="268.00" y="219.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
+<circle cx="300.0" cy="198.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="308.00" y="202.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#17324d">Out</text>
 <text x="294.00" y="248.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#425d72">β=100 → 8.1 V</text>
 <text x="294.00" y="263.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b42318">β=400 → 0.2 V!</text>
 <text x="194.00" y="344.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b42318">No emitter feedback → drifts wildly with β &amp; heat!</text>
@@ -91,8 +93,8 @@
 <polyline points="560.0,136.0 560.0,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="560.0,178.0 560.0,186.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="560.0,144.0 554.5,146.8 565.5,152.5 554.5,158.2 565.5,163.8 554.5,169.5 565.5,175.2 560.0,178.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="570.00" y="161.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">R_C</text>
-<text x="570.00" y="172.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">4.7 kΩ</text>
+<text x="550.00" y="161.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_C</text>
+<text x="550.00" y="172.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">4.7 kΩ</text>
 <circle cx="552.0" cy="206.0" r="18" fill="white" stroke="#087e83" stroke-width="1.8"/>
 <polyline points="534.0,206.0 546.0,206.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="546.0,196.0 546.0,216.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -127,12 +129,13 @@
 <polyline points="553.5,318.5 566.5,318.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="557.0,323.0 563.0,323.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="560.0" cy="182.0" r="3.2" fill="#17324d"/>
-<polyline points="560.0,182.0 616.5,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="625.5,182.0 682.0,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="616.5,172.0 616.5,192.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="625.5,172.0 625.5,192.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="621.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_out</text>
-<text x="621.00" y="203.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
+<polyline points="560.0,182.0 598.0,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="598.0,182.0 635.5,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="644.5,182.0 682.0,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="635.5,172.0 635.5,192.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="644.5,172.0 644.5,192.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640.00" y="168.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_out</text>
+<text x="640.00" y="203.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 µF</text>
 <polyline points="682.0,182.0 682.0,197.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="682.0,231.0 682.0,246.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="682.0,197.0 676.5,199.8 687.5,205.5 676.5,211.2 687.5,216.8 676.5,222.5 687.5,228.2 682.0,231.0" fill="none" stroke="#425d72" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -146,7 +149,7 @@
 <polyline points="682.0,182.0 728.0,182.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="682.0" cy="182.0" r="3.2" fill="#17324d"/>
 <text x="734.00" y="186.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#17324d">Out</text>
-<text x="596.00" y="174.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">5.5 V DC</text>
+<text x="592.00" y="173.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">5.5 V DC</text>
 <text x="577.00" y="344.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83">V_C stays 5.5–6.1 V across β=100–400 · Gain ≈ −17.6× · THD = 0.09%!</text>
 <rect x="26" y="368" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
 <text x="400.00" y="383.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Design Rule:  I_E = (V_B − 0.67 V) / (RE1 + RE2)    |    AC Gain  ≈  −(R_C || R_L) / (RE1 + r_e)</text>

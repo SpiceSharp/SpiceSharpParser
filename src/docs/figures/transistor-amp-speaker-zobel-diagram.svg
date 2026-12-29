@@ -3,20 +3,20 @@
 <desc id="description">Schematic diagram showing a heatsink-mounted Vbe multiplier transistor preventing thermal runaway, emitter ballast resistors, a 10-ohm plus 100-nF Zobel stability network, and a real speaker voice-coil equivalent model.</desc>
 <rect width="800" height="396" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="18.2" font-weight="700" fill="#17324d">Real Loudspeaker Load, Zobel Network &amp; Thermal-Tracking V_be Multiplier</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Real speakers aren't pure 8 Ω resistors, and hot BJTs draw runaway current — these 4 small parts keep every solid-state amp alive!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.1" font-weight="700" fill="#17324d">Real Loudspeaker Load, Zobel Network &amp; Thermal-Tracking V_be Multiplier</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">Real speakers aren't pure 8 Ω resistors, and hot BJTs draw runaway current — these 4 small parts keep every solid-state amp alive!</text>
 <rect x="26" y="72" width="366" height="264" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="209.00" y="94.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#b65324">1. Heatsink Thermal Tracking (No Runaway!)</text>
 <text x="209.00" y="109.00" text-anchor="middle" font-size="8.9" font-weight="400" fill="#425d72">Bolt Q_bias to the SAME aluminum heatsink as Q1 &amp; Q2!</text>
 <rect x="118" y="124" width="244" height="174" rx="8" fill="#e8f0f5" stroke="#5c869c"/>
-<text x="352.00" y="139.00" text-anchor="end" font-size="8.2" font-weight="700" fill="#5c869c">SHARED HEATSINK</text>
+<text x="356.00" y="138.00" text-anchor="end" font-size="7.6" font-weight="700" fill="#5c869c">SHARED HEATSINK</text>
 <circle cx="166.0" cy="210.0" r="18" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
 <polyline points="148.0,210.0 160.0,210.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="160.0,200.0 160.0,220.0" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="160.0,205.0 174.0,196.0 174.0,188.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="160.0,215.0 174.0,224.0 174.0,232.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="173,223 166,222.5 169,217.5" fill="#4d5e91"/>
-<text x="166.00" y="240.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">Q_bias</text>
+<text x="186.00" y="214.00" text-anchor="start" font-size="8.6" font-weight="700" fill="#4d5e91">Q_bias</text>
 <polyline points="126.0,174.0 126.0,179.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="126.0,205.0 126.0,210.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="126.0,179.0 120.5,181.2 131.5,185.5 120.5,189.8 131.5,194.2 120.5,198.5 131.5,202.8 126.0,205.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -107,10 +107,10 @@
 <polyline points="580.0,276.0 600.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="583.5,280.5 596.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="587.0,285.0 593.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="659.00" y="314.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Above 30 kHz: L_vc looks open, Zobel takes over at 10 Ω!</text>
-<text x="659.00" y="328.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Prevents ultrasonic feedback oscillation!</text>
+<text x="591.00" y="314.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Above 30 kHz: L_vc looks open, Zobel takes over at 10 Ω!</text>
+<text x="591.00" y="328.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Prevents ultrasonic feedback oscillation!</text>
 <rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="363.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Two Survival Habits for Every Solid-State Power Amp:  1. Thermal-Coupled Bias + 0.33 Ω Ballast  ·  2. 10 Ω + 100 nF Zobel!</text>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Two Survival Habits for Every Solid-State Power Amp:  1. Thermal-Coupled Bias + 0.33 Ω Ballast  ·  2. 10 Ω + 100 nF Zobel!</text>
 <text x="400.00" y="378.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Add a DC-offset speaker protection relay on split-rail amps so a shorted output transistor never fries your woofer!</text>
 </g>
 </svg>

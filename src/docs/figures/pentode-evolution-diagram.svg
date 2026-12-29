@@ -3,8 +3,8 @@
 <desc id="description">Three side-by-side glass-tube diagrams showing how adding the screen grid G2 and suppressor grid G3 solves triode Miller feedback and tetrode secondary-emission kinks.</desc>
 <rect width="800" height="452" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why engineers invented the pentode (3-step evolution)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.6" font-weight="400" fill="#425d72">Each extra mesh inside the glass solves one real-world problem — and explains why a 5-part pentode has 4 SPICE pins</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Why engineers invented the pentode (3-step evolution)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.9" font-weight="400" fill="#425d72">Each extra mesh inside the glass solves one real-world problem — and explains why a 5-part pentode has 4 SPICE pins</text>
 <rect x="26" y="72" width="236" height="314" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="144.00" y="95.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">1. Triode (3 parts)</text>
 <text x="144.00" y="112.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#425d72">P · G · K</text>
@@ -48,7 +48,7 @@
 <polygon points="416,155 421.00,164.00 411.00,164.00" fill="#087e83"/>
 <path d="M400.00,152.00 L400.00,176.00" stroke="#b65324" stroke-width="2.2"/>
 <polygon points="400,185 395.00,176.00 405.00,176.00" fill="#b65324"/>
-<text x="400.00" y="173.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">splash!</text>
+<text x="378.00" y="173.00" text-anchor="end" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">splash!</text>
 <rect x="296" y="294" width="208" height="22" rx="11" fill="#fdf2ec" stroke="none"/>
 <text x="400.00" y="309.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#b65324">Catch: Splash-back kink!</text>
 <text x="400.00" y="336.00" text-anchor="middle" font-size="10.2" font-weight="400" fill="#17324d">• Steady G2 shields K → flat curves!</text>
@@ -76,7 +76,7 @@
 <polygon points="679,155 684.00,164.00 674.00,164.00" fill="#087e83"/>
 <path d="M656.00,170.00 L656.00,162.00" stroke="#4d5e91" stroke-width="2.0"/>
 <polygon points="656,153 661.00,162.00 651.00,162.00" fill="#4d5e91"/>
-<text x="656.00" y="165.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">bounce!</text>
+<text x="682.00" y="162.00" text-anchor="start" font-size="8.6" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">bounce!</text>
 <rect x="552" y="294" width="208" height="22" rx="11" fill="#edf6f7" stroke="none"/>
 <text x="656.00" y="309.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Fixed: Clean knee &amp; power!</text>
 <text x="656.00" y="336.00" text-anchor="middle" font-size="10.2" font-weight="400" fill="#17324d">• G3 (at 0 V) bounces splash back to P</text>

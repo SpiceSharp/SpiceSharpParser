@@ -3,8 +3,8 @@
 <desc id="description">Matrix architecture diagram showing how a 30-node tube amplifier MNA matrix is partitioned into a pre-factored linear passive block and a tiny 2x2 nonlinear tube port Schur complement.</desc>
 <rect width="800" height="360" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">90% of an amp is linear resistors &amp; capacitors! Pre-factor them ONCE so every Newton iteration solves a tiny 2×2 tube puzzle!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.4" font-weight="700" fill="#17324d">Lab 16 Architecture: Schur-Complement MNA Reduction (30 Nodes → 2×2 Core)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.0" font-weight="400" fill="#425d72">90% of an amp is linear resistors &amp; capacitors! Pre-factor them ONCE so every Newton iteration solves a tiny 2×2 tube puzzle!</text>
 <rect x="26" y="74" width="748" height="222" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="154.00" y="98.00" text-anchor="middle" font-size="10.8" font-weight="700" fill="#17324d">1. Partitioned 30×30 MNA Matrix</text>
 <rect x="54" y="110" width="128" height="112" rx="4" fill="#f3f7fa" stroke="#4d5e91"/>
@@ -34,7 +34,7 @@
 <text x="655.00" y="207.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">ONLY 2×2 Matrix!</text>
 <text x="655.00" y="236.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">10× faster live audio!</text>
 <rect x="26" y="308" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="323.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Exact Algebraic Identity (Zero Approximation!):   Eliminating Linear Nodes Produces the Exact Same Voltages to 1e-15!</text>
+<text x="400.00" y="323.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Exact Algebraic Identity (Zero Approximation!):   Eliminating Linear Nodes Produces the Exact Same Voltages to 1e-15!</text>
 <text x="400.00" y="338.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Turning a tone knob only re-factors A once (~6 µs) — keeping 192 kHz real-time tube SPICE butter-smooth!</text>
 </g>
 </svg>

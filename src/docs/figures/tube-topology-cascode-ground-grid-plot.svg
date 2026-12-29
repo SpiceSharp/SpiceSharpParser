@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="382" viewBox="0 0 800 382" role="img" aria-labelledby="title description">
+<title id="title">Cascode and Grounded-Grid Stages Hold Gain at High Frequency</title>
+<desc id="description">Frequency response of an ECC88 common-cathode stage, a two-triode ECC88 cascode driven from a 100 kOhm source, and an ECC88 grounded-grid stage driven from a 50 Ohm source, all with 10 kOhm plate loads.</desc>
+<rect width="800" height="382" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.0" font-weight="700" fill="#17324d">Cascode and Grounded-Grid Stages Hold Gain at High Frequency</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.6" font-weight="400" fill="#425d72">With a 100 kΩ source, common-cathode Miller loss arrives early; cascode holds 70× at 100 kHz.</text>
+<path d="M74.00,76.00 L104.00,76.00" stroke="#b65324" stroke-width="3"/>
+<text x="110.00" y="81.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#b65324">Common-cathode (100 kΩ src)</text>
+<path d="M324.00,76.00 L354.00,76.00" stroke="#4d5e91" stroke-width="3"/>
+<text x="360.00" y="81.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#4d5e91">Cascode (100 kΩ src)</text>
+<path d="M528.00,76.00 L558.00,76.00" stroke="#087e83" stroke-width="3"/>
+<text x="564.00" y="81.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#087e83">Grounded-grid (50 Ω src)</text>
+<text x="78.00" y="106.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d"></text>
+<path d="M78.00,316.00 L738.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="71.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M78.00,282.67 L738.00,282.67" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="286.67" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M78.00,249.33 L738.00,249.33" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="253.33" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">30</text>
+<path d="M78.00,216.00 L738.00,216.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="220.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">45</text>
+<path d="M78.00,182.67 L738.00,182.67" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="186.67" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">60</text>
+<path d="M78.00,149.33 L738.00,149.33" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="153.33" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">75</text>
+<path d="M78.00,116.00 L738.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">90</text>
+<path d="M78.00,116.00 L78.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="78.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1k</text>
+<path d="M243.00,116.00 L243.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="243.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10k</text>
+<path d="M408.00,116.00 L408.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="408.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">100k</text>
+<path d="M573.00,116.00 L573.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="573.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1M</text>
+<path d="M738.00,116.00 L738.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="738.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10M</text>
+<path d="M78.00,116.00 L738.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,316.00 L738.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M78.00,116.00 L78.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M738.00,116.00 L738.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="408.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Frequency (Hz, log scale)</text>
+<polyline points="78.00,265.54 243.00,266.81 408.00,295.86 573.00,313.81 738.00,315.78" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="78.00" cy="265.54" r="3.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="243.00" cy="266.81" r="3.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="408.00" cy="295.86" r="3.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="573.00" cy="313.81" r="3.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="738.00" cy="315.78" r="3.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<polyline points="78.00,137.96 243.00,138.24 408.00,160.99 573.00,285.04 738.00,313.40" fill="none" stroke="#4d5e91" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="78.00" cy="137.96" r="3.6" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="243.00" cy="138.24" r="3.6" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="408.00" cy="160.99" r="3.6" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="573.00" cy="285.04" r="3.6" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<circle cx="738.00" cy="313.40" r="3.6" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
+<polyline points="78.00,277.36 243.00,277.24 408.00,277.24 573.00,277.29 738.00,282.01" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<circle cx="78.00" cy="277.36" r="3.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="243.00" cy="277.24" r="3.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="408.00" cy="277.24" r="3.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="573.00" cy="277.29" r="3.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="738.00" cy="282.01" r="3.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="243.00" y="132.67" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">cascode: 80.1× → 69.8× @ 100 kHz</text>
+<text x="94.50" y="298.22" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">grounded-grid: flat 17.4× to 1 MHz</text>
+<text x="94.50" y="240.44" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">common-cathode: 9.1× @ 100 kHz</text>
+<text x="424.00" y="367.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

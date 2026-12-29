@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="382" viewBox="0 0 800 382" role="img" aria-labelledby="title description">
+<title id="title">Cathode Follower vs Common-Cathode: Gain Into Real Loads</title>
+<desc id="description">Two panels compare a self-biased ECC88 cathode follower with an ECC88 common-cathode stage driving 1 MOhm, 10 kOhm, 2 kOhm and 600 Ohm loads from a 1 V AC input at 1 kHz.</desc>
+<rect width="800" height="382" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="20.1" font-weight="700" fill="#17324d">Cathode Follower vs Common-Cathode: Gain Into Real Loads</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.9" font-weight="400" fill="#425d72">A cathode follower has no voltage gain, but it holds 0.82× into a 600 Ω load while a gain stage collapses 5.1×.</text>
+<text x="78.00" y="92.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">1. Self-Biased Cathode Follower (ECC88)</text>
+<text x="78.00" y="107.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Gain stays between 0.82 and 0.96 (Z_out ≈ 108 Ω)</text>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="71.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M78.00,268.38 L372.00,268.38" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="272.38" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.25</text>
+<path d="M78.00,220.76 L372.00,220.76" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="224.76" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M78.00,173.14 L372.00,173.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="177.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.75</text>
+<path d="M78.00,125.52 L372.00,125.52" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="129.52" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M84.84,116.00 L84.84,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="84.84" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">600 Ω</text>
+<path d="M130.04,116.00 L130.04,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="130.04" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2 kΩ</text>
+<path d="M190.47,116.00 L190.47,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="190.47" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10 kΩ</text>
+<path d="M363.36,116.00 L363.36,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="363.36" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1 MΩ</text>
+<path d="M78.00,116.00 L372.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M78.00,116.00 L78.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M372.00,116.00 L372.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Load resistance (log scale)</text>
+<polyline points="363.36,133.52 190.47,135.38 130.04,142.55 84.84,160.54" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="363.36" cy="133.52" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="190.47" cy="135.38" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="130.04" cy="142.55" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="84.84" cy="160.54" r="4.6" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="92.84" y="175.57" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.82</text>
+<text x="355.36" y="123.52" text-anchor="end" font-size="10.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.96</text>
+<text x="474.00" y="92.00" text-anchor="start" font-size="11.8" font-weight="700" fill="#17324d">2. Common-Cathode Gain Stage (ECC88)</text>
+<text x="474.00" y="107.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">A 600 Ω load cuts gain from 22.7 to 4.43</text>
+<path d="M474.00,316.00 L742.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="467.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M474.00,276.00 L742.00,276.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="280.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M474.00,236.00 L742.00,236.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="240.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M474.00,196.00 L742.00,196.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="200.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M474.00,156.00 L742.00,156.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="160.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M474.00,116.00 L742.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="120.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">25</text>
+<path d="M480.24,116.00 L480.24,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="480.24" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">600 Ω</text>
+<path d="M521.44,116.00 L521.44,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="521.44" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2 kΩ</text>
+<path d="M576.52,116.00 L576.52,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="576.52" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10 kΩ</text>
+<path d="M734.12,116.00 L734.12,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="734.12" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1 MΩ</text>
+<path d="M474.00,116.00 L742.00,116.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M474.00,316.00 L742.00,316.00" stroke="#425d72" stroke-width="1"/>
+<path d="M474.00,116.00 L474.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M742.00,116.00 L742.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="608.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Load resistance (log scale)</text>
+<polyline points="734.12,134.37 576.52,170.10 521.44,234.71 480.24,280.53" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="734.12" cy="134.37" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="576.52" cy="170.10" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="521.44" cy="234.71" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="480.24" cy="280.53" r="4.6" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<text x="488.24" y="296.56" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">4.43</text>
+<text x="726.12" y="124.40" text-anchor="end" font-size="10.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">22.7</text>
+<text x="424.00" y="367.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

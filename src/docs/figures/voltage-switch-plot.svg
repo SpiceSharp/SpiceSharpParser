@@ -3,7 +3,7 @@
 <desc id="description">At 2.5 V the switch is open on the rising sweep and closed on the falling sweep.</desc>
 <rect width="800" height="437" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">The same control voltage can give two outputs</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">The same control voltage can give two outputs</text>
 <text x="90.00" y="71.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Rising control, 0 to 5 V    ·    V(OUT) in volts</text>
 <path d="M90.00,192.00 L758.00,192.00" stroke="#425d72" stroke-width="1"/>
 <text x="80.00" y="197.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>

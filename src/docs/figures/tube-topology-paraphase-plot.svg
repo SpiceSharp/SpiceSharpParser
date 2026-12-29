@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="382" viewBox="0 0 800 382" role="img" aria-labelledby="title description">
+<title id="title">Paraphase Phase Splitter: Trim Balance and 180° Outputs</title>
+<desc id="description">Left panel shows output A and B magnitudes for a 1 V AC input at 1 kHz with 14, 14.9 and 16 kOhm balance resistors. Right panel shows the two normalized outputs 180 degrees apart at the 14.9 kOhm balance point.</desc>
+<rect width="800" height="382" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Paraphase Phase Splitter: Trim Balance and 180° Outputs</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.6" font-weight="400" fill="#425d72">V1 inverts the signal; V2 inverts a tapped slice back to 0°. One resistor trims them within 0.1%.</text>
+<text x="78.00" y="96.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">1. Balance Trim (1 kHz)</text>
+<text x="78.00" y="111.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">ECC83, 150 kΩ plate loads, 1 MΩ top divider</text>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="320.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">55</text>
+<path d="M78.00,264.42 L372.00,264.42" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="268.42" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">60</text>
+<path d="M78.00,212.84 L372.00,212.84" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="216.84" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">65</text>
+<path d="M78.00,161.26 L372.00,161.26" stroke="#dce6ec" stroke-width="1"/>
+<text x="71.00" y="165.26" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">70</text>
+<path d="M103.41,120.00 L103.41,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="103.41" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">14 kΩ</text>
+<path d="M213.42,120.00 L213.42,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="213.42" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">14.9 kΩ</text>
+<path d="M339.20,120.00 L339.20,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="339.20" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">16 kΩ</text>
+<path d="M78.00,120.00 L372.00,120.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,316.00 L372.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M78.00,120.00 L78.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M372.00,120.00 L372.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="225.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Divider resistor R_bot to ground</text>
+<polyline points="103.41,213.30 213.42,213.27 339.20,213.24" fill="none" stroke="#b65324" stroke-width="2.7" stroke-linejoin="round"/>
+<polyline points="103.41,253.75 213.42,213.84 339.20,165.17" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<circle cx="103.41" cy="213.30" r="4.0" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="103.41" cy="253.75" r="4.0" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="213.42" cy="213.27" r="4.0" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="213.42" cy="213.84" r="4.0" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<circle cx="339.20" cy="213.24" r="4.0" fill="#b65324" stroke="white" stroke-width="1.8"/>
+<circle cx="339.20" cy="165.17" r="4.0" fill="#087e83" stroke="white" stroke-width="1.8"/>
+<text x="111.41" y="200.46" text-anchor="start" font-size="9.8" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Out A (65.0×)</text>
+<text x="333.20" y="148.88" text-anchor="end" font-size="9.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Out B (69.6×)</text>
+<path d="M213.42,120.00 L213.42,316.00" stroke="#425d72" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="219.42" y="279.89" text-anchor="start" font-size="9.6" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">14.9 kΩ: 0.09% err</text>
+<text x="474.00" y="96.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">2. Outputs at the Balance Point</text>
+<text x="474.00" y="111.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">Normalized waves: Out A = −180.0°, Out B = −0.6°</text>
+<path d="M474.00,296.40 L742.00,296.40" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="300.40" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">−1</text>
+<path d="M474.00,218.00 L742.00,218.00" stroke="#425d72" stroke-width="1"/>
+<text x="467.00" y="222.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M474.00,139.60 L742.00,139.60" stroke="#dce6ec" stroke-width="1"/>
+<text x="467.00" y="143.60" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M474.00,120.00 L474.00,316.00" stroke="#425d72" stroke-width="1"/>
+<text x="474.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M541.00,120.00 L541.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="541.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">T/4</text>
+<path d="M608.00,120.00 L608.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="608.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">T/2</text>
+<path d="M675.00,120.00 L675.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="675.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">3T/4</text>
+<path d="M742.00,120.00 L742.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="742.00" y="333.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">T</text>
+<path d="M474.00,120.00 L742.00,120.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M474.00,316.00 L742.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M474.00,120.00 L474.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M742.00,120.00 L742.00,316.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="608.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">One 1 kHz period</text>
+<polyline points="474.00,218.00 476.23,213.90 478.47,209.80 480.70,205.74 482.93,201.70 485.17,197.71 487.40,193.77 489.63,189.90 491.87,186.11 494.10,182.41 496.33,178.80 498.57,175.30 500.80,171.92 503.03,168.66 505.27,165.54 507.50,162.56 509.73,159.74 511.97,157.07 514.20,154.57 516.43,152.25 518.67,150.10 520.90,148.15 523.13,146.38 525.37,144.81 527.60,143.44 529.83,142.27 532.07,141.31 534.30,140.57 536.53,140.03 538.77,139.71 541.00,139.60 543.23,139.71 545.47,140.03 547.70,140.57 549.93,141.31 552.17,142.27 554.40,143.44 556.63,144.81 558.87,146.38 561.10,148.15 563.33,150.10 565.57,152.25 567.80,154.57 570.03,157.07 572.27,159.74 574.50,162.56 576.73,165.54 578.97,168.66 581.20,171.92 583.43,175.30 585.67,178.80 587.90,182.41 590.13,186.11 592.37,189.90 594.60,193.77 596.83,197.71 599.07,201.70 601.30,205.74 603.53,209.80 605.77,213.90 608.00,218.00 610.23,222.10 612.47,226.20 614.70,230.26 616.93,234.30 619.17,238.29 621.40,242.23 623.63,246.10 625.87,249.89 628.10,253.59 630.33,257.20 632.57,260.70 634.80,264.08 637.03,267.34 639.27,270.46 641.50,273.44 643.73,276.26 645.97,278.93 648.20,281.43 650.43,283.75 652.67,285.90 654.90,287.85 657.13,289.62 659.37,291.19 661.60,292.56 663.83,293.73 666.07,294.69 668.30,295.43 670.53,295.97 672.77,296.29 675.00,296.40 677.23,296.29 679.47,295.97 681.70,295.43 683.93,294.69 686.17,293.73 688.40,292.56 690.63,291.19 692.87,289.62 695.10,287.85 697.33,285.90 699.57,283.75 701.80,281.43 704.03,278.93 706.27,276.26 708.50,273.44 710.73,270.46 712.97,267.34 715.20,264.08 717.43,260.70 719.67,257.20 721.90,253.59 724.13,249.89 726.37,246.10 728.60,242.23 730.83,238.29 733.07,234.30 735.30,230.26 737.53,226.20 739.77,222.10 742.00,218.00" fill="none" stroke="#087e83" stroke-width="2.9" stroke-linejoin="round"/>
+<polyline points="474.00,218.00 476.23,222.10 478.47,226.20 480.70,230.26 482.93,234.30 485.17,238.29 487.40,242.23 489.63,246.10 491.87,249.89 494.10,253.59 496.33,257.20 498.57,260.70 500.80,264.08 503.03,267.34 505.27,270.46 507.50,273.44 509.73,276.26 511.97,278.93 514.20,281.43 516.43,283.75 518.67,285.90 520.90,287.85 523.13,289.62 525.37,291.19 527.60,292.56 529.83,293.73 532.07,294.69 534.30,295.43 536.53,295.97 538.77,296.29 541.00,296.40 543.23,296.29 545.47,295.97 547.70,295.43 549.93,294.69 552.17,293.73 554.40,292.56 556.63,291.19 558.87,289.62 561.10,287.85 563.33,285.90 565.57,283.75 567.80,281.43 570.03,278.93 572.27,276.26 574.50,273.44 576.73,270.46 578.97,267.34 581.20,264.08 583.43,260.70 585.67,257.20 587.90,253.59 590.13,249.89 592.37,246.10 594.60,242.23 596.83,238.29 599.07,234.30 601.30,230.26 603.53,226.20 605.77,222.10 608.00,218.00 610.23,213.90 612.47,209.80 614.70,205.74 616.93,201.70 619.17,197.71 621.40,193.77 623.63,189.90 625.87,186.11 628.10,182.41 630.33,178.80 632.57,175.30 634.80,171.92 637.03,168.66 639.27,165.54 641.50,162.56 643.73,159.74 645.97,157.07 648.20,154.57 650.43,152.25 652.67,150.10 654.90,148.15 657.13,146.38 659.37,144.81 661.60,143.44 663.83,142.27 666.07,141.31 668.30,140.57 670.53,140.03 672.77,139.71 675.00,139.60 677.23,139.71 679.47,140.03 681.70,140.57 683.93,141.31 686.17,142.27 688.40,143.44 690.63,144.81 692.87,146.38 695.10,148.15 697.33,150.10 699.57,152.25 701.80,154.57 704.03,157.07 706.27,159.74 708.50,162.56 710.73,165.54 712.97,168.66 715.20,171.92 717.43,175.30 719.67,178.80 721.90,182.41 724.13,186.11 726.37,189.90 728.60,193.77 730.83,197.71 733.07,201.70 735.30,205.74 737.53,209.80 739.77,213.90 742.00,218.00" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="541.00" y="128.60" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Out B (second plate, 0°)</text>
+<text x="675.00" y="313.40" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Out A (first plate, −180°)</text>
+<text x="424.00" y="367.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

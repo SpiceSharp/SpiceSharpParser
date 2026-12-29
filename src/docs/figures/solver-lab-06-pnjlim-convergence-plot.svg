@@ -3,8 +3,8 @@
 <desc id="description">Iteration count and voltage trajectory comparing undamped Newton shooting to +5 V (10^64 A overflow / 150+ crawl steps) versus SPICE pnjlim logarithmic damping converging in 5 steps.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.2" font-weight="700" fill="#17324d">Solver Lab 6: Why naive Newton explodes on diodes — and how pnjlim saves it</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.2" font-weight="400" fill="#425d72">From Vd = 0 V, an undamped tangent shoots straight to +5.0 V (exp(5/0.026) ≈ 10⁸³ A!) — pnjlim tames it to 5 steps!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.6" font-weight="700" fill="#17324d">Solver Lab 6: Why naive Newton explodes on diodes — and how pnjlim saves it</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.1" font-weight="400" fill="#425d72">From Vd = 0 V, an undamped tangent shoots straight to +5.0 V (exp(5/0.026) ≈ 10⁸³ A!) — pnjlim tames it to 5 steps!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Diode Voltage Guess V_d vs. Iteration #</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">5 V + 1 kΩ + Silicon Diode (true answer = 0.659 V)</text>
 <path d="M58.00,316.00 L402.00,316.00" stroke="#425d72" stroke-width="1"/>

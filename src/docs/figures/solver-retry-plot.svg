@@ -3,7 +3,7 @@
 <desc id="description">A trial to 101.50 µs is rejected. The solver tries again from 64 µs and accepts 81.36 µs. Only accepted times become starting points for later steps.</desc>
 <rect width="800" height="365" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">A retry starts at the last accepted time</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">A retry starts at the last accepted time</text>
 <path d="M170.00,73.00 L170.00,287.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="170.00" y="311.00" text-anchor="middle" font-size="15" font-weight="400" fill="#425d72">60</text>
 <path d="M286.00,73.00 L286.00,287.00" stroke="#dce6ec" stroke-width="1"/>

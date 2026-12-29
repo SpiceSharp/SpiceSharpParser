@@ -3,8 +3,8 @@
 <desc id="description">Voltage buildup diagram tracing a 50 mV guitar pickup signal through clean boost, volume/bright control, crunch clipping, cold-clipper, cathode follower, and passive FMV tone stack.</desc>
 <rect width="800" height="366" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Watch a tiny 50 mV guitar string grow over 1,600× through cascaded ECC83 stages — shaping feel before hitting the tone stack!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.3" font-weight="700" fill="#17324d">Lab 4 Signal Chain: Inside a Classic 4-Stage High-Gain Guitar Tube Preamp</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.0" font-weight="400" fill="#425d72">Watch a tiny 50 mV guitar string grow over 1,600× through cascaded ECC83 stages — shaping feel before hitting the tone stack!</text>
 <rect x="26" y="72" width="748" height="228" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <rect x="40" y="104" width="88" height="92" rx="8" fill="#f3f7fa" stroke="#17324d"/>
 <text x="84.00" y="141.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Guitar</text>
@@ -56,7 +56,7 @@
 <rect x="718" y="252" width="32" height="34" rx="3" fill="#b65324" stroke="none"/>
 <text x="412.00" y="232.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">CLIPPING STARTS HERE!</text>
 <rect x="26" y="314" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="329.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why Marshall JCM800 Puts a Cathode Follower (V2B) Right Before the FMV Tone Stack:  Low Z_out Stops Tone Pots From Loading V2A!</text>
+<text x="400.00" y="329.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Why Marshall JCM800 Puts a Cathode Follower (V2B) Right Before the FMV Tone Stack:  Low Z_out Stops Tone Pots From Loading V2A!</text>
 <text x="400.00" y="344.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Fender puts the tone stack after V1A (clean sparkle); Marshall puts it after clipping (sculpts overdrive harmonics)!</text>
 </g>
 </svg>

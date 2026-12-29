@@ -3,10 +3,10 @@
 <desc id="description">Transient B+ rail voltage plot comparing stiff silicon 1N4007 diodes against 5AR4 and 5U4GB vacuum rectifiers during a sudden 250 mA guitar chord burst on the left, and B+1 to B+3 ripple rejection on the right.</desc>
 <rect width="800" height="392" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 8 Comparison: Silicon vs. 5AR4 vs. 5U4GB Blues Sag on a Power-Chord Burst</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Strike a loud power chord and output tubes gulp 3× current — vacuum rectifiers drop B+ smoothly for musical compression ('bloom')!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. B+1 Voltage Sag During a Hard Power Chord</text>
-<text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Idle (80 mA) → Chord Burst (260 mA, 25–95 ms) → Release</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.0" font-weight="700" fill="#17324d">Lab 8 Comparison: Silicon vs. 5AR4 vs. 5U4GB Blues Sag on a Power-Chord Burst</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">Strike a loud power chord and output tubes gulp 3× current — vacuum rectifiers drop B+ smoothly for musical compression ('bloom')!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="12.6" font-weight="700" fill="#17324d">1. B+1 Voltage Sag During a Hard Power Chord</text>
+<text x="58.00" y="99.00" text-anchor="start" font-size="10.8" font-weight="400" fill="#425d72">Idle (80 mA) → Chord Burst (260 mA, 25–95 ms) → Release</text>
 <rect x="110.19" y="108.00" width="146.12" height="208.00" rx="0" fill="#fff4e5" stroke="none"/>
 <text x="183.25" y="126.72" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">Power Chord!</text>
 <path d="M58.00,294.11 L392.00,294.11" stroke="#dce6ec" stroke-width="1"/>
@@ -43,14 +43,14 @@
 <text x="448.00" y="84.00" text-anchor="start" font-size="13.0" font-weight="700" fill="#17324d">2. 120 Hz Hum Rejection Down the B+ Ladder</text>
 <text x="448.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Each RC / Choke filter node strips another 20–30 dB of buzz!</text>
 <text x="456.00" y="128.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#b65324">B+1 (Power Plates)</text>
-<rect x="456.0" y="136.0" width="276.5" height="22" rx="4" fill="#b65324" stroke="none"/>
-<text x="628.00" y="151.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">14.5 Vpp (cancels in PP OPT!)</text>
+<rect x="456.0" y="136.0" width="144.9" height="22" rx="4" fill="#b65324" stroke="none"/>
+<text x="608.92" y="151.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">14.5 Vpp (cancels in PP OPT!)</text>
 <text x="456.00" y="186.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#4d5e91">B+2 (Screen Grids)</text>
-<rect x="456.0" y="194.0" width="162.1" height="22" rx="4" fill="#4d5e91" stroke="none"/>
-<text x="626.08" y="209.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.95 Vpp (after 5 H Choke!)</text>
+<rect x="456.0" y="194.0" width="85.0" height="22" rx="4" fill="#4d5e91" stroke="none"/>
+<text x="548.95" y="209.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.95 Vpp (after 5 H Choke!)</text>
 <text x="456.00" y="244.00" text-anchor="start" font-size="10.2" font-weight="700" fill="#087e83">B+3 (Preamp V1)</text>
-<rect x="456.0" y="252.0" width="29.1" height="22" rx="4" fill="#087e83" stroke="none"/>
-<text x="493.10" y="267.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.04 Vpp (−51 dB silent!)</text>
+<rect x="456.0" y="252.0" width="15.3" height="22" rx="4" fill="#087e83" stroke="none"/>
+<text x="479.25" y="267.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#17324d" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">0.04 Vpp (−51 dB silent!)</text>
 <rect x="452" y="316" width="322" height="46" rx="7" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="613.00" y="334.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="#087e83">Why Preamp Tubes Need Separate B+3 Decoupling:</text>
 <text x="613.00" y="350.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#17324d">Stops 120 Hz buzz AND prevents low-frequency 'motorboating'!</text>

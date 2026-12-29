@@ -3,7 +3,7 @@
 <desc id="description">Eliminating x1 connects every pair of remaining variables, filling six new cells. Eliminating x2 first leaves the four existing zeros in place.</desc>
 <rect width="800" height="349" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How the first pivot changes fill-in</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">How the first pivot changes fill-in</text>
 <text x="143.00" y="77.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Original matrix</text>
 <text x="79.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x1</text>
 <text x="125.00" y="111.00" text-anchor="middle" font-size="14" font-weight="700" fill="#17324d">x2</text>

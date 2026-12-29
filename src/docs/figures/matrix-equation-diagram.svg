@@ -3,7 +3,7 @@
 <desc id="description">Multiplying the output row by the solution gives −10 mA plus 10 mA plus zero. Their sum equals the zero current injection at out.</desc>
 <rect width="800" height="308" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Reading the output equation across a row</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Reading the output equation across a row</text>
 <text x="202.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">V(in)</text>
 <text x="366.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">V(out)</text>
 <text x="530.00" y="76.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">I(V1)</text>

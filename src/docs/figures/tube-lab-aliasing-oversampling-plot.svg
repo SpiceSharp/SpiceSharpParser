@@ -3,9 +3,9 @@
 <desc id="description">Spectrum of a 3.5 kHz high guitar note clipped by an ECC83 at 48 kHz showing folded red alias spikes on the left, and aliased fizz suppression at 1x, 2x, and 4x oversampling on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="16.5" font-weight="700" fill="#17324d">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Tube harmonics above Nyquist (24 kHz) bounce backward into the audible band as out-of-tune metallic fizz!</text>
-<text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Clipped 3.5 kHz Note @ 1× (48 kHz, Nyquist = 24 kHz)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.4" font-weight="700" fill="#17324d">Lab 15: Why 2× / 4× oversampling cures digital fizz — Nyquist harmonic folding</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Tube harmonics above Nyquist (24 kHz) bounce backward into the audible band as out-of-tune metallic fizz!</text>
+<text x="58.00" y="84.00" text-anchor="start" font-size="10.9" font-weight="700" fill="#17324d">1. Clipped 3.5 kHz Note @ 1× (48 kHz, Nyquist = 24 kHz)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Teal = True Tube Harmonics · Orange = Folded Aliases!</text>
 <rect x="339.67" y="108.00" width="56.33" height="208.00" rx="0" fill="#f3f7fa" stroke="none"/>
 <text x="367.83" y="128.80" text-anchor="middle" font-size="8.8" font-weight="700" fill="#425d72">20–24k</text>
@@ -38,7 +38,7 @@
 <text x="227.00" y="351.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Audible Frequency (kHz)  ·  Level (dBc)</text>
 <path d="M107.29,316.00 L107.29,108.00" stroke="#087e83" stroke-width="3.2"/>
 <circle cx="107.29" cy="108.00" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
-<text x="107.29" y="102.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H1</text>
+<text x="114.29" y="115.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H1</text>
 <path d="M156.58,316.00 L156.58,145.61" stroke="#087e83" stroke-width="3.2"/>
 <circle cx="156.58" cy="145.61" r="3.50" fill="#087e83" stroke="white" stroke-width="1.2"/>
 <text x="156.58" y="139.61" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">H2</text>
@@ -68,18 +68,18 @@
 <circle cx="191.79" cy="264.32" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
 <path d="M142.50,316.00 L142.50,239.87" stroke="#b65324" stroke-width="2.6"/>
 <circle cx="142.50" cy="239.87" r="3.50" fill="#b65324" stroke="white" stroke-width="1.2"/>
-<text x="229.82" y="143.66" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Inharmonic folded fizz!</text>
-<text x="442.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">2. Audible Aliasing Fizz vs. Oversampling Rate</text>
-<text x="442.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Higher SPICE .TRAN sample rate pushes Nyquist way out!</text>
-<text x="442.00" y="140.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">1× Native (48 kHz)  ·  Nyquist = 24 kHz</text>
-<rect x="442" y="148" width="199.0" height="20" rx="4" fill="#b65324" stroke="none"/>
-<text x="649.04" y="162.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-27.5 dBc  (Audible fizz on high bends)</text>
-<text x="442.00" y="198.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">2× Hi-Res (96 kHz)  ·  Nyquist = 48 kHz</text>
-<rect x="442" y="206" width="117.7" height="20" rx="4" fill="#4d5e91" stroke="none"/>
-<text x="567.69" y="220.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-51.0 dBc  (−23.5 dB cleaner (Studio default))</text>
-<text x="442.00" y="256.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#17324d">4× Ultra (192 kHz)  ·  Nyquist = 96 kHz</text>
-<rect x="442" y="264" width="38.1" height="20" rx="4" fill="#087e83" stroke="none"/>
-<text x="488.08" y="278.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-74.0 dBc  (−46.5 dB (Virtually alias-free!))</text>
+<text x="294.60" y="137.71" text-anchor="middle" font-size="9.0" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Inharmonic folded fizz!</text>
+<text x="442.00" y="84.00" text-anchor="start" font-size="12.2" font-weight="700" fill="#17324d">2. Audible Aliasing Fizz vs. Oversampling Rate</text>
+<text x="442.00" y="99.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Higher SPICE .TRAN sample rate pushes Nyquist way out!</text>
+<text x="442.00" y="140.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#17324d">1× Native (48 kHz)  ·  Nyquist = 24 kHz</text>
+<rect x="442" y="148" width="128.3" height="20" rx="4" fill="#b65324" stroke="none"/>
+<text x="577.27" y="162.00" text-anchor="start" font-size="8.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-27.5 dBc (Audible fizz on high bends)</text>
+<text x="442.00" y="198.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#17324d">2× Hi-Res (96 kHz)  ·  Nyquist = 48 kHz</text>
+<rect x="442" y="206" width="75.8" height="20" rx="4" fill="#4d5e91" stroke="none"/>
+<text x="524.85" y="220.00" text-anchor="start" font-size="8.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-51.0 dBc (−23.5 dB cleaner (Studio default))</text>
+<text x="442.00" y="256.00" text-anchor="start" font-size="10.4" font-weight="700" fill="#17324d">4× Ultra (192 kHz)  ·  Nyquist = 96 kHz</text>
+<rect x="442" y="264" width="24.5" height="20" rx="4" fill="#087e83" stroke="none"/>
+<text x="473.54" y="278.00" text-anchor="start" font-size="8.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">-74.0 dBc (−46.5 dB (Virtually alias-free!))</text>
 <rect x="442" y="310" width="334" height="48" rx="7" fill="#edf6f7" stroke="#b5dce0"/>
 <text x="609.00" y="328.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Real-Time Performance in TubeAudioStudio:</text>
 <text x="609.00" y="345.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#17324d">Even 4× Ultra (192,000 SPICE steps/s!) uses only 35.8% CPU!</text>

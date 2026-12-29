@@ -3,7 +3,7 @@
 <desc id="description">Shockley diode curve I(V) linearized at guess V_k into tangent slope G_eq and y-intercept current source I_eq on the left, and the equivalent linear circuit stamp on the right.</desc>
 <rect width="800" height="384" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Solver Lab 5: Linearizing a curved device into G_eq (Matrix) + I_eq (RHS)</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Solver Lab 5: Linearizing a curved device into G_eq (Matrix) + I_eq (RHS)</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.4" font-weight="400" fill="#425d72">Matrices only solve straight lines — so at guess V_k, SPICE replaces I(V) with tangent G_eq·V + I_eq!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Tangent Line:  I(V) ≈ G_eq · V + I_eq</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">At V_k = 0.68 V:  I_k = 0.61 mA,  Slope G_eq = 18.3 mS</text>

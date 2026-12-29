@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Schematic: Parallel Single-Ended (PSE) 300B Power Amplifier</title>
+<desc id="description">Schematic showing two 300B directly heated power triodes wired in parallel into a single parafeed anode choke and halved-impedance output transformer to double output power into an 8 Ohm speaker.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.6" font-weight="700" fill="#17324d">Schematic: Parallel Single-Ended (PSE) 300B Power Amplifier</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.3" font-weight="400" fill="#425d72">Two 300B triodes in parallel with half the primary impedance (1.75 kΩ) give exact 2× current and 2× watts.</text>
+<rect x="26" y="72" width="748" height="264" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<rect x="44" y="174" width="108" height="72" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="98.00" y="201.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Grid Drive</text>
+<text x="98.00" y="214.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">−60 V DC bias</text>
+<text x="98.00" y="227.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+ 45 Vpk (1 kHz)</text>
+<polyline points="152.0,210.0 194.0,210.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="194.0" cy="210.0" r="3.2" fill="#b65324"/>
+<polyline points="194.0,210.0 194.0,248.0 326.0,248.0 326.0,210.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="240.0" cy="210.0" r="20" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<polyline points="230.0,201.0 250.0,201.0" fill="none" stroke="#b65324" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,201.0 240.0,186.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,210.0 250.0,210.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="230.0,210.0 218.0,210.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.0,221.0 232.0,219.0 248.0,219.0 248.0,221.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,219.0 240.0,234.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="264.00" y="213.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">300B #1</text>
+<polyline points="194.0,210.0 218.0,210.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,234.0 240.0,294.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,294.0 240.0,304.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,304.0 250.0,304.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="233.5,308.5 246.5,308.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="237.0,313.0 243.0,313.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="248.00" y="274.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#b65324">63.9 mA</text>
+<circle cx="372.0" cy="210.0" r="20" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="362.0,201.0 382.0,201.0" fill="none" stroke="#087e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,201.0 372.0,186.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,210.0 382.0,210.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polyline points="362.0,210.0 350.0,210.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="364.0,221.0 364.0,219.0 380.0,219.0 380.0,221.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,219.0 372.0,234.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="396.00" y="213.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">300B #2</text>
+<polyline points="326.0,210.0 350.0,210.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,234.0 372.0,294.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,294.0 372.0,304.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,304.0 382.0,304.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="365.5,308.5 378.5,308.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="369.0,313.0 375.0,313.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380.00" y="274.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">63.9 mA</text>
+<polyline points="240.0,186.0 240.0,166.0 454.0,166.0" fill="none" stroke="#4d5e91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,186.0 372.0,166.0" fill="none" stroke="#4d5e91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="372.0" cy="166.0" r="3.2" fill="#4d5e91"/>
+<circle cx="454.0" cy="166.0" r="3.2" fill="#4d5e91"/>
+<polyline points="454.0,108.0 454.0,117.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="454.0,157.0 454.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M454.0,117.0 A5.8,5.0 0 0,1 454.0,127.0 A5.8,5.0 0 0,1 454.0,137.0 A5.8,5.0 0 0,1 454.0,147.0 A5.8,5.0 0 0,1 454.0,157.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<text x="442.00" y="137.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#4d5e91">L_choke</text>
+<text x="442.00" y="148.50" text-anchor="end" font-size="8.2" font-weight="400" fill="#425d72">25 H (128 mA)</text>
+<polyline points="454.0,108.0 454.0,98.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="442.0,98.0 466.0,98.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="454.00" y="93.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">B+ (+300 V)</text>
+<text x="306.00" y="156.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91">Joined Plates: 127.8 mA DC</text>
+<polyline points="454.0,166.0 502.5,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="511.5,166.0 560.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="502.5,156.0 502.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="511.5,156.0 511.5,176.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="507.00" y="152.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">C_blk</text>
+<text x="507.00" y="187.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">100 µF</text>
+<polyline points="591.5,168.0 591.5,232.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="596.5,168.0 596.5,232.0" fill="none" stroke="#5c869c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M584.0,166.0 A8.5,8.5 0 0,1 584.0,183.0 A8.5,8.5 0 0,1 584.0,200.0 A8.5,8.5 0 0,1 584.0,217.0 A8.5,8.5 0 0,1 584.0,234.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<path d="M604.0,166.0 A8.5,8.5 0 0,0 604.0,183.0 A8.5,8.5 0 0,0 604.0,200.0 A8.5,8.5 0 0,0 604.0,217.0 A8.5,8.5 0 0,0 604.0,234.0" fill="none" stroke="#087e83" stroke-width="2.1"/>
+<polyline points="584.0,166.0 572.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="584.0,234.0 572.0,234.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="604.0,166.0 616.0,166.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="604.0,234.0 616.0,234.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="594.00" y="156.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">PSE OPT</text>
+<text x="594.00" y="248.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">Z_p = 1.75 kΩ</text>
+<polyline points="560.0,166.0 572.0,166.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="572.0,234.0 554.0,234.0 554.0,286.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="554.0,286.0 554.0,296.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="544.0,296.0 564.0,296.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="547.5,300.5 560.5,300.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="551.0,305.0 557.0,305.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="616.0,166.0 686.0,166.0 686.0,190.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="616.0,234.0 686.0,234.0 686.0,210.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="686.0,190.0 694.0,190.0 694.0,193.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="686.0,210.0 694.0,210.0 694.0,207.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="692" y="191" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="700,191 714,180 714,220 700,209" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="720.00" y="203.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω</text>
+<circle cx="650.0" cy="234.0" r="3.2" fill="#17324d"/>
+<polyline points="650.0,234.0 650.0,244.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="640.0,244.0 660.0,244.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.5,248.5 656.5,248.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="647.0,253.0 653.0,253.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="622" y="250" width="138" height="72" rx="8" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="691.00" y="270.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1× vs 2× 300B</text>
+<text x="691.00" y="284.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">1×: 3.5 kΩ → 2.96 W</text>
+<text x="691.00" y="296.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">2×: 1.75 kΩ → 5.91 W</text>
+<text x="691.00" y="309.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">THD stays 3.63%!</text>
+<rect x="26" y="348" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="363.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Parallel Single-Ended Law:  2× Tubes  ⇒  2× Current (127.8 mA)  ·  ½ Load (1.75 kΩ)  ·  2× Power (5.91 W)</text>
+<text x="400.00" y="378.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#17324d">Because both tubes share the same plate voltage and each sees 3.5 kΩ, single-ended Class A distortion stays identical while speaker watts double!</text>
+</g>
+</svg>

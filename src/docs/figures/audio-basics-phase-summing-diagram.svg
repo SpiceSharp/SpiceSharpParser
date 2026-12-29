@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="356" viewBox="0 0 800 356" role="img" aria-labelledby="title description">
+<title id="title">Polarity Flip vs. Time Delay Summing (Comb Filtering)</title>
+<desc id="description">Left: summing two identical waves in phase doubles amplitude (+6 dB), while flipping polarity cancels them to 0 V at all frequencies. Right: summing a signal with a 1 ms delayed copy creates frequency-dependent nulls and peaks.</desc>
+<rect width="800" height="356" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Polarity Flip vs. Time Delay Summing (Comb Filtering)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.7" font-weight="400" fill="#425d72">Polarity reverses every frequency by 180°; a fixed delay shifts phase by 360° × f × T, making a comb of nulls and peaks.</text>
+<rect x="26" y="72" width="366" height="216" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">1. Polarity: Add (+6 dB) vs. Cancel (0 V)</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Flipping polarity multiplies by −1 at every frequency</text>
+<rect x="42" y="120" width="334" height="72" rx="7" fill="white" stroke="#b9dce0"/>
+<text x="54.00" y="136.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">In-Phase (0°)</text>
+<polyline points="54.0,164.0 55.4,160.9 56.9,158.0 58.3,155.5 59.8,153.6 61.2,152.4 62.7,152.0 64.1,152.4 65.6,153.6 67.0,155.5 68.4,158.0 69.9,160.9 71.3,164.0 72.8,167.1 74.2,170.0 75.7,172.5 77.1,174.4 78.6,175.6 80.0,176.0 81.4,175.6 82.9,174.4 84.3,172.5 85.8,170.0 87.2,167.1 88.7,164.0 90.1,160.9 91.6,158.0 93.0,155.5 94.4,153.6 95.9,152.4 97.3,152.0 98.8,152.4 100.2,153.6 101.7,155.5 103.1,158.0 104.6,160.9 106.0,164.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122.00" y="168.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#17324d">+</text>
+<polyline points="138.0,164.0 139.4,160.9 140.9,158.0 142.3,155.5 143.8,153.6 145.2,152.4 146.7,152.0 148.1,152.4 149.6,153.6 151.0,155.5 152.4,158.0 153.9,160.9 155.3,164.0 156.8,167.1 158.2,170.0 159.7,172.5 161.1,174.4 162.6,175.6 164.0,176.0 165.4,175.6 166.9,174.4 168.3,172.5 169.8,170.0 171.2,167.1 172.7,164.0 174.1,160.9 175.6,158.0 177.0,155.5 178.4,153.6 179.9,152.4 181.3,152.0 182.8,152.4 184.2,153.6 185.7,155.5 187.1,158.0 188.6,160.9 190.0,164.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206.00" y="168.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#17324d">=</text>
+<polyline points="222.0,164.0 223.5,158.8 225.0,154.0 226.5,149.9 228.0,146.7 229.5,144.7 231.0,144.0 232.5,144.7 234.0,146.7 235.5,149.9 237.0,154.0 238.5,158.8 240.0,164.0 241.5,169.2 243.0,174.0 244.5,178.1 246.0,181.3 247.5,183.3 249.0,184.0 250.5,183.3 252.0,181.3 253.5,178.1 255.0,174.0 256.5,169.2 258.0,164.0 259.5,158.8 261.0,154.0 262.5,149.9 264.0,146.7 265.5,144.7 267.0,144.0 268.5,144.7 270.0,146.7 271.5,149.9 273.0,154.0 274.5,158.8 276.0,164.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="286.00" y="160.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">2.0 V pk</text>
+<text x="286.00" y="174.00" text-anchor="start" font-size="8.4" font-weight="400" fill="#425d72">(+6.0 dB)</text>
+<rect x="42" y="204" width="334" height="72" rx="7" fill="white" stroke="#e7bfa9"/>
+<text x="54.00" y="220.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#b65324">Inverted (180°)</text>
+<polyline points="54.0,248.0 55.4,244.9 56.9,242.0 58.3,239.5 59.8,237.6 61.2,236.4 62.7,236.0 64.1,236.4 65.6,237.6 67.0,239.5 68.4,242.0 69.9,244.9 71.3,248.0 72.8,251.1 74.2,254.0 75.7,256.5 77.1,258.4 78.6,259.6 80.0,260.0 81.4,259.6 82.9,258.4 84.3,256.5 85.8,254.0 87.2,251.1 88.7,248.0 90.1,244.9 91.6,242.0 93.0,239.5 94.4,237.6 95.9,236.4 97.3,236.0 98.8,236.4 100.2,237.6 101.7,239.5 103.1,242.0 104.6,244.9 106.0,248.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122.00" y="252.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#17324d">+</text>
+<polyline points="138.0,248.0 139.4,251.1 140.9,254.0 142.3,256.5 143.8,258.4 145.2,259.6 146.7,260.0 148.1,259.6 149.6,258.4 151.0,256.5 152.4,254.0 153.9,251.1 155.3,248.0 156.8,244.9 158.2,242.0 159.7,239.5 161.1,237.6 162.6,236.4 164.0,236.0 165.4,236.4 166.9,237.6 168.3,239.5 169.8,242.0 171.2,244.9 172.7,248.0 174.1,251.1 175.6,254.0 177.0,256.5 178.4,258.4 179.9,259.6 181.3,260.0 182.8,259.6 184.2,258.4 185.7,256.5 187.1,254.0 188.6,251.1 190.0,248.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206.00" y="252.00" text-anchor="middle" font-size="13.0" font-weight="700" fill="#17324d">=</text>
+<polyline points="222.0,248.0 276.0,248.0" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="286.00" y="244.00" text-anchor="start" font-size="9.6" font-weight="700" fill="#b42318">0.0 V</text>
+<text x="286.00" y="258.00" text-anchor="start" font-size="8.4" font-weight="400" fill="#b42318">(Full Null!)</text>
+<rect x="408" y="72" width="366" height="216" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#4d5e91">2. Direct + 1 ms Delay = Comb Filter</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Phase shift = 360° × f × T changes with frequency!</text>
+<circle cx="434.0" cy="158.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="434.00" y="145.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">In</text>
+<polyline points="434.0,158.0 470.0,158.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="470.0" cy="158.0" r="3.2" fill="#17324d"/>
+<polyline points="470.0,158.0 470.0,132.0 656.0,132.0 656.0,144.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560.00" y="126.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Direct path (0 ms)</text>
+<polyline points="470.0,158.0 470.0,184.0 506.0,184.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="506" y="166" width="110" height="34" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="561.00" y="187.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#b65324">Delay T = 1 ms</text>
+<polyline points="616.0,184.0 656.0,184.0 656.0,172.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="656" cy="158" r="14" fill="white" stroke="#4d5e91" stroke-width="2.2"/>
+<text x="656.00" y="163.00" text-anchor="middle" font-size="14.0" font-weight="700" fill="#4d5e91">Σ</text>
+<polyline points="670.0,158.0 732.0,158.0" fill="none" stroke="#4d5e91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="732.0" cy="158.0" r="3.5" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
+<text x="742.00" y="162.00" text-anchor="start" font-size="9.0" font-weight="700" fill="#4d5e91">Sum</text>
+<rect x="424" y="214" width="106" height="56" rx="7" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="477.00" y="234.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">250 Hz (90°)</text>
+<text x="477.00" y="252.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#17324d">1.41 V (+3 dB)</text>
+<rect x="538" y="214" width="106" height="56" rx="7" fill="#fdf2ec" stroke="#b42318"/>
+<text x="591.00" y="234.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">500 Hz (180°)</text>
+<text x="591.00" y="252.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#17324d">0.00 V (NULL!)</text>
+<rect x="652" y="214" width="106" height="56" rx="7" fill="#edf6f7" stroke="#087e83"/>
+<text x="705.00" y="234.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">1 kHz (360°)</text>
+<text x="705.00" y="252.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#17324d">2.00 V (+6 dB)</text>
+<rect x="26" y="302" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="317.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Rule of Thumb:  First Delay Null = 1 / (2·T)   ·   First Peak = 1 / T   (T = 1 ms → 500 Hz Null, 1 kHz Peak)</text>
+<text x="400.00" y="332.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Check relative polarity on stereo speakers, dual mics, and parallel FX mixes whenever bass or mids vanish!</text>
+</g>
+</svg>

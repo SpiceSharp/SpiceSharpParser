@@ -3,7 +3,7 @@
 <desc id="description">Compare V(out) with the constant component, then follow the changing slope of the nonlinear model.</desc>
 <rect width="800" height="450" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Charging a nonlinear capacitor</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Charging a nonlinear capacitor</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">V(out) (V)</text>
 <path d="M90.00,225.00 L758.00,225.00" stroke="#425d72" stroke-width="1"/>
 <text x="80.00" y="230.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>

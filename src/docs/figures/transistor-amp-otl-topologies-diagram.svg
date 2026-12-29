@@ -3,8 +3,8 @@
 <desc id="description">Three side-by-side schematic cards comparing Single-Supply Cap-Coupled, Split-Rail Direct-Coupled, and Bridge-Tied Load (BTL) speaker output stages with zero output transformer.</desc>
 <rect width="800" height="438" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="20.2" font-weight="700" fill="#17324d">Three Transformerless (OTL) Transistor Speaker Output Topologies</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Complementary NPN/PNP emitter followers drive 8 Ω directly (R_out &lt; 0.1 Ω) — three ways to keep 0.00 V DC off the speaker:</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.5" font-weight="700" fill="#17324d">Three Transformerless (OTL) Transistor Speaker Output Topologies</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.1" font-weight="400" fill="#425d72">Complementary NPN/PNP emitter followers drive 8 Ω directly (R_out &lt; 0.1 Ω) — three ways to keep 0.00 V DC off the speaker:</text>
 <rect x="26" y="72" width="238" height="304" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="145.00" y="93.00" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b65324">1. Single +Vcc + C_out</text>
 <text x="145.00" y="108.00" text-anchor="middle" font-size="9.2" font-weight="400" fill="#425d72">1 rail · Needs 2200 µF cap</text>
@@ -141,9 +141,9 @@
 <polyline points="706.0,222.0 726.0,222.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="709.5,226.5 722.5,226.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="713.0,231.0 719.0,231.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="632.0,184.0 642.0,184.0 642.0,246.0 655.0,246.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="678.0,184.0 668.0,184.0 668.0,246.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="632" y="234" width="46" height="24" rx="4" fill="white" stroke="#17324d"/>
+<polyline points="632.0,184.0 644.0,184.0 644.0,234.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,184.0 666.0,184.0 666.0,234.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="630" y="234" width="50" height="24" rx="4" fill="white" stroke="#17324d"/>
 <text x="655.00" y="250.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">8 Ω Spk</text>
 <text x="655.00" y="274.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">Floats between A &amp; B!</text>
 <text x="655.00" y="289.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">(Neither terminal grounded!)</text>
@@ -151,7 +151,7 @@
 <text x="655.00" y="332.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Each half sees R_spk / 2!</text>
 <text x="655.00" y="350.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">+24 V → ~26 W (4× Single!)</text>
 <rect x="26" y="386" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="401.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Inside Every Class AB Stage:  2 Bias Diodes (or V_be Multiplier on Heatsink) + 0.22–0.47 Ω Emitter Ballast Resistors</text>
+<text x="400.00" y="401.00" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83">Inside Every Class AB Stage:  2 Bias Diodes (or V_be Multiplier on Heatsink) + 0.22–0.47 Ω Emitter Ballast Resistors</text>
 <text x="400.00" y="416.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Eliminates ±0.65 V Class B crossover notch (THD 6.5% → 0.03%) AND prevents thermal runaway (−2 mV/°C)!</text>
 </g>
 </svg>

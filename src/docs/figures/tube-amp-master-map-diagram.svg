@@ -3,8 +3,8 @@
 <desc id="description">Master signal-flow block map showing how Labs 1 through 19 map onto every stage of a real vacuum-tube amplifier, its power supply, and the real-time SPICE audio engine.</desc>
 <rect width="800" height="412" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="20.8" font-weight="700" fill="#17324d">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Every tube lab zooms into one real block of an amplifier — follow the signal from pickup/vinyl all the way to the speaker!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="18.8" font-weight="700" fill="#17324d">Complete Tube Amplifier Anatomy: Where All 19 Junior Labs Fit!</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.5" font-weight="400" fill="#425d72">Every tube lab zooms into one real block of an amplifier — follow the signal from pickup/vinyl all the way to the speaker!</text>
 <rect x="26" y="72" width="748" height="118" rx="9" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="40.00" y="91.00" text-anchor="start" font-size="10.8" font-weight="700" fill="#087e83">1. Audio Signal Path (From Millivolts to Loudspeakers)</text>
 <rect x="38" y="102" width="112" height="74" rx="8" fill="#f3f7fa" stroke="#17324d"/>
@@ -58,7 +58,7 @@
 <path d="M506.00,248.00 L509.00,248.00" stroke="#4d5e91" stroke-width="1.8"/>
 <polygon points="518,248 509.00,253.00 509.00,243.00" fill="#4d5e91"/>
 <rect x="520" y="228" width="118" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
-<text x="579.00" y="245.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">FIXEDTRAP+Koren</text>
+<text x="579.00" y="245.25" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">FIXEDTRAP+Koren</text>
 <text x="579.00" y="258.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Labs 12, 13, 14</text>
 <path d="M638.00,248.00 L641.00,248.00" stroke="#4d5e91" stroke-width="1.8"/>
 <polygon points="650,248 641.00,253.00 641.00,243.00" fill="#4d5e91"/>
@@ -69,7 +69,7 @@
 <text x="400.00" y="309.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#17324d">From Equations → Interactive Labs → Audible Sound!</text>
 <text x="400.00" y="329.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Render offline stereo .WAVE comparisons OR play your real guitar live through all 20 amps in TubeAudioStudio!</text>
 <rect x="26" y="360" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="375.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Start Anywhere:  Beginners → Labs 1–5 (Core Tone)  ·  Builders → Labs 6–11 &amp; 17–19  ·  DSP/SPICE Devs → Labs 12–16!</text>
+<text x="400.00" y="375.00" text-anchor="middle" font-size="10.1" font-weight="700" fill="#087e83">Start Anywhere:  Beginners → Labs 1–5 (Core Tone)  ·  Builders → Labs 6–11 &amp; 17–19  ·  DSP/SPICE Devs → Labs 12–16!</text>
 <text x="400.00" y="390.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Compare with the Transistor Preamp &amp; Power Amp Guides to see why solid-state amps drop both giant iron transformers!</text>
 </g>
 </svg>

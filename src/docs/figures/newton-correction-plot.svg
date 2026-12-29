@@ -3,7 +3,7 @@
 <desc id="description">At 2 V the square-law current is 4 A. The slope alone predicts 8 A. Shifting that line down by 4 A makes it tangent at 2 V.</desc>
 <rect width="800" height="402" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Why the slope alone gives the wrong current</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Why the slope alone gives the wrong current</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Current (A)</text>
 <path d="M90.00,332.00 L758.00,332.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="80.00" y="337.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−4</text>

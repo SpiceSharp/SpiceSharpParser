@@ -3,8 +3,8 @@
 <desc id="description">Schematic showing a 1 MOhm volume potentiometer split into R_top and R_bot feeding Stage 2 Miller capacitance Cin, with a Bright Cap bypassing R_top to restore treble.</desc>
 <rect width="800" height="374" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Lab 9 Schematic: Volume Pot Treble Loss &amp; The Bright Cap Fix</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">At halfway volume, a 1 MΩ pot inserts 250 kΩ in series with Stage 2's 99 pF Miller cap (f_c = 6.4 kHz!) — C_bright leaps right over it!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.3" font-weight="700" fill="#17324d">Lab 9 Schematic: Volume Pot Treble Loss &amp; The Bright Cap Fix</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">At halfway volume, a 1 MΩ pot inserts 250 kΩ in series with Stage 2's 99 pF Miller cap (f_c = 6.4 kHz!) — C_bright leaps right over it!</text>
 <rect x="26" y="72" width="748" height="240" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <circle cx="64.0" cy="178.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
 <text x="64.00" y="162.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">Stage 1 Out</text>
@@ -70,7 +70,7 @@
 <polyline points="605.0,243.0 611.0,243.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="608.0,202.0 608.0,224.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="26" y="324" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="339.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Worst-Case Treble Loss Is at 50% Rotation:  R_th = R_top || R_bot = 250 kΩ  →  f_c = 1 / (2π · 250k · 99 pF) = 6.4 kHz!</text>
+<text x="400.00" y="339.00" text-anchor="middle" font-size="9.9" font-weight="700" fill="#087e83">Worst-Case Treble Loss Is at 50% Rotation:  R_th = R_top || R_bot = 250 kΩ  →  f_c = 1 / (2π · 250k · 99 pF) = 6.4 kHz!</text>
 <text x="400.00" y="354.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Adding a 120 pF Bright Cap creates a capacitive divider matching Cin — keeping tone crisp even at bedroom volume!</text>
 </g>
 </svg>

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="388" viewBox="0 0 800 388" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="418" viewBox="0 0 800 418" role="img" aria-labelledby="title description">
 <title id="title">Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall</title>
 <desc id="description">Plate voltage versus current diagram showing the 25-watt hyperbolic safe operating area boundary for an EL34 alongside safe Class A, safe Class AB1, and dangerous over-biased red-plating operating points.</desc>
-<rect width="800" height="388" fill="white"/>
+<rect width="800" height="418" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Stay under the curved 25 W hyperbola at idle! Class AB1 peaks can briefly step above it because average heat stays safe!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.6" font-weight="700" fill="#17324d">Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Stay under the curved 25 W hyperbola at idle! Class AB1 peaks can briefly step above it because average heat stays safe!</text>
 <text x="58.00" y="84.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">EL34 Plate Safe Operating Area (P_a_max = 25 W)</text>
 <text x="58.00" y="99.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Curved boundary: I_p = 25 W / V_p  (above = red-plating!)</text>
 <polygon points="458.0,108.0 152.7,108.0 153.0,108.7 156.3,115.6 159.7,122.1 163.0,128.2 166.3,133.9 169.7,139.3 173.0,144.4 176.3,149.1 179.7,153.7 183.0,157.9 186.3,162.0 189.7,165.8 193.0,169.5 196.3,173.0 199.7,176.3 203.0,179.5 206.3,182.5 209.7,185.4 213.0,188.1 216.3,190.8 219.7,193.3 223.0,195.8 226.3,198.1 229.7,200.4 233.0,202.5 236.3,204.6 239.7,206.6 243.0,208.6 246.3,210.4 249.7,212.2 253.0,214.0 256.3,215.6 259.7,217.3 263.0,218.8 266.3,220.4 269.7,221.8 273.0,223.3 276.3,224.7 279.7,226.0 283.0,227.3 286.3,228.6 289.7,229.8 293.0,231.0 296.3,232.2 299.7,233.3 303.0,234.4 306.3,235.4 309.7,236.5 313.0,237.5 316.3,238.5 319.7,239.4 323.0,240.4 326.3,241.3 329.7,242.2 333.0,243.1 336.3,243.9 339.7,244.7 343.0,245.6 346.3,246.3 349.7,247.1 353.0,247.9 356.3,248.6 359.7,249.3 363.0,250.0 366.3,250.7 369.7,251.4 373.0,252.1 376.3,252.7 379.7,253.4 383.0,254.0 386.3,254.6 389.7,255.2 393.0,255.8 396.3,256.3 399.7,256.9 403.0,257.5 406.3,258.0 409.7,258.5 413.0,259.0 416.3,259.6 419.7,260.1 423.0,260.6 426.3,261.0 429.7,261.5 433.0,262.0 436.3,262.4 439.7,262.9 443.0,263.3 446.3,263.8 449.7,264.2 453.0,264.6 456.3,265.0" fill="#fef2f2" stroke="none"/>
@@ -40,21 +40,24 @@
 <circle cx="358.00" cy="225.05" r="5" fill="#b42318" stroke="white" stroke-width="2"/>
 <text x="353.83" y="137.96" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">RED-PLATING ZONE (&gt; 25 W!)</text>
 <text x="358.00" y="211.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b42318" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Bad Idle: 95 mA (34 W!)</text>
-<text x="349.67" y="291.53" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Safe AB1 Idle: 45 mA (16 W)</text>
+<text x="237.17" y="291.53" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Safe AB1 Idle: 45 mA (16 W)</text>
 <text x="208.00" y="168.86" text-anchor="start" font-size="8.6" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Class AB1 Load Line</text>
 <rect x="482" y="108" width="292" height="206" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="628.00" y="130.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#17324d">Why Peak Excursions Are Safe</text>
 <rect x="496" y="144" width="264" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
-<text x="628.00" y="165.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1. Thermal Inertia (Seconds!)</text>
-<text x="628.00" y="178.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Metal plates average heat over cycles — brief audio peaks above 25 W stay cool!</text>
+<text x="628.00" y="159.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">1. Thermal Inertia (Seconds!)</text>
+<text x="628.00" y="172.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Metal plates average heat over cycles —</text>
+<text x="628.00" y="185.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">brief audio peaks above 25 W stay cool!</text>
 <rect x="496" y="200" width="264" height="48" rx="8" fill="#fff4e5" stroke="#b65324"/>
-<text x="628.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">2. Use the 70% Rule at Idle</text>
-<text x="628.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Target I_idle = 0.70 × P_max / B+ (≈ 48 mA @ 360 V on EL34)</text>
+<text x="628.00" y="215.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">2. Use the 70% Rule at Idle</text>
+<text x="628.00" y="228.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Target I_idle = 0.70 × P_max / B+</text>
+<text x="628.00" y="241.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(≈ 48 mA @ 360 V on EL34)</text>
 <rect x="496" y="256" width="264" height="48" rx="8" fill="#fef2f2" stroke="#b42318"/>
-<text x="628.00" y="277.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">3. Watch Screen G2 Too!</text>
-<text x="628.00" y="290.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">At low V_p (left end of load line), I_g2 spikes — always fit 1 kΩ R_g2!</text>
-<rect x="26" y="338" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="353.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Golden Bias Formula:   I_idle (Class AB1)  ≈  0.70 × P_a_max / B+    (EL34: 0.70 × 25 W ÷ 360 V ≈ 48.6 mA!)</text>
-<text x="400.00" y="368.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">In Class A Single-Ended amps, bias up to 90–100% of P_a_max — plate dissipation actually DROPS when music plays!</text>
+<text x="628.00" y="271.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">3. Watch Screen G2 Too!</text>
+<text x="628.00" y="284.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">At low V_p (left end of load line),</text>
+<text x="628.00" y="297.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">I_g2 spikes — always fit 1 kΩ R_g2!</text>
+<rect x="26" y="368" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="383.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Golden Bias Formula:   I_idle (Class AB1)  ≈  0.70 × P_a_max / B+    (EL34: 0.70 × 25 W ÷ 360 V ≈ 48.6 mA!)</text>
+<text x="400.00" y="398.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">In Class A Single-Ended amps, bias up to 90–100% of P_a_max — plate dissipation actually DROPS when music plays!</text>
 </g>
 </svg>

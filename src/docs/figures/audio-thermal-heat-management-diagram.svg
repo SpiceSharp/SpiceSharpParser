@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="title description">
+<title id="title">Heat in Tube &amp; Transistor Audio Circuits: Dissipation, Heatsinks &amp; Runaway</title>
+<desc id="description">Four cards showing thermal Ohm's law for a transistor on a heatsink beside a radiating vacuum tube, Class A vs Class AB heat vs volume, BJT thermal runaway vs diode-tracked emitter ballast stability, and silicon 150 C junction limits vs EL84 red-plating.</desc>
+<rect width="800" height="560" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.0" font-weight="700" fill="#17324d">Heat in Tube &amp; Transistor Audio Circuits: Dissipation, Heatsinks &amp; Runaway</text>
+<text x="26.00" y="55.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Every supply watt that misses the speaker becomes heat: size heatsinks for Class AB's 40% hump, track BJT V_BE, and guard tube anodes.</text>
+<rect x="26" y="68" width="366" height="200" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="38.00" y="86.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">1. Ohm's Law of Heat: Silicon Stack vs. Vacuum Tube</text>
+<text x="38.00" y="100.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">T_J = T_A + P × (R_θJC + R_θCS + R_θSA)  ·  Tubes radiate via glass</text>
+<rect x="38" y="114" width="52" height="30" rx="6" fill="#fef2f2" stroke="#e2a29d"/>
+<text x="64.00" y="128.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">Die T_J</text>
+<text x="64.00" y="139.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">15 W</text>
+<polyline points="90.0,129.0 104.0,129.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="138.0,129.0 152.0,129.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="104.0,129.0 106.8,123.5 112.5,134.5 118.2,123.5 123.8,134.5 129.5,123.5 135.2,134.5 138.0,129.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="121.00" y="118.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R_θJC</text>
+<text x="121.00" y="145.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">1.2</text>
+<polyline points="152.0,129.0 168.0,129.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="202.0,129.0 218.0,129.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,129.0 170.8,123.5 176.5,134.5 182.2,123.5 187.8,134.5 193.5,123.5 199.2,134.5 202.0,129.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="185.00" y="118.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_θCS</text>
+<text x="185.00" y="145.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">0.3 paste</text>
+<polyline points="218.0,129.0 235.0,129.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="269.0,129.0 286.0,129.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235.0,129.0 237.8,123.5 243.5,134.5 249.2,123.5 254.8,134.5 260.5,123.5 266.2,134.5 269.0,129.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="252.00" y="118.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">R_θSA</text>
+<text x="252.00" y="145.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">1.5 fin</text>
+<rect x="286" y="114" width="92" height="30" rx="6" fill="white" stroke="#9ecfd4"/>
+<text x="332.00" y="127.00" text-anchor="middle" font-size="8.1" font-weight="700" fill="#17324d">Room Air T_A</text>
+<text x="332.00" y="139.00" text-anchor="middle" font-size="7.3" font-weight="700" fill="#087e83">25 °C → T_J 70 °C</text>
+<rect x="38" y="160" width="340" height="22" rx="5" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="208.00" y="174.00" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b42318">Dry mica (2.8 °C/W) + small fin (4.5 °C/W) → T_J = 151.7 °C (&gt; 150 °C limit!)</text>
+<rect x="38" y="194" width="108" height="60" rx="8" fill="white" stroke="#c2d4e0"/>
+<text x="92.00" y="210.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">EL84 Vacuum Tube</text>
+<text x="92.00" y="224.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#17324d">Plate: 10.4 W (IR)</text>
+<text x="92.00" y="236.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#17324d">Screen: 1.2 W</text>
+<text x="92.00" y="248.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">Heater: 4.8 W (6.3 V)</text>
+<polyline points="146.0,224.0 178.0,224.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<text x="162.00" y="216.00" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b65324">IR</text>
+<rect x="178" y="194" width="200" height="60" rx="8" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="278.00" y="210.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">No Heatsink — Radiates via Glass</text>
+<text x="278.00" y="224.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#17324d">Bulb runs 200–250 °C normally (16.3 W)</text>
+<text x="278.00" y="237.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">Needs chimney airflow to keep nearby</text>
+<text x="278.00" y="249.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">electrolytic filter caps below 65 °C!</text>
+<rect x="408" y="68" width="366" height="200" rx="10" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="420.00" y="86.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">2. Where Heat Happens: Class A vs. Class AB</text>
+<text x="420.00" y="100.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">P_heat = P_supply − P_speaker  ·  Class AB peaks at ~40% power</text>
+<text x="422.00" y="118.00" text-anchor="start" font-size="8.5" font-weight="700" fill="#b65324">Class A (±15 V, 1.5 A)</text>
+<rect x="422" y="126" width="94" height="42" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="469.00" y="144.25" text-anchor="middle" font-size="8.0" font-weight="700" fill="#b42318">Silence (0 W out)</text>
+<text x="469.00" y="157.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">43.2 W HEAT!</text>
+<polyline points="516.0,147.0 546.0,147.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="546" y="126" width="98" height="42" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="595.00" y="144.25" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">Loud (9.8 W spk)</text>
+<text x="595.00" y="157.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">33.8 W heat</text>
+<text x="656.00" y="142.00" text-anchor="start" font-size="8.2" font-weight="700" fill="#087e83">Cools down</text>
+<text x="656.00" y="155.00" text-anchor="start" font-size="7.6" font-weight="400" fill="#425d72">as music plays!</text>
+<text x="422.00" y="189.00" text-anchor="start" font-size="8.5" font-weight="700" fill="#087e83">Class AB (±20 V, 8 Ω)</text>
+<rect x="422" y="197" width="86" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="465.00" y="216.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Idle (0 W)</text>
+<text x="465.00" y="229.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">2.9 W cool</text>
+<polyline points="508.0,219.0 528.0,219.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="528" y="197" width="110" height="44" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="583.00" y="216.25" text-anchor="middle" font-size="10.0" font-weight="700" fill="#b42318">64% Swing (9 W)</text>
+<text x="583.00" y="229.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">10.1 W PEAK!</text>
+<polyline points="638.0,219.0 658.0,219.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="658" y="197" width="102" height="44" rx="8" fill="white" stroke="#087e83"/>
+<text x="709.00" y="216.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Full (16.6 W)</text>
+<text x="709.00" y="229.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">9.4 W cooler</text>
+<text x="422.00" y="257.00" text-anchor="start" font-size="7.5" font-weight="700" fill="#17324d">Formula: P_heat,max ≈ 0.203 × V_CC² / R_L  (halving 8 Ω → 4 Ω doubles heat!)</text>
+<rect x="26" y="282" width="366" height="206" rx="10" fill="#f3f7fa" stroke="#c2d4e0"/>
+<text x="38.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#4d5e91">3. Stopping BJT Thermal Runaway (Tracking + Ballast)</text>
+<text x="38.00" y="314.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">Fixed V_BE climbs ×35 (25→125 °C); tracked + 0.33 Ω holds ×1.08</text>
+<rect x="38" y="326" width="134" height="146" rx="8" fill="#fef2f2" stroke="#e2a29d"/>
+<text x="105.00" y="343.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Fixed-V_BE Trap</text>
+<text x="105.00" y="362.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">1. Temp rises +ΔT</text>
+<text x="105.00" y="378.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">↓  V_BE drops −2 mV/°C</text>
+<text x="105.00" y="394.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">2. Collector I_C surges</text>
+<text x="105.00" y="410.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">↓  P = V_CE × I_C jumps</text>
+<text x="105.00" y="426.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">3. Even hotter!</text>
+<text x="105.00" y="447.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">21.6 mA → 762 mA</text>
+<text x="105.00" y="461.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">(×35.2 runaway!)</text>
+<polyline points="288.0,338.0 288.0,328.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="276.0,328.0 300.0,328.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="288.00" y="323.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">+20 V</text>
+<polyline points="224.0,338.0 288.0,338.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="288.0" cy="338.0" r="3.2" fill="#b65324"/>
+<polyline points="224.0,338.0 224.0,343.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,363.0 224.0,368.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,343.0 218.5,344.7 229.5,348.0 218.5,351.3 229.5,354.7 218.5,358.0 229.5,361.3 224.0,363.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="214.00" y="353.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_B</text>
+<text x="214.00" y="364.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">330 Ω</text>
+<polyline points="224.0,368.0 224.0,380.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="224.0" cy="380.0" r="3.2" fill="#17324d"/>
+<polyline points="224.0,380.0 224.0,392.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,406.0 224.0,418.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="217,392.0 231,392.0 224,406.0" fill="#087e83"/>
+<polyline points="217.0,406.0 231.0,406.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="213.00" y="402.50" text-anchor="end" font-size="9.0" font-weight="700" fill="#087e83">D_trk</text>
+<polyline points="224.0,418.0 224.0,434.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,434.0 224.0,444.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.0,444.0 234.0,444.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="217.5,448.5 230.5,448.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="221.0,453.0 227.0,453.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.0,380.0 272.0,380.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="284.0" cy="380.0" r="18" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<polyline points="266.0,380.0 278.0,380.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="278.0,370.0 278.0,390.0" fill="none" stroke="#17324d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="278.0,375.0 292.0,366.0 292.0,358.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="278.0,385.0 292.0,394.0 292.0,402.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="291,393 284,392.5 287,387.5" fill="#17324d"/>
+<text x="306.00" y="383.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">Q_out</text>
+<polyline points="288.0,338.0 292.0,358.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="292.0,402.0 288.0,418.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="288.0,418.0 288.0,423.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="288.0,445.0 288.0,450.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="288.0,423.0 282.5,424.8 293.5,428.5 282.5,432.2 293.5,435.8 282.5,439.5 293.5,443.2 288.0,445.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="298.00" y="434.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">R_E</text>
+<text x="298.00" y="445.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">0.33 Ω</text>
+<polyline points="288.0,450.0 288.0,460.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="278.0,460.0 298.0,460.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="281.5,464.5 294.5,464.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="285.0,469.0 291.0,469.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="180" y="370" width="178" height="46" rx="6" fill="none" stroke="#087e83"/>
+<text x="358.00" y="363.00" text-anchor="end" font-size="7.6" font-weight="700" fill="#087e83">Same Heatsink</text>
+<text x="288.00" y="475.00" text-anchor="middle" font-size="7.6" font-weight="700" fill="#087e83">115 → 124 mA (×1.08) · MOSFET −26%</text>
+<rect x="408" y="282" width="366" height="206" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="420.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">4. Two Failure Modes: Silicon Die vs. Tube Red-Plating</text>
+<text x="420.00" y="314.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">Silicon fails silently past 150 °C; tubes glow cherry-red past P_a,max</text>
+<text x="476.00" y="334.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Silicon BJT / MOSFET</text>
+<rect x="448" y="344" width="56" height="34" rx="4" fill="#fef2f2" stroke="#b42318"/>
+<text x="476.00" y="364.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">150 °C</text>
+<rect x="448" y="378" width="56" height="36" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="476.00" y="399.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">110 °C</text>
+<rect x="448" y="414" width="56" height="46" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="476.00" y="440.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">70 °C</text>
+<text x="512.00" y="362.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">Dead (silent)</text>
+<text x="512.00" y="398.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b65324">Audio target</text>
+<text x="512.00" y="439.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#087e83">Healthy fin</text>
+<text x="650.00" y="334.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">EL84 Anode (P_max = 12 W)</text>
+<rect x="612" y="344" width="62" height="34" rx="4" fill="#fef2f2" stroke="#b42318"/>
+<text x="643.00" y="364.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">19.0 W</text>
+<rect x="612" y="378" width="62" height="36" rx="4" fill="#fff4e5" stroke="#b65324"/>
+<text x="643.00" y="399.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">12.0 W</text>
+<rect x="612" y="414" width="62" height="46" rx="4" fill="#edf6f7" stroke="#087e83"/>
+<text x="643.00" y="440.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">10.4 W</text>
+<text x="682.00" y="358.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">RED-PLATE!</text>
+<text x="682.00" y="370.00" text-anchor="start" font-size="7.1" font-weight="400" fill="#425d72">(+10 V leak)</text>
+<text x="682.00" y="398.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b65324">100% limit</text>
+<text x="682.00" y="439.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#087e83">86% Class A</text>
+<text x="591.00" y="476.00" text-anchor="middle" font-size="7.7" font-weight="700" fill="#17324d">Rule: bias tubes ≤ 70% (AB) / ≤ 90% (A) · keep silicon T_J ≤ 110 °C</text>
+<rect x="26" y="502" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="517.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Thermal Engineering Summary:  T_J = T_A + P·R_θJA  ·  Class AB peaks @ 64% swing  ·  4 Ω = 2× heat</text>
+<text x="400.00" y="532.00" text-anchor="middle" font-size="9.2" font-weight="400" fill="#17324d">Good paste + vertical fins keep silicon cool; heatsink-mounted V_BE tracking stops BJT runaway; check tube bias &amp; leaky coupling caps.</text>
+</g>
+</svg>

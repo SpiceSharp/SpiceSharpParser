@@ -3,8 +3,8 @@
 <desc id="description">Three side-by-side schematics of a Unity Buffer, Non-Inverting Amplifier, and Inverting Amplifier / Mixer built with an audio op-amp.</desc>
 <rect width="800" height="406" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="19.2" font-weight="700" fill="#17324d">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Rule 1: Inputs draw 0 current  ·  Rule 2: Negative feedback forces V(−) = V(+)  — that's all you need for 90% of audio chips!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.8" font-weight="700" fill="#17324d">Three Classic Audio Op-Amp Circuits (All Obey Just 2 Golden Rules!)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.5" font-weight="400" fill="#425d72">Rule 1: Inputs draw 0 current  ·  Rule 2: Negative feedback forces V(−) = V(+)  — that's all you need for 90% of audio chips!</text>
 <rect x="26" y="72" width="238" height="272" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="145.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#087e83">1. Unity Buffer (1×)</text>
 <text x="145.00" y="108.00" text-anchor="middle" font-size="9.0" font-weight="400" fill="#425d72">Z_in = MΩ · Z_out &lt; 1 Ω!</text>
@@ -88,7 +88,7 @@
 <text x="655.00" y="312.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">Add more R_in resistors to mix</text>
 <text x="655.00" y="326.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">multiple channels cleanly!</text>
 <rect x="26" y="356" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="371.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Single-Supply (+9 V / +12 V) Op-Amp Trick:  Tie the '+' Reference to a Buffered +Vcc/2 Virtual Ground &amp; Add Cin / Cout!</text>
+<text x="400.00" y="371.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Single-Supply (+9 V / +12 V) Op-Amp Trick:  Tie the '+' Reference to a Buffered +Vcc/2 Virtual Ground &amp; Add Cin / Cout!</text>
 <text x="400.00" y="386.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Never exceed the op-amp's ±V supply rails — and watch Gain-Bandwidth Product (f_max = GBW ÷ Gain)!</text>
 </g>
 </svg>

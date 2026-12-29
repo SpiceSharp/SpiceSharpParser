@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="356" viewBox="0 0 800 356" role="img" aria-labelledby="title description">
+<title id="title">Negative Feedback: Loop Block Diagram &amp; 10× Op-Amp Implementation</title>
+<desc id="description">Left: cruise-control negative feedback loop subtracting beta times V_out from V_in before a high-gain amplifier A. Right: real non-inverting op-amp using Rf = 9 kOhm and Rg = 1 kOhm to lock closed-loop gain at 10x.</desc>
+<rect width="800" height="356" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">Negative Feedback: Loop Block Diagram &amp; 10× Op-Amp Implementation</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.7" font-weight="400" fill="#425d72">Subtracting a fraction β of the output forces a wild high-gain amplifier A to obey two precision resistors: Gain ≈ 1 / β.</text>
+<rect x="26" y="72" width="366" height="216" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#4d5e91">1. The Cruise-Control Feedback Loop</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">Error = V_in − β·V_out shrinks toward zero when A·β ≫ 1</text>
+<circle cx="48.0" cy="154.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="48.00" y="140.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#17324d">V_in</text>
+<path d="M52.00,154.00 L77.00,154.00" stroke="#17324d" stroke-width="2.0"/>
+<polygon points="86,154 77.00,159.00 77.00,149.00" fill="#17324d"/>
+<circle cx="102" cy="154" r="14" fill="white" stroke="#4d5e91" stroke-width="2.0"/>
+<text x="102.00" y="159.00" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4d5e91">Σ</text>
+<text x="80.00" y="146.00" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83">+</text>
+<text x="114.00" y="178.00" text-anchor="middle" font-size="12.0" font-weight="700" fill="#b65324">−</text>
+<path d="M116.00,154.00 L163.00,154.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="172,154 163.00,159.00 163.00,149.00" fill="#087e83"/>
+<text x="144.00" y="145.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">error</text>
+<rect x="174" y="130" width="124" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="236.00" y="151.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Amplifier (A)</text>
+<text x="236.00" y="164.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Open-loop: 100–10,000</text>
+<polyline points="298.0,154.0 358.0,154.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="326.0" cy="154.0" r="3.2" fill="#b65324"/>
+<circle cx="358.0" cy="154.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="358.00" y="140.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">V_out</text>
+<polyline points="326.0,154.0 326.0,224.0 288.0,224.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="174" y="204" width="114" height="40" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="231.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Feedback (β)</text>
+<text x="231.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">β = 0.1 (1/10)</text>
+<polyline points="174.0,224.0 102.0,224.0 102.0,172.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M102.00,184.00 L102.00,179.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="102,170 107.00,179.00 97.00,179.00" fill="#b65324"/>
+<text x="136.00" y="214.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b65324">β·V_out</text>
+<text x="209.00" y="272.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">Closed-Loop Gain  =  A / (1 + A·β)  ≈  1 / β</text>
+<rect x="408" y="72" width="366" height="216" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#087e83">2. Real 10× Non-Inverting Amplifier</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#425d72">R_f = 9 kΩ and R_g = 1 kΩ lock β = 0.1 → Gain = 10×</text>
+<polygon points="568,140 568,192 622,166" fill="white" stroke="#087e83" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="576.00" y="158.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b65324">−</text>
+<text x="576.00" y="180.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">+</text>
+<text x="590.00" y="169.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">A</text>
+<circle cx="456.0" cy="177.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="456.0,177.0 568.0,177.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="448.00" y="181.00" text-anchor="end" font-size="9.2" font-weight="700" fill="#087e83">V_in</text>
+<polyline points="622.0,166.0 728.0,166.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="728.0" cy="166.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="736.00" y="170.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">V_out</text>
+<circle cx="678.0" cy="166.0" r="3.2" fill="#b65324"/>
+<polyline points="678.0,166.0 678.0,128.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="522.0,128.0 583.0,128.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="617.0,128.0 678.0,128.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="583.0,128.0 585.8,122.5 591.5,133.5 597.2,122.5 602.8,133.5 608.5,122.5 614.2,133.5 617.0,128.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.00" y="119.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_f = 9 kΩ</text>
+<polyline points="522.0,128.0 522.0,155.0 568.0,155.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="522.0" cy="155.0" r="3.2" fill="#b65324"/>
+<polyline points="522.0,155.0 522.0,177.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="522.0,211.5 522.0,234.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="522.0,177.5 516.5,180.3 527.5,186.0 516.5,191.7 527.5,197.3 516.5,203.0 527.5,208.7 522.0,211.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="512.00" y="194.50" text-anchor="end" font-size="9.4" font-weight="700" fill="#17324d">R_g</text>
+<text x="512.00" y="206.00" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="522.0,234.0 522.0,244.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="512.0,244.0 532.0,244.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="515.5,248.5 528.5,248.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="519.0,253.0 525.0,253.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="591.00" y="274.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">A = 100 → 9.09×   |   A = 1,000 → 9.90×   |   A = 10,000 → 9.99×</text>
+<rect x="26" y="302" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="317.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">The Three Gifts of Negative Feedback:  Stable Gain (1/β)  ·  Lower Distortion (÷ 1+Aβ)  ·  Wider Bandwidth (× 1+Aβ)</text>
+<text x="400.00" y="332.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Remember the limits: feedback cannot un-clip a rail-limited output, and excess phase shift at high frequency causes oscillation.</text>
+</g>
+</svg>

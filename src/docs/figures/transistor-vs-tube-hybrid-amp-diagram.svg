@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="336" viewBox="0 0 800 336" role="img" aria-labelledby="title description">
+<title id="title">Hybrid Amplifier Architecture: ECC83 Tube Warmth + Solid-State Speaker Muscle</title>
+<desc id="description">Signal chain of a hybrid guitar and HiFi amplifier pairing a +250 V ECC83 triode preamp, 1 uF DC-blocking capacitor, 470 kOhm JFET buffer, and ±15 V complementary NPN/PNP output stage driving an 8 ohm speaker with zero output transformer.</desc>
+<rect width="800" height="336" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.6" font-weight="700" fill="#17324d">Hybrid Amplifier Architecture: ECC83 Tube Warmth + Solid-State Speaker Muscle</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.1" font-weight="400" fill="#425d72">Get creamy tube H2 harmonics up front and tight, lightweight solid-state bass damping at the speaker — with zero heavy iron!</text>
+<rect x="26" y="72" width="748" height="194" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="42.00" y="92.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#17324d">Left-to-Right Hybrid Signal Flow (High-Voltage Tube Preamp → Low-Voltage Solid-State Power)</text>
+<rect x="40" y="108" width="102" height="72" rx="8" fill="white" stroke="#17324d"/>
+<text x="91.00" y="135.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Guitar In</text>
+<text x="91.00" y="148.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0.12 Vpk</text>
+<text x="91.00" y="161.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(1 kHz)</text>
+<path d="M142.00,144.00 L153.00,144.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="162,144 153.00,149.00 153.00,139.00" fill="#b65324"/>
+<rect x="164" y="108" width="134" height="72" rx="8" fill="#fdf2ec" stroke="#b65324"/>
+<text x="231.00" y="128.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">ECC83 Tube</text>
+<text x="231.00" y="142.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">+250 V B+</text>
+<text x="231.00" y="154.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Warm H2 glow!</text>
+<text x="231.00" y="167.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(Z_out ≈ 38 kΩ)</text>
+<polyline points="298.0,144.0 322.5,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="331.5,144.0 356.0,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.5,134.0 322.5,154.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="331.5,134.0 331.5,154.0" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="327.00" y="130.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Cc 1 µF</text>
+<text x="327.00" y="165.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">blocks DC!</text>
+<rect x="356" y="108" width="118" height="72" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="415.00" y="128.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">JFET Buffer</text>
+<text x="415.00" y="142.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">470 kΩ input!</text>
+<text x="415.00" y="154.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Protects tube</text>
+<text x="415.00" y="167.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">from loading</text>
+<path d="M474.00,144.00 L485.00,144.00" stroke="#087e83" stroke-width="2.0"/>
+<polygon points="494,144 485.00,149.00 485.00,139.00" fill="#087e83"/>
+<rect x="496" y="108" width="168" height="72" rx="8" fill="white" stroke="#4d5e91"/>
+<text x="580.00" y="128.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Class AB BJT Output</text>
+<text x="580.00" y="142.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">4 Bias Diodes + Drivers</text>
+<text x="580.00" y="154.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">NPN/PNP + 0.33 Ω</text>
+<text x="580.00" y="167.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">±15 V Split Rail</text>
+<path d="M664.00,144.00 L675.00,144.00" stroke="#4d5e91" stroke-width="2.0"/>
+<polygon points="684,144 675.00,149.00 675.00,139.00" fill="#4d5e91"/>
+<polyline points="686.0,134.0 700.0,134.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="686.0,154.0 700.0,154.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,134.0 708.0,134.0 708.0,137.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,154.0 708.0,154.0 708.0,151.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="706" y="135" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="714,135 728,124 728,164 714,153" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="734.00" y="147.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω</text>
+<rect x="164" y="198" width="134" height="52" rx="7" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="231.00" y="217.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Tube Character Zone</text>
+<text x="231.00" y="232.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">Soft asymmetric clip</text>
+<text x="231.00" y="244.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">Rich warm H2 tone</text>
+<rect x="356" y="198" width="308" height="52" rx="7" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="510.00" y="217.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Solid-State Muscle Zone (Zero Output Transformer!)</text>
+<text x="510.00" y="232.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">High damping factor · Flat 20 Hz–20 kHz · Lightweight ±15 V rails</text>
+<text x="510.00" y="244.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">Optional 1–2 Ω series resistor restores tube-like speaker bloom</text>
+<rect x="26" y="282" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="297.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">Best of Both Worlds:  1 µF Coupling Cap + 470 kΩ JFET Buffer Safely Bridge a +250 V Tube into a ±15 V Transistor Stage!</text>
+<text x="400.00" y="312.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Without the high-Z buffer, a low-impedance power stage would heavily load the ECC83 plate and collapse its gain.</text>
+</g>
+</svg>

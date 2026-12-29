@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="title description">
+<title id="title">Direct-Coupled ECC83 Preamp: Buffering and Active Loading</title>
+<desc id="description">Grouped bars compare an unbuffered ECC83 common-cathode stage, the same stage with a direct-coupled ECC83 cathode follower, and an active-loaded CCS version with a cathode follower, all driving 1 MOhm, 10 kOhm and 2 kOhm loads at 1 kHz.</desc>
+<rect width="800" height="390" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.8" font-weight="700" fill="#17324d">Direct-Coupled ECC83 Preamp: Buffering and Active Loading</text>
+<text x="26.00" y="57.00" text-anchor="start" font-size="11.6" font-weight="400" fill="#425d72">Buffering protects gain into heavy loads; a current-source plate load unlocks ECC83's full μ ≈ 100×.</text>
+<path d="M86.00,76.00 L116.00,76.00" stroke="#b65324" stroke-width="3"/>
+<text x="122.00" y="81.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#b65324">Unbuffered CC</text>
+<path d="M260.00,76.00 L290.00,76.00" stroke="#087e83" stroke-width="3"/>
+<text x="296.00" y="81.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#087e83">CC + Direct-Coupled CF</text>
+<path d="M486.00,76.00 L516.00,76.00" stroke="#4d5e91" stroke-width="3"/>
+<text x="522.00" y="81.00" text-anchor="start" font-size="11.4" font-weight="700" fill="#4d5e91">Active CCS Load + CF</text>
+<text x="80.00" y="108.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d"></text>
+<path d="M80.00,318.00 L738.00,318.00" stroke="#425d72" stroke-width="1"/>
+<text x="73.00" y="322.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M80.00,282.29 L738.00,282.29" stroke="#dce6ec" stroke-width="1"/>
+<text x="73.00" y="286.29" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M80.00,246.57 L738.00,246.57" stroke="#dce6ec" stroke-width="1"/>
+<text x="73.00" y="250.57" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">40</text>
+<path d="M80.00,210.86 L738.00,210.86" stroke="#dce6ec" stroke-width="1"/>
+<text x="73.00" y="214.86" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">60</text>
+<path d="M80.00,175.14 L738.00,175.14" stroke="#dce6ec" stroke-width="1"/>
+<text x="73.00" y="179.14" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">80</text>
+<path d="M80.00,139.43 L738.00,139.43" stroke="#dce6ec" stroke-width="1"/>
+<text x="73.00" y="143.43" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">100</text>
+<path d="M189.67,118.00 L189.67,318.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="189.67" y="335.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">1 MΩ load</text>
+<path d="M409.00,118.00 L409.00,318.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="409.00" y="335.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10 kΩ load</text>
+<path d="M628.33,118.00 L628.33,318.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="628.33" y="335.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">2 kΩ load</text>
+<path d="M80.00,118.00 L738.00,118.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M80.00,318.00 L738.00,318.00" stroke="#425d72" stroke-width="1"/>
+<path d="M80.00,118.00 L80.00,318.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M738.00,118.00 L738.00,318.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="409.00" y="353.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Voltage gain at 1 kHz (V_out / V_in)</text>
+<rect x="104.13" y="211.00" width="50.45" height="107.00" rx="2" fill="#b65324" stroke="none"/>
+<text x="129.35" y="204.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">59.9</text>
+<rect x="163.35" y="208.75" width="50.45" height="109.25" rx="2" fill="#087e83" stroke="none"/>
+<text x="188.57" y="201.75" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">61.2</text>
+<rect x="222.57" y="138.60" width="50.45" height="179.40" rx="2" fill="#4d5e91" stroke="none"/>
+<text x="247.79" y="131.60" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">100.5</text>
+<rect x="323.46" y="295.22" width="50.45" height="22.78" rx="2" fill="#b65324" stroke="none"/>
+<text x="348.68" y="288.22" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">12.8</text>
+<rect x="382.68" y="214.18" width="50.45" height="103.82" rx="2" fill="#087e83" stroke="none"/>
+<text x="407.90" y="207.18" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">58.1</text>
+<rect x="441.90" y="147.59" width="50.45" height="170.41" rx="2" fill="#4d5e91" stroke="none"/>
+<text x="467.12" y="140.59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">95.4</text>
+<rect x="542.79" y="312.55" width="50.45" height="5.45" rx="2" fill="#b65324" stroke="none"/>
+<text x="568.02" y="305.55" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">3.1</text>
+<rect x="602.01" y="231.55" width="50.45" height="86.45" rx="2" fill="#087e83" stroke="none"/>
+<text x="627.24" y="224.55" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">48.4</text>
+<rect x="661.23" y="176.28" width="50.45" height="141.72" rx="2" fill="#4d5e91" stroke="none"/>
+<text x="686.46" y="169.28" text-anchor="middle" font-size="9.2" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">79.4</text>
+<rect x="26" y="354" width="748" height="28" rx="6" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="400.00" y="372.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">An ideal SPICE current source shows the theoretical ceiling; a real pentode or transistor CCS has finite impedance and voltage compliance.</text>
+<text x="424.00" y="375.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
+</g>
+</svg>

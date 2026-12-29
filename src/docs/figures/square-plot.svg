@@ -3,7 +3,7 @@
 <desc id="description">The third, fifth, seventh and ninth harmonics stand out. The even harmonics are much smaller.</desc>
 <rect width="800" height="487" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Which harmonics make a square wave?</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Which harmonics make a square wave?</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Final cycle (V)</text>
 <path d="M90.00,195.00 L758.00,195.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="80.00" y="200.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">−1</text>

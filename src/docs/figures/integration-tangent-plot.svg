@@ -3,7 +3,7 @@
 <desc id="description">The backward Euler current and its tangent agree at 3 V and 1.5 mA. The tangent crosses the current axis at −3.3 mA.</desc>
 <rect width="800" height="466" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">A Newton approximation for one capacitor step</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">A Newton approximation for one capacitor step</text>
 <path d="M375.00,58.00 L406.00,58.00" stroke="#087e83" stroke-width="3"/>
 <text x="413.00" y="63.00" text-anchor="start" font-size="15" font-weight="700" fill="#087e83">Charge model</text>
 <path d="M564.00,58.00 L595.00,58.00" stroke="#17324d" stroke-width="3" stroke-dasharray="5 5"/>

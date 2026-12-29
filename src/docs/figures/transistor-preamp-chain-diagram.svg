@@ -3,31 +3,31 @@
 <desc id="description">Architecture diagram showing a 10 kOhm guitar pickup feeding a 1 MOhm JFET or BJT input, a Split-RE voltage gain stage, an Emitter-Follower low-Z output buffer, and an overhead 220 Ohm plus 220 uF RC rail hum decoupler.</desc>
 <rect width="800" height="390" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="17.7" font-weight="700" fill="#17324d">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="12.1" font-weight="400" fill="#425d72">Solve ALL three real-world preamp headaches at once: input loading, heavy-load gain collapse, and 120 Hz power-rail hum!</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.8" font-weight="700" fill="#17324d">Complete Quiet 2-Stage Preamp: High-Z Input, Gain, Buffer &amp; RC Hum Filter</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">Solve ALL three real-world preamp headaches at once: input loading, heavy-load gain collapse, and 120 Hz power-rail hum!</text>
 <rect x="26" y="72" width="748" height="72" rx="8" fill="#fff4e5" stroke="#e7bfa9"/>
 <text x="42.00" y="92.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">Overhead Power-Rail Hum Filter (PSRR +31 dB!)</text>
-<circle cx="52.0" cy="118.0" r="3.5" fill="white" stroke="#b42318" stroke-width="1.8"/>
-<text x="52.00" y="134.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Dirty +12 V</text>
-<polyline points="52.0,118.0 119.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="153.0,118.0 220.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="119.0,118.0 121.8,112.5 127.5,123.5 133.2,112.5 138.8,123.5 144.5,112.5 150.2,123.5 153.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="136.00" y="107.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_dec = 220 Ω</text>
-<text x="136.00" y="134.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">drops 0.4 V DC</text>
+<circle cx="64.0" cy="118.0" r="3.5" fill="white" stroke="#b42318" stroke-width="1.8"/>
+<text x="64.00" y="134.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Dirty +12 V</text>
+<polyline points="64.0,118.0 125.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="159.0,118.0 220.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="125.0,118.0 127.8,112.5 133.5,123.5 139.2,112.5 144.8,123.5 150.5,112.5 156.2,123.5 159.0,118.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="142.00" y="107.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_dec = 220 Ω</text>
+<text x="142.00" y="134.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">drops 0.4 V DC</text>
 <circle cx="220.0" cy="118.0" r="3.2" fill="#087e83"/>
 <polyline points="220.0,118.0 220.0,126.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="220.0,135.5 220.0,144.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="210.0,126.5 230.0,126.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="210.0,135.5 230.0,135.5" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="240.00" y="134.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">C_dec = 220 µF (f_c = 3.3 Hz!)</text>
+<text x="238.00" y="134.00" text-anchor="start" font-size="8.8" font-weight="700" fill="#087e83">C_dec = 220 µF (f_c = 3.3 Hz!)</text>
 <polyline points="220.0,118.0 620.0,118.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="470.00" y="109.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Whisper-Quiet Filtered Preamp +11.6 V Rail (120 Hz hum cut 36×!)</text>
-<circle cx="360.0" cy="118.0" r="3.2" fill="#087e83"/>
-<path d="M360.00,118.00 L360.00,161.00" stroke="#087e83" stroke-width="1.8"/>
-<polygon points="360,170 355.00,161.00 365.00,161.00" fill="#087e83"/>
-<circle cx="560.0" cy="118.0" r="3.2" fill="#087e83"/>
-<path d="M560.00,118.00 L560.00,161.00" stroke="#087e83" stroke-width="1.8"/>
-<polygon points="560,170 555.00,161.00 565.00,161.00" fill="#087e83"/>
+<circle cx="413.0" cy="118.0" r="3.2" fill="#087e83"/>
+<path d="M413.00,118.00 L413.00,161.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="413,170 408.00,161.00 418.00,161.00" fill="#087e83"/>
+<circle cx="584.0" cy="118.0" r="3.2" fill="#087e83"/>
+<path d="M584.00,118.00 L584.00,161.00" stroke="#087e83" stroke-width="1.8"/>
+<polygon points="584,170 579.00,161.00 589.00,161.00" fill="#087e83"/>
 <rect x="26" y="178" width="118" height="92" rx="8" fill="#fdf2ec" stroke="#e7bfa9"/>
 <text x="85.00" y="221.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Audio Source</text>
 <text x="85.00" y="234.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Guitar 10 kΩ</text>

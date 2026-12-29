@@ -3,7 +3,7 @@
 <desc id="description">Three side-by-side tube cards comparing an ECC83 small-signal triode, a 300B power triode, and an EL34 power pentode, followed by the signal chain from guitar pickup through an output transformer to an 8-ohm speaker.</desc>
 <rect width="800" height="560" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Power tubes from zero: triodes, pentodes &amp; the OPT gearbox</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="19.6" font-weight="700" fill="#17324d">Power tubes from zero: triodes, pentodes &amp; the OPT gearbox</text>
 <text x="26.00" y="56.00" text-anchor="start" font-size="12.0" font-weight="400" fill="#425d72">Small triode = volts · power triode = amps · pentode = efficient power · OPT = voltage/current gearbox</text>
 <rect x="26" y="72" width="236" height="306" rx="11" fill="#f3f7fa" stroke="#dce6ec"/>
 <text x="144.00" y="94.00" text-anchor="middle" font-size="13.6" font-weight="700" fill="#17324d">1. Small-signal triode</text>

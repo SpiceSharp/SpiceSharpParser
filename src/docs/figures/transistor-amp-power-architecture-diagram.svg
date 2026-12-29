@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="title description">
+<title id="title">Inside a Solid-State Power Amplifier: Voltage Gain, Current Muscle &amp; Zero-DC Output</title>
+<desc id="description">Block diagram tracing power from wall or battery through a reservoir DC supply to a high-voltage preamp stage and a complementary NPN/PNP current stage driving an 8 ohm speaker with zero DC offset.</desc>
+<rect width="800" height="366" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.0" font-weight="700" fill="#17324d">Inside a Solid-State Power Amplifier: Voltage Gain, Current Muscle &amp; Zero-DC Output</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.1" font-weight="400" fill="#425d72">A solid-state amp splits the job in two: the preamp builds voltage swing, and the NPN/PNP output stage builds current muscle.</text>
+<rect x="26" y="72" width="748" height="80" rx="10" fill="#fff4e5" stroke="#e7bfa9"/>
+<text x="42.00" y="91.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">Power Supply Rail (Energy Reservoir)</text>
+<rect x="42" y="98" width="206" height="44" rx="8" fill="white" stroke="#b65324"/>
+<text x="145.00" y="117.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Wall AC / Car Battery</text>
+<text x="145.00" y="130.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Transformer or 12 V DC source</text>
+<path d="M248.00,120.00 L285.00,120.00" stroke="#b65324" stroke-width="2.2"/>
+<polygon points="294,120 285.00,125.00 285.00,115.00" fill="#b65324"/>
+<rect x="296" y="98" width="266" height="44" rx="8" fill="white" stroke="#b65324"/>
+<text x="429.00" y="117.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Rectifier + Bulk Reservoir Caps</text>
+<text x="429.00" y="130.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Stores steady ±15 V or +12 V DC energy</text>
+<path d="M562.00,120.00 L601.00,120.00" stroke="#b65324" stroke-width="2.2"/>
+<polygon points="610,120 601.00,125.00 601.00,115.00" fill="#b65324"/>
+<rect x="612" y="98" width="148" height="44" rx="8" fill="white" stroke="#087e83"/>
+<text x="686.00" y="117.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Clean DC Rails</text>
+<text x="686.00" y="130.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Feeds both stages</text>
+<path d="M240.00,152.00 L240.00,165.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="240,174 235.00,165.00 245.00,165.00" fill="#b65324"/>
+<path d="M434.00,152.00 L434.00,165.00" stroke="#b65324" stroke-width="2.0"/>
+<polygon points="434,174 429.00,165.00 439.00,165.00" fill="#b65324"/>
+<rect x="26" y="176" width="748" height="118" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="42.00" y="195.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">Audio Signal Path (Small Voltage → Big Current → Speaker Cone)</text>
+<rect x="42" y="206" width="110" height="72" rx="8" fill="white" stroke="#17324d"/>
+<text x="97.00" y="233.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#17324d">Audio In</text>
+<text x="97.00" y="246.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0.1 V music</text>
+<text x="97.00" y="259.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(gentle µA)</text>
+<path d="M152.00,242.00 L165.00,242.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="174,242 165.00,247.00 165.00,237.00" fill="#087e83"/>
+<rect x="176" y="206" width="142" height="72" rx="8" fill="white" stroke="#4d5e91"/>
+<text x="247.00" y="226.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">1. Preamp Stage</text>
+<text x="247.00" y="240.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Boosts VOLTAGE</text>
+<text x="247.00" y="252.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0.1 V → ±10 V</text>
+<text x="247.00" y="265.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(tiny mA)</text>
+<path d="M318.00,242.00 L331.00,242.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="340,242 331.00,247.00 331.00,237.00" fill="#087e83"/>
+<rect x="342" y="206" width="158" height="72" rx="8" fill="white" stroke="#087e83"/>
+<text x="421.00" y="226.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. NPN + PNP Stage</text>
+<text x="421.00" y="240.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Boosts CURRENT 100×</text>
+<text x="421.00" y="252.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Unity voltage gain</text>
+<text x="421.00" y="265.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(drives amperes!)</text>
+<path d="M500.00,242.00 L513.00,242.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="522,242 513.00,247.00 513.00,237.00" fill="#087e83"/>
+<rect x="524" y="206" width="134" height="72" rx="8" fill="white" stroke="#b65324"/>
+<text x="591.00" y="226.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">3. Zero-DC Rule</text>
+<text x="591.00" y="240.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">±V split rail, C_out,</text>
+<text x="591.00" y="252.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">or BTL bridge</text>
+<text x="591.00" y="265.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(protects coil!)</text>
+<path d="M658.00,242.00 L671.00,242.00" stroke="#087e83" stroke-width="2.2"/>
+<polygon points="680,242 671.00,247.00 671.00,237.00" fill="#087e83"/>
+<polyline points="682.0,232.0 696.0,232.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="682.0,252.0 696.0,252.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="696.0,232.0 704.0,232.0 704.0,235.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="696.0,252.0 704.0,252.0 704.0,249.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="702" y="233" width="8" height="18" rx="1" fill="#e6eef3" stroke="#17324d"/>
+<polygon points="710,233 724,222 724,262 710,251" fill="#edf6f7" stroke="#17324d" stroke-width="1.8"/>
+<text x="730.00" y="245.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">8 Ω</text>
+<rect x="26" y="310" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="325.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Golden Safety Rule:  Keep Steady DC on the 8 Ω Voice Coil Near 0.00 V (Use Split ±Rails, Coupling Cap, or BTL)!</text>
+<text x="400.00" y="340.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Even +4 V of accidental DC burns 2 W of silent heat into the voice coil and pushes the cone off-center.</text>
+</g>
+</svg>

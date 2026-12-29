@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="356" viewBox="0 0 800 356" role="img" aria-labelledby="title description">
+<title id="title">Balanced XLR Differential Receiver: Why Resistor Matching Controls Hum Rejection (CMRR)</title>
+<desc id="description">Schematic of a unity-gain op-amp difference amplifier using four 10 kOhm resistors R1 through R4 driven by +1.000 V common-mode hum, comparing 0.1% precision matching against 5% mismatch.</desc>
+<rect width="800" height="356" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="13.1" font-weight="700" fill="#17324d">Balanced XLR Differential Receiver: Why Resistor Matching Controls Hum Rejection (CMRR)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.4" font-weight="400" fill="#425d72">Equal hum arrives on both R1 and R3 — the op-amp subtracts them to 0.000 V ONLY when R2/R1 matches R4/R3!</text>
+<rect x="26" y="72" width="474" height="216" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="263.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">Unity-Gain Balanced Receiver (R1 = R2 = R3 = R4 = 10 kΩ)</text>
+<circle cx="70.0" cy="206.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="70.00" y="186.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">V_HUM</text>
+<text x="70.00" y="198.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b65324">+1.000 V</text>
+<polyline points="70.0,206.0 112.0,206.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="112.0" cy="206.0" r="3.2" fill="#b65324"/>
+<polygon points="300,180 300,232 354,206" fill="white" stroke="#087e83" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="308.00" y="198.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b65324">−</text>
+<text x="308.00" y="220.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">+</text>
+<text x="322.00" y="209.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Op-Amp</text>
+<polyline points="112.0,206.0 112.0,195.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="112.0,195.0 157.0,195.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="191.0,195.0 236.0,195.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="157.0,195.0 159.8,189.5 165.5,200.5 171.2,189.5 176.8,200.5 182.5,189.5 188.2,200.5 191.0,195.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="174.00" y="185.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R1 = 10 kΩ</text>
+<polyline points="236.0,195.0 300.0,195.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="236.0" cy="195.0" r="3.2" fill="#4d5e91"/>
+<polyline points="236.0,195.0 236.0,132.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,132.0 303.0,132.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="337.0,132.0 404.0,132.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="303.0,132.0 305.8,126.5 311.5,137.5 317.2,126.5 322.8,137.5 328.5,126.5 334.2,137.5 337.0,132.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320.00" y="122.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">R2 = 10 kΩ</text>
+<polyline points="404.0,132.0 404.0,206.0 354.0,206.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="404.0" cy="206.0" r="3.2" fill="#087e83"/>
+<polyline points="404.0,206.0 446.0,206.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="446.0" cy="206.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="446.00" y="193.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">bal_out</text>
+<polyline points="112.0,206.0 112.0,217.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="112.0,217.0 157.0,217.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="191.0,217.0 236.0,217.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="157.0,217.0 159.8,211.5 165.5,222.5 171.2,211.5 176.8,222.5 182.5,211.5 188.2,222.5 191.0,217.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="174.00" y="233.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R3 = 10 kΩ</text>
+<polyline points="236.0,217.0 300.0,217.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="236.0" cy="217.0" r="3.2" fill="#4d5e91"/>
+<polyline points="236.0,217.0 236.0,224.5" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,258.5 236.0,266.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.0,224.5 230.5,227.3 241.5,233.0 230.5,238.7 241.5,244.3 230.5,250.0 241.5,255.7 236.0,258.5" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="226.00" y="241.50" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">R4</text>
+<text x="226.00" y="253.00" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">10 kΩ (±tol)</text>
+<polyline points="236.0,266.0 236.0,276.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="226.0,276.0 246.0,276.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="229.5,280.5 242.5,280.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="233.0,285.0 239.0,285.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="516" y="72" width="258" height="216" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="645.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#4d5e91">SPICE CMRR vs. R4 Tolerance</text>
+<text x="645.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">With +1.000 V hum on both pins:</text>
+<rect x="530" y="124" width="230" height="44" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="645.00" y="143.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">5% Carbon (10.5 kΩ)</text>
+<text x="645.00" y="156.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">24.4 mV hum leak → 32 dB</text>
+<rect x="530" y="178" width="230" height="44" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="645.00" y="197.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">1% Metal Film (10.1 kΩ)</text>
+<text x="645.00" y="210.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">4.98 mV hum leak → 46 dB</text>
+<rect x="530" y="232" width="230" height="44" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="645.00" y="251.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">0.1% Matched (10.01 kΩ)</text>
+<text x="645.00" y="264.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">0.50 mV hum leak → 66 dB!</text>
+<rect x="26" y="302" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="317.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">CMRR Formula:  20·log10(1 / (0.5 · ΔR/R))   ·   10× Tighter Resistor Tolerance Gives +20 dB Better Hum Rejection!</text>
+<text x="400.00" y="332.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Use 0.1% matched resistor arrays (or integrated INA163/THAT1240 receivers) for &gt; 66–90 dB studio hum rejection.</text>
+</g>
+</svg>

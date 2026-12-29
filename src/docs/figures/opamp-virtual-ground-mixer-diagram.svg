@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="title description">
+<title id="title">Op-Amp Virtual Ground: Inverting Seesaw &amp; Zero-Bleed Summing Mixer</title>
+<desc id="description">Left: inverting op-amp holding its inverting node at 0.000 V virtual ground so 0.50 mA through 1 kOhm flows through 10 kOhm to produce -5.00 V. Right: two-channel summing mixer adding +0.10 mA and +0.05 mA through Rf = 10 kOhm for -1.50 V.</desc>
+<rect width="800" height="366" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="17.0" font-weight="700" fill="#17324d">Op-Amp Virtual Ground: Inverting Seesaw &amp; Zero-Bleed Summing Mixer</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.6" font-weight="400" fill="#425d72">With (+) tied to 0 V, negative feedback locks (−) at 0.000 V virtual ground — turning input voltages into isolated currents!</text>
+<rect x="26" y="72" width="366" height="224" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="209.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#087e83">1. Inverting Amp (Virtual Ground Seesaw)</text>
+<text x="209.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Golden Rules: 0 mA into (−) pin · (−) stays locked at 0.000 V!</text>
+<polygon points="220,184 220,236 274,210" fill="white" stroke="#087e83" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="228.00" y="202.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b65324">−</text>
+<text x="228.00" y="224.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">+</text>
+<circle cx="52.0" cy="199.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="52.00" y="186.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">+0.50 V</text>
+<polyline points="52.0,199.0 93.0,199.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.0,199.0 168.0,199.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="93.0,199.0 95.8,193.5 101.5,204.5 107.2,193.5 112.8,204.5 118.5,193.5 124.2,204.5 127.0,199.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110.00" y="189.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_in (1 kΩ)</text>
+<text x="110.00" y="215.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">+0.50 mA →</text>
+<polyline points="168.0,199.0 220.0,199.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="168.0" cy="199.0" r="3.2" fill="#4d5e91"/>
+<text x="174.00" y="186.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#4d5e91">0.000 V</text>
+<polyline points="168.0,199.0 168.0,138.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,138.0 223.0,138.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="257.0,138.0 312.0,138.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="223.0,138.0 225.8,132.5 231.5,143.5 237.2,132.5 242.8,143.5 248.5,132.5 254.2,143.5 257.0,138.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240.00" y="128.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">R_f (10 kΩ)</text>
+<text x="240.00" y="154.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">+0.50 mA →</text>
+<polyline points="312.0,138.0 312.0,210.0 274.0,210.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="312.0" cy="210.0" r="3.2" fill="#087e83"/>
+<polyline points="312.0,210.0 344.0,210.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="344.0" cy="210.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="344.00" y="197.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">−5.00 V!</text>
+<polyline points="220.0,221.0 198.0,221.0 198.0,246.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="198.0,246.0 198.0,256.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="188.0,256.0 208.0,256.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="191.5,260.5 204.5,260.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="195.0,265.0 201.0,265.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="209.00" y="284.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">V_out = −(R_f / R_in) · V_in = −10 × 0.50 V = −5.00 V</text>
+<rect x="408" y="72" width="366" height="224" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="591.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#4d5e91">2. Zero-Bleed Studio Summing Mixer</text>
+<text x="591.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Each channel sees 0.000 V ground → knobs never bleed!</text>
+<polygon points="600,184 600,236 654,210" fill="white" stroke="#4d5e91" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="608.00" y="202.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b65324">−</text>
+<text x="608.00" y="224.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">+</text>
+<circle cx="434.0" cy="174.0" r="3.5" fill="white" stroke="#b65324" stroke-width="1.8"/>
+<text x="434.00" y="162.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">Ch1 +1.0 V</text>
+<polyline points="434.0,174.0 470.0,174.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="504.0,174.0 540.0,174.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="470.0,174.0 472.8,168.5 478.5,179.5 484.2,168.5 489.8,179.5 495.5,168.5 501.2,179.5 504.0,174.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="487.00" y="165.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">10 kΩ</text>
+<text x="487.00" y="190.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">0.10 mA</text>
+<circle cx="434.0" cy="218.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="434.00" y="236.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Ch2 +0.5 V</text>
+<polyline points="434.0,218.0 470.0,218.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="504.0,218.0 540.0,218.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="470.0,218.0 472.8,212.5 478.5,223.5 484.2,212.5 489.8,223.5 495.5,212.5 501.2,223.5 504.0,218.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="487.00" y="209.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">10 kΩ</text>
+<text x="487.00" y="234.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">0.05 mA</text>
+<polyline points="540.0,174.0 558.0,174.0 558.0,218.0 540.0,218.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="558.0" cy="199.0" r="3.2" fill="#4d5e91"/>
+<polyline points="558.0,199.0 600.0,199.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="558.0,199.0 558.0,138.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="558.0,138.0 609.0,138.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.0,138.0 694.0,138.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="609.0,138.0 611.8,132.5 617.5,143.5 623.2,132.5 628.8,143.5 634.5,132.5 640.2,143.5 643.0,138.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="626.00" y="128.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">R_f (10 kΩ)</text>
+<text x="626.00" y="154.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">0.15 mA total →</text>
+<polyline points="694.0,138.0 694.0,210.0 654.0,210.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="694.0" cy="210.0" r="3.2" fill="#4d5e91"/>
+<polyline points="694.0,210.0 728.0,210.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="728.0" cy="210.0" r="3.5" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
+<text x="728.00" y="197.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">−1.50 V!</text>
+<polyline points="600.0,221.0 582.0,221.0 582.0,246.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="582.0,246.0 582.0,256.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="572.0,256.0 592.0,256.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="575.5,260.5 588.5,260.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="579.0,265.0 585.0,265.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="591.00" y="284.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#4d5e91">I_total = 0.10 + 0.05 = 0.15 mA  →  −0.15 mA × 10 kΩ = −1.50 V</text>
+<rect x="26" y="310" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="325.00" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087e83">Why Console Mixers Never Cross-Talk:  Every Channel Feeds the Same Immovable 0.000 V Virtual-Ground Node!</text>
+<text x="400.00" y="340.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Add 2, 8, or 32 channels — turning one channel up or muting it cannot push voltage back into its neighbors.</text>
+</g>
+</svg>

@@ -3,7 +3,7 @@
 <desc id="description">The 2 V passband level falls to 1.414 V at 10 kHz, then to about 0.20 V at 100 kHz.</desc>
 <rect width="800" height="340" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">Sensor filter with a gain of two</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">Sensor filter with a gain of two</text>
 <text x="90.00" y="65.00" text-anchor="start" font-size="15" font-weight="700" fill="#17324d">Output magnitude (V)</text>
 <path d="M90.00,270.00 L758.00,270.00" stroke="#425d72" stroke-width="1"/>
 <text x="80.00" y="275.00" text-anchor="end" font-size="15" font-weight="400" fill="#425d72">0</text>

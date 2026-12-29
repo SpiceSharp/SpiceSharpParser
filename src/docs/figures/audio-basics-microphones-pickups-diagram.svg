@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="366" viewBox="0 0 800 366" role="img" aria-labelledby="title description">
+<title id="title">Electrical Models of Dynamic Mics, Piezo Pickups &amp; 48 V Phantom Power</title>
+<desc id="description">Three side-by-side schematics showing a 600 ohm dynamic microphone divider, a 10 nF capacitive piezo pickup requiring a 1 to 10 megohm buffer, and 48 V phantom power delivered through matched 6.8 kilohm resistors.</desc>
+<rect width="800" height="366" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.7" font-weight="700" fill="#17324d">Electrical Models of Dynamic Mics, Piezo Pickups &amp; 48 V Phantom Power</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="11.4" font-weight="400" fill="#425d72">Every transducer has a different source impedance — match the preamp input to preserve signal level and bass!</text>
+<rect x="26" y="72" width="238" height="224" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="145.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#087e83">1. Dynamic Mic (Coil)</text>
+<text x="145.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Resistive 150–600 Ω · No power</text>
+<circle cx="62" cy="184" r="14" fill="white" stroke="#087e83" stroke-width="1.9"/>
+<polyline points="54.0,184.0 54.4,183.2 54.9,182.5 55.3,181.8 55.8,181.1 56.2,180.6 56.7,180.1 57.1,179.8 57.6,179.6 58.0,179.5 58.4,179.6 58.9,179.8 59.3,180.1 59.8,180.6 60.2,181.1 60.7,181.8 61.1,182.5 61.6,183.2 62.0,184.0 62.4,184.8 62.9,185.5 63.3,186.2 63.8,186.9 64.2,187.4 64.7,187.9 65.1,188.2 65.6,188.4 66.0,188.5 66.4,188.4 66.9,188.2 67.3,187.9 67.8,187.4 68.2,186.9 68.7,186.2 69.1,185.5 69.6,184.8 70.0,184.0" fill="none" stroke="#087e83" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62.00" y="140.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">V_mic</text>
+<polyline points="62.0,170.0 62.0,148.0 82.0,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="82.0,148.0 107.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="141.0,148.0 166.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="107.0,148.0 109.8,142.5 115.5,153.5 121.2,142.5 126.8,153.5 132.5,142.5 138.2,153.5 141.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="124.00" y="138.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">R_mic</text>
+<text x="124.00" y="164.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">600 Ω</text>
+<polyline points="166.0,148.0 200.0,148.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="200.0" cy="148.0" r="3.2" fill="#087e83"/>
+<polyline points="200.0,148.0 200.0,167.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,201.0 200.0,220.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,167.0 194.5,169.8 205.5,175.5 194.5,181.2 205.5,186.8 194.5,192.5 205.5,198.2 200.0,201.0" fill="none" stroke="#4d5e91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210.00" y="184.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">R_in</text>
+<text x="210.00" y="195.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">10 kΩ</text>
+<polyline points="62.0,198.0 62.0,220.0 200.0,220.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130.0,220.0 130.0,230.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="120.0,230.0 140.0,230.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.5,234.5 136.5,234.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.0,239.0 133.0,239.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="145.00" y="266.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Keep R_in ≥ 10 × R_mic</text>
+<text x="145.00" y="281.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">(600 Ω → 10 kΩ = −0.5 dB loss)</text>
+<rect x="281" y="72" width="238" height="224" rx="10" fill="#fdf2ec" stroke="#e7bfa9"/>
+<text x="400.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#b65324">2. Piezo Pickup (Capacitive)</text>
+<text x="400.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Small 10 nF cap → high-pass!</text>
+<circle cx="316" cy="184" r="14" fill="white" stroke="#b65324" stroke-width="1.9"/>
+<polyline points="308.0,184.0 308.4,183.2 308.9,182.5 309.3,181.8 309.8,181.1 310.2,180.6 310.7,180.1 311.1,179.8 311.6,179.6 312.0,179.5 312.4,179.6 312.9,179.8 313.3,180.1 313.8,180.6 314.2,181.1 314.7,181.8 315.1,182.5 315.6,183.2 316.0,184.0 316.4,184.8 316.9,185.5 317.3,186.2 317.8,186.9 318.2,187.4 318.7,187.9 319.1,188.2 319.6,188.4 320.0,188.5 320.4,188.4 320.9,188.2 321.3,187.9 321.8,187.4 322.2,186.9 322.7,186.2 323.1,185.5 323.6,184.8 324.0,184.0" fill="none" stroke="#b65324" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316.00" y="140.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">V_piezo</text>
+<polyline points="316.0,170.0 316.0,148.0 344.0,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,148.0 375.5,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="384.5,148.0 416.0,148.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="375.5,138.0 375.5,158.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="384.5,138.0 384.5,158.0" fill="none" stroke="#b65324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="380.00" y="134.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">C_piezo</text>
+<text x="380.00" y="169.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 nF</text>
+<polyline points="416.0,148.0 446.0,148.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="446.0" cy="148.0" r="3.2" fill="#087e83"/>
+<polyline points="446.0,148.0 446.0,167.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="446.0,201.0 446.0,220.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="446.0,167.0 440.5,169.8 451.5,175.5 440.5,181.2 451.5,186.8 440.5,192.5 451.5,198.2 446.0,201.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="456.00" y="184.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">R_in</text>
+<text x="456.00" y="195.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">1–10 MΩ</text>
+<polyline points="316.0,198.0 316.0,220.0 446.0,220.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="382.0,220.0 382.0,230.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,230.0 392.0,230.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="375.5,234.5 388.5,234.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="379.0,239.0 385.0,239.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400.00" y="266.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b42318">10 kΩ kills bass (−24 dB @ 100 Hz)!</text>
+<text x="400.00" y="281.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">1 MΩ buffer → flat to 16 Hz!</text>
+<rect x="536" y="72" width="238" height="224" rx="10" fill="#f3f7fa" stroke="#b7c7d1"/>
+<text x="655.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#4d5e91">3. 48 V Phantom Power (P48)</text>
+<text x="655.00" y="108.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">Matched 6.8 kΩ feed on Pins 2 &amp; 3</text>
+<polyline points="655.0,134.0 655.0,124.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.0,124.0 667.0,124.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="655.00" y="119.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">+48 V DC</text>
+<polyline points="610.0,134.0 700.0,134.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="655.0" cy="134.0" r="3.2" fill="#b65324"/>
+<polyline points="610.0,134.0 610.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="610.0,182.0 610.0,196.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="610.0,148.0 604.5,150.8 615.5,156.5 604.5,162.2 615.5,167.8 604.5,173.5 615.5,179.2 610.0,182.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.00" y="168.50" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">6.8k</text>
+<polyline points="700.0,134.0 700.0,148.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,182.0 700.0,196.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,148.0 694.5,150.8 705.5,156.5 694.5,162.2 705.5,167.8 694.5,173.5 705.5,179.2 700.0,182.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="710.00" y="168.50" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">6.8k</text>
+<circle cx="610.0" cy="196.0" r="3.2" fill="#087e83"/>
+<circle cx="700.0" cy="196.0" r="3.2" fill="#4d5e91"/>
+<polyline points="562.0,196.0 610.0,196.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,196.0 748.0,196.0" fill="none" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562.0" cy="196.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<circle cx="748.0" cy="196.0" r="3.5" fill="white" stroke="#4d5e91" stroke-width="1.8"/>
+<text x="562.00" y="214.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Pin 2 (+)</text>
+<text x="748.00" y="214.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#4d5e91">Pin 3 (−)</text>
+<text x="655.00" y="226.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">V_pin2 = V_pin3 → 0 V diff!</text>
+<text x="655.00" y="266.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">Audio is differential; DC is equal</text>
+<text x="655.00" y="281.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">V_mic = 48 V − 3.4 kΩ · I_total</text>
+<rect x="26" y="312" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="327.00" text-anchor="middle" font-size="10.3" font-weight="700" fill="#087e83">Quick Match:  Dynamic Mic → ≥ 2–10 kΩ   ·   Piezo / Guitar → ≥ 1 MΩ Buffer   ·   Condenser → Clean +48 V Phantom</text>
+<text x="400.00" y="342.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Turn phantom power OFF before hot-plugging vintage ribbon microphones or unbalanced TS cables!</text>
+</g>
+</svg>

@@ -3,7 +3,7 @@
 <desc id="description">Set up the divider once. Load its equations, solve them and check the result. Repeat the load and solve if needed. Export the converged output voltage.</desc>
 <rect width="800" height="364" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<text x="26.00" y="34.00" text-anchor="start" font-size="21" font-weight="700" fill="#17324d">How an operating point reaches the output</text>
+<text x="26.00" y="34.00" text-anchor="start" font-size="21.0" font-weight="700" fill="#17324d">How an operating point reaches the output</text>
 <rect x="27.0" y="62" width="226" height="64" rx="8" fill="#eff4f9" stroke="#17324d"/>
 <text x="140.00" y="87.00" text-anchor="middle" font-size="17" font-weight="700" fill="#17324d">Read the divider</text>
 <text x="140.00" y="110.00" text-anchor="middle" font-size="15" font-weight="400" fill="#17324d">V1, R1 and R2</text>
