@@ -24,7 +24,7 @@
 
 | Word | Plain-English meaning | Why it matters here |
 | --- | --- | --- |
-| **Miller effect** | Apparent multiplication of grid-to-plate capacitance by `(1 + |A_v|)`. | Turns `1.4 pF` into `33–160 pF`, rolling off treble when driven from high-impedance sources. |
+| **Miller effect** | Apparent multiplication of grid-to-plate capacitance by `(1 + \|A_v\|)`. | Turns `1.4 pF` into `33–160 pF`, rolling off treble when driven from high-impedance sources. |
 | **Cascode** | Two triodes stacked in series: lower common-cathode `V1` feeding upper grounded-grid `V2`. | Delivers pentode-like gain (`80×`) and wide bandwidth with triode low noise! |
 | **Grounded-grid (common-grid)** | Triode with grid tied to AC ground, input applied to cathode, output taken from plate. | Eliminates Miller feedback completely; non-inverting (`0°`), low input impedance (`≈ 1/g_m`). |
 | **Grid-to-plate capacitance (`C_gp`)** | Physical capacitance between the grid wire mesh and the surrounding plate metal (`1.4 pF` in `ECC88`). | The culprit behind Miller roll-off in inverting amplifiers. |
