@@ -99,6 +99,10 @@ schematic and four-panel SPICE-verified figure for the
 (J201 Fetzer-valve stage, high-impedance pickup/piezo buffer, JFET vs. tube
 source/cathode follower, and Class AB power MOSFET stage with thermal and
 harmonic comparisons).
+[solver_labs_guide.py](solver_labs_guide.py) and
+[solver_lab_diagrams.py](solver_lab_diagrams.py) draw the 17 companion plots
+and 17 schematic/architecture/graph diagrams for all
+[17 Under-the-Hood Solver Junior Labs](../../src/docs/articles/spicesharp-under-the-hood-junior-labs.md).
 The shared `_Panel` helper in [koren_guide.py](koren_guide.py) converts
 `log10(Frequency in Hz)` axes to readable Hz ticks (`20`, `100`, `1k`, `20k`),
 and `Figure` reduces the title font size for very long titles so they do not

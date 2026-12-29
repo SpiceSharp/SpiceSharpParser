@@ -105,11 +105,12 @@ Every C# interface, math symbol, and SPICE term in this lab decoded in one frien
 
 ---
 
-## Visual Summary: How to Read the Custom-Component Plot
+## Visual Summary: How to Read Both Lab 17 Figures
 
 | Figure | What is drawn | How to read it |
 | --- | --- | --- |
-| [Five-behavior inheritance stack and clipper plot](../figures/solver-lab-17-custom-audio-component-plot.svg) | Left: the five SpiceSharp component-behavior layers and how `CreateBehaviors` dispatches them. Right: `AudioSoftClipper` waveforms at `27 °C` vs. `85 °C` | Left: follow each layer from component API down to the matrix stamp it contributes; each analysis calls a different behavior. Right: read time horizontally and output voltage vertically; compare how temperature changes the clipping knee/amplitude. |
+| [Five-behavior inheritance stack and clipper plot](../figures/solver-lab-17-custom-audio-component-plot.svg) | Left: the five SpiceSharp component-behavior layers and how `CreateBehaviors` dispatches them. Right: `AudioSoftClipper` waveforms at `27 °C` vs. `85 °C` | Left: follow each layer from component API down to the matrix stamp it contributes; each analysis calls a different behavior. Right: read time horizontally and output voltage vertically; compare how temperature changes the clipping knee/amplitude (`±0.53 V` → `±0.39 V`). |
+| [AudioSoftClipper circuit & two-branch inheritance tree diagram](../figures/solver-lab-17-custom-audio-component-diagram.svg) | Left: equivalent circuit of `AudioSoftClipper` (`RSER 4.7 kΩ` feeding anti-parallel `D1/D2` + `Cj = 10 nF` fused into ONE custom component). Right: exact two-branch C# inheritance tree (`TempBeh → BiasBeh` splitting into real `TimeBeh` vs. complex `FreqBeh → NoiseBeh`) and the "Most-Specific-First" dispatch rule. | Left: see how 3 physical parts collapse into 1 lean component (`2·Is·sinh(V/NVt)` + `3.4 kHz` snubber). Right: see why `TimeBeh` branches directly off `BiasBeh` instead of `FreqBeh` (because `.TRAN` has no `IComplexSimulationState`!). |
 
 **How to read the inheritance diagram:** the component class is the public
 front door (name, pins, parameters). Each behavior is a specialist that answers
@@ -146,6 +147,8 @@ Notice the dispatch order inside `CreateBehaviors(ISimulation simulation)`: **`N
 > * **Layer 5 (`INoiseBehavior`):** Reports real physical **shot noise** (`2qI`) so you can compare diode hiss against op-amp hiss before soldering a single board!
 
 ![Solver Lab 17 diagram showing the 5-behavior SpiceSharp C# inheritance stack on the left and AudioSoftClipper soft-clipping waveforms at 27 C versus 85 C on the right.](../figures/solver-lab-17-custom-audio-component-plot.svg)
+
+![Solver Lab 17 diagram showing the AudioSoftClipper equivalent circuit on the left and the two-branch C# five-behavior inheritance tree plus most-specific-first dispatch rule on the right.](../figures/solver-lab-17-custom-audio-component-diagram.svg)
 
 ---
 

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 16 Diagram: Forward Signal vs. Backward Adjoint Sensitivity &amp; Hiss Share</title>
+<desc id="description">Two-node transconductance preamp schematic showing forward gain versus backward adjoint transfer impedances on the left, paired with a per-resistor noise power share bar chart on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.1" font-weight="700" fill="#17324d">Solver Lab 16 Diagram: Forward Signal vs. Backward Adjoint Sensitivity &amp; Hiss Share</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">Transposing Y → Yᵀ flips forward signal flow into backward sensitivity — solving ALL 100 noisy parts in 1 single transposed solve!</text>
+<rect x="26" y="72" width="424" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="238.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">1. Preamp Schematic: Forward Y vs. Backward Adjoint Yᵀ</text>
+<circle cx="52.0" cy="162.0" r="3.5" fill="white" stroke="#17324d" stroke-width="1.8"/>
+<text x="52.00" y="148.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#17324d">in</text>
+<polyline points="52.0,162.0 83.0,162.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="117.0,162.0 148.0,162.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="83.0,162.0 85.8,156.5 91.5,167.5 97.2,156.5 102.8,167.5 108.5,156.5 114.2,167.5 117.0,162.0" fill="none" stroke="#b42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100.00" y="151.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b42318">RIN</text>
+<text x="100.00" y="178.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">10 kΩ</text>
+<circle cx="148.0" cy="162.0" r="4.0" fill="#b65324"/>
+<polyline points="148.0,162.0 148.0,196.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="148.0,230.0 148.0,264.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="148.0,196.0 142.5,198.8 153.5,204.5 142.5,210.2 153.5,215.8 142.5,221.5 153.5,227.2 148.0,230.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="138.00" y="213.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#b65324">RG</text>
+<text x="138.00" y="224.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">100 kΩ</text>
+<polyline points="148.0,264.0 148.0,274.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="138.0,274.0 158.0,274.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="141.5,278.5 154.5,278.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145.0,283.0 151.0,283.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="94.0" y="124.0" width="108.0" height="20.0" rx="10" fill="#fef2f2" stroke="#b42318"/>
+<text x="148.00" y="137.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b42318">g: |z_g|=357 kΩ!</text>
+<rect x="186" y="134" width="96" height="56" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="234.00" y="153.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">GAMP</text>
+<text x="234.00" y="166.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">gm = 2 mS</text>
+<text x="234.00" y="179.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">(g → out)</text>
+<polyline points="148.0,162.0 186.0,162.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,162.0 398.0,162.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="326.0" cy="162.0" r="3.8" fill="#087e83"/>
+<circle cx="382.0" cy="162.0" r="3.8" fill="#087e83"/>
+<circle cx="412.0" cy="162.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="416.00" y="150.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">out</text>
+<rect x="303.0" y="124.0" width="102.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="354.00" y="137.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">|z_out|=19.7 kΩ</text>
+<polyline points="326.0,162.0 326.0,196.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="326.0,230.0 326.0,264.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="326.0,196.0 320.5,198.8 331.5,204.5 320.5,210.2 331.5,215.8 320.5,221.5 331.5,227.2 326.0,230.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316.00" y="213.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">RP</text>
+<text x="316.00" y="224.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">20 kΩ</text>
+<polyline points="326.0,264.0 326.0,274.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="316.0,274.0 336.0,274.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="319.5,278.5 332.5,278.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="323.0,283.0 329.0,283.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="382.0,162.0 382.0,208.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="382.0,217.5 382.0,264.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,208.5 392.0,208.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,217.5 392.0,217.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="395.00" y="213.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">CFILT</text>
+<text x="395.00" y="224.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">1.5 nF</text>
+<polyline points="382.0,264.0 382.0,274.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="372.0,274.0 392.0,274.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="375.5,278.5 388.5,278.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="379.0,283.0 385.0,283.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="168.0" y1="212.0" x2="304.0" y2="212.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="304.0,212.0 298.1,214.8 298.1,209.2" fill="#087e83"/>
+<text x="236.00" y="206.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#087e83">Forward AC (Y): Gain 36.4× →</text>
+<line x1="304.0" y1="236.0" x2="168.0" y2="236.0" stroke="#b42318" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="168.0,236.0 173.9,233.2 173.9,238.8" fill="#b42318"/>
+<text x="236.00" y="250.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b42318">← Adjoint (Yᵀ): Pulls 1 A back!</text>
+<text x="238.00" y="314.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">(|z_g| / |z_out|)² = (357 / 19.7)² ≈ 330× Noise Amplification!</text>
+<rect x="468" y="72" width="306" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="621.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. Who Causes the Hiss? (20 Hz – 20 kHz)</text>
+<text x="484.00" y="125.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">RIN (10 kΩ Input)</text>
+<text x="758.00" y="125.00" text-anchor="end" font-size="8.6" font-weight="700" fill="#b42318">90.8%  (460 nV/√Hz)</text>
+<rect x="484" y="132.0" width="274" height="18" rx="4" fill="#f1f5f9" stroke="#dce6ec"/>
+<rect x="484" y="132.0" width="248.8" height="18" rx="4" fill="#b42318" stroke="#b42318"/>
+<text x="484.00" y="173.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">RG (100 kΩ Grid)</text>
+<text x="758.00" y="173.00" text-anchor="end" font-size="8.6" font-weight="700" fill="#b65324">9.1%  (146 nV/√Hz)</text>
+<rect x="484" y="180.0" width="274" height="18" rx="4" fill="#f1f5f9" stroke="#dce6ec"/>
+<rect x="484" y="180.0" width="24.9" height="18" rx="4" fill="#b65324" stroke="#b65324"/>
+<text x="484.00" y="221.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#17324d">RP (20 kΩ Plate)</text>
+<text x="758.00" y="221.00" text-anchor="end" font-size="8.6" font-weight="700" fill="#087e83">0.1%  (17.8 nV/√Hz)</text>
+<rect x="484" y="228.0" width="274" height="18" rx="4" fill="#f1f5f9" stroke="#dce6ec"/>
+<rect x="484" y="228.0" width="4.0" height="18" rx="4" fill="#087e83" stroke="#087e83"/>
+<rect x="484" y="262" width="274" height="56" rx="7" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="621.00" y="280.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4d5e91">Adjoint Speedup: 100 Parts → 1 Solve!</text>
+<text x="621.00" y="297.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#17324d">Reuses L · U via Solver.SolveTransposed(z)</text>
+<text x="621.00" y="311.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83">Total Output Hiss: 483 nV/√Hz  (13.5 nV/√Hz in)</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">Audio Rule #1:  Noise at the FIRST input stage gets amplified by Gain² (330×!) — keep input series resistance small!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Output low-pass CFILT cuts output hiss above 5.3 kHz, while Input-Referred Noise stays razor-flat (13.5 nV/√Hz)!</text>
+</g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 13 Diagram: Subcircuit Flattening Scopes &amp; Ground-BFS Linter</title>
+<desc id="description">Lexical subcircuit flattening of two parameterized LP_STAGE instances with hoisted out-of-order PARAM on the left, paired with a Ground-BFS reachability graph catching a floating capacitive node on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.3" font-weight="700" fill="#17324d">Solver Lab 13 Diagram: Subcircuit Flattening Scopes &amp; Ground-BFS Linter</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.7" font-weight="400" fill="#425d72">SpiceSharp only understands flat global names — SpiceCompiler hoists .PARAMs, flattens X1.*/X2.* scopes, and BFS-checks ground!</text>
+<rect x="26" y="72" width="386" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="219.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. Hoisted .PARAM &amp; Isolated X1 / X2 Scopes</text>
+<rect x="42" y="108" width="354" height="62" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="219.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Source Netlist (Out-of-Order OK!)</text>
+<text x="219.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">X1 in mid LP R={Rbase}      ·   X2 mid out LP R={Rbase*3}</text>
+<text x="219.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">.PARAM Rbase=2k  (at bottom! Hoisted FIRST in Stage 3!)</text>
+<line x1="130.0" y1="170.0" x2="130.0" y2="192.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="130.0,192.0 127.2,186.1 132.8,186.1" fill="#087e83"/>
+<line x1="308.0" y1="170.0" x2="308.0" y2="192.0" stroke="#b65324" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="308.0,192.0 305.2,186.1 310.8,186.1" fill="#b65324"/>
+<rect x="42" y="194" width="170" height="68" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="127.00" y="212.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Child Scope X1</text>
+<text x="127.00" y="226.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">R = 2,000 Ω</text>
+<text x="127.00" y="238.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">X1.R1 (in → mid)</text>
+<text x="127.00" y="251.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">X1.C1 (mid → 0)</text>
+<rect x="226" y="194" width="170" height="68" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="311.00" y="212.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Child Scope X2</text>
+<text x="311.00" y="226.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">R = 6,000 Ω</text>
+<text x="311.00" y="238.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">X2.R1 (mid → out)</text>
+<text x="311.00" y="251.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">X2.C1 (out → 0)</text>
+<rect x="42" y="272" width="354" height="46" rx="7" fill="#fef2f2" stroke="#b42318"/>
+<text x="219.00" y="290.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318">2 Classic Text Traps:  Line 1 is ALWAYS the Title!</text>
+<text x="219.00" y="306.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#17324d">AND '1M' = 1 milli (0.001)! Write '1MEG' for 1,000,000!</text>
+<rect x="430" y="72" width="344" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="602.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. Stage 5 Ground-BFS Floating-Node Linter</text>
+<rect x="446" y="108" width="312" height="96" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="602.00" y="124.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Healthy Circuit (All Nodes Reachable From '0')</text>
+<polyline points="484.0,168.0 558.0,168.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="558.0,168.0 644.0,168.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="644.0,168.0 718.0,168.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="484" cy="168" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="484.00" y="171.50" text-anchor="middle" font-size="8.6" font-weight="700" fill="white">0</text>
+<circle cx="558" cy="168" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="558.00" y="171.50" text-anchor="middle" font-size="8.6" font-weight="700" fill="white">in</text>
+<circle cx="644" cy="168" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="644.00" y="171.50" text-anchor="middle" font-size="8.6" font-weight="700" fill="white">mid</text>
+<circle cx="718" cy="168" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="718.00" y="171.50" text-anchor="middle" font-size="8.6" font-weight="700" fill="white">out</text>
+<text x="521.00" y="158.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">V1</text>
+<text x="601.00" y="158.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">R1</text>
+<text x="681.00" y="158.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">R2</text>
+<text x="602.00" y="196.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#087e83">BFS Queue visits every node → SmokeTester PASS!</text>
+<rect x="446" y="216" width="312" height="104" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="602.00" y="232.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318">Floating Cap Divider (BFS Catches DC Island!)</text>
+<polyline points="484.0,274.0 566.0,274.0" fill="none" stroke="#087e83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,274.0 656.0,274.0" fill="none" stroke="#b42318" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polyline points="656.0,274.0 726.0,274.0" fill="none" stroke="#b42318" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="484" cy="274" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="484.00" y="277.50" text-anchor="middle" font-size="8.2" font-weight="700" fill="white">0</text>
+<circle cx="566" cy="274" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="566.00" y="277.50" text-anchor="middle" font-size="8.2" font-weight="700" fill="white">in</text>
+<circle cx="656" cy="274" r="14" fill="#b42318" stroke="white" stroke-width="1.6"/>
+<text x="656.00" y="277.50" text-anchor="middle" font-size="8.2" font-weight="700" fill="white">mid!</text>
+<circle cx="726" cy="274" r="14" fill="#087e83" stroke="white" stroke-width="1.6"/>
+<text x="726.00" y="277.50" text-anchor="middle" font-size="8.2" font-weight="700" fill="white">0</text>
+<text x="525.00" y="263.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">V1</text>
+<text x="611.00" y="263.00" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b42318">C1 (Open)</text>
+<text x="691.00" y="263.00" text-anchor="middle" font-size="7.8" font-weight="700" fill="#b42318">C2 (Open)</text>
+<text x="602.00" y="308.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b42318">Fix: Add 100MEG bleed resistor from 'mid' to '0'!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.1" font-weight="700" fill="#087e83">Zero-Alloc TIME Hook:  In .TRAN, Stage 4 binds 'TIME' ONCE to () =&gt; method.Time — zero expression reparsing during simulation!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Use CircuitInspector + SmokeTester.QuickCheck(result.Model) in C# to catch floating nodes before launching long sweeps!</text>
+</g>
+</svg>

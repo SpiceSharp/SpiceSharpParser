@@ -1,13 +1,13 @@
 # 17 Interactive Under-the-Hood `SpiceSharp` & `SpiceSharpParser` Junior Labs
 
-[Read Architecture Overview](spicesharp-architecture.md) · [Start Lab 1 Playground →](../interactive/solver-lab-01-mna-stamps.html) · [18 Tube & Real-Time Audio SPICE Labs](tube-circuits-junior-labs.md)
+[Read Architecture Overview](spicesharp-architecture.md) · [Start Lab 1 Playground →](../interactive/solver-lab-01-mna-stamps.html) · [19 Tube & Real-Time Audio SPICE Labs](tube-circuits-junior-labs.md)
 
 Ever wondered **what actually happens inside C#** between calling `SpiceCompiler.CompileText(netlist)` and reading `V(out) = 4.00 V`?
 - How do resistors, batteries, op-amps, and inductors turn into a sparse matrix (`Y · v = b`)?
 - Why does raw Newton-Raphson explode to $10^{70}\text{ Amps}$ on a `5 V` silicon diode without `pnjlim`?
 - How does `.AC` sweep hundreds of frequencies without a single Newton loop, why does `.TRAN` reject converged steps, and why does `I = C(V)·ΔV/Δt` invent fake free DC energy?
 
-Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** (with Guided Stories, sliders, and *"Break It!"* failure switches) with a **plain-English Junior Guide**, an **SVG diagram**, **C# / SPICE verification snippets**, and links into the [16 reference solver chapters](spicesharp-architecture.md#chapters).
+Every lab below pairs a **100% offline interactive `<canvas>` HTML playground** (with Guided Stories, sliders, and *"Break It!"* failure switches) with a **full beginner-friendly Junior Guide** (6-sentence quick start, Kitchen-Table zero-math story, Plain-English Symbol Decoder, slow-motion worked arithmetic freeze-frame, "What If I Break It?" scenarios, and 30-Second Sanity Check), **two companion SVG figures** (both an analytical plot AND a schematic/architecture diagram!), **C# / SPICE verification snippets**, and links into the [16 reference solver chapters](spicesharp-architecture.md#chapters).
 
 ---
 

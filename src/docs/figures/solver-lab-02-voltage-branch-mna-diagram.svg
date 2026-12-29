@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 2 Diagram: Voltage/Inductor Branches, Sign Rule &amp; Parallel-Battery Crash</title>
+<desc id="description">Schematic of a 6 V supply driving an inductor and resistor divider showing negative supply current convention, compared against a singular parallel voltage loop and its Rser rescue.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.0" font-weight="700" fill="#17324d">Solver Lab 2 Diagram: Voltage/Inductor Branches, Sign Rule &amp; Parallel-Battery Crash</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.7" font-weight="400" fill="#425d72">Ideal voltage sources &amp; DC inductors act like 0 Ω constraints — so MNA adds their unknown branch currents to the solution vector!</text>
+<rect x="26" y="72" width="412" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="232.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. Voltage Source V1 + DC Inductor L1 (2 Branch Rows)</text>
+<polyline points="86.0,286.0 86.0,224.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="86.0" cy="202.0" r="19.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="86.00" y="206.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">+ −</text>
+<text x="59.00" y="201.00" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324">V1</text>
+<text x="59.00" y="213.00" text-anchor="end" font-size="8.4" font-weight="400" fill="#425d72">6.0 V</text>
+<polyline points="86.0,183.0 86.0,140.0 132.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.0,140.0 163.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="201.0,140.0 232.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M163.0,140.0 A4.8,5.5 0 0,1 172.5,140.0 A4.8,5.5 0 0,1 182.0,140.0 A4.8,5.5 0 0,1 191.5,140.0 A4.8,5.5 0 0,1 201.0,140.0" fill="none" stroke="#4d5e91" stroke-width="2.1"/>
+<text x="182.00" y="129.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">L1 (DC = 0 Ω!)</text>
+<text x="182.00" y="154.00" text-anchor="middle" font-size="8.3" font-weight="400" fill="#425d72">10 mH</text>
+<circle cx="232.0" cy="140.0" r="3.8" fill="#087e83"/>
+<polyline points="232.0,140.0 271.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="305.0,140.0 344.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="271.0,140.0 273.8,134.5 279.5,145.5 285.2,134.5 290.8,145.5 296.5,134.5 302.2,145.5 305.0,140.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="288.00" y="128.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R1</text>
+<text x="288.00" y="156.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">1 kΩ</text>
+<circle cx="344.0" cy="140.0" r="3.8" fill="#087e83"/>
+<polyline points="344.0,140.0 344.0,196.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,230.0 344.0,286.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,196.0 338.5,198.8 349.5,204.5 338.5,210.2 349.5,215.8 338.5,221.5 349.5,227.2 344.0,230.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="354.00" y="213.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">R2</text>
+<text x="354.00" y="224.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">2 kΩ</text>
+<polyline points="86.0,286.0 344.0,286.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,286.0 210.0,296.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.0,296.0 220.0,296.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="203.5,300.5 216.5,300.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="207.0,305.0 213.0,305.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="210.0" cy="286.0" r="3.2" fill="#17324d"/>
+<rect x="83.0" y="104.0" width="66.0" height="20.0" rx="10" fill="#fdf2ec" stroke="#b65324"/>
+<text x="116.00" y="117.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b65324">n1: 6.0 V</text>
+<rect x="199.0" y="104.0" width="66.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="232.00" y="117.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">n2: 6.0 V</text>
+<rect x="311.0" y="104.0" width="66.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="344.00" y="117.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">n3: 4.0 V</text>
+<line x1="110.0" y1="168.0" x2="152.0" y2="168.0" stroke="#087e83" stroke-width="1.9" stroke-linecap="round"/>
+<polygon points="152.0,168.0 146.1,170.8 146.1,165.2" fill="#087e83"/>
+<text x="132.00" y="183.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">Physical: 2 mA →</text>
+<rect x="120" y="206" width="196" height="62" rx="7" fill="#ffffff" stroke="#b65324"/>
+<text x="218.00" y="224.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Why SPICE prints I(V1) = −2.00 mA:</text>
+<text x="218.00" y="240.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#17324d">+ current enters the '+' pin!</text>
+<text x="218.00" y="255.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">2 mA LEAVES '+' → −2 mA enters!</text>
+<rect x="456" y="72" width="318" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="615.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">2. Parallel Voltage Loop Crash vs. Rser Rescue</text>
+<rect x="472" y="108" width="286" height="64" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="615.00" y="131.00" text-anchor="middle" font-size="10.1" font-weight="700" fill="#b42318">CRASH: Ideal 6 V || 5 V (Two Identical Rows!)</text>
+<text x="615.00" y="144.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Row V1: 1·v1 = 6 V   AND   Row V2: 1·v1 = 5 V</text>
+<text x="615.00" y="157.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Contradiction → det(M) = 0 (Singular Matrix!)</text>
+<rect x="472" y="182" width="286" height="64" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="615.00" y="205.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">RESCUE: Add Rser = 0.2 Ω on V2</text>
+<text x="615.00" y="218.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Row V2 becomes: 1·v1 − 0.2·i(V2) = 5 V</text>
+<text x="615.00" y="231.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Nonzero diagonal (−0.2) → i(V2) = +5.00 A solved!</text>
+<rect x="472" y="256" width="286" height="64" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="615.00" y="279.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">PRO TRICK: 0 V Dummy Ammeter (Vsense)</text>
+<text x="615.00" y="292.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Vsense a b 0 adds a free exact branch current</text>
+<text x="615.00" y="305.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">variable I(Vsense) with zero voltage drop!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#087e83">Zero-Diagonal Alert:  Ideal V-sources &amp; DC inductors stamp 0 on the main diagonal — requiring row/column pivoting (Lab 4)!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Negative I(V) on a positive battery means it is DELIVERING power; positive I(V) means it is being CHARGED!</text>
+</g>
+</svg>

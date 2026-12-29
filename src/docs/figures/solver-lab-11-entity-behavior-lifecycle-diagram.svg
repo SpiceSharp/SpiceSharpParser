@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 11 Diagram: Stateless Entity Blueprint → Zero-GC ElementSet&lt;double&gt;</title>
+<desc id="description">Three-layer SpiceSharp C# architecture separating immutable Circuit entities from per-simulation behaviors and cached ElementSet matrix pointers on the left, paired with a CubicResistor hot-loop trace on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.7" font-weight="700" fill="#17324d">Solver Lab 11 Diagram: Stateless Entity Blueprint → Zero-GC ElementSet&lt;double&gt;</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">SpiceSharp splits stateless Blueprints (Entity) from live Workers (IBehavior) and caches matrix pointers once for zero-GC speed!</text>
+<rect x="26" y="72" width="412" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="232.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. The 3-Layer SpiceSharp C# Architecture</text>
+<rect x="44" y="108" width="376" height="58" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="232.00" y="128.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Layer 1: Entity + ParameterSet (Stateless Blueprint)</text>
+<text x="232.00" y="141.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Resistor, Diode, KorenTriode inside Circuit</text>
+<text x="232.00" y="154.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Thread-safe: Run .AC and .TRAN on the same Circuit in parallel!</text>
+<line x1="232.0" y1="166.0" x2="232.0" y2="178.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="232.0,178.0 229.2,172.1 234.8,172.1" fill="#087e83"/>
+<text x="320.00" y="174.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#087e83">CreateBehaviors(sim)</text>
+<rect x="44" y="180" width="376" height="58" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="232.00" y="200.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Layer 2: IBiasing / ITime / IFrequency Workers</text>
+<text x="232.00" y="213.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Created fresh per Execute() — .OP skips Time &amp; Complex RAM!</text>
+<text x="232.00" y="226.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Temperature() runs ONCE before Newton starts.</text>
+<line x1="232.0" y1="238.0" x2="232.0" y2="250.0" stroke="#b65324" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="232.0,250.0 229.2,244.1 234.8,244.1" fill="#b65324"/>
+<text x="320.00" y="246.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">Bound ONCE in ctor!</text>
+<rect x="44" y="252" width="376" height="66" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="232.00" y="276.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Layer 3: Cached ElementSet&lt;double&gt; Direct Pointers</text>
+<text x="232.00" y="289.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Direct refs to (p,p), (p,n), (n,p), (n,n) &amp; RHS (p,n)</text>
+<text x="232.00" y="302.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Load() calls _elements.Add(...) → O(1) &amp; 0 Heap Allocations!</text>
+<rect x="456" y="72" width="318" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="615.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#17324d">2. Inside CubicResistor.Load() (Hot Inner Loop)</text>
+<polyline points="500.0,184.0 500.0,152.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="500.0" cy="138.0" r="12.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="500.00" y="142.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">2V</text>
+<polyline points="500.0,126.0 500.0,114.0 532.0,114.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="532.0,114.0 557.0,114.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="591.0,114.0 616.0,114.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="557.0,114.0 559.8,108.5 565.5,119.5 571.2,108.5 576.8,119.5 582.5,108.5 588.2,119.5 591.0,114.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="574.00" y="105.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R1 (100 Ω)</text>
+<circle cx="616.0" cy="114.0" r="3.5" fill="#087e83"/>
+<rect x="600" y="130" width="32" height="36" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="616.00" y="152.00" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83">V³</text>
+<polyline points="616.0,114.0 616.0,130.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="616.0,166.0 616.0,184.0 500.0,184.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="558.0,184.0 558.0,194.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="548.0,194.0 568.0,194.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="551.5,198.5 564.5,198.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="555.0,203.0 561.0,203.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="558.0" cy="184.0" r="3.2" fill="#17324d"/>
+<text x="642.00" y="144.00" text-anchor="start" font-size="9.2" font-weight="700" fill="#087e83">RCUB</text>
+<text x="642.00" y="158.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">I = g1·V + g3·V³</text>
+<rect x="472" y="210" width="286" height="108" rx="7" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="484.00" y="228.00" text-anchor="start" font-size="8.7" font-weight="700" fill="#17324d">1. Read:  v = _vPos.Value − _vNeg.Value</text>
+<text x="484.00" y="246.00" text-anchor="start" font-size="8.7" font-weight="700" fill="#087e83">2. Curve: i = g1*v + g3*v³</text>
+<text x="484.00" y="264.00" text-anchor="start" font-size="8.7" font-weight="700" fill="#b65324">3. Slope: geq = g1 + 3*g3*v²</text>
+<text x="484.00" y="282.00" text-anchor="start" font-size="8.7" font-weight="700" fill="#4d5e91">4. RHS:   ieq = i − geq*v</text>
+<text x="484.00" y="302.00" text-anchor="start" font-size="8.4" font-weight="700" fill="#087e83">5. Stamp: _elements.Add(geq,−geq,−geq,geq,−ieq,ieq)</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Zero-GC Golden Rule:  NEVER allocate 'new' objects or look up dictionaries inside IBiasingBehavior.Load()!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Load() runs tens of thousands of times per second — pre-cache every variable and ElementSet in the constructor!</text>
+</g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 7 Diagram: 3-Rung Homotopy Rescue Ladder &amp; Two-Pass .NODESET Springs</title>
+<desc id="description">Symmetric CMOS SRAM latch schematic with three equilibria on the left, and SpiceSharp's three-rung Gmin and source-stepping homotopy ladder plus two-pass NODESET spring mechanics on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.0" font-weight="700" fill="#17324d">Solver Lab 7 Diagram: 3-Rung Homotopy Rescue Ladder &amp; Two-Pass .NODESET Springs</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.6" font-weight="400" fill="#425d72">When direct Newton stalls or faces 3 valid flip-flop states, SPICE deforms the circuit into an easy 1-root problem and morphs back!</text>
+<rect x="26" y="72" width="354" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="203.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. Symmetric CMOS Latch (3 Valid DC Roots!)</text>
+<rect x="52" y="118" width="120" height="62" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="112.00" y="140.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Inverter 1</text>
+<text x="112.00" y="153.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">MP1 + MN1</text>
+<text x="112.00" y="166.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Out: Q</text>
+<rect x="232" y="118" width="120" height="62" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="292.00" y="140.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Inverter 2</text>
+<text x="292.00" y="153.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">MP2 + MN2</text>
+<text x="292.00" y="166.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Out: Qb</text>
+<line x1="172.0" y1="136.0" x2="232.0" y2="136.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="232.0,136.0 226.1,138.8 226.1,133.2" fill="#087e83"/>
+<line x1="232.0" y1="164.0" x2="172.0" y2="164.0" stroke="#b65324" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="172.0,164.0 177.9,161.2 177.9,166.8" fill="#b65324"/>
+<text x="202.00" y="128.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Q</text>
+<text x="202.00" y="177.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b65324">Qb</text>
+<rect x="44" y="198" width="318" height="120" rx="8" fill="#ffffff" stroke="#dce6ec"/>
+<text x="203.00" y="215.00" text-anchor="middle" font-size="9.3" font-weight="700" fill="#4d5e91">Energy Landscape: 2 Valleys + 1 Razor-Edge Hilltop</text>
+<polyline points="73.4,261.6 76.6,267.5 79.9,272.5 83.1,276.9 86.4,280.5 89.6,283.4 92.8,285.8 96.1,287.6 99.3,288.8 102.6,289.6 105.8,290.0 109.0,289.9 112.3,289.5 115.5,288.8 118.8,287.8 122.0,286.5 125.2,285.0 128.5,283.4 131.7,281.5 135.0,279.6 138.2,277.6 141.4,275.4 144.7,273.3 147.9,271.1 151.2,268.9 154.4,266.8 157.6,264.7 160.9,262.6 164.1,260.6 167.4,258.8 170.6,257.0 173.8,255.4 177.1,253.9 180.3,252.6 183.6,251.4 186.8,250.4 190.0,249.5 193.3,248.9 196.5,248.4 199.8,248.1 203.0,248.0 206.2,248.1 209.5,248.4 212.7,248.9 216.0,249.5 219.2,250.4 222.4,251.4 225.7,252.6 228.9,253.9 232.2,255.4 235.4,257.0 238.6,258.8 241.9,260.6 245.1,262.6 248.4,264.7 251.6,266.8 254.8,268.9 258.1,271.1 261.3,273.3 264.6,275.4 267.8,277.6 271.0,279.6 274.3,281.5 277.5,283.4 280.8,285.0 284.0,286.5 287.2,287.8 290.5,288.8 293.7,289.5 297.0,289.9 300.2,290.0 303.4,289.6 306.7,288.8 309.9,287.6 313.2,285.8 316.4,283.4 319.6,280.5 322.9,276.9 326.1,272.5 329.4,267.5 332.6,261.6" fill="none" stroke="#4d5e91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="107.00" cy="290.00" r="5" fill="#087e83" stroke="white" stroke-width="2"/>
+<circle cx="203.00" cy="248.00" r="5" fill="#b42318" stroke="white" stroke-width="2"/>
+<circle cx="299.00" cy="290.00" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<text x="107.00" y="308.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">LOW (0V, 5V)</text>
+<text x="203.00" y="236.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#b42318">2.5V / 2.5V (Unstable!)</text>
+<text x="299.00" y="308.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">HIGH (5V, 0V)</text>
+<rect x="398" y="72" width="376" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="586.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. Automatic 3-Rung Ladder &amp; .NODESET vs. .IC</text>
+<rect x="414" y="108" width="344" height="46" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="586.00" y="128.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Rung 1: Direct Newton (Full 100% VDD, Gmin=1e-12)</text>
+<text x="586.00" y="141.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Fastest path (3–10 iters) — succeeds on ~95% of circuits!</text>
+<line x1="586.0" y1="154.0" x2="586.0" y2="164.0" stroke="#b65324" stroke-width="1.7" stroke-linecap="round"/>
+<polygon points="586.0,164.0 583.2,158.1 588.8,158.1" fill="#b65324"/>
+<rect x="414" y="166" width="344" height="46" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="586.00" y="186.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Rung 2: Gmin Stepping (10⁻² S → 10⁻¹² S to Ground)</text>
+<text x="586.00" y="199.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Temporary heavy ground shunts flatten S-curves to 1 root!</text>
+<line x1="586.0" y1="212.0" x2="586.0" y2="222.0" stroke="#4d5e91" stroke-width="1.7" stroke-linecap="round"/>
+<polygon points="586.0,222.0 583.2,216.1 588.8,216.1" fill="#4d5e91"/>
+<rect x="414" y="224" width="344" height="46" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="586.00" y="244.25" text-anchor="middle" font-size="10.0" font-weight="700" fill="#4d5e91">Rung 3: Source Stepping (Ramp Supplies α: 0% → 100%)</text>
+<text x="586.00" y="257.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">At α=0 every node is 0 V; tracks power-up gently to VDD!</text>
+<rect x="414" y="278" width="344" height="42" rx="7" fill="#edf6f7" stroke="#9ecfd4"/>
+<text x="586.00" y="295.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">Two-Pass .NODESET:  Pass 1 = Spring Pulls Into Valley</text>
+<text x="586.00" y="311.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#17324d">Pass 2 = Spring DELETED! (100% Unforced True Equilibrium)</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.1" font-weight="700" fill="#087e83">Homotopy Rule:  Deform the hard nonlinear circuit into a trivial 1-root circuit, then warm-start step-by-step back to reality!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">.NODESET releases its spring in Pass 2; .IC keeps a strong clamp at t = 0+ to launch symmetric CMOS latches cleanly!</text>
+</g>
+</svg>

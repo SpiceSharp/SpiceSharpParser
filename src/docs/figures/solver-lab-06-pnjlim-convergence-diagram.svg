@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 6 Diagram: How pnjlim() Compresses Wild Jumps &amp; Dual Convergence</title>
+<desc id="description">Logarithmic voltage clamping curve of SPICE's pnjlim function on the left and the four-step Newton guard-rail and dual-tolerance pipeline on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.2" font-weight="700" fill="#17324d">Solver Lab 6 Diagram: How pnjlim() Compresses Wild Jumps &amp; Dual Convergence</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.9" font-weight="400" fill="#425d72">Without pnjlim(), cold-starting a 24 V diode circuit jumps to 10^403 A (NaN!) — pnjlim() compresses any wild jump logarithmically!</text>
+<text x="62.00" y="84.00" text-anchor="start" font-size="12.5" font-weight="700" fill="#17324d">1. pnjlim() Compression Curve (from V_old = 0 V)</text>
+<text x="62.00" y="99.00" text-anchor="start" font-size="8.9" font-weight="400" fill="#425d72">Above V_crit = 0.614 V, wild proposals compress smoothly via V_T·ln(...)</text>
+<rect x="62.00" y="108.00" width="8.96" height="198.00" rx="0" fill="#edf6f7" stroke="none"/>
+<path d="M62.00,306.00 L412.00,306.00" stroke="#425d72" stroke-width="1"/>
+<text x="55.00" y="310.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M62.00,262.96 L412.00,262.96" stroke="#dce6ec" stroke-width="1"/>
+<text x="55.00" y="266.96" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.25</text>
+<path d="M62.00,219.91 L412.00,219.91" stroke="#dce6ec" stroke-width="1"/>
+<text x="55.00" y="223.91" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.5</text>
+<path d="M62.00,176.87 L412.00,176.87" stroke="#dce6ec" stroke-width="1"/>
+<text x="55.00" y="180.87" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0.75</text>
+<path d="M62.00,133.83 L412.00,133.83" stroke="#dce6ec" stroke-width="1"/>
+<text x="55.00" y="137.83" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">1</text>
+<path d="M62.00,108.00 L62.00,306.00" stroke="#425d72" stroke-width="1"/>
+<text x="62.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">0</text>
+<path d="M134.92,108.00 L134.92,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="134.92" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">5</text>
+<path d="M207.83,108.00 L207.83,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="207.83" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">10</text>
+<path d="M280.75,108.00 L280.75,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="280.75" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">15</text>
+<path d="M353.67,108.00 L353.67,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="353.67" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">20</text>
+<path d="M412.00,108.00 L412.00,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="412.00" y="323.00" text-anchor="middle" font-size="11" font-weight="400" fill="#425d72">24</text>
+<path d="M62.00,108.00 L412.00,108.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M62.00,306.00 L412.00,306.00" stroke="#425d72" stroke-width="1"/>
+<path d="M62.00,108.00 L62.00,306.00" stroke="#dce6ec" stroke-width="1"/>
+<path d="M412.00,108.00 L412.00,306.00" stroke="#dce6ec" stroke-width="1"/>
+<text x="237.00" y="341.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#425d72">Raw Matrix Proposal V_raw (V)  ·  Accepted V_used (V)</text>
+<polyline points="62.00,306.00 78.77,108.00" fill="none" stroke="#b42318" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="62.00,306.00 64.92,271.57 67.83,237.13 70.75,202.70 73.67,174.50 76.58,169.49 79.50,167.19 82.42,165.68 85.33,164.56 88.25,163.66 91.17,162.92 94.08,162.28 97.00,161.72 99.92,161.22 102.83,160.78 105.75,160.37 108.67,160.00 111.58,159.65 114.50,159.34 117.42,159.04 120.33,158.76 123.25,158.50 126.17,158.25 129.08,158.02 132.00,157.79 134.92,157.58 137.83,157.38 140.75,157.19 143.67,157.00 146.58,156.82 149.50,156.65 152.42,156.48 155.33,156.33 158.25,156.17 161.17,156.02 164.08,155.88 167.00,155.74 169.92,155.61 172.83,155.47 175.75,155.35 178.67,155.22 181.58,155.10 184.50,154.99 187.42,154.87 190.33,154.76 193.25,154.65 196.17,154.55 199.08,154.44 202.00,154.34 204.92,154.24 207.83,154.15 210.75,154.05 213.67,153.96 216.58,153.87 219.50,153.78 222.42,153.69 225.33,153.61 228.25,153.52 231.17,153.44 234.08,153.36 237.00,153.28 239.92,153.20 242.83,153.12 245.75,153.05 248.67,152.97 251.58,152.90 254.50,152.83 257.42,152.76 260.33,152.69 263.25,152.62 266.17,152.55 269.08,152.49 272.00,152.42 274.92,152.36 277.83,152.29 280.75,152.23 283.67,152.17 286.58,152.11 289.50,152.05 292.42,151.99 295.33,151.93 298.25,151.87 301.17,151.81 304.08,151.76 307.00,151.70 309.92,151.65 312.83,151.59 315.75,151.54 318.67,151.49 321.58,151.43 324.50,151.38 327.42,151.33 330.33,151.28 333.25,151.23 336.17,151.18 339.08,151.13 342.00,151.08 344.92,151.04 347.83,150.99 350.75,150.94 353.67,150.90 356.58,150.85 359.50,150.80 362.42,150.76 365.33,150.71 368.25,150.67 371.17,150.63 374.08,150.58 377.00,150.54 379.92,150.50 382.83,150.46 385.75,150.41 388.67,150.37 391.58,150.33 394.50,150.29 397.42,150.25 400.33,150.21 403.25,150.17 406.17,150.13 409.08,150.10 412.00,150.06" fill="none" stroke="#087e83" stroke-width="3.0" stroke-linejoin="round"/>
+<circle cx="134.92" cy="157.58" r="5" fill="#b65324" stroke="white" stroke-width="2"/>
+<circle cx="412.00" cy="150.06" r="5" fill="#4d5e91" stroke="white" stroke-width="2"/>
+<text x="92.62" y="128.66" text-anchor="start" font-size="8.6" font-weight="700" fill="#b42318" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Raw Newton (→ 24 V = ∞ A!)</text>
+<text x="142.21" y="181.69" text-anchor="start" font-size="8.6" font-weight="700" fill="#b65324" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">5 V → 0.862 V (7 steps!)</text>
+<text x="404.71" y="129.40" text-anchor="end" font-size="8.5" font-weight="700" fill="#4d5e91" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">24 V → 0.906 V (Safe!)</text>
+<text x="79.50" y="250.90" text-anchor="start" font-size="8.4" font-weight="700" fill="#087e83" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">V_crit ≈ 0.614 V</text>
+<rect x="442" y="72" width="332" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="608.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#17324d">2. Dual Convergence Gate (Why |ΔV| Alone Lies!)</text>
+<rect x="458" y="108" width="300" height="56" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="608.00" y="127.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Gate 1: Node Voltage Settled (|ΔV|)</text>
+<text x="608.00" y="140.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">|V_new − V_old| ≤ RELTOL·max(|V|) + VNTOL (1 µV)</text>
+<text x="608.00" y="153.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Warning: If pnjlim clamped the step, |ΔV| looks small!</text>
+<line x1="608.0" y1="164.0" x2="608.0" y2="178.0" stroke="#087e83" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="608.0,178.0 605.2,172.1 610.8,172.1" fill="#087e83"/>
+<rect x="458" y="180" width="300" height="58" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="608.00" y="200.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Gate 2: Branch Current Truth Check (|Î − I|)</text>
+<text x="608.00" y="213.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">|I_tangent(V_new) − I_true(V_new)| ≤ RELTOL·|I| + 1 pA</text>
+<text x="608.00" y="226.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">Forces Newton to keep going until diode current matches!</text>
+<line x1="608.0" y1="238.0" x2="608.0" y2="252.0" stroke="#b65324" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="608.0,252.0 605.2,246.1 610.8,246.1" fill="#b65324"/>
+<rect x="458" y="254" width="300" height="62" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="608.00" y="276.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Budget Guardrails: ITL1 / ITL2 / ITL4</text>
+<text x="608.00" y="289.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">ITL1=100 (.OP) · ITL2=50 (.DC) · ITL4=10 (.TRAN)</text>
+<text x="608.00" y="302.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">If exceeded, triggers Homotopy Rescue (Lab 7)!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Why Unclamped Newton Takes 173 Steps From 5 V:  Sliding down exp(V/Vt) only steps left by 1·Vt = 25.85 mV per iteration!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">pnjlim() lands right inside the quadratic sweet spot on Step 1 — cutting 173+ iterations down to 7!</text>
+</g>
+</svg>

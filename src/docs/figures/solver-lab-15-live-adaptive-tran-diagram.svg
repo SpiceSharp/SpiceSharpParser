@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 15 Diagram: 64-Sample Ring Buffer, 1-Sample Lookahead &amp; Multi-Rate Pipeline</title>
+<desc id="description">Memory layout of the 64-sample zero-breakpoint ring buffer with 1-sample lookahead on the left, paired with the multi-rate resampling and live knob hot-update pipeline on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">Solver Lab 15 Diagram: 64-Sample Ring Buffer, 1-Sample Lookahead &amp; Multi-Rate Pipeline</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.1" font-weight="400" fill="#425d72">1 sample (20.8 µs) of lookahead guarantees adaptive LTE forward steps AND rollbacks NEVER probe an audio sample that hasn't arrived yet!</text>
+<rect x="26" y="72" width="412" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="232.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">1. Zero-Breakpoint Ring Buffer &amp; 1-Sample Lookahead</text>
+<rect x="42.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="68.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">n−4</text>
+<text x="68.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">Safe</text>
+<rect x="97.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="123.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">n−3</text>
+<text x="123.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">Safe</text>
+<rect x="152.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="178.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">n−2</text>
+<text x="178.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">Safe</text>
+<rect x="207.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#edf6f7" stroke="#087e83"/>
+<text x="233.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">n−1</text>
+<text x="233.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">Safe</text>
+<rect x="262.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#fff4e5" stroke="#b65324"/>
+<text x="288.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">n (NEW)</text>
+<text x="288.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#425d72">Pushed</text>
+<rect x="317.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#fef2f2" stroke="#b42318"/>
+<text x="343.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">n+1</text>
+<text x="343.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#b42318">Future!</text>
+<rect x="372.0" y="128.0" width="52.0" height="44.0" rx="5" fill="#fef2f2" stroke="#b42318"/>
+<text x="398.00" y="148.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">n+2</text>
+<text x="398.00" y="163.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#b42318">Future!</text>
+<line x1="233.0" y1="198.0" x2="233.0" y2="174.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="233.0,174.0 235.8,179.9 230.2,179.9" fill="#087e83"/>
+<text x="229.00" y="212.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">targetTime = (n−1)·Δt</text>
+<line x1="288.0" y1="110.0" x2="288.0" y2="126.0" stroke="#b65324" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="288.0,126.0 285.2,120.1 290.8,120.1" fill="#b65324"/>
+<text x="288.00" y="105.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b65324">latest = n·Δt</text>
+<rect x="42" y="228" width="380" height="90" rx="8" fill="#ffffff" stroke="#087e83"/>
+<text x="232.00" y="246.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#087e83">Mathematical Guarantee (Cost: Only 20.8 µs!):</text>
+<text x="232.00" y="264.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#17324d">• Before stepping:  currTime &lt; (n − 1)·Δt</text>
+<text x="232.00" y="280.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">• With MaxStep = Δt:  currTime + MaxStep &lt; n·Δt = latest!</text>
+<text x="232.00" y="296.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#17324d">• Every forward probe &amp; LTE rollback stays strictly inside</text>
+<text x="232.00" y="310.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">  [oldest, latest] → ZERO flat-clamp staircase glitches!</text>
+<rect x="456" y="72" width="318" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="615.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#17324d">2. Hard Real-Time Safety &amp; Multi-Rate Scaling</text>
+<rect x="472" y="108" width="286" height="56" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="615.00" y="127.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Bounded Substep Loop (MaxSubSteps = 24)</text>
+<text x="615.00" y="140.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">while (currT &lt; targetTime &amp;&amp; subs++ &lt; 24)</text>
+<text x="615.00" y="153.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Guarantees WASAPI 2.67 ms callback NEVER hangs!</text>
+<rect x="472" y="174" width="286" height="68" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="615.00" y="192.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Multi-Rate Output Resamplers</text>
+<text x="615.00" y="206.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">• 1× (48 kHz): Exact targetTime linear interp</text>
+<text x="615.00" y="218.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">• ½× (24 kHz): 4-tap cubic midpoint</text>
+<text x="615.00" y="231.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">• ¼× (12 kHz): 4-pt C¹ Catmull-Rom spline!</text>
+<rect x="472" y="252" width="286" height="64" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="615.00" y="275.00" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4d5e91">Live Knob Hot-Update (&lt; 1 µs, Zero Recompile!)</text>
+<text x="615.00" y="288.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Mutate cached Resistor.Parameters.Resistance</text>
+<text x="615.00" y="301.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">→ call TempBehavior.Temperature() on audio thread!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">Zero-Breakpoint Secret:  LiveAdaptiveWaveform.Accept() is empty — preventing 48,000 order-1 drops per second!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Lazy Generator:  StopTime = 1e9 s (31.7 years!) advances only when the audio callback calls enumerator.MoveNext()!</text>
+</g>
+</svg>

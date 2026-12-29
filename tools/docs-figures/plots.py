@@ -21,6 +21,7 @@ import newton
 import pentode_guide
 import power_tubes_guide
 import solver
+import solver_lab_diagrams
 import solver_labs_guide
 import speaker_headphone_response_guide
 import speaker_plots_guide
@@ -180,6 +181,7 @@ if __name__ == "__main__":
     tube_lab_diagrams.draw()
     tube_extra_figures.draw()
     solver_labs_guide.draw()
+    solver_lab_diagrams.draw()
     transistor_amp_guide.draw()
     transistor_preamp_guide.draw()
     transistor_diagrams.draw()

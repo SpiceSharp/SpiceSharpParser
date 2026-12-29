@@ -145,18 +145,27 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 string guidePath = Path.Combine(articlesDir, guide);
                 string htmlPath = Path.Combine(interactiveDir, html);
                 string svgPath = Path.Combine(figuresDir, svg);
+                string diagramSvg = svg.Replace("-plot.svg", "-diagram.svg");
+                string diagramSvgPath = Path.Combine(figuresDir, diagramSvg);
 
                 Assert.True(File.Exists(guidePath), $"Missing solver junior guide: {guidePath}");
                 Assert.True(File.Exists(htmlPath), $"Missing solver interactive HTML lab: {htmlPath}");
                 Assert.True(File.Exists(svgPath), $"Missing solver SVG figure: {svgPath}");
+                Assert.True(File.Exists(diagramSvgPath), $"Missing solver SVG diagram: {diagramSvgPath}");
 
-                Assert.True(new FileInfo(guidePath).Length > 2500, $"Guide unexpectedly small: {guide}");
+                Assert.True(new FileInfo(guidePath).Length > 18000, $"Guide unexpectedly small: {guide}");
                 Assert.True(new FileInfo(htmlPath).Length > 8000, $"Interactive HTML lab unexpectedly small: {html}");
                 Assert.True(new FileInfo(svgPath).Length > 4000, $"SVG plot unexpectedly small: {svg}");
+                Assert.True(new FileInfo(diagramSvgPath).Length > 4000, $"SVG diagram unexpectedly small: {diagramSvg}");
 
                 string guideText = File.ReadAllText(guidePath);
                 Assert.Contains(html, guideText);
                 Assert.Contains(svg, guideText);
+                Assert.Contains(diagramSvg, guideText);
+                Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);
+                Assert.Contains("Start Here: The Kitchen-Table Story", guideText);
+                Assert.Contains("Plain-English Symbol", guideText);
+                Assert.Contains("30-Second Sanity Check", guideText);
                 Assert.Contains("spicesharp-under-the-hood-junior-labs.md", guideText);
 
                 Assert.Contains(guide, hubContent);

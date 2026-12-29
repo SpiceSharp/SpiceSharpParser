@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 5 Diagram: Replacing a Curved Diode With Its Linear Norton Companion</title>
+<desc id="description">Circuit transformation showing a nonlinear silicon diode replaced at voltage guess Vk by a parallel conductance Geq and offset current source Ieq, contrasted with the broken zero-intercept bug.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.7" font-weight="700" fill="#17324d">Solver Lab 5 Diagram: Replacing a Curved Diode With Its Linear Norton Companion</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.8" font-weight="400" fill="#425d72">A linear matrix cannot hold exp(V/Vt) — so at guess Vk, every curved device disguises itself as resistor Geq || current source Ieq!</text>
+<rect x="26" y="72" width="434" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="243.00" y="93.00" text-anchor="middle" font-size="12.0" font-weight="700" fill="#17324d">1. The Disguise Trick at Guess Vk = 0.74 V</text>
+<rect x="40" y="108" width="168" height="208" rx="8" fill="#ffffff" stroke="#dce6ec"/>
+<text x="124.00" y="125.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4d5e91">Real Curved Diode</text>
+<polyline points="74.0,278.0 74.0,218.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="74.0" cy="200.0" r="15.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="74.00" y="204.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">+−</text>
+<text x="51.00" y="203.50" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324">2.5V</text>
+<polyline points="74.0,185.0 74.0,152.0 96.0,152.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="96.0,152.0 110.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="144.0,152.0 158.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.0,152.0 112.8,146.5 118.5,157.5 124.2,146.5 129.8,157.5 135.5,146.5 141.2,157.5 144.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="127.00" y="142.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">500 Ω</text>
+<polyline points="158.0,152.0 158.0,208.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="158.0,222.0 158.0,278.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="151,208.0 165,208.0 158,222.0" fill="#b65324"/>
+<polyline points="151.0,222.0 165.0,222.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="169.00" y="218.50" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324">D1</text>
+<polyline points="74.0,278.0 158.0,278.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="116.0,278.0 116.0,288.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106.0,288.0 126.0,288.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="109.5,292.5 122.5,292.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="113.0,297.0 119.0,297.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="116.0" cy="278.0" r="3.2" fill="#17324d"/>
+<text x="124.00" y="306.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">I = Is·(e^(V/Vt) − 1)</text>
+<line x1="212.0" y1="204.0" x2="246.0" y2="204.0" stroke="#087e83" stroke-width="2.8" stroke-linecap="round"/>
+<polygon points="246.0,204.0 240.1,206.8 240.1,201.2" fill="#087e83"/>
+<text x="229.00" y="188.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83">Linearize</text>
+<text x="229.00" y="222.00" text-anchor="middle" font-size="8.5" font-weight="700" fill="#087e83">@ Vk</text>
+<rect x="250" y="108" width="198" height="208" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="349.00" y="125.00" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087e83">Linear Norton Companion</text>
+<polyline points="278.0,278.0 278.0,218.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="278.0" cy="200.0" r="14.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="278.00" y="204.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">+−</text>
+<polyline points="278.0,186.0 278.0,152.0 294.0,152.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="294.0,152.0 302.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="336.0,152.0 344.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="302.0,152.0 304.8,146.5 310.5,157.5 316.2,146.5 321.8,157.5 327.5,146.5 333.2,157.5 336.0,152.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="319.00" y="142.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">500</text>
+<circle cx="344.0" cy="152.0" r="3.6" fill="#087e83"/>
+<polyline points="344.0,152.0 344.0,198.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,232.0 344.0,278.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,198.0 338.5,200.8 349.5,206.5 338.5,212.2 349.5,217.8 338.5,223.5 349.5,229.2 344.0,232.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="334.00" y="215.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">Geq</text>
+<text x="334.00" y="226.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">92 mS</text>
+<polyline points="344.0,152.0 404.0,152.0 404.0,186.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="404.0" cy="204.0" r="16.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="404.00" y="208.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">↓</text>
+<text x="428.00" y="203.00" text-anchor="start" font-size="9.5" font-weight="700" fill="#b65324">Ieq</text>
+<text x="428.00" y="215.00" text-anchor="start" font-size="8.4" font-weight="400" fill="#425d72">−65 mA</text>
+<polyline points="404.0,220.0 404.0,278.0 278.0,278.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,278.0 344.0,288.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="334.0,288.0 354.0,288.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="337.5,292.5 350.5,292.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="341.0,297.0 347.0,297.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="344.0" cy="278.0" r="3.2" fill="#17324d"/>
+<text x="349.00" y="306.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#087e83">100% Linear → 1 Matrix Solve!</text>
+<rect x="476" y="72" width="298" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="625.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. The #1 Custom-Device Bug: Missing Ieq!</text>
+<rect x="492" y="110" width="266" height="66" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="625.00" y="134.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">CORRECT: Stamp BOTH Geq AND Ieq</text>
+<text x="625.00" y="147.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Y[d,d] += Geq   AND   RHS[d] -= Ieq (+65 mA)</text>
+<text x="625.00" y="160.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Tangent touches curve at 0.74 V → solves 0.706 V!</text>
+<rect x="492" y="186" width="266" height="66" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="625.00" y="210.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">BUG: Stamp Geq Only (Forget Ieq!)</text>
+<text x="625.00" y="223.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Line forced through (0, 0) like a plain 10.8 Ω R!</text>
+<text x="625.00" y="236.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Gives WRONG answer 0.13 V instead of 0.71 V!</text>
+<rect x="492" y="262" width="266" height="56" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="625.00" y="281.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b65324">C¹ Smoothness Rule (IdealDiode / Tubes)</text>
+<text x="625.00" y="294.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Slope Geq must NEVER jump abruptly at a knee</text>
+<text x="625.00" y="307.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">or Newton bounces back &amp; forth forever!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">Golden Norton Formula:   G_eq = dI/dV (into Matrix Y)    |    I_eq = I(V_k) − G_eq · V_k (subtracted from RHS b)!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Warning: For a steep forward diode, I_eq is HUGE and NEGATIVE (−65 mA) — subtracting it pushes +65 mA into RHS!</text>
+</g>
+</svg>

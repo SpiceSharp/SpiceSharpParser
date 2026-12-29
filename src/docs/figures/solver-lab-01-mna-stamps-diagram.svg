@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 1 Diagram: 3-Node Resistor Ladder &amp; Bank-Account KCL Ledger</title>
+<desc id="description">Schematic of the 3-node resistor ladder showing node voltages 8.33 V, 5.00 V, and 1.67 V, KCL current conservation at every junction, and why cutting ground paths causes a singular matrix.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="16.2" font-weight="700" fill="#17324d">Solver Lab 1 Diagram: 3-Node Resistor Ladder &amp; Bank-Account KCL Ledger</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.0" font-weight="400" fill="#425d72">Every wire junction acts like a bank account: current IN must equal current OUT — and cutting all paths to 0 V breaks the bank!</text>
+<rect x="26" y="72" width="424" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="238.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#17324d">1. Runnable 3-Node Ladder (Exact KCL Balance)</text>
+<polyline points="90.0,294.0 90.0,224.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="90.0" cy="204.0" r="18.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="90.00" y="208.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">↑</text>
+<text x="64.00" y="203.00" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324">I1</text>
+<text x="64.00" y="215.00" text-anchor="end" font-size="8.4" font-weight="400" fill="#425d72">10 mA</text>
+<polyline points="90.0,186.0 90.0,134.0 168.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="106.0" y1="124.0" x2="146.0" y2="124.0" stroke="#b65324" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="146.0,124.0 140.1,126.8 140.1,121.2" fill="#b65324"/>
+<text x="126.00" y="117.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b65324">10.0 mA</text>
+<circle cx="168.0" cy="134.0" r="4.0" fill="#087e83"/>
+<polyline points="168.0,134.0 210.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="244.0,134.0 286.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.0,134.0 212.8,128.5 218.5,139.5 224.2,128.5 229.8,139.5 235.5,128.5 241.2,139.5 244.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="227.00" y="122.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R2</text>
+<text x="227.00" y="150.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">2 kΩ (0.5 mS)</text>
+<circle cx="286.0" cy="134.0" r="4.0" fill="#087e83"/>
+<polyline points="286.0,134.0 322.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,134.0 392.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="322.0,134.0 324.8,128.5 330.5,139.5 336.2,128.5 341.8,139.5 347.5,128.5 353.2,139.5 356.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="339.00" y="122.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">R3</text>
+<text x="339.00" y="150.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">2 kΩ (0.5 mS)</text>
+<circle cx="392.0" cy="134.0" r="4.0" fill="#087e83"/>
+<polyline points="168.0,134.0 168.0,197.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,231.0 168.0,294.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.0,197.0 162.5,199.8 173.5,205.5 162.5,211.2 173.5,216.8 162.5,222.5 173.5,228.2 168.0,231.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178.00" y="214.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#087e83">R1</text>
+<text x="178.00" y="225.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="392.0,134.0 392.0,197.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="392.0,231.0 392.0,294.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="392.0,197.0 386.5,199.8 397.5,205.5 386.5,211.2 397.5,216.8 386.5,222.5 397.5,228.2 392.0,231.0" fill="none" stroke="#087e83" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="382.00" y="214.00" text-anchor="end" font-size="9.4" font-weight="700" fill="#087e83">R4</text>
+<text x="382.00" y="225.50" text-anchor="end" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="90.0,294.0 392.0,294.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="168.0" cy="294.0" r="3.2" fill="#17324d"/>
+<polyline points="238.0,294.0 238.0,304.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="228.0,304.0 248.0,304.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="231.5,308.5 244.5,308.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235.0,313.0 241.0,313.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="238.0" cy="294.0" r="3.2" fill="#17324d"/>
+<rect x="132.0" y="100.0" width="72.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="168.00" y="113.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">n1: 8.33 V</text>
+<rect x="250.0" y="100.0" width="72.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="286.00" y="113.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">n2: 5.00 V</text>
+<rect x="356.0" y="100.0" width="72.0" height="20.0" rx="10" fill="#edf6f7" stroke="#087e83"/>
+<text x="392.00" y="113.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#087e83">n3: 1.67 V</text>
+<text x="198.00" y="256.00" text-anchor="start" font-size="8.6" font-weight="700" fill="#087e83">↓ 8.33 mA</text>
+<text x="362.00" y="256.00" text-anchor="end" font-size="8.6" font-weight="700" fill="#087e83">↓ 1.67 mA</text>
+<text x="286.00" y="174.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#4d5e91">→ 1.67 mA →</text>
+<rect x="468" y="72" width="306" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="621.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#17324d">2. Ground Anchors vs. Floating Island</text>
+<rect x="484" y="108" width="274" height="62" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="621.00" y="130.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Healthy Ladder (R1 &amp; R4 Connected)</text>
+<text x="621.00" y="143.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">det(Y) &gt; 0  ·  Every node has a DC path to 0 V</text>
+<text x="621.00" y="156.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">8.33 mA + 1.67 mA = 10.00 mA return!</text>
+<rect x="484" y="182" width="274" height="62" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="621.00" y="204.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">Cut R1 &amp; R4 → Floating Island Crash!</text>
+<text x="621.00" y="217.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Row 1 + Row 2 + Row 3 = [0, 0, 0] · v = 10 mA</text>
+<text x="621.00" y="230.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">det(Y) = 0  →  Singular Matrix Exception!</text>
+<rect x="484" y="256" width="274" height="62" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="621.00" y="278.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">SPICE Rescue: .OPTIONS GMIN=1e-12</text>
+<text x="621.00" y="291.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Adds tiny 1 TΩ leak from each node to 0 V</text>
+<text x="621.00" y="304.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Anchors diagonal so det(Y) &gt; 0 without loading!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">4-Corner Stamp Law:  Floating R(a↔b) adds +g to (a,a),(b,b) and −g to (a,b),(b,a)   |   Grounded R(a→0) adds +g to (a,a) ONLY!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Why? Ground '0' is fixed at 0.000 V forever, so SPICE drops Row 0 and Col 0 from the matrix!</text>
+</g>
+</svg>

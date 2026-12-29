@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 10 Diagram: The 1978 Charge-Ratchet Bug &amp; Electromagnetic Duality</title>
+<desc id="description">Step-by-step up-and-down cycle showing how naive C(V_prev) dV/dt leaves a +0.29 V fake DC ratchet every cycle versus exact telescoping Q(V) conservation, paired with Q(V) and Flux(I) duality.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="15.2" font-weight="700" fill="#17324d">Solver Lab 10 Diagram: The 1978 Charge-Ratchet Bug &amp; Electromagnetic Duality</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.3" font-weight="400" fill="#425d72">In discrete timesteps, C(V_prev)·ΔV/Δt creates fake perpetual DC energy — integrating conserved state Q(V) guarantees 0.0000 V drift!</text>
+<rect x="26" y="72" width="418" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="235.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. One Zero-Mean AC Cycle (+1 µC In, −1 µC Out)</text>
+<rect x="42" y="108" width="386" height="100" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="235.00" y="125.00" text-anchor="middle" font-size="10.0" font-weight="700" fill="#b42318">BROKEN: Naive  ΔV = ΔQ / C(V_prev)</text>
+<rect x="54" y="136" width="106" height="58" rx="6" fill="#ffffff" stroke="#dce6ec"/>
+<text x="107.00" y="154.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Half-Cycle UP</text>
+<text x="107.00" y="169.00" text-anchor="middle" font-size="8.2" font-weight="400" fill="#425d72">C(0V) = 1.0 µF</text>
+<text x="107.00" y="184.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b65324">0 → +1.00 V</text>
+<line x1="162.0" y1="165.0" x2="182.0" y2="165.0" stroke="#b42318" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="182.0,165.0 176.1,167.8 176.1,162.2" fill="#b42318"/>
+<rect x="184" y="136" width="116" height="58" rx="6" fill="#ffffff" stroke="#dce6ec"/>
+<text x="242.00" y="154.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Half-Cycle DOWN</text>
+<text x="242.00" y="169.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">C(+1V) = 1.4 µF!</text>
+<text x="242.00" y="184.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b42318">−1/1.4 = −0.71 V</text>
+<line x1="302.0" y1="165.0" x2="322.0" y2="165.0" stroke="#b42318" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="322.0,165.0 316.1,167.8 316.1,162.2" fill="#b42318"/>
+<rect x="324" y="136" width="94" height="58" rx="6" fill="#fde8e8" stroke="#b42318"/>
+<text x="371.00" y="157.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Net Drift:</text>
+<text x="371.00" y="177.00" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b42318">+0.29 V!</text>
+<rect x="42" y="220" width="386" height="98" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="235.00" y="237.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#087e83">EXACT: SpiceSharp Conserved State  Q(V_n) − Q(V_{n-1}) = ΔQ</text>
+<text x="235.00" y="258.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#17324d">Σ [ Q(V_n) − Q(V_{n-1}) ]  =  Q(V_end) − Q(V_start)  =  0</text>
+<text x="235.00" y="277.00" text-anchor="middle" font-size="8.9" font-weight="700" fill="#087e83">Intermediate steps cancel identically (telescoping sum)!</text>
+<text x="235.00" y="296.00" text-anchor="middle" font-size="8.5" font-weight="400" fill="#425d72">Even at 6 coarse steps/cycle → V_end = 0.0000 V (Zero Free Energy!)</text>
+<rect x="462" y="72" width="312" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="618.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. Exact Duality: Charge Q(V) ↔ Flux Φ(I)</text>
+<rect x="478" y="110" width="280" height="96" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="618.00" y="142.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">Nonlinear Capacitor:  Q = f(x)  [x = V]</text>
+<text x="618.00" y="156.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Syntax:  C1 out 0 Q=1u*x+0.35u*x*x</text>
+<text x="618.00" y="168.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Conserved State:  Charge Q(V)  [Coulombs]</text>
+<text x="618.00" y="181.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Time Law:  I = dQ/dt   |   Jacobian:  C_inc = dQ/dV</text>
+<rect x="478" y="220" width="280" height="96" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="618.00" y="252.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Saturating Inductor:  Flux = f(x)  [x = I]</text>
+<text x="618.00" y="266.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Syntax:  L1 out 0 Flux=1m*x-100u*x*x*x</text>
+<text x="618.00" y="278.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Conserved State:  Flux Φ(I)  [Weber-Turns]</text>
+<text x="618.00" y="291.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Time Law:  V = dΦ/dt   |   Jacobian:  L_inc = dΦ/dI</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="9.7" font-weight="700" fill="#087e83">Ward-Dutton Law (1978):  ALWAYS integrate the conserved physical quantity (Charge Q or Flux Φ) — NEVER C(V)·ΔV/Δt!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">SpiceSharp's IDerivative stores Q(V_n) at every step and asks GetContributions(dQ/dV) for the exact chain-rule Jacobian!</text>
+</g>
+</svg>

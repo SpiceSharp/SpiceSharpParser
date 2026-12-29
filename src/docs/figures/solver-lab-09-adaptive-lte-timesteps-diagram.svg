@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 9 Diagram: Capacitor Companion, Nested LTE Loops &amp; Breakpoint Guard</title>
+<desc id="description">Trapezoidal capacitor companion model and nested Newton plus LTE rollback flowchart on the left, paired with a visual timeline showing breakpoints catching a narrow pulse versus skipping it on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.6" font-weight="700" fill="#17324d">Solver Lab 9 Diagram: Capacitor Companion, Nested LTE Loops &amp; Breakpoint Guard</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="8.7" font-weight="400" fill="#425d72">.TRAN turns capacitors into resistors at each step, shrinks dt whenever curvature error (LTE) spikes, and uses breakpoints to hit pulse corners!</text>
+<rect x="26" y="72" width="412" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="232.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. Inside Transient: Two Nested Guard Loops</text>
+<rect x="44" y="108" width="376" height="48" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="232.00" y="129.25" text-anchor="middle" font-size="9.6" font-weight="700" fill="#087e83">Cap Companion:  G_eq = 2C / Δt   ||   I_hist = (2C/Δt)·v_n + i_n</text>
+<text x="232.00" y="142.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Tiny Δt → stiff short!   Huge Δt → open circuit!   100% linear in Y!</text>
+<line x1="232.0" y1="156.0" x2="232.0" y2="168.0" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="232.0,168.0 229.2,162.1 234.8,162.1" fill="#4d5e91"/>
+<rect x="44" y="170" width="376" height="50" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="232.00" y="192.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">Inner Loop: Newton KCL Balance (≤ ITL4 = 10 iters)</text>
+<text x="232.00" y="205.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Fail to converge? → Reject step &amp; shrink Δt ← Δt / 8!</text>
+<line x1="232.0" y1="220.0" x2="232.0" y2="232.0" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="232.0,232.0 229.2,226.1 234.8,226.1" fill="#4d5e91"/>
+<rect x="44" y="234" width="376" height="82" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="232.00" y="259.75" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">Outer Check: Local Truncation Error (LTE ∝ Δt³·|v'''|)</text>
+<text x="232.00" y="273.25" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">• Even AFTER Newton converges, estimates polynomial curvature error!</text>
+<text x="232.00" y="285.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">• LTE &gt; TRTOL × tol? → ROLL BACK history &amp; retry smaller Δt!</text>
+<text x="232.00" y="298.25" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">• LTE tiny? → Gently expand Δt (accordion!) up to MaxStep!</text>
+<rect x="456" y="72" width="318" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="615.00" y="93.00" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17324d">2. Why Breakpoints (◆) Save Narrow Pulses</text>
+<rect x="472" y="108" width="286" height="98" rx="7" fill="#fef2f2" stroke="#b42318"/>
+<text x="615.00" y="124.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b42318">Breakpoints OFF: Missed Pulse (Peak = 0.00 V!)</text>
+<polyline points="486.0,186.0 596.0,186.0 602.0,144.0 632.0,144.0 638.0,186.0 744.0,186.0" fill="none" stroke="#425d72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2"/>
+<polyline points="486.0,186.0 566.0,186.0 674.0,186.0 744.0,186.0" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="566.00" cy="186.00" r="5" fill="#b42318" stroke="white" stroke-width="2"/>
+<circle cx="674.00" cy="186.00" r="5" fill="#b42318" stroke="white" stroke-width="2"/>
+<path d="M566,182 Q620,126 674,182" fill="none" stroke="#b42318" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="620.00" y="174.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">Leaps 1.4 → 3.6 ms!</text>
+<rect x="472" y="218" width="286" height="100" rx="7" fill="#edf6f7" stroke="#087e83"/>
+<text x="615.00" y="234.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">Breakpoints ON: Exact Corner Capture!</text>
+<polyline points="486.0,298.0 596.0,298.0 602.0,254.0 632.0,254.0 638.0,298.0 744.0,298.0" fill="none" stroke="#087e83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="596,293 601,298 596,303 591,298" fill="#4d5e91"/>
+<polygon points="602,249 607,254 602,259 597,254" fill="#4d5e91"/>
+<polygon points="632,249 637,254 632,259 627,254" fill="#4d5e91"/>
+<polygon points="638,293 643,298 638,303 633,298" fill="#4d5e91"/>
+<text x="617.00" y="278.00" text-anchor="middle" font-size="8.4" font-weight="700" fill="#4d5e91">◆ Exact Stops!</text>
+<text x="615.00" y="311.00" text-anchor="middle" font-size="8.1" font-weight="400" fill="#425d72">Forces order=1 &amp; tiny Δt right at pulse corners</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="10.2" font-weight="700" fill="#087e83">Timestep Too Small Fix:  Add realistic tiny stray cap (1 pF) so 2C/Δt anchors the matrix diagonal when Δt shrinks!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Real-time 48 kHz audio uses FixedTrapezoidal or zero-breakpoint ring buffers (Lab 15) to avoid breakpoint stutter!</text>
+</g>
+</svg>

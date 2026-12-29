@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 17 Diagram: AudioSoftClipper Circuit &amp; Two-Branch C# Inheritance Tree</title>
+<desc id="description">Schematic of the AudioSoftClipper diode overdrive plus snubber capacitor on the left, paired with the two-branch SpiceSharp five-behavior inheritance tree and most-specific-first CreateBehaviors dispatch order on the right.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.5" font-weight="700" fill="#17324d">Solver Lab 17 Diagram: AudioSoftClipper Circuit &amp; Two-Branch C# Inheritance Tree</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.1" font-weight="400" fill="#425d72">Two anti-parallel diodes + snubber cap fuse into ONE 5-behavior C# component — with real .TEMP, .OP, .AC, .TRAN, and .NOISE!</text>
+<rect x="26" y="72" width="372" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="212.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">1. AudioSoftClipper Equivalent Circuit</text>
+<polyline points="68.0,250.0 68.0,200.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="68.0" cy="182.0" r="16.0" fill="white" stroke="#b65324" stroke-width="2.1"/>
+<text x="68.00" y="186.50" text-anchor="middle" font-size="11.0" font-weight="700" fill="#b65324">~</text>
+<text x="44.00" y="181.00" text-anchor="end" font-size="9.5" font-weight="700" fill="#b65324">VIN</text>
+<text x="44.00" y="193.00" text-anchor="end" font-size="8.4" font-weight="400" fill="#425d72">1.8Vpk</text>
+<polyline points="68.0,166.0 68.0,134.0 92.0,134.0" fill="none" stroke="#17324d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,134.0 122.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="156.0,134.0 186.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="122.0,134.0 124.8,128.5 130.5,139.5 136.2,128.5 141.8,139.5 147.5,128.5 153.2,139.5 156.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139.00" y="123.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#17324d">RSER</text>
+<text x="139.00" y="150.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">4.7 kΩ</text>
+<circle cx="186.0" cy="134.0" r="3.8" fill="#087e83"/>
+<rect x="198" y="112" width="184" height="152" rx="9" fill="#edf6f7" stroke="#087e83"/>
+<text x="290.00" y="126.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">ONE Component: AudioSoftClipper</text>
+<polyline points="186.0,134.0 350.0,134.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="232.0" cy="134.0" r="3.2" fill="#17324d"/>
+<circle cx="286.0" cy="134.0" r="3.2" fill="#17324d"/>
+<circle cx="350.0" cy="134.0" r="3.2" fill="#17324d"/>
+<polyline points="232.0,134.0 232.0,185.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.0,199.0 232.0,250.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="225,185.0 239,185.0 232,199.0" fill="#b65324"/>
+<polyline points="225.0,199.0 239.0,199.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="221.00" y="195.50" text-anchor="end" font-size="9.0" font-weight="700" fill="#b65324">D1</text>
+<polyline points="286.0,134.0 286.0,185.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="286.0,199.0 286.0,250.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="279,199.0 293,199.0 286,185.0" fill="#b65324"/>
+<polyline points="279.0,185.0 293.0,185.0" fill="none" stroke="#b65324" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="297.00" y="195.50" text-anchor="start" font-size="9.0" font-weight="700" fill="#b65324">D2</text>
+<polyline points="350.0,134.0 350.0,187.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="350.0,196.5 350.0,250.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340.0,187.5 360.0,187.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340.0,196.5 360.0,196.5" fill="none" stroke="#4d5e91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="363.00" y="192.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#4d5e91">Cj</text>
+<text x="363.00" y="203.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">10 nF</text>
+<polyline points="68.0,250.0 350.0,250.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.0,250.0 232.0,260.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.0,260.0 242.0,260.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="225.5,264.5 238.5,264.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="229.0,269.0 235.0,269.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="232.0" cy="250.0" r="3.2" fill="#17324d"/>
+<circle cx="286.0" cy="250.0" r="3.2" fill="#17324d"/>
+<rect x="42" y="274" width="340" height="46" rx="7" fill="#ffffff" stroke="#b65324"/>
+<text x="212.00" y="292.00" text-anchor="middle" font-size="9.2" font-weight="700" fill="#087e83">2·Is·sinh(V / NVt)  +  Cj = 10 nF (f_c = 3.4 kHz)</text>
+<text x="212.00" y="309.00" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b65324">27 °C: ±0.53 V knee   →   85 °C: ±0.39 V (2.4 mV/°C squish!)</text>
+<rect x="416" y="72" width="358" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="595.00" y="93.00" text-anchor="middle" font-size="11.4" font-weight="700" fill="#17324d">2. Two-Branch Behavior Stack (Real vs. Complex)</text>
+<rect x="494" y="106" width="202" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="595.00" y="124.25" text-anchor="middle" font-size="8.7" font-weight="700" fill="#4d5e91">1. TempBeh (ITemperatureBehavior)</text>
+<text x="595.00" y="137.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Computes Vt(T), Is(T) &amp; shared Eval()</text>
+<line x1="595.0" y1="148.0" x2="595.0" y2="160.0" stroke="#087e83" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="595.0,160.0 592.2,154.1 597.8,154.1" fill="#087e83"/>
+<rect x="474" y="162" width="242" height="46" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="595.00" y="182.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">2. BiasBeh (IBiasing + IConvergence)</text>
+<text x="595.00" y="195.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Zero-GC ElementSet&lt;double&gt; + KCL referee</text>
+<line x1="540.0" y1="208.0" x2="504.0" y2="224.0" stroke="#b65324" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="504.0,224.0 508.2,219.0 510.5,224.2" fill="#b65324"/>
+<line x1="650.0" y1="208.0" x2="686.0" y2="224.0" stroke="#4d5e91" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="686.0,224.0 679.5,224.2 681.8,219.0" fill="#4d5e91"/>
+<rect x="428" y="226" width="152" height="54" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="504.00" y="244.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b65324">4. TimeBeh (Real)</text>
+<text x="504.00" y="257.50" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">ITimeBehavior</text>
+<text x="504.00" y="270.00" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">IDerivative qCap!</text>
+<rect x="608" y="226" width="154" height="42" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="685.00" y="244.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#4d5e91">3. FreqBeh (Complex)</text>
+<text x="685.00" y="257.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">LastG + s·Cj (.AC)</text>
+<line x1="685.0" y1="268.0" x2="685.0" y2="278.0" stroke="#b42318" stroke-width="1.8" stroke-linecap="round"/>
+<polygon points="685.0,278.0 682.2,272.1 687.8,272.1" fill="#b42318"/>
+<rect x="608" y="280" width="154" height="40" rx="8" fill="#fef2f2" stroke="#b42318"/>
+<text x="685.00" y="297.25" text-anchor="middle" font-size="10.4" font-weight="700" fill="#b42318">5. NoiseBeh (Yᵀ)</text>
+<text x="685.00" y="310.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">Shot 2qI + Thermal</text>
+<rect x="428" y="288" width="152" height="32" rx="6" fill="#edf6f7" stroke="#087e83"/>
+<text x="504.00" y="302.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Dispatch Order:</text>
+<text x="504.00" y="314.00" text-anchor="middle" font-size="8.0" font-weight="700" fill="#17324d">Most-Specific First!</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="10.4" font-weight="700" fill="#087e83">CreateBehaviors() Rule:  Check Noise → Freq → Time → Bias → Temp! Checking Bias FIRST hides all higher layers!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Why two branches? .TRAN has no IComplexSimulationState — so TimeBeh branches off BiasBeh while NoiseBeh extends FreqBeh!</text>
+</g>
+</svg>

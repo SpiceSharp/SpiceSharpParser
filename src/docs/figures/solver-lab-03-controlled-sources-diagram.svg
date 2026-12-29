@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="396" viewBox="0 0 800 396" role="img" aria-labelledby="title description">
+<title id="title">Solver Lab 3 Diagram: One-Way Controlled Sources (G, E, F, H) &amp; Op-Amp Feedback</title>
+<desc id="description">Schematic of the four SPICE controlled sources on the left and a non-inverting VCVS op-amp feedback circuit on the right showing how asymmetric matrix stamps produce closed-loop gain 10x.</desc>
+<rect width="800" height="396" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="26.00" y="34.00" text-anchor="start" font-size="14.7" font-weight="700" fill="#17324d">Solver Lab 3 Diagram: One-Way Controlled Sources (G, E, F, H) &amp; Op-Amp Feedback</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="9.3" font-weight="400" fill="#425d72">Passive resistors push symmetrically both ways (Y[a,b] = Y[b,a]); amplifiers are one-way streets that make the MNA matrix asymmetric!</text>
+<rect x="26" y="72" width="368" height="260" rx="10" fill="#f3f7fa" stroke="#dce6ec"/>
+<text x="210.00" y="93.00" text-anchor="middle" font-size="12.2" font-weight="700" fill="#17324d">1. The 4 One-Way Building Blocks</text>
+<rect x="40" y="106" width="166" height="98" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="123.00" y="126.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">G · VCCS (gm)</text>
+<rect x="54" y="136" width="44" height="22" rx="4" fill="#ffffff" stroke="#dce6ec"/>
+<text x="76.00" y="150.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17324d">Ctrl</text>
+<line x1="102.0" y1="147.0" x2="142.0" y2="147.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="142.0,147.0 136.1,149.8 136.1,144.2" fill="#087e83"/>
+<rect x="146" y="136" width="46" height="22" rx="4" fill="#ffffff" stroke="#087e83"/>
+<text x="169.00" y="150.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Out</text>
+<text x="123.00" y="176.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Senses V → Drives I</text>
+<text x="123.00" y="190.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">+0 extra rows (Fastest!)</text>
+<rect x="214" y="106" width="166" height="98" rx="8" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="297.00" y="126.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#4d5e91">E · VCVS (Gain A)</text>
+<rect x="228" y="136" width="44" height="22" rx="4" fill="#ffffff" stroke="#dce6ec"/>
+<text x="250.00" y="150.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17324d">Ctrl</text>
+<line x1="276.0" y1="147.0" x2="316.0" y2="147.0" stroke="#4d5e91" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="316.0,147.0 310.1,149.8 310.1,144.2" fill="#4d5e91"/>
+<rect x="320" y="136" width="46" height="22" rx="4" fill="#ffffff" stroke="#4d5e91"/>
+<text x="343.00" y="150.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#4d5e91">Out</text>
+<text x="297.00" y="176.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Senses V → Drives V</text>
+<text x="297.00" y="190.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">+1 branch row (Op-amp)</text>
+<rect x="40" y="218" width="166" height="98" rx="8" fill="#edf6f7" stroke="#087e83"/>
+<text x="123.00" y="238.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#087e83">F · CCCS (Gain β)</text>
+<rect x="54" y="248" width="44" height="22" rx="4" fill="#ffffff" stroke="#dce6ec"/>
+<text x="76.00" y="262.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17324d">Ctrl</text>
+<line x1="102.0" y1="259.0" x2="142.0" y2="259.0" stroke="#087e83" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="142.0,259.0 136.1,261.8 136.1,256.2" fill="#087e83"/>
+<rect x="146" y="248" width="46" height="22" rx="4" fill="#ffffff" stroke="#087e83"/>
+<text x="169.00" y="262.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">Out</text>
+<text x="123.00" y="288.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Senses I(Vsense) → I</text>
+<text x="123.00" y="302.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">+0 rows (Reads V col)</text>
+<rect x="214" y="218" width="166" height="98" rx="8" fill="#fff4e5" stroke="#b65324"/>
+<text x="297.00" y="238.00" text-anchor="middle" font-size="10.6" font-weight="700" fill="#b65324">H · CCVS (Rm)</text>
+<rect x="228" y="248" width="44" height="22" rx="4" fill="#ffffff" stroke="#dce6ec"/>
+<text x="250.00" y="262.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17324d">Ctrl</text>
+<line x1="276.0" y1="259.0" x2="316.0" y2="259.0" stroke="#b65324" stroke-width="2.0" stroke-linecap="round"/>
+<polygon points="316.0,259.0 310.1,261.8 310.1,256.2" fill="#b65324"/>
+<rect x="320" y="248" width="46" height="22" rx="4" fill="#ffffff" stroke="#b65324"/>
+<text x="343.00" y="262.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">Out</text>
+<text x="297.00" y="288.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Senses I(Vsense) → V</text>
+<text x="297.00" y="302.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#425d72">+1 branch row</text>
+<rect x="412" y="72" width="362" height="260" rx="10" fill="#ffffff" stroke="#dce6ec"/>
+<text x="593.00" y="93.00" text-anchor="middle" font-size="11.8" font-weight="700" fill="#17324d">2. Op-Amp Feedback Solved Purely by Matrix Algebra</text>
+<polygon points="502,126 502,202 580,164" fill="#edf6f7" stroke="#087e83" stroke-width="2.2"/>
+<text x="514.00" y="150.00" text-anchor="middle" font-size="12.0" font-weight="700" fill="#087e83">+</text>
+<text x="514.00" y="184.00" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b65324">−</text>
+<text x="536.00" y="168.00" text-anchor="middle" font-size="10.0" font-weight="700" fill="#087e83">E1</text>
+<text x="544.00" y="122.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#4d5e91">A = 10,000</text>
+<circle cx="444.0" cy="146.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<polyline points="444.0,146.0 502.0,146.0" fill="none" stroke="#087e83" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444.00" y="134.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#087e83">in = 0.500 V</text>
+<polyline points="580.0,164.0 710.0,164.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="650.0" cy="164.0" r="3.8" fill="#087e83"/>
+<circle cx="710.0" cy="164.0" r="3.5" fill="white" stroke="#087e83" stroke-width="1.8"/>
+<text x="712.00" y="148.00" text-anchor="middle" font-size="9.0" font-weight="700" fill="#087e83">out = 4.995 V</text>
+<polyline points="710.0,164.0 710.0,208.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="710.0,242.0 710.0,286.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="710.0,208.0 704.5,210.8 715.5,216.5 704.5,222.2 715.5,227.8 704.5,233.5 715.5,239.2 710.0,242.0" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720.00" y="225.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#17324d">RL</text>
+<text x="720.00" y="236.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">2 kΩ</text>
+<polyline points="710.0,286.0 710.0,296.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="700.0,296.0 720.0,296.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="703.5,300.5 716.5,300.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="707.0,305.0 713.0,305.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,164.0 650.0,232.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="526.0,232.0 571.0,232.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="605.0,232.0 650.0,232.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="571.0,232.0 573.8,226.5 579.5,237.5 585.2,226.5 590.8,237.5 596.5,226.5 602.2,237.5 605.0,232.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="588.00" y="221.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#b65324">Rf</text>
+<text x="588.00" y="248.00" text-anchor="middle" font-size="8.4" font-weight="400" fill="#425d72">9 kΩ</text>
+<circle cx="526.0" cy="232.0" r="3.8" fill="#b65324"/>
+<polyline points="526.0,232.0 470.0,232.0 470.0,180.0 502.0,180.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="526.0,232.0 526.0,246.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="526.0,280.0 526.0,294.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="526.0,246.0 520.5,248.8 531.5,254.5 520.5,260.2 531.5,265.8 520.5,271.5 531.5,277.2 526.0,280.0" fill="none" stroke="#b65324" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="536.00" y="263.00" text-anchor="start" font-size="9.4" font-weight="700" fill="#b65324">Rg</text>
+<text x="536.00" y="274.50" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">1 kΩ</text>
+<polyline points="526.0,294.0 526.0,304.0" fill="none" stroke="#17324d" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="516.0,304.0 536.0,304.0" fill="none" stroke="#17324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="519.5,308.5 532.5,308.5" fill="none" stroke="#17324d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="523.0,313.0 529.0,313.0" fill="none" stroke="#17324d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="421.0" y="246.0" width="90.0" height="20.0" rx="10" fill="#fff4e5" stroke="#b65324"/>
+<text x="466.00" y="259.50" text-anchor="middle" font-size="8.7" font-weight="700" fill="#b65324">fb = 0.4995 V</text>
+<rect x="584" y="266" width="178" height="54" rx="7" fill="#f3f7fa" stroke="#4d5e91"/>
+<text x="673.00" y="284.00" text-anchor="middle" font-size="9.4" font-weight="700" fill="#4d5e91">Virtual Short Emerges!</text>
+<text x="673.00" y="299.00" text-anchor="middle" font-size="8.8" font-weight="400" fill="#17324d">V(+) − V(−) = 0.50 mV</text>
+<text x="673.00" y="312.00" text-anchor="middle" font-size="8.8" font-weight="700" fill="#087e83">Gain = A/(1+βA) = 9.99×</text>
+<rect x="26" y="344" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
+<text x="400.00" y="359.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Why SPICE Needs General LU (Not Cholesky):  G/E/F/H stamp unilateral cells where M[out, in] ≠ M[in, out]!</text>
+<text x="400.00" y="374.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">Swapping '+' and '−' flips (1 + βA) into (1 − βA) — turning stable negative feedback into runaway positive feedback!</text>
+</g>
+</svg>
