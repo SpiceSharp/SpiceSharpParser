@@ -30,6 +30,36 @@ def crossing(points, level):
     raise ValueError(f"No rising crossing at {level}")
 
 
+_NARROW_CHARS = set("ilI1!|.,:;'`()[]{} ")
+_WIDE_CHARS = set("WMmw@Ω—≈→←↔µ%∞∑∆")
+
+
+def estimate_text_width(text, size, bold=False):
+    """Conservative pure-Python pixel width estimate calibrated for DejaVu Sans."""
+    s = str(text)
+    if not s:
+        return 0.0
+    units = 0.0
+    for ch in s:
+        if ch in _NARROW_CHARS:
+            units += 0.36
+        elif ch in _WIDE_CHARS:
+            units += 0.96
+        elif ch.isupper():
+            units += 0.75
+        else:
+            units += 0.64
+    return units * size * (1.09 if bold else 1.02)
+
+
+def fit_font_size(text, max_width, size, bold=False, min_size=7.0):
+    """Scale font size down only when needed so text stays within max_width."""
+    est = estimate_text_width(text, size, bold)
+    if est <= max_width or est <= 0:
+        return size
+    return round(max(min_size, size * (max_width / est)), 1)
+
+
 class Figure:
     def __init__(self, title, description, height=340):
         self.height = height
@@ -41,10 +71,12 @@ class Figure:
             f'<rect width="800" height="{height}" fill="white"/>',
             '<g font-family="DejaVu Sans, Arial, sans-serif">',
         ]
-        title_size = 21 if len(title) <= 58 else round(max(13.5, min(21.0, 748.0 / (len(title) * 0.58))), 1)
+        title_size = fit_font_size(title, 744.0, 21.0, bold=True, min_size=12.0)
         self.text(26, 34, title, INK, title_size, "start", bold=True)
 
     def text(self, x, y, label, color=MUTED, size=15, anchor="middle", bold=False):
+        if x == 26 and anchor == "start" and 48 <= y <= 62:
+            size = fit_font_size(label, 744.0, size, bold=bold, min_size=8.5)
         self.content.append(
             f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}" font-size="{size}" '
             f'font-weight="{700 if bold else 400}" fill="{color}">{escape(str(label))}</text>')

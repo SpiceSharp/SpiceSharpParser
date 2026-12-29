@@ -75,11 +75,11 @@ def _draw_speaker_equivalent_diagram():
     jdot(f, 456, 156)
     resistor_v(f, 324, 156, 214, "R_es", "24 Ω", MUTED, "right")
     # L_es vertical mini box/coil representation
-    wire(f, [(390, 156), (390, 170)], INK, 1.8)
-    f.rect(376, 170, 28, 28, TINT_WARN, ORANGE, 4)
-    f.text(390, 187, "L_es", ORANGE, 8.2, "middle", bold=True)
-    f.text(390, 207, "18mH", MUTED, 7.6, "middle")
-    wire(f, [(390, 198), (390, 214)], INK, 1.8)
+    wire(f, [(390, 156), (390, 169)], INK, 1.8)
+    f.rect(372, 169, 36, 32, TINT_WARN, ORANGE, 4)
+    f.text(390, 182, "L_es", ORANGE, 8.2, "middle", bold=True)
+    f.text(390, 195, "18mH", MUTED, 7.4, "middle")
+    wire(f, [(390, 201), (390, 214)], INK, 1.8)
     cap_v(f, 456, 156, 214, "C_es", "330µ", TEAL, "left")
     wire(f, [(324, 214), (456, 214)], INK, 1.9)
     jdot(f, 390, 214)
@@ -159,9 +159,9 @@ def _draw_impedance_phase_plot():
 
     _halo_text(f, p1.fx(1.86), p1.fy(34.5), "Sealed f_s (65 Hz)", ORANGE, 8.4, "start", True)
     _halo_text(f, p1.fx(2.15), p1.fy(26.0), "Ported 2-Hump", INDIGO, 8.3, "start", True)
-    _halo_text(f, p1.fx(1.74), p1.fy(9.5), "f_B saddle", INDIGO, 8.0, "middle", True)
+    _halo_text(f, p1.fx(1.74), p1.fy(2.2), "f_B saddle", INDIGO, 8.0, "middle", True)
     _halo_text(f, p1.fx(4.08), p1.fy(52.0), "L_e rise!", ORANGE, 8.5, "end", True)
-    _halo_text(f, p1.fx(4.24), p1.fy(12.2), "Zobel Flat (6.4 Ω!)", TEAL, 8.4, "end", True)
+    _halo_text(f, p1.fx(4.24), p1.fy(2.0), "Zobel Flat (6.4 Ω!)", TEAL, 8.4, "end", True)
 
     # Right panel: Electrical Phase Angle ∠Z(f) (-60 to +85 deg)
     p2 = _Panel(
@@ -182,12 +182,12 @@ def _draw_impedance_phase_plot():
 
     _halo_text(f, p2.fx(1.66), p2.fy(52.0), "+48°", ORANGE, 8.3, "middle", True)
     _halo_text(f, p2.fx(2.00), p2.fy(-47.0), "−48° (EPDR load!)", ORANGE, 8.3, "start", True)
-    _halo_text(f, p2.fx(4.22), p2.fy(67.0), "No Zobel (+79°!)", ORANGE, 8.4, "end", True)
+    _halo_text(f, p2.fx(3.52), p2.fy(74.0), "No Zobel (+79°!)", ORANGE, 8.4, "end", True)
     _halo_text(f, p2.fx(4.22), p2.fy(10.0), "With Zobel (~0°!)", TEAL, 8.5, "end", True)
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
     f.text(613, 334, "What Is EPDR (Equivalent Peak Dissipation Resistance)?", ORANGE, 9.2, "middle", bold=True)
-    f.text(613, 350, "High phase (±45°) + low |Z| makes an 8 Ω speaker heat amps like 3–4 Ω!", INK, 8.5, "middle", bold=True)
+    f.text(613, 350, "High phase (±45°) + low |Z| makes an 8 Ω speaker heat amps like 3–4 Ω!", INK, 7.5, "middle", bold=True)
 
     f.save("speaker-impedance-phase", "")
 
@@ -240,10 +240,10 @@ def _draw_spl_crossover_plot():
     p1.curve([(lf, db_sealed(10 ** lf)) for lf in lfs], INDIGO, 2.5)
     p1.curve([(lf, db_ported(10 ** lf)) for lf in lfs], TEAL, 2.9)
 
-    _halo_text(f, p1.fx(1.56), p1.fy(-7.2), "Ported (−24 dB/oct)", TEAL, 8.3, "start", True)
-    _halo_text(f, p1.fx(1.68), p1.fy(-14.5), "Sealed (−12 dB/oct)", INDIGO, 8.3, "start", True)
-    _halo_text(f, p1.fx(4.02), p1.fy(-15.5), "12\" Guitar Cab", ORANGE, 8.5, "end", True)
-    _halo_text(f, p1.fx(4.02), p1.fy(-18.2), "(melts > 5 kHz fizz!)", ORANGE, 7.9, "end", False)
+    _halo_text(f, p1.fx(1.94), p1.fy(-9.0), "Ported (−24 dB/oct)", TEAL, 8.3, "start", True)
+    _halo_text(f, p1.fx(1.94), p1.fy(-14.5), "Sealed (−12 dB/oct)", INDIGO, 8.3, "start", True)
+    _halo_text(f, p1.fx(3.66), p1.fy(-15.5), "12\" Guitar Cab", ORANGE, 8.5, "end", True)
+    _halo_text(f, p1.fx(3.66), p1.fy(-18.2), "(melts > 5 kHz fizz!)", ORANGE, 7.9, "end", False)
     _halo_text(f, p1.fx(3.1), p1.fy(-4.6), "−3 dB line", MUTED, 7.8, "middle", True)
 
     # Right panel: 2-Way 2.5 kHz Crossover (Woofer LPF + Tweeter HPF = Flat Sum!)
@@ -281,7 +281,7 @@ def _draw_spl_crossover_plot():
     _halo_text(f, p2.fx(2.38), p2.fy(-3.0), "Woofer LPF", ORANGE, 8.4, "middle", True)
     _halo_text(f, p2.fx(3.98), p2.fy(-3.0), "Tweeter HPF", TEAL, 8.4, "middle", True)
     _halo_text(f, p2.fx(3.40), p2.fy(1.6), "Flat 0 dB Sum!", INDIGO, 8.6, "middle", True)
-    _halo_text(f, p2.fx(3.40), p2.fy(-9.5), "2.5 kHz (−6 dB)", INDIGO, 8.0, "middle", True)
+    _halo_text(f, p2.fx(3.40), p2.fy(-15.0), "2.5 kHz (−6 dB)", INDIGO, 8.0, "middle", True)
 
     f.rect(452, 316, 322, 46, TINT_TEAL, "#9ecfd4", 7)
     f.text(613, 334, "Sensitivity Rule:  +3 dB Speaker Sensitivity = 2× Amp Power!", TEAL, 9.2, "middle", bold=True)

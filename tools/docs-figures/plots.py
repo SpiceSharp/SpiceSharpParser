@@ -2,12 +2,19 @@
 import math
 
 import analog_audio_guides
+import audio_article_diagrams
 import audio_essentials_guides
 import audio_specs_guide
+import audio_thermal_diagrams
+import audio_thermal_guides
 import audio_handbook_guide
 import characteristics
+import easy_audio_basics_diagrams
+import easy_audio_basics_guides
 import html_explorer
 import integration
+import jfet_mosfet_audio_diagrams
+import jfet_mosfet_audio_guides
 import koren_guide
 import matrices
 import newton
@@ -27,6 +34,8 @@ import triode_guide
 import tube_extra_figures
 import tube_lab_diagrams
 import tube_labs_guide
+import tube_topology_diagrams
+import tube_topology_guides
 import tubes
 from plotting import Figure, OUTPUT, TEAL, ORANGE, INK, RIGHT, crossing, load, samples
 
@@ -181,7 +190,16 @@ if __name__ == "__main__":
     speaker_plots_guide.draw()
     speaker_headphone_response_guide.draw()
     audio_essentials_guides.draw()
+    audio_article_diagrams.draw()
     audio_handbook_guide.draw()
+    easy_audio_basics_diagrams.draw()
+    easy_audio_basics_guides.draw()
+    jfet_mosfet_audio_diagrams.draw()
+    jfet_mosfet_audio_guides.draw()
+    audio_thermal_diagrams.draw()
+    audio_thermal_guides.draw()
+    tube_topology_diagrams.draw()
+    tube_topology_guides.draw()
     html_explorer.generate()
     timing("voltage-delay", "A pulse delayed by 2 ms", "The rising and falling edges shift by the same amount.",
            ["V(IN)", "V(OUT)"], 9, 1, 1, "ms")

@@ -174,17 +174,17 @@ def _draw_pentode_three_modes():
         f.text(cx + 119, 108, sub, MUTED, 9.1, "middle")
 
         tx = cx + 82
-        g1, g2, p, k = pentode(f, tx, 212, "EL34", col)
+        g1, g2, p, k = pentode(f, tx, 222, "EL34", col)
         pin_dot(f, cx + 22, g1[1])
         wire(f, [(cx + 22, g1[1]), g1], ORANGE, 1.9)
-        gnd(f, tx, 266)
-        wire(f, [k, (tx, 266)], INK, 1.8)
+        gnd(f, tx, 274)
+        wire(f, [k, (tx, 274)], INK, 1.8)
 
         # OPT primary on top right
-        (ptop, ptap, pbot), _ = transformer(f, cx + 186, 162, h=64, ct_pri=(idx == 1), label="OPT", color=INDIGO)
+        (ptop, ptap, pbot), _ = transformer(f, cx + 186, 176, h=64, ct_pri=(idx == 1), label="OPT", color=INDIGO)
         rail(f, cx + 146, ptop[1], "B+", ORANGE)
         wire(f, [(cx + 146, ptop[1]), ptop], ORANGE, 1.9)
-        wire(f, [p, (tx, 180), (cx + 150, 180), (cx + 150, pbot[1]), pbot], INK, 1.9)
+        wire(f, [p, (tx, 192), (cx + 150, 192), (cx + 150, pbot[1]), pbot], INK, 1.9)
 
         if idx == 0:
             # G2 -> B+ rail
@@ -196,9 +196,9 @@ def _draw_pentode_three_modes():
             f.text(cx + 142, ptap[1] - 7, "43%", TEAL, 8.4, "start", bold=True)
         else:
             # G2 -> Plate via 100 Ohm resistor!
-            wire(f, [g2, (cx + 136, g2[1]), (cx + 136, 180)], INDIGO, 2.3)
-            jdot(f, cx + 136, 180, INDIGO)
-            f.text(cx + 144, 200, "100 Ω", INDIGO, 8.4, "start", bold=True)
+            wire(f, [g2, (cx + 136, g2[1]), (cx + 136, 192)], INDIGO, 2.3)
+            jdot(f, cx + 136, 192, INDIGO)
+            f.text(cx + 132, 184, "100 Ω", INDIGO, 8.4, "end", bold=True)
 
         f.text(cx + 119, 314, pwr, col, 9.4, "middle", bold=True)
         f.text(cx + 119, 330, rp, MUTED, 8.6, "middle")
@@ -229,20 +229,20 @@ def _draw_push_pull_h2_proof():
         return 0.85 * s + 0.28 * (s * s) + 0.12
 
     panels = [
-        ((46, 114, 260, 276), "1. Tube A Current (I_A)", "+Vin → top stretches, bottom squashes (+H2!)", ORANGE, ia_fn, "H2 = +16.5%"),
-        ((298, 114, 512, 276), "2. Tube B Current (I_B)", "−Vin → EXACT same upward H2 bulge!", TEAL, ib_fn, "H2 = +16.5%"),
-        ((550, 114, 764, 276), "3. Speaker (I_A − I_B)", "Bulges subtract → PURE symmetric wave!", INDIGO, lambda t: 0.55 * (ia_fn(t) - ib_fn(t)), "H2 = 0.00%!"),
+        ((46, 114, 246, 276), "1. Tube A Current (I_A)", "+Vin → top stretches, bottom squashes (+H2!)", ORANGE, ia_fn, "H2 = +16.5%"),
+        ((304, 114, 504, 276), "2. Tube B Current (I_B)", "−Vin → EXACT same upward H2 bulge!", TEAL, ib_fn, "H2 = +16.5%"),
+        ((562, 114, 762, 276), "3. Speaker (I_A − I_B)", "Bulges subtract → PURE symmetric wave!", INDIGO, lambda t: 0.55 * (ia_fn(t) - ib_fn(t)), "H2 = 0.00%!"),
     ]
     for (box, title, sub, col, fn, badge) in panels:
         p = _Panel(f, box, (0.0, 1.0), (-1.2, 1.4), [0, 0.5, 1.0], [-1, 0, 1], title, sub, "One audio cycle", tick_size=9.5, title_size=11.4, sub_size=9.1)
         p.draw_grid()
         f.line(p.x0, p.fy(0.0), p.x1, p.fy(0.0), SLATE, 1.0)
         p.curve([(t, fn(t)) for t in xs], col, 2.8)
-        f.rect(box[0] + 54, box[1] + 6, 106, 20, "white", col, 10)
-        f.text(box[0] + 107, box[1] + 19.5, badge, col, 9.4, "middle", bold=True)
+        f.rect(box[0] + 47, box[1] + 6, 106, 20, "white", col, 10)
+        f.text(box[0] + 100, box[1] + 19.5, badge, col, 9.4, "middle", bold=True)
 
-    f.text(279, 198, "−", INK, 22, "middle", bold=True)
-    f.text(531, 198, "=", INK, 22, "middle", bold=True)
+    f.text(269, 198, "−", INK, 22, "middle", bold=True)
+    f.text(527, 198, "=", INK, 22, "middle", bold=True)
 
     banner(f, 330, "Two-Line Algebra Proof:   I_A = +a₁·x + a₂·x²   &   I_B = −a₁·x + a₂·x²    ⇒    I_A − I_B = 2·a₁·x  (a₂·x² VANISHES!)",
            "Notice odd harmonics (a₃·x³) keep opposite signs and ADD together — which is why push-pull power crunch is crisp odd H3!")
@@ -337,14 +337,14 @@ def _draw_power_supply_sag_comparison():
         ("B+2 (Screen Grids)", 0.95, INDIGO, "0.95 Vpp (after 5 H Choke!)"),
         ("B+3 (Preamp V1)", 0.04, TEAL, "0.04 Vpp (−51 dB silent!)"),
     ]
-    bx0, bmax = 456.0, 290.0
+    bx0, bmax = 456.0, 152.0
     for idx, (lbl, vpp, col, note) in enumerate(nodes):
         y = 128 + idx * 58
         f.text(bx0, y, lbl, col, 10.2, "start", bold=True)
         # Log bar so 0.04, 0.95, 14.5 all show clearly!
         bw = max(12.0, bmax * ((math.log10(vpp) - math.log10(0.02)) / (math.log10(20.0) - math.log10(0.02))))
         f.rect(f"{bx0:.1f}", f"{y + 8:.1f}", f"{bw:.1f}", "22", col, radius=4)
-        _halo_text(f, bx0 + min(bw + 8, 172), y + 23, note, INK, 8.8, "start", True)
+        _halo_text(f, bx0 + bw + 8, y + 23, note, INK, 8.4, "start", True)
 
     f.rect(452, 316, 322, 46, TINT_TEAL, "#9ecfd4", 7)
     f.text(613, 334, "Why Preamp Tubes Need Separate B+3 Decoupling:", TEAL, 9.3, "middle", bold=True)
@@ -357,7 +357,7 @@ def _draw_soa_thermal_diagram():
     f = Figure(
         "Lab 10 Visual Guide: EL34 Load Lines vs. the 25 W Hyperbolic Red-Plating Wall",
         "Plate voltage versus current diagram showing the 25-watt hyperbolic safe operating area boundary for an EL34 alongside safe Class A, safe Class AB1, and dangerous over-biased red-plating operating points.",
-        388,
+        418,
     )
     f.text(26, 56, "Stay under the curved 25 W hyperbola at idle! Class AB1 peaks can briefly step above it because average heat stays safe!",
            MUTED, 12.1, "start")
@@ -388,17 +388,17 @@ def _draw_soa_thermal_diagram():
 
     _halo_text(f, p1.fx(355.0), p1.fy(188.0), "RED-PLATING ZONE (> 25 W!)", DANGER, 9.2, "middle", True)
     _halo_text(f, p1.fx(360.0), p1.fy(110.0), "Bad Idle: 95 mA (34 W!)", DANGER, 8.5, "middle", True)
-    _halo_text(f, p1.fx(350.0), p1.fy(24.0), "Safe AB1 Idle: 45 mA (16 W)", TEAL, 8.5, "middle", True)
+    _halo_text(f, p1.fx(215.0), p1.fy(24.0), "Safe AB1 Idle: 45 mA (16 W)", TEAL, 8.5, "middle", True)
     _halo_text(f, p1.fx(180.0), p1.fy(155.0), "Class AB1 Load Line", INDIGO, 8.6, "start", True)
 
     # Right summary card
     f.rect(482, 108, 292, 206, TINT_SLATE, GRID, 10)
     f.text(628, 130, "Why Peak Excursions Are Safe", INK, 11.4, "middle", bold=True)
-    stage_box(f, 496, 144, 264, 48, "1. Thermal Inertia (Seconds!)", "Metal plates average heat over cycles — brief audio peaks above 25 W stay cool!", TINT_TEAL, TEAL, TEAL)
-    stage_box(f, 496, 200, 264, 48, "2. Use the 70% Rule at Idle", "Target I_idle = 0.70 × P_max / B+ (≈ 48 mA @ 360 V on EL34)", TINT_WARN, ORANGE, ORANGE)
-    stage_box(f, 496, 256, 264, 48, "3. Watch Screen G2 Too!", "At low V_p (left end of load line), I_g2 spikes — always fit 1 kΩ R_g2!", TINT_DANGER, DANGER, DANGER)
+    stage_box(f, 496, 144, 264, 48, "1. Thermal Inertia (Seconds!)", "Metal plates average heat over cycles —\nbrief audio peaks above 25 W stay cool!", TINT_TEAL, TEAL, TEAL)
+    stage_box(f, 496, 200, 264, 48, "2. Use the 70% Rule at Idle", "Target I_idle = 0.70 × P_max / B+\n(≈ 48 mA @ 360 V on EL34)", TINT_WARN, ORANGE, ORANGE)
+    stage_box(f, 496, 256, 264, 48, "3. Watch Screen G2 Too!", "At low V_p (left end of load line),\nI_g2 spikes — always fit 1 kΩ R_g2!", TINT_DANGER, DANGER, DANGER)
 
-    banner(f, 338, "Golden Bias Formula:   I_idle (Class AB1)  ≈  0.70 × P_a_max / B+    (EL34: 0.70 × 25 W ÷ 360 V ≈ 48.6 mA!)",
+    banner(f, 368, "Golden Bias Formula:   I_idle (Class AB1)  ≈  0.70 × P_a_max / B+    (EL34: 0.70 × 25 W ÷ 360 V ≈ 48.6 mA!)",
            "In Class A Single-Ended amps, bias up to 90–100% of P_a_max — plate dissipation actually DROPS when music plays!")
     f.diagram("tube-lab-soa-thermal")
 
@@ -441,14 +441,14 @@ def _draw_riaa_eq_mirror():
     p1.curve([(1.3, 0.0), (4.3, 0.0)], INDIGO, 2.4)
 
     # Mark the 3 magic corner frequencies
-    for fc, lbl in ((50.05, "50 Hz"), (500.5, "500 Hz"), (2122.0, "2.12 kHz")):
+    for fc, lbl, dy in ((50.05, "50 Hz", -3.8), (500.5, "500 Hz", 3.4), (2122.0, "2.12 kHz", -4.2)):
         lfc = math.log10(fc)
         val = riaa_play_db(fc) - ref_1k
         f.dot(p1.fx(lfc), p1.fy(val), TEAL)
-        _halo_text(f, p1.fx(lfc), p1.fy(val - 3.6), lbl, TEAL, 8.6, "middle", True)
+        _halo_text(f, p1.fx(lfc), p1.fy(val + dy), lbl, TEAL, 8.6, "middle", True)
 
-    _halo_text(f, p1.fx(1.62), p1.fy(16.5), "Tube Phono Playback (+20 dB bass!)", TEAL, 9.2, "start", True)
-    _halo_text(f, p1.fx(1.62), p1.fy(-16.5), "Vinyl Lathe Cutting Curve (−20 dB bass)", ORANGE, 9.2, "start", True)
+    _halo_text(f, p1.fx(2.15), p1.fy(16.5), "Tube Phono Playback (+20 dB bass!)", TEAL, 9.2, "start", True)
+    _halo_text(f, p1.fx(2.15), p1.fy(-16.5), "Vinyl Lathe Cutting Curve (−20 dB bass)", ORANGE, 9.2, "start", True)
     _halo_text(f, p1.fx(3.0), p1.fy(3.2), "Sum = FLAT 0.0 dB Music!", INDIGO, 9.6, "middle", True)
 
     banner(f, 350, "Turntable Into a Line Input Sounds Tinny: Missing +40 dB Gain & RIAA Bass/Treble!",

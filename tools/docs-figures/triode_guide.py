@@ -92,10 +92,11 @@ def _draw_three_states_diagram():
                 f.arrow(ax, 248, ax, 224, SLATE, 1.7)
             _halo_text(f, mid, 200, "blocked!", ORANGE, 9.6, "middle", True)
         elif idx == 1:
-            # Clean steady Class A arrows
-            for ax in (mid - 16, mid, mid + 16):
+            # Clean steady Class A arrows flanking label
+            for ax in (mid - 26, mid + 26):
                 f.arrow(ax, 248, ax, 155, TEAL, 2.0)
-            _halo_text(f, mid, 184, "clean stream", TEAL, 9.2, "middle", True)
+            _halo_text(f, mid, 180, "clean", TEAL, 9.0, "middle", True)
+            _halo_text(f, mid, 192, "stream", TEAL, 9.0, "middle", True)
         else:
             # Dense wide-open stream + side branch stolen by positive grid!
             for ax in (mid - 22, mid - 7, mid + 7, mid + 22):
@@ -148,8 +149,8 @@ def _draw_two_circuits_plot():
     vp_q = _solve_ecc83_loadline_vp(-1.5)
     p1.dot(-1.5, vp_q, ORANGE, 5.2)
 
-    _halo_text(f, p1.fx(-3.85), p1.fy(232), "Cutoff (hits B+)", MUTED, 9.5, "start", True)
-    _halo_text(f, p1.fx(-1.35), p1.fy(vp_q + 16), "Q (−1.5 V → 172 V)", ORANGE, 9.6, "start", True)
+    _halo_text(f, p1.fx(-3.85), p1.fy(212), "Cutoff (hits B+)", MUTED, 9.5, "start", True)
+    _halo_text(f, p1.fx(-1.72), p1.fy(vp_q - 24), "Q (−1.5 V → 172 V)", ORANGE, 9.4, "end", True)
     _halo_text(f, p1.fx(0.85), p1.fy(106), "Overdrive", ORANGE, 9.5, "end", True)
     _halo_text(f, p1.fx(0.85), p1.fy(90), "(clips low)", ORANGE, 9.0, "end", False)
     _halo_text(f, p1.fx(-3.85), p1.fy(38), "Inverted (−59×) · Cin ≈ 97 pF", INK, 9.4, "start", True)
@@ -173,7 +174,7 @@ def _draw_two_circuits_plot():
 
     _halo_text(f, p2.fx(95), p2.fy(132), "Cathode follows Grid!", ORANGE, 9.8, "end", True)
     _halo_text(f, p2.fx(95), p2.fy(116), "(100 V → 106.4 V)", ORANGE, 9.2, "end", False)
-    _halo_text(f, p2.fx(168), p2.fy(140), "Ideal 1:1 line", MUTED, 9.2, "end", False)
+    _halo_text(f, p2.fx(174), p2.fy(116), "Ideal 1:1 line", MUTED, 9.2, "end", False)
 
     # Clean summary box inside bottom-right
     bx0, bx1 = p2.fx(76), p2.fx(176)
@@ -182,12 +183,12 @@ def _draw_two_circuits_plot():
     cx = (bx0 + bx1) / 2
     f.text(cx, by0 + 16, "Why use a Follower?", INK, 9.8, "middle", bold=True)
     f.text(cx, by0 + 31, "No inversion (+0.93×)", MUTED, 9.2, "middle")
-    f.text(cx, by0 + 44, "Tiny Rout (~300 Ω) & ~0 pF Miller!", TEAL, 9.2, "middle", bold=True)
+    f.text(cx, by0 + 44, "Tiny Rout (~300 Ω) & ~0 pF Miller!", TEAL, 8.3, "middle", bold=True)
 
     f.rect(26, 376, 748, 22, TINT_ORANGE, "#eccbb9", 5)
     f.text(400, 391,
            "Classic combo (in circuits/vacuum-tubes/ecc83-12bh7a.cir): ECC83 Gain Stage boosts the signal → 12BH7A Follower drives the output cleanly!",
-           ORANGE, 10.8, "middle", bold=True)
+           ORANGE, 8.8, "middle", bold=True)
 
     f.save("triode-two-circuits", "")
 
@@ -234,7 +235,7 @@ def _draw_seven_tubes_plot():
     f.text(448, 86, "2. The Miller Effect (why CGP multiplies!)", INK, 13.4, "start", bold=True)
     f.text(448, 101, "Bare CGP (navy) vs. effective input Cin = CGK + CGP·(1 + Av)", MUTED, 10.6, "start")
 
-    rx0, rmax_w = 512.0, 200.0
+    rx0, rmax_w = 512.0, 170.0
     y = 128
     for name, vp, vg, mu, ex, kg1, kp, kvb, vct, ig1, cgk, cgp, cpk, role, col in TRIODE_SPECS:
         gm = (_triode_ip_ma(vp, vg + 1e-4, mu, ex, kg1, kp, kvb, vct) -
@@ -260,7 +261,7 @@ def _draw_seven_tubes_plot():
     f.rect(26, 372, 748, 28, TINT_SLATE, GRID, 6)
     f.text(400, 390,
            "ECC83 has only 1.6 pF of CGP inside the glass — but 60× inverting gain multiplies it into ~100 pF at the input! (Pentodes fix this with G2.)",
-           INK, 10.8, "middle", bold=True)
+           INK, 8.8, "middle", bold=True)
 
     f.save("triode-seven-tubes", "")
 

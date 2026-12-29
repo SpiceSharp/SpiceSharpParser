@@ -34,8 +34,9 @@ def _draw_preamp_impedance_hum_plot():
         "log10(R_load in kΩ): 0 = 1 kΩ · 1 = 10 kΩ · 2 = 100 kΩ",
         "log10(R_load in kΩ)  ·  Delivered Voltage Gain (×)",
     )
-    p1.shade_x(-0.3, 0.35, TINT_WARN, "Heavy Loads", 0.90, ORANGE, 8.6)
+    p1.shade_x(-0.3, 0.35, TINT_WARN)
     p1.draw_grid()
+    f.text(p1.fx(0.05), p1.fy(20.4), "Heavy Loads", ORANGE, 8.5, "start", bold=True)
 
     lrs = [-0.3 + 2.3 * i / 100.0 for i in range(101)]
     p1.curve([(lr, av0 * (10 ** lr) / (z_bare + 10 ** lr)) for lr in lrs], ORANGE, 2.6, "6 4")
@@ -48,8 +49,8 @@ def _draw_preamp_impedance_hum_plot():
     f.dot(p1.fx(0.0), p1.fy(g_buf_1k), TEAL)
     f.line(p1.fx(0.0), p1.fy(g_raw_1k), p1.fx(0.0), p1.fy(g_buf_1k), INDIGO, 1.5, True)
 
-    _halo_text(f, p1.fx(0.08), p1.fy(g_buf_1k - 1.5), "EF Buffer: 18.6× @ 1 kΩ!", TEAL, 8.6, "start", True)
-    _halo_text(f, p1.fx(0.08), p1.fy(g_raw_1k + 1.2), "Bare CE: 3.4× (−14.7 dB!)", ORANGE, 8.5, "start", True)
+    _halo_text(f, p1.fx(0.08), p1.fy(g_buf_1k - 2.0), "EF Buffer: 18.6× @ 1 kΩ!", TEAL, 8.6, "start", True)
+    _halo_text(f, p1.fx(0.14), p1.fy(1.6), "Bare CE: 3.4× (−14.7 dB!)", ORANGE, 8.5, "start", True)
     _halo_text(f, p1.fx(1.95), p1.fy(13.2), "Z_out = 4.7 kΩ", ORANGE, 8.4, "end", True)
     _halo_text(f, p1.fx(1.95), p1.fy(20.0), "Z_out ≈ 50 Ω", TEAL, 8.5, "end", True)
 
@@ -131,13 +132,13 @@ def _draw_amp_crossover_ripple_plot():
     f.dot(p1.fx(0.5), p1.fy(0.0), DANGER)
 
     _halo_text(f, p1.fx(0.25), p1.fy(5.85), "Class AB (0.03% THD!)", TEAL, 8.6, "middle", True)
-    _halo_text(f, p1.fx(0.25), p1.fy(3.7), "Class B (6.46% THD!)", ORANGE, 8.6, "middle", True)
-    _halo_text(f, p1.fx(0.50), p1.fy(-1.9), "±0.65 V Dead-Zone Notch!", DANGER, 8.5, "middle", True)
+    _halo_text(f, p1.fx(0.25), p1.fy(2.2), "Class B (6.46% THD!)", ORANGE, 8.6, "middle", True)
+    _halo_text(f, p1.fx(0.25), p1.fy(-3.2), "±0.65 V Dead-Zone Notch!", DANGER, 8.5, "middle", True)
 
     # Right panel: 120 Hz PSU Ripple (±24 V @ 2 A load) comparing 1000 uF, 4700 uF, 10000 uF, SMPS
     p2 = _Panel(
-        f, (452, 108, 774, 266), (0.0, 25.0), (14.0, 26.0),
-        [0, 8.33, 16.67, 25.0], [14, 17, 20, 23, 26],
+        f, (452, 108, 774, 266), (0.0, 25.0), (10.0, 28.0),
+        [0, 8.33, 16.67, 25.0], [12, 16, 20, 24, 28],
         "2. Solid-State PSU Ripple (18–0–18 Vrms @ 2 A)",
         "Three 120 Hz half-cycles (25 ms) · Verified SpiceSharp curves!",
         "Time (ms)  ·  Positive Rail Voltage +V (V)",
@@ -173,10 +174,10 @@ def _draw_amp_crossover_ripple_plot():
     p2.curve(sim_rail(4700.0), SLATE, 2.2)
     p2.curve(sim_rail(10000.0), TEAL, 2.8)
 
-    _halo_text(f, p2.fx(24.4), p2.fy(24.7), "Regulated 24 V SMPS (flat!)", INDIGO, 8.2, "end", True)
-    _halo_text(f, p2.fx(24.4), p2.fy(22.4), "10,000 µF (1.1 Vpp)", TEAL, 8.4, "end", True)
-    _halo_text(f, p2.fx(24.4), p2.fy(19.9), "4,700 µF (2.3 Vpp)", SLATE, 8.3, "end", True)
-    _halo_text(f, p2.fx(12.5), p2.fy(15.2), "1,000 µF (8.6 Vpp buzz!)", ORANGE, 8.5, "middle", True)
+    _halo_text(f, p2.fx(24.4), p2.fy(25.4), "Regulated 24 V SMPS (flat!)", INDIGO, 8.2, "end", True)
+    _halo_text(f, p2.fx(0.6), p2.fy(13.0), "10,000 µF (1.1 Vpp)", TEAL, 8.1, "start", True)
+    _halo_text(f, p2.fx(24.4), p2.fy(13.0), "4,700 µF (2.3 Vpp)", SLATE, 8.1, "end", True)
+    _halo_text(f, p2.fx(12.5), p2.fy(10.9), "1,000 µF (8.6 Vpp buzz!)", ORANGE, 8.3, "middle", True)
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
     f.text(613, 334, "Why Tube Amps Use 47 µF vs. Solid-State 10,000 µF:", ORANGE, 9.3, "middle", bold=True)
@@ -204,11 +205,11 @@ def _draw_amp_speaker_zobel_thermal():
 
     # Shared aluminum heatsink outline box
     f.rect(118, 124, 244, 174, "#e8f0f5", SLATE, 8)
-    f.text(352, 139, "SHARED HEATSINK", SLATE, 8.2, "end", bold=True)
+    f.text(356, 138, "SHARED HEATSINK", SLATE, 7.6, "end", bold=True)
 
     # Q_bias Vbe multiplier inside left of heatsink
     bb, cb, eb = bjt(f, 166, 210, False, "", INDIGO)
-    f.text(166, 240, "Q_bias", INDIGO, 8.8, "middle", bold=True)
+    f.text(186, 214, "Q_bias", INDIGO, 8.6, "start", bold=True)
     resistor_v(f, 126, 174, 210, "R1", "", INDIGO, "left")
     resistor_v(f, 126, 210, 246, "R2", "", INDIGO, "left")
     wire(f, [(126, 174), (174, 174), cb], INDIGO, 1.8)
@@ -255,8 +256,8 @@ def _draw_amp_speaker_zobel_thermal():
     stage_box(f, 706, 186, 46, 52, "Cone", "f_0 ≈\n65 Hz", TINT_WARN, ORANGE, ORANGE)
     wire(f, [(729, 238), (729, 266), (590, 266)], INK, 1.8)
     gnd(f, 590, 266)
-    f.text(659, 314, "Above 30 kHz: L_vc looks open, Zobel takes over at 10 Ω!", TEAL, 8.8, "middle", bold=True)
-    f.text(659, 328, "Prevents ultrasonic feedback oscillation!", MUTED, 8.4, "middle")
+    f.text(591, 314, "Above 30 kHz: L_vc looks open, Zobel takes over at 10 Ω!", TEAL, 8.6, "middle", bold=True)
+    f.text(591, 328, "Prevents ultrasonic feedback oscillation!", MUTED, 8.4, "middle")
 
     banner(f, 348, "Two Survival Habits for Every Solid-State Power Amp:  1. Thermal-Coupled Bias + 0.33 Ω Ballast  ·  2. 10 Ω + 100 nF Zobel!",
            "Add a DC-offset speaker protection relay on split-rail amps so a shorted output transistor never fries your woofer!")

@@ -267,9 +267,9 @@ def _draw_transformer_plot():
     p1.curve([(0.0, iq + 250.0 / 5.2), (460.0, iq - 210.0 / 5.2)], TEAL, 3.0)  # 5.2 kOhm!
     p1.dot(250.0, iq, ORANGE, 5.2)
 
-    _halo_text(f, p1.fx(256), p1.fy(106), "Direct 8 Ω (N=1: fail!)", ORANGE, 9.3, "start", True)
-    _halo_text(f, p1.fx(100), p1.fy(105), "2 kΩ", INDIGO, 9.3, "end", True)
-    _halo_text(f, p1.fx(448), p1.fy(20), "5.2 kΩ (N=25.5)", TEAL, 9.6, "end", True)
+    _halo_text(f, p1.fx(258), p1.fy(64), "Direct 8 Ω (N=1: fail!)", ORANGE, 9.2, "start", True)
+    _halo_text(f, p1.fx(80), p1.fy(108), "2 kΩ", INDIGO, 9.3, "end", True)
+    _halo_text(f, p1.fx(452), p1.fy(32), "5.2 kΩ (N=25.5)", TEAL, 9.4, "end", True)
 
     # Right panel: EL34 Output Power & H2% vs Zp (0.4 .. 5.2 kOhm)
     p2 = _Panel(
@@ -289,7 +289,7 @@ def _draw_transformer_plot():
     # Mark EL34 H2 null near 1.45 kOhm
     null_w, null_h2 = el34_metrics(1450.0)
     p2.dot(1.45, null_h2, ORANGE, 5.0)
-    _halo_text(f, p2.fx(1.55), p2.fy(null_h2 + 2.4), "H2 Null @ 1.45 kΩ!", ORANGE, 9.6, "start", True)
+    _halo_text(f, p2.fx(2.35), p2.fy(0.6), "H2 Null @ 1.45 kΩ!", ORANGE, 9.4, "start", True)
     _halo_text(f, p2.fx(4.95), p2.fy(15.2), "H2 % (orange)", ORANGE, 9.6, "end", True)
     _halo_text(f, p2.fx(4.95), p2.fy(7.6), "Power in Watts (teal)", TEAL, 9.6, "end", True)
 
@@ -469,11 +469,11 @@ def _draw_coupling_bandwidth_plot():
     p2.curve([(lf, resp_db(10 ** lf, 2.0, 220, 10, 3.1)) for lf in lfs], ORANGE, 2.5, "6 4")
     p2.curve([(lf, resp_db(10 ** lf, 47, 470, 120, 99.6)) for lf in lfs], INDIGO, 2.5, "4 3")
 
-    _halo_text(f, p2.fx(3.0), p2.fy(-2.2), "HiFi (47nF + Follower)", TEAL, 9.3, "middle", True)
-    _halo_text(f, p2.fx(1.30), p2.fy(-11.5), "Tiny 2 nF", ORANGE, 9.4, "start", True)
-    _halo_text(f, p2.fx(1.30), p2.fy(-13.8), "(bass gone!)", ORANGE, 8.9, "start", False)
-    _halo_text(f, p2.fx(5.22), p2.fy(-14.5), "ECC83 Miller", INDIGO, 9.4, "end", True)
-    _halo_text(f, p2.fx(5.22), p2.fy(-16.8), "(treble rolls off)", INDIGO, 8.9, "end", False)
+    _halo_text(f, p2.fx(3.0), p2.fy(-5.5), "HiFi (47nF)", TEAL, 9.2, "middle", True)
+    _halo_text(f, p2.fx(2.15), p2.fy(-13.8), "Tiny 2 nF", ORANGE, 9.2, "start", True)
+    _halo_text(f, p2.fx(2.15), p2.fy(-16.1), "(bass gone!)", ORANGE, 8.8, "start", False)
+    _halo_text(f, p2.fx(4.25), p2.fy(-13.8), "ECC83 Miller", INDIGO, 9.2, "end", True)
+    _halo_text(f, p2.fx(4.25), p2.fy(-16.1), "(treble rolls off)", INDIGO, 8.8, "end", False)
 
     f.save("tube-lab-coupling-bandwidth", "")
 
@@ -513,7 +513,7 @@ def _draw_nfb_damping_plot():
 
     _halo_text(f, p1.fx(2.7), p1.fy(41.4), "Open-loop (0 dB NFB)", MUTED, 9.4, "middle", True)
     _halo_text(f, p1.fx(2.3), p1.fy(24.5), "12 dB HiFi NFB (flat!)", TEAL, 9.5, "middle", True)
-    _halo_text(f, p1.fx(3.62), p1.fy(36.0), "Presence cap!", ORANGE, 9.5, "middle", True)
+    _halo_text(f, p1.fx(4.05), p1.fy(42.2), "Presence cap!", ORANGE, 9.4, "middle", True)
 
     p2 = _Panel(
         f, (456, 108, 772, 316), (0.0, 3.0), (-1.15, 1.25),
@@ -772,7 +772,7 @@ def _draw_soa_dissipation_plot():
         y += 38
 
     f.rect(444, 356, 330, 18, TINT_SLATE, GRID, 5)
-    f.text(609, 369, "Tip: Add  .MEAS OP watts PARAM {-I(VP)*V(p)}  to every netlist!", INK, 9.8, "middle", bold=True)
+    f.text(609, 369, "Tip: Add  .MEAS OP watts PARAM {-I(VP)*V(p)}  to every netlist!", INK, 8.4, "middle", bold=True)
 
     f.save("tube-lab-soa-dissipation", "")
 
@@ -807,9 +807,9 @@ def _draw_riaa_phono_plot():
     p1.curve([(lf, riaa_db(10 ** lf)) for lf in lfs], TEAL, 2.6)
     p1.curve([(1.3, 0.0), (4.3, 0.0)], INK, 3.0)
 
-    _halo_text(f, p1.fx(1.42), p1.fy(16.0), "RIAA Preamp (+20 dB bass)", TEAL, 9.2, "start", True)
-    _halo_text(f, p1.fx(1.42), p1.fy(-16.5), "Vinyl Cut (−20 dB bass)", ORANGE, 9.2, "start", True)
-    _halo_text(f, p1.fx(2.12), p1.fy(-2.8), "Combined = 0.0 dB Flat!", INK, 9.4, "middle", True)
+    _halo_text(f, p1.fx(2.05), p1.fy(16.5), "RIAA Preamp (+20 dB bass)", TEAL, 9.0, "start", True)
+    _halo_text(f, p1.fx(2.05), p1.fy(-16.5), "Vinyl Cut (−20 dB bass)", ORANGE, 9.0, "start", True)
+    _halo_text(f, p1.fx(4.26), p1.fy(2.2), "Combined: 0 dB!", INK, 9.0, "end", True)
 
     p2 = _Panel(
         f, (456, 108, 772, 316), (1.3, 4.3), (-6.0, 5.0),
@@ -915,8 +915,8 @@ def _draw_realtime_tran_plot():
     _halo_text(f, p1.fx(0.45), p1.fy(0.66), "Backward Euler (dulls treble!)", ORANGE, 9.4, "start", True)
 
     # Right panel: 0.5 s @ 44.1/48 kHz WAV re-amp solver cost & wall-clock
-    f.text(440, 84, "2. Why Breakpoint-Free Wave + FixedTrap Wins", INK, 13.5, "start", bold=True)
-    f.text(440, 99, "Measured 0.5 s ECC83 WAV re-amp (Core Fixes #1 & #2)", MUTED, 11, "start")
+    f.text(440, 84, "2. Why Breakpoint-Free Wave + FixedTrap Wins", INK, 12.0, "start", bold=True)
+    f.text(440, 99, "Measured 0.5 s ECC83 WAV re-amp (Core Fixes #1 & #2)", MUTED, 10.6, "start")
 
     f.text(440, 133, "Transient Time-Steps Solved (per 1 s @ 48 kHz)", INK, 11.2, "start", bold=True)
     f.rect(522, 144, "208.0", "22", ORANGE, radius=4)
@@ -938,7 +938,7 @@ def _draw_realtime_tran_plot():
 
     f.rect(440, 304, 336, 54, TINT_TEAL, "#b5dce0", 7)
     f.text(608, 322, "One-Line Real-Time SPICE Upgrade:", TEAL, 10.5, "middle", bold=True)
-    f.text(608, 338, ".OPTIONS METHOD=FIXEDTRAP   +   r.UseCustomComponents()", INK, 9.6, "middle", bold=True)
+    f.text(608, 338, ".OPTIONS METHOD=FIXEDTRAP   +   r.UseCustomComponents()", INK, 8.6, "middle", bold=True)
     f.text(608, 352, "Zero PWL order-1 drops · Zero per-iteration TIME allocations", MUTED, 9.4, "middle")
 
     f.save("tube-lab-realtime-tran", "")
@@ -987,12 +987,12 @@ def _draw_newton_koren_plot():
     ip_final = _triode_ip_ma(vp_curr, vgk)
     _dot(f, p1.fx(vp_curr), p1.fy(ip_final), 5.2, TEAL)
     _halo_text(f, p1.fx(238), p1.fy(2.15), f"Guess 0: 240 V", ORANGE, 9.2, "end", True)
-    _halo_text(f, p1.fx(vp_curr - 6), p1.fy(ip_final + 0.22), f"Converged: {vp_curr:.1f} V, {ip_final:.2f} mA", TEAL, 9.5, "end", True)
+    _halo_text(f, p1.fx(8), p1.fy(0.92), f"Converged: {vp_curr:.1f} V, {ip_final:.2f} mA", TEAL, 9.2, "start", True)
     _halo_text(f, p1.fx(42), p1.fy(2.22), "100 kΩ Load Line", INDIGO, 9.3, "start", True)
 
     # Right panel: Behavioral Subcircuit vs Native C# KorenPentode/Triode (Fix #3)
-    f.text(440, 84, "2. Behavioral .SUBCKT vs. Native C# Component", INK, 13.5, "start", bold=True)
-    f.text(440, 99, "Fusing Koren math + CGK/CGP/CPK into 1 C# class (Fix #3)", MUTED, 11, "start")
+    f.text(440, 84, "2. Behavioral .SUBCKT vs. Native C# Component", INK, 11.8, "start", bold=True)
+    f.text(440, 99, "Fusing Koren math + CGK/CGP/CPK into 1 C# class (Fix #3)", MUTED, 10.4, "start")
 
     f.text(440, 132, "Circuit Entities per Pentode (EL34 / KT88)", INK, 11.2, "start", bold=True)
     f.rect(528, 143, "198.0", "20", ORANGE, radius=4)
@@ -1017,7 +1017,7 @@ def _draw_newton_koren_plot():
     e0 = abs(guesses[0] - guesses[3])
     e1 = abs(guesses[1] - guesses[3])
     e2 = abs(guesses[2] - guesses[3])
-    f.text(608, 332, f"Iter 0: {e0:.1f} V  →  Iter 1: {e1:.2f} V  →  Iter 2: {e2 * 1e3:.2f} mV  →  Iter 3: < 1 µV!", TEAL, 9.5, "middle", bold=True)
+    f.text(608, 332, f"Iter 0: {e0:.1f} V  →  Iter 1: {e1:.2f} V  →  Iter 2: {e2 * 1e3:.2f} mV  →  Iter 3: < 1 µV!", TEAL, 8.2, "middle", bold=True)
     f.text(608, 348, "1 Sqrt + 1 Exp + 1 Log + 1 Pow + 1 ElementSet.Add() per tube", MUTED, 9.3, "middle")
 
     f.save("tube-lab-newton-koren", "")
@@ -1127,7 +1127,8 @@ def _draw_blocking_distortion_plot():
     _dot(f, p2.fx(0.0), p2.fy(solve_plate(0.0, 2.2)), 4.8, TEAL)
 
     _halo_text(f, p2.fx(-3.7), p2.fy(145.0), "Static LUT/FIR (frozen Q)", INDIGO, 9.2, "start", True)
-    _halo_text(f, p2.fx(0.25), p2.fy(233.0), "During Attack (.TRAN bias shift!)", TEAL, 9.2, "start", True)
+    _halo_text(f, p2.fx(3.85), p2.fy(238.0), "During Attack", TEAL, 9.0, "end", True)
+    _halo_text(f, p2.fx(3.85), p2.fy(222.0), "(.TRAN bias shift!)", TEAL, 8.8, "end", True)
 
     f.save("tube-lab-blocking-distortion", "")
 
@@ -1182,16 +1183,18 @@ def _draw_aliasing_oversampling_plot():
         py = p1.fy(db)
         f.line(px, p1.y1, px, py, col, 3.2 if not is_alias else 2.6)
         _dot(f, px, py, 3.5, col)
-        if h <= 4:
+        if h == 1:
+            _halo_text(f, px + 7, py + 7, f"H{h}", TEAL, 8.8, "start", True)
+        elif h <= 4:
             _halo_text(f, px, py - 6, f"H{h}", TEAL, 8.8, "middle", True)
         elif h in (7, 8, 9, 10):
             _halo_text(f, px, py - 6, f"H{h}↓", ORANGE, 8.6, "middle", True)
 
-    _halo_text(f, p1.fx(12.2), p1.fy(-12.0), "Inharmonic folded fizz!", ORANGE, 9.4, "middle", True)
+    _halo_text(f, p1.fx(16.8), p1.fy(-10.0), "Inharmonic folded fizz!", ORANGE, 9.0, "middle", True)
 
     # Right panel: In-band (< 20 kHz) aliased distortion energy vs Oversampling factor (1x, 2x, 4x)
-    f.text(442, 84, "2. Audible Aliasing Fizz vs. Oversampling Rate", INK, 13.5, "start", bold=True)
-    f.text(442, 99, "Higher SPICE .TRAN sample rate pushes Nyquist way out!", MUTED, 11, "start")
+    f.text(442, 84, "2. Audible Aliasing Fizz vs. Oversampling Rate", INK, 12.2, "start", bold=True)
+    f.text(442, 99, "Higher SPICE .TRAN sample rate pushes Nyquist way out!", MUTED, 10.6, "start")
 
     modes = [
         ("1× Native (48 kHz)",  "Nyquist = 24 kHz",  -27.5, ORANGE, "Audible fizz on high bends"),
@@ -1200,11 +1203,11 @@ def _draw_aliasing_oversampling_plot():
     ]
     y = 140
     for title, nyq_lbl, db_val, col, note in modes:
-        f.text(442, y, f"{title}  ·  {nyq_lbl}", INK, 10.8, "start", bold=True)
+        f.text(442, y, f"{title}  ·  {nyq_lbl}", INK, 10.4, "start", bold=True)
         # Bar length represents remaining audible alias energy above -85 dBc noise floor
-        w_bar = max(12.0, (db_val + 85.0) / 65.0 * 225.0)
+        w_bar = max(12.0, (db_val + 85.0) / 65.0 * 145.0)
         f.rect(442, y + 8, f"{w_bar:.1f}", "20", col, radius=4)
-        _halo_text(f, 442 + w_bar + 8, y + 22, f"{db_val:.1f} dBc  ({note})", col, 9.4, "start", True)
+        _halo_text(f, 442 + w_bar + 7, y + 22, f"{db_val:.1f} dBc ({note})", col, 8.2, "start", True)
         y += 58
 
     f.rect(442, 310, 334, 48, TINT_TEAL, "#b5dce0", 7)
@@ -1269,7 +1272,7 @@ def _draw_schur_mna_plot():
         y += 28
 
     f.rect(438, 327, 338, 32, TINT_WARN, "#e7bfa9", 6)
-    f.text(607, 347, "Turn any Gain/EQ knob live → A⁻¹ re-projects in ~6 µs (0 glitches!)", ORANGE, 9.6, "middle", bold=True)
+    f.text(607, 347, "Turn any Gain/EQ knob live → A⁻¹ re-projects in ~6 µs (0 glitches!)", ORANGE, 8.4, "middle", bold=True)
 
     f.save("tube-lab-schur-mna", "")
 
@@ -1352,9 +1355,9 @@ def _draw_ultralinear_srpp_plot():
     p1.curve(thd_curve, ORANGE, 2.5)
     p1.curve(zout_curve, INDIGO, 2.3, "6 4")
 
-    _halo_text(f, p1.fx(52), p1.fy(88), "Max Power (stays high @ 43%!)", TEAL, 9.0, "start", True)
-    _halo_text(f, p1.fx(52), p1.fy(45), "Distortion THD (plunges!)", ORANGE, 9.0, "start", True)
-    _halo_text(f, p1.fx(52), p1.fy(16), "Output Z_out (5× tighter bass!)", INDIGO, 9.0, "start", True)
+    _halo_text(f, p1.fx(98), p1.fy(94), "Max Power (stays high @ 43%!)", TEAL, 8.8, "end", True)
+    _halo_text(f, p1.fx(98), p1.fy(27), "THD (plunges!)", ORANGE, 8.8, "end", True)
+    _halo_text(f, p1.fx(98), p1.fy(12.5), "Output Z_out (5× tighter bass!)", INDIGO, 8.6, "end", True)
 
     # Right panel: ECC88 SRPP Totem-Pole vs Single Common-Cathode driving heavy headphone/line loads
     p2 = _Panel(
@@ -1378,8 +1381,8 @@ def _draw_ultralinear_srpp_plot():
     p2.curve([(lz, av0_srpp * (10 ** lz) / ((10 ** lz) + z_srpp)) for lz in lzs], TEAL, 3.0)
     p2.curve([(lz, av0_cc * (10 ** lz) / ((10 ** lz) + z_cc)) for lz in lzs], ORANGE, 2.5, "6 4")
 
-    _halo_text(f, p2.fx(2.55), p2.fy(16.5), "ECC88 SRPP (push-pull totem-pole!)", TEAL, 9.2, "start", True)
-    _halo_text(f, p2.fx(2.95), p2.fy(8.2), "Single Triode (collapses on low-Z)", ORANGE, 9.1, "start", True)
+    _halo_text(f, p2.fx(3.05), p2.fy(26.5), "ECC88 SRPP (totem-pole!)", TEAL, 8.9, "middle", True)
+    _halo_text(f, p2.fx(4.24), p2.fy(4.5), "Single Triode (collapses on low-Z)", ORANGE, 8.9, "end", True)
 
     f.save("tube-lab-ultralinear-srpp", "")
 
@@ -1448,9 +1451,9 @@ def _draw_cold_clipper_pre_eq_plot():
     p1.curve(norm_pts, ORANGE, 2.3, "6 4")
     p1.curve(cold_pts, TEAL, 3.0)
 
-    _halo_text(f, p1.fx(0.74), p1.fy(284.0), "39 kΩ clips flat at 300 V!", TEAL, 9.2, "middle", True)
+    _halo_text(f, p1.fx(0.75), p1.fy(252.0), "39 kΩ clips flat at 300 V!", TEAL, 9.1, "middle", True)
     _halo_text(f, p1.fx(0.25), p1.fy(186.0), "Active downward crunch", TEAL, 9.1, "middle", True)
-    _halo_text(f, p1.fx(0.30), p1.fy(122.0), "1.5 kΩ (hot symmetrical)", ORANGE, 9.1, "start", True)
+    _halo_text(f, p1.fx(0.75), p1.fy(130.0), "1.5 kΩ (hot symmetrical)", ORANGE, 9.0, "middle", True)
 
     # Right panel: Dumble Snubber Comparison — Plate-to-Cathode (no Miller) vs. Plate-to-Grid (Miller 59×!)
     # Driven through R_src = 45 kOhm (RSTOP2=22k + gain pot Thevenin ~23k) into ECC83 (Av ~ -58, rp || RP ~ 38 kOhm)
@@ -1488,9 +1491,9 @@ def _draw_cold_clipper_pre_eq_plot():
     _dot(f, p2.fx(math.log10(fc_22pg)), p2.fy(-3.01), 4.4, TEAL)
     _dot(f, p2.fx(math.log10(fc_330pk)), p2.fy(-3.01), 4.0, INDIGO)
     _halo_text(f, p2.fx(3.05), p2.fy(1.6), "0 pF (raw fizz)", ORANGE, 8.8, "middle", True)
-    _halo_text(f, p2.fx(4.02), p2.fy(-5.8), f"330 pF P-K ({fc_330pk / 1e3:.1f} kHz)", INDIGO, 8.7, "middle", True)
-    _halo_text(f, p2.fx(3.45), p2.fy(-11.8), f"22 pF P-G Miller ({fc_22pg / 1e3:.1f} kHz!)", TEAL, 8.9, "middle", True)
-    _halo_text(f, p2.fx(2.60), p2.fy(-19.5), "180 pF P-G (violin sustain)", SLATE, 8.8, "start", True)
+    _halo_text(f, p2.fx(2.06), p2.fy(-11.5), f"330 pF P-K ({fc_330pk / 1e3:.1f} kHz)", INDIGO, 8.6, "start", True)
+    _halo_text(f, p2.fx(2.06), p2.fy(-15.5), f"22 pF P-G Miller ({fc_22pg / 1e3:.1f} kHz!)", TEAL, 8.6, "start", True)
+    _halo_text(f, p2.fx(2.06), p2.fy(-19.5), "180 pF P-G (violin sustain)", SLATE, 8.6, "start", True)
 
     f.save("tube-lab-cold-clipper-pre-eq", "")
 
@@ -1554,9 +1557,9 @@ def _draw_output_power_transformer_plot():
     p1.curve(guit_pts, INDIGO, 2.5)
     p1.curve(hifi_pts, TEAL, 3.0)
 
-    _halo_text(f, p1.fx(4.78), p1.fy(-1.0), "HiFi Interleaved", TEAL, 8.9, "middle", True)
-    _halo_text(f, p1.fx(4.78), p1.fy(-3.4), "(20 H, k=0.9997)", TEAL, 8.2, "middle", False)
-    _halo_text(f, p1.fx(1.35), p1.fy(-8.5), "Guitar 5 H", INDIGO, 8.8, "start", True)
+    _halo_text(f, p1.fx(2.85), p1.fy(-5.6), "HiFi Interleaved", TEAL, 8.8, "middle", True)
+    _halo_text(f, p1.fx(2.85), p1.fy(-7.9), "(20 H, k=0.9997)", TEAL, 8.2, "middle", False)
+    _halo_text(f, p1.fx(1.85), p1.fy(-13.5), "Guitar 5 H", INDIGO, 8.8, "start", True)
     _halo_text(f, p1.fx(3.98), p1.fy(-13.5), "Un-interleaved", ORANGE, 8.8, "end", True)
     _halo_text(f, p1.fx(3.98), p1.fy(-15.9), "(k=0.990 choke!)", ORANGE, 8.2, "end", False)
 
@@ -1618,7 +1621,7 @@ def _draw_output_power_transformer_plot():
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
     f.text(613, 334, "30 W EL34 Amp Power Transformer Budget:", ORANGE, 9.7, "middle", bold=True)
-    f.text(613, 350, "HV (125 VA) + 6.3 V Heaters (26 VA) + 5 V (10 VA) + 20% ≈ 195 VA!", INK, 9.0, "middle", bold=True)
+    f.text(613, 350, "HV (125 VA) + 6.3 V Heaters (26 VA) + 5 V (10 VA) + 20% ≈ 195 VA!", INK, 7.6, "middle", bold=True)
 
     f.save("tube-lab-output-power-transformer", "")
 

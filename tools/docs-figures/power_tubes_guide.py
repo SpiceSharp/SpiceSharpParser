@@ -197,24 +197,19 @@ def _draw_loadline_plot():
     pts = [(vp, load_y(vp)) for vp in range(0, 551, 4)]
     p1.curve(pts, TEAL, 3.0, "8 5")
     p1.dot(300.0, ipq300, ORANGE, 5.2)
-    _halo_text(f, p1.fx(300.0) - 10, p1.fy(ipq300) + 20, "Q: 300 V, 59 mA", ORANGE, 9.3, "end", True)
+    _halo_text(f, p1.fx(314.0), p1.fy(62.0), "Q-point", ORANGE, 8.8, "start", True)
 
     # Maximum-dissipation hyperbola for 300B (40 W)
     soa = [(vp, 40000.0 / vp) for vp in range(210, 551, 5)]
     p1.curve(soa, "#b42318", 1.8, "3 4")
-    _halo_text(f, p1.fx(515), p1.fy(40000.0 / 515) - 7, "40 W max", "#b42318", 8.6, "end", True)
+    _halo_text(f, p1.fx(12.0), p1.fy(188.0), "40 W max", "#b42318", 8.6, "start", True)
 
     # Mark ±60 V grid-drive endpoints along the actual curve intersection (approx from model)
     # Solved with exact Koren equations for vg = -121 V and vg = -1 V.
     p1.dot(462.1, 12.9, TEAL, 4.2)
     p1.dot(94.9, 117.9, TEAL, 4.2)
-    _halo_text(f, p1.fx(472), p1.fy(24), "−121 V grid", TEAL, 8.4, "start", True)
-    _halo_text(f, p1.fx(94.9), p1.fy(130), "−1 V grid", TEAL, 8.4, "middle", True)
-    f.text(
-        p1.x0 + 8, p1.y1 - 10,
-        "±60 V grid drive → ≈ 5 W, H2 ≈ 5.8% (open-loop)",
-        TEAL, 9.2, "start", bold=True,
-    )
+    _halo_text(f, p1.fx(542), p1.fy(28), "−121 V grid", TEAL, 8.3, "end", True)
+    _halo_text(f, p1.fx(82.0), p1.fy(142), "−1 V grid", TEAL, 8.3, "end", True)
 
     # ---------- Right panel: EL34 pentode ----------
     p2 = _Panel(
@@ -232,9 +227,9 @@ def _draw_loadline_plot():
     for vg, col in [(0, TEAL), (-5, TEAL), (-10, TEAL), (-15, TEAL), (-20, SLATE), (-25, SLATE)]:
         pts = [(vp, ipel34(vp, vg)) for vp in range(0, 501, 4)]
         p2.curve(pts, col, 2.3 if vg >= -15 else 1.8)
-        y = ipel34(345, vg)
-        if y <= 244:
-            _halo_text(f, p2.fx(345) + 3, p2.fy(y) - 3, f"{str(vg).replace('-', '−')} V", col if vg >= -15 else MUTED, 8.4, "start", True)
+        y = ipel34(492, vg)
+        if y <= 240:
+            _halo_text(f, p2.fx(492), p2.fy(y) - 5, f"{str(vg).replace('-', '−')} V", col if vg >= -15 else MUTED, 8.2, "end", True)
 
     r34 = 2500.0
     ipq34 = ipel34(250.0, -15.0)
@@ -243,12 +238,12 @@ def _draw_loadline_plot():
         return (ip0b + (vp0b - vp) / r34) * 1000.0
     p2.curve([(vp, load_y34(vp)) for vp in range(0, 501, 4)], ORANGE, 3.0, "8 5")
     p2.dot(250.0, ipq34, TEAL, 5.0)
-    _halo_text(f, p2.fx(250.0) - 8, p2.fy(ipq34) + 18, "Q: 250 V, 83 mA", TEAL, 9.0, "end", True)
-    _halo_text(f, p2.fx(440), p2.fy(load_y34(440)) - 6, "2.5 kΩ load line", ORANGE, 8.9, "end", True)
+    _halo_text(f, p2.fx(242.0), p2.fy(58.0), "Q: 250 V, 83 mA", TEAL, 8.8, "end", True)
+    _halo_text(f, p2.fx(245.0), p2.fy(114.0), "2.5 kΩ load line", ORANGE, 8.7, "start", True)
 
     # Small mode summary box below right panel
     f.rect(458, 352, 316, 94, TINT_SLATE, GRID, 9)
-    f.text(474, 371, "Same EL34, three G2 wirings (push-pull pair, ~400 V B+):", INK, 9.6, "start", bold=True)
+    f.text(468, 371, "Same EL34, three G2 wirings (push-pull pair, ~400 V B+):", INK, 8.6, "start", bold=True)
     modes = [
         ("Pentode (G2 → +250 V)", "40 W · rp 15 kΩ · punch", TEAL),
         ("Ultra-Linear (43% tap)", "32 W · rp 2.1 kΩ · HiFi", INDIGO),

@@ -139,7 +139,7 @@ def _draw_opamp_baxandall_gbw_plot():
 
     _halo_text(f, p1.fx(1.42), p1.fy(13.2), "+12 dB Boost", TEAL, 8.4, "start", True)
     _halo_text(f, p1.fx(1.42), p1.fy(-13.2), "−12 dB Cut", ORANGE, 8.4, "start", True)
-    _halo_text(f, p1.fx(3.0), p1.fy(2.0), "Flat 0 dB @ Center", SLATE, 8.1, "middle", True)
+    _halo_text(f, p1.fx(1.42), p1.fy(2.0), "Flat 0 dB @ Center", SLATE, 8.1, "start", True)
 
     # Right panel: Op-Amp Gain-Bandwidth Product (GBW = 10 MHz, NE5532 vs 1 MHz LM741!)
     p2 = _Panel(
@@ -149,7 +149,7 @@ def _draw_opamp_baxandall_gbw_plot():
         "20 Hz – 10 MHz (log scale)",
         "log10(Frequency in Hz)  ·  Closed-Loop Gain (dB)",
     )
-    p2.shade_x(2.0, 4.3, TINT_TEAL, "Audio Band", 0.90, TEAL, 8.4)
+    p2.shade_x(2.0, 4.3, TINT_TEAL, "Audio Band", 0.08, TEAL, 8.4)
     p2.draw_grid()
 
     lfs2 = [2.0 + 5.0 * i / 150.0 for i in range(151)]
@@ -164,14 +164,14 @@ def _draw_opamp_baxandall_gbw_plot():
     p2.curve([(lf, cl_db(10 ** lf, 100.0, 10e6)) for lf in lfs2], INDIGO, 2.5)    # 40 dB -> fc = 100 kHz
     p2.curve([(lf, cl_db(10 ** lf, 10.0, 10e6)) for lf in lfs2], TEAL, 2.8)       # 20 dB -> fc = 1 MHz!
 
-    _halo_text(f, p2.fx(2.2), p2.fy(64.5), "60 dB (f_c = 10 kHz!)", ORANGE, 8.2, "start", True)
-    _halo_text(f, p2.fx(2.2), p2.fy(44.5), "40 dB (f_c = 100 kHz)", INDIGO, 8.2, "start", True)
-    _halo_text(f, p2.fx(2.2), p2.fy(24.5), "20 dB (f_c = 1 MHz)", TEAL, 8.2, "start", True)
+    _halo_text(f, p2.fx(2.15), p2.fy(52.5), "60 dB (f_c = 10 kHz!)", ORANGE, 8.2, "start", True)
+    _halo_text(f, p2.fx(2.15), p2.fy(44.5), "40 dB (f_c = 100 kHz)", INDIGO, 8.2, "start", True)
+    _halo_text(f, p2.fx(2.15), p2.fy(24.5), "20 dB (f_c = 1 MHz)", TEAL, 8.2, "start", True)
     _halo_text(f, p2.fx(5.8), p2.fy(46.0), "GBW = 10 MHz", SLATE, 8.2, "start", True)
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
-    f.text(613, 334, "Never Ask One Op-Amp for +60 dB in Audio!", ORANGE, 9.4, "middle", bold=True)
-    f.text(613, 350, "Split into two +30 dB stages → 30× wider bandwidth & 30× lower THD!", INK, 8.4, "middle", bold=True)
+    f.text(613, 334, "Never Ask One Op-Amp for +60 dB in Audio!", ORANGE, 9.2, "middle", bold=True)
+    f.text(613, 350, "Split into two +30 dB stages → 30× wider bandwidth & 30× lower THD!", INK, 7.6, "middle", bold=True)
 
     f.save("opamp-baxandall-gbw", "")
 
@@ -213,8 +213,9 @@ def _draw_pedal_clipping_diagram():
     wire(f, [(268, 166), (290, 166)], ORANGE, 1.8)
     wire(f, [(152, 134), (152, inv[1]), inv], ORANGE, 1.9)
     jdot(f, 152, inv[1])
-    resistor_v(f, 152, inv[1], 254, "4.7k", "", INK, "left")
-    gnd(f, 152, 254)
+    resistor_v(f, 152, inv[1], 238, "", "", INK, "left")
+    f.text(140, 240, "4.7k", INK, 8.6, "end", bold=True)
+    gnd(f, 152, 238)
     f.text(209, 268, "Clean signal STILL mixes through → warm, rounded blues!", TEAL, 8.7, "middle", bold=True)
 
     # Right: Hard Clipping (RAT / DS-1 / Fuzz)
@@ -280,9 +281,9 @@ def _draw_pedal_diodes_plot():
     p1.curve([(t, clip_diode(2.2 * math.sin(2 * math.pi * t), 0.68, 0.68, 0.08)) for t in ts], TEAL, 2.8)
     p1.curve([(t, clip_diode(2.2 * math.sin(2 * math.pi * t), 0.30, 0.30, 0.05)) for t in ts], ORANGE, 2.5, "5 3")
 
-    _halo_text(f, p1.fx(0.25), p1.fy(1.92), "Red LED (±1.8 V loud!)", DANGER, 8.3, "middle", True)
-    _halo_text(f, p1.fx(0.25), p1.fy(0.88), "Silicon (±0.68 V)", TEAL, 8.3, "middle", True)
-    _halo_text(f, p1.fx(0.75), p1.fy(-0.55), "Germanium (±0.30 V)", ORANGE, 8.2, "middle", True)
+    _halo_text(f, p1.fx(0.75), p1.fy(1.85), "Red LED (±1.8 V loud!)", DANGER, 8.3, "middle", True)
+    _halo_text(f, p1.fx(0.75), p1.fy(1.25), "Silicon (±0.68 V)", TEAL, 8.3, "middle", True)
+    _halo_text(f, p1.fx(0.75), p1.fy(0.65), "Germanium (±0.30 V)", ORANGE, 8.2, "middle", True)
 
     # Right panel: Symmetric (1 vs 1) vs Asymmetric (2 vs 1 -> SD-1!) harmonic bars
     n = 128
@@ -317,7 +318,7 @@ def _draw_pedal_diodes_plot():
         f.rect(f"{xs - 7:.1f}", f"{ys:.1f}", "13", f"{p2.fy(0.0) - ys:.1f}", TEAL, radius=2)
         f.rect(f"{xa - 7:.1f}", f"{ya:.1f}", "13", f"{p2.fy(0.0) - ya:.1f}", ORANGE, radius=2)
 
-    _halo_text(f, p2.fx(2.16), p2.fy(a_p[0] + 2.5), f"Asym H2 = {a_p[0]:.0f}%!", ORANGE, 8.4, "start", True)
+    _halo_text(f, p2.fx(2.16), p2.fy(26.0), f"Asym H2 = {a_p[0]:.0f}%!", ORANGE, 8.4, "start", True)
     _halo_text(f, p2.fx(2.0), p2.fy(3.2), "Sym=0%", TEAL, 7.9, "end", True)
     f.rect(624, 114, 144, 34, "white", GRID, 5)
     f.rect(631, 121, 10, 8, TEAL, radius=1)
@@ -327,7 +328,7 @@ def _draw_pedal_diodes_plot():
 
     f.rect(452, 316, 322, 46, TINT_TEAL, "#9ecfd4", 7)
     f.text(613, 334, "Tube Screamer Mid-Hump Secret:", TEAL, 9.3, "middle", bold=True)
-    f.text(613, 350, "4.7 kΩ + 47 nF clips > 720 Hz ONLY → clean bass + cutting solo mids!", INK, 8.4, "middle", bold=True)
+    f.text(613, 350, "4.7 kΩ + 47 nF clips > 720 Hz ONLY → clean bass + cutting solo mids!", INK, 7.6, "middle", bold=True)
 
     f.save("guitar-pedals-diodes", "")
 
@@ -426,8 +427,8 @@ def _draw_cmrr_cable_loss_plot():
     p1.curve([(lf, pickup_db(10 ** lf, 600.0)) for lf in lfs], INDIGO, 2.5)          # 20 ft cable
     p1.curve([(lf, pickup_db(10 ** lf, 120.0)) for lf in lfs], TEAL, 2.9)            # 3 ft / buffered!
 
-    _halo_text(f, p1.fx(3.92), p1.fy(9.2), "3 ft / Buffered (sparkly!)", TEAL, 8.2, "middle", True)
-    _halo_text(f, p1.fx(3.60), p1.fy(5.2), "20 ft (600 pF)", INDIGO, 8.2, "start", True)
+    _halo_text(f, p1.fx(2.08), p1.fy(9.4), "3 ft / Buffered (sparkly!)", TEAL, 8.2, "start", True)
+    _halo_text(f, p1.fx(2.08), p1.fy(5.4), "20 ft (600 pF)", INDIGO, 8.2, "start", True)
     _halo_text(f, p1.fx(3.38), p1.fy(-11.5), "50 ft (muddy!)", ORANGE, 8.3, "end", True)
 
     # Right panel: Balanced Diff Amp CMRR vs Resistor Tolerance (5%, 1%, 0.1%, Matched IC)
@@ -440,17 +441,17 @@ def _draw_cmrr_cable_loss_plot():
         ("Balanced (1% resistors)", 40.0, INDIGO, "40 dB (100× quieter)"),
         ("Balanced (0.1% / INA134)", 66.0, TEAL, "66+ dB (> 2,000× quieter!)"),
     ]
-    bx0, bmax = 456.0, 290.0
+    bx0, bmax = 456.0, 162.0
     for idx, (lbl, db, col, note) in enumerate(items):
         y = 122 + idx * 45
         f.text(bx0, y, lbl, col, 9.6, "start", bold=True)
         bw = max(8.0, bmax * (db / 72.0))
         f.rect(f"{bx0:.1f}", f"{y + 6:.1f}", f"{bw:.1f}", "18", col, radius=3)
-        _halo_text(f, bx0 + min(bw + 7, 148), y + 19, note, INK, 8.5, "start", True)
+        _halo_text(f, bx0 + bw + 8, y + 19, note, INK, 8.3, "start", True)
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
     f.text(613, 334, "Why Pro Audio Uses 0.1% Matched Receiver ICs (INA134):", ORANGE, 9.2, "middle", bold=True)
-    f.text(613, 350, "A 1% mismatch limits CMRR to ~40 dB; laser-trimmed ICs hit > 80 dB!", INK, 8.4, "middle", bold=True)
+    f.text(613, 350, "A 1% mismatch limits CMRR to ~40 dB; laser-trimmed ICs hit > 80 dB!", INK, 7.6, "middle", bold=True)
 
     f.save("audio-cmrr-cable-loss", "")
 
@@ -532,14 +533,14 @@ def _draw_decibels_snr_plot():
     p1.curve([(d, d / 10.0) for d in dbs], ORANGE, 2.9)       # Power ratio 10^(dB/10)
     p1.curve([(d, d / 20.0) for d in dbs], TEAL, 2.9, "6 3")  # Voltage ratio 10^(dB/20)
 
-    for d, y, lbl, col in (
-        (3.0, 0.3, "+3 dB = 2× W", ORANGE),
-        (10.0, 1.0, "+10 dB = 10× W", ORANGE),
-        (6.0, 0.3, "+6 dB = 2× V", TEAL),
-        (20.0, 1.0, "+20 dB = 10× V", TEAL),
+    for d, y, lbl, col, tx, ty, anc in (
+        (3.0, 0.3, "+3 dB = 2× W", ORANGE, 0.6, 0.68, "start"),
+        (10.0, 1.0, "+10 dB = 10× W", ORANGE, 9.4, 1.15, "end"),
+        (6.0, 0.3, "+6 dB = 2× V", TEAL, 6.8, 0.14, "start"),
+        (20.0, 1.0, "+20 dB = 10× V", TEAL, 19.6, 0.52, "end"),
     ):
         f.dot(p1.fx(d), p1.fy(y), col)
-        _halo_text(f, p1.fx(d) + (8 if d < 15 else -8), p1.fy(y) + (-10 if col == ORANGE else 14), lbl, col, 8.3, "start" if d < 15 else "end", True)
+        _halo_text(f, p1.fx(tx), p1.fy(ty), lbl, col, 8.3, anc, True)
 
     # Right panel: Gain-Staging Dynamic Range Window (Optimal vs Starved vs Clipped)
     f.text(448, 84, "2. Gain Staging Dynamic-Range Window (dBu)", INK, 12.6, "start", bold=True)
@@ -571,7 +572,7 @@ def _draw_decibels_snr_plot():
 
     f.rect(452, 316, 322, 46, TINT_TEAL, "#9ecfd4", 7)
     f.text(613, 334, "Friis Noise Rule (in Plain English):", TEAL, 9.4, "middle", bold=True)
-    f.text(613, 350, "Give Stage 1 healthy clean gain FIRST so later stages never amplify hiss!", INK, 8.5, "middle", bold=True)
+    f.text(613, 350, "Give Stage 1 healthy clean gain FIRST so later stages never amplify hiss!", INK, 7.4, "middle", bold=True)
 
     f.save("decibels-snr-headroom", "")
 

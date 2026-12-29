@@ -50,7 +50,7 @@ def _sum_chain_plot():
 
     # Panel 1: signal-level ladder
     p1 = _Panel(
-        f, (84, 112, 386, 278), (-70.0, 40.0), (0.0, 7.0),
+        f, (58, 112, 386, 278), (-70.0, 40.0), (0.0, 7.0),
         [-60, -40, -20, 0, 20, 40], [],
         "1. Signal levels from microphone to speaker",
         "Nominal RMS level on the dBu scale (0 dBu = 0.775 V RMS)",
@@ -61,10 +61,10 @@ def _sum_chain_plot():
     levels = [
         ("Dynamic microphone: −60 dBu (0.78 mV)", -60.0, TEAL),
         ("Guitar pickup (nominal): −30 dBu (25 mV)", -30.0, INDIGO),
-        ("Consumer RCA line: −10 dBV ≈ −7.8 dBu (0.32 V)", -7.8, ORANGE),
+        ("Consumer RCA: −10 dBV (−7.8 dBu, 0.32 V)", -7.8, ORANGE),
         ("Pro balanced line: +4 dBu (1.23 V)", 4.0, TEAL),
-        ("Speaker amp, 10 W into 8 Ω: +21 dBu (8.9 V)", 21.2, ORANGE),
-        ("Speaker amp, 50 W into 8 Ω: +28 dBu (20.0 V)", 28.2, RED),
+        ("Speaker amp 10 W (8 Ω): +21 dBu (8.9 V)", 21.2, ORANGE),
+        ("Speaker amp 50 W (8 Ω): +28 dBu (20.0 V)", 28.2, RED),
     ]
     for i, (label, level, color) in enumerate(levels):
         row = 6.35 - i * 1.02
@@ -73,7 +73,7 @@ def _sum_chain_plot():
         xd = p1.fx(level)
         f.rect(f"{x0:.2f}", f"{py - 4:.2f}", f"{xd - x0:.2f}", "8", color, "none", 2)
         f.dot(xd, py, color)
-        f.text(p1.x0 + 2, py - 7, label, INK, 7.9, "start", True)
+        f.text(p1.x0 + 2, py - 7, label, INK, 7.4, "start", True)
 
     # Panel 2: voltage bridging
     p2 = _Panel(
@@ -93,7 +93,7 @@ def _sum_chain_plot():
     p2.curve(losses, TEAL, 2.7)
     p2.hline(-1.0, MUTED, 1.1, "5 4")
     points = [
-        (0.0, "1:1 = −6.0 dB", ORANGE, "middle", 0.0, -10),
+        (0.0, "1:1 = −6.0 dB", ORANGE, "start", 8.0, 14),
         (1.0, "10:1 = −0.83 dB", TEAL, "middle", 0.0, -10),
         (2.0, "100:1 ≈ 0 dB", TEAL, "middle", 0.0, 20),
     ]
@@ -137,7 +137,7 @@ def _sum_chain_plot():
         f.line(legend_x, ly, legend_x + 18, ly, color, 2.6, idx == 1)
         f.text(legend_x + 23, ly + 3, label, color, 7.6, "start", True)
     p3.dot(1.3 + 3.0 * (math.log10(159.15) - 1.3) / 3.0, -3.0, ORANGE)
-    _halo_text(f, p3.fx(2.52), p3.fy(-3.0) - 8, "−3 dB", MUTED, 7.8, "middle", True)
+    _halo_text(f, p3.fx(4.22), p3.fy(-3.0) + 11, "−3 dB", MUTED, 7.8, "end", True)
 
     # Panel 4: cable capacitance treble roll-off
     p4 = _Panel(
@@ -222,7 +222,7 @@ def _filter_eq_plot():
     _halo_text(f, p1.fx(3.9), p1.fy(-3.0), "LP", TEAL, 7.8, "start", True)
     _halo_text(f, p1.fx(1.35), p1.fy(-3.0), "HP", ORANGE, 7.8, "start", True)
     _halo_text(f, p1.fx(2.75), p1.fy(0.8), "BP", INDIGO, 7.8, "middle", True)
-    _halo_text(f, p1.fx(3.0), p1.fy(-28.0), "notch", RED, 7.6, "middle", True)
+    _halo_text(f, p1.fx(3.12), p1.fy(-26.5), "notch", RED, 7.6, "start", True)
 
     # Panel 2: Q resonance
     p2 = _Panel(
@@ -320,7 +320,8 @@ def _filter_eq_plot():
     _halo_text(f, p4.fx(1.45), p4.fy(-4.0), "LP", TEAL, 7.8, "start", True)
     _halo_text(f, p4.fx(4.15), p4.fy(-4.0), "HP", ORANGE, 7.8, "end", True)
     _halo_text(f, p4.fx(3.75), p4.fy(1.4), "in-phase sum ≈ flat", "#177a4f", 7.6, "start", True)
-    _halo_text(f, p4.fx(math.log10(fc)), p4.fy(-38.0), "wrong polarity → deep null", RED, 7.5, "middle", True)
+    _halo_text(f, p4.fx(3.32), p4.fy(-32.0), "wrong polarity", RED, 7.4, "end", True)
+    _halo_text(f, p4.fx(3.32), p4.fy(-36.5), "→ deep null", RED, 7.4, "end", True)
 
     f.rect(58, 580, 716, 28, "#edf6f7", GRID, 6)
     f.text(416, 598,
@@ -370,7 +371,7 @@ def _noise_distortion_plot():
         if 1.0 <= lf <= 4.3:
             f.line(p1.fx(lf), p1.fy(-92.0), p1.fx(lf), p1.fy(peak), color, 2.1)
             p1.dot(lf, peak, color)
-    _halo_text(f, p1.fx(math.log10(50.0)) + 4, p1.fy(-42.0) - 8, "50/60 Hz hum", ORANGE, 7.7, "start", True)
+    _halo_text(f, p1.fx(math.log10(50.0)) - 5, p1.fy(-42.0) - 8, "50/60 Hz hum", ORANGE, 7.7, "end", True)
     _halo_text(f, p1.fx(math.log10(100.0)) + 4, p1.fy(-38.0) - 12, "100/120 Hz ripple + harmonics", RED, 7.4, "start", True)
     _halo_text(f, p1.fx(1.06), p1.fy(-72.0), "1/f rise", TEAL, 7.6, "start", True)
     _halo_text(f, p1.fx(4.25), p1.fy(-92.0) - 8, "broadband hiss floor", TEAL, 7.7, "end", True)
@@ -415,6 +416,9 @@ def _noise_distortion_plot():
         "Signal level vs. clipping (dBFS)",
         tick_size=9.6, title_size=11.4, sub_size=9.2,
     )
+    p3.shade_x(-60.0, -25.0, "#edf6f7", "noise-limited", 0.86)
+    p3.shade_x(-25.0, -4.0, "#f1f8f0", "sweet spot", 0.86)
+    p3.shade_x(-4.0, 0.0, "#fde8dc")
     p3.draw_grid()
     sinad_curve = []
     for i in range(181):
@@ -424,13 +428,11 @@ def _noise_distortion_plot():
         combined = -10.0 * math.log10(10.0 ** (-snr_db / 10.0) + 10.0 ** (dist_db / 10.0))
         sinad_curve.append((level, _clamp(combined, 40.0, 100.0)))
     p3.curve(sinad_curve, TEAL, 2.7)
-    p3.shade_x(-60.0, -25.0, "#edf6f7", "noise-limited", 0.86)
-    p3.shade_x(-25.0, -4.0, "#f1f8f0", "sweet spot", 0.86)
-    p3.shade_x(-4.0, 0.0, "#fde8dc", "clipping", 0.9)
+    _halo_text(f, p3.fx(-0.8), p3.fy(94.5), "clip", ORANGE, 7.6, "end", True)
     sweet_peak = max((pt for pt in sinad_curve if -25 <= pt[0] <= -4), key=lambda pt: pt[1])
     p3.dot(sweet_peak[0], sweet_peak[1], ORANGE)
-    _halo_text(f, p3.fx(sweet_peak[0]), p3.fy(sweet_peak[1]) + 16,
-               f"peak ≈ {sweet_peak[1]:.0f} dB near {sweet_peak[0]:.0f} dBFS", ORANGE, 7.5, "middle", True)
+    _halo_text(f, p3.fx(-14.5), p3.fy(52.0),
+               f"peak ≈ {sweet_peak[1]:.0f} dB @ {sweet_peak[0]:.0f} dBFS", ORANGE, 7.2, "middle", True)
 
     # Panel 4: diagnostic frequency map
     p4 = _Panel(

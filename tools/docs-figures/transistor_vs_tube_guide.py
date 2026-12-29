@@ -194,7 +194,7 @@ def _draw_transfer_waveforms_plot():
     p2.curve([(d, jfet(amp * math.sin(math.radians(d)))) for d in degs], INDIGO, 1.8, "5 3")
     p2.curve([(d, tube(amp * math.sin(math.radians(d)))) for d in degs], ORANGE, 2.6)
     p2.curve([(d, ss(amp * math.sin(math.radians(d)))) for d in degs], TEAL, 2.4, "7 4")
-    _halo_text(f, p2.fx(95), p2.fy(0.92), "SS: flat-topped → odd H3/H5", TEAL, 8.0, "middle", True)
+    _halo_text(f, p2.fx(95), p2.fy(1.13), "SS: flat-topped → odd H3/H5", TEAL, 8.0, "middle", True)
     _halo_text(f, p2.fx(260), p2.fy(-1.16), "Tube: rounded, lopsided → warm H2", ORANGE, 8.0, "middle", True)
 
     # Panel 3: exact SPICE Lab A harmonics
@@ -243,8 +243,8 @@ def _draw_transfer_waveforms_plot():
     lift_ss = _resp_db(65.0, 0.05) - _resp_db(400.0, 0.05)
     f.dot(p4.fx(0.05), p4.fy(lift_ss), TEAL)
     f.dot(p4.fx(2.5), p4.fy(lift_tb), ORANGE)
-    _halo_text(f, p4.fx(0.18), p4.fy(0.58), f"Transistor 0.05 Ω: +{lift_ss:.2f} dB", TEAL, 8.1, "start", True)
-    _halo_text(f, p4.fx(2.5), p4.fy(lift_tb + 0.38), f"Tube 2.5 Ω: +{lift_tb:.2f} dB", ORANGE, 8.3, "middle", True)
+    _halo_text(f, p4.fx(0.85), p4.fy(0.25), f"Transistor 0.05 Ω: +{lift_ss:.2f} dB", TEAL, 8.1, "start", True)
+    _halo_text(f, p4.fx(2.25), p4.fy(lift_tb + 0.65), f"Tube 2.5 Ω: +{lift_tb:.2f} dB", ORANGE, 8.3, "middle", True)
     _halo_text(f, p4.fx(3.8), p4.fy(3.25), "bass bump grows", ORANGE, 8.0, "end", True)
 
     f.save("transistor-vs-tube-transfer-waveforms", "")

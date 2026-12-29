@@ -25,7 +25,8 @@ def _draw_preamp_topology():
     wire(f, [(140, 136), (210, 136)], ORANGE, 1.9)
     jdot(f, 210, 136, ORANGE)
     resistor_v(f, 140, 136, 224, "R_B", "1.5 MΩ", DANGER, "left")
-    resistor_v(f, 210, 136, 202, "R_C", "4.7 kΩ", INK, "right")
+    resistor_v(f, 210, 136, 190, "R_C", "4.7 kΩ", INK, "right")
+    wire(f, [(210, 190), (210, 202)], INK, 1.9)
     b1, c1, e1 = bjt(f, 202, 224, False, "Q1", DANGER)
     wire(f, [(140, 224), b1], INK, 1.9)
     jdot(f, 140, 224)
@@ -35,9 +36,10 @@ def _draw_preamp_topology():
     wire(f, [e1, (210, 286)], INK, 1.9)
     gnd(f, 210, 286)
     jdot(f, 210, 198)
-    cap_h(f, 210, 294, 198, "C_out", "10 µF", TEAL)
-    pin_dot(f, 294, 198)
-    f.text(302, 202, "Out", INK, 9.5, "start", bold=True)
+    wire(f, [(210, 198), (236, 198)], INK, 1.9)
+    cap_h(f, 236, 300, 198, "C_out", "10 µF", TEAL)
+    pin_dot(f, 300, 198)
+    f.text(308, 202, "Out", INK, 9.5, "start", bold=True)
     f.text(294, 248, "β=100 → 8.1 V", MUTED, 9.0, "middle", bold=True)
     f.text(294, 263, "β=400 → 0.2 V!", DANGER, 9.4, "middle", bold=True)
     f.text(194, 344, "No emitter feedback → drifts wildly with β & heat!", DANGER, 9.5, "middle", bold=True)
@@ -58,7 +60,7 @@ def _draw_preamp_topology():
     pin_dot(f, 404, 206)
     f.text(398, 210, "In", INK, 9.5, "end", bold=True)
 
-    resistor_v(f, 560, 136, 186, "R_C", "4.7 kΩ", INK, "right")
+    resistor_v(f, 560, 136, 186, "R_C", "4.7 kΩ", INK, "left")
     b2, c2, e2 = bjt(f, 552, 206, False, "Q1", TEAL)
     wire(f, [(476, 206), b2], INK, 1.9)
     f.text(514, 198, "2.1 V", TEAL, 8.8, "middle", bold=True)
@@ -75,14 +77,15 @@ def _draw_preamp_topology():
 
     # Collector output + voltage tags
     jdot(f, 560, 182)
-    cap_h(f, 560, 682, 182, "C_out", "10 µF", TEAL)
+    wire(f, [(560, 182), (598, 182)], INK, 1.9)
+    cap_h(f, 598, 682, 182, "C_out", "10 µF", TEAL)
     resistor_v(f, 682, 182, 246, "R_L", "47 kΩ", MUTED, "right")
     gnd(f, 682, 246)
     pin_dot(f, 728, 182)
     wire(f, [(682, 182), (728, 182)], INK, 1.9)
     jdot(f, 682, 182)
     f.text(734, 186, "Out", INK, 9.5, "start", bold=True)
-    f.text(596, 174, "5.5 V DC", TEAL, 8.8, "middle", bold=True)
+    f.text(592, 173, "5.5 V DC", TEAL, 8.6, "middle", bold=True)
     f.text(577, 344, "V_C stays 5.5–6.1 V across β=100–400 · Gain ≈ −17.6× · THD = 0.09%!", TEAL, 9.3, "middle", bold=True)
 
     banner(f, 368, "Design Rule:  I_E = (V_B − 0.67 V) / (RE1 + RE2)    |    AC Gain  ≈  −(R_C || R_L) / (RE1 + r_e)",
@@ -102,16 +105,16 @@ def _draw_preamp_chain():
     # Overhead RC Power-Rail Hum Decoupler rail!
     f.rect(26, 72, 748, 72, TINT_WARN, "#e7bfa9", 8)
     f.text(42, 92, "Overhead Power-Rail Hum Filter (PSRR +31 dB!)", ORANGE, 10.6, "start", bold=True)
-    pin_dot(f, 52, 118, DANGER)
-    f.text(52, 134, "Dirty +12 V", DANGER, 8.6, "middle", bold=True)
-    resistor_h(f, 52, 220, 118, "R_dec = 220 Ω", "drops 0.4 V DC", ORANGE, -11)
+    pin_dot(f, 64, 118, DANGER)
+    f.text(64, 134, "Dirty +12 V", DANGER, 8.6, "middle", bold=True)
+    resistor_h(f, 64, 220, 118, "R_dec = 220 Ω", "drops 0.4 V DC", ORANGE, -11)
     jdot(f, 220, 118, TEAL)
     cap_v(f, 220, 118, 144, "", "", TEAL)
-    f.text(240, 134, "C_dec = 220 µF (f_c = 3.3 Hz!)", TEAL, 8.8, "start", bold=True)
+    f.text(238, 134, "C_dec = 220 µF (f_c = 3.3 Hz!)", TEAL, 8.8, "start", bold=True)
     wire(f, [(220, 118), (620, 118)], TEAL, 2.4)
     f.text(470, 109, "Whisper-Quiet Filtered Preamp +11.6 V Rail (120 Hz hum cut 36×!)", TEAL, 9.2, "middle", bold=True)
     # Drop feeds down to stages
-    for sx in (360, 560):
+    for sx in (413, 584):
         jdot(f, sx, 118, TEAL)
         f.arrow(sx, 118, sx, 170, TEAL, 1.8)
 
@@ -227,9 +230,9 @@ def _draw_amp_otl_topologies():
     gnd(f, 594, 212)
     gnd(f, 716, 212)
     # Floating speaker between Amp A and Amp B!
-    wire(f, [(632, 184), (642, 184), (642, 246), (655, 246)], ORANGE, 2.2)
-    wire(f, [(678, 184), (668, 184), (668, 246)], TEAL, 2.2)
-    f.rect(632, 234, 46, 24, "white", INK, 4)
+    wire(f, [(632, 184), (644, 184), (644, 234)], ORANGE, 2.2)
+    wire(f, [(678, 184), (666, 184), (666, 234)], TEAL, 2.2)
+    f.rect(630, 234, 50, 24, "white", INK, 4)
     f.text(655, 250, "8 Ω Spk", INK, 9.2, "middle", bold=True)
     f.text(655, 274, "Floats between A & B!", INDIGO, 8.8, "middle", bold=True)
     f.text(655, 289, "(Neither terminal grounded!)", MUTED, 8.2, "middle")

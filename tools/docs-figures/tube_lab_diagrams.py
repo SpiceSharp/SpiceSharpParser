@@ -18,14 +18,15 @@ def _lab01_self_bias():
 
     f.rect(26, 72, 412, 246, TINT_SLATE, GRID, 10)
     rail(f, 240, 102, "B+ (+250 V)", ORANGE)
-    resistor_v(f, 240, 102, 166, "RP", "100 kΩ", INK, "right")
+    resistor_v(f, 240, 102, 166, "RP", "100 kΩ", INK, "left")
     g, p, k = triode(f, 240, 194, "ECC83", INK)
     wire(f, [(240, 166), p], INK, 1.9)
     jdot(f, 240, 162)
-    cap_h(f, 240, 368, 162, "Cc", "22 nF", TEAL)
+    wire(f, [(240, 162), (296, 162)], INK, 1.9)
+    cap_h(f, 296, 368, 162, "Cc", "22 nF", TEAL)
     pin_dot(f, 368, 162)
     f.text(376, 166, "Out", INK, 9.5, "start", bold=True)
-    f.text(276, 152, "+172 V DC", ORANGE, 8.6, "start", bold=True)
+    f.text(248, 152, "+172 V DC", ORANGE, 8.4, "start", bold=True)
 
     # Input + RG to ground
     cap_h(f, 64, 142, 194, "Cin", "22 nF", TEAL)
@@ -71,7 +72,6 @@ def _lab02_push_pull():
     f.rect(26, 72, 748, 264, TINT_SLATE, GRID, 10)
     # Phase splitter block on left
     stage_box(f, 44, 146, 120, 112, "Phase Splitter", "+Vin (top)\n−Vin (bot)", TINT_TEAL, "#9ecfd4", TEAL)
-    f.text(104, 218, "+Vin / −Vin", ORANGE, 9.2, "middle", bold=True)
 
     # Top EL34
     g1a, g2a, pa, ka = pentode(f, 290, 140, "EL34 (A)", ORANGE)
@@ -94,8 +94,8 @@ def _lab02_push_pull():
     # B+ into center tap!
     wire(f, [pct, (416, pct[1])], ORANGE, 2.2)
     rail(f, 416, pct[1], "B+ (+360 V)", ORANGE)
-    f.text(468, 128, "I_A ↑", ORANGE, 9.0, "end", bold=True)
-    f.text(468, 282, "I_B ↓", TEAL, 9.0, "end", bold=True)
+    f.text(440, 128, "I_A ↑", ORANGE, 9.0, "end", bold=True)
+    f.text(440, 282, "I_B ↓", TEAL, 9.0, "end", bold=True)
 
     # Speaker on secondary
     wire(f, [stop, (614, stop[1]), (614, 193)], INK, 2.0)
@@ -103,8 +103,8 @@ def _lab02_push_pull():
     speaker(f, 614, 203, "8 Ω Spk")
     gnd(f, 578, sbot[1])
     jdot(f, 578, sbot[1])
-    f.text(650, 134, "Output ∝ (I_A − I_B)", INDIGO, 10.2, "middle", bold=True)
-    f.text(650, 152, "Even H2 & H4 cancel!", TEAL, 9.2, "middle", bold=True)
+    f.text(650, 116, "Output ∝ (I_A − I_B)", INDIGO, 10.2, "middle", bold=True)
+    f.text(650, 134, "Even H2 & H4 cancel!", TEAL, 9.2, "middle", bold=True)
     f.text(650, 272, "Class A: −14 V (hot)", MUTED, 8.6, "middle")
     f.text(650, 286, "Class AB1: −22 V (sweet!)", TEAL, 8.8, "middle", bold=True)
     f.text(650, 300, "Class B: −38 V (notch!)", DANGER, 8.6, "middle", bold=True)
@@ -135,10 +135,11 @@ def _lab03_transformer():
 
     # OPT
     (ptop, _, pbot), (stop, sbot) = transformer(f, 430, 168, h=76, ct_pri=False, label="OPT (N = 25.5 : 1)", sub="Z_p = 25.5² × 8 = 5.2 kΩ", color=INDIGO)
-    rail(f, 360, ptop[1], "B+ (+250 V)", ORANGE)
-    wire(f, [(360, ptop[1]), ptop], ORANGE, 2.0)
+    rail(f, 326, ptop[1], "B+ (+250 V)", ORANGE)
+    wire(f, [(326, ptop[1]), ptop], ORANGE, 2.0)
     wire(f, [p, (170, 152), (350, 152), (350, pbot[1]), pbot], TEAL, 2.1)
-    f.text(286, 144, "High V (~200 Vpk) · Low I (~48 mA)", TEAL, 8.8, "middle", bold=True)
+    f.text(294, 174, "High V (~200 Vpk)", TEAL, 8.6, "middle", bold=True)
+    f.text(294, 187, "Low I (~48 mA)", TEAL, 8.6, "middle", bold=True)
 
     # Secondary -> Speaker
     wire(f, [stop, (582, stop[1]), (582, 158)], INK, 2.0)
@@ -167,14 +168,14 @@ def _lab04_overdrive_tone():
 
     # Left: Grid-Stopper Overdrive Stage
     f.rect(26, 72, 344, 244, TINT_WARN, "#e7bfa9", 10)
-    f.text(198, 94, "1. Asymmetric Overdrive Stage", ORANGE, 12.2, "middle", bold=True)
-    pin_dot(f, 44, 194)
-    f.text(44, 214, "Guitar In", INK, 8.6, "middle", bold=True)
-    resistor_h(f, 44, 166, 194, "R_stop = 100 kΩ", "clamps V_g > 0!", DANGER, -11)
+    f.text(198, 92, "1. Asymmetric Overdrive Stage", ORANGE, 12.0, "middle", bold=True)
+    pin_dot(f, 54, 194)
+    f.text(54, 214, "Guitar In", INK, 8.6, "middle", bold=True)
+    resistor_h(f, 54, 166, 194, "R_stop = 100 kΩ", "clamps V_g > 0!", DANGER, -11)
     g, p, k = triode(f, 224, 194, "ECC83", ORANGE)
     wire(f, [(166, 194), g], ORANGE, 2.0)
-    rail(f, 224, 114, "B+ (+250 V)", ORANGE)
-    resistor_v(f, 224, 114, 170, "RP", "100 kΩ", INK, "right")
+    rail(f, 224, 124, "B+ (+250 V)", ORANGE)
+    resistor_v(f, 224, 124, 170, "RP", "100 kΩ", INK, "right")
     resistor_v(f, 224, 218, 282, "RK", "1.5 kΩ", INK, "left")
     gnd(f, 224, 282)
     jdot(f, 224, 162)
@@ -186,16 +187,17 @@ def _lab04_overdrive_tone():
 
     # Right: Passive FMV Tone Stack
     f.rect(386, 72, 388, 244, TINT_TEAL, "#9ecfd4", 10)
-    f.text(580, 94, "2. Passive FMV 3-Knob Tone Stack", TEAL, 12.2, "middle", bold=True)
+    f.text(580, 92, "2. Passive FMV 3-Knob Tone Stack", TEAL, 12.0, "middle", bold=True)
     wire(f, [(348, 162), (434, 162)], INK, 2.0)
     jdot(f, 434, 162)
     # Top treble branch
     cap_h(f, 434, 548, 134, "C_treb", "250–500 pF", TEAL, -12)
     wire(f, [(434, 162), (434, 134)], INK, 1.9)
     # Bottom slope + bass/mid branch
-    resistor_h(f, 434, 548, 192, "R_slope", "33–56 kΩ", INDIGO, -10)
+    resistor_h(f, 434, 524, 192, "R_slope", "33–56 kΩ", INDIGO, -10)
     wire(f, [(434, 162), (434, 192)], INK, 1.9)
-    cap_h(f, 548, 636, 192, "C_bass", "22 nF", ORANGE, -12)
+    cap_h(f, 524, 592, 192, "C_bass", "22 nF", ORANGE, -12)
+    wire(f, [(592, 192), (636, 192)], INK, 1.8)
     # Interactive Treble / Bass / Mid pot blocks
     stage_box(f, 554, 114, 96, 40, "TREBLE", "250 kΩ Pot", TINT_SLATE, TEAL, TEAL)
     stage_box(f, 554, 228, 96, 40, "BASS + MID", "250k / 25k", TINT_WARN, ORANGE, ORANGE)
@@ -219,12 +221,12 @@ def _lab05_coupling_bandwidth():
     f = Figure(
         "Lab 5 Schematic: Coupling Cap (Cc) DC Wall & Miller Treble Corner",
         "Schematic of two coupled triode stages showing Cc blocking +172 V DC into Rg for the bass high-pass corner and R_drive plus Miller Cin forming the treble low-pass corner.",
-        374,
+        412,
     )
     f.text(26, 56, "One coupling cap strips +172 V DC off the audio signal — while two simple RC corners frame the 20 Hz – 20 kHz window!",
            MUTED, 12.1, "start")
 
-    f.rect(26, 72, 748, 240, TINT_SLATE, GRID, 10)
+    f.rect(26, 72, 748, 276, TINT_SLATE, GRID, 10)
     # Stage 1
     rail(f, 130, 108, "B+ (+250 V)", ORANGE)
     resistor_v(f, 130, 108, 168, "RP1", "100 kΩ", INK, "left")
@@ -232,20 +234,20 @@ def _lab05_coupling_bandwidth():
     gnd(f, 130, 244)
     wire(f, [k1, (130, 244)], INK, 1.9)
     jdot(f, 130, 168)
-    f.text(176, 152, "+172 V DC!", DANGER, 9.2, "middle", bold=True)
+    f.text(170, 136, "+172 V DC!", DANGER, 9.0, "middle", bold=True)
 
     # Coupling Cap Cc (Bass HPF!)
     cap_h(f, 130, 316, 168, "Cc = 22 nF", "BLOCKS +172 V DC!", TEAL, -14)
     jdot(f, 316, 168)
-    resistor_v(f, 316, 168, 266, "Rg", "1 MΩ", TEAL, "left")
-    gnd(f, 316, 266)
-    f.text(356, 152, "0.0 V DC!", TEAL, 9.2, "middle", bold=True)
+    resistor_v(f, 316, 168, 238, "Rg", "1 MΩ", TEAL, "left")
+    gnd(f, 316, 238)
+    f.text(336, 136, "0.0 V DC!", TEAL, 9.0, "middle", bold=True)
 
     # Grid stopper + Miller Cin (Treble LPF!)
     resistor_h(f, 316, 488, 168, "R_stop (10–120 kΩ)", "Series drive R", ORANGE, -11)
     jdot(f, 488, 168)
-    cap_v(f, 488, 168, 266, "C_Miller", "~99 pF!", ORANGE, "right")
-    gnd(f, 488, 266)
+    cap_v(f, 488, 168, 238, "C_Miller", "~99 pF!", ORANGE, "right")
+    gnd(f, 488, 238)
 
     # Stage 2
     g2, p2, k2 = triode(f, 620, 198, "Stage 2", INDIGO)
@@ -255,11 +257,11 @@ def _lab05_coupling_bandwidth():
     wire(f, [k2, (620, 244)], INK, 1.9)
     gnd(f, 620, 244)
 
-    # Corner badges
-    stage_box(f, 186, 250, 210, 48, "Bass High-Pass Corner", "f_low = 1 / (2π · (R_out1 + Rg) · Cc)", TINT_TEAL, TEAL, TEAL)
-    stage_box(f, 424, 250, 224, 48, "Treble Low-Pass Corner", "f_high = 1 / (2π · R_drive · C_Miller)", TINT_WARN, ORANGE, ORANGE)
+    # Corner badges cleanly below ground symbols
+    stage_box(f, 186, 286, 210, 48, "Bass High-Pass Corner", "f_low = 1 / (2π · (R_out1 + Rg) · Cc)", TINT_TEAL, TEAL, TEAL)
+    stage_box(f, 424, 286, 224, 48, "Treble Low-Pass Corner", "f_high = 1 / (2π · R_drive · C_Miller)", TINT_WARN, ORANGE, ORANGE)
 
-    banner(f, 324, "Miller Multiplier:  C_in = C_gk + C_gp × (1 + |A_v|)   →   ECC83 (60× gain) turns 1.6 pF into ~99 pF!",
+    banner(f, 362, "Miller Multiplier:  C_in = C_gk + C_gp × (1 + |A_v|)   →   ECC83 (60× gain) turns 1.6 pF into ~99 pF!",
            "Driving a 12BH7A Cathode Follower (A_v ≈ 0.95× → C_in ≈ 3 pF) opens treble bandwidth past 150 kHz!")
     f.diagram("tube-lab-coupling-bandwidth")
 
@@ -359,7 +361,7 @@ def _lab07_phase_splitter():
     wire(f, [(500, 134), (660, 134)], ORANGE, 1.9)
     jdot(f, 580, 134, ORANGE)
     resistor_v(f, 500, 134, 188, "RP1", "82 kΩ", INK, "left")
-    resistor_v(f, 660, 134, 188, "RP2", "100 kΩ", INK, "right")
+    resistor_v(f, 660, 134, 188, "RP2", "100 kΩ", INK, "left")
     g1, p1, k1 = triode(f, 500, 214, "V1", ORANGE)
     g2, p2, k2 = triode(f, 660, 214, "V2", TEAL, flip_grid=True)
     pin_dot(f, 412, 214)
@@ -372,13 +374,13 @@ def _lab07_phase_splitter():
     # Shared tail resistor!
     wire(f, [k1, (500, 250), (660, 250), k2], INDIGO, 2.1)
     jdot(f, 580, 250, INDIGO)
-    resistor_v(f, 580, 250, 306, "R_tail", "22 kΩ", INDIGO, "right")
-    gnd(f, 580, 306)
+    resistor_v(f, 580, 250, 294, "R_tail", "22 kΩ", INDIGO, "right")
+    gnd(f, 580, 294)
     # Outputs
     jdot(f, 500, 182)
-    f.text(466, 174, "−Out", ORANGE, 8.8, "end", bold=True)
+    f.text(486, 186, "−Out", ORANGE, 8.8, "end", bold=True)
     jdot(f, 660, 182)
-    f.text(694, 174, "+Out", TEAL, 8.8, "start", bold=True)
+    f.text(674, 186, "+Out", TEAL, 8.8, "start", bold=True)
     f.text(580, 330, "Use 82 kΩ / 100 kΩ plates for perfect rock-amp balance!", ORANGE, 9.0, "middle", bold=True)
 
     banner(f, 356, "Why Marshall & Fender Love LTP:  Delivers High Gain + Classic Push-Pull Overdrive + Easy NFB Return on V2 Grid!",
@@ -489,26 +491,28 @@ def _lab10_soa_dissipation():
            MUTED, 12.1, "start")
 
     f.rect(26, 72, 412, 240, TINT_SLATE, GRID, 10)
-    g1, g2, p, k = pentode(f, 200, 198, "EL34", DANGER)
-    pin_dot(f, 80, g1[1])
-    wire(f, [(80, g1[1]), g1], ORANGE, 2.0)
-    f.text(72, g1[1] + 4, "V_g1", ORANGE, 9.2, "end", bold=True)
+    g1, g2, p, k = pentode(f, 184, 198, "EL34", DANGER)
+    pin_dot(f, 74, g1[1])
+    wire(f, [(74, g1[1]), g1], ORANGE, 2.0)
+    f.text(66, g1[1] + 4, "V_g1", ORANGE, 9.2, "end", bold=True)
 
     # Plate heat path
-    rail(f, 200, 104, "B+ (+360 V)", ORANGE)
-    resistor_v(f, 200, 104, 172, "OPT Pri", "I_p = 65 mA", DANGER, "left")
-    f.text(262, 134, "P_a = V_pk × I_p", DANGER, 9.4, "start", bold=True)
-    f.text(262, 148, "≤ 25 W max!", DANGER, 8.6, "start", bold=True)
+    rail(f, 184, 104, "B+ (+360 V)", ORANGE)
+    resistor_v(f, 184, 104, 172, "OPT Pri", "I_p = 65 mA", DANGER, "left")
+    f.text(246, 134, "P_a = V_pk × I_p", DANGER, 9.4, "start", bold=True)
+    f.text(246, 148, "≤ 25 W max!", DANGER, 8.6, "start", bold=True)
 
     # Screen grid G2 stopper resistor!
-    resistor_h(f, 225, 368, g2[1], "R_g2 = 1 kΩ (5 W)", "Saves delicate G2!", INDIGO, -11)
-    rail(f, 368, g2[1], "B+2 (+345 V)", INDIGO)
-    f.text(312, 232, "P_g2 = V_g2k × I_g2", INDIGO, 8.8, "middle", bold=True)
-    f.text(312, 246, "≤ 8 W max!", INDIGO, 8.5, "middle", bold=True)
+    wire(f, [g2, (240, g2[1])], INDIGO, 1.9)
+    resistor_h(f, 240, 354, g2[1], "R_g2 = 1 kΩ", "5 W (saves G2!)", INDIGO, -11)
+    wire(f, [(354, g2[1]), (392, g2[1])], INDIGO, 1.9)
+    rail(f, 392, g2[1], "B+2 (+345 V)", INDIGO)
+    f.text(312, 238, "P_g2 = V_g2k × I_g2", INDIGO, 8.8, "middle", bold=True)
+    f.text(312, 252, "≤ 8 W max!", INDIGO, 8.5, "middle", bold=True)
 
     # Cathode sense resistor (1 Ohm bias check!)
-    resistor_v(f, 200, 224, 280, "R_sense", "1 Ω (1mV=1mA)", TEAL, "left")
-    gnd(f, 200, 280)
+    resistor_v(f, 184, 224, 280, "R_sense", "1 Ω (1mV=1mA)", TEAL, "left")
+    gnd(f, 184, 280)
 
     # Right SOA rule card
     f.rect(456, 72, 318, 240, TINT_DANGER, "#f0c6c2", 10)
@@ -543,16 +547,16 @@ def _lab11_riaa_phono():
     # Passive RIAA RC network in middle!
     f.rect(344, 104, 212, 168, TINT_SLATE, INDIGO, 8)
     f.text(450, 122, "Passive RIAA EQ Network", INDIGO, 10.4, "middle", bold=True)
-    resistor_h(f, 358, 450, 178, "R1", "220 kΩ", INDIGO, -10)
-    jdot(f, 450, 178, INDIGO)
+    resistor_h(f, 358, 438, 178, "R1", "220 kΩ", INDIGO, -10)
+    jdot(f, 438, 178, INDIGO)
     # Shunt C1 (75 us treble cut) || (R2 + C2 for 3180/318 us bass shelf!)
-    cap_v(f, 450, 178, 244, "C1", "75 µs", ORANGE, "left")
-    gnd(f, 450, 244)
-    wire(f, [(450, 178), (518, 178)], INDIGO, 1.9)
-    jdot(f, 518, 178, INDIGO)
-    resistor_v(f, 518, 178, 212, "R2", "318 µs", TEAL, "right")
-    cap_v(f, 518, 212, 244, "C2", "3180 µs", TEAL, "right")
-    gnd(f, 518, 244)
+    cap_v(f, 438, 178, 244, "C1", "75 µs", ORANGE, "left")
+    gnd(f, 438, 244)
+    wire(f, [(438, 178), (496, 178)], INDIGO, 1.9)
+    jdot(f, 496, 178, INDIGO)
+    resistor_v(f, 496, 178, 212, "R2", "318 µs", TEAL, "right")
+    cap_v(f, 496, 212, 244, "C2", "3180 µs", TEAL, "right")
+    gnd(f, 496, 244)
 
     f.arrow(556, 178, 586, 178, INK, 2.0)
     stage_box(f, 588, 134, 168, 88, "Stage 2: ECC83", "Recovery Gain\nNet +40 dB @ 1 kHz", TINT_TEAL, TEAL, TEAL)
@@ -638,9 +642,9 @@ def _lab14_blocking_distortion():
            MUTED, 12.1, "start")
 
     f.rect(26, 72, 748, 240, TINT_SLATE, GRID, 10)
-    pin_dot(f, 54, 178)
-    f.text(54, 160, "Hard Strum!", ORANGE, 9.2, "middle", bold=True)
-    cap_h(f, 54, 236, 178, "Cc (22 nF)", "Charges −ΔV on peaks!", ORANGE, -14)
+    pin_dot(f, 68, 178)
+    f.text(68, 160, "Hard Strum!", ORANGE, 9.2, "middle", bold=True)
+    cap_h(f, 68, 236, 178, "Cc (22 nF)", "Charges −ΔV on peaks!", ORANGE, -14)
     jdot(f, 236, 178, ORANGE)
     resistor_v(f, 236, 178, 272, "Rg", "1 MΩ (slow leak!)", TEAL, "left")
     gnd(f, 236, 272)
@@ -746,62 +750,62 @@ def _lab17_ultralinear_srpp():
     f = Figure(
         "Lab 17 Schematic: 43% Ultra-Linear Screen Tap vs. SRPP Totem-Pole OTL",
         "Side-by-side schematics of an Ultra-Linear EL34 output stage with screen grid G2 tied to a 43% OPT primary tap and a stacked SRPP totem-pole OTL headphone stage.",
-        400,
+        432,
     )
     f.text(26, 56, "Two clever wiring twists: tapping G2 at 43% gives pentode power with triode smoothness; stacking 2 triodes drives headphones OTL!",
            MUTED, 12.1, "start")
 
     # Left: 43% Ultra-Linear
-    f.rect(26, 72, 368, 266, TINT_TEAL, "#9ecfd4", 10)
+    f.rect(26, 72, 368, 298, TINT_TEAL, "#9ecfd4", 10)
     f.text(210, 94, "1. 43% Ultra-Linear Output Stage", TEAL, 12.2, "middle", bold=True)
     f.text(210, 110, "Local screen feedback blends Pentode W + Triode damping!", MUTED, 9.2, "middle")
 
-    g1, g2, p, k = pentode(f, 124, 214, "EL34", TEAL)
+    g1, g2, p, k = pentode(f, 124, 224, "EL34", TEAL)
     pin_dot(f, 44, g1[1])
     wire(f, [(44, g1[1]), g1], ORANGE, 2.0)
-    gnd(f, 124, 268)
-    wire(f, [k, (124, 268)], INK, 1.9)
+    gnd(f, 124, 282)
+    wire(f, [k, (124, 282)], INK, 1.9)
 
-    (ptop, ptap, pbot), (stop, sbot) = transformer(f, 274, 184, h=86, ct_pri=True, label="UL OPT", sub="43% Tap!", color=INDIGO)
+    (ptop, ptap, pbot), (stop, sbot) = transformer(f, 274, 194, h=86, ct_pri=True, label="UL OPT", sub="43% Tap!", color=INDIGO)
     rail(f, 214, ptop[1], "B+ (+360 V)", ORANGE)
     wire(f, [(214, ptop[1]), ptop], ORANGE, 2.0)
-    wire(f, [p, (124, 166), (222, 166), (222, pbot[1]), pbot], TEAL, 2.0)
+    wire(f, [p, (124, 174), (222, 174), (222, pbot[1]), pbot], TEAL, 2.0)
     # Screen G2 to 43% tap!
     wire(f, [g2, (190, g2[1]), (190, ptap[1]), ptap], INDIGO, 2.3)
-    f.text(218, ptap[1] - 9, "43% Tap → G2!", INDIGO, 8.6, "middle", bold=True)
-    speaker(f, 326, 184, "8 Ω")
-    wire(f, [stop, (326, stop[1]), (326, 174)], INK, 1.9)
-    wire(f, [sbot, (326, sbot[1]), (326, 194)], INK, 1.9)
-    f.text(210, 322, "0% = Pentode · 43% = Ultra-Linear · 100% = Triode!", TEAL, 9.0, "middle", bold=True)
+    f.text(174, ptap[1] - 9, "43% Tap → G2!", INDIGO, 8.4, "middle", bold=True)
+    speaker(f, 326, 194, "8 Ω")
+    wire(f, [stop, (326, stop[1]), (326, 184)], INK, 1.9)
+    wire(f, [sbot, (326, sbot[1]), (326, 204)], INK, 1.9)
+    f.text(210, 356, "0% = Pentode · 43% = Ultra-Linear · 100% = Triode!", TEAL, 9.0, "middle", bold=True)
 
     # Right: SRPP Totem-Pole OTL
-    f.rect(410, 72, 364, 266, TINT_WARN, "#e7bfa9", 10)
+    f.rect(410, 72, 364, 298, TINT_WARN, "#e7bfa9", 10)
     f.text(592, 94, "2. SRPP Totem-Pole (Headphone OTL)", ORANGE, 12.2, "middle", bold=True)
     f.text(592, 110, "Upper triode pushes while lower pulls — low Z_out, no OPT!", MUTED, 9.2, "middle")
 
-    rail(f, 540, 128, "B+ (+200 V)", ORANGE)
-    g_top, p_top, k_top = triode(f, 540, 168, "V2 (Top)", ORANGE)
-    wire(f, [(540, 128), p_top], ORANGE, 1.9)
-    resistor_v(f, 540, 192, 232, "R_k2", "680 Ω", INDIGO, "right")
-    g_bot, p_bot, k_bot = triode(f, 540, 260, "V1 (Bot)", TEAL)
-    wire(f, [(540, 232), p_bot], INK, 1.9)
+    rail(f, 540, 142, "B+ (+200 V)", ORANGE)
+    g_top, p_top, k_top = triode(f, 540, 180, "V2 (Top)", ORANGE)
+    wire(f, [(540, 142), p_top], ORANGE, 1.9)
+    resistor_v(f, 540, 204, 240, "R_k2", "680 Ω", INDIGO, "right")
+    g_bot, p_bot, k_bot = triode(f, 540, 266, "V1 (Bot)", TEAL)
+    wire(f, [(540, 240), p_bot], INK, 1.9)
     # Upper grid tied below R_k2 (current sense push-pull!)
-    jdot(f, 540, 232, INDIGO)
-    wire(f, [(540, 232), (492, 232), (492, 168), g_top], INDIGO, 1.9)
-    pin_dot(f, 444, 260)
-    wire(f, [(444, 260), g_bot], ORANGE, 2.0)
-    f.text(444, 248, "In", INK, 9.0, "middle", bold=True)
-    resistor_v(f, 540, 284, 314, "R_k1", "680 Ω", INK, "left")
-    gnd(f, 540, 314)
+    jdot(f, 540, 240, INDIGO)
+    wire(f, [(540, 240), (492, 240), (492, 180), g_top], INDIGO, 1.9)
+    pin_dot(f, 444, 266)
+    wire(f, [(444, 266), g_bot], ORANGE, 2.0)
+    f.text(444, 254, "In", INK, 9.0, "middle", bold=True)
+    resistor_v(f, 540, 290, 320, "R_k1", "680 Ω", INK, "left")
+    gnd(f, 540, 320)
     # Output from top cathode via Cout to headphones!
-    jdot(f, 540, 194, TEAL)
-    cap_h(f, 540, 680, 194, "C_out", "100 µF", TEAL, -12)
-    pin_dot(f, 680, 194, TEAL)
-    f.text(722, 190, "300 Ω", TEAL, 9.2, "middle", bold=True)
-    f.text(722, 204, "Phones!", TEAL, 9.2, "middle", bold=True)
-    f.text(592, 326, "No OPT needed for 300 Ω headphones!", ORANGE, 9.0, "middle", bold=True)
+    jdot(f, 540, 206, TEAL)
+    cap_h(f, 540, 680, 206, "C_out", "100 µF", TEAL, -12)
+    pin_dot(f, 680, 206, TEAL)
+    f.text(722, 202, "300 Ω", TEAL, 9.2, "middle", bold=True)
+    f.text(722, 216, "Phones!", TEAL, 9.2, "middle", bold=True)
+    f.text(592, 356, "No OPT needed for 300 Ω headphones!", ORANGE, 9.0, "middle", bold=True)
 
-    banner(f, 350, "Ultra-Linear Sweet Spot (43% Tap): ~85% of Full Pentode Power With Less Than Half the Output Impedance & THD!",
+    banner(f, 382, "Ultra-Linear Sweet Spot (43% Tap): ~85% of Full Pentode Power With Less Than Half the Output Impedance & THD!",
            "SRPP Active Push-Pull Load Boosts Gain AND Halves Z_out — Classic DIY Tube Headphone Amplifier!")
     f.diagram("tube-lab-ultralinear-srpp")
 
@@ -829,10 +833,10 @@ def _lab18_cold_clipper():
 
     # Dumble Plate-to-Grid Miller Snubber Cap!
     jdot(f, 246, 164, INDIGO)
-    jdot(f, 174, 200, INDIGO)
-    wire(f, [(174, 200), (174, 140), (190, 140)], INDIGO, 2.1)
-    cap_h(f, 186, 246, 140, "C_snub (22–180 pF)", "", INDIGO, -11)
-    wire(f, [(246, 140), (246, 164)], INDIGO, 2.1)
+    jdot(f, 164, 200, INDIGO)
+    wire(f, [(164, 200), (164, 144)], INDIGO, 2.1)
+    cap_h(f, 164, 224, 144, "C_snub", "22–180 pF", INDIGO, -11)
+    wire(f, [(224, 144), (224, 164), (246, 164)], INDIGO, 2.1)
 
     # SLO 39 kOhm unbypassed cold-clipper cathode!
     resistor_v(f, 246, 224, 286, "RK = 39 kΩ!", "NO CK bypass!", DANGER, "left")
@@ -879,8 +883,8 @@ def _lab19_opt_pt():
 
     (ptop, _, pbot), (stop, sbot) = transformer(f, 272, 206, h=56, ct_pri=False, label="L_pri (10–45 H)", sub="Air gap in SE!", color=INDIGO)
     wire(f, [(206, 178), ptop], INDIGO, 2.0)
-    gnd(f, pbot[0], pbot[1] + 18)
-    wire(f, [pbot, (pbot[0], pbot[1] + 18)], INK, 1.9)
+    wire(f, [pbot, (234, pbot[1]), (234, pbot[1] + 22)], INK, 1.9)
+    gnd(f, 234, pbot[1] + 22)
 
     # Multi-tap secondary 4 / 8 / 16 Ohm
     wire(f, [stop, (344, stop[1])], TEAL, 2.0)

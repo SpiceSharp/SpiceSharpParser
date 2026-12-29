@@ -76,6 +76,29 @@ level/impedance, filter/EQ/crossover, and noise/distortion figures for the
 [Filters & Tone Controls Guide](../../src/docs/articles/audio-filters-eq-tone-controls-junior-guide.md),
 and [Noise & Distortion Troubleshooter](../../src/docs/articles/audio-noise-distortion-troubleshooter-junior-guide.md).
 All use [plotting.py](plotting.py) for axes, labels and SVG output.
+[easy_audio_basics_diagrams.py](easy_audio_basics_diagrams.py) and
+[easy_audio_basics_guides.py](easy_audio_basics_guides.py) draw the six
+companion schematic diagrams and six closed-form plots for the Very Easy Audio
+Basics articles (volume pots, phase and summing, negative feedback,
+power-supply ripple and PSRR, microphones and pickups, and audio transformers);
+these figures use the article equations directly, so they do not need captured
+simulation samples. [audio_article_diagrams.py](audio_article_diagrams.py)
+draws the vector architecture, Class AB thermal, gain-staging, virtual-ground
+mixer, CMRR receiver, and hybrid amplifier diagrams used across the junior
+audio and transistor guides.
+[tube_topology_diagrams.py](tube_topology_diagrams.py) and
+[tube_topology_guides.py](tube_topology_guides.py) draw the six schematic
+diagrams and six SPICE-verified companion plots for the Easy Tube Amp and
+Preamp Circuits series (cathode follower, direct-coupled preamp and active CCS
+loading, cascode and grounded-grid stages, choke loading and parafeed output,
+paraphase phase splitter, and parallel single-ended 300B power amp).
+[jfet_mosfet_audio_diagrams.py](jfet_mosfet_audio_diagrams.py) and
+[jfet_mosfet_audio_guides.py](jfet_mosfet_audio_guides.py) draw the four-card
+schematic and four-panel SPICE-verified figure for the
+[JFET & MOSFET Audio Circuits guide](../../src/docs/articles/jfet-mosfet-audio-circuits-junior-guide.md)
+(J201 Fetzer-valve stage, high-impedance pickup/piezo buffer, JFET vs. tube
+source/cathode follower, and Class AB power MOSFET stage with thermal and
+harmonic comparisons).
 The shared `_Panel` helper in [koren_guide.py](koren_guide.py) converts
 `log10(Frequency in Hz)` axes to readable Hz ticks (`20`, `100`, `1k`, `20k`),
 and `Figure` reduces the title font size for very long titles so they do not

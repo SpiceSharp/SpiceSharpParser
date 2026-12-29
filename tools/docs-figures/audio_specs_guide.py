@@ -51,7 +51,7 @@ def _draw_specs_plot():
     p1.curve(treble, INDIGO, 2.3, "3 3")
     _halo_text(f, p1.fx(3.9), p1.fy(1.1), "flat 0 dB", TEAL, 8.6, "end", True)
     _halo_text(f, p1.fx(2.6), p1.fy(-4.2), "bass roll-off", ORANGE, 8.6, "start", True)
-    _halo_text(f, p1.fx(4.2), p1.fy(-4.2), "treble roll-off", INDIGO, 8.6, "end", True)
+    _halo_text(f, p1.fx(4.22), p1.fy(-1.8), "treble roll-off", INDIGO, 8.6, "end", True)
 
     # Panel 2: THD vs power / clipping knee
     p2 = _Panel(
@@ -72,7 +72,7 @@ def _draw_specs_plot():
     p2.curve(sharp, TEAL, 2.4, "7 4")
     _halo_text(f, p2.fx(82), p2.fy(5.2), "sharp/rail-limited", TEAL, 8.2, "middle", True)
     _halo_text(f, p2.fx(30), p2.fy(3.6), "soft knee", ORANGE, 8.5, "start", True)
-    _halo_text(f, p2.fx(62), p2.fy(0.75), "clipping knee →", INK, 8.0, "middle", True)
+    _halo_text(f, p2.fx(54), p2.fy(1.4), "clipping knee →", INK, 8.0, "end", True)
 
     # Panel 3: SNR and headroom
     p3 = _Panel(
@@ -86,8 +86,8 @@ def _draw_specs_plot():
     p3.draw_grid()
     x_snr = p3.fx(0.55)
     x_head = p3.fx(1.45)
-    f.rect(f"{x_snr - 34:.1f}", f"{p3.fy(-20):.1f}", "68", f"{p3.fy(-90) - p3.fy(-20):.1f}", "#d9eef0", "#9ecfd4", 5)
-    f.rect(f"{x_head - 34:.1f}", f"{p3.fy(0):.1f}", "68", f"{p3.fy(-20) - p3.fy(0):.1f}", "#fde8dc", "#e7bfa9", 5)
+    f.rect(f"{x_snr - 46:.1f}", f"{p3.fy(-20):.1f}", "92", f"{p3.fy(-90) - p3.fy(-20):.1f}", "#d9eef0", "#9ecfd4", 5)
+    f.rect(f"{x_head - 48:.1f}", f"{p3.fy(0):.1f}", "96", f"{p3.fy(-20) - p3.fy(0):.1f}", "#fde8dc", "#e7bfa9", 5)
     _halo_text(f, x_snr, p3.fy(-57), "SNR ≈ 70 dB", TEAL, 8.2, "middle", True)
     _halo_text(f, x_head, p3.fy(-10), "headroom ≈ 20 dB", ORANGE, 8.2, "middle", True)
     for level, label, col in ((-90.0, "noise floor", MUTED), (-20.0, "nominal", TEAL), (0.0, "clipping (0 dBFS)", ORANGE)):
@@ -110,7 +110,7 @@ def _draw_specs_plot():
     lift_ss = _resp_db(65.0, 0.05) - _resp_db(400.0, 0.05)
     f.dot(p4.fx(0.05), p4.fy(lift_ss), TEAL)
     f.dot(p4.fx(2.5), p4.fy(lift_tb), ORANGE)
-    _halo_text(f, p4.fx(0.18), p4.fy(0.62), f"0.05 Ω: +{lift_ss:.2f} dB (flat)", TEAL, 8.1, "start", True)
+    _halo_text(f, p4.fx(0.65), p4.fy(0.24), f"0.05 Ω: +{lift_ss:.2f} dB (flat)", TEAL, 8.1, "start", True)
     _halo_text(f, p4.fx(2.5), p4.fy(lift_tb + 0.38), f"2.5 Ω: +{lift_tb:.2f} dB", ORANGE, 8.3, "middle", True)
 
     f.rect(58, 580, 716, 28, "#edf6f7", GRID, 6)

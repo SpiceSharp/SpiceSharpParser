@@ -2,7 +2,7 @@
 import math
 from xml.sax.saxutils import escape
 
-from plotting import (Figure, GRID, INK, MUTED, ORANGE, TEAL)
+from plotting import (Figure, GRID, INK, MUTED, ORANGE, TEAL, fit_font_size)
 
 INDIGO = "#4d5e91"
 DANGER = "#b42318"
@@ -194,6 +194,28 @@ def jfet(f, cx, cy, label="", color=TEAL):
     return (cx - 18, cy + 4), (cx + 8, cy - 22), (cx + 8, cy + 22)
 
 
+def mosfet(f, cx, cy, p_channel=False, label="", color=INK):
+    """Draw an enhancement MOSFET centered at (cx, cy). Returns (gate, drain, source)."""
+    f.content.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="18" fill="white" stroke="{color}" stroke-width="1.8"/>')
+    wire(f, [(cx - 18, cy), (cx - 8, cy)], color, 2.0)
+    wire(f, [(cx - 8, cy - 9), (cx - 8, cy + 9)], color, 2.5)
+    # Three broken channel segments mark an enhancement-mode device.
+    wire(f, [(cx - 2.5, cy - 10), (cx - 2.5, cy - 4)], color, 2.6)
+    wire(f, [(cx - 2.5, cy - 2.5), (cx - 2.5, cy + 2.5)], color, 2.6)
+    wire(f, [(cx - 2.5, cy + 4), (cx - 2.5, cy + 10)], color, 2.6)
+    wire(f, [(cx - 2.5, cy - 7), (cx + 8, cy - 7), (cx + 8, cy - 22)], color, 1.9)
+    wire(f, [(cx - 2.5, cy + 7), (cx + 8, cy + 7), (cx + 8, cy + 22)], color, 1.9)
+    # Bulk tied to source at the middle tab; arrow points into an N-channel.
+    wire(f, [(cx - 2.5, cy), (cx + 8, cy), (cx + 8, cy + 7)], color, 1.9)
+    if p_channel:
+        f.content.append(f'<polygon points="{cx + 4.5},{cy:.1f} {cx - 0.5},{cy - 3.5} {cx - 0.5},{cy + 3.5}" fill="{color}"/>')
+    else:
+        f.content.append(f'<polygon points="{cx - 0.5},{cy:.1f} {cx + 4.5},{cy - 3.5} {cx + 4.5},{cy + 3.5}" fill="{color}"/>')
+    if label:
+        f.text(cx + 22, cy + 3.5, label, color, 9.4, "start", bold=True)
+    return (cx - 18, cy), (cx + 8, cy - 22), (cx + 8, cy + 22)
+
+
 def triode(f, cx, cy, label="", color=INK, flip_grid=False):
     """Draw vacuum triode symbol centered at (cx, cy). Returns (grid, plate, cathode)."""
     f.content.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="20" fill="white" stroke="{color}" stroke-width="1.8"/>')
@@ -287,21 +309,28 @@ def speaker(f, x, cy, label="8 Ω"):
 
 def stage_box(f, x, y, w, h, title, sub="", fill=TINT_SLATE, stroke=GRID, title_col=INK):
     f.rect(x, y, w, h, fill, stroke, 8)
+    max_w = max(20.0, w - 12.0)
     if sub:
         lines = sub.split("\n")
         total_h = 15 + 12.5 * len(lines)
         start_y = y + (h - total_h) / 2.0 + 11.0
-        f.text(x + w / 2, start_y, title, title_col, 10.4, "middle", bold=True)
+        tsize = fit_font_size(title, max_w, 10.4, bold=True, min_size=7.2)
+        f.text(x + w / 2, start_y, title, title_col, tsize, "middle", bold=True)
         for idx, line in enumerate(lines):
-            f.text(x + w / 2, start_y + 13.5 + idx * 12.5, line, MUTED, 8.7, "middle")
+            lsize = fit_font_size(line, max_w, 8.7, bold=False, min_size=6.8)
+            f.text(x + w / 2, start_y + 13.5 + idx * 12.5, line, MUTED, lsize, "middle")
     else:
-        f.text(x + w / 2, y + h / 2 + 4, title, title_col, 10.6, "middle", bold=True)
+        tsize = fit_font_size(title, max_w, 10.6, bold=True, min_size=7.2)
+        f.text(x + w / 2, y + h / 2 + 4, title, title_col, tsize, "middle", bold=True)
 
 
 def banner(f, y, title, sub="", fill=TINT_TEAL, stroke="#b9dce0", title_col=TEAL):
     f.rect(26, y, 748, 38, fill, stroke, 7)
     if sub:
-        f.text(400, y + 15, title, title_col, 11.0, "middle", bold=True)
-        f.text(400, y + 30, sub, INK, 9.6, "middle")
+        tsize = fit_font_size(title, 720.0, 11.0, bold=True, min_size=7.6)
+        ssize = fit_font_size(sub, 720.0, 9.6, bold=False, min_size=7.4)
+        f.text(400, y + 15, title, title_col, tsize, "middle", bold=True)
+        f.text(400, y + 30, sub, INK, ssize, "middle")
     else:
-        f.text(400, y + 23, title, title_col, 11.2, "middle", bold=True)
+        tsize = fit_font_size(title, 720.0, 11.2, bold=True, min_size=7.6)
+        f.text(400, y + 23, title, title_col, tsize, "middle", bold=True)

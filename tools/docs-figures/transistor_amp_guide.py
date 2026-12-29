@@ -55,12 +55,12 @@ def _draw_transistor_amp_plot():
     for val, col in ((p_single(24.0), ORANGE), (p_btl(24.0), TEAL), (p_split(24.0), INDIGO)):
         f.dot(p1.fx(24.0), p1.fy(val), col)
 
-    _halo_text(f, p1.fx(35.2), p1.fy(67.5), "Split ±V Direct", INDIGO, 8.8, "end", True)
-    _halo_text(f, p1.fx(35.2), p1.fy(52.0), "BTL on +V (4×!)", TEAL, 8.9, "end", True)
-    _halo_text(f, p1.fx(35.2), p1.fy(44.5), "No output cap!", TEAL, 8.0, "end", False)
+    _halo_text(f, p1.fx(28.5), p1.fy(64.0), "Split ±V Direct", INDIGO, 8.6, "end", True)
+    _halo_text(f, p1.fx(23.2), p1.fy(45.5), "BTL on +V (4×!)", TEAL, 8.6, "end", True)
+    _halo_text(f, p1.fx(23.2), p1.fy(38.5), "No output cap!", TEAL, 8.0, "end", False)
     _halo_text(f, p1.fx(35.2), p1.fy(19.5), "Single +V + C_out", ORANGE, 8.7, "end", True)
-    _halo_text(f, p1.fx(24.4), p1.fy(24.5), "~26 W @ 24 V", TEAL, 8.3, "start", True)
-    _halo_text(f, p1.fx(24.4), p1.fy(8.5), "~6.5 W", ORANGE, 8.3, "start", True)
+    _halo_text(f, p1.fx(25.0), p1.fy(24.5), "~26 W @ 24 V", TEAL, 8.3, "start", True)
+    _halo_text(f, p1.fx(25.0), p1.fy(3.2), "~6.5 W", ORANGE, 8.3, "start", True)
 
     # Right panel: Class AB Worst-Case Thermal Dissipation Hump (30 W, ±24 V, 8 Ω) vs Class D
     v_rail = 24.0
@@ -114,7 +114,7 @@ def _draw_transistor_amp_plot():
     # Bottom summary banner on right
     f.rect(452, 316, 322, 46, TINT_SLATE, GRID, 7)
     f.text(613, 334, "Powering Without a Heavy 50/60 Hz Iron Transformer:", INK, 9.5, "middle", bold=True)
-    f.text(613, 350, "24 V Isolated SMPS Brick + BTL = ~26 W, 0 V DC, No OPT, No C_out!", TEAL, 8.7, "middle", bold=True)
+    f.text(613, 350, "24 V Isolated SMPS Brick + BTL = ~26 W, 0 V DC, No OPT, No C_out!", TEAL, 7.6, "middle", bold=True)
 
     f.save("transistor-amp-speaker-power", "")
 

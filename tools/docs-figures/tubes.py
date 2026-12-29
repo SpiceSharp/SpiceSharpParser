@@ -3,7 +3,7 @@ import math
 from xml.sax.saxutils import escape
 
 from plotting import (Figure, GRID, INK, LEFT, MUTED, ORANGE, RIGHT, TEAL,
-                      load, window)
+                      estimate_text_width, load, window)
 
 CURVE_SECONDARY = "#5c869c"
 CURVE_SLATE = "#7d99aa"
@@ -76,19 +76,53 @@ def _clip_box(points, xmin, xmax, ymin, ymax):
 
 
 def _label_box(x, y, text, size, anchor, bold):
-    w = len(text) * size * (0.62 if bold else 0.56)
+    w = estimate_text_width(str(text), size, bold) + 2.0
     if anchor == "middle":
         x0, x1 = x - w / 2, x + w / 2
     elif anchor == "end":
         x0, x1 = x - w, x
     else:
         x0, x1 = x, x + w
-    return (x0, y - size * 0.88, x1, y + size * 0.22)
+    return (x0, y - size * 0.90, x1, y + size * 0.24)
 
 
 def _overlaps(a, b, pad_x=3.0, pad_y=2.0):
     return (a[0] < b[2] + pad_x and b[0] < a[2] + pad_x
             and a[1] < b[3] + pad_y and b[1] < a[3] + pad_y)
+
+
+def _seg_hits_box(seg, box, pad=2.0):
+    (x0, y0), (x1, y1) = seg
+    bx0, by0, bx1, by1 = box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad
+    if max(x0, x1) < bx0 or min(x0, x1) > bx1 or max(y0, y1) < by0 or min(y0, y1) > by1:
+        return False
+    dx, dy = x1 - x0, y1 - y0
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x0 - bx0), (dx, bx1 - x0), (-dy, y0 - by0), (dy, by1 - y0)):
+        if p == 0:
+            if q < 0:
+                return False
+        else:
+            r = q / p
+            if p < 0:
+                if r > t1:
+                    return False
+                if r > t0:
+                    t0 = r
+            else:
+                if r < t0:
+                    return False
+                if r < t1:
+                    t1 = r
+    return t0 <= t1
+
+
+def _curve_hits(box, curve_segs, pad=2.0):
+    hits = 0
+    for seg in curve_segs:
+        if _seg_hits_box(seg, box, pad):
+            hits += 1
+    return hits
 
 
 def _eval_seg_y(seg, target_x):
@@ -100,6 +134,19 @@ def _eval_seg_y(seg, target_x):
     return None
 
 
+def _seg_tangent_px(seg, idx, fx, fy):
+    i0 = max(0, idx - 1)
+    i1 = min(len(seg) - 1, idx + 1)
+    if i0 == i1:
+        return (1.0, 0.0)
+    dx = fx(seg[i1][0]) - fx(seg[i0][0])
+    dy = fy(seg[i1][1]) - fy(seg[i0][1])
+    mag = math.hypot(dx, dy)
+    if mag < 1e-9:
+        return (1.0, 0.0)
+    return (dx / mag, dy / mag)
+
+
 def _draw_halo_text(f, x, y, text, color, size=10.0, anchor="end", bold=False):
     f.content.append(
         f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}" font-size="{size}" '
@@ -108,8 +155,8 @@ def _draw_halo_text(f, x, y, text, color, size=10.0, anchor="end", bold=False):
         f'{escape(str(text))}</text>')
 
 
-def _place_curve_labels(f, box, xdomain, ydomain, label_entries, reserved_boxes=None):
-    """Place crisp, non-overlapping direct labels along plotted curves."""
+def _place_curve_labels(f, box, xdomain, ydomain, label_entries, reserved_boxes=None, curve_segs=None):
+    """Place crisp, non-overlapping direct labels cleanly off plotted curves."""
     x0, y0, x1, y1 = box
     xmin, xmax = xdomain
     ymin, ymax = ydomain
@@ -117,87 +164,153 @@ def _place_curve_labels(f, box, xdomain, ydomain, label_entries, reserved_boxes=
     fy = lambda y: y1 - (y1 - y0) * (y - ymin) / (ymax - ymin)
 
     placed = list(reserved_boxes or [])
-    # Prioritize highlighted/bold labels first, then others in order
+    segs = list(curve_segs or [])
     ordered = sorted(label_entries, key=lambda e: (0 if e.get("priority") else 1))
+
+    def _offsets_for_point(px, py, tx, ty):
+        """Return candidate (cx, cy, anchor) offsets clear of the local curve tangent."""
+        steep = abs(ty) > abs(tx) * 0.75
+        if steep:
+            return [
+                (px - 6, py + 3, "end"),
+                (px + 6, py + 3, "start"),
+                (px - 8, py - 3, "end"),
+                (px + 8, py - 3, "start"),
+                (px - 6, py + 10, "end"),
+                (px + 6, py + 10, "start"),
+                (px - 12, py + 3, "end"),
+                (px + 12, py + 3, "start"),
+                (px - 16, py - 2, "end"),
+                (px + 16, py - 2, "start"),
+                (px, py - 10, "middle"),
+                (px, py + 14, "middle"),
+                (px + 14, py + 12, "start"),
+                (px - 14, py - 10, "end"),
+            ]
+        else:
+            return [
+                (px, py - 6, "middle"),
+                (px, py + 12, "middle"),
+                (px - 2, py - 6, "end"),
+                (px + 2, py - 6, "start"),
+                (px - 2, py + 12, "end"),
+                (px + 2, py + 12, "start"),
+                (px, py - 10, "middle"),
+                (px, py + 15, "middle"),
+                (px - 6, py + 3, "end"),
+                (px + 6, py + 3, "start"),
+                (px, py - 15, "middle"),
+                (px, py + 19, "middle"),
+                (px - 4, py - 12, "end"),
+                (px + 4, py + 15, "start"),
+            ]
 
     for entry in ordered:
         seg = entry["seg"]
         text = entry["label"]
         color = entry["color"]
         bold = entry.get("bold", False)
-        size = entry.get("size", 10.0)
+        base_size = entry.get("size", 10.0)
         mode = entry.get("mode", "auto")
         if not seg:
             continue
 
-        # Generate ordered candidate positions (px, py, anchor) along the curve
-        cands = []
+        # Collect ordered anchor points (px, py, tx, ty) along the curve
+        anchors = []
         if mode == "at_frac":
-            for frac in entry.get("fracs", (0.72, 0.55, 0.85, 0.38, 0.25)):
+            fracs = list(entry.get("fracs", (0.72, 0.55, 0.85, 0.38, 0.25))) + [0.95, 0.64, 0.46, 0.30, 0.18, 0.10, 0.04]
+            for frac in fracs:
                 idx = min(len(seg) - 1, max(0, int(round(frac * (len(seg) - 1)))))
-                px, py = fx(seg[idx][0]), fy(seg[idx][1])
-                for dy in (-5, 11, -13, 17):
-                    cands.append((px, py + dy, "middle"))
+                tx, ty = _seg_tangent_px(seg, idx, fx, fy)
+                anchors.append((fx(seg[idx][0]), fy(seg[idx][1]), tx, ty))
         elif mode == "at_x":
-            for tx in entry.get("xs", ()):
-                ty = _eval_seg_y(seg, tx)
-                if ty is not None:
-                    px, py = fx(tx), fy(ty)
-                    for dy, anc in ((-5, "middle"), (11, "middle"), (-5, "start"), (-5, "end")):
-                        cands.append((px, py + dy, anc))
+            xs_try = list(entry.get("xs", ()))
+            for tx_val in xs_try:
+                ty_val = _eval_seg_y(seg, tx_val)
+                if ty_val is not None:
+                    # Estimate tangent near tx_val
+                    eps = 0.02 * (xmax - xmin)
+                    y_l = _eval_seg_y(seg, tx_val - eps)
+                    y_r = _eval_seg_y(seg, tx_val + eps)
+                    if y_l is not None and y_r is not None:
+                        dx_p = fx(tx_val + eps) - fx(tx_val - eps)
+                        dy_p = fy(y_r) - fy(y_l)
+                        mag = max(1e-9, math.hypot(dx_p, dy_p))
+                        t_vec = (dx_p / mag, dy_p / mag)
+                    else:
+                        t_vec = (1.0, 0.0)
+                    anchors.append((fx(tx_val), fy(ty_val), t_vec[0], t_vec[1]))
+            # Fallback sweep along curve if explicit xs are all crowded
+            for frac in (0.85, 0.72, 0.58, 0.44, 0.30, 0.94, 0.18):
+                idx = min(len(seg) - 1, max(0, int(round(frac * (len(seg) - 1)))))
+                tx, ty = _seg_tangent_px(seg, idx, fx, fy)
+                anchors.append((fx(seg[idx][0]), fy(seg[idx][1]), tx, ty))
         else:
-            # Auto endpoint placement: check both ends of the clipped segment
             p_end = seg[-1]
             p_start = seg[0]
-            # Pick the end with larger y (for upward curves) or rightmost end
             end_pt = p_end if p_end[0] >= p_start[0] else p_start
             ex, ey = end_pt
             hit_top = abs(ey - ymax) <= 0.035 * (ymax - ymin)
             hit_right = abs(ex - xmax) <= 0.035 * (xmax - xmin)
-            hit_bottom = abs(ey - ymin) <= 0.035 * (ymax - ymin)
 
             if mode == "pentode_right" or (hit_right and not hit_top):
-                # Sweep right-to-left along the curve to avoid vertical crowding
-                for frac in (0.98, 0.84, 0.70, 0.56, 0.42):
-                    tx = xmin + frac * (xmax - xmin)
-                    ty = _eval_seg_y(seg, tx)
-                    if ty is not None:
-                        px, py = fx(tx), fy(ty)
-                        anc = "end" if frac >= 0.90 else "middle"
-                        for dy in (-4, 11, -11):
-                            cands.append((px - (2 if anc == "end" else 0), py + dy, anc))
-            elif hit_top:
-                # Top-exiting curve (typical triode): try tucked near top, then step down along curve
-                for frac in (0.94, 0.82, 0.70, 0.58, 0.46, 0.34):
-                    idx = min(len(seg) - 1, max(0, int(round(frac * (len(seg) - 1)))))
-                    px, py = fx(seg[idx][0]), fy(seg[idx][1])
-                    if frac >= 0.90:
-                        py = max(py, y0 + 11)
-                    for dx, anc in ((0, "middle"), (4, "start"), (-4, "end")):
-                        cands.append((px + dx, py, anc))
-            elif hit_bottom:
-                for frac in (0.75, 0.55, 0.35):
-                    idx = min(len(seg) - 1, max(0, int(round(frac * (len(seg) - 1)))))
-                    px, py = fx(seg[idx][0]), fy(seg[idx][1])
-                    cands.append((px, py - 5, "middle"))
-                    cands.append((px, py + 11, "middle"))
+                for frac in (0.98, 0.90, 0.80, 0.70, 0.58, 0.46, 0.34, 0.22):
+                    tx_val = xmin + frac * (xmax - xmin)
+                    ty_val = _eval_seg_y(seg, tx_val)
+                    if ty_val is not None:
+                        anchors.append((fx(tx_val), fy(ty_val), 1.0, 0.0))
             else:
-                for frac in (0.92, 0.75, 0.55, 0.35):
+                for frac in (0.94, 0.86, 0.78, 0.68, 0.58, 0.48, 0.38, 0.28, 0.18):
                     idx = min(len(seg) - 1, max(0, int(round(frac * (len(seg) - 1)))))
-                    px, py = fx(seg[idx][0]), fy(seg[idx][1])
-                    for dy, anc in ((-5, "end"), (-5, "middle"), (11, "middle")):
-                        cands.append((px, py + dy, anc))
+                    tx, ty = _seg_tangent_px(seg, idx, fx, fy)
+                    anchors.append((fx(seg[idx][0]), fy(seg[idx][1]), tx, ty))
 
-        for px, py, anc in cands:
-            b = _label_box(px, py, text, size, anc, bold)
-            # Keep strictly inside the plot box margins
-            if b[0] < x0 + 2 or b[2] > x1 - 2 or b[1] < y0 + 2 or b[3] > y1 - 2:
-                continue
-            if any(_overlaps(b, prev) for prev in placed):
-                continue
-            _draw_halo_text(f, px, py, text, color, size=size, anchor=anc, bold=bold)
+        # Search for a strictly collision-free placement (0 label overlaps AND 0 curve hits)
+        chosen = None
+        sizes_to_try = [base_size, max(7.4, round(base_size - 1.2, 1)), max(6.8, round(base_size - 2.0, 1))]
+        for sz in sizes_to_try:
+            for px, py, tx, ty in anchors:
+                for cx, cy, anc in _offsets_for_point(px, py, tx, ty):
+                    b = _label_box(cx, cy, text, sz, anc, bold)
+                    if b[0] < x0 + 2 or b[2] > x1 - 2 or b[1] < y0 + 2 or b[3] > y1 - 2:
+                        continue
+                    if any(_overlaps(b, prev) for prev in placed):
+                        continue
+                    if _curve_hits(b, segs, pad=2.5) == 0:
+                        chosen = (cx, cy, anc, sz, b)
+                        break
+                if chosen is not None:
+                    break
+            if chosen is not None:
+                break
+
+        # If every candidate inside the panel hits a curve, only place if priority or keep uncluttered
+        if chosen is not None:
+            cx, cy, anc, sz, b = chosen
+            _draw_halo_text(f, cx, cy, text, color, size=sz, anchor=anc, bold=bold)
             placed.append(b)
-            break
+        else:
+            # Relax slightly: try pad=0.8 (near-miss) at reduced size, else skip non-priority dense curve label
+            sz = max(7.6, round(base_size - 1.2, 1))
+            best = None
+            for px, py, tx, ty in anchors:
+                for cx, cy, anc in _offsets_for_point(px, py, tx, ty):
+                    b = _label_box(cx, cy, text, sz, anc, bold)
+                    if b[0] < x0 + 2 or b[2] > x1 - 2 or b[1] < y0 + 2 or b[3] > y1 - 2:
+                        continue
+                    if any(_overlaps(b, prev) for prev in placed):
+                        continue
+                    hits = _curve_hits(b, segs, pad=1.2)
+                    if best is None or hits < best[0]:
+                        best = (hits, cx, cy, anc, sz, b)
+                        if hits == 0:
+                            break
+                if best is not None and best[0] == 0:
+                    break
+            if best is not None and (best[0] == 0 or entry.get("priority")):
+                _, cx, cy, anc, sz, b = best
+                _draw_halo_text(f, cx, cy, text, color, size=sz, anchor=anc, bold=bold)
+                placed.append(b)
 
 
 def _draw_panel(f, box, title, subtitle, xdomain, xticks, yticks, curves,
@@ -236,10 +349,15 @@ def _draw_panel(f, box, title, subtitle, xdomain, xticks, yticks, curves,
     f.line(x0, y0, x0, y1, GRID, 1)
     f.line(x1, y0, x1, y1, GRID, 1)
 
+    curve_segs = []
+    for xv in xticks:
+        if xv == 0 and xmin < 0 < xmax:
+            curve_segs.append(((fx(xv), y0), (fx(xv), y1)))
     if vlines:
         for vx, col in vlines:
             if xmin <= vx <= xmax:
                 f.line(fx(vx), y0, fx(vx), y1, col, 1.3, dash=True)
+                curve_segs.append(((fx(vx), y0), (fx(vx), y1)))
 
     label_entries = []
     for item in curves:
@@ -271,6 +389,8 @@ def _draw_panel(f, box, title, subtitle, xdomain, xticks, yticks, curves,
             if coords[-1] != end:
                 coords.append(end)
             if len(coords) >= 2:
+                for p_a, p_b in zip(coords, coords[1:]):
+                    curve_segs.append((p_a, p_b))
                 path = " ".join(f"{u:.2f},{v:.2f}" for u, v in coords)
                 style = ' stroke-dasharray="6 4"' if dashed else ""
                 f.content.append(
@@ -322,7 +442,7 @@ def _draw_panel(f, box, title, subtitle, xdomain, xticks, yticks, curves,
             reserved.append(_label_box(px, py, txt, sz, anc, bld))
 
     if label_entries:
-        _place_curve_labels(f, box, xdomain, (ymin, ymax), label_entries, reserved_boxes=reserved)
+        _place_curve_labels(f, box, xdomain, (ymin, ymax), label_entries, reserved_boxes=reserved, curve_segs=curve_segs)
 
 
 def _panel_grid(cols_x, rows_y, panel_w, panel_h, idx):
@@ -665,7 +785,7 @@ def transfer_curves():
         for c in data[key]["curves"]:
             val = c.get("va", c.get("vg2"))
             pts = [(p[0], p[1]) for p in c["points"]]
-            clbl = f"{val:g}V" if prefix == "Va" else f"Vg2={val:g}V"
+            clbl = f"{val:g}V"
             if abs(val - nom_v) < 1e-6:
                 nom_curve = (pts, TEAL, 2.7, False, {"label": clbl, "color": TEAL, "bold": True, "priority": True, "size": 9.4})
             else:
@@ -1106,7 +1226,7 @@ def harmonics_analysis():
             ([(r["rlK"], r["triThd"]) for r in el], CURVE_INDIGO, 2.0, True, {"label": "Triode THD", "color": CURVE_INDIGO, "bold": True, "priority": True, "mode": "at_x", "xs": (3.8, 2.6), "size": 9.2}),
         ],
         qpoints=[(1.45, 0.13, ORANGE)],
-        extra_labels=[(1.55, 1.9, "H2 null (0.13%)", TEAL, "start", 9.3, True)],
+        extra_labels=[(1.52, 8.2, "H2 null (0.13%)", TEAL, "start", 9.0, True)],
         stacked_header=True,
     )
     f.text(b3[0] + panel_w / 2, b3[3] + 38, "Plate load RL (kΩ)  ·  Vertical: distortion (%)", MUTED, 12, bold=True)

@@ -91,7 +91,7 @@ def _draw_evolution_diagram():
                 f.arrow(ax, 248, ax, 155, TEAL, 1.7)
             # Secondary electron splashing backwards from P to G2!
             f.arrow(mid, 152, mid, 185, ORANGE, 2.2)
-            _halo_text(f, mid, 173, "splash!", ORANGE, 9.2, "middle", True)
+            _halo_text(f, mid - 22, 173, "splash!", ORANGE, 9.0, "end", True)
         else:
             # Pentode: G1 + G2 + G3 (tied to K!) bouncing splash back up to P!
             f.content.append(
@@ -118,7 +118,7 @@ def _draw_evolution_diagram():
                 f.arrow(ax, 248, ax, 155, TEAL, 1.7)
             # Bounced back UP to Plate!
             f.arrow(mid, 170, mid, 153, INDIGO, 2.0)
-            _halo_text(f, mid, 165, "bounce!", INDIGO, 8.8, "middle", True)
+            _halo_text(f, mid + 26, 162, "bounce!", INDIGO, 8.6, "start", True)
 
         # Verdict pill + 2 short bullets
         pill_bg = TINT_ORANGE if idx == 1 else (TINT_TEAL if idx == 2 else "#e7eff4")
@@ -172,11 +172,9 @@ def _draw_three_modes_plot():
     ip_q = _pentode_ma(250.0, 250.0, -13.5)[0]
     p1.dot(250.0, ip_q, ORANGE, 5.2)
 
-    _halo_text(f, p1.fx(100), p1.fy(94), "Pentode (rp = 15 kΩ)", TEAL, 9.8, "middle", True)
-    _halo_text(f, p1.fx(346), p1.fy(126), "Ultra-Linear 40%", INDIGO, 9.6, "end", True)
-    _halo_text(f, p1.fx(346), p1.fy(112), "(rp = 2.1 kΩ)", INDIGO, 9.1, "end", False)
-    _halo_text(f, p1.fx(282), p1.fy(188), "Triode (G2=P)", ORANGE, 9.8, "end", True)
-    _halo_text(f, p1.fx(282), p1.fy(173), "(rp = 0.9 kΩ)", ORANGE, 9.2, "end", False)
+    _halo_text(f, p1.fx(228), p1.fy(188), "Triode (G2=P, rp = 0.9 kΩ)", ORANGE, 9.0, "end", True)
+    _halo_text(f, p1.fx(228), p1.fy(165), "Ultra-Linear 40% (rp = 2.1 kΩ)", INDIGO, 9.0, "end", True)
+    _halo_text(f, p1.fx(228), p1.fy(142), "Pentode (rp = 15 kΩ)", TEAL, 9.0, "end", True)
     _halo_text(f, p1.fx(344), p1.fy(56), "Same Q-point:", INK, 9.5, "end", True)
     _halo_text(f, p1.fx(344), p1.fy(41), "250 V, 99.3 mA", INK, 9.3, "end", False)
     f.arrow(p1.fx(282), p1.fy(64), p1.fx(255), p1.fy(ip_q - 5), INK, 1.5)
@@ -198,26 +196,31 @@ def _draw_three_modes_plot():
         p2.curve([(v, _pentode_ma(v, 250.0, vg1)[0]) for v in vps2], col, w)
 
     # Labels along right side for Vg1 curves
-    for vg1, txt, col, bold in [(0.0, "0V", MUTED, False), (-5.0, "−5V", MUTED, False),
-                                (-10.0, "−10V", MUTED, False), (-13.5, "−13.5V", TEAL, True),
-                                (-20.0, "−20V", MUTED, False), (-25.0, "−25V", MUTED, False)]:
-        yval = _pentode_ma(415.0, 250.0, vg1)[0]
+    for vg1, txt, col, bold, vx in [
+        (0.0, "0V", MUTED, False, 415.0),
+        (-5.0, "−5V", MUTED, False, 415.0),
+        (-10.0, "−10V", MUTED, False, 415.0),
+        (-13.5, "−13.5V", TEAL, True, 415.0),
+        (-20.0, "−20V", MUTED, False, 345.0),
+        (-25.0, "−25V", MUTED, False, 415.0),
+    ]:
+        yval = _pentode_ma(vx, 250.0, vg1)[0]
         if 8 < yval < 252:
-            _halo_text(f, p2.fx(415), p2.fy(yval) - 5, txt, col, 9.2, "end", bold)
+            _halo_text(f, p2.fx(vx), p2.fy(yval) - 5, txt, col, 9.2, "end", bold)
 
     # AC 2.5 kOhm load line passing through Q=(250 V, 99.3 mA): Ip(mA) = 99.3 - (Vp - 250)/2.5
     # Hits Ip=0 at Vp = 250 + 99.3*2.5 = 498 V; hits Vp=60 at Ip = 99.3 + 190/2.5 = 175.3 mA
     p2.curve([(60.0, 175.3), (420.0, 31.3)], ORANGE, 2.5, "6 4")
     p2.dot(250.0, ip_q, ORANGE, 5.2)
     p2.dot(68.0, 172.1, TEAL, 4.2)
-    _halo_text(f, p2.fx(218), p2.fy(242), "2.5 kΩ speaker load line", ORANGE, 9.8, "start", True)
-    _halo_text(f, p2.fx(218), p2.fy(226), "Huge swing → ~10 W Class A!", INK, 9.3, "start", False)
-    f.arrow(p2.fx(228), p2.fy(218), p2.fx(165), p2.fy(138), ORANGE, 1.5)
+    _halo_text(f, p2.fx(185), p2.fy(242), "2.5 kΩ speaker load line", ORANGE, 9.4, "start", True)
+    _halo_text(f, p2.fx(185), p2.fy(226), "Huge swing → ~10 W Class A!", INK, 8.8, "start", False)
+    f.arrow(p2.fx(215), p2.fy(218), p2.fx(165), p2.fy(138), ORANGE, 1.5)
 
     f.rect(26, 376, 748, 22, TINT_TEAL, "#b9dce0", 5)
     f.text(400, 391,
            "Wiring shortcut in SpiceSharpParser:  Pentode: X1 p s g 0 EL34   ·   Ultra-Linear: X1 p tap g 0 EL34   ·   Triode: X1 p p g 0 EL34",
-           TEAL, 11.0, "middle", bold=True)
+           TEAL, 9.2, "middle", bold=True)
 
     f.save("pentode-three-modes", "")
 

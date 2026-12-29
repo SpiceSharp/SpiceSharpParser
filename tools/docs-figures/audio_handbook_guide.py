@@ -59,17 +59,17 @@ def draw_signal_chain_diagram():
     wave_specs = [
         (82,  4,  INDIGO, "0.02 Vpk (Tiny!)"),
         (208, 4,  TEAL,   "0.02 Vpk (Stronger)"),
-        (334, 15, TEAL,   "0.50 Vpk (Line!)"),
-        (460, 15, ORANGE, "0.50 Vpk (Shaped)"),
-        (586, 24, ORANGE, "12 Vpk · 1.5 A!"),
-        (715, 24, DANGER, "9 Watts Acoustic!"),
+        (334, 13, TEAL,   "0.50 Vpk (Line!)"),
+        (460, 13, ORANGE, "0.50 Vpk (Shaped)"),
+        (586, 18, ORANGE, "12 Vpk · 1.5 A!"),
+        (715, 18, DANGER, "9 Watts Acoustic!"),
     ]
     for cx, amp, col, lbl in wave_specs:
         pts = []
         for k in range(37):
             t = k / 36.0
             px = cx - 40 + 80 * t
-            py = 264 - amp * math.sin(2 * math.pi * 2.0 * t)
+            py = 260 - amp * math.sin(2 * math.pi * 2.0 * t)
             pts.append(f"{px:.1f},{py:.1f}")
         f.content.append(
             f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.1"/>'
@@ -125,7 +125,7 @@ def draw_rc_pot_bias_diagram():
     cap_h(f, 240, 298, 166, "C_out", "blocks DC")
     f.text(196, 118, "+4.5 V Vref Bias", ORANGE, 8.8, "middle", bold=True)
     f.line(38, 206, 378, 206, "#cfdbe6", 1.0, True)
-    f.text(355, 203, "0 V GND", MUTED, 8.0, "end")
+    f.text(122, 217, "0 V GND", MUTED, 8.0, "middle")
 
     # --- QUADRANT 2: RC High-Pass vs Low-Pass Doorways ---
     f.rect(408, 62, 368, 198, "#ffffff", GRID, 10)
@@ -199,7 +199,7 @@ def draw_rc_pot_bias_diagram():
 
     # Good case bar
     f.rect(424, 394, 336, 62, TINT_TEAL, "#9fd3d6", 7)
-    f.text(436, 412, "GOOD: Pickup (50 kΩ) → Buffered Input (1 MΩ, Z_in ≥ 10× Z_out)", TEAL, 9.4, "start", bold=True)
+    f.text(436, 412, "GOOD: Pickup (50 kΩ) → Buffered Input (1 MΩ, Z_in ≥ 10× Z_out)", TEAL, 8.4, "start", bold=True)
     f.text(436, 430, "V_in = 1000k / (50k + 1000k) = 95.2% preserved! (−0.4 dB)", INK, 9.0, "start")
     f.text(436, 446, "Rule: Keep Output Z LOW and next stage's Input Z HIGH!", TEAL, 8.8, "start", bold=True)
 

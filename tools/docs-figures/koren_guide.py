@@ -3,7 +3,7 @@ import math
 import re
 from xml.sax.saxutils import escape
 
-from plotting import (Figure, GRID, INK, MUTED, ORANGE, TEAL)
+from plotting import (Figure, GRID, INK, MUTED, ORANGE, TEAL, fit_font_size)
 
 SLATE = "#5c869c"
 TINT_TEAL = "#edf6f7"
@@ -141,9 +141,13 @@ class _Panel:
         self.fx = lambda x: self.x0 + (self.x1 - self.x0) * (x - self.xmin) / (self.xmax - self.xmin)
         self.fy = lambda y: self.y1 - (self.y1 - self.y0) * (y - self.ymin) / (self.ymax - self.ymin)
 
-        fig.text(self.x0, self.y0 - (24 if subtitle else 10), title, INK, title_size, "start", bold=True)
+        panel_w = self.x1 - self.x0
+        max_hdr_w = min(panel_w + 18.0, 782.0 - self.x0)
+        fitted_title = fit_font_size(title, max_hdr_w, title_size, bold=True, min_size=9.0)
+        fig.text(self.x0, self.y0 - (24 if subtitle else 10), title, INK, fitted_title, "start", bold=True)
         if subtitle:
-            fig.text(self.x0, self.y0 - 9, subtitle, MUTED, sub_size, "start")
+            fitted_sub = fit_font_size(subtitle, max_hdr_w, sub_size, bold=False, min_size=8.2)
+            fig.text(self.x0, self.y0 - 9, subtitle, MUTED, fitted_sub, "start")
 
         self.xticks = xticks
         self.yticks = yticks
@@ -190,7 +194,10 @@ class _Panel:
         self.fig.line(self.x0, self.y0, self.x0, self.y1, GRID, 1)
         self.fig.line(self.x1, self.y0, self.x1, self.y1, GRID, 1)
         if self.xlabel:
-            self.fig.text((self.x0 + self.x1) / 2, self.y1 + 35, self.xlabel, MUTED, 11.5, "middle", bold=True)
+            cx = (self.x0 + self.x1) / 2
+            max_xl_w = min((self.x1 - self.x0) + 32.0, 2.0 * (786.0 - cx), 2.0 * (cx - 14.0))
+            xl_size = fit_font_size(self.xlabel, max_xl_w, 11.5, bold=True, min_size=8.5)
+            self.fig.text(cx, self.y1 + 35, self.xlabel, MUTED, xl_size, "middle", bold=True)
 
     def curve(self, points, color=TEAL, width=2.6, dash=""):
         style = f' stroke-dasharray="{dash}"' if dash else ""
@@ -363,22 +370,23 @@ def _draw_softplus_plot():
         "Score x (unitless)",
     )
     p1.shade_x(-5.0, -1.5, TINT_SLATE, "OFF (x < 0)", 0.935, MUTED, 10.2)
-    p1.shade_x(-1.5, 1.5, TINT_WARN, "Knee", 0.935, ORANGE, 10.2)
+    p1.shade_x(-1.5, 1.5, TINT_WARN)
     p1.shade_x(1.5, 5.0, TINT_TEAL, "ON (x > 0)", 0.935, TEAL, 10.2)
     p1.draw_grid()
+    f.text(p1.fx(0.18), p1.fy(5.42), "Knee", ORANGE, 10.0, "start", bold=True)
 
     xs = [-5.0 + 10.0 * i / 200 for i in range(201)]
     p1.curve([(x, max(x, 0.0)) for x in xs], ORANGE, 2.3, "7 4")
     p1.curve([(x, _softplus(x)) for x in xs], TEAL, 3.0)
     p1.dot(0.0, math.log(2.0), ORANGE, 4.5)
 
-    _halo_text(f, p1.fx(0.35), p1.fy(math.log(2.0)) - 9, "(0, 0.69) smooth!", TEAL, 10.5, "start", True)
-    _halo_text(f, p1.fx(2.15), p1.fy(3.85), "Softplus ln(1+eˣ)", TEAL, 10.4, "start", True)
-    _halo_text(f, p1.fx(2.4), p1.fy(1.65), "Sharp max(x, 0)", ORANGE, 10.4, "start", True)
+    _halo_text(f, p1.fx(1.25), p1.fy(0.32), "(0, 0.69) smooth!", TEAL, 10.0, "start", True)
+    _halo_text(f, p1.fx(0.18), p1.fy(4.35), "Softplus ln(1+eˣ)", TEAL, 10.2, "start", True)
+    _halo_text(f, p1.fx(4.85), p1.fy(1.55), "Sharp max(x, 0)", ORANGE, 10.2, "end", True)
     # Arrow to kink at (0,0)
-    f.arrow(p1.fx(-1.7), p1.fy(1.35), p1.fx(-0.15), p1.fy(0.15), ORANGE, 1.8)
-    _halo_text(f, p1.fx(-4.75), p1.fy(1.75), "Sharp corner breaks", ORANGE, 10.0, "start", True)
-    _halo_text(f, p1.fx(-4.75), p1.fy(1.25), "SPICE derivatives!", ORANGE, 10.0, "start", True)
+    f.arrow(p1.fx(-2.0), p1.fy(2.05), p1.fx(-0.15), p1.fy(0.15), ORANGE, 1.8)
+    _halo_text(f, p1.fx(-4.75), p1.fy(3.15), "Sharp corner breaks", ORANGE, 9.8, "start", True)
+    _halo_text(f, p1.fx(-4.75), p1.fy(2.62), "SPICE derivatives!", ORANGE, 9.8, "start", True)
 
     # Right panel: Real ECC83 textbook vs Koren
     p2 = _Panel(
@@ -400,8 +408,8 @@ def _draw_softplus_plot():
     _halo_text(f, p2.fx(-2.05), p2.fy(2.18), "(−2 V, 1.20 mA)", ORANGE, 9.9, "end", False)
     f.arrow(p2.fx(-2.30), p2.fy(2.02), p2.fx(-2.04), p2.fy(ip_q + 0.14), ORANGE, 1.5)
     _halo_text(f, p2.fx(-1.25), p2.fy(4.85), "Koren ECC83", TEAL, 10.8, "end", True)
-    _halo_text(f, p2.fx(-0.98), p2.fy(2.05), "1930s textbook", ORANGE, 10.4, "start", True)
-    _halo_text(f, p2.fx(-0.98), p2.fy(1.55), "max(E1, 0)^EX", ORANGE, 9.8, "start", False)
+    _halo_text(f, p2.fx(-0.12), p2.fy(1.75), "1930s textbook", ORANGE, 10.0, "end", True)
+    _halo_text(f, p2.fx(-0.12), p2.fy(1.25), "max(E1, 0)^EX", ORANGE, 9.6, "end", False)
 
     # Callout on hard cutoff vs smooth tail (cleanly separated in upper-left)
     f.arrow(p2.fx(-3.45), p2.fy(1.05), p2.fx(-2.85), p2.fy(0.16), ORANGE, 1.6)
@@ -418,14 +426,14 @@ def _draw_triode_knobs_plot():
         634,
     )
     # Shared legend strip under title
-    f.text(26, 56, "Baseline is ECC83 (teal). Each panel changes only ONE parameter:", MUTED, 12.5, "start")
-    lx = 436
+    f.text(26, 56, "Baseline = ECC83 (teal); each panel varies ONE parameter:", MUTED, 12.2, "start")
+    lx = 446
     f.content.append(f'<line x1="{lx}" y1="52" x2="{lx + 26}" y2="52" stroke="{SLATE}" stroke-width="2.4" stroke-dasharray="6 4"/>')
     f.text(lx + 32, 56, "Lower", SLATE, 11.5, "start", bold=True)
-    lx = 516
+    lx = 524
     f.content.append(f'<line x1="{lx}" y1="52" x2="{lx + 26}" y2="52" stroke="{TEAL}" stroke-width="3"/>')
     f.text(lx + 32, 56, "ECC83 default", TEAL, 11.5, "start", bold=True)
-    lx = 646
+    lx = 654
     f.content.append(f'<line x1="{lx}" y1="52" x2="{lx + 26}" y2="52" stroke="{ORANGE}" stroke-width="2.6"/>')
     f.text(lx + 32, 56, "Higher", ORANGE, 11.5, "start", bold=True)
 
@@ -449,9 +457,9 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vg(-4.5, 0.0, mu=75.0), SLATE, 2.2, "6 4")
     p.curve(sweep_vg(-4.5, 0.0, mu=105.6), TEAL, 2.8)
     p.curve(sweep_vg(-4.5, 0.0, mu=155.0), ORANGE, 2.4)
-    _halo_text(f, p.fx(-1.6), p.fy(6.8), "MU=75", SLATE, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.35), p.fy(4.35), "105.6", TEAL, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.15), p.fy(2.15), "155", ORANGE, 9.8, "end", True)
+    _halo_text(f, p.fx(-4.3), p.fy(7.6), "MU=75", SLATE, 9.6, "start", True)
+    _halo_text(f, p.fx(-4.3), p.fy(6.1), "MU=105.6", TEAL, 9.6, "start", True)
+    _halo_text(f, p.fx(-4.3), p.fy(4.6), "MU=155", ORANGE, 9.6, "start", True)
 
     # 2. KG1
     p = _Panel(f, (cols[1][0], rows[0][0], cols[1][1], rows[0][1]), (0.0, 300.0), (0.0, 9.0),
@@ -462,7 +470,7 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vp(0.0, 300.0, -1.0, kg1=700.0), SLATE, 2.2, "6 4")
     p.curve(sweep_vp(0.0, 300.0, -1.0, kg1=1381.0), TEAL, 2.8)
     p.curve(sweep_vp(0.0, 300.0, -1.0, kg1=2600.0), ORANGE, 2.4)
-    _halo_text(f, p.fx(288), p.fy(7.9), "KG1=700", SLATE, 9.8, "end", True)
+    _halo_text(f, p.fx(14), p.fy(7.7), "KG1=700", SLATE, 9.6, "start", True)
     _halo_text(f, p.fx(288), p.fy(4.7), "1381", TEAL, 9.8, "end", True)
     _halo_text(f, p.fx(288), p.fy(1.4), "2600", ORANGE, 9.8, "end", True)
 
@@ -475,9 +483,9 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vg(-4.0, 0.0, ex=1.15), SLATE, 2.2, "6 4")
     p.curve(sweep_vg(-4.0, 0.0, ex=1.356), TEAL, 2.8)
     p.curve(sweep_vg(-4.0, 0.0, ex=1.65), ORANGE, 2.4)
-    _halo_text(f, p.fx(-0.75), p.fy(7.5), "EX=1.65", ORANGE, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.08), p.fy(5.0), "1.356", TEAL, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.08), p.fy(3.35), "1.15", SLATE, 9.8, "end", True)
+    _halo_text(f, p.fx(-3.85), p.fy(7.3), "EX=1.65", ORANGE, 9.6, "start", True)
+    _halo_text(f, p.fx(-3.85), p.fy(5.9), "EX=1.356", TEAL, 9.6, "start", True)
+    _halo_text(f, p.fx(-3.85), p.fy(4.5), "EX=1.15", SLATE, 9.6, "start", True)
 
     # 4. KP
     p = _Panel(f, (cols[0][0], rows[1][0], cols[0][1], rows[1][1]), (-4.5, -1.0), (0.0, 4.6),
@@ -488,9 +496,9 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vg(-4.5, -1.0, kp=150.0), SLATE, 2.2, "6 4")
     p.curve(sweep_vg(-4.5, -1.0, kp=665.0), TEAL, 2.8)
     p.curve(sweep_vg(-4.5, -1.0, kp=2500.0), ORANGE, 2.4)
-    _halo_text(f, p.fx(-2.55), p.fy(1.95), "KP=150", SLATE, 9.8, "end", True)
-    _halo_text(f, p.fx(-1.85), p.fy(1.65), "665", TEAL, 9.8, "end", True)
-    _halo_text(f, p.fx(-1.25), p.fy(0.75), "2500 (sharp)", ORANGE, 9.5, "end", True)
+    _halo_text(f, p.fx(-4.35), p.fy(3.85), "KP=150 (soft)", SLATE, 9.4, "start", True)
+    _halo_text(f, p.fx(-4.35), p.fy(3.05), "KP=665", TEAL, 9.4, "start", True)
+    _halo_text(f, p.fx(-4.35), p.fy(2.25), "KP=2500 (sharp)", ORANGE, 9.4, "start", True)
 
     # 5. KVB
     p = _Panel(f, (cols[1][0], rows[1][0], cols[1][1], rows[1][1]), (0.0, 220.0), (0.0, 2.4),
@@ -501,9 +509,9 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vp(0.0, 220.0, -1.5, kvb=100.0), SLATE, 2.2, "6 4")
     p.curve(sweep_vp(0.0, 220.0, -1.5, kvb=3288.0), TEAL, 2.8)
     p.curve(sweep_vp(0.0, 220.0, -1.5, kvb=25000.0), ORANGE, 2.4)
-    _halo_text(f, p.fx(110), p.fy(1.18), "KVB=25000", ORANGE, 9.6, "end", True)
-    _halo_text(f, p.fx(155), p.fy(0.82), "3288", TEAL, 9.6, "start", True)
-    _halo_text(f, p.fx(175), p.fy(0.45), "100", SLATE, 9.6, "start", True)
+    _halo_text(f, p.fx(10), p.fy(2.10), "KVB=25000", ORANGE, 9.5, "start", True)
+    _halo_text(f, p.fx(10), p.fy(1.70), "KVB=3288", TEAL, 9.5, "start", True)
+    _halo_text(f, p.fx(10), p.fy(1.30), "KVB=100", SLATE, 9.5, "start", True)
 
     # 6. VCT
     p = _Panel(f, (cols[2][0], rows[1][0], cols[2][1], rows[1][1]), (-4.5, 0.0), (0.0, 9.0),
@@ -514,9 +522,9 @@ def _draw_triode_knobs_plot():
     p.curve(sweep_vg(-4.5, 0.0, vct=-0.5), SLATE, 2.2, "6 4")
     p.curve(sweep_vg(-4.5, 0.0, vct=0.421), TEAL, 2.8)
     p.curve(sweep_vg(-4.5, 0.0, vct=1.5), ORANGE, 2.4)
-    _halo_text(f, p.fx(-1.8), p.fy(6.8), "+1.5V", ORANGE, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.85), p.fy(4.6), "+0.42V", TEAL, 9.8, "end", True)
-    _halo_text(f, p.fx(-0.15), p.fy(2.2), "−0.5V", SLATE, 9.8, "end", True)
+    _halo_text(f, p.fx(-4.3), p.fy(7.6), "VCT=+1.5V", ORANGE, 9.6, "start", True)
+    _halo_text(f, p.fx(-4.3), p.fy(6.1), "VCT=+0.42V", TEAL, 9.6, "start", True)
+    _halo_text(f, p.fx(-4.3), p.fy(4.6), "VCT=−0.5V", SLATE, 9.6, "start", True)
 
     f.save("koren-triode-knobs", "Vertical axis in every panel: Plate current Ip (mA)")
 
@@ -550,9 +558,9 @@ def _draw_pentode_plot():
     p1.curve([(v, math.atan(v / 120.0)) for v in vps], ORANGE, 2.3)
     p1.dot(250.0, math.atan(250.0 / 58.9), ORANGE, 4.6)
 
-    _halo_text(f, p1.fx(95), p1.fy(math.atan(95 / 25.0)) + 14, "KVB = 25 V", SLATE, 10.0, "start", True)
-    _halo_text(f, p1.fx(244), p1.fy(math.atan(250 / 58.9)) + 16, "EL34 (58.9 V)", TEAL, 10.2, "end", True)
-    _halo_text(f, p1.fx(220), p1.fy(math.atan(220 / 120.0)) + 16, "KVB = 120 V", ORANGE, 10.0, "middle", True)
+    _halo_text(f, p1.fx(290), p1.fy(0.60), "KVB = 25 V (sharp)", SLATE, 9.6, "end", True)
+    _halo_text(f, p1.fx(290), p1.fy(0.39), "EL34 (58.9 V)", TEAL, 9.8, "end", True)
+    _halo_text(f, p1.fx(290), p1.fy(0.18), "KVB = 120 V (soft)", ORANGE, 9.6, "end", True)
 
     # Right panel: EL34 Pentode vs Triode-strapped
     p2 = _Panel(
@@ -575,13 +583,13 @@ def _draw_pentode_plot():
     ip_q, ig2_q = _pentode_ma(250.0, 250.0, -13.5)
     p2.dot(250.0, ip_q, ORANGE, 5.2)
 
-    _halo_text(f, p2.fx(105), p2.fy(94), "Pentode Ip (Vg2 = 250 V)", TEAL, 10.3, "middle", True)
+    _halo_text(f, p2.fx(115), p2.fy(122), "Pentode Ip (Vg2 = 250 V)", TEAL, 10.0, "middle", True)
     _halo_text(f, p2.fx(286), p2.fy(176), "Triode-strapped", ORANGE, 10.3, "end", True)
     _halo_text(f, p2.fx(286), p2.fy(160), "(G2 wired to P)", ORANGE, 9.6, "end", False)
     _halo_text(f, p2.fx(195), p2.fy(28), f"Screen Ig2 ({ig2_q:.1f} mA)", SLATE, 10.0, "start", True)
-    _halo_text(f, p2.fx(344), p2.fy(76), f"Both match at 250 V", INK, 9.8, "end", True)
-    _halo_text(f, p2.fx(344), p2.fy(61), f"({ip_q:.1f} mA)", INK, 9.8, "end", False)
-    f.arrow(p2.fx(280), p2.fy(80), p2.fx(255), p2.fy(ip_q - 3), INK, 1.4)
+    _halo_text(f, p2.fx(344), p2.fy(64), f"Both match at 250 V", INK, 9.6, "end", True)
+    _halo_text(f, p2.fx(344), p2.fy(49), f"({ip_q:.1f} mA)", INK, 9.6, "end", False)
+    f.arrow(p2.fx(280), p2.fy(70), p2.fx(255), p2.fy(ip_q - 4), INK, 1.4)
 
     f.save("koren-pentode", "")
 
@@ -604,7 +612,7 @@ def _draw_safety_tricks_plot():
         "Score x around the splice boundary",
     )
     p1.draw_grid()
-    p1.vline(30.0, MUTED, 1.2, "4 4")
+    f.line(p1.fx(30.0), p1.fy(0.0), p1.fx(30.0), p1.fy(1.06), MUTED, 1.2, True)
 
     # Fixed min(30, x): slope is 1.0 everywhere
     p1.curve([(25.0, 1.0), (35.0, 1.0)], TEAL, 3.0)
@@ -651,8 +659,8 @@ def _draw_safety_tricks_plot():
     _halo_text(f, p2.fx(1.2), p2.fy(16.2), "Naive VCT/√(1+Vg2²)", ORANGE, 10.0, "start", True)
     _halo_text(f, p2.fx(1.2), p2.fy(14.1), "leaks 7.1 mA at 10 V!", ORANGE, 9.7, "start", False)
     f.arrow(p2.fx(7.0), p2.fy(13.0), p2.fx(9.6), p2.fy(naive_10 + 0.7), ORANGE, 1.5)
-    _halo_text(f, p2.fx(34.3), p2.fy(3.2), "Updated split VCT:", TEAL, 10.1, "end", True)
-    _halo_text(f, p2.fx(34.3), p2.fy(1.4), "clean 0 mA in cutoff", TEAL, 9.7, "end", False)
+    _halo_text(f, p2.fx(34.3), p2.fy(3.2), "Split VCT:", TEAL, 9.6, "end", True)
+    _halo_text(f, p2.fx(34.3), p2.fy(1.4), "0 mA in cutoff", TEAL, 9.2, "end", False)
 
     f.save("koren-safety-tricks", "")
 
@@ -695,11 +703,11 @@ def _draw_amplifier_story_plot():
         p1.curve(pts, TEAL if is_q else "#96b3c2", 2.4 if is_q else 1.5)
 
     # Curve labels on right / top edges
-    _halo_text(f, p1.fx(148), p1.fy(2.42), "Vg=−0.5V", MUTED, 9.2, "end", False)
-    _halo_text(f, p1.fx(204), p1.fy(2.42), "−1.0V", MUTED, 9.2, "start", False)
-    _halo_text(f, p1.fx(254), p1.fy(2.12), "−1.5V", TEAL, 9.5, "end", True)
-    _halo_text(f, p1.fx(254), p1.fy(1.30), "−2.0V", MUTED, 9.2, "end", False)
-    _halo_text(f, p1.fx(254), p1.fy(0.62), "−2.5V", MUTED, 9.2, "end", False)
+    _halo_text(f, p1.fx(142), p1.fy(2.42), "Vg=−0.5V", MUTED, 9.2, "end", False)
+    _halo_text(f, p1.fx(196), p1.fy(2.58), "−1.0V", MUTED, 9.0, "end", False)
+    _halo_text(f, p1.fx(254), p1.fy(2.36), "−1.5V", TEAL, 9.3, "end", True)
+    _halo_text(f, p1.fx(254), p1.fy(1.42), "−2.0V", MUTED, 9.0, "end", False)
+    _halo_text(f, p1.fx(254), p1.fy(0.18), "−2.5V", MUTED, 9.0, "end", False)
 
     # Straight DC Load Line: Ip(mA) = (250 - Vp) / 100
     p1.curve([(0.0, 2.5), (250.0, 0.0)], ORANGE, 2.4, "6 4")
@@ -717,16 +725,16 @@ def _draw_amplifier_story_plot():
     p1.dot(vp_lo, ip_lo, TEAL, 4.5)
     p1.dot(vp_q, ip_q, ORANGE, 5.6)
 
-    _halo_text(f, p1.fx(24), p1.fy(2.26), "100 kΩ load line", ORANGE, 9.8, "start", True)
-    _halo_text(f, p1.fx(128), p1.fy(1.06), "−1.0 V", TEAL, 9.5, "end", True)
-    _halo_text(f, p1.fx(204), p1.fy(0.32), "−2.0 V", TEAL, 9.5, "start", True)
-    _halo_text(f, p1.fx(166), p1.fy(0.36), "Q-point (resting)", ORANGE, 9.8, "end", True)
-    _halo_text(f, p1.fx(166), p1.fy(0.18), "172 V, 0.78 mA", ORANGE, 9.3, "end", False)
-    f.arrow(p1.fx(155), p1.fy(0.45), p1.fx(vp_q - 4), p1.fy(ip_q - 0.08), ORANGE, 1.5)
+    _halo_text(f, p1.fx(18), p1.fy(2.38), "100 kΩ load line", ORANGE, 9.6, "start", True)
+    _halo_text(f, p1.fx(156), p1.fy(1.28), "−1.0 V", TEAL, 9.3, "start", True)
+    _halo_text(f, p1.fx(224), p1.fy(0.56), "−2.0 V", TEAL, 9.3, "start", True)
+    _halo_text(f, p1.fx(10), p1.fy(0.96), "Q-point (resting)", ORANGE, 9.4, "start", True)
+    _halo_text(f, p1.fx(10), p1.fy(0.76), "172 V, 0.78 mA", ORANGE, 9.0, "start", False)
+    f.arrow(p1.fx(108), p1.fy(0.84), p1.fx(vp_q - 8), p1.fy(ip_q), ORANGE, 1.5)
 
     # Right top panel: Tiny input signal Vg(t)
     p2 = _Panel(
-        f, (454, 108, 770, 198), (0.0, 2.0), (-2.35, -0.65),
+        f, (454, 108, 770, 198), (0.0, 2.0), (-2.48, -0.52),
         [0, 0.5, 1.0, 1.5, 2.0], [-2.0, -1.5, -1.0],
         "2. Tiny input wave on Grid (Vg: ±0.5 V)",
         "Wiggles gently around −1.5 V bias (1 V peak-to-peak)",
@@ -737,12 +745,12 @@ def _draw_amplifier_story_plot():
     p2.hline(-1.5, MUTED, 1.1, "4 4")
     ts = [2.0 * i / 200 for i in range(201)]
     p2.curve([(t, -1.5 + 0.5 * math.sin(2.0 * math.pi * t)) for t in ts], ORANGE, 2.6)
-    _halo_text(f, p2.fx(0.25), p2.fy(-0.84), "Grid UP (+0.5 V)", ORANGE, 9.6, "middle", True)
-    _halo_text(f, p2.fx(0.75), p2.fy(-2.22), "Grid DOWN (−0.5 V)", ORANGE, 9.6, "middle", True)
+    _halo_text(f, p2.fx(0.42), p2.fy(-0.80), "Grid UP (+0.5 V)", ORANGE, 9.4, "start", True)
+    _halo_text(f, p2.fx(0.75), p2.fy(-2.26), "Grid DOWN (−0.5 V)", ORANGE, 9.4, "middle", True)
 
     # Right bottom panel: Giant inverted output Vp(t)
     p3 = _Panel(
-        f, (454, 246, 770, 342), (0.0, 2.0), (124.0, 222.0),
+        f, (454, 246, 770, 342), (0.0, 2.0), (120.0, 226.0),
         [0, 0.5, 1.0, 1.5, 2.0], [140, 172, 200],
         "3. Giant inverted output on Plate (Vp: 58.8 Vpp!)",
         "Bottom dips −30.8 V vs. top +28.0 V → gentle 'warm' H2!",
@@ -757,9 +765,9 @@ def _draw_amplifier_story_plot():
     # Real Koren ECC83 plate waveform
     p3.curve([(t, _solve_ecc83_loadline_vp(-1.5 + 0.5 * math.sin(2.0 * math.pi * t))) for t in ts], TEAL, 2.9)
 
-    _halo_text(f, p3.fx(0.32), p3.fy(129.0), "Plate DOWN (−30.8 V)", TEAL, 9.4, "middle", True)
-    _halo_text(f, p3.fx(0.75), p3.fy(208.5), "Plate UP (+28.0 V)", TEAL, 9.4, "middle", True)
-    _halo_text(f, p3.fx(1.52), p3.fy(186.0), "59× louder!", INK, 10.3, "middle", True)
+    _halo_text(f, p3.fx(1.25), p3.fy(127.0), "Plate DOWN (−30.8 V)", TEAL, 9.2, "middle", True)
+    _halo_text(f, p3.fx(0.75), p3.fy(211.0), "Plate UP (+28.0 V)", TEAL, 9.2, "middle", True)
+    _halo_text(f, p3.fx(1.75), p3.fy(211.0), "59× louder!", INK, 9.8, "middle", True)
 
     # Footer takeaway strip
     f.rect(26, 388, 748, 22, TINT_TEAL, "#b9dce0", 5)
@@ -838,7 +846,7 @@ def _draw_tube_family_map():
             f.rect(476, y - 9, 58, 18, bg, radius=9)
             f.text(505, y + 4, stat, col, 9.8, "middle", bold=True)
             # Plain-English role note
-            f.text(544, y + 4, note, MUTED, 10.8, "start")
+            f.text(544, y + 4, note, MUTED, 9.8, "start")
             y += 28
         y += 8
 

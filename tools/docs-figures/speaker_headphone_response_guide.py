@@ -95,14 +95,14 @@ def _draw_headphone_target_and_zout_plot():
         "20 Hz – 20 kHz (log scale)",
         "log10(Frequency in Hz)  ·  Coupler SPL (dB rel. 500 Hz)",
     )
-    p1.shade_x(3.25, 3.72, TINT_WARN, "Pinna Gain", 0.91, ORANGE, 8.5)
+    p1.shade_x(3.25, 3.72, TINT_WARN, "Pinna Gain", 0.08, ORANGE, 8.5)
     p1.draw_grid()
 
     p1.curve([(1.3, 0.0), (4.3, 0.0)], SLATE, 1.8, "4 4")
     p1.curve([(lf, open_back(10 ** lf)) for lf in lfs], INDIGO, 2.4, "6 3")
     p1.curve([(lf, harman_oe(10 ** lf)) for lf in lfs], TEAL, 3.0)
 
-    _halo_text(f, p1.fx(3.48), p1.fy(12.2), "+10.5 dB @ 3 kHz!", TEAL, 8.4, "middle", True)
+    _halo_text(f, p1.fx(3.48), p1.fy(12.6), "+10.5 dB @ 3 kHz!", TEAL, 8.4, "middle", True)
     _halo_text(f, p1.fx(1.36), p1.fy(6.8), "Harman Bass Shelf", TEAL, 8.2, "start", True)
     _halo_text(f, p1.fx(1.36), p1.fy(-6.5), "Open-Back Roll-off", INDIGO, 8.2, "start", True)
     _halo_text(f, p1.fx(2.5), p1.fy(-2.2), "Raw Flat = Muffled!", SLATE, 8.0, "middle", True)
@@ -147,13 +147,13 @@ def _draw_headphone_target_and_zout_plot():
     p2.curve(skew_db(z_dyn300, 30.0), INDIGO, 2.4, "6 3")
     p2.curve(skew_db(z_ba_iem, 30.0), ORANGE, 3.0)
 
-    _halo_text(f, p2.fx(3.65), p2.fy(5.2), "16 Ω Multi-BA IEM (+5 dB!)", ORANGE, 8.3, "middle", True)
+    _halo_text(f, p2.fx(3.38), p2.fy(5.3), "16 Ω Multi-BA IEM (+5 dB!)", ORANGE, 8.3, "end", True)
     _halo_text(f, p2.fx(2.05), p2.fy(1.6), "300 Ω Dyn (+0.4 dB)", INDIGO, 8.1, "start", True)
     _halo_text(f, p2.fx(3.1), p2.fy(-1.3), "32 Ω Planar (0.00 dB flat!)", TEAL, 8.3, "middle", True)
 
     f.rect(452, 316, 322, 46, TINT_TEAL, "#9ecfd4", 7)
     f.text(613, 334, "Headphone Sensitivity Conversion Formula:", TEAL, 9.3, "middle", bold=True)
-    f.text(613, 350, "dB/Vrms = dB/mW + 10·log10(1000 / Z_hp)  (32 Ω: +15 dB · 300 Ω: +5.2 dB)", INK, 8.4, "middle", bold=True)
+    f.text(613, 350, "dB/Vrms = dB/mW + 10·log10(1000 / Z_hp) (32 Ω: +15 · 300 Ω: +5.2 dB)", INK, 7.2, "middle", bold=True)
 
     f.save("headphone-target-and-zout", "")
 
@@ -197,14 +197,14 @@ def _draw_room_spinorama_csd_plot():
         "Standing-wave room modes dominate below ~250 Hz (Schroeder f)",
         "log10(Frequency in Hz)  ·  SPL Level (dB)",
     )
-    p1.shade_x(1.3, 2.40, TINT_WARN, "Room Modes!", 0.91, ORANGE, 8.5)
+    p1.shade_x(1.3, 2.40, TINT_WARN, "Room Modes!", 0.06, ORANGE, 8.4)
     p1.draw_grid()
 
     p1.curve([(lf, off_axis60(10 ** lf)) for lf in lfs], INDIGO, 2.3, "6 3")
     p1.curve([(lf, on_axis(10 ** lf)) for lf in lfs], TEAL, 2.7)
     p1.curve([(lf, in_room(10 ** lf)) for lf in lfs], ORANGE, 2.3)
 
-    _halo_text(f, p1.fx(1.66), p1.fy(10.8), "+8.5 dB peak!", ORANGE, 8.1, "start", True)
+    _halo_text(f, p1.fx(1.74), p1.fy(11.0), "+8.5 dB peak!", ORANGE, 8.1, "start", True)
     _halo_text(f, p1.fx(1.88), p1.fy(-11.8), "−9.5 dB null!", ORANGE, 8.1, "start", True)
     _halo_text(f, p1.fx(4.24), p1.fy(2.0), "0° On-Axis", TEAL, 8.2, "end", True)
     _halo_text(f, p1.fx(4.24), p1.fy(-10.2), "60° Off-Axis", INDIGO, 8.2, "end", True)
@@ -237,7 +237,7 @@ def _draw_room_spinorama_csd_plot():
 
     f.rect(452, 316, 322, 46, TINT_WARN, "#e7bfa9", 7)
     f.text(613, 334, "EQ Golden Rule for Rooms & Speakers:", ORANGE, 9.4, "middle", bold=True)
-    f.text(613, 350, "Cut room bass PEAKS with PEQ; NEVER boost deep nulls (wastes 10× watts!)", INK, 8.4, "middle", bold=True)
+    f.text(613, 350, "Cut room bass PEAKS with PEQ; NEVER boost deep nulls (wastes 10× watts!)", INK, 7.2, "middle", bold=True)
 
     f.save("speaker-room-spinorama-csd", "")
 

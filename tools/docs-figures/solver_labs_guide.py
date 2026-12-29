@@ -1168,8 +1168,8 @@ def _draw_lab17_custom_audio_component():
     p2.curve(out_85, ORANGE, 2.4, "6 4")
 
     _halo_text(f, p2.fx(0.25), p2.fy(1.86), "Clean Input (1.8 Vpk)", MUTED, 8.6, "middle", True)
-    _halo_text(f, p2.fx(0.25), p2.fy(0.84), "27 °C Output (±0.53 V clip)", TEAL, 8.8, "middle", True)
-    _halo_text(f, p2.fx(0.75), p2.fy(-0.82), "85 °C (.TEMP shifts to ±0.39 V!)", ORANGE, 8.6, "middle", True)
+    _halo_text(f, p2.fx(0.75), p2.fy(1.35), "27 °C Output (±0.53 V clip)", TEAL, 8.8, "middle", True)
+    _halo_text(f, p2.fx(0.25), p2.fy(-1.35), "85 °C (.TEMP shifts to ±0.39 V!)", ORANGE, 8.6, "middle", True)
 
     f.save("solver-lab-17-custom-audio-component", "")
 
