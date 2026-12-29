@@ -3,25 +3,26 @@
   <PropertyGroup>
     <ProjectGuid>{BC0D188B-D27A-4870-A739-A57A61D6E497}</ProjectGuid>
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
-    <Authors>Marcin Gołębiowski</Authors>
+    <Authors>SpiceSharp</Authors>
     <PackageProjectUrl>https://github.com/SpiceSharp/SpiceSharpParser</PackageProjectUrl>
     <Copyright>Copyright 2026</Copyright>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <RepositoryUrl>https://github.com/SpiceSharp/SpiceSharpParser</RepositoryUrl>
     <RepositoryType></RepositoryType>
-    <PackageTags>circuit electronics spice custom components ideal diode nonlinear capacitor inductor digital logic schmitt tri-state multiplexer timer 555</PackageTags>
+    <PackageTags>circuit electronics spice custom components ideal diode nonlinear capacitor inductor digital logic schmitt tri-state multiplexer timer 555 tubes</PackageTags>
     <PackageId>SpiceSharpParser.CustomComponents</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Product>SpiceSharpParser.CustomComponents</Product>
     <Description>Custom SpiceSharp components for SpiceSharpParser integrations.</Description>
-    <PackageReleaseNotes>Milestone B adds deterministic D latch, DFF, TFF, four-bit register, and four-bit synchronous counter models with typed parameters and golden tests.</PackageReleaseNotes>
+    <PackageReleaseNotes></PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <DebugType>full</DebugType>
     <DebugSymbols>true</DebugSymbols>
     <OutputType>Library</OutputType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <LangVersion>latest</LangVersion>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
+    <PackageIcon>logo_full.png</PackageIcon>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|AnyCPU'">
@@ -30,9 +31,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SpiceSharp" Version="3.2.3" />
+    <PackageReference Include="SpiceSharp" Version="3.3.0" />
     <PackageReference Include="SpiceSharpBehavioral" Version="3.2.0" />
-    <PackageReference Include="SpiceSharpGenerator" Version="1.0.9">
+    <PackageReference Include="SpiceSharpGenerator" Version="1.1.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -43,21 +44,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\images\logo_full.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="TUTORIAL.md" Pack="true" PackagePath="\" />
     <None Include="ARCHITECTURE.md" Pack="true" PackagePath="\" />
     <None Include="RELEASE_NOTES.md" Pack="true" PackagePath="\" />
-    <EmbeddedResource Include="Analog\Netlists\standard-analog.lib"
-                      LogicalName="SpiceSharpParser.CustomComponents.Analog.standard-analog.lib" />
-    <None Include="Analog\Netlists\standard-analog.lib"
-          Pack="true"
-          PackagePath="contentFiles\any\any\SpiceSharpParser.CustomComponents\Analog" />
-    <EmbeddedResource Include="Digital\Netlists\standard-digital.lib"
-                      LogicalName="SpiceSharpParser.CustomComponents.Digital.standard-digital.lib" />
-    <EmbeddedResource Include="Digital\Netlists\ltspice-a-device-zero-delay.lib"
-                      LogicalName="SpiceSharpParser.CustomComponents.Digital.ltspice-a-device-zero-delay.lib" />
-    <None Include="Digital\Netlists\standard-digital.lib"
-          Pack="true"
-          PackagePath="contentFiles\any\any\SpiceSharpParser.CustomComponents\Digital" />
+    <EmbeddedResource Include="Analog\Netlists\standard-analog.lib" LogicalName="SpiceSharpParser.CustomComponents.Analog.standard-analog.lib" />
+    <None Include="Analog\Netlists\standard-analog.lib" Pack="true" PackagePath="contentFiles\any\any\SpiceSharpParser.CustomComponents\Analog" />
+    <EmbeddedResource Include="Digital\Netlists\standard-digital.lib" LogicalName="SpiceSharpParser.CustomComponents.Digital.standard-digital.lib" />
+    <EmbeddedResource Include="Digital\Netlists\ltspice-a-device-zero-delay.lib" LogicalName="SpiceSharpParser.CustomComponents.Digital.ltspice-a-device-zero-delay.lib" />
+    <None Include="Digital\Netlists\standard-digital.lib" Pack="true" PackagePath="contentFiles\any\any\SpiceSharpParser.CustomComponents\Digital" />
   </ItemGroup>
 </Project>

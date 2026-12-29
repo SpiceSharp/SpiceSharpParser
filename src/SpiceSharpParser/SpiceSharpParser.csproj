@@ -22,8 +22,8 @@
     <StartupObject />
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <LangVersion>latest</LangVersion>
-    <Version>3.4.5</Version>
-    <PackageIcon>favicon.png</PackageIcon>
+    <Version>3.4.6</Version>
+    <PackageIcon>logo_full.png</PackageIcon>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|AnyCPU'">
@@ -33,14 +33,14 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Common\Mathematics\DcSweep.cs" LogicalName="SpiceSharpParser.Common.Mathematics.DcSweep.cs" />
-    <None Include="..\..\images\favicon.png">
+    <None Include="..\..\images\logo_full.png">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
-    <PackageReference Include="SpiceSharp" Version="3.2.3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageReference Include="SpiceSharp" Version="3.3.0" />
     <PackageReference Include="SpiceSharpBehavioral" Version="3.2.0" />
-    <PackageReference Include="SpiceSharpGenerator" Version="1.0.9">
+    <PackageReference Include="SpiceSharpGenerator" Version="1.1.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
