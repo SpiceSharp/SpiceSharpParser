@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -13,7 +13,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
     /// </summary>
     public class SpiceLexer
     {
+        private const string ContinuationNextLinePattern = @"(?>(?:(?:\r\n|\r|\n)(?>[\t 	]*)(?:(?=[*;$])(?>[^\r\n]*)|(?=\r|\n)))*)(?:\r\n|\r|\n)(?>[\t 	]*)\+";
         private static readonly char[] LineBreaks = { '\r', '\n' };
+        private static readonly Regex ContinuationNextLineRegex = new Regex(ContinuationNextLinePattern, RegexOptions.Compiled);
+        private static readonly Tuple<string, int> EmptyDynamicResult = new Tuple<string, int>(string.Empty, 0);
         private readonly SpiceLexerSettings _options;
         private LexerGrammar<SpiceLexerState> _grammar;
 
@@ -51,7 +54,91 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                 throw new LexerException("Invalid netlist", lexerResult.LexerException, lexerResult.LexerException.LineInfo);
             }
 
-            return lexerResult.Tokens.Select(token => new SpiceToken((SpiceTokenType)token.Type, token.Lexem, token.LineNumber, token.StartColumnIndex));
+            return ConvertTokens(lexerResult.Tokens);
+        }
+
+        internal SpiceToken[] GetTokensWithRecovery(
+            string netlistText,
+            Func<LexerException, string, bool> tryRecoverLine)
+        {
+            if (netlistText == null)
+            {
+                throw new ArgumentNullException(nameof(netlistText));
+            }
+
+            var state = new SpiceLexerState();
+            var lexer = new Lexer<SpiceLexerState>(_grammar);
+
+            var lexerResult = lexer.GetTokensWithRecovery(
+                netlistText,
+                state,
+                (innerException, lineText) =>
+                {
+                    var wrapped = new LexerException("Invalid netlist", innerException, innerException.LineInfo);
+                    return tryRecoverLine(wrapped, lineText);
+                });
+
+            if (!lexerResult.IsValid)
+            {
+                return null;
+            }
+
+            return ConvertTokens(lexerResult.Tokens);
+        }
+
+        private static SpiceToken[] ConvertTokens(List<Token> tokens)
+        {
+            var result = new SpiceToken[tokens.Count];
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                var token = tokens[i];
+                result[i] = new SpiceToken((SpiceTokenType)token.Type, token.Lexem, token.LineNumber, token.StartColumnIndex);
+            }
+
+            return result;
+        }
+
+        private bool CanUseContinuationNextLine(SpiceLexerState state)
+        {
+            if (state.InCommentBlock)
+            {
+                return false;
+            }
+
+            if (state.LineNumber == 1 && _options.HasTitle)
+            {
+                return false;
+            }
+
+            int previous = state.PreviousReturnedTokenType;
+            return previous != 0
+                && previous != (int)SpiceTokenType.NEWLINE
+                && previous != (int)SpiceTokenType.COMMENT;
+        }
+
+        private static bool IsStartOfLineOrOnlyWhitespace(SpiceLexerState state)
+        {
+            if (state.NewLine || state.CurrentLineTokenTypes.Count == 0)
+            {
+                return true;
+            }
+
+            for (int i = 0; i < state.CurrentLineTokenTypes.Count; i++)
+            {
+                if (state.CurrentLineTokenTypes[i] != (int)SpiceTokenType.WHITESPACE)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static string StripLineContinuations(string text)
+        {
+            return text.IndexOfAny(LineBreaks) >= 0
+                ? ContinuationNextLineRegex.Replace(text, string.Empty)
+                : text;
         }
 
         /// <summary>
@@ -85,18 +172,21 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
                 (int)SpiceTokenType.CONTINUATION_NEXT_LINE,
                 "A next line continuation character that is ignored",
-                @"((\r\n|\r|\n)[\t 	]*)+\+",
+                ContinuationNextLinePattern,
                 (SpiceLexerState state, string lexem) => LexerRuleReturnDecision.IgnoreToken,
                 useDecisionProvider: (SpiceLexerState state, string lexem) =>
                 {
-                    if (state.LineNumber == 1 && _options.HasTitle)
+                    if (!CanUseContinuationNextLine(state))
                     {
                         return LexerRuleUseDecision.Next;
                     }
 
                     return LexerRuleUseDecision.Use;
                 },
-                topRule: true));
+                topRule: true)
+            {
+                PreUsePredicate = CanUseContinuationNextLine,
+            });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
                 (int)SpiceTokenType.TITLE,
@@ -111,60 +201,26 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                     }
 
                     return LexerRuleUseDecision.Next;
-                }));
+                })
+            {
+                PreUsePredicate = state => state.LineNumber == 1 && _options.HasTitle,
+            });
 
             builder.AddDynamicRule(new LexerDynamicRule(
                 (int)SpiceTokenType.EXPRESSION_BRACKET,
                 "A mathematical (also nested) expression in brackets",
                 @"\{.+",
-                (string textToLex, LexerState state) =>
-                    {
-                        int openBracketCount = 1;
-                        int i = 0;
-                        for (i = 1; i < textToLex.Length && openBracketCount > 0; i++)
-                        {
-                            if (textToLex[i] == '}')
-                            {
-                                openBracketCount--;
-                            }
-
-                            if (textToLex[i] == '{')
-                            {
-                                openBracketCount++;
-                            }
-                        }
-
-                        if (openBracketCount == 0)
-                        {
-                            // TODO this is a hack, please refactor me
-                            var text = textToLex.Substring(0, i);
-                            var replaced = Regex.Replace(text, @"((\r\n|\r|\n)[\t 	]*)+\+", string.Empty);
-                            return new Tuple<string, int>(replaced, text.Length);
-                        }
-
-                        throw new LexerException("Not matched brackets for expression", new SpiceLineInfo()
-                        {
-                            LineNumber = state?.LineNumber ?? 0,
-                            StartColumnIndex = state?.StartColumnIndex ?? 0,
-                        });
-                    }));
-
-            builder.AddDynamicRule(new LexerDynamicRule(
-                (int)SpiceTokenType.BOOLEAN_EXPRESSION,
-                "A mathematical (also nested) expression in brackets",
-                @"\(.+",
-                (string textToLex, LexerState state) =>
+                (string textToLex, int startIndex, int textEnd, LexerState state) =>
                 {
                     int openBracketCount = 1;
-                    var i = 0;
-                    for (i = 1; i < textToLex.Length && openBracketCount > 0; i++)
+                    int i;
+                    for (i = startIndex + 1; i < textEnd && openBracketCount > 0; i++)
                     {
-                        if (textToLex[i] == ')')
+                        if (textToLex[i] == '}')
                         {
                             openBracketCount--;
                         }
-
-                        if (textToLex[i] == '(')
+                        else if (textToLex[i] == '{')
                         {
                             openBracketCount++;
                         }
@@ -172,9 +228,45 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                     if (openBracketCount == 0)
                     {
-                        var text = textToLex.Substring(0, i);
-                        var replaced = Regex.Replace(text, @"((\r\n|\r|\n)[\t 	]*)+\+", string.Empty);
-                        return new Tuple<string, int>(replaced, text.Length);
+                        int length = i - startIndex;
+                        var text = textToLex.Substring(startIndex, length);
+                        var replaced = StripLineContinuations(text);
+                        return new Tuple<string, int>(replaced, length);
+                    }
+
+                    throw new LexerException("Not matched brackets for expression", new SpiceLineInfo()
+                    {
+                        LineNumber = state?.LineNumber ?? 0,
+                        StartColumnIndex = state?.StartColumnIndex ?? 0,
+                    });
+                }));
+
+            builder.AddDynamicRule(new LexerDynamicRule(
+                (int)SpiceTokenType.BOOLEAN_EXPRESSION,
+                "A mathematical (also nested) expression in brackets",
+                @"\(.+",
+                (string textToLex, int startIndex, int textEnd, LexerState state) =>
+                {
+                    int openBracketCount = 1;
+                    int i;
+                    for (i = startIndex + 1; i < textEnd && openBracketCount > 0; i++)
+                    {
+                        if (textToLex[i] == ')')
+                        {
+                            openBracketCount--;
+                        }
+                        else if (textToLex[i] == '(')
+                        {
+                            openBracketCount++;
+                        }
+                    }
+
+                    if (openBracketCount == 0)
+                    {
+                        int length = i - startIndex;
+                        var text = textToLex.Substring(startIndex, length);
+                        var replaced = StripLineContinuations(text);
+                        return new Tuple<string, int>(replaced, length);
                     }
 
                     throw new LexerException("Not matched brackets for expression", new SpiceLineInfo()
@@ -188,24 +280,23 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                 (int)SpiceTokenType.EXPRESSION_BRACKET,
                 "A parenthesized assignment expression after equal",
                 @"\(.+",
-                (string textToLex, LexerState state) =>
+                (string textToLex, int startIndex, int textEnd, LexerState state) =>
                 {
                     if (!(state is SpiceLexerState spiceState)
                         || !string.Equals(spiceState.AssignmentNameBeforeEqual, "tbl", StringComparison.OrdinalIgnoreCase))
                     {
-                        return new Tuple<string, int>(string.Empty, 0);
+                        return EmptyDynamicResult;
                     }
 
                     int openBracketCount = 1;
-                    var i = 0;
-                    for (i = 1; i < textToLex.Length && openBracketCount > 0; i++)
+                    int i;
+                    for (i = startIndex + 1; i < textEnd && openBracketCount > 0; i++)
                     {
                         if (textToLex[i] == ')')
                         {
                             openBracketCount--;
                         }
-
-                        if (textToLex[i] == '(')
+                        else if (textToLex[i] == '(')
                         {
                             openBracketCount++;
                         }
@@ -213,9 +304,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                     if (openBracketCount == 0)
                     {
-                        var text = textToLex.Substring(1, i - 2);
-                        var replaced = Regex.Replace(text, @"((\r\n|\r|\n)[\t 	]*)+\+", string.Empty);
-                        return new Tuple<string, int>("{" + replaced + "}", i);
+                        int length = i - startIndex;
+                        var text = textToLex.Substring(startIndex + 1, length - 2);
+                        var replaced = StripLineContinuations(text);
+                        return new Tuple<string, int>("{" + replaced + "}", length);
                     }
 
                     throw new LexerException("Not matched brackets for expression", new SpiceLineInfo()
@@ -228,15 +320,21 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
             builder.AddDynamicRule(new LexerDynamicRule(
                 (int)SpiceTokenType.EXPRESSION_BRACKET,
                 "An expression after equal",
-                "[^{']+",
-                (string textToLex, LexerState state) =>
+                "[^{']",
+                (string textToLex, int startIndex, int textEnd, LexerState state) =>
                 {
                     try
                     {
-                        // The assignment scanner receives the rest of the netlist. Keep a
-                        // following line (such as a '*' comment) out of the expression.
-                        int lineEnd = textToLex.IndexOfAny(LineBreaks);
-                        var line = lineEnd < 0 ? textToLex : textToLex.Substring(0, lineEnd);
+                        // Keep a following line (such as a '*' comment) out of the expression.
+                        int lineEnd = textToLex.IndexOfAny(LineBreaks, startIndex, textEnd - startIndex);
+                        if (lineEnd == startIndex)
+                        {
+                            return EmptyDynamicResult;
+                        }
+
+                        var line = lineEnd < 0
+                            ? textToLex.Substring(startIndex, textEnd - startIndex)
+                            : textToLex.Substring(startIndex, lineEnd - startIndex);
                         var lexer = Lexer.FromString(line, _options.Compatibility);
                         Parser.Parse(lexer, false);
 
@@ -246,13 +344,14 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                         {
                             length--;
                         }
+
                         var expression = line.Substring(0, length);
 
                         return new Tuple<string, int>(expression, length);
                     }
                     catch
                     {
-                        return new Tuple<string, int>(string.Empty, 0);
+                        return EmptyDynamicResult;
                     }
                 }, new int[] { (int)SpiceTokenType.EQUAL }));
 
@@ -282,24 +381,21 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                    (int)SpiceTokenType.PREFIX_COMPLEX,
                    "Prefix notation with brackets",
                    @"\<\*\d\>\s*\(",
-                   (string textToLex, LexerState state) =>
+                   (string textToLex, int startIndex, int textEnd, LexerState state) =>
                    {
-                       Match tokenMatch = state.CurrentRuleRegex.Match(textToLex, 0, textToLex.Length);
+                       Match tokenMatch = state.CurrentRuleRegex.Match(textToLex, startIndex, textEnd - startIndex);
 
                        if (tokenMatch.Success && tokenMatch.Length > 0)
                        {
-                           string prefixBeginning = tokenMatch.Value;
-
                            int openBracketCount = 1;
-                           var i = 0;
-                           for (i = prefixBeginning.Length; i < textToLex.Length && openBracketCount > 0; i++)
+                           int i;
+                           for (i = startIndex + tokenMatch.Length; i < textEnd && openBracketCount > 0; i++)
                            {
                                if (textToLex[i] == ')')
                                {
                                    openBracketCount--;
                                }
-
-                               if (textToLex[i] == '(')
+                               else if (textToLex[i] == '(')
                                {
                                    openBracketCount++;
                                }
@@ -307,8 +403,9 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                            if (openBracketCount == 0)
                            {
-                               var complexPrefix = textToLex.Substring(0, i);
-                               return new Tuple<string, int>(complexPrefix, complexPrefix.Length);
+                               int length = i - startIndex;
+                               var complexPrefix = textToLex.Substring(startIndex, length);
+                               return new Tuple<string, int>(complexPrefix, length);
                            }
                        }
 
@@ -346,7 +443,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                         }
 
                         return LexerRuleUseDecision.Use;
-                    }));
+                    })
+                {
+                    PreUsePredicate = state => state.PreviousReturnedTokenType != (int)SpiceTokenType.IF && state.PreviousReturnedTokenType != (int)SpiceTokenType.ELSE_IF,
+                });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
                 (int)SpiceTokenType.COM_START,
@@ -366,7 +466,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                     return LexerRuleUseDecision.Next;
                 },
-                ignoreCase: true));
+                ignoreCase: true)
+            {
+                PreUsePredicate = state => state.NewLine || state.PreviousReturnedTokenType == 0,
+            });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
               (int)SpiceTokenType.COM_END,
@@ -386,7 +489,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                   return LexerRuleUseDecision.Next;
               },
-              ignoreCase: true));
+              ignoreCase: true)
+            {
+                PreUsePredicate = state => state.InCommentBlock,
+            });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
                (int)SpiceTokenType.COM_CONTENT,
@@ -401,7 +507,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                    }
 
                    return LexerRuleUseDecision.Next;
-               }));
+               })
+            {
+                PreUsePredicate = state => state.InCommentBlock,
+            });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
               (int)SpiceTokenType.EQUAL,
@@ -521,16 +630,17 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
                         return LexerRuleUseDecision.Next;
                     }
 
-                    if (state.NewLine
-                        || state.CurrentLineTokenTypes.All(t => t == (int)SpiceTokenType.WHITESPACE)
-                        || !state.CurrentLineTokenTypes.Any())
+                    if (IsStartOfLineOrOnlyWhitespace(state))
                     {
                         return LexerRuleUseDecision.Use;
                     }
 
                     return LexerRuleUseDecision.Next;
                 },
-                ignoreCase: true));
+                ignoreCase: true)
+            {
+                PreUsePredicate = state => !(state.LineNumber == 1 && _options.HasTitle) && IsStartOfLineOrOnlyWhitespace(state),
+            });
 
             builder.AddRegexRule(
                 new LexerTokenRule<SpiceLexerState>(
@@ -552,7 +662,10 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
 
                  return LexerRuleUseDecision.Next;
              },
-             ignoreCase: !_options.IsDotStatementNameCaseSensitive));
+             ignoreCase: !_options.IsDotStatementNameCaseSensitive)
+            {
+                PreUsePredicate = state => state.PreviousReturnedTokenType == (int)SpiceTokenType.EQUAL,
+            });
 
             builder.AddRegexRule(new LexerTokenRule<SpiceLexerState>(
                 (int)SpiceTokenType.EXPRESSION_BRACKET,

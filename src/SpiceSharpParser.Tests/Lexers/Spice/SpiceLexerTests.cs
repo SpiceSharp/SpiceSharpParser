@@ -312,6 +312,76 @@ namespace SpiceSharpParser.Tests.Lexers.Spice
         }
 
         [Fact]
+        public void MultilineBracketExpressionWithContinuationsAndWithoutContinuations()
+        {
+            var tokensStr = ".param a = {1 +\n+ 2}\n.param b = {3 +\n4}\n";
+            SpiceLexer lexer = new SpiceLexer(new SpiceLexerSettings { HasTitle = false });
+            var tokens = lexer.GetTokens(tokensStr).ToArray();
+
+            var exprTokens = tokens.Where(t => t.SpiceTokenType == SpiceTokenType.EXPRESSION_BRACKET).ToArray();
+            Assert.Equal(2, exprTokens.Length);
+            Assert.Equal("{1 + 2}", exprTokens[0].Lexem);
+            Assert.Equal("{3 +\n4}", exprTokens[1].Lexem);
+        }
+
+        [Fact]
+        public void CommentBeforeLineContinuationTest()
+        {
+            var tokensStr = ".param\n* Constants\n+ x=5\n  * More\n\n$ HSpice\n; PSpice\n+ y={1 +\n* inside expr\n+ 2}\n";
+            SpiceLexer lexer = new SpiceLexer(new SpiceLexerSettings { HasTitle = false });
+            var tokens = lexer.GetTokens(tokensStr).ToArray();
+
+            Assert.DoesNotContain(tokens, t => t.SpiceTokenType == SpiceTokenType.COMMENT);
+            Assert.Equal(SpiceTokenType.DOT, tokens[0].SpiceTokenType);
+            Assert.Equal("param", tokens[1].Lexem);
+            Assert.Equal("x", tokens[2].Lexem);
+            Assert.Equal(SpiceTokenType.EQUAL, tokens[3].SpiceTokenType);
+            Assert.Equal("5", tokens[4].Lexem);
+            Assert.Equal("y", tokens[5].Lexem);
+            Assert.Equal(SpiceTokenType.EQUAL, tokens[6].SpiceTokenType);
+            Assert.Equal(SpiceTokenType.EXPRESSION_BRACKET, tokens[7].SpiceTokenType);
+            Assert.Equal("{1 + 2}", tokens[7].Lexem);
+            Assert.Equal(SpiceTokenType.NEWLINE, tokens[8].SpiceTokenType);
+            Assert.Equal(SpiceTokenType.EOF, tokens[9].SpiceTokenType);
+        }
+
+        [Fact]
+        public void StandaloneCommentBlockWithoutContinuationPreservesComments()
+        {
+            var tokensStr = "Title\n.param a=1\n* c1\n* c2\nR1 1 0 1k\n";
+            SpiceLexer lexer = new SpiceLexer(new SpiceLexerSettings { HasTitle = true });
+            var tokens = lexer.GetTokens(tokensStr).ToArray();
+
+            var comments = tokens.Where(t => t.SpiceTokenType == SpiceTokenType.COMMENT).Select(t => t.Lexem).ToArray();
+            Assert.Equal(new[] { "* c1", "* c2" }, comments);
+        }
+
+        [Fact]
+        public void LargePdkStyleLibraryLexesInLinearTime()
+        {
+            var sb = new System.Text.StringBuilder(750_000);
+            for (int m = 0; m < 100; m++)
+            {
+                sb.AppendLine($".model nmos_{m} nmos");
+                for (int p = 0; p < 120; p++)
+                {
+                    sb.AppendLine($"+ p{p}_a = {p * 1.25e-3} p{p}_b = {{1.5 + {p} * 0.01}} p{p}_c = 2.5e-6");
+                }
+            }
+
+            string netlist = sb.ToString();
+            Assert.True(netlist.Length > 600_000);
+
+            SpiceLexer lexer = new SpiceLexer(new SpiceLexerSettings { HasTitle = false });
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            var tokens = lexer.GetTokens(netlist).ToArray();
+            stopwatch.Stop();
+
+            Assert.True(tokens.Length > 50_000);
+            Assert.True(stopwatch.Elapsed < System.TimeSpan.FromSeconds(10), $"Expected linear-time lexing, took {stopwatch.Elapsed}.");
+        }
+
+        [Fact]
         public void Value1Text()
         {
             var tokensStr = "1picofarad";

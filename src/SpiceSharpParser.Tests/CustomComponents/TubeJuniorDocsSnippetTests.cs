@@ -7,12 +7,10 @@ using System.Text.RegularExpressions;
 using SpiceSharp;
 using SpiceSharp.Components;
 using SpiceSharp.Simulations;
-using SpiceSharpParser.Common;
 using SpiceSharpParser.CustomComponents;
 using SpiceSharpParser.CustomComponents.Analog;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests.CustomComponents
 {

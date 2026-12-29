@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace SpiceSharpParser.Lexers
 {
@@ -56,6 +56,11 @@ namespace SpiceSharpParser.Lexers
         public Func<TLexerState, string, LexerRuleUseDecision> UseDecisionProvider { get; }
 
         /// <summary>
+        /// Gets or sets an optional state-only check evaluated before running the regex.
+        /// </summary>
+        internal Func<TLexerState, bool> PreUsePredicate { get; set; }
+
+        /// <summary>
         /// Returns true if the rule is active or should be skipped.
         /// </summary>
         /// <param name="lexerState">The current lexer state.</param>
@@ -83,7 +88,10 @@ namespace SpiceSharpParser.Lexers
                 ReturnDecisionProvider,
                 UseDecisionProvider,
                 IgnoreCase,
-                TopRule);
+                TopRule)
+            {
+                PreUsePredicate = PreUsePredicate,
+            };
         }
     }
 }

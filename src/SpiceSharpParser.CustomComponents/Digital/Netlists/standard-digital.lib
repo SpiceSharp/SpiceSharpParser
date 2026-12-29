@@ -372,11 +372,14 @@ COUTCARRY CARRY VSS {COUT}
 .ENDS DIG_COUNTER4_UP
 
 * Type-II phase/frequency detector. A-leading-B sources IOUT; B-leading-A sinks it.
-* Master/slave edge states reset together after a matching edge.
+* Master/slave edge states reset together via a stretched reset pulse after a matching edge.
 .SUBCKT DIG_PHASE_DETECTOR A B OUT COM PARAMS: REF=0.5 IOUT=100u VHIGH=10 VLOW=-10 RIN=1G ROUT=1T RCLAMP=1 COUT=1p RSTATE=10 CMEM=1p
 RINA A COM {RIN}
 RINB B COM {RIN}
-BRESET RESET COM V={if(V(UP,COM)>0.5,if(V(DOWN,COM)>0.5,1,0),0)}
+RINITIALR RESET COM 1
+BINITIALR RESET COM I={if(time<=0,V(RESET,COM),-V(RESET,COM))}
+CRESET RESET COM {CMEM} IC=0
+BRESET RESET COM I={if(V(UP,COM)>0.5,if(V(DOWN,COM)>0.5,(V(RESET,COM)-1)/RSTATE,V(RESET,COM)/(5*RSTATE)),V(RESET,COM)/(5*RSTATE))}
 RINITIALUM UPMASTER COM 1
 BINITIALUM UPMASTER COM I={if(time<=0,V(UPMASTER,COM),-V(UPMASTER,COM))}
 CUPMASTER UPMASTER COM {CMEM} IC=0

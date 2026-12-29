@@ -4,7 +4,6 @@ using System.IO;
 using SpiceSharpParser.CustomComponents;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests.CustomComponents
 {
@@ -102,6 +101,57 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     Expected("upper_3db", 2e6, 8e6),
                     Expected("output_pp", 0.55, 0.80),
                     Expected("output_average", -0.010, 0.010));
+
+                yield return CookbookCaseWithFourier(
+                    "pure-spice",
+                    "bjt-class-ab-audio-amplifier",
+                    "bjt-class-ab-audio-amplifier.cir",
+                    false,
+                    new FourierExpectation(0.0, 0.5),
+                    Expected("idle_current", 0.080, 0.120),
+                    Expected("dc_offset", -0.010, 0.010),
+                    Expected("top_bias", 0.70, 0.80),
+                    Expected("bot_bias", -0.80, -0.70),
+                    Expected("gain_20hz", 0.70, 0.76),
+                    Expected("gain_1khz", 0.70, 0.76),
+                    Expected("gain_20khz", 0.70, 0.76),
+                    Expected("speaker_pp", 8.2, 9.0),
+                    Expected("speaker_rms", 2.9, 3.2),
+                    Expected("speaker_avg", -0.010, 0.010));
+
+                yield return CookbookCaseWithFourier(
+                    "pure-spice",
+                    "opamp-baxandall-tone-control",
+                    "opamp-baxandall-tone-control.cir",
+                    false,
+                    new FourierExpectation(0.0, 0.15),
+                    Expected("inv_dc", -0.005, 0.005),
+                    Expected("out_dc", -0.005, 0.005),
+                    Expected("gain_20hz", 4.4, 5.2),
+                    Expected("gain_40hz", 4.0, 4.7),
+                    Expected("gain_100hz", 2.6, 3.2),
+                    Expected("gain_1khz", 0.78, 0.92),
+                    Expected("gain_10khz", 2.2, 2.7),
+                    Expected("gain_20khz", 2.5, 3.1),
+                    Expected("out_pp", 1.55, 1.85),
+                    Expected("out_avg", -0.025, 0.025));
+
+                yield return CookbookCaseWithFourier(
+                    "pure-spice",
+                    "guitar-diode-overdrive-clipper",
+                    "guitar-diode-overdrive-clipper.cir",
+                    false,
+                    new FourierExpectation(15.0, 22.0),
+                    Expected("out_dc", -0.005, 0.005),
+                    Expected("fb_dc", -0.005, 0.005),
+                    Expected("gain_80hz", 1.4, 1.8),
+                    Expected("gain_200hz", 2.8, 3.5),
+                    Expected("gain_720hz", 7.2, 8.3),
+                    Expected("gain_1khz", 8.1, 9.2),
+                    Expected("gain_10khz", 3.3, 4.1),
+                    Expected("out_pp", 1.25, 1.45),
+                    Expected("out_pos_peak", 0.62, 0.72),
+                    Expected("out_neg_peak", -0.72, -0.62));
 
                 yield return CookbookCase(
                     "pure-spice",
@@ -266,6 +316,23 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     Expected("out_pos_peak", 18.0, 23.0),
                     Expected("out_neg_peak", -18.0, -13.0),
                     Expected("grid2_pos_peak", 1.45, 1.60));
+
+                yield return CookbookCaseWithFourier(
+                    "pure-spice",
+                    "jfet-fetzer-valve-preamp",
+                    "jfet-fetzer-valve-preamp.cir",
+                    false,
+                    new FourierExpectation(3.2, 4.4),
+                    Expected("drain_dc", 3.6, 4.2),
+                    Expected("source_dc", 0.50, 0.65),
+                    Expected("gate_dc", -0.01, 0.01),
+                    Expected("gain_40hz", 5.8, 7.1),
+                    Expected("gain_100hz", 8.4, 9.9),
+                    Expected("gain_1khz", 14.5, 17.0),
+                    Expected("gain_20khz", 14.8, 17.2),
+                    Expected("out_pp", 2.9, 3.4),
+                    Expected("out_pos_peak", 1.35, 1.65),
+                    Expected("out_neg_peak", -1.80, -1.50));
             }
         }
 

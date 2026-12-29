@@ -114,6 +114,31 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             AssertMeasurement(model, "meas_v", export);
         }
 
+        [Fact]
+        public void ParamWithCommentBeforeLineContinuation()
+        {
+            var model = GetSpiceSharpModel(
+                "PARAM comment before continuation test",
+                ".param",
+                "* Constants",
+                "+ x=5",
+                "* Another comment",
+                "",
+                "+ y={x +",
+                "* Inline comment in expression",
+                "+ 3}",
+                "V1 IN 0 16.0",
+                "R1 IN 0 {y}",
+                ".OP",
+                ".SAVE V(IN) @R1[i]",
+                ".END");
+
+            double[] export = RunOpSimulation(model, "V(IN)", "@R1[i]");
+
+            Assert.Equal(16.0, export[0]);
+            Assert.Equal(2.0, export[1]);
+        }
+
         [Fact(Skip = "Resolver doesn't support recursive function yet")]
         public void ParamFunctionFactRecursiveFunctionCleanSyntax()
         {

@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests
 {

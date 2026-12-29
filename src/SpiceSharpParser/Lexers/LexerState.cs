@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace SpiceSharpParser.Lexers
@@ -52,5 +52,24 @@ namespace SpiceSharpParser.Lexers
         /// Gets or sets the current regex rule.
         /// </summary>
         public Regex CurrentRuleRegex { get; set; }
+
+        internal virtual LexerState CreateSnapshot()
+        {
+            var snapshot = new LexerState();
+            snapshot.CopyFrom(this);
+            return snapshot;
+        }
+
+        internal virtual void CopyFrom(LexerState other)
+        {
+            PreviousReturnedTokenType = other.PreviousReturnedTokenType;
+            PreviousReturnedLexem = other.PreviousReturnedLexem;
+            FullMatch = other.FullMatch;
+            BeforeLineBreak = other.BeforeLineBreak;
+            LineNumber = other.LineNumber;
+            StartColumnIndex = other.StartColumnIndex;
+            NewLine = other.NewLine;
+            CurrentLineTokenTypes.Clear();
+        }
     }
 }

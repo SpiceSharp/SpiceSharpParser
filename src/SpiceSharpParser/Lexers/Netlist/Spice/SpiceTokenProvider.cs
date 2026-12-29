@@ -1,4 +1,5 @@
-﻿using System.Linq;
+using System;
+using System.Linq;
 
 namespace SpiceSharpParser.Lexers.Netlist.Spice
 {
@@ -33,6 +34,13 @@ namespace SpiceSharpParser.Lexers.Netlist.Spice
         {
             var tokensEnumerable = _lexer.GetTokens(netlist);
             return tokensEnumerable.ToArray();
+        }
+
+        internal SpiceToken[] GetTokensWithRecovery(
+            string netlist,
+            Func<LexerException, string, bool> tryRecoverLine)
+        {
+            return _lexer.GetTokensWithRecovery(netlist, tryRecoverLine);
         }
     }
 }

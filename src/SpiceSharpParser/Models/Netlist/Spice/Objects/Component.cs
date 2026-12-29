@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 
 namespace SpiceSharpParser.Models.Netlist.Spice.Objects
 {
@@ -40,8 +40,8 @@ namespace SpiceSharpParser.Models.Netlist.Spice.Objects
         /// <returns>A clone of the object.</returns>
         public override SpiceObject Clone()
         {
-            var clone = new Component(Name, (ParameterCollection)PinsAndParameters.Clone(), LineInfo);
-            clone.NameParameter = (Parameter)NameParameter.Clone();
+            var clone = new Component(Name, (ParameterCollection)PinsAndParameters?.Clone(), LineInfo);
+            clone.NameParameter = (Parameter)NameParameter?.Clone();
             return clone;
         }
 

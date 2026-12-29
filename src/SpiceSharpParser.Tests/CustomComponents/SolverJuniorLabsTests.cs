@@ -18,7 +18,6 @@ using SpiceSharpParser.Common;
 using SpiceSharpParser.CustomComponents;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests.CustomComponents
 {

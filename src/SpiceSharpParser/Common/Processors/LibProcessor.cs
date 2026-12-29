@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,6 +16,10 @@ namespace SpiceSharpParser.Common.Processors
     /// </summary>
     public class LibProcessor : IProcessor
     {
+        private static readonly StringComparer PathComparer = Path.DirectorySeparatorChar == '\\'
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="LibProcessor"/> class.
         /// </summary>
@@ -95,60 +99,8 @@ namespace SpiceSharpParser.Common.Processors
                 throw new ArgumentNullException(nameof(statements));
             }
 
-            return Process(statements, InitialDirectoryPath);
-        }
-
-        private static Statements GetSingleLibStatementsWithOneArgument(List<Statement> allStatements)
-        {
-            return ToStatements(allStatements);
-        }
-
-        private static Statements GetSingleLibStatementsWithTwoArguments(
-            Control lib,
-            List<Statement> allStatements,
-            string libraryPath)
-        {
-            // Find lib by entry (SPICE directives and section names are case-insensitive)
-            var libEntry = allStatements.FirstOrDefault(s => s is Control c
-                && c.Name.Equals("lib", StringComparison.OrdinalIgnoreCase)
-                && c.Parameters.Count > 0
-                && c.Parameters.Get(0).Value.Equals(lib.Parameters.Get(1).Value, StringComparison.OrdinalIgnoreCase));
-            if (libEntry != null)
-            {
-                // look for .endl
-                int position = allStatements.IndexOf(libEntry);
-                int libPosition = position;
-
-                for (; position < allStatements.Count && !(allStatements[position] is Control c && c.Name.Equals("endl", StringComparison.OrdinalIgnoreCase)); position++)
-                {
-                    // iterate to find position
-                }
-
-                if (position == allStatements.Count)
-                {
-                    throw new SpiceSharpParserException(
-                        "No .ENDL found",
-                        new SpiceLineInfo { FileName = libraryPath });
-                }
-                else
-                {
-                    var libStatements = allStatements.Skip(libPosition + 1).Take(position - libPosition - 1);
-                    return ToStatements(libStatements);
-                }
-            }
-
-            return null;
-        }
-
-        private static Statements ToStatements(IEnumerable<Statement> statements)
-        {
-            var result = new Statements();
-            foreach (var statement in statements)
-            {
-                result.Add(statement);
-            }
-
-            return result;
+            var libraryCache = new Dictionary<string, CachedLibraryFile>(PathComparer);
+            return Process(statements, InitialDirectoryPath, libraryCache);
         }
 
         /// <summary>
@@ -156,14 +108,18 @@ namespace SpiceSharpParser.Common.Processors
         /// </summary>
         /// <param name="statements">Netlist model to search for .include statements.</param>
         /// <param name="currentDirectoryPath">Current directory path.</param>
-        private Statements Process(Statements statements, string currentDirectoryPath)
+        /// <param name="libraryCache">Cache of already-parsed library files for this pass.</param>
+        private Statements Process(
+            Statements statements,
+            string currentDirectoryPath,
+            Dictionary<string, CachedLibraryFile> libraryCache)
         {
-            bool libFound = ReadLibs(statements, currentDirectoryPath);
+            bool libFound = ReadLibs(statements, currentDirectoryPath, libraryCache);
 
             while (libFound)
             {
                 ProcessIncludes(statements, currentDirectoryPath);
-                libFound = ReadLibs(statements, currentDirectoryPath);
+                libFound = ReadLibs(statements, currentDirectoryPath, libraryCache);
             }
 
             return statements;
@@ -181,7 +137,10 @@ namespace SpiceSharpParser.Common.Processors
             }
         }
 
-        private bool ReadLibs(Statements statements, string currentDirectoryPath)
+        private bool ReadLibs(
+            Statements statements,
+            string currentDirectoryPath,
+            Dictionary<string, CachedLibraryFile> libraryCache)
         {
             bool result = false;
             var subCircuits = statements.Where(statement => statement is SubCircuit).Cast<SubCircuit>().ToList();
@@ -194,7 +153,7 @@ namespace SpiceSharpParser.Common.Processors
                     foreach (Control include in subCircuitLibs)
                     {
                         result = true;
-                        ReadSingleLib(subCircuit.Statements, currentDirectoryPath, include);
+                        ReadSingleLib(subCircuit.Statements, currentDirectoryPath, include, libraryCache);
                     }
                 }
             }
@@ -206,14 +165,18 @@ namespace SpiceSharpParser.Common.Processors
                 result = true;
                 foreach (Control include in libs)
                 {
-                    ReadSingleLib(statements, currentDirectoryPath, include);
+                    ReadSingleLib(statements, currentDirectoryPath, include, libraryCache);
                 }
             }
 
             return result;
         }
 
-        private void ReadSingleLib(Statements statements, string currentDirectoryPath, Control lib)
+        private void ReadSingleLib(
+            Statements statements,
+            string currentDirectoryPath,
+            Control lib,
+            Dictionary<string, CachedLibraryFile> libraryCache)
         {
             // get full path of .lib
             string requestedPath = lib.Parameters.Get(0).Value;
@@ -243,144 +206,155 @@ namespace SpiceSharpParser.Common.Processors
                 return;
             }
 
-            // get lib content
-            string libContent;
-            try
+            string cacheKey = Path.GetFullPath(libFullPath);
+            if (!libraryCache.TryGetValue(cacheKey, out CachedLibraryFile cachedLibrary))
             {
-                libContent = FileReader.ReadAll(libFullPath);
-            }
-            catch (IOException exception)
-            {
-                RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
-                statements.Replace(lib, Enumerable.Empty<Statement>());
-                return;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
-                statements.Replace(lib, Enumerable.Empty<Statement>());
-                return;
-            }
-            catch (System.Security.SecurityException exception)
-            {
-                RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
-                statements.Replace(lib, Enumerable.Empty<Statement>());
-                return;
-            }
-
-            if (libContent != null)
-            {
-                RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Resolved);
-                var lexerSettings = new SpiceLexerSettings(LexerSettings.IsDotStatementNameCaseSensitive)
-                {
-                    HasTitle = false,
-                    Compatibility = LexerSettings.Compatibility,
-                };
-                var parserSettings = new SingleSpiceNetlistParserSettings(lexerSettings)
-                {
-                    IsNewlineRequired = false,
-                    IsEndRequired = false,
-                };
-
-                SpiceNetlist includeModel;
-                if (SourceParser != null)
-                {
-                    includeModel = SourceParser(libContent, libFullPath, lexerSettings, parserSettings);
-                    if (includeModel == null)
-                    {
-                        statements.Replace(lib, Enumerable.Empty<Statement>());
-                        return;
-                    }
-                }
-                else
-                {
-                    SpiceToken[] tokens;
-                    try
-                    {
-                        tokens = TokenProviderPool.GetSpiceTokenProvider(lexerSettings).GetTokens(libContent);
-                    }
-                    catch (global::SpiceSharpParser.Lexers.LexerException exception)
-                    {
-                        if (exception.LineInfo == null)
-                        {
-                            throw new global::SpiceSharpParser.Lexers.LexerException(
-                                exception.Message,
-                                exception,
-                                new SpiceLineInfo { FileName = libFullPath });
-                        }
-
-                        SetExceptionSource(exception, libFullPath);
-                        throw;
-                    }
-
-                    foreach (var token in tokens)
-                    {
-                        token.FileName = libFullPath;
-                    }
-
-                    SpiceNetlistParser.Settings = parserSettings;
-
-                    try
-                    {
-                        includeModel = SpiceNetlistParser.Parse(tokens);
-                    }
-                    catch (SpiceSharpParserException exception)
-                    {
-                        SetExceptionSource(exception, libFullPath);
-                        throw;
-                    }
-                }
-
-                var allStatements = includeModel.Statements.ToList();
-                Statements libStatements = null;
-
+                // get lib content
+                string libContent;
                 try
                 {
-                    if (lib.Parameters.Count == 2)
-                    {
-                        libStatements = GetSingleLibStatementsWithTwoArguments(lib, allStatements, libFullPath);
-                    }
-                    else if (lib.Parameters.Count == 1)
-                    {
-                        libStatements = GetSingleLibStatementsWithOneArgument(allStatements);
-                    }
+                    libContent = FileReader.ReadAll(libFullPath);
                 }
-                catch (SpiceSharpParserException exception) when (SourceParser != null)
+                catch (IOException exception)
                 {
-                    SetExceptionSource(exception, libFullPath);
-                    Validation.AddError(
-                        ValidationEntrySource.Processor,
-                        exception.Message,
-                        exception.LineInfo,
-                        exception);
+                    RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
+                    statements.Replace(lib, Enumerable.Empty<Statement>());
+                    return;
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
+                    statements.Replace(lib, Enumerable.Empty<Statement>());
+                    return;
+                }
+                catch (System.Security.SecurityException exception)
+                {
+                    RecordUnreadableDependency(lib, requestedPath, libFullPath, exception);
                     statements.Replace(lib, Enumerable.Empty<Statement>());
                     return;
                 }
 
-                if (libStatements != null)
+                if (libContent == null)
                 {
-                    chain.AttachTo(libStatements);
-                    ProcessIncludes(libStatements, chain.Directory);
-                    Process(libStatements, chain.Directory);
-                    statements.Replace(lib, libStatements);
-                }
-                else
-                {
+                    RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Unreadable);
                     Validation.AddError(
                         ValidationEntrySource.Processor,
-                        $"Library section '{section}' was not found in {libFullPath}",
+                        $"Netlist include at {libFullPath} could not be read",
                         lib.LineInfo);
                     statements.Replace(lib, Enumerable.Empty<Statement>());
+                    return;
                 }
+
+                RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Resolved);
+                SpiceNetlist includeModel = ParseLibraryContent(libContent, libFullPath);
+                cachedLibrary = new CachedLibraryFile(includeModel?.Statements.ToList());
+                libraryCache[cacheKey] = cachedLibrary;
             }
             else
             {
-                RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Unreadable);
+                RecordDependency(lib, requestedPath, libFullPath, SpiceDependencyStatus.Resolved);
+            }
+
+            if (cachedLibrary.AllStatements == null)
+            {
+                statements.Replace(lib, Enumerable.Empty<Statement>());
+                return;
+            }
+
+            Statements libStatements = null;
+
+            try
+            {
+                if (lib.Parameters.Count == 2)
+                {
+                    libStatements = cachedLibrary.ExtractSectionStatements(section, libFullPath);
+                }
+                else if (lib.Parameters.Count == 1)
+                {
+                    libStatements = cachedLibrary.ExtractAllStatements();
+                }
+            }
+            catch (SpiceSharpParserException exception) when (SourceParser != null)
+            {
+                SetExceptionSource(exception, libFullPath);
                 Validation.AddError(
                     ValidationEntrySource.Processor,
-                    $"Netlist include at {libFullPath} could not be read",
+                    exception.Message,
+                    exception.LineInfo,
+                    exception);
+                statements.Replace(lib, Enumerable.Empty<Statement>());
+                return;
+            }
+
+            if (libStatements != null)
+            {
+                chain.AttachTo(libStatements);
+                ProcessIncludes(libStatements, chain.Directory);
+                Process(libStatements, chain.Directory, libraryCache);
+                statements.Replace(lib, libStatements);
+            }
+            else
+            {
+                Validation.AddError(
+                    ValidationEntrySource.Processor,
+                    $"Library section '{section}' was not found in {libFullPath}",
                     lib.LineInfo);
                 statements.Replace(lib, Enumerable.Empty<Statement>());
+            }
+        }
+
+        private SpiceNetlist ParseLibraryContent(string libContent, string libFullPath)
+        {
+            var lexerSettings = new SpiceLexerSettings(LexerSettings.IsDotStatementNameCaseSensitive)
+            {
+                HasTitle = false,
+                Compatibility = LexerSettings.Compatibility,
+            };
+            var parserSettings = new SingleSpiceNetlistParserSettings(lexerSettings)
+            {
+                IsNewlineRequired = false,
+                IsEndRequired = false,
+            };
+
+            if (SourceParser != null)
+            {
+                return SourceParser(libContent, libFullPath, lexerSettings, parserSettings);
+            }
+
+            SpiceToken[] tokens;
+            try
+            {
+                tokens = TokenProviderPool.GetSpiceTokenProvider(lexerSettings).GetTokens(libContent);
+            }
+            catch (global::SpiceSharpParser.Lexers.LexerException exception)
+            {
+                if (exception.LineInfo == null)
+                {
+                    throw new global::SpiceSharpParser.Lexers.LexerException(
+                        exception.Message,
+                        exception,
+                        new SpiceLineInfo { FileName = libFullPath });
+                }
+
+                SetExceptionSource(exception, libFullPath);
+                throw;
+            }
+
+            foreach (var token in tokens)
+            {
+                token.FileName = libFullPath;
+            }
+
+            SpiceNetlistParser.Settings = parserSettings;
+
+            try
+            {
+                return SpiceNetlistParser.Parse(tokens);
+            }
+            catch (SpiceSharpParserException exception)
+            {
+                SetExceptionSource(exception, libFullPath);
+                throw;
             }
         }
 
@@ -420,6 +394,115 @@ namespace SpiceSharpParser.Common.Processors
                 $"Netlist library at {resolvedPath} could not be read: {exception.Message}",
                 library.LineInfo,
                 exception);
+        }
+
+        private sealed class CachedLibraryFile
+        {
+            private readonly bool[] _handedOut;
+            private Dictionary<string, SectionRange> _sections;
+
+            public CachedLibraryFile(List<Statement> allStatements)
+            {
+                AllStatements = allStatements;
+                _handedOut = allStatements != null ? new bool[allStatements.Count] : null;
+            }
+
+            public List<Statement> AllStatements { get; }
+
+            public Statements ExtractAllStatements()
+            {
+                var result = new Statements();
+                for (int i = 0; i < AllStatements.Count; i++)
+                {
+                    result.Add(TakeStatement(i));
+                }
+
+                return result;
+            }
+
+            public Statements ExtractSectionStatements(string sectionName, string libraryPath)
+            {
+                EnsureSectionIndex();
+                if (!_sections.TryGetValue(sectionName, out SectionRange range))
+                {
+                    return null;
+                }
+
+                if (range.MissingEndl)
+                {
+                    throw new SpiceSharpParserException(
+                        "No .ENDL found",
+                        new SpiceLineInfo { FileName = libraryPath });
+                }
+
+                var result = new Statements();
+                int end = range.Start + range.Count;
+                for (int i = range.Start; i < end; i++)
+                {
+                    result.Add(TakeStatement(i));
+                }
+
+                return result;
+            }
+
+            private Statement TakeStatement(int index)
+            {
+                if (!_handedOut[index])
+                {
+                    Statement original = AllStatements[index];
+                    AllStatements[index] = (Statement)original.Clone();
+                    _handedOut[index] = true;
+                    return original;
+                }
+
+                return (Statement)AllStatements[index].Clone();
+            }
+
+            private void EnsureSectionIndex()
+            {
+                if (_sections != null)
+                {
+                    return;
+                }
+
+                _sections = new Dictionary<string, SectionRange>(StringComparer.OrdinalIgnoreCase);
+                int nextEndl = -1;
+
+                for (int i = AllStatements.Count - 1; i >= 0; i--)
+                {
+                    if (AllStatements[i] is Control control)
+                    {
+                        if (control.Name.Equals("endl", StringComparison.OrdinalIgnoreCase))
+                        {
+                            nextEndl = i;
+                        }
+                        else if (control.Name.Equals("lib", StringComparison.OrdinalIgnoreCase)
+                            && control.Parameters.Count > 0)
+                        {
+                            string sectionKey = control.Parameters.Get(0).Value;
+                            _sections[sectionKey] = nextEndl < 0
+                                ? new SectionRange(0, 0, missingEndl: true)
+                                : new SectionRange(i + 1, nextEndl - i - 1, missingEndl: false);
+                        }
+                    }
+                }
+            }
+
+            private readonly struct SectionRange
+            {
+                public SectionRange(int start, int count, bool missingEndl)
+                {
+                    Start = start;
+                    Count = count;
+                    MissingEndl = missingEndl;
+                }
+
+                public int Start { get; }
+
+                public int Count { get; }
+
+                public bool MissingEndl { get; }
+            }
         }
     }
 }

@@ -6125,10 +6125,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Precision full-wave rectifier uses a single op-amp and a diode bridge in negative feedback to eliminate diode drops.
     [Fact]
-    public void RMS_to_DC_Converter_Approximation_with_Precision_Rectifier_and_Filter_c02a394feed12a1a()
+    public void RMS_to_DC_Converter_Approximation_with_Precision_Rectifier_and_Filter_3e6f20b9a4d61dfe()
     {
         var result = RunAcceptedExample(
-            "deepseek:02304_8cc8a3064559a4c2:c02a394feed12a1a",
+            "deepseek:02304_8cc8a3064559a4c2:3e6f20b9a4d61dfe",
             """
             * RMS-to-DC Converter Approximation with Precision Rectifier and Filter
             VIN in 0 SIN(0 1 50)
@@ -6143,7 +6143,7 @@ public sealed partial class AcceptedExampleTests
             R2 outdc filt 1k
             C2 filt 0 100u
             .model dmod D(IS=1e-12 RS=1)
-            .tran 1m 500m
+            .tran 1m 500m 0 0.5m
             .MEASURE TRAN Vout_avg AVG V(filt) FROM=300ms TO=500ms
             .END
             """);
@@ -9115,10 +9115,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Verify the switching converter output and efficiency using delivered DC input power and RMS load voltage across 10 Ω.
     [Fact]
-    public void Boost_Converter_Open_Loop_Switching_Model_f52438a5d3526453()
+    public void Boost_Converter_Open_Loop_Switching_Model_b7a10a0c827ab7c4()
     {
         var result = RunAcceptedExample(
-            "deepseek:02331_931c38df681e9362:f52438a5d3526453",
+            "deepseek:02331_931c38df681e9362:b7a10a0c827ab7c4",
             """
             * Boost Converter Open-Loop Switching Model
             VIN in 0 DC 5
@@ -9131,6 +9131,7 @@ public sealed partial class AcceptedExampleTests
             .MODEL Dmod D(Is=1e-9 Rs=0.1 Vj=0.8 Cjo=10p)
             R_esr out esr_out 0.05
             C1 esr_out 0 100u
+            C_hf out 0 10n
             Rload out 0 10
             .TRAN 0.1u 10m
             .MEAS TRAN Vout_avg AVG V(out) FROM=9.8m TO=10m
@@ -24204,10 +24205,10 @@ public sealed partial class AcceptedExampleTests
 
     // Prompt: Check the threshold and both rails of a two-phase NMOS switched-capacitor comparator with a 0–5 V limited output.
     [Fact]
-    public void Switched_capacitor_comparator_with_NMOS_switches_61b7ca16e206bf38()
+    public void Switched_capacitor_comparator_with_NMOS_switches_d7acf989c56aa4bd()
     {
         var result = RunAcceptedExample(
-            "deepseek:02406_7a83341e1e07d44e:61b7ca16e206bf38",
+            "deepseek:02406_7a83341e1e07d44e:d7acf989c56aa4bd",
             """
             * Switched-capacitor comparator with NMOS switches
             .model mn NMOS(VTO=1 KP=200u LAMBDA=0.02)
@@ -24222,7 +24223,7 @@ public sealed partial class AcceptedExampleTests
             M1 cap_top phi1 ref 0 mn W=10u L=1u
             M2 in phi2 cap_top 0 mn W=10u L=1u
             M3 X phi1 out 0 mn W=10u L=1u
-            E1 out 0 VALUE={LIMIT(1e6*V(vcm,X),0,5)}
+            E1 out 0 VALUE={LIMIT(1e5*V(vcm,X),0,5)}
 
             .TRAN 0.1u 50u
             .MEAS TRAN vin_thres FIND V(in) WHEN V(out)=2.45 FALL=1 TD=10u

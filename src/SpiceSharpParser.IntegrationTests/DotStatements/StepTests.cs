@@ -852,7 +852,7 @@ namespace SpiceSharpParser.IntegrationTests.DotStatements
             var model = GetSpiceSharpModel(
                 "Step - behavioral resistor",
                 "V1 in 0 1",
-                "R1 in 0 {R*V(in)}",
+                "R1 in 0 {R*max(V(in), 1e-3)}",
                 ".PARAM R=5",
                 ".STEP PARAM R LIST 1 2",
                 ".OP",

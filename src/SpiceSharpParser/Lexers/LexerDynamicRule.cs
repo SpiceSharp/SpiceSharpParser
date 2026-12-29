@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
 
 namespace SpiceSharpParser.Lexers
@@ -17,6 +17,22 @@ namespace SpiceSharpParser.Lexers
             Prefix = prefix ?? throw new ArgumentNullException(nameof(prefix));
             Action = action ?? throw new ArgumentNullException(nameof(action));
             PreviousReturnedTokenTypes = previousReturnedTokenTypes;
+        }
+
+        internal LexerDynamicRule(
+            int tokenType,
+            string ruleName,
+            string prefix,
+            Func<string, int, int, LexerState, Tuple<string, int>> sliceAction,
+            int[] previousReturnedTokenTypes = null)
+            : this(
+                tokenType,
+                ruleName,
+                prefix,
+                (text, state) => sliceAction(text, 0, text.Length, state),
+                previousReturnedTokenTypes)
+        {
+            SliceAction = sliceAction ?? throw new ArgumentNullException(nameof(sliceAction));
         }
 
         public int TokenType { get; }
@@ -44,6 +60,8 @@ namespace SpiceSharpParser.Lexers
         }
 
         public Func<string, LexerState, Tuple<string, int>> Action { get; }
+
+        internal Func<string, int, int, LexerState, Tuple<string, int>> SliceAction { get; }
 
         public int[] PreviousReturnedTokenTypes { get; }
     }

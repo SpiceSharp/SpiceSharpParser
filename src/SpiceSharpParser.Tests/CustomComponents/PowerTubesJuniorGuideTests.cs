@@ -10,7 +10,6 @@ using SpiceSharpParser.CustomComponents.Analog;
 using SpiceSharpParser.ModelReaders.Netlist.Spice;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests.CustomComponents
 {

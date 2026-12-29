@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace SpiceSharpParser.Lexers
 {
@@ -16,36 +16,17 @@ namespace SpiceSharpParser.Lexers
 
         public int GetLineForIndex(int textIndex)
         {
-            // binary search over line ranges
-            int start = 0;
-            int end = _ranges.Count - 1;
-
-            while (start <= end)
-            {
-                int middle = (end + start) / 2;
-
-                if (_ranges[middle].From <= textIndex && textIndex <= _ranges[middle].To)
-                {
-                    return _ranges[middle].LineNumber;
-                }
-                else if (_ranges[middle].From > textIndex)
-                {
-                    end = middle - 1;
-                }
-                else if (_ranges[middle].To < textIndex)
-                {
-                    start = middle + 1;
-                }
-                else
-                {
-                    return -1;
-                }
-            }
-
-            return -1;
+            var range = FindRangeForIndex(textIndex);
+            return range != null ? range.LineNumber : -1;
         }
 
         public int GetColumnForIndex(int textIndex)
+        {
+            var range = FindRangeForIndex(textIndex);
+            return range != null ? textIndex - range.From : -1;
+        }
+
+        internal LexerLineRange FindRangeForIndex(int textIndex)
         {
             // binary search over line ranges
             int start = 0;
@@ -57,7 +38,7 @@ namespace SpiceSharpParser.Lexers
 
                 if (_ranges[middle].From <= textIndex && textIndex <= _ranges[middle].To)
                 {
-                    return textIndex - _ranges[middle].From;
+                    return _ranges[middle];
                 }
                 else if (_ranges[middle].From > textIndex)
                 {
@@ -69,11 +50,21 @@ namespace SpiceSharpParser.Lexers
                 }
                 else
                 {
-                    return -1;
+                    return null;
                 }
             }
 
-            return -1;
+            return null;
+        }
+
+        internal LexerLineRange GetLineRange(int lineNumber)
+        {
+            if (lineNumber <= 0 || lineNumber > _ranges.Count)
+            {
+                return null;
+            }
+
+            return _ranges[lineNumber - 1];
         }
 
         private void Init()

@@ -1,4 +1,4 @@
-﻿using SpiceSharp.Simulations;
+using SpiceSharp.Simulations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,20 +22,15 @@ namespace SpiceSharpParser.IntegrationTests.Waveforms
                 ".END");
             var simulation = netlist.Simulations.First(s => s is Transient);
 
-            frequency = 2.0 * Math.PI;
+            frequency *= 2.0 * Math.PI;
             phase = phase * Math.PI / 180;
 
             simulation.EventExportData += (sender, args) =>
             {
-                var time = ((Transient)simulation).Time;
-                time -= delay;
+                var time = Math.Max(((Transient)simulation).Time - delay, 0.0);
 
                 // Calculate sine wave result (no offset)
-                double result;
-                if (time <= 0.0)
-                    result = 0.0;
-                else
-                    result = amplitude * Math.Sin(frequency * time + phase);
+                double result = amplitude * Math.Sin(frequency * time + phase);
 
                 // Modify with theta
                 if (!theta.Equals(0.0))
@@ -64,20 +59,15 @@ namespace SpiceSharpParser.IntegrationTests.Waveforms
                 ".END");
             var simulation = netlist.Simulations.First(s => s is Transient);
 
-            frequency = 2.0 * Math.PI;
+            frequency *= 2.0 * Math.PI;
             phase = phase * Math.PI / 180;
 
             simulation.EventExportData += (sender, args) =>
             {
-                var time = ((Transient)simulation).Time;
-                time -= delay;
+                var time = Math.Max(((Transient)simulation).Time - delay, 0.0);
 
                 // Calculate sine wave result (no offset)
-                double result;
-                if (time <= 0.0)
-                    result = 0.0;
-                else
-                    result = amplitude * Math.Sin(frequency * time + phase);
+                double result = amplitude * Math.Sin(frequency * time + phase);
 
                 // Modify with theta
                 if (!theta.Equals(0.0))

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SpiceSharp;
@@ -190,16 +190,50 @@ namespace SpiceSharpParser
             string sourceName,
             SpiceLexerSettings lexerSettings)
         {
-            string recoverySource = source;
             var recoveredLines = new HashSet<int>();
+            ISpiceTokenProvider tokenProvider = TokenProviderPool.GetSpiceTokenProvider(lexerSettings);
+            if (tokenProvider is SpiceTokenProvider spiceTokenProvider)
+            {
+                SpiceToken[] tokens = spiceTokenProvider.GetTokensWithRecovery(
+                    source,
+                    (exception, lineText) =>
+                    {
+                        if (!CanReportSyntaxError())
+                        {
+                            return false;
+                        }
+
+                        NormalizeLineInfo(exception.LineInfo, null, sourceName);
+                        _activeValidation.AddError(
+                            ValidationEntrySource.Lexer,
+                            exception.Message,
+                            exception.LineInfo,
+                            exception);
+                        _syntaxErrorCount++;
+
+                        int lineNumber = exception.LineInfo?.LineNumber ?? 0;
+                        return CanRecover()
+                            && lineNumber > 0
+                            && recoveredLines.Add(lineNumber)
+                            && !IsStructuralSourceLine(lineText)
+                            && HasNonWhitespaceCharacters(lineText);
+                    });
+
+                if (tokens != null)
+                {
+                    SetSourceName(tokens, sourceName);
+                }
+
+                return tokens;
+            }
+
+            string recoverySource = source;
 
             while (true)
             {
                 try
                 {
-                    SpiceToken[] tokens = TokenProviderPool
-                        .GetSpiceTokenProvider(lexerSettings)
-                        .GetTokens(recoverySource);
+                    SpiceToken[] tokens = tokenProvider.GetTokens(recoverySource);
                     SetSourceName(tokens, sourceName);
                     return tokens;
                 }
@@ -225,6 +259,24 @@ namespace SpiceSharpParser
                     }
                 }
             }
+        }
+
+        private static bool HasNonWhitespaceCharacters(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return false;
+            }
+
+            for (int index = 0; index < text.Length; index++)
+            {
+                if (!char.IsWhiteSpace(text[index]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private SpiceNetlist ParseWithRecovery(

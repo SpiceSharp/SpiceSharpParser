@@ -54,6 +54,48 @@ namespace SpiceSharpParser.Tests.Common.Processors
             Assert.Equal(SpiceDependencyStatus.Unreadable, dependency.Status);
         }
 
+        [Fact]
+        public void When_SameLibraryIsReferencedMultipleTimes_Expect_ReadAndParsedOnceAndSectionsCloned()
+        {
+            var libStatements = new Statements();
+            libStatements.Add(new Control("lib", new ParameterCollection(new List<Parameter> { new WordParameter("sec_a") }), null));
+            libStatements.Add(CreateComponent("R1"));
+            libStatements.Add(new Control("endl", new ParameterCollection(), null));
+            libStatements.Add(new Control("lib", new ParameterCollection(new List<Parameter> { new WordParameter("sec_b") }), null));
+            libStatements.Add(CreateComponent("R2"));
+            libStatements.Add(new Control("endl", new ParameterCollection(), null));
+
+            using var fixture = CreateFixture(libStatements);
+            var dependencies = new List<SpiceDependency>();
+            fixture.Processor.DependencyRecorder = dependencies.Add;
+
+            var requestStatements = new Statements();
+            requestStatements.Add(new Control(
+                "lib",
+                new ParameterCollection(new List<Parameter> { new WordParameter(fixture.LibPath), new WordParameter("sec_a") }),
+                null));
+            requestStatements.Add(new Control(
+                "lib",
+                new ParameterCollection(new List<Parameter> { new WordParameter(fixture.LibPath), new WordParameter("sec_b") }),
+                null));
+            requestStatements.Add(new Control(
+                "lib",
+                new ParameterCollection(new List<Parameter> { new WordParameter(fixture.LibPath), new WordParameter("sec_a") }),
+                null));
+
+            fixture.Processor.Process(requestStatements);
+
+            fixture.Processor.FileReader.Received(1).ReadAll(Arg.Any<string>());
+            fixture.Processor.SpiceNetlistParser.Received(1).Parse(Arg.Any<SpiceToken[]>());
+            Assert.Equal(3, dependencies.Count);
+            Assert.All(dependencies, d => Assert.Equal(SpiceDependencyStatus.Resolved, d.Status));
+            Assert.Equal(3, requestStatements.Count);
+            Assert.NotSame(requestStatements[0], requestStatements[2]);
+            Assert.Equal("R1", ((Component)requestStatements[0]).Name);
+            Assert.Equal("R2", ((Component)requestStatements[1]).Name);
+            Assert.Equal("R1", ((Component)requestStatements[2]).Name);
+        }
+
         private static ProcessorFixture CreateFixture(Statements includeStatements)
         {
             var libPath = Path.GetTempFileName();

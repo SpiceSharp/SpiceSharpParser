@@ -6,7 +6,6 @@ using System.Text.RegularExpressions;
 using SpiceSharpParser.Common;
 using SpiceSharpParser.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace SpiceSharpParser.Tests.CustomComponents
 {
