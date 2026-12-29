@@ -119,6 +119,10 @@ class VacuumPentode(Element2Term):
 _ELEMENT_FACTORIES: dict[str, Callable[[], elm.Element]] = {
     "bjt-npn": elm.BjtNpn2,
     "bjt-pnp": elm.BjtPnp2,
+    "jfet-n": elm.JFetN2,
+    "jfet-p": elm.JFetP2,
+    "mosfet-n": elm.NFet2,
+    "mosfet-p": elm.PFet2,
     "triode": VacuumTriode,
     "pentode": VacuumPentode,
     "resistor": elm.Resistor,

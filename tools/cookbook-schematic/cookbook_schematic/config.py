@@ -25,6 +25,10 @@ ELEMENT_KINDS = frozenset(
     {
         "bjt-npn",
         "bjt-pnp",
+        "jfet-n",
+        "jfet-p",
+        "mosfet-n",
+        "mosfet-p",
         "resistor",
         "resistor-iec",
         "capacitor",
