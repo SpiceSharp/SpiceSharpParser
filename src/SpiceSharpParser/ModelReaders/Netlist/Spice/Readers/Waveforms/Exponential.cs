@@ -27,8 +27,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 throw new ArgumentNullException(nameof(context));
             }
 
+            context.TryGetState<IIntegrationMethod>(out var method);
             return new Instance(
-                context.GetState<IIntegrationMethod>(),
+                method,
                 InitialValue,
                 PulsedValue,
                 RiseDelay,
@@ -56,21 +57,21 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 double fallDelay,
                 double fallTimeConstant)
             {
-                _method = method ?? throw new ArgumentNullException(nameof(method));
+                _method = method;
                 _initialValue = initialValue;
                 _pulsedValue = pulsedValue;
                 _riseDelay = riseDelay;
                 _riseTimeConstant = riseTimeConstant;
                 _fallDelay = fallDelay;
                 _fallTimeConstant = fallTimeConstant;
-                Value = initialValue;
+                Value = At(0.0);
             }
 
             public double Value { get; private set; }
 
             public void Probe()
             {
-                Value = At(_method.Time);
+                Value = At(_method?.Time ?? 0.0);
             }
 
             public void Accept()

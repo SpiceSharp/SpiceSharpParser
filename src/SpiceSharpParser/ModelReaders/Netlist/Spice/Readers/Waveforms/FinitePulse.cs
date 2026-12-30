@@ -42,8 +42,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 Period = Period,
             };
 
+            context.TryGetState<IIntegrationMethod>(out var method);
             return new Instance(
-                context.GetState<IIntegrationMethod>(),
+                method,
                 pulse.Create(context),
                 InitialValue,
                 Delay,
@@ -66,18 +67,19 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 double period,
                 double cycleCount)
             {
-                _method = method ?? throw new ArgumentNullException(nameof(method));
+                _method = method;
                 _inner = inner ?? throw new ArgumentNullException(nameof(inner));
                 _initialValue = initialValue;
                 _stopTime = delay + (period * cycleCount);
-                Value = initialValue;
+                Value = _stopTime <= 0.0 ? _initialValue : _inner.Value;
             }
 
             public double Value { get; private set; }
 
             public void Probe()
             {
-                if (_method.Time >= _stopTime)
+                double time = _method?.Time ?? 0.0;
+                if (time >= _stopTime)
                 {
                     Value = _initialValue;
                     return;

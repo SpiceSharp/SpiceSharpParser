@@ -37,8 +37,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 throw new ArgumentNullException(nameof(context));
             }
 
+            context.TryGetState<IIntegrationMethod>(out var method);
             return new Instance(
-                context.GetState<IIntegrationMethod>(),
+                method,
                 PrefixPoints,
                 RepeatPoints,
                 RepeatStartTime,
@@ -61,33 +62,39 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                 double repeatStartTime,
                 double? repeatCount)
             {
-                _method = method ?? throw new ArgumentNullException(nameof(method));
+                _method = method;
                 _prefixPoints = prefixPoints?.ToArray() ?? Array.Empty<Point>();
                 _repeatPoints = repeatPoints?.ToArray() ?? throw new ArgumentNullException(nameof(repeatPoints));
                 _repeatStartTime = repeatStartTime;
                 _repeatCount = repeatCount;
                 _period = _repeatPoints[_repeatPoints.Length - 1].Time;
-                Value = _repeatPoints[0].Value;
+                Value = At(0.0);
             }
 
             public double Value { get; private set; }
 
             public void Probe()
             {
-                double time = _method.Time;
+                Value = At(_method?.Time ?? 0.0);
+            }
+
+            public void Accept()
+            {
+            }
+
+            private double At(double time)
+            {
                 if (time < _repeatStartTime)
                 {
-                    Value = _prefixPoints.Length == 0
+                    return _prefixPoints.Length == 0
                         ? _repeatPoints[0].Value
                         : Interpolate(_prefixPoints, time);
-                    return;
                 }
 
                 double elapsed = time - _repeatStartTime;
                 if (_repeatCount.HasValue && elapsed >= _period * _repeatCount.Value)
                 {
-                    Value = _repeatPoints[_repeatPoints.Length - 1].Value;
-                    return;
+                    return _repeatPoints[_repeatPoints.Length - 1].Value;
                 }
 
                 int cycleIndex = (int)Math.Floor(elapsed / _period);
@@ -97,11 +104,7 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.Waveforms
                     localTime = 0;
                 }
 
-                Value = InterpolateRepeat(localTime, cycleIndex);
-            }
-
-            public void Accept()
-            {
+                return InterpolateRepeat(localTime, cycleIndex);
             }
 
             private double InterpolateRepeat(double localTime, int cycleIndex)

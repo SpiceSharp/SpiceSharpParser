@@ -72,10 +72,10 @@ Every complex-phasor and `.AC` term in Lab 8 decoded in plain English:
 | **Reactance (`jωL`)** | An inductor's frequency-dependent AC impedance! Zero at DC (`0 Ω`), huge at `10 MHz`! | A heavy flywheel that lets slow pushes pass but blocks rapid jabs! |
 | **Small-Signal Linearization** | Freezing every transistor/tube at its `.OP` DC tangent slopes (`gm`, `gds`) before `.AC` sweeps. | Approximating a small wiggle on a hill using the flat slope right under your feet. |
 | **AC Ground (`VCC → 0 V`)** | Constant DC voltage sources have `0 V` AC wiggle, so Stage 2 sets their RHS to `0` (`V_ac(vcc) = 0`). | A brick wall that never budges when sound waves hit it! |
-| **Decibel Gain (`VDB(out)`)** | $20 \log_{10}(|V(\text{out})|)$ — `+20 dB` = `10×` gain, `−3.01 dB` = `0.707×` (half power cutoff pole!). | Audio volume ruler matching human hearing! |
-| **Miller Effect (`C_gd` / `C_bc`)** | A tiny capacitor bridging input and inverting output (`−A_v`) stamps `−jωC` off-diagonally, looking `(1 + |A_v|)×` bigger! | Pushing a revolving door whose other side swings `15×` harder back at you! |
+| **Decibel Gain (`VDB(out)`)** | $20 \log_{10}(\lvert V(\text{out})\rvert)$ — `+20 dB` = `10×` gain, `−3.01 dB` = `0.707×` (half power cutoff pole!). | Audio volume ruler matching human hearing! |
+| **Miller Effect (`C_gd` / `C_bc`)** | A tiny capacitor bridging input and inverting output (`−A_v`) stamps `−jωC` off-diagonally, looking `(1 + \|A_v\|)×` bigger! | Pushing a revolving door whose other side swings `15×` harder back at you! |
 | **`IFrequencyBehavior`** | `SpiceSharp` C# interface implementing `InitializeParameters()` (freeze slopes!) and `Load()` (stamp `ElementSet<Complex>`). | The worker coat a part puts on specifically for `.AC` frequency sweeps! |
-| **`AC 1` Stimulus** | Putting `AC 1` on `VIN` sets `b_ac = 1 + j0`, so `VM(out)` equals gain `|V(out)/V(in)|` directly! | Testing a scale with an exact `1.000 kg` calibration weight. |
+| **`AC 1` Stimulus** | Putting `AC 1` on `VIN` sets `b_ac = 1 + j0`, so `VM(out)` equals gain `\|V(out)/V(in)\|` directly! | Testing a scale with an exact `1.000 kg` calibration weight. |
 
 </details>
 

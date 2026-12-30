@@ -74,7 +74,7 @@ Every convergence knob and math term in Lab 6 decoded in plain English:
 | **`ITL1` (default `100`)** | Maximum Newton iterations allowed during `.OP` DC operating point before escalating or failing. | Maximum tries allowed on a math test before calling for help. |
 | **`ITL2` (default `50`)** | Maximum Newton iterations per step during a `.DC` transfer sweep. | Tighter try budget because the previous DC step is already a warm start! |
 | **`ITL4` (default `10`)** | Maximum Newton iterations per timestep during `.TRAN` before rejecting & shrinking `Δt / 8`! | Quick cutoff so `.TRAN` shrinks `dt` instead of spinning forever. |
-| **`IConvergenceBehavior`** | `SpiceSharp` C# interface where nonlinear devices run Gate 2 (`|Î − I_true| ≤ tol`) after every solve! | The second quality inspector checking currents, not just voltages. |
+| **`IConvergenceBehavior`** | `SpiceSharp` C# interface where nonlinear devices run Gate 2 (`\|Î − I_true\| ≤ tol`) after every solve! | The second quality inspector checking currents, not just voltages. |
 | **Softplus (`log(1 + e^u)`)** | Overflow-safe smooth ramp used in `KorenTriode` so tube equations grow gently and never overflow `double`! | A smooth skateboard ramp that stays tame even at `+500 V`! |
 
 </details>
@@ -86,7 +86,7 @@ Every convergence knob and math term in Lab 6 decoded in plain English:
 | Figure | What is drawn | How to read it |
 | --- | --- | --- |
 | [Lab 6 `pnjlim` vs. Raw Newton Convergence Plot](../figures/solver-lab-06-pnjlim-convergence-plot.svg) | Iteration-by-iteration comparison of diode voltage `V_k` starting from `V₀ = 0 V` on a `5 V` supply: orange dashed **Raw Newton** spikes straight to `+5.00 V` and crawls down in a boring straight ramp (`−25.85 mV` per step, crashing `ITL1 = 100`!), while teal **`pnjlim()`** bends neatly to `0.75 V` and locks onto the exact root in **7 steps**! | Notice the dramatic flat staircase slope of Raw Newton (`−25.85 mV/step`): from `5.0 V` down to `0.7 V` is `4.3 V ÷ 0.02585 V = 166+` steps BEFORE quadratic convergence even starts! |
-| [Lab 6 Compression Curve & Dual-Gate Diagram](../figures/solver-lab-06-pnjlim-convergence-diagram.svg) | **Left:** Exact `pnjlim()` mapping curve (`V_raw` `0 → 24 V` on X vs. `V_used` on Y): 1:1 straight line up to `V_crit = 0.614 V`, then logarithmic shelf mapping `5 V → 0.747 V` and even `24 V → 0.790 V`! **Right:** 3-box **Dual Convergence Gate** (**Gate 1 `|ΔV|` → Gate 2 `|Î − I|` → `ITL1/2/4` Budget**). | Left: see why `24 V` never overflows `exp()` — `pnjlim()` turns a catastrophic `24.0 V` proposal into a calm `0.79 V` test! Right: remember BOTH Gate 1 AND Gate 2 must return `true`! |
+| [Lab 6 Compression Curve & Dual-Gate Diagram](../figures/solver-lab-06-pnjlim-convergence-diagram.svg) | **Left:** Exact `pnjlim()` mapping curve (`V_raw` `0 → 24 V` on X vs. `V_used` on Y): 1:1 straight line up to `V_crit = 0.614 V`, then logarithmic shelf mapping `5 V → 0.747 V` and even `24 V → 0.790 V`! **Right:** 3-box **Dual Convergence Gate** (**Gate 1 `\|ΔV\|` → Gate 2 `\|Î − I\|` → `ITL1/2/4` Budget**). | Left: see why `24 V` never overflows `exp()` — `pnjlim()` turns a catastrophic `24.0 V` proposal into a calm `0.79 V` test! Right: remember BOTH Gate 1 AND Gate 2 must return `true`! |
 
 ---
 

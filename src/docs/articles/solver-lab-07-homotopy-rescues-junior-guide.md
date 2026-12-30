@@ -206,7 +206,7 @@ MN2 qb q  0   0   NMOS_LATCH L=1u W=2u
 | **2** | `VDD vdd 0 5` | **`5 V` digital power rail.** |
 | **3–4** | `MP1, MN1` | **Inverter 1:** reads `qb` on its gates, drives `q` HIGH (`5 V`) or LOW (`0 V`). |
 | **5–6** | `MP2, MN2` | **Inverter 2 (100% identical!):** reads `q` on its gates, drives `qb` opposite! |
-| **7–8** | `.MODEL PMOS_LATCH / NMOS_LATCH` | Matched Level-1 CMOS models (`|VTO| = 0.8 V`, PMOS `2×` wider to balance hole vs. electron mobility!). |
+| **7–8** | `.MODEL PMOS_LATCH / NMOS_LATCH` | Matched Level-1 CMOS models (`\|VTO\| = 0.8 V`, PMOS `2×` wider to balance hole vs. electron mobility!). |
 | **9** | `.IC V(q)=5 V(qb)=0` | **Initial-condition steer:** launches the latch cleanly into the HIGH valley at `t = 0`, then lets go! |
 | **10–12** | `.TRAN` & `.MEAS` | Runs `20 µs` unforced to prove the latch holds `v_q = 5.000 V, v_qb = 0.000 V` on its own! |
 | **13** | `.END` | **End of netlist.** |

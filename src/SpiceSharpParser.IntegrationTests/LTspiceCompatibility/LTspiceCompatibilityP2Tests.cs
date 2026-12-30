@@ -785,6 +785,58 @@ namespace SpiceSharpParser.IntegrationTests.LTspiceCompatibility
         }
 
         [Theory]
+        [InlineData("V1 out 0 DC 2.5 PULSE(0.25 1 2n 1n 1n 3n 10n 2)", 2.5)]
+        [InlineData("V1 out 0 PULSE(0.25 1 2n 1n 1n 3n 10n 2)", 0.25)]
+        [InlineData("V1 out 0 DC 3.5 SINE(0.5 2 250Meg 1n 0 90 2)", 3.5)]
+        [InlineData("V1 out 0 SINE(0.5 2 250Meg 1n 0 90 2)", 2.5)]
+        [InlineData("V1 out 0 DC 2.5 PWL REPEAT FOREVER (0 0.75 1n 1 2n 0.75) ENDREPEAT", 2.5)]
+        [InlineData("V1 out 0 PWL REPEAT FOREVER (0 0.75 1n 1 2n 0.75) ENDREPEAT", 0.75)]
+        [InlineData("V1 out 0 PWL (0 1.25 1n 0.5) REPEAT FOREVER (1n 0 2n 1) ENDREPEAT", 1.25)]
+        public void When_CustomTransientWaveformsRunNonTransientAnalyses_Expect_OpDcAndAcToSucceed(
+            string sourceLine,
+            double expectedOpVoltage)
+        {
+            var opModel = GetSpiceSharpModelWithCompatibility(
+                CompatibilityOptions.LTspice,
+                "LTspice P2 - custom waveform OP",
+                sourceLine,
+                "R1 out 0 1k",
+                ".op",
+                ".save V(out)",
+                ".end");
+
+            AssertNoValidationIssues(opModel.ValidationResult);
+            Assert.True(EqualsWithTol(expectedOpVoltage, RunOpSimulation(opModel, "V(out)")));
+
+            var dcModel = GetSpiceSharpModelWithCompatibility(
+                CompatibilityOptions.LTspice,
+                "LTspice P2 - custom waveform DC",
+                sourceLine,
+                "R1 out 0 1k",
+                ".dc V1 0 1 0.5",
+                ".save V(out)",
+                ".end");
+
+            AssertNoValidationIssues(dcModel.ValidationResult);
+            var dcSamples = RunDCSimulation(dcModel, "V(out)");
+            Assert.Equal(3, dcSamples.Length);
+            Assert.True(EqualsWithTol(0.0, dcSamples[0].Item2));
+            Assert.True(EqualsWithTol(0.5, dcSamples[1].Item2));
+            Assert.True(EqualsWithTol(1.0, dcSamples[2].Item2));
+
+            var acModel = GetSpiceSharpModelWithCompatibility(
+                CompatibilityOptions.LTspice,
+                "LTspice P2 - custom waveform AC",
+                sourceLine,
+                "R1 out 0 1k",
+                ".ac lin 1 1 1",
+                ".end");
+
+            AssertNoValidationIssues(acModel.ValidationResult);
+            RunSimulations(acModel);
+        }
+
+        [Theory]
         [InlineData("V1 out 0 PULSE(0 1 0 1n 1n 10n 0 3)", "period")]
         [InlineData("V1 out 0 PULSE(0 1 0 1n 1n 10n 20n 0)", "cycle-count")]
         public void When_LtspicePulseCycleCountArgumentsAreInvalid_Expect_TargetedError(
