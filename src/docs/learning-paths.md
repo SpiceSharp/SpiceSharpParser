@@ -1,22 +1,18 @@
 # Learning paths
 
-Choose a route by what you want to do. Each lesson links to an article,
-a task and a result you can check. Follow the links at the end of each
-article to continue. You can also [look up a single statement](index.md#articles).
+[Documentation](index.md) · [SPICE and C# reference](articles/README.md) · [Circuit cookbook](../../circuits/README.md)
 
-| Start here | What you will be able to do |
+Choose a path by what you want to do. Each lesson gives you a task and
+a result to check. Use the [console setup](articles/intro.md#installation)
+to run the C# examples, or try the predictions using the diagrams and plots.
+
+| Path | Goal |
 | --- | --- |
-| [Beginner](#beginner) | Read a circuit, run it in C# and explain its output. |
-| [Intermediate](#intermediate) | Vary component values, reuse a circuit and check tolerances. |
-| [Very Easy Audio Basics](#very-easy-audio-basics) | Read one idea and run one tiny SPICE check for six essential analog audio topics. |
-| [Easy Tube Amp & Preamp Circuits](#easy-tube-amp-and-preamp-circuits) | Learn six classic tube preamp and power-amp topologies with schematics, SPICE plots, and runnable netlists. |
-| [JFET and MOSFET Audio Circuits](#jfet-and-mosfet-audio-circuits) | Build high-impedance JFET buffers, warm Fetzer-style overdrive, and Class A/AB power MOSFET stages. |
-| [Audio path](#audio-path) | Go from sound and SPICE basics to tubes, speakers, filters, and troubleshooting. |
-| [Advanced](#advanced) | Model a filter from its response and trace a result through the solver. |
-
-Use the [console setup](articles/intro.md#installation) for the C# examples.
-You can also work through the diagrams and check your predictions against
-the plots before installing anything.
+| [Beginner · 7 lessons](#beginner) | Read a circuit, run it in C# and explain its output. |
+| [Intermediate · 6 lessons](#intermediate) | Vary values, reuse a circuit and check tolerances. |
+| [Advanced · 5 lessons](#advanced) | Model a filter and trace a result through the solver. |
+| [Audio path](#audio-path) | Follow a signal through a volume control, amplifier and speaker. |
+| [Solver labs](articles/solver/labs/README.md) | Change a circuit and watch the equations and timesteps change. |
 
 ## Beginner
 
@@ -72,63 +68,8 @@ program reads one result, check the loop over `model.Simulations` and
 [select the exports for each run](articles/intro.md#parameter-sweeps-step).
 
 Continue to [Advanced](#advanced), or try [design exploration](articles/design-exploration.md)
-to choose resistors under a current limit. If you are here for audio, use the
-[Audio path](#audio-path) below.
-
-## Very Easy Audio Basics
-
-These six short articles are the gentlest entry into analog audio. Read one
-at a time: each explains a single idea, shows a figure, and finishes with tiny
-SPICE netlists and measured results.
-
-| Article | What you will be able to explain |
-| --- | --- |
-| [Volume knobs & potentiometers](articles/audio-basics-volume-potentiometers.md) | Linear vs audio taper, wiper source resistance, cable capacitance, and input loading. |
-| [Phase, polarity & summing](articles/audio-basics-phase-polarity-summing.md) | Why inverted signals cancel and why a delay creates comb filtering. |
-| [Negative feedback](articles/audio-basics-negative-feedback.md) | Closed-loop gain, gain desensitization, distortion reduction, and bandwidth extension. |
-| [Clean power: rectifier, ripple & PSRR](articles/audio-basics-power-supply-ripple.md) | How a reservoir capacitor smooths 100/120 Hz ripple and why PSRR matters. |
-| [Microphones & pickups](articles/audio-basics-microphones-pickups.md) | Dynamic mic loading, piezo high-pass loss, and 48 V phantom power. |
-| [Audio transformers](articles/audio-basics-audio-transformers.md) | Turns ratio, reflected impedance, bass inductance, and ground isolation. |
-
-## Easy Tube Amp and Preamp Circuits
-
-Six approachable, illustrated guides to classic vacuum-tube preamp and power-amp
-building blocks. Each guide includes a color-coded schematic diagram, a
-SPICE-verified plot, and runnable netlists using `standard-analog.lib`.
-
-| Article | What you will be able to explain |
-| --- | --- |
-| [Tube cathode follower](articles/tube-topology-cathode-follower.md) | Why a unity-gain buffer drops output impedance to `~108 Ω` and drives `600 Ω` loads cleanly. |
-| [Direct-coupled preamp & active CCS load](articles/tube-topology-direct-coupled-preamp.md) | Eliminating interstage coupling caps with a DC-coupled follower and unlocking `μ ≈ 100×` with a CCS. |
-| [Cascode & grounded-grid stages](articles/tube-topology-cascode-ground-grid.md) | Defeating Miller capacitance for `80×` high-bandwidth gain and flat `1 MHz` grounded-grid response. |
-| [Choke loading & parafeed output](articles/tube-topology-choke-parafeed.md) | Preserving full `B+` headroom with a plate choke and driving `600 Ω` through a DC-free parafeed transformer. |
-| [Paraphase phase splitter](articles/tube-topology-paraphase.md) | Generating `65×` `180°`-opposite push-pull drive with two triodes and one `14.9 kΩ` balance resistor. |
-| [Parallel single-ended 300B power amp](articles/tube-topology-parallel-single-ended.md) | Doubling Class A single-ended power (`2.96 W → 5.91 W`) by paralleling two `300B`s into half the primary impedance. |
-
-## JFET and MOSFET Audio Circuits
-
-One illustrated guide that bridges vacuum-tube audio and solid-state design:
-square-law JFET stages, `1 MΩ+` pickup and piezo inputs, the Fetzer Valve,
-JFET source followers compared with tube cathode followers, and Class A/AB
-power MOSFET stages with thermal and switching checks.
-
-| Article | What you will be able to explain |
-| --- | --- |
-| [JFET & MOSFET Audio Circuits](articles/jfet-mosfet-audio-circuits-junior-guide.md) ([lab](interactive/jfet-mosfet-audio-lab.html)) | Why `J201`/`2N5457` square-law stages favor even `H2`, how a `1 MΩ` gate avoids pickup loading, why a `2N5457` follower has higher `Z_out` than an `ECC88`, and how MOSFET Class AB stages deliver `8.84 W` with zero gate current. |
-
-## Audio path
-
-For the gentlest on-ramp, read the [Very Easy Audio Basics](#very-easy-audio-basics)
-series above. Then start from absolute zero with the [Complete Junior Audio Circuits with SPICE Handbook](articles/audio-circuits-spice-junior-handbook.md)
-([interactive lab](interactive/audio-circuits-spice-handbook-lab.html)), and pick the track you need:
-
-| Track | Start here | Then continue with |
-| --- | --- | --- |
-| **Foundations** | [Signal chain, levels & impedance](articles/analog-audio-signal-chain-levels-junior-guide.md), [Decibels & gain staging](articles/decibels-gain-staging-junior-guide.md) ([lab](interactive/decibels-gain-staging-lab.html)) | [Audio specs decoder](articles/audio-specs-decoder-junior-guide.md) |
-| **Tone & filters** | [Filters, EQ & tone controls](articles/audio-filters-eq-tone-controls-junior-guide.md) | [Op-amps, active filters & Baxandall EQ](articles/opamp-audio-junior-guide.md) ([lab](interactive/opamp-audio-lab.html)), [Guitar pedals & diode clipping](articles/guitar-pedals-clipping-junior-guide.md) ([lab](interactive/guitar-pedals-clipping-lab.html)) |
-| **Amplifiers & speakers** | [Audio amplifier classes & topologies](articles/audio-amplifier-classes-junior-guide.md) | [Transistor preamps](articles/transistor-preamp-junior-guide.md) ([lab](interactive/transistor-preamp-lab.html)), [Transistor power amps & speakers](articles/transistor-amp-speaker-power-junior-guide.md) ([lab](interactive/transistor-amp-speaker-power-lab.html)), [Transistor vs. tube audio](articles/transistor-vs-tube-audio-junior-guide.md) ([lab](interactive/transistor-vs-tube-audio-lab.html)), [JFET & MOSFET audio circuits](articles/jfet-mosfet-audio-circuits-junior-guide.md) ([lab](interactive/jfet-mosfet-audio-lab.html)), [Heat, heatsinks & thermal runaway](articles/audio-thermal-heat-management-junior-guide.md) ([lab](interactive/audio-thermal-heat-lab.html)), [Speaker impedance & crossovers](articles/speaker-impedance-plots-junior-guide.md) ([lab](interactive/speaker-impedance-plots-lab.html)), [Speaker & headphone response](articles/speaker-headphone-response-junior-guide.md) ([lab](interactive/speaker-headphone-response-lab.html)) |
-| **Tubes** | [Power tubes](articles/power-tubes-junior-guide.md) ([workbench](interactive/power-tubes-junior-lab.html)), [Koren tube model](articles/koren-tube-model-guide.md) | [Triodes](articles/triode-junior-guide.md), [Pentodes](articles/pentode-junior-guide.md), [19 hands-on tube labs](articles/tube-circuits-junior-labs.md), [Hear your tubes](articles/tube-audio-wave-lab.md) |
-| **Troubleshooting** | [Audio cables, ground loops & balanced XLR](articles/audio-grounding-balanced-hum-junior-guide.md) ([lab](interactive/audio-grounding-hum-lab.html)) | [Audio noise, hiss, hum & distortion](articles/audio-noise-distortion-troubleshooter-junior-guide.md) |
+to choose resistors under a current limit. If you are here for audio, try the
+[audio path](#audio-path).
 
 ## Advanced
 
@@ -156,3 +97,25 @@ output falls from 0.157 V to 0.079 V. The DC gain stays at one.
 To go further, [trace a rejected timestep](articles/solver/timesteps.md),
 [model a nonlinear capacitor](articles/nonlinear-passives.md) with the
 optional package or examine the [active anti-alias filter](../../circuits/cookbook/pure-spice/active-anti-alias-filter/README.md).
+
+## Audio path
+
+Start with the [audio handbook](articles/audio/audio-circuits-spice-junior-handbook.md)
+or choose one of the <a id="very-easy-audio-basics"></a>[six audio basics experiments](articles/audio/README.md#audio-basics).
+For the interactive exercises, open the linked HTML files in a browser from your local checkout.
+
+| Lesson | Try it | Check your result |
+| --- | --- | --- |
+| 1. [Adjust a volume control](articles/audio/audio-basics-volume-potentiometers.md) | Apply 1 V and set both controls halfway. | The linear pot gives 0.500 V and the example audio taper gives 0.125 V. |
+| 2. [Sum two signals](articles/audio/audio-basics-phase-polarity-summing.md) | Delay one copy by 1 ms. Compare 500 Hz and 1 kHz. | The copies cancel at 500 Hz and reinforce at 1 kHz. |
+| 3. [Set the gain](articles/audio/decibels-gain-staging-junior-guide.md) | Enter −40 dBV, then −20 dBV in the [gain lab converter](interactive/decibels-gain-staging-lab.html). | Adding 20 dB raises the voltage tenfold from 10 mV to 100 mV. |
+| 4. [Drive a load](articles/tubes/tube-topology-cathode-follower.md) | Change the load from 1 MΩ to 600 Ω. Compare the follower with the common-cathode stage. | The follower gain falls from 0.96 to 0.82. The common-cathode gain falls from 22.7 to 4.43. |
+
+### Choose a project
+
+- <a id="jfet-and-mosfet-audio-circuits"></a>**Guitar preamp** — Follow the [JFET and MOSFET guide](articles/audio/jfet-mosfet-audio-circuits-junior-guide.md), try the [FET lab](interactive/jfet-mosfet-audio-lab.html) and run the [Fetzer Valve recipe](../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md).
+- **Speaker amplifier** — Compare [amplifiers and speakers](articles/audio/README.md#amplifiers-and-speakers), then change the heat sink in the [thermal lab](interactive/audio-thermal-heat-lab.html).
+- <a id="easy-tube-amp-and-preamp-circuits"></a>**Tube amplifier** — Compare [six amplifier stages](articles/tubes/README.md#amplifier-stages), then select a [tube lab](articles/tubes/tube-circuits-junior-labs.md#lab-directory).
+- **Unwanted noise** — Trace [signal levels](articles/audio/analog-audio-signal-chain-levels-junior-guide.md), check the [filter response](articles/audio/audio-filters-eq-tone-controls-junior-guide.md) and [identify hiss, hum or distortion](articles/audio/audio-noise-distortion-troubleshooter-junior-guide.md).
+
+Browse all [audio guides](articles/audio/README.md) or [vacuum-tube guides](articles/tubes/README.md).

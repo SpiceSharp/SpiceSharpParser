@@ -28,7 +28,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 string markdown = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
@@ -154,7 +154,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void TransistorVsTubeArtifactsAndLinks_ExistAndResolveCleanly()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
 
@@ -198,7 +198,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void QuickstartDampingNetlist_ExecutesViaCommonExtensionAndReturnsExpectedBoost()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string guideText = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
             Assert.Contains("using SpiceSharpParser.Common;", guideText);
             Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);

@@ -45,7 +45,7 @@ namespace SpiceSharpParser.Tests
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (var (guide, _, _) in GuideBundles)
@@ -243,7 +243,7 @@ namespace SpiceSharpParser.Tests
         [Fact]
         public void AllAudioEssentialsArtifactsFiguresAndLinks_ExistAndResolveCleanly()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             var linkRegex = new Regex(@"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)", RegexOptions.Compiled);

@@ -57,7 +57,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (string fileName in TubeArticleFiles)
@@ -369,7 +369,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void AllNineteenJuniorLabs_HaveMatchingGuidesInteractiveHtmlAndSvgFigures()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
 
@@ -451,7 +451,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void TubeDocumentation_HasNoBrokenLinksOrStaleStudioPaths()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
             var linkRegex = new Regex(@"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)", RegexOptions.Compiled);
 
             foreach (string fileName in TubeArticleFiles)

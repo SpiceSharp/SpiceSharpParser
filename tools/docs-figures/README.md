@@ -1,6 +1,6 @@
 # Generating the article figures
 
-The [documentation](../../src/docs/index.md#articles) includes the finished
+The [documentation](../../src/docs/index.md#illustrated-examples) includes the finished
 SVG files. Run these steps from the repository root in PowerShell when a
 circuit, label or layout changes. Use the .NET 8 SDK and Python 3.11 or
 later. The [schematic renderer setup](../cookbook-schematic/README.md#setup)
@@ -53,28 +53,28 @@ sweep all twelve built-in vacuum tubes (`AnalogSubcircuitLibrary.LoadBuiltIn()`)
 and run the two checked-in amplifier netlists in `circuits/vacuum-tubes/` to
 generate the SVG figure suites in
 [Analog Special-Function Subcircuit Library](../../src/docs/articles/analog-subcircuits.md),
-[Vacuum Tube Characteristics and Curves](../../src/docs/articles/vacuum-tube-characteristics.md),
-[Beginner's Visual Guide to the Koren Vacuum-Tube Model](../../src/docs/articles/koren-tube-model-guide.md),
-[How Triodes Work](../../src/docs/articles/triode-junior-guide.md),
-[How Pentodes Work](../../src/docs/articles/pentode-junior-guide.md)
-and [Nineteen Hands-On Junior Tube Labs](../../src/docs/articles/tube-circuits-junior-labs.md),
+[Vacuum Tube Characteristics and Curves](../../src/docs/articles/tubes/vacuum-tube-characteristics.md),
+[Beginner's Visual Guide to the Koren Vacuum-Tube Model](../../src/docs/articles/tubes/koren-tube-model-guide.md),
+[How Triodes Work](../../src/docs/articles/tubes/triode-junior-guide.md),
+[How Pentodes Work](../../src/docs/articles/tubes/pentode-junior-guide.md)
+and [Nineteen Hands-On Junior Tube Labs](../../src/docs/articles/tubes/tube-circuits-junior-labs.md),
 as well as the self-contained animated HTML explorer at
 [`src/docs/interactive/vacuum-tubes-explorer.html`](../../src/docs/interactive/vacuum-tubes-explorer.html).
 [power_tubes_guide.py](power_tubes_guide.py) evaluates the same Koren
 equations to draw the comparison and load-line figures for the
-[Power Tubes Junior Guide & Lab](../../src/docs/articles/power-tubes-junior-guide.md).
+[Power Tubes Junior Guide & Lab](../../src/docs/articles/tubes/power-tubes-junior-guide.md).
 [transistor_vs_tube_guide.py](transistor_vs_tube_guide.py) draws the
 architecture diagram, speaker-impedance/damping response, and four-panel
 transfer/waveform/harmonic figure for the
-[Transistor vs. Tube Audio Junior Guide](../../src/docs/articles/transistor-vs-tube-audio-junior-guide.md).
+[Transistor vs. Tube Audio Junior Guide](../../src/docs/articles/audio/transistor-vs-tube-audio-junior-guide.md).
 [audio_specs_guide.py](audio_specs_guide.py) draws the four-panel frequency
 response, THD/clipping, SNR/headroom, and damping figure for the
-[Audio Specs Decoder Junior Guide](../../src/docs/articles/audio-specs-decoder-junior-guide.md).
+[Audio Specs Decoder Junior Guide](../../src/docs/articles/audio/audio-specs-decoder-junior-guide.md).
 [analog_audio_guides.py](analog_audio_guides.py) draws the signal-chain
 level/impedance, filter/EQ/crossover, and noise/distortion figures for the
-[Signal Chain Guide](../../src/docs/articles/analog-audio-signal-chain-levels-junior-guide.md),
-[Filters & Tone Controls Guide](../../src/docs/articles/audio-filters-eq-tone-controls-junior-guide.md),
-and [Noise & Distortion Troubleshooter](../../src/docs/articles/audio-noise-distortion-troubleshooter-junior-guide.md).
+[Signal Chain Guide](../../src/docs/articles/audio/analog-audio-signal-chain-levels-junior-guide.md),
+[Filters & Tone Controls Guide](../../src/docs/articles/audio/audio-filters-eq-tone-controls-junior-guide.md),
+and [Noise & Distortion Troubleshooter](../../src/docs/articles/audio/audio-noise-distortion-troubleshooter-junior-guide.md).
 All use [plotting.py](plotting.py) for axes, labels and SVG output.
 [easy_audio_basics_diagrams.py](easy_audio_basics_diagrams.py) and
 [easy_audio_basics_guides.py](easy_audio_basics_guides.py) draw the six
@@ -95,14 +95,14 @@ paraphase phase splitter, and parallel single-ended 300B power amp).
 [jfet_mosfet_audio_diagrams.py](jfet_mosfet_audio_diagrams.py) and
 [jfet_mosfet_audio_guides.py](jfet_mosfet_audio_guides.py) draw the four-card
 schematic and four-panel SPICE-verified figure for the
-[JFET & MOSFET Audio Circuits guide](../../src/docs/articles/jfet-mosfet-audio-circuits-junior-guide.md)
+[JFET & MOSFET Audio Circuits guide](../../src/docs/articles/audio/jfet-mosfet-audio-circuits-junior-guide.md)
 (J201 Fetzer-valve stage, high-impedance pickup/piezo buffer, JFET vs. tube
 source/cathode follower, and Class AB power MOSFET stage with thermal and
 harmonic comparisons).
 [solver_labs_guide.py](solver_labs_guide.py) and
 [solver_lab_diagrams.py](solver_lab_diagrams.py) draw the 17 companion plots
 and 17 schematic/architecture/graph diagrams for all
-[17 Under-the-Hood Solver Junior Labs](../../src/docs/articles/spicesharp-under-the-hood-junior-labs.md).
+[17 Under-the-Hood Solver Junior Labs](../../src/docs/articles/solver/labs/README.md).
 The shared `_Panel` helper in [koren_guide.py](koren_guide.py) converts
 `log10(Frequency in Hz)` axes to readable Hz ticks (`20`, `100`, `1k`, `20k`),
 and `Figure` reduces the title font size for very long titles so they do not

@@ -24,7 +24,7 @@ namespace SpiceSharpParser.Tests
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 string markdown = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
@@ -139,7 +139,7 @@ namespace SpiceSharpParser.Tests
         [Fact]
         public void SpeakerGuideArtifactsAndLinks_ExistAndResolveCleanly()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
 

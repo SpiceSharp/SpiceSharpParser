@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using SpiceSharpParser.Common;
@@ -26,7 +27,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void NewAnalogAudioGuides_HaveBeginnerLayerVisualSummaryAndValidLinks()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
 
@@ -76,7 +77,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void SignalChainGuide_ContainsLevelsImpedanceAndCableExamples()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string text = File.ReadAllText(Path.Combine(articlesDir, "analog-audio-signal-chain-levels-junior-guide.md"));
 
             Assert.Contains("audio-signal-chain-levels-plot.svg", text);
@@ -94,7 +95,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void FiltersAndToneControlsGuide_ContainsFilterFamiliesQAndCrossoverExamples()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string text = File.ReadAllText(Path.Combine(articlesDir, "audio-filters-eq-tone-controls-junior-guide.md"));
 
             Assert.Contains("audio-filters-eq-plot.svg", text);
@@ -116,7 +117,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void NoiseAndDistortionGuide_ContainsNoiseSourcesMeasurementsAndDiagnostics()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string text = File.ReadAllText(Path.Combine(articlesDir, "audio-noise-distortion-troubleshooter-junior-guide.md"));
 
             Assert.Contains("audio-noise-distortion-plot.svg", text);
@@ -136,9 +137,9 @@ namespace SpiceSharpParser.Tests.CustomComponents
         public void NewGuides_AreLinkedFromDocsNavigationAndHandbook()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string indexText = File.ReadAllText(Path.Combine(docsDir, "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio", "README.md"));
             string learningPathsText = File.ReadAllText(Path.Combine(docsDir, "learning-paths.md"));
-            string handbookText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio-circuits-spice-junior-handbook.md"));
+            string handbookText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio", "audio-circuits-spice-junior-handbook.md"));
 
             foreach (string guide in NewGuides)
             {
@@ -151,7 +152,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void NewAnalogAudioGuides_SpiceSnippetsCompileAndRun()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
             foreach (string guide in NewGuides)
@@ -201,6 +202,46 @@ namespace SpiceSharpParser.Tests.CustomComponents
             string plotsText = File.ReadAllText(Path.Combine(toolsDir, "plots.py"));
             Assert.Contains("import analog_audio_guides", plotsText);
             Assert.Contains("analog_audio_guides.draw()", plotsText);
+        }
+
+        [Fact]
+        public void DocumentationIndex_ReachesEveryArticleAndInteractiveLab()
+        {
+            string docsDir = FindRepoDirectory("src", "docs");
+            var remaining = new HashSet<string>(Directory.EnumerateFiles(docsDir, "*.md", SearchOption.AllDirectories));
+            remaining.UnionWith(Directory.EnumerateFiles(Path.Combine(docsDir, "interactive"), "*.html"));
+            var pending = new Queue<string>();
+            pending.Enqueue(Path.Combine(docsDir, "index.md"));
+
+            while (pending.TryDequeue(out string path))
+            {
+                if (!remaining.Remove(path) || !path.EndsWith(".md", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                foreach (Match link in Regex.Matches(File.ReadAllText(path), @"\]\(([\w./-]+\.(?:md|html))(?=[#?)])"))
+                {
+                    pending.Enqueue(Path.GetFullPath(link.Groups[1].Value, Path.GetDirectoryName(path)));
+                }
+            }
+
+            Assert.True(remaining.Count == 0, $"Unreachable from the documentation index: {string.Join(", ", remaining)}");
+        }
+
+        [Fact]
+        public void InteractiveLabs_LinkToExistingArticles()
+        {
+            string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
+            foreach (string lab in Directory.EnumerateFiles(interactiveDir, "*.html"))
+            {
+                // Some labs also build links inside JavaScript strings.
+                foreach (Match link in Regex.Matches(File.ReadAllText(lab), @"\.\./articles/[\w./-]+\.md"))
+                {
+                    string article = Path.GetFullPath(link.Value, interactiveDir);
+                    Assert.True(File.Exists(article), $"Broken article link '{link.Value}' in {lab}.");
+                }
+            }
         }
 
         [Fact]
@@ -299,7 +340,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             };
             int guidesWithDetails = 0;
 
-            foreach (string path in Directory.GetFiles(articlesDir, "*.md"))
+            foreach (string path in Directory.GetFiles(articlesDir, "*.md", SearchOption.AllDirectories))
             {
                 string name = Path.GetFileName(path);
                 bool isAudioOrTubeGuide = false;
@@ -330,7 +371,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.True(guidesWithDetails >= 30, $"Expected most audio/tube guides to use collapsible beginner sections; found {guidesWithDetails}.");
             foreach (string guide in NewGuides)
             {
-                string text = File.ReadAllText(Path.Combine(articlesDir, guide));
+                string text = File.ReadAllText(Path.Combine(articlesDir, "audio", guide));
                 Assert.Contains("<details>", text);
                 Assert.Contains("(click to expand", text);
             }

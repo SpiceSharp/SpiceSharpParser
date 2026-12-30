@@ -70,4 +70,4 @@ The right source reproduces the filtered peak of about 0.354 V.
   and payload.
 
 For a hands-on stereo audio demo and guitar re-amping walkthrough using
-vacuum-tube preamps, see [Hear Your Tubes! Stereo `.WAVE` Audio Lab](tube-audio-wave-lab.md).
+vacuum-tube preamps, see [Hear Your Tubes! Stereo `.WAVE` Audio Lab](tubes/tube-audio-wave-lab.md).

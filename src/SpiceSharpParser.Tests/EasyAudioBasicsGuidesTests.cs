@@ -24,7 +24,7 @@ namespace SpiceSharpParser.Tests
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (var (guide, _, _) in GuideBundles)
@@ -207,7 +207,7 @@ namespace SpiceSharpParser.Tests
         [Fact]
         public void EasyAudioBasicsGuides_FiguresAndLinksExistAndResolve()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
 
@@ -256,24 +256,23 @@ namespace SpiceSharpParser.Tests
         public void EasyAudioBasicsGuides_AreLinkedFromNavigationHandbookAndFigureGenerator()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string articlesDir = Path.Combine(docsDir, "articles");
-            string indexText = File.ReadAllText(Path.Combine(docsDir, "index.md"));
+            string articlesDir = Path.Combine(docsDir, "articles", "audio");
+            string indexText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio", "README.md"));
             string pathsText = File.ReadAllText(Path.Combine(docsDir, "learning-paths.md"));
             string handbookText = File.ReadAllText(Path.Combine(articlesDir, "audio-circuits-spice-junior-handbook.md"));
             string generatorText = File.ReadAllText(Path.Combine(FindRepoDirectory("tools", "docs-figures"), "easy_audio_basics_guides.py"));
             string diagramGeneratorText = File.ReadAllText(Path.Combine(FindRepoDirectory("tools", "docs-figures"), "easy_audio_basics_diagrams.py"));
             string plotsText = File.ReadAllText(Path.Combine(FindRepoDirectory("tools", "docs-figures"), "plots.py"));
 
-            Assert.Contains("## Very Easy Audio Basics", indexText);
-            Assert.Contains("## Very Easy Audio Basics", pathsText);
+            Assert.Contains("## Audio basics", indexText);
+            Assert.Contains("](articles/audio/README.md#audio-basics)", pathsText);
             Assert.Contains("easy_audio_basics_guides", plotsText);
             Assert.Contains("easy_audio_basics_guides.draw()", plotsText);
             Assert.Contains("easy_audio_basics_diagrams.draw()", plotsText);
 
             foreach (var (guide, diagram, plot) in GuideBundles)
             {
-                Assert.Contains(guide, indexText);
-                Assert.Contains(guide, pathsText);
+                Assert.Contains($"]({guide})", indexText);
                 Assert.Contains(guide, handbookText);
                 Assert.Contains(plot.Replace("-plot.svg", string.Empty), generatorText);
                 Assert.Contains(diagram.Replace("-diagram.svg", string.Empty), diagramGeneratorText);

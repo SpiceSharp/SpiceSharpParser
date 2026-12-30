@@ -10,39 +10,39 @@ namespace SpiceSharpParser.Tests.CustomComponents
     {
         private static readonly string[] UpgradedGuideFiles =
         {
-            "audio-circuits-spice-junior-handbook.md",
-            "audio-grounding-balanced-hum-junior-guide.md",
-            "decibels-gain-staging-junior-guide.md",
-            "guitar-pedals-clipping-junior-guide.md",
-            "opamp-audio-junior-guide.md",
-            "speaker-impedance-plots-junior-guide.md",
-            "speaker-headphone-response-junior-guide.md",
-            "transistor-preamp-junior-guide.md",
-            "transistor-amp-speaker-power-junior-guide.md",
-            "solver-lab-17-custom-audio-component-junior-guide.md",
-            "power-tubes-junior-guide.md",
-            "tube-output-power-transformer-junior-guide.md",
-            "tube-self-bias-junior-guide.md",
-            "tube-push-pull-junior-guide.md",
-            "tube-transformer-junior-guide.md",
-            "tube-guitar-overdrive-junior-guide.md",
-            "tube-coupling-bandwidth-junior-guide.md",
-            "tube-nfb-damping-junior-guide.md",
-            "tube-phase-splitter-junior-guide.md",
-            "tube-power-supply-sag-junior-guide.md",
-            "tube-volume-bright-cap-junior-guide.md",
-            "tube-soa-dissipation-junior-guide.md",
-            "tube-riaa-phono-junior-guide.md",
-            "tube-realtime-tran-junior-guide.md",
-            "tube-blocking-distortion-junior-guide.md",
-            "tube-aliasing-oversampling-junior-guide.md",
-            "tube-schur-mna-junior-guide.md",
-            "tube-ultralinear-srpp-junior-guide.md",
-            "tube-cold-clipper-pre-eq-junior-guide.md",
-            "tube-audio-wave-lab.md",
-            "koren-tube-model-guide.md",
-            "vacuum-tube-characteristics.md",
-            "tube-circuits-junior-labs.md",
+            "audio/audio-circuits-spice-junior-handbook.md",
+            "audio/audio-grounding-balanced-hum-junior-guide.md",
+            "audio/decibels-gain-staging-junior-guide.md",
+            "audio/guitar-pedals-clipping-junior-guide.md",
+            "audio/opamp-audio-junior-guide.md",
+            "audio/speaker-impedance-plots-junior-guide.md",
+            "audio/speaker-headphone-response-junior-guide.md",
+            "audio/transistor-preamp-junior-guide.md",
+            "audio/transistor-amp-speaker-power-junior-guide.md",
+            "solver/labs/solver-lab-17-custom-audio-component-junior-guide.md",
+            "tubes/power-tubes-junior-guide.md",
+            "tubes/tube-output-power-transformer-junior-guide.md",
+            "tubes/tube-self-bias-junior-guide.md",
+            "tubes/tube-push-pull-junior-guide.md",
+            "tubes/tube-transformer-junior-guide.md",
+            "tubes/tube-guitar-overdrive-junior-guide.md",
+            "tubes/tube-coupling-bandwidth-junior-guide.md",
+            "tubes/tube-nfb-damping-junior-guide.md",
+            "tubes/tube-phase-splitter-junior-guide.md",
+            "tubes/tube-power-supply-sag-junior-guide.md",
+            "tubes/tube-volume-bright-cap-junior-guide.md",
+            "tubes/tube-soa-dissipation-junior-guide.md",
+            "tubes/tube-riaa-phono-junior-guide.md",
+            "tubes/tube-realtime-tran-junior-guide.md",
+            "tubes/tube-blocking-distortion-junior-guide.md",
+            "tubes/tube-aliasing-oversampling-junior-guide.md",
+            "tubes/tube-schur-mna-junior-guide.md",
+            "tubes/tube-ultralinear-srpp-junior-guide.md",
+            "tubes/tube-cold-clipper-pre-eq-junior-guide.md",
+            "tubes/tube-audio-wave-lab.md",
+            "tubes/koren-tube-model-guide.md",
+            "tubes/vacuum-tube-characteristics.md",
+            "tubes/tube-circuits-junior-labs.md",
         };
 
         [Fact]
@@ -77,7 +77,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
                         continue;
                     }
 
-                    string resolved = Path.GetFullPath(Path.Combine(articlesDir, withoutAnchor));
+                    string resolved = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), withoutAnchor));
                     Assert.True(
                         File.Exists(resolved) || Directory.Exists(resolved),
                         $"Broken link '{target}' in {file} (resolved: {resolved}).");
@@ -88,7 +88,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void AudioSpecsDecoderGuide_HasNewPlotAndCoreExamples()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             string guidePath = Path.Combine(articlesDir, "audio-specs-decoder-junior-guide.md");
             string plotPath = Path.Combine(figuresDir, "audio-specs-decoder-plot.svg");
@@ -107,14 +107,14 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("+2.15 dB", text);
             Assert.Contains("30-Second Sanity Check", text);
 
-            string indexText = File.ReadAllText(Path.Combine(FindRepoDirectory("src", "docs"), "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(articlesDir, "README.md"));
             Assert.Contains("audio-specs-decoder-junior-guide.md", indexText);
         }
 
         [Fact]
         public void AudioAmplifierClassesGuide_ExistsAndLinksResolve()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string path = Path.Combine(articlesDir, "audio-amplifier-classes-junior-guide.md");
             Assert.True(File.Exists(path));
             string text = File.ReadAllText(path);
@@ -145,7 +145,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     $"Broken link '{target}' in audio-amplifier-classes-junior-guide.md (resolved: {resolved}).");
             }
 
-            string indexText = File.ReadAllText(Path.Combine(FindRepoDirectory("src", "docs"), "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(articlesDir, "README.md"));
             Assert.Contains("audio-amplifier-classes-junior-guide.md", indexText);
         }
 

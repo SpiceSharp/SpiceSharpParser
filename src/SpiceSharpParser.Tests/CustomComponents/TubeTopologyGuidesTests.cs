@@ -24,7 +24,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (var (guide, _, _) in GuideBundles)
@@ -222,7 +222,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void TubeTopologyGuides_DiagramsPlotsStructureAndLinksAreValid()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
 
@@ -274,22 +274,21 @@ namespace SpiceSharpParser.Tests.CustomComponents
         public void TubeTopologyGuides_AreLinkedFromNavigationAndFigureGenerators()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string indexText = File.ReadAllText(Path.Combine(docsDir, "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(docsDir, "articles", "tubes", "README.md"));
             string pathsText = File.ReadAllText(Path.Combine(docsDir, "learning-paths.md"));
             string toolsDir = FindRepoDirectory("tools", "docs-figures");
             string plotsText = File.ReadAllText(Path.Combine(toolsDir, "plots.py"));
             string diagramsGen = File.ReadAllText(Path.Combine(toolsDir, "tube_topology_diagrams.py"));
             string plotsGen = File.ReadAllText(Path.Combine(toolsDir, "tube_topology_guides.py"));
 
-            Assert.Contains("## Easy Tube Amp and Preamp Circuits", indexText);
-            Assert.Contains("## Easy Tube Amp and Preamp Circuits", pathsText);
+            Assert.Contains("## Amplifier stages", indexText);
+            Assert.Contains("](articles/tubes/README.md#amplifier-stages)", pathsText);
             Assert.Contains("tube_topology_diagrams.draw()", plotsText);
             Assert.Contains("tube_topology_guides.draw()", plotsText);
 
             foreach (var (guide, diagram, plot) in GuideBundles)
             {
-                Assert.Contains(guide, indexText);
-                Assert.Contains(guide, pathsText);
+                Assert.Contains($"]({guide})", indexText);
                 Assert.Contains(diagram.Replace("-diagram.svg", string.Empty), diagramsGen);
                 Assert.Contains(plot.Replace("-plot.svg", string.Empty), plotsGen);
             }

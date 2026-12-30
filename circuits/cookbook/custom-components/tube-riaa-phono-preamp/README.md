@@ -176,11 +176,11 @@ line output, with **H2 = 0.0191%** and **H3 = 0.0013%**.
   pulls 20 kHz slightly downward.
 - Change `C1` from `10 nF` to `15 nF` (`+50%`) or double `C2` to `6.8 nF` to
   reproduce the RIAA tolerance drift plots from
-  [Lab 11: Vinyl Phono & RIAA Guide](../../../../src/docs/articles/tube-riaa-phono-junior-guide.md).
+  [Lab 11: Vinyl Phono & RIAA Guide](../../../../src/docs/articles/tubes/tube-riaa-phono-junior-guide.md).
 - Raise `VIN` from `5 mVpk` to `50 mVpk` (loud `+20 dB` vinyl groove transient)
   to verify overload headroom before Stage 1 or Stage 2 clips.
 - Add `.WAVE "phono-out.wav" 16 44100 V(out)` (see
-  [Hear Your Tubes with `.WAVE`](../../../../src/docs/articles/tube-audio-wave-lab.md))
+  [Hear Your Tubes with `.WAVE`](../../../../src/docs/articles/tubes/tube-audio-wave-lab.md))
   to listen directly to simulated RIAA equalization.
 
 ## Model Boundary

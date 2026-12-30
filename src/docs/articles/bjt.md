@@ -125,11 +125,11 @@ through the same companion-model machinery used by capacitors.
 For the deeper solver picture, see
 [How SpiceSharp Solves Circuits](solver/device-stamps.md#q-bipolar-junction-transistor).
 To learn practical discrete transistor audio design step-by-step, start with
-the [Transistor Preamps Junior Guide](transistor-preamp-junior-guide.md)
+the [Transistor Preamps Junior Guide](audio/transistor-preamp-junior-guide.md)
 ([interactive workbench](../interactive/transistor-preamp-lab.html)) for
 `β`-proof biasing, Split-`R_E` linearity, `1 MΩ` JFET front-ends, buffers, and
 hum rejection — then continue to the
-[Transistor Amps, Speakers & Power Junior Guide](transistor-amp-speaker-power-junior-guide.md)
+[Transistor Amps, Speakers & Power Junior Guide](audio/transistor-amp-speaker-power-junior-guide.md)
 ([interactive workbench](../interactive/transistor-amp-speaker-power-lab.html))
 for transformerless speaker output stages (`OTL`, `BTL`, Class AB) and safe
 `SMPS` / battery power.

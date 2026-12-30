@@ -9,7 +9,7 @@ to compare a frequency sweep with a transient response.
 - [Run a circuit](#run-a-circuit) and compare the results with its guide.
 - [Browse device examples](#other-runnable-examples) for a single model or a digital library feature.
 - [Verify the cookbook](#verify-the-cookbook) after editing a recipe.
-- [Look up SPICE statements and devices](../src/docs/index.md).
+- [Look up SPICE statements and devices](../src/docs/articles/README.md).
 
 ## Cookbook Circuits
 
@@ -134,7 +134,7 @@ if compilation fails.
 | [LTspice A-devices](a-devices/README.md) | Clock division, sampling, phase detection and five more eight-terminal device examples |
 | [ECC83 and 12BH7A](vacuum-tubes/ecc83-12bh7a.cir) | [Vacuum triode](../src/docs/articles/analog-subcircuits.md#vacuum-triodes) amplifier bias, gain and cathode follower output swing |
 | [ECC83 and EL84](vacuum-tubes/ecc83-el84-single-ended.cir) | [Single-ended pentode](../src/docs/articles/analog-subcircuits.md#vacuum-pentodes-and-beam-tetrodes) Class A1 amplifier with parafeed 5.2 kΩ : 8 Ω output transformer |
-| [Stereo `.WAVE` Tube Audio Demo](vacuum-tubes/tube-sound-wave-demo.cir) | [Hear Your Tubes with `.WAVE`](../src/docs/articles/tube-audio-wave-lab.md) — 44.1 kHz stereo WAV comparing a Dry A5 guitar chord (Left) vs. ECC83 overdrive + 4.5 kHz cabinet filter (Right) |
+| [Stereo `.WAVE` Tube Audio Demo](vacuum-tubes/tube-sound-wave-demo.cir) | [Hear Your Tubes with `.WAVE`](../src/docs/articles/tubes/tube-audio-wave-lab.md) — 44.1 kHz stereo WAV comparing a Dry A5 guitar chord (Left) vs. ECC83 overdrive + 4.5 kHz cabinet filter (Right) |
 | [Digital routing](digital-milestone-a/documentation.md) | Conditioning, multiplexing and bus release |
 | [Clocked digital state](digital-milestone-b/documentation.md) | Latches, flip-flops, a register and a counter |
 

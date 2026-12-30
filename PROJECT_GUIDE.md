@@ -3,7 +3,7 @@
 SpiceSharpParser turns SPICE text into a [SpiceSharp](https://github.com/SpiceSharp/SpiceSharp)
 circuit, simulations and result collectors. This guide follows a circuit
 from a file to a measured result. For device syntax, use the
-[article index](src/docs/index.md).
+[article index](src/docs/articles/README.md).
 
 | Task | Section |
 | --- | --- |
@@ -352,7 +352,7 @@ See [Loading Subcircuits into Programmatic SpiceSharp Circuits](src/docs/article
 
 ## Supported Features
 
-The [statement and device index](src/docs/index.md#articles) links to the
+The [statement and device index](src/docs/articles/README.md) links to the
 syntax, examples and limitations of each supported family.
 
 | Goal | Start with |
@@ -915,7 +915,7 @@ and [clocked-state circuit](circuits/digital-milestone-b/documentation.md).
 
 ## Documentation
 
-Use the [article index](src/docs/index.md) to look up statements and devices.
+Use the [article index](src/docs/articles/README.md) to look up statements and devices.
 For complete designs, see the [circuit cookbook](circuits/README.md).
 The [circuit test suite](src/SpiceSharpParser.AIExamples/README.md)
 pairs netlists with numerical assertions. The [solver guide](src/docs/articles/spicesharp-architecture.md)

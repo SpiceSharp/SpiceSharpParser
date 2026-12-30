@@ -26,7 +26,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (var (guide, _, _) in GuideBundles)
@@ -330,7 +330,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void JfetMosfetAudioGuides_DiagramsPlotsStructureAndLinksAreValid()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
             var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
 
@@ -383,14 +383,14 @@ namespace SpiceSharpParser.Tests.CustomComponents
         public void JfetMosfetAudioGuides_AreLinkedFromNavigationDevicePagesAndFigureGenerators()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string articlesDir = Path.Combine(docsDir, "articles");
+            string articlesDir = Path.Combine(docsDir, "articles", "audio");
             string interactiveDir = Path.Combine(docsDir, "interactive");
             string labPath = Path.Combine(interactiveDir, "jfet-mosfet-audio-lab.html");
             string guideText = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
-            string indexText = File.ReadAllText(Path.Combine(docsDir, "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio", "README.md"));
             string pathsText = File.ReadAllText(Path.Combine(docsDir, "learning-paths.md"));
-            string jfetText = File.ReadAllText(Path.Combine(articlesDir, "jfet.md"));
-            string mosfetText = File.ReadAllText(Path.Combine(articlesDir, "mosfet.md"));
+            string jfetText = File.ReadAllText(Path.Combine(docsDir, "articles", "jfet.md"));
+            string mosfetText = File.ReadAllText(Path.Combine(docsDir, "articles", "mosfet.md"));
             string handbookText = File.ReadAllText(Path.Combine(articlesDir, "audio-circuits-spice-junior-handbook.md"));
             string toolsDir = FindRepoDirectory("tools", "docs-figures");
             string plotsText = File.ReadAllText(Path.Combine(toolsDir, "plots.py"));
@@ -406,8 +406,8 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("jfet-mosfet-audio-lab.html", pathsText);
             Assert.Contains("jfet-fetzer-valve-preamp/README.md", guideText);
 
-            Assert.Contains("## JFET and MOSFET Audio Circuits", indexText);
-            Assert.Contains("## JFET and MOSFET Audio Circuits", pathsText);
+            Assert.Contains("## Amplifiers and speakers", indexText);
+            Assert.Contains("](articles/audio/README.md#amplifiers-and-speakers)", pathsText);
             Assert.Contains(GuideFile, indexText);
             Assert.Contains(GuideFile, pathsText);
             Assert.Contains(GuideFile, jfetText);

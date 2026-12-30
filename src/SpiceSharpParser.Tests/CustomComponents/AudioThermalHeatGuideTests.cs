@@ -27,7 +27,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
                 string markdown = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
                 int index = 0;
@@ -228,13 +228,13 @@ namespace SpiceSharpParser.Tests.CustomComponents
         public void ThermalGuide_DiagramsPlotsOfflineLabNavigationAndLinksAreValid()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string articlesDir = Path.Combine(docsDir, "articles");
+            string articlesDir = Path.Combine(docsDir, "articles", "audio");
             string figuresDir = Path.Combine(docsDir, "figures");
             string interactiveDir = Path.Combine(docsDir, "interactive");
             string toolsDir = FindRepoDirectory("tools", "docs-figures");
 
             string guideText = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
-            string indexText = File.ReadAllText(Path.Combine(docsDir, "index.md"));
+            string indexText = File.ReadAllText(Path.Combine(docsDir, "articles", "audio", "README.md"));
             string pathsText = File.ReadAllText(Path.Combine(docsDir, "learning-paths.md"));
             string plotsText = File.ReadAllText(Path.Combine(toolsDir, "plots.py"));
             string labPath = Path.Combine(interactiveDir, LabFile);
@@ -264,7 +264,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains(LabFile, guideText);
             Assert.Contains(GuideFile, indexText);
             Assert.Contains(LabFile, indexText);
-            Assert.Contains(GuideFile, pathsText);
+            Assert.Contains("](articles/audio/README.md#amplifiers-and-speakers)", pathsText);
             Assert.Contains(LabFile, pathsText);
             Assert.Contains("audio_thermal_diagrams.draw()", plotsText);
             Assert.Contains("audio_thermal_guides.draw()", plotsText);

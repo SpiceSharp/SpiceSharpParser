@@ -178,7 +178,7 @@ for the solver behind each run.
 
 ## Supported Features
 
-Browse the [statement and device index](../index.md) for syntax and
+Browse the [statement and device index](README.md) for syntax and
 examples. For LTspice or PSpice syntax, pass a `SpiceCompileOptions` with
 `Dialect` set to `SpiceDialect.LTspice` or `SpiceDialect.PSpice`.
 The default is `SpiceDialect.Spice3`. See the [operator comparison](../../../PROJECT_GUIDE.md#dialect-compatibility)

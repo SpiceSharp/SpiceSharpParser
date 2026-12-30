@@ -203,8 +203,8 @@ Audio COM interop).
 
 ## Related Documentation
 
-- [Hear Your Tubes! Stereo `.WAVE` Audio Lab](../../src/docs/articles/tube-audio-wave-lab.md)
-- [Eighteen Hands-On Junior Vacuum-Tube & Real-Time SPICE Labs](../../src/docs/articles/tube-circuits-junior-labs.md)
-- [17 Under-the-Hood `SpiceSharp` Solver Labs](../../src/docs/articles/spicesharp-under-the-hood-junior-labs.md)
+- [Hear Your Tubes! Stereo `.WAVE` Audio Lab](../../src/docs/articles/tubes/tube-audio-wave-lab.md)
+- [Vacuum-tube and real-time SPICE labs](../../src/docs/articles/tubes/tube-circuits-junior-labs.md)
+- [17 Under-the-Hood `SpiceSharp` Solver Labs](../../src/docs/articles/solver/labs/README.md)
 - [Dual-ECC83 Passive RIAA Phono Cookbook](../../circuits/cookbook/custom-components/tube-riaa-phono-preamp/README.md)
 - [Classic ECC83 Guitar Overdrive Cookbook](../../circuits/cookbook/custom-components/tube-guitar-overdrive-preamp/README.md)

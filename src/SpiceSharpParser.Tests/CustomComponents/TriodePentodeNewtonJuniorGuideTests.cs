@@ -14,7 +14,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         [Fact]
         public void GuidesContainBeginnerExplanationsGraphGuidesExamplesAndLabCheckpoints()
         {
-            string articlesDir = FindRepoDirectory("src", "docs", "articles");
+            string articlesDir = FindRepoDirectory("src", "docs", "articles", "tubes");
             string interactiveDir = FindRepoDirectory("src", "docs", "interactive");
             string figuresDir = FindRepoDirectory("src", "docs", "figures");
 

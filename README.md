@@ -102,7 +102,9 @@ timing and expected measurements.
 
 ## Documentation
 
-- Look up syntax and examples by [statement or device](src/docs/index.md).
+- Look up syntax and examples by [statement or device](src/docs/articles/README.md).
+- Explore [audio circuits](src/docs/articles/audio/README.md), [vacuum tubes](src/docs/articles/tubes/README.md)
+  or [interactive solver labs](src/docs/articles/solver/labs/README.md).
 - Check [dialect settings](PROJECT_GUIDE.md#dialect-compatibility) and the
   [LTspice compatibility matrix](roadmap/ltspice-compatibility-matrix.md)
   before importing vendor models.

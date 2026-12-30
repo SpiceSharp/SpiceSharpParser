@@ -150,7 +150,7 @@ by musical second-harmonic (`H2`) asymmetry.
 - **Interactive exploration:** Open the offline
   [JFET & MOSFET Audio Workbench](../../../../src/docs/interactive/jfet-mosfet-audio-lab.html)
   or read the full
-  [JFET & MOSFET Audio Circuits Junior Guide](../../../../src/docs/articles/jfet-mosfet-audio-circuits-junior-guide.md).
+  [JFET & MOSFET Audio Circuits Junior Guide](../../../../src/docs/articles/audio/jfet-mosfet-audio-circuits-junior-guide.md).
 
 ## Model Boundary
 

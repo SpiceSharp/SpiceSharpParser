@@ -183,9 +183,9 @@ through **H4 (4.14%)**, **H5 (4.67%)**, **H6 (4.18%)**, and **H7 (0.90%)**.
   `1 kHz` mid-scoop flatten out for cutting lead solos.
 - Add a `500 pF` bright capacitor across `RGAIN1` (`390 kΩ`) to hear the
   classic Marshall Bright Channel treble lift (see
-  [Lab 9: Volume Pots & Bright Caps](../../../../src/docs/articles/tube-volume-bright-cap-junior-guide.md)).
+  [Lab 9: Volume Pots & Bright Caps](../../../../src/docs/articles/tubes/tube-volume-bright-cap-junior-guide.md)).
 - Listen to this overdrive topology directly as a stereo WAV file in
-  [Hear Your Tubes with `.WAVE`](../../../../src/docs/articles/tube-audio-wave-lab.md)!
+  [Hear Your Tubes with `.WAVE`](../../../../src/docs/articles/tubes/tube-audio-wave-lab.md)!
 
 ## Model Boundary
 

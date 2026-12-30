@@ -45,7 +45,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         };
 
         private static readonly string[] AllSolverArticleFiles =
-            SolverLabs.Select(x => x.Guide).Concat(new[] { "spicesharp-under-the-hood-junior-labs.md" }).ToArray();
+            SolverLabs.Select(x => x.Guide).Concat(new[] { "README.md" }).ToArray();
 
         private readonly ITestOutputHelper output;
 
@@ -58,7 +58,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         {
             get
             {
-                string articlesDir = FindRepoDirectory("src", "docs", "articles");
+                string articlesDir = FindRepoDirectory("src", "docs", "articles", "solver", "labs");
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 foreach (string fileName in AllSolverArticleFiles)
@@ -125,18 +125,18 @@ namespace SpiceSharpParser.Tests.CustomComponents
         public void AllSeventeenSolverLabs_HaveGuidesPlaygroundsSvgFiguresAndCrossLinks()
         {
             string docsDir = FindRepoDirectory("src", "docs");
-            string articlesDir = Path.Combine(docsDir, "articles");
+            string articlesDir = Path.Combine(docsDir, "articles", "solver", "labs");
             string interactiveDir = Path.Combine(docsDir, "interactive");
             string figuresDir = Path.Combine(docsDir, "figures");
 
-            string hubPath = Path.Combine(articlesDir, "spicesharp-under-the-hood-junior-labs.md");
+            string hubPath = Path.Combine(articlesDir, "README.md");
             Assert.True(File.Exists(hubPath), "Missing solver labs master hub.");
             string hubContent = File.ReadAllText(hubPath);
 
-            string archContent = File.ReadAllText(Path.Combine(articlesDir, "spicesharp-architecture.md"));
+            string archContent = File.ReadAllText(Path.Combine(docsDir, "articles", "spicesharp-architecture.md"));
             string indexContent = File.ReadAllText(Path.Combine(docsDir, "index.md"));
-            Assert.Contains("spicesharp-under-the-hood-junior-labs.md", archContent);
-            Assert.Contains("spicesharp-under-the-hood-junior-labs.md", indexContent);
+            Assert.Contains("](solver/labs/README.md)", archContent);
+            Assert.Contains("](articles/solver/labs/README.md)", indexContent);
 
             Assert.Equal(17, SolverLabs.Length);
 
@@ -166,7 +166,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.Contains("Start Here: The Kitchen-Table Story", guideText);
                 Assert.Contains("Plain-English Symbol", guideText);
                 Assert.Contains("30-Second Sanity Check", guideText);
-                Assert.Contains("spicesharp-under-the-hood-junior-labs.md", guideText);
+                Assert.Contains("](README.md)", guideText);
 
                 Assert.Contains(guide, hubContent);
                 Assert.Contains(html, hubContent);

@@ -8,7 +8,7 @@ Choose an analog block by the signal you want to produce.
 | Turn input voltages into an output current | Operational transconductance amplifier (OTA) | [Limit a current](a-devices.md#operational-transconductance-amplifier) |
 | Clamp a voltage in both directions | Voltage-controlled varistor | [Clamp near 2 V](a-devices.md#voltage-controlled-varistor) |
 | Change a sine wave's frequency and amplitude | Modulator | [Generate a 1.5 kHz tone](a-devices.md#frequency-and-amplitude-modulator) |
-| Amplify a signal and drive a cathode follower | Vacuum triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`) | [Two-stage amplifier](../../../circuits/vacuum-tubes/ecc83-12bh7a.cir) · [300B SET HiFi cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md) · [Characteristic curves](vacuum-tube-characteristics.md) |
+| Amplify a signal and drive a cathode follower | Vacuum triodes (`ECC83`, `12BH7A`, `ECC82`, `ECC81`, `6SN7GT`, `ECC88`, `300B`) | [Two-stage amplifier](../../../circuits/vacuum-tubes/ecc83-12bh7a.cir) · [300B SET HiFi cookbook](../../../circuits/cookbook/custom-components/tube-300b-set-hifi-amplifier/README.md) · [Characteristic curves](tubes/vacuum-tube-characteristics.md) |
 | Drive a transformer-coupled speaker load | Power pentodes and beam tetrodes (`EL84`, `EL34`, `6L6GC`, `6V6GT`, `KT88`) | [Single-ended EL84 amplifier](../../../circuits/vacuum-tubes/ecc83-el84-single-ended.cir) · [Push-pull EL34 HiFi cookbook](../../../circuits/cookbook/custom-components/tube-push-pull-hifi-amplifier/README.md) · [Interactive HTML explorer](../interactive/vacuum-tubes-explorer.html) |
 
 To add a block to a C# circuit, install the [optional package](../../SpiceSharpParser.CustomComponents/README.md)
@@ -103,11 +103,11 @@ sets it to 1 when the AM terminal is unused.
 ### Vacuum triodes
 
 > **New to triodes and power tubes?** Start with the
-> [Power Tubes Junior Guide & Lab](power-tubes-junior-guide.md)
+> [Power Tubes Junior Guide & Lab](tubes/power-tubes-junior-guide.md)
 > ([workbench](../interactive/power-tubes-junior-lab.html)) — it explains power
 > triodes, pentodes, output transformers, ultra-linear/triode-strapped wiring,
 > and push-pull from zero. Then read the illustrated
-> [How Triodes Work — Beginner's Visual & Animated Guide](triode-junior-guide.md)
+> [How Triodes Work — Beginner's Visual & Animated Guide](tubes/triode-junior-guide.md)
 > or open the offline [Animated Triode Junior Lab](../interactive/triode-junior-animation.html)
 > to watch live electron flow in Cutoff, Class A, and Overdrive and compare a
 > Gain Stage against a Cathode Follower.
@@ -184,7 +184,7 @@ operating point.
 For detailed `ECC83` plots (plate vs. grid voltage, constant-current contours,
 load line and small-signal $g_m$/$r_p$/$\mu$), multi-voltage transfer curves,
 cross-tube comparisons, and the animated HTML explorer, see
-[Vacuum Tube Characteristics and Curves](vacuum-tube-characteristics.md) and
+[Vacuum Tube Characteristics and Curves](tubes/vacuum-tube-characteristics.md) and
 [vacuum-tubes-explorer.html](../interactive/vacuum-tubes-explorer.html).
 
 Use the following parameters to tune a single section. For example,
@@ -243,7 +243,7 @@ How the updated triode formulation works in `SpiceSharpParser`:
 ### Vacuum pentodes and beam tetrodes
 
 > **New to pentodes?** Read the illustrated
-> [How Pentodes Work — Beginner's Visual & Animated Guide](pentode-junior-guide.md)
+> [How Pentodes Work — Beginner's Visual & Animated Guide](tubes/pentode-junior-guide.md)
 > or open the offline [Animated Pentode Junior Lab](../interactive/pentode-junior-animation.html)
 > to watch live electron flow through `G1`, `G2`, and `G3` and compare Pentode,
 > Ultra-Linear, and Triode-strapped wiring.
@@ -376,7 +376,7 @@ thermal limits are omitted.
 > **New to vacuum-tube models?** For a full visual, beginner-friendly tutorial
 > with a 60-second dictionary, amplifier story plot, 12-tube map, Softplus and
 > parameter-knob plots, C# quickstart, and runnable starter experiments, read
-> the [Beginner's Visual Guide to the Koren Vacuum-Tube Model](koren-tube-model-guide.md)
+> the [Beginner's Visual Guide to the Koren Vacuum-Tube Model](tubes/koren-tube-model-guide.md)
 > or drag live knobs in the offline
 > [Koren Junior Interactive Playground](../interactive/koren-junior-playground.html).
 

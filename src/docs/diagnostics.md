@@ -1,5 +1,7 @@
 # SpiceSharpParser diagnostic reference
 
+[Documentation](index.md) · [SPICE and C# reference](articles/README.md) · [Compilation and diagnostics](../../PROJECT_GUIDE.md#structured-compilation)
+
 `SpiceCompiler.CompileFile` and `CompileText` return a
 `SpiceCompilationResult`. Look up a diagnostic by its stable `Code`, or
 follow its `HelpLink` to the corresponding heading below. See the
