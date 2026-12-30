@@ -121,9 +121,11 @@ sim.EventExportData += (s, args) =>
 sim.Execute(model.Circuit);
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-`.TRAN` uses **modified nodal analysis (MNA)** at each proposed timestep.
+## How the solver advances one timestep
+
+`.TRAN` uses **[modified nodal analysis](solver/mna.md) (MNA)** at each proposed timestep.
 A *companion model* represents a capacitor or inductor for that one step
 using its previous state. It contributes terms to both the circuit matrix
 and the right-hand side (RHS) of the equations.

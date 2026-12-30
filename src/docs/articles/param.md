@@ -69,9 +69,11 @@ wherever the circuit inherits it. In the [divider example](subckt.md#example),
 the local default of 1 kΩ and the instance override of 2 kΩ stay fixed.
 Use `bottom={bottom}` on the `X` line to pass the swept value into that instance.
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the solver builds equations from
+## How a parameter changes the circuit equations
+
+In [modified nodal analysis](solver/mna.md) (MNA), the solver builds equations from
 components. A parameter changes those equations through the component
 that uses it.
 

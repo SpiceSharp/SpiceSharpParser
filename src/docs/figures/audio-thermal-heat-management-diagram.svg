@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="title description">
 <title id="title">Heat in Tube &amp; Transistor Audio Circuits: Dissipation, Heatsinks &amp; Runaway</title>
-<desc id="description">Four cards showing thermal Ohm's law for a transistor on a heatsink beside a radiating vacuum tube, Class A vs Class AB heat vs volume, BJT thermal runaway vs diode-tracked emitter ballast stability, and silicon 150 C junction limits vs EL84 red-plating.</desc>
+<desc id="description">Four cards showing thermal Ohm's law for a transistor on a heatsink beside a radiating vacuum tube, Class A vs Class AB loss vs drive, BJT bias current with and without tracking, and an example junction limit and the EL84 plate rating.</desc>
 <rect width="800" height="560" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
 <text x="26.00" y="34.00" text-anchor="start" font-size="16.0" font-weight="700" fill="#17324d">Heat in Tube &amp; Transistor Audio Circuits: Dissipation, Heatsinks &amp; Runaway</text>
-<text x="26.00" y="55.00" text-anchor="start" font-size="9.2" font-weight="400" fill="#425d72">Every supply watt that misses the speaker becomes heat: size heatsinks for Class AB's 40% hump, track BJT V_BE, and guard tube anodes.</text>
+<text x="26.00" y="55.00" text-anchor="start" font-size="10.2" font-weight="400" fill="#425d72">Estimate the loss at each drive level, then calculate the temperature rise along the heat path.</text>
 <rect x="26" y="68" width="366" height="200" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="38.00" y="86.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">1. Ohm's Law of Heat: Silicon Stack vs. Vacuum Tube</text>
 <text x="38.00" y="100.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">T_J = T_A + P × (R_θJC + R_θCS + R_θSA)  ·  Tubes radiate via glass</text>
@@ -30,7 +30,7 @@
 <text x="332.00" y="127.00" text-anchor="middle" font-size="8.1" font-weight="700" fill="#17324d">Room Air T_A</text>
 <text x="332.00" y="139.00" text-anchor="middle" font-size="7.3" font-weight="700" fill="#087e83">25 °C → T_J 70 °C</text>
 <rect x="38" y="160" width="340" height="22" rx="5" fill="#fff4e5" stroke="#e7bfa9"/>
-<text x="208.00" y="174.00" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b42318">Dry mica (2.8 °C/W) + small fin (4.5 °C/W) → T_J = 151.7 °C (&gt; 150 °C limit!)</text>
+<text x="208.00" y="174.00" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b42318">Dry mica (2.8 °C/W) + small fin (4.5 °C/W) → T_J = 151.7 °C after 20 min</text>
 <rect x="38" y="194" width="108" height="60" rx="8" fill="white" stroke="#c2d4e0"/>
 <text x="92.00" y="210.00" text-anchor="middle" font-size="8.3" font-weight="700" fill="#b65324">EL84 Vacuum Tube</text>
 <text x="92.00" y="224.00" text-anchor="middle" font-size="7.6" font-weight="400" fill="#17324d">Plate: 10.4 W (IR)</text>
@@ -45,7 +45,7 @@
 <text x="278.00" y="249.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">electrolytic filter caps below 65 °C!</text>
 <rect x="408" y="68" width="366" height="200" rx="10" fill="#fdf2ec" stroke="#e7bfa9"/>
 <text x="420.00" y="86.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#b65324">2. Where Heat Happens: Class A vs. Class AB</text>
-<text x="420.00" y="100.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">P_heat = P_supply − P_speaker  ·  Class AB peaks at ~40% power</text>
+<text x="420.00" y="100.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">P_heat = P_supply − P_speaker  ·  Estimated stage loss</text>
 <text x="422.00" y="118.00" text-anchor="start" font-size="8.5" font-weight="700" fill="#b65324">Class A (±15 V, 1.5 A)</text>
 <rect x="422" y="126" width="94" height="42" rx="8" fill="#fef2f2" stroke="#b42318"/>
 <text x="469.00" y="144.25" text-anchor="middle" font-size="8.0" font-weight="700" fill="#b42318">Silence (0 W out)</text>
@@ -70,17 +70,17 @@
 <text x="709.00" y="229.75" text-anchor="middle" font-size="8.7" font-weight="400" fill="#425d72">9.4 W cooler</text>
 <text x="422.00" y="257.00" text-anchor="start" font-size="7.5" font-weight="700" fill="#17324d">Formula: P_heat,max ≈ 0.203 × V_CC² / R_L  (halving 8 Ω → 4 Ω doubles heat!)</text>
 <rect x="26" y="282" width="366" height="206" rx="10" fill="#f3f7fa" stroke="#c2d4e0"/>
-<text x="38.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#4d5e91">3. Stopping BJT Thermal Runaway (Tracking + Ballast)</text>
+<text x="38.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#4d5e91">3. Bias current vs. temperature</text>
 <text x="38.00" y="314.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">Fixed V_BE climbs ×35 (25→125 °C); tracked + 0.33 Ω holds ×1.08</text>
 <rect x="38" y="326" width="134" height="146" rx="8" fill="#fef2f2" stroke="#e2a29d"/>
-<text x="105.00" y="343.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Fixed-V_BE Trap</text>
+<text x="105.00" y="343.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#b42318">Fixed base bias</text>
 <text x="105.00" y="362.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">1. Temp rises +ΔT</text>
 <text x="105.00" y="378.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">↓  V_BE drops −2 mV/°C</text>
 <text x="105.00" y="394.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">2. Collector I_C surges</text>
 <text x="105.00" y="410.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">↓  P = V_CE × I_C jumps</text>
 <text x="105.00" y="426.00" text-anchor="middle" font-size="7.8" font-weight="400" fill="#17324d">3. Even hotter!</text>
 <text x="105.00" y="447.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">21.6 mA → 762 mA</text>
-<text x="105.00" y="461.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">(×35.2 runaway!)</text>
+<text x="105.00" y="461.00" text-anchor="middle" font-size="7.4" font-weight="400" fill="#425d72">(×35.2 current)</text>
 <polyline points="288.0,338.0 288.0,328.0" fill="none" stroke="#b65324" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="276.0,328.0 300.0,328.0" fill="none" stroke="#b65324" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="288.00" y="323.00" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b65324">+20 V</text>
@@ -126,8 +126,8 @@
 <text x="358.00" y="363.00" text-anchor="end" font-size="7.6" font-weight="700" fill="#087e83">Same Heatsink</text>
 <text x="288.00" y="475.00" text-anchor="middle" font-size="7.6" font-weight="700" fill="#087e83">115 → 124 mA (×1.08) · MOSFET −26%</text>
 <rect x="408" y="282" width="366" height="206" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
-<text x="420.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">4. Two Failure Modes: Silicon Die vs. Tube Red-Plating</text>
-<text x="420.00" y="314.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">Silicon fails silently past 150 °C; tubes glow cherry-red past P_a,max</text>
+<text x="420.00" y="300.00" text-anchor="start" font-size="10.6" font-weight="700" fill="#087e83">4. Compare the operating point with the rating</text>
+<text x="420.00" y="314.00" text-anchor="start" font-size="8.2" font-weight="400" fill="#425d72">Example junction limit and EL84 plate dissipation rating</text>
 <text x="476.00" y="334.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">Silicon BJT / MOSFET</text>
 <rect x="448" y="344" width="56" height="34" rx="4" fill="#fef2f2" stroke="#b42318"/>
 <text x="476.00" y="364.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b42318">150 °C</text>
@@ -135,7 +135,7 @@
 <text x="476.00" y="399.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">110 °C</text>
 <rect x="448" y="414" width="56" height="46" rx="4" fill="#edf6f7" stroke="#087e83"/>
 <text x="476.00" y="440.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">70 °C</text>
-<text x="512.00" y="362.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">Dead (silent)</text>
+<text x="512.00" y="362.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">Over limit</text>
 <text x="512.00" y="398.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b65324">Audio target</text>
 <text x="512.00" y="439.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#087e83">Healthy fin</text>
 <text x="650.00" y="334.00" text-anchor="middle" font-size="8.6" font-weight="700" fill="#17324d">EL84 Anode (P_max = 12 W)</text>
@@ -145,13 +145,13 @@
 <text x="643.00" y="399.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#b65324">12.0 W</text>
 <rect x="612" y="414" width="62" height="46" rx="4" fill="#edf6f7" stroke="#087e83"/>
 <text x="643.00" y="440.00" text-anchor="middle" font-size="8.2" font-weight="700" fill="#087e83">10.4 W</text>
-<text x="682.00" y="358.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">RED-PLATE!</text>
+<text x="682.00" y="358.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">Over limit</text>
 <text x="682.00" y="370.00" text-anchor="start" font-size="7.1" font-weight="400" fill="#425d72">(+10 V leak)</text>
 <text x="682.00" y="398.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#b65324">100% limit</text>
 <text x="682.00" y="439.00" text-anchor="start" font-size="7.6" font-weight="700" fill="#087e83">86% Class A</text>
-<text x="591.00" y="476.00" text-anchor="middle" font-size="7.7" font-weight="700" fill="#17324d">Rule: bias tubes ≤ 70% (AB) / ≤ 90% (A) · keep silicon T_J ≤ 110 °C</text>
+<text x="591.00" y="476.00" text-anchor="middle" font-size="7.7" font-weight="700" fill="#17324d">Check device ratings at idle and under signal</text>
 <rect x="26" y="502" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
-<text x="400.00" y="517.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Thermal Engineering Summary:  T_J = T_A + P·R_θJA  ·  Class AB peaks @ 64% swing  ·  4 Ω = 2× heat</text>
-<text x="400.00" y="532.00" text-anchor="middle" font-size="9.2" font-weight="400" fill="#17324d">Good paste + vertical fins keep silicon cool; heatsink-mounted V_BE tracking stops BJT runaway; check tube bias &amp; leaky coupling caps.</text>
+<text x="400.00" y="517.00" text-anchor="middle" font-size="11.0" font-weight="700" fill="#087e83">Single heat path:  T_J = T_A + P · (R_θJC + R_θCS + R_θSA)</text>
+<text x="400.00" y="532.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">A temperature sweep shows current sensitivity. Predicting self-heating requires thermal feedback.</text>
 </g>
 </svg>

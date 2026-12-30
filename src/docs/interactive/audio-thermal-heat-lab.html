@@ -83,7 +83,7 @@
   <header>
     <div>
       <h1>Heat in Tube &amp; Transistor Audio Circuits Workbench</h1>
-      <p>Size heatsinks with Thermal Ohm's Law, discover Class AB's <code>40%</code> volume heat trap, watch a vacuum tube visibly <strong>red-plate</strong>, and stop BJT thermal runaway with heatsink-mounted bias tracking.</p>
+      <p>Estimate junction temperature, compare stage losses and check tube bias. These graphs use simplified models. Use the SPICE examples to check individual operating points.</p>
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/audio/audio-thermal-heat-management-junior-guide.md">Read Thermal Guide</a>
@@ -96,14 +96,14 @@
   <div class="stories">
     <div class="story-btns">
       <strong style="font-size:0.86rem; margin-right:4px;">Guided Stories:</strong>
-      <button class="btn danger-btn active" data-story="dry_mica">1. Dry-Mica Meltdown (70 °C → 152 °C)</button>
-      <button class="btn warn-btn" data-story="ab_hump">2. Class AB 40% Volume Heat Peak</button>
+      <button class="btn danger-btn active" data-story="dry_mica">1. Interface and sink resistance (70 °C → 152 °C)</button>
+      <button class="btn warn-btn" data-story="ab_hump">2. Class AB heat vs. drive</button>
       <button class="btn warn-btn" data-story="four_ohm">3. 8 Ω → 4 Ω Doubles Heat Stress</button>
-      <button class="btn danger-btn" data-story="red_plate">4. Leaky Grid Cap → EL84 Red-Plating!</button>
-      <button class="btn" data-story="bjt_runaway">5. Stopping BJT Thermal Runaway</button>
+      <button class="btn danger-btn" data-story="red_plate">4. EL84 plate dissipation</button>
+      <button class="btn" data-story="bjt_runaway">5. BJT bias and feedback</button>
     </div>
     <div class="story-note danger" id="storyNote">
-      <strong>Story 1 — The Dry-Mica Meltdown Trap:</strong> Mounting a <code>15 W</code> output transistor on a small <code>4.5 °C/W</code> heatsink with a <strong>dry mica washer</strong> (<code>2.8 °C/W</code>, no paste!) pushes silicon junction temperature straight to <strong><code>152.5 °C</code></strong> — over the <code>150 °C</code> destruction limit! Click <strong>Paste+Mica (0.3)</strong> and lower <code>R_θSA</code> to <code>1.5 °C/W</code> to cool it right down to <code>70.0 °C</code>.
+      Compare the two heat paths at 15 W in 25 °C air. The higher resistance gives 152.5 °C at steady state. The lower resistance gives 70 °C. Both the interface and sink change.
     </div>
   </div>
 
@@ -125,7 +125,7 @@
     <div class="chip-row hidden" id="barClasses">
       <strong style="font-size:0.79rem; color:var(--muted);">Signal:</strong>
       <button class="chip warn active" data-crest="sine">Continuous Sine (3 dB crest)</button>
-      <button class="chip" data-crest="music">Real Music (12 dB crest)</button>
+      <button class="chip" data-crest="music">Sine bursts (12 dB crest)</button>
     </div>
     <div class="chip-row hidden" id="barTube">
       <strong style="font-size:0.79rem; color:var(--muted);">Power Tube:</strong>
@@ -136,7 +136,7 @@
     </div>
     <div class="chip-row hidden" id="barRunaway">
       <strong style="font-size:0.79rem; color:var(--muted);">BJT Protection:</strong>
-      <button class="chip danger" data-rpreset="fixed">Fixed V_BE (Runaway!)</button>
+      <button class="chip danger" data-rpreset="fixed">Fixed base voltage</button>
       <button class="chip active" data-rpreset="tracked">Heatsink Tracked + 0.33 Ω</button>
     </div>
   </div>
@@ -164,7 +164,7 @@
           <div class="meter-sub" id="m3Sub">1.2 + 2.8 + 4.5 °C/W</div>
         </div>
         <div class="meter" id="boxM4">
-          <div class="meter-lbl" id="m4Lbl">Safe Margin to 150 °C</div>
+          <div class="meter-lbl" id="m4Lbl">Margin to 150 °C</div>
           <div class="meter-val" id="m4Val">−2.5 °C</div>
           <div class="meter-sub" id="m4Sub">OVER LIMIT — MELTDOWN!</div>
         </div>
@@ -217,12 +217,12 @@
 
       <!-- TAB 2 CONTROLS -->
       <div class="card hidden" id="ctrlClasses">
-        <h2>Amplifier Class, Volume &amp; Speaker Load Controls</h2>
+        <h2>Amplifier class, drive &amp; Speaker Load Controls</h2>
         <div class="sliders">
           <div>
-            <div class="ctrl-top"><span>Volume / Drive (% of Rail V_CC)</span><span id="lblDrivePct">64% (12.7 Vpk)</span></div>
+            <div class="ctrl-top"><span>Input drive (% of Rail V_CC)</span><span id="lblDrivePct">64% (12.7 Vpk)</span></div>
             <input id="slDrivePct" type="range" min="0" max="95" step="1" value="64">
-            <div class="ctrl-hint">Watch Class AB peak right at 63.7% voltage (40.5% power) then cool!</div>
+            <div class="ctrl-hint">Drive is a fraction of rail voltage. The output follows at 94% of this amplitude.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>Supply Rail ±V_CC</span><span id="lblVcc">±20 V</span></div>
@@ -252,9 +252,9 @@
             <div class="ctrl-hint">Higher B+ demands proportionally lower idle current to stay under P_max.</div>
           </div>
           <div>
-            <div class="ctrl-top"><span>Idle Plate Current (% of P_max)</span><span id="lblBiasPct">158% (RED-PLATE!)</span></div>
+            <div class="ctrl-top"><span>Idle plate dissipation (% of rating)</span><span id="lblBiasPct">158% (Over rating)</span></div>
             <input id="slBiasPct" type="range" min="30" max="180" step="2" value="158">
-            <div class="ctrl-hint">≤70% Class AB · ≤90% Class A · &gt;100% triggers glowing cherry-red anode!</div>
+            <div class="ctrl-hint">Compare idle and driven dissipation against the rating for your part.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>Number of Output Tubes in Chassis</span><span id="lblTubeCount">2 tubes</span></div>
@@ -281,7 +281,7 @@
           <div>
             <div class="ctrl-top"><span>Heatsink Thermal Tracking Coupling</span><span id="lblTrackPct">100% (Bolted)</span></div>
             <input id="slTrackPct" type="range" min="0" max="100" step="5" value="100">
-            <div class="ctrl-hint">0% = bias diodes off-heatsink (runaway!) · 100% = bolted right onto heatsink.</div>
+            <div class="ctrl-hint">0% = fixed bias · 100% = ideal thermal tracking in this model.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>BJT Emitter Ballast Resistor R_E</span><span id="lblReBal">0.33 Ω</span></div>
@@ -471,7 +471,7 @@
     drawCurve(s => state.tamb + (dT_jc + dT_cs) * (1 - Math.exp(-s / tauDie)) + dT_sa * (1 - Math.exp(-s / tauHs)), dead ? C.danger : C.teal, 2.8);
 
     ctxR.fillStyle = C.danger; ctxR.font = "700 10px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "left";
-    ctxR.fillText("150 °C Silicon Meltdown Limit", x0 + 6, fy(150) - 5);
+    ctxR.fillText("150 °C example limit", x0 + 6, fy(150) - 5);
     ctxR.fillStyle = C.orange;
     ctxR.fillText("110 °C Recommended Audio Target", x0 + 6, fy(110) - 5);
 
@@ -490,7 +490,7 @@
     $("boxM1").className = "meter " + (dead ? "danger" : warm ? "orange" : "teal");
     $("m1Lbl").textContent = "Silicon Junction T_J";
     $("m1Val").textContent = tj.toFixed(1) + " °C";
-    $("m1Sub").textContent = dead ? "OVER 150 °C LIMIT!" : warm ? "Hot — trim power or bigger fin" : "Safe audio cruising temp";
+    $("m1Sub").textContent = dead ? "At or above 150 °C" : warm ? "Hot — trim power or bigger fin" : "Below the example limit";
 
     $("boxM2").className = "meter " + (ts > 80 ? "danger" : ts > 60 ? "orange" : "teal");
     $("m2Lbl").textContent = "Heatsink Temp T_S";
@@ -509,8 +509,8 @@
 
     $("leftCallout").className = "callout " + (dead ? "danger" : warm ? "warn" : "");
     $("leftCallout").innerHTML = dead
-      ? `<strong>Thermal Meltdown!</strong> At <code>${state.pdiss.toFixed(1)} W</code>, <code>T_J = ${tj.toFixed(1)} °C</code> exceeds silicon's <code>150 °C</code> ceiling. ${state.rcs >= 2.0 ? "Your <strong>dry mica washer</strong> alone adds +" + dT_cs.toFixed(1) + " °C!" : "Lower heatsink R_θSA or split load across two parallel transistors!"}`
-      : `<strong>Thermal Stack Healthy:</strong> <code>${state.pdiss.toFixed(1)} W × ${rja.toFixed(2)} °C/W = +${(tj - state.tamb).toFixed(1)} °C</code> rise above <code>${state.tamb} °C</code> air keeps silicon safely at <code>${tj.toFixed(1)} °C</code>.`;
+      ? `<strong>At or above the example limit.</strong> The model predicts ${tj.toFixed(1)} °C at ${state.pdiss.toFixed(1)} W. The interface adds ${dT_cs.toFixed(1)} °C. Check the device rating.`
+      : `<strong>Steady-state estimate.</strong> A rise of ${(tj - state.tamb).toFixed(1)} °C above ${state.tamb} °C air gives ${tj.toFixed(1)} °C at the junction.`;
 
     $("spiceOut").textContent =
 `* SPICE Electrical-Thermal RC Network (1 V = 1 C, 1 A = 1 W, 1 Ohm = 1 C/W)
@@ -529,15 +529,16 @@ R_SA ts amb ${state.rsa.toFixed(2)}
 
   // --- TAB 2: CLASS A / AB / D HEAT CURVE ---
   function classHeatAt(driveFrac, vcc, rl, iqA, isMusic) {
-    const crestScale = isMusic ? 0.25 : 1.0; // 12 dB crest avg ~ 1/4 of continuous sine power
+    // Sine bursts with the same peak voltage and 12 dB peak-to-RMS ratio.
+    const crestScale = isMusic ? 2 / Math.pow(10, 12 / 10) : 1.0;
     const vpk = vcc * driveFrac * 0.94;
     const pSpk = ((vpk * vpk) / (2 * rl)) * crestScale;
 
     // Class AB (idle ~ 50 mA per rail -> 2*Vcc*0.05)
     const pIdleAB = 2 * vcc * 0.05;
-    const pActAB = ((2 * vcc * vpk) / (Math.PI * rl)) * (isMusic ? 0.38 : 1.0);
-    const pSupAB = Math.hypot(pIdleAB, pActAB);
-    const pHeatAB = Math.max(pIdleAB * 0.9, pSupAB - pSpk);
+    const pActAB = (2 * vcc * vpk) / (Math.PI * rl);
+    const pSupAB = pIdleAB + crestScale * (Math.hypot(pIdleAB, pActAB) - pIdleAB);
+    const pHeatAB = pSupAB - pSpk;
 
     // Class A (constant 2 * Vcc * iqA supply draw, minus load power)
     const pSupA = 2 * vcc * iqA;
@@ -556,18 +557,27 @@ R_SA ts amb ${state.rsa.toFixed(2)}
     const isMusic = state.crest === "music";
     const frac = state.drivePct / 100;
     const cur = classHeatAt(frac, state.vcc, state.rload, state.iqA, isMusic);
-    const peakAB = classHeatAt(0.64, state.vcc, state.rload, state.iqA, isMusic);
+    // Search the same 1% drive settings as the slider, including idle.
+    let peakPct = 0;
+    let peakAB = classHeatAt(0, state.vcc, state.rload, state.iqA, isMusic);
+    for (let pct = 1; pct <= 95; pct++) {
+      const sample = classHeatAt(pct / 100, state.vcc, state.rload, state.iqA, isMusic);
+      if (sample.pHeatAB > peakAB.pHeatAB) {
+        peakAB = sample;
+        peakPct = pct;
+      }
+    }
 
-    $("leftTitle").textContent = `Heat vs. Volume: Class A vs. Class AB vs. Class D (${state.rload} Ω)`;
-    $("leftSub").textContent = "Orange = Class A (hottest at silence!) · Teal = Class AB (peaks at 64%!) · Indigo = Class D";
-    $("rightTitle").textContent = "Live Power Budget Breakdown at Selected Volume";
-    $("rightSub").textContent = isMusic ? "Real music (12 dB crest factor): average heat is far lower than continuous sine tests!" : "Continuous sine bench test (3 dB crest factor): worst-case heatsink sizing condition!";
+    $("leftTitle").textContent = `Heat vs. drive: Class A vs. Class AB vs. Class D (${state.rload} Ω)`;
+    $("leftSub").textContent = "Orange = Class A · Teal = Class AB · Indigo = Class D · Dashed line = largest Class AB loss";
+    $("rightTitle").textContent = "Live Power Budget Breakdown at selected drive";
+    $("rightSub").textContent = isMusic ? "12 dB crest factor approximated by sine bursts at 12.6% duty. The exported circuit uses a continuous sine." : "Continuous sine. The estimates allow 6% voltage loss in the output follower.";
 
     const ctxL = clearCanvas($("cvLeft"));
     const boxL = [54, 28, 405, 266];
     const [x0, y0, x1, y1] = boxL;
     const maxW = Math.max(25, Math.ceil(Math.max(cur.pSupA, peakAB.pHeatAB * 1.25) / 10) * 10);
-    drawAxes(ctxL, boxL, "Output-Stage Heat Dissipation P_heat (W)", "Volume / Drive (% of ±V_CC Rail)", "Heat (W)");
+    drawAxes(ctxL, boxL, "Output-Stage Heat Dissipation P_heat (W)", "Input drive (% of ±V_CC Rail)", "Heat (W)");
 
     const fx = p => x0 + (p / 100) * (x1 - x0);
     const fy = w => y1 - Math.max(0, Math.min(1, w / maxW)) * (y1 - y0);
@@ -586,9 +596,9 @@ R_SA ts amb ${state.rsa.toFixed(2)}
     drawClass("pHeatAB", C.teal, []);
     drawClass("pHeatD", C.indigo, [5, 4]);
 
-    // 64% vertical reference & current cursor
+    // Peak loss reference & current cursor
     ctxL.strokeStyle = "#b8cad4"; ctxL.lineWidth = 1.2; ctxL.setLineDash([4, 3]);
-    ctxL.beginPath(); ctxL.moveTo(fx(63.7), y0); ctxL.lineTo(fx(63.7), y1); ctxL.stroke();
+    ctxL.beginPath(); ctxL.moveTo(fx(peakPct), y0); ctxL.lineTo(fx(peakPct), y1); ctxL.stroke();
     ctxL.strokeStyle = C.ink; ctxL.lineWidth = 1.6; ctxL.setLineDash([]);
     ctxL.beginPath(); ctxL.moveTo(fx(state.drivePct), y0); ctxL.lineTo(fx(state.drivePct), y1); ctxL.stroke();
 
@@ -639,12 +649,12 @@ R_SA ts amb ${state.rsa.toFixed(2)}
     $("boxM1").className = "meter teal";
     $("m1Lbl").textContent = `Class AB Heat (${state.rload} Ω)`;
     $("m1Val").textContent = cur.pHeatAB.toFixed(1) + " W";
-    $("m1Sub").textContent = `Peak hump @ 64%: ${peakAB.pHeatAB.toFixed(1)} W`;
+    $("m1Sub").textContent = `Max at ${peakPct}% drive · ${peakAB.pHeatAB.toFixed(1)} W`;
 
     $("boxM2").className = "meter orange";
     $("m2Lbl").textContent = "Class A Heat";
     $("m2Val").textContent = cur.pHeatA.toFixed(1) + " W";
-    $("m2Sub").textContent = `Idle max: ${cur.pSupA.toFixed(1)} W (cools with volume!)`;
+    $("m2Sub").textContent = `Idle max: ${cur.pSupA.toFixed(1)} W`;
 
     $("boxM3").className = "meter indigo";
     $("m3Lbl").textContent = "Speaker Output / Class D";
@@ -653,14 +663,14 @@ R_SA ts amb ${state.rsa.toFixed(2)}
 
     const fourOhmWarning = state.rload === 4;
     $("boxM4").className = "meter " + (fourOhmWarning ? "danger" : "teal");
-    $("m4Lbl").textContent = "Load Heat Multiplier";
-    $("m4Val").textContent = state.rload === 4 ? "2.0× (4 Ω!)" : state.rload === 8 ? "1.0× (8 Ω)" : "0.5× (16 Ω)";
-    $("m4Sub").textContent = `Formula: 0.203 × ${state.vcc}² / ${state.rload} = ${(0.2026 * state.vcc * state.vcc / state.rload).toFixed(1)} W`;
+    $("m4Lbl").textContent = "Ideal Class B peak loss";
+    $("m4Val").textContent = `${(2 * state.vcc ** 2 / (Math.PI ** 2 * state.rload)).toFixed(1)} W`;
+    $("m4Sub").textContent = "Continuous sine, no idle current";
 
     $("leftCallout").className = "callout" + (fourOhmWarning ? " warn" : "");
     $("leftCallout").innerHTML = fourOhmWarning
-      ? `<strong>4 Ω Heat Warning!</strong> Cutting speaker impedance from <code>8 Ω</code> to <code>4 Ω</code> doubles worst-case Class AB transistor heat to <code>${peakAB.pHeatAB.toFixed(1)} W</code>! Make sure both your heatsink and transistor SOA are rated for <code>4 Ω</code>.`
-      : `<strong>The 40% Volume Paradox:</strong> Slide drive from <code>64%</code> up to <code>92%</code> and watch Class AB speaker watts nearly double while transistor heat actually <strong>drops</strong>!`;
+      ? `<strong>4 Ω load.</strong> Compare with 8 Ω at the same drive. The ideal sine loss doubles. The Class AB estimate includes idle current.`
+      : `<strong>Why the loss peaks.</strong> An ideal Class B pair reaches maximum loss at 63.7% of the rail voltage, or 40.5% of maximum sine power. The Class AB estimate includes voltage loss and idle current.`;
 
     $("spiceOut").textContent =
 `* Class AB Worst-Case Heat Check (±${state.vcc} V, ${state.rload} Ohm, Drive=${(state.vcc * frac).toFixed(1)} Vpk)
@@ -696,16 +706,16 @@ RLOAD spk 0 ${state.rload}
     const pHeatFil = tb.vheat * tb.iheat;
     const pBulb = pa + pg2 + pHeatFil;
     const pChassis = pBulb * state.tubeCount;
-    const redPlate = state.biasPct > 102;
+    const redPlate = state.biasPct > 100;
     const warnBias = state.biasPct > 90 && !redPlate;
 
     // Arrhenius capacitor lifespan (2000 hr @ 105 C, doubles every -10 C)
     const capHours = 2000 * Math.pow(2, (105 - state.capTemp) / 10);
 
-    $("leftTitle").textContent = `${tb.name} Visual Anode Glow & Safe Operating Area`;
-    $("leftSub").textContent = "Tubes have NO heatsink — watch the steel anode glow cherry-red past 100% P_max!";
+    $("leftTitle").textContent = `${tb.name} plate dissipation and rating`;
+    $("leftSub").textContent = "Color indicates plate dissipation relative to its rating. Check screen current and voltage limits separately.";
     $("rightTitle").textContent = "Total Tube Chassis Heat Budget & Nearby Filter Cap Lifespan";
-    $("rightSub").textContent = "Plate + Screen + Constant Filament Watts · Every +10 °C halves electrolytic cap life!";
+    $("rightSub").textContent = "Heat includes the plate, screen and heater. The illustrative capacitor model assumes a factor of two per 10 °C.";
 
     // Left canvas: Draw Glass Vacuum Tube + Live Glowing Anode + SOA Hyperbola
     const ctxL = clearCanvas($("cvLeft"));
@@ -760,7 +770,7 @@ RLOAD spk 0 ${state.rload}
     ctxL.fillStyle = redPlate ? "#ff8b6b" : "#c5dde8";
     ctxL.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
     ctxL.textAlign = "center";
-    ctxL.fillText(redPlate ? "RED-PLATING! (>100%)" : warnBias ? "HOT CLASS A" : "HEALTHY ANODE", cx, 287);
+    ctxL.fillText(redPlate ? "OVER RATING (>100%)" : warnBias ? "Near rating" : "Below rating", cx, 287);
 
     // Right half of left canvas: Live SOA Hyperbola Vp * Ia = P_max
     const sBox = [232, 34, 412, 266];
@@ -874,8 +884,8 @@ RLOAD spk 0 ${state.rload}
 
     $("leftCallout").className = "callout " + (redPlate ? "danger" : warnBias ? "warn" : "");
     $("leftCallout").innerHTML = redPlate
-      ? `<strong>RED-PLATING MELTDOWN!</strong> At <code>${pa.toFixed(1)} W</code> (<code>${state.biasPct}%</code> of <code>${tb.pmax} W</code>), the anode cannot radiate heat fast enough and glows cherry-orange! Check for a leaky coupling cap pulling <code>g1</code> positive or mis-set cathode/fixed bias.`
-      : `<strong>Healthy Vacuum Tube Cooling:</strong> ${state.tubeCount} × ${tb.name} radiates <code>${pChassis.toFixed(1)} W</code> total (including <code>${(pHeatFil * state.tubeCount).toFixed(1)} W</code> of constant filament heat). Keep filter caps away from the hot glass!`;
+      ? `<strong>Plate rating exceeded.</strong> ${pa.toFixed(1)} W is ${state.biasPct}% of the ${tb.pmax} W limit. Check cathode and control-grid bias in the model.`
+      : `<strong>Tube dissipation estimate.</strong> ${state.tubeCount} × ${tb.name} contributes ${pChassis.toFixed(1)} W including ${(pHeatFil * state.tubeCount).toFixed(1)} W of heater power.`;
 
     $("spiceOut").textContent =
 `* ${tb.name} Plate & Screen Heat Check (B+ = ${state.bplus} V, ${state.biasPct}% of ${tb.pmax} W)
@@ -936,7 +946,7 @@ X1 p ${tb.pg2max > 0 ? "g2 " : ""}g1 k ${state.tube.toUpperCase()}
     $("leftTitle").textContent = "Current vs. Temperature (25 °C – 125 °C, Log Scale)";
     $("leftSub").textContent = "Red = Unstabilized Fixed-V_BE BJT · Teal = Your BJT Setup · Indigo = MOSFET @ 4 V";
     $("rightTitle").textContent = "Electro-Thermal Runaway Loop Gain S = (dP/dT) × R_θJA";
-    $("rightSub").textContent = "S < 1.0 = Self-Stabilizing (Safe!) · S ≥ 1.0 = Runaway Avalanche (Heat creates more heat!)";
+    $("rightSub").textContent = "Local model at the selected temperature. S below 1 means a small perturbation decays near equilibrium.";
 
     const ctxL = clearCanvas($("cvLeft"));
     const boxL = [54, 28, 405, 266];
@@ -997,14 +1007,14 @@ X1 p ${tb.pg2max > 0 ? "g2 " : ""}g1 k ${state.tube.toUpperCase()}
     ctxR.fillStyle = C.danger; ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif"; ctxR.textAlign = "center";
     ctxR.fillText("CRITICAL LIMIT S = 1.0", xCrit, gy0 + gh + 20);
     ctxR.fillStyle = C.teal; ctxR.textAlign = "left";
-    ctxR.fillText("SAFE / STABLE (S < 1)", gx0, gy0 + gh + 20);
+    ctxR.fillText("S < 1 locally", gx0, gy0 + gh + 20);
     ctxR.fillStyle = C.danger; ctxR.textAlign = "right";
     ctxR.fillText("THERMAL RUNAWAY (S ≥ 1)", gx1, gy0 + gh + 20);
 
     // Three summary boxes below the gauge
     const cards = [
       { x: 26,  t: "Your BJT Slope dP/dT", v: (dPdT >= 0 ? "+" : "") + dPdT.toFixed(3) + " W/°C", s: `Track ${state.trackPct}% · R_E ${state.reBal.toFixed(2)} Ω`, col: unstable ? C.danger : C.teal },
-      { x: 250, t: "Loop Gain S = dP/dT · R_θ", v: loopS.toFixed(2), s: unstable ? "AVALANCHE RUNAWAY!" : "Damped & stable", col: unstable ? C.danger : C.teal },
+      { x: 250, t: "Loop Gain S = dP/dT · R_θ", v: loopS.toFixed(2), s: unstable ? "No local damping" : "Damped & stable", col: unstable ? C.danger : C.teal },
       { x: 474, t: "MOSFET 4.0 V Behavior", v: `${iMosNow.toFixed(0)} mA`, s: `${(((iMosNow - iMos25) / iMos25) * 100).toFixed(0)}% vs 25 °C (S < 0!)`, col: C.indigo }
     ];
     cards.forEach(c => {
@@ -1027,7 +1037,7 @@ X1 p ${tb.pg2max > 0 ? "g2 " : ""}g1 k ${state.tube.toUpperCase()}
     $("boxM2").className = "meter " + (unstable ? "danger" : "teal");
     $("m2Lbl").textContent = "Thermal Loop Gain S";
     $("m2Val").textContent = loopS.toFixed(2);
-    $("m2Sub").textContent = unstable ? "S ≥ 1 → Runaway!" : "S < 1 → Self-stabilizing!";
+    $("m2Sub").textContent = unstable ? "S ≥ 1 locally" : "S < 1 locally";
 
     $("boxM3").className = "meter indigo";
     $("m3Lbl").textContent = `MOSFET 4 V @ ${state.runTemp} °C`;
@@ -1041,8 +1051,8 @@ X1 p ${tb.pg2max > 0 ? "g2 " : ""}g1 k ${state.tube.toUpperCase()}
 
     $("leftCallout").className = "callout " + (unstable ? "danger" : "");
     $("leftCallout").innerHTML = unstable
-      ? `<strong>RUNAWAY DETECTED (S = ${loopS.toFixed(2)} ≥ 1)!</strong> Every <code>+1 °C</code> adds <code>+${dPdT.toFixed(2)} W</code>, which pushes temperature up another <code>+${loopS.toFixed(2)} °C</code> — a snowball avalanche! Raise <strong>Thermal Tracking</strong> to <code>100%</code> and fit <code>0.33 Ω</code> emitter ballast!`
-      : `<strong>Thermally Stable (S = ${loopS.toFixed(2)} &lt; 1):</strong> Heatsink-mounted bias tracking cancels BJT's <code>−2 mV/°C</code> drift and <code>R_E = ${state.reBal.toFixed(2)} Ω</code> adds local negative feedback.`;
+      ? `<strong>Local feedback S = ${loopS.toFixed(2)} ≥ 1.</strong> The estimated heating response can sustain or amplify a temperature disturbance. Try increasing tracking or emitter resistance.`
+      : `<strong>Local feedback S = ${loopS.toFixed(2)} &lt; 1.</strong> A small perturbation near equilibrium decays in this model. Check absolute temperature and power limits separately.`;
 
     $("spiceOut").textContent =
 `* Thermal Runaway .TEMP Sweep (Tracking=${state.trackPct}%, R_E=${state.reBal.toFixed(2)} Ohm)
@@ -1072,7 +1082,7 @@ RE e 0 ${state.reBal.toFixed(2)}
     $("lblIqA").textContent = state.iqA.toFixed(2) + " A";
 
     $("lblBplus").textContent = state.bplus + " V";
-    $("lblBiasPct").textContent = state.biasPct + "%" + (state.biasPct > 102 ? " (RED-PLATE!)" : state.biasPct > 90 ? " (Hot)" : " (Safe)");
+    $("lblBiasPct").textContent = state.biasPct + "%" + (state.biasPct > 100 ? " (Over rating)" : state.biasPct > 90 ? " (Hot)" : " (Below rating)");
     $("lblTubeCount").textContent = state.tubeCount + (state.tubeCount === 1 ? " tube" : " tubes");
     $("lblCapTemp").textContent = state.capTemp + " °C";
 
@@ -1154,7 +1164,7 @@ RE e 0 ${state.reBal.toFixed(2)}
   const STORIES = {
     dry_mica: {
       cls: "danger",
-      note: "<strong>Story 1 — The Dry-Mica Meltdown Trap:</strong> Mounting a <code>15 W</code> output transistor on a small <code>4.5 °C/W</code> heatsink with a <strong>dry mica washer</strong> (<code>2.8 °C/W</code>, no paste!) pushes silicon junction temperature straight to <strong><code>152.5 °C</code></strong> — over the <code>150 °C</code> destruction limit! Click <strong>Switch to Good 1.5 °C/W Fin + Paste</strong> to cool it right down to <code>70.0 °C</code>.",
+      note: "Compare the two heat paths at 15 W in 25 °C air. The higher resistance gives 152.5 °C at steady state. The lower resistance gives 70 °C. Both the interface and sink change.",
       apply() {
         state.pdiss = 15; state.tamb = 25; state.rjc = 1.2; state.rcs = 2.8; state.rsa = 4.5; state.cth = 60;
         $("slPdiss").value = 15; $("slTamb").value = 25; $("slRjc").value = 1.2; $("slRsa").value = 4.5; $("slCth").value = 60;
@@ -1164,7 +1174,7 @@ RE e 0 ${state.reBal.toFixed(2)}
     },
     ab_hump: {
       cls: "warn",
-      note: "<strong>Story 2 — Class AB's 40% Volume Heat Peak:</strong> On <code>±20 V</code> rails into <code>8 Ω</code>, Class AB output transistors hit their worst heat right at <code>64%</code> drive (<code>~10.1 W</code>). Drag <strong>Volume / Drive</strong> UP to <code>90%</code> and watch speaker watts nearly double while transistor heat actually <em>drops</em>!",
+      note: "On ±20 V rails into 8 Ω, increase the sine drive from 64% to 90%. Compare load power and output-stage loss. The dashed line marks the largest loss in this model.",
       apply() {
         state.drivePct = 64; state.vcc = 20; state.rload = 8; state.iqA = 1.5; state.crest = "sine";
         $("slDrivePct").value = 64; $("slVcc").value = 20; $("slRload").value = 8; $("slIqA").value = 1.5;
@@ -1174,7 +1184,7 @@ RE e 0 ${state.reBal.toFixed(2)}
     },
     four_ohm: {
       cls: "warn",
-      note: "<strong>Story 3 — Speaker Load Halving (8 Ω → 4 Ω):</strong> Plugging two <code>8 Ω</code> cabinets in parallel (<code>4 Ω</code>) into a <code>±20 V</code> Class AB amp nearly <strong>doubles</strong> worst-case transistor heat (<code>10.1 W → ~20 W</code>)! Toggle <strong>Real Music (12 dB crest)</strong> above to see why music survives what continuous sine tones cook.",
+      note: "Repeat the sine sweep with 4 Ω. At the same output voltage the current doubles. Check the estimated heat at the new load.",
       apply() {
         state.drivePct = 64; state.vcc = 20; state.rload = 4; state.iqA = 1.5; state.crest = "sine";
         $("slDrivePct").value = 64; $("slVcc").value = 20; $("slRload").value = 4; $("slIqA").value = 1.5;
@@ -1184,7 +1194,7 @@ RE e 0 ${state.reBal.toFixed(2)}
     },
     red_plate: {
       cls: "danger",
-      note: "<strong>Story 4 — Leaky Coupling Cap → EL84 Red-Plating!</strong> When a leaky interstage capacitor pulls an <code>EL84</code> grid positive, plate dissipation surges to <code>19.0 W</code> (<code>158%</code> of its <code>12 W</code> limit) and the steel anode glows bright cherry-red! Drag <strong>Idle Plate Current</strong> down to <code>86%</code> (<code>10.3 W</code>) to rescue the tube.",
+      note: "The EL84 plate rating in this example is 12 W. At 158% the model is over the limit. The color indicates the rating comparison. It cannot predict glow or failure.",
       apply() {
         state.tube = "el84"; state.bplus = 250; state.biasPct = 158; state.tubeCount = 2; state.capTemp = 75;
         $("slBplus").value = 250; $("slBiasPct").value = 158; $("slTubeCount").value = 2; $("slCapTemp").value = 75;
@@ -1194,7 +1204,7 @@ RE e 0 ${state.reBal.toFixed(2)}
     },
     bjt_runaway: {
       cls: "",
-      note: "<strong>Story 5 — Stopping BJT Thermal Runaway:</strong> With <code>0%</code> heatsink tracking and <code>0.01 Ω</code> ballast, electro-thermal loop gain <code>S &gt; 1.0</code> triggers a self-reinforcing runaway avalanche (<code>×35</code> current surge!). Click <strong>Heatsink Tracked + 0.33 Ω</strong> to drop <code>S</code> well below <code>1.0</code> and lock bias rock-steady.",
+      note: "Compare fixed base bias with tracking and 0.33 Ω emitter resistance. The local feedback estimate also uses the selected thermal resistance.",
       apply() {
         state.runTemp = 100; state.trackPct = 0; state.reBal = 0.01; state.rjaLoop = 3.0;
         $("slRunTemp").value = 100; $("slTrackPct").value = 0; $("slReBal").value = 0.01; $("slRjaLoop").value = 3.0;

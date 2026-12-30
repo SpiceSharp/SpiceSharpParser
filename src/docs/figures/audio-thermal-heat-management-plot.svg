@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="570" viewBox="0 0 800 570" role="img" aria-labelledby="title description">
 <title id="title">Heat in Tube &amp; Transistor Audio Circuits: Four SPICE-Checked Views</title>
-<desc id="description">Four SPICE-verified panels: Class AB 40% volume worst-case heat hump into 8 Ohm and 4 Ohm; Class A vs Class AB heat across volume; 20-minute SPICE RC heatsink warm-up comparing paste vs dry mica; and 25 to 125 C thermal runaway comparison.</desc>
+<desc id="description">Four SPICE-verified panels: Class AB stage losses into 8 Ohm and 4 Ohm; Class A and AB losses by drive level; 20-minute SPICE RC heatsink warm-up comparing paste vs dry mica; and bias current at prescribed temperatures from 25 to 125 C.</desc>
 <rect width="800" height="570" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
 <text x="26.00" y="34.00" text-anchor="start" font-size="17.4" font-weight="700" fill="#17324d">Heat in Tube &amp; Transistor Audio Circuits: Four SPICE-Checked Views</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="8.7" font-weight="400" fill="#425d72">Verified SpiceSharpParser thermal checks: Class AB peaks at 64% swing, 4 Ω doubles heat, dry mica cooks silicon, and bias tracking stops runaway.</text>
-<text x="72.00" y="104.00" text-anchor="start" font-size="12.3" font-weight="700" fill="#17324d">1. Class AB '40% Volume' Heat Trap (±20 V)</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">Compare drive, load, cooling and bias. In panel 1, dots are SPICE results and curves are estimates.</text>
+<text x="72.00" y="104.00" text-anchor="start" font-size="13.5" font-weight="700" fill="#17324d">1. Class AB loss vs. drive (±20 V)</text>
 <text x="72.00" y="119.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Output-stage heat P_heat (W) vs. sine drive V_pk</text>
 <path d="M72.00,276.00 L372.00,276.00" stroke="#425d72" stroke-width="1"/>
 <text x="65.00" y="280.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
@@ -40,11 +40,11 @@
 <circle cx="342.00" cy="222.38" r="3.5" fill="#087e83" stroke="white" stroke-width="1.8"/>
 <circle cx="262.50" cy="163.01" r="3.8" fill="#b65324" stroke="white" stroke-width="1.8"/>
 <path d="M262.95,128.00 L262.95,276.00" stroke="#425d72" stroke-width="1.2" stroke-dasharray="4 4"/>
-<text x="255.00" y="141.66" text-anchor="end" font-size="7.8" font-weight="700" fill="#b65324">4 Ω: 19.9 W (1.97×!)</text>
-<text x="270.00" y="204.28" text-anchor="start" font-size="7.8" font-weight="700" fill="#087e83">8 Ω peak: 10.1 W</text>
+<text x="255.00" y="141.66" text-anchor="end" font-size="7.8" font-weight="700" fill="#b65324">4 Ω: 19.9 W (1.97×)</text>
+<text x="270.00" y="204.28" text-anchor="start" font-size="7.8" font-weight="700" fill="#087e83">8 Ω: 10.1 W</text>
 <text x="364.50" y="241.85" text-anchor="end" font-size="7.5" font-weight="700" fill="#087e83">18 Vpk: 9.4 W</text>
 <text x="462.00" y="104.00" text-anchor="start" font-size="12.8" font-weight="700" fill="#17324d">2. Class A vs. Class AB Heat (±15 V, 8 Ω)</text>
-<text x="462.00" y="119.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Class A cools with music; Class AB idles cool</text>
+<text x="462.00" y="119.00" text-anchor="start" font-size="11" font-weight="400" fill="#425d72">Estimated output-stage loss (W)</text>
 <path d="M462.00,276.00 L756.00,276.00" stroke="#425d72" stroke-width="1"/>
 <text x="455.00" y="280.00" text-anchor="end" font-size="11" font-weight="400" fill="#425d72">0</text>
 <path d="M462.00,246.40 L756.00,246.40" stroke="#dce6ec" stroke-width="1"/>
@@ -111,7 +111,7 @@
 <path d="M372.00,366.00 L372.00,510.00" stroke="#dce6ec" stroke-width="1"/>
 <text x="222.00" y="545.00" text-anchor="middle" font-size="11.5" font-weight="700" fill="#425d72">Elapsed time (minutes)</text>
 <path d="M72.00,385.20 L372.00,385.20" stroke="#b42318" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="78.00" y="380.40" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">150 °C silicon meltdown limit</text>
+<text x="78.00" y="380.40" text-anchor="start" font-size="7.6" font-weight="700" fill="#b42318">150 °C example limit</text>
 <polyline points="72.00,505.20 74.50,482.43 77.00,481.33 79.50,480.28 82.00,479.30 84.50,478.36 87.00,477.48 89.50,476.64 92.00,475.85 94.50,475.10 97.00,474.39 99.50,473.72 102.00,473.09 104.50,472.49 107.00,471.92 109.50,471.39 112.00,470.88 114.50,470.40 117.00,469.95 119.50,469.52 122.00,469.11 124.50,468.73 127.00,468.36 129.50,468.02 132.00,467.69 134.50,467.39 137.00,467.09 139.50,466.82 142.00,466.56 144.50,466.31 147.00,466.08 149.50,465.86 152.00,465.65 154.50,465.45 157.00,465.27 159.50,465.09 162.00,464.92 164.50,464.77 167.00,464.62 169.50,464.47 172.00,464.34 174.50,464.21 177.00,464.09 179.50,463.98 182.00,463.87 184.50,463.77 187.00,463.68 189.50,463.59 192.00,463.50 194.50,463.42 197.00,463.34 199.50,463.27 202.00,463.20 204.50,463.14 207.00,463.08 209.50,463.02 212.00,462.96 214.50,462.91 217.00,462.86 219.50,462.81 222.00,462.77 224.50,462.73 227.00,462.69 229.50,462.65 232.00,462.62 234.50,462.58 237.00,462.55 239.50,462.52 242.00,462.49 244.50,462.47 247.00,462.44 249.50,462.42 252.00,462.40 254.50,462.37 257.00,462.35 259.50,462.33 262.00,462.32 264.50,462.30 267.00,462.28 269.50,462.27 272.00,462.25 274.50,462.24 277.00,462.23 279.50,462.21 282.00,462.20 284.50,462.19 287.00,462.18 289.50,462.17 292.00,462.16 294.50,462.15 297.00,462.15 299.50,462.14 302.00,462.13 304.50,462.12 307.00,462.12 309.50,462.11 312.00,462.10 314.50,462.10 317.00,462.09 319.50,462.09 322.00,462.08 324.50,462.08 327.00,462.07 329.50,462.07 332.00,462.07 334.50,462.06 337.00,462.06 339.50,462.06 342.00,462.05 344.50,462.05 347.00,462.05 349.50,462.05 352.00,462.04 354.50,462.04 357.00,462.04 359.50,462.04 362.00,462.03 364.50,462.03 367.00,462.03 369.50,462.03 372.00,462.03" fill="none" stroke="#087e83" stroke-width="2.6" stroke-linejoin="round"/>
 <polyline points="72.00,505.20 74.50,445.63 77.00,442.98 79.50,440.79 82.00,438.68 84.50,436.65 87.00,434.69 89.50,432.80 92.00,430.98 94.50,429.23 97.00,427.54 99.50,425.92 102.00,424.35 104.50,422.84 107.00,421.38 109.50,419.98 112.00,418.63 114.50,417.32 117.00,416.07 119.50,414.86 122.00,413.69 124.50,412.57 127.00,411.49 129.50,410.45 132.00,409.44 134.50,408.47 137.00,407.54 139.50,406.64 142.00,405.77 144.50,404.94 147.00,404.13 149.50,403.36 152.00,402.61 154.50,401.89 157.00,401.19 159.50,400.53 162.00,399.88 164.50,399.26 167.00,398.66 169.50,398.08 172.00,397.53 174.50,396.99 177.00,396.48 179.50,395.98 182.00,395.50 184.50,395.04 187.00,394.59 189.50,394.17 192.00,393.75 194.50,393.35 197.00,392.97 199.50,392.60 202.00,392.24 204.50,391.90 207.00,391.57 209.50,391.25 212.00,390.94 214.50,390.65 217.00,390.36 219.50,390.09 222.00,389.82 224.50,389.57 227.00,389.32 229.50,389.08 232.00,388.86 234.50,388.64 237.00,388.42 239.50,388.22 242.00,388.02 244.50,387.83 247.00,387.65 249.50,387.47 252.00,387.30 254.50,387.14 257.00,386.98 259.50,386.83 262.00,386.68 264.50,386.54 267.00,386.41 269.50,386.27 272.00,386.15 274.50,386.03 277.00,385.91 279.50,385.80 282.00,385.69 284.50,385.58 287.00,385.48 289.50,385.38 292.00,385.29 294.50,385.20 297.00,385.11 299.50,385.03 302.00,384.95 304.50,384.87 307.00,384.79 309.50,384.72 312.00,384.65 314.50,384.58 317.00,384.52 319.50,384.46 322.00,384.40 324.50,384.34 327.00,384.28 329.50,384.23 332.00,384.18 334.50,384.13 337.00,384.08 339.50,384.03 342.00,383.99 344.50,383.94 347.00,383.90 349.50,383.86 352.00,383.82 354.50,383.79 357.00,383.75 359.50,383.72 362.00,383.68 364.50,383.65 367.00,383.62 369.50,383.59 372.00,383.56" fill="none" stroke="#b42318" stroke-width="2.6" stroke-linejoin="round"/>
 <circle cx="87.00" cy="477.65" r="3.5" fill="#087e83" stroke="white" stroke-width="1.8"/>
@@ -159,9 +159,9 @@
 <circle cx="682.50" cy="391.45" r="3.5" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
 <circle cx="756.00" cy="393.39" r="3.5" fill="#4d5e91" stroke="white" stroke-width="1.8"/>
 <rect x="562" y="444" width="188" height="58" rx="6" fill="#fff4e5" stroke="#e7bfa9"/>
-<text x="656.00" y="458.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">Fixed-V_BE BJT: ×35.2 runaway!</text>
+<text x="656.00" y="458.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#b42318">Fixed bias BJT: ×35.2 current</text>
 <text x="656.00" y="472.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#087e83">Tracked + 0.33 Ω BJT: ×1.08 steady</text>
-<text x="656.00" y="486.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#4d5e91">MOSFET 4 V: −26% self-limiting</text>
+<text x="656.00" y="486.00" text-anchor="middle" font-size="7.4" font-weight="700" fill="#4d5e91">MOSFET 4 V: −26% current</text>
 <text x="424.00" y="555.00" text-anchor="middle" font-size="16" font-weight="700" fill="#17324d"></text>
 </g>
 </svg>

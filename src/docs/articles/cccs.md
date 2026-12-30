@@ -73,9 +73,11 @@ F<name> <out+> <out-> LAPLACE = {I(<Vcontrol>)} {<transfer>} [M=<m>] [TD=<delay>
 - The controlling current is positive from the first node of the named [voltage source](voltage-source.md) to its second node.
 - For LAPLACE sources, the transfer must be a proper rational polynomial in `s` with finite DC gain. See [LAPLACE Transfer Sources](laplace.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) already solves for `I(Vsense)`. The solver
+## How the output uses the sensed current
+
+[Modified nodal analysis](solver/mna.md) (MNA) already solves for `I(Vsense)`. The solver
 uses that value in the current balance at the two output nodes, so `F1`
 needs no extra current variable.
 

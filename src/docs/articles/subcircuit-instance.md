@@ -53,11 +53,13 @@ At 5 ns, `V(IN)` is near 3.3 V and `V(OUT)` is near 0 V. At 15 ns the
 input is low and the output is near 3.3 V. If the output stays fixed,
 check the supply and return pin positions.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the reader keeps instances separate
 
 By default, the reader expands an instance and scopes its internal devices
 and nodes. The two MOSFETs contribute their own equations to the
-modified nodal analysis (MNA) system. This lets you
+[modified nodal analysis](solver/mna.md) (MNA) system. This lets you
 use the same internal names in another instance without connecting the two
 copies accidentally.
 

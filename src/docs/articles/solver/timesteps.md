@@ -7,6 +7,10 @@ Follow [a charging capacitor](#rc-charging-example) to see why the solver
 can [reject a point](#accepted-and-rejected-timesteps) and which points
 [reach the output](#export-timing-and-saved-values).
 
+**Try [Lab 9](labs/solver-lab-09-adaptive-lte-timesteps-junior-guide.md)**
+Trace the rising edge of a short pulse and compare its duration with the capacitor’s
+time constant.
+
 ## What Gets Rebuilt At A Candidate Time
 
 At a candidate time, some information is fixed for the whole solve attempt, while

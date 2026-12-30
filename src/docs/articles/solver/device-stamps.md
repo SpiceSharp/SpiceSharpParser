@@ -5,6 +5,10 @@
 Use the [stamp notation](stamps.md#stamp-notation) to read the entries each
 device adds to the circuit matrix and its right-hand side (RHS).
 
+**Try [Lab 3](labs/solver-lab-03-controlled-sources-junior-guide.md)**
+Write the voltage constraint for E1. Predict what happens to the feedback term when you
+swap its control nodes.
+
 | Look up | Device |
 | --- | --- |
 | Controlled sources | [G](#g-voltage-controlled-current-source), [E](#e-voltage-controlled-voltage-source), [F](#f-current-controlled-current-source), [H](#h-current-controlled-voltage-source), [behavioral B](#b-behavioral-source) |

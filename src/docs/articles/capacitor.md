@@ -101,9 +101,11 @@ nodes. `Rpar=<value>` adds a resistor across the original capacitor terminals,
 and `Cpar=<value>` adds a capacitor across the original capacitor terminals.
 The core capacitor model is not changed.
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the solver needs a relation between
+## What changes between DC, AC and transient analysis
+
+In [modified nodal analysis](solver/mna.md) (MNA), the solver needs a relation between
 capacitor voltage and current. The relation depends on the analysis.
 
 | Analysis | Matrix role |

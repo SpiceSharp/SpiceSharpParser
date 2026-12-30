@@ -44,7 +44,9 @@ makes this the same `VCC` that `V1` drives to 6 V.
 Without `.GLOBAL VCC`, the two copies would each have a separate internal
 node called `VCC` with no connection to `V1`.
 
-## MNA View
+<a id="mna-view"></a>
+
+## Why both subcircuits see the same supply voltage
 
 The two pull-ups share one voltage for `VCC` in the modified nodal
 analysis (MNA) equations.

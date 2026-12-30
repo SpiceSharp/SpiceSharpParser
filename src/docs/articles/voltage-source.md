@@ -281,7 +281,9 @@ V1 OUT 0 VALUE={V(IN)*0.5}
 V2 OUT2 0 VALUE={table(V(CTRL),0,0,1,3.3,2,5)}
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## Why the solver also finds the source current
 
 In modified nodal analysis (MNA), an ideal voltage source sets the
 voltage difference between its terminals.

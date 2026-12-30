@@ -516,7 +516,9 @@ Inside the transfer expression, avoid functions such as `exp()` and
 for a constant delay. Nested `LAPLACE(...)` calls and explicit
 internal-state options are unsupported.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How a transfer function connects to circuit nodes
 
 For readers working on the solver, **modified nodal analysis** (MNA)
 is the set of equations SpiceSharp solves for voltages and currents.

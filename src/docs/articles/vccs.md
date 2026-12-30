@@ -122,9 +122,11 @@ G4 OUT 0 LAPLACE {V(IN)} {1m/(1+s*1u)}
 G5 OUT 0 LAPLACE = {V(IN)} {1m/(1+s*1u)}
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) includes the controlled current directly
+## How control voltage sets the output current
+
+[Modified nodal analysis](solver/mna.md) (MNA) includes the controlled current directly
 in each output node's current balance. No extra current variable is needed.
 
 For a linear source the relationship is

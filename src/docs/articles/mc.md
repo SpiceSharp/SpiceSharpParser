@@ -71,10 +71,12 @@ of a [transient](tran.md) waveform.
 | `output` | An export such as `V(OUT)` or a [.LET](let.md) expression name |
 | `function` | `MAX` for the maximum, `MIN` for the minimum, or `YMAX` for the absolute difference between them |
 
-## MNA View
+<a id="mna-view"></a>
+
+## What changes between Monte Carlo runs
 
 For each run, the solver uses `1/rtop` as the conductance between `IN`
-and `OUT` in the modified nodal analysis (MNA) equations.
+and `OUT` in the [modified nodal analysis](solver/mna.md) (MNA) equations.
 For model tolerances using `DEV` and `LOT`, see
 [.DISTRIBUTION](distribution.md).
 

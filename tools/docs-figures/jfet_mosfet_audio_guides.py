@@ -14,7 +14,7 @@ def _draw_harmonics_panel(f):
     p = _Panel(
         f, (78, 132, 372, 286), (0.0, 4.0), (0.0, 5.2),
         [0.5, 1.5, 2.5, 3.5], [0, 1, 2, 3, 4, 5],
-        "1. Overdrive Harmonics: Warm H2 vs. Odd H3",
+        "1. Second and third harmonics",
         "Relative harmonic amplitude at each stage's test drive",
         "Test stage  ·  % of 1 kHz fundamental",
         xtick_labels={0.5: "J201", 1.5: "ECC83", 2.5: "Class A", 3.5: "Class AB"},
@@ -140,7 +140,7 @@ def _draw_thermal_panel(f):
     p = _Panel(
         f, (474, 368, 742, 510), (-40.0, 125.0), (-1.0, 3.2),
         [-40, 25, 85, 125], [-1, 0, 1, 2, 3],
-        "4. Thermal Stability: MOSFET vs. BJT",
+        "4. Current vs. temperature",
         "Fixed-bias current in mA (log scale) across temperature",
         "Temperature (°C)",
         ytick_labels={-1: "0.1", 0: "1", 1: "10", 2: "100", 3: "1000"},
@@ -161,9 +161,9 @@ def _draw_thermal_panel(f):
             p.dot(temp, value, color, r=3.4)
 
     f.rect(558, 440, 180, 56, TINT_WARN, "#e7bfa9", 6)
-    f.text(648, 454, "MOSFET 4 V: −44% (self-limiting)", TEAL, 7.3, "middle", True)
+    f.text(648, 454, "MOSFET 4 V: −44% current", TEAL, 7.3, "middle", True)
     f.text(648, 468, "MOSFET 2.8 V: +29% (near threshold)", INDIGO, 7.3, "middle", True)
-    f.text(648, 482, "BJT fixed V_BE: ×1967 (runaway)", ORANGE, 7.3, "middle", True)
+    f.text(648, 482, "Fixed base bias: ×1967 current", ORANGE, 7.3, "middle", True)
     return p
 
 
@@ -175,7 +175,7 @@ def draw():
     )
     f.text(
         26, 57,
-        "Square-law JFETs bring triode-like H2 warmth and 1 MΩ inputs; power MOSFETs add zero gate current and self-limiting thermal behavior.",
+        "Compare the harmonic levels at the stated drive. The temperature sweep sets the temperature externally.",
         MUTED, 10.8, "start",
     )
     _draw_harmonics_panel(f)

@@ -4,11 +4,10 @@
 
 Follow a voltage divider from the netlist to the matrix, then change the
 circuit and see why a solve succeeds or fails. Each guide includes a worked
-example and figures. Open the matching HTML file from a local checkout
-to run the experiment offline.
+example and figures. Open its HTML file locally to explore the controls offline.
 
-Start with [lab 1](solver-lab-01-mna-stamps-junior-guide.md), browse the
-[illustrated tracks](#visual-tour-of-the-7-learning-tracks) or run the
+Start with [lab 1](solver-lab-01-mna-stamps-junior-guide.md), [run a netlist](#run-a-netlist),
+browse the [illustrated tracks](#visual-tour-of-the-7-learning-tracks) or run the
 [verification netlist](#verification-netlist).
 
 ## Lab directory
@@ -33,79 +32,132 @@ Start with [lab 1](solver-lab-01-mna-stamps-junior-guide.md), browse the
 | [16. Noise analysis](solver-lab-16-noise-adjoint-matrix-junior-guide.md) | Trace input noise contributions with an adjoint solve. | [Lab 16](../../../interactive/solver-lab-16-noise-adjoint-matrix.html) | [`.NOISE`](../../noise.md) · [Analyses](../analyses.md#noise) |
 | [17. Custom audio component](solver-lab-17-custom-audio-component-junior-guide.md) | Disconnect a behavior and check which analyses change. | [Lab 17](../../../interactive/solver-lab-17-custom-audio-component.html) | [Models](../models.md#custom-component-extension-points) · [Behaviors](../behaviors.md) |
 
-## Visual Tour of the 7 Learning Tracks
+## Run a netlist
 
-### Track 1 (Labs 1–4): How Circuits Become Sparse Matrices (`Y · v = b` & `L · U`)
+An **interactive lab** is a browser demonstration. Its controls may change a simplified
+model. To reproduce the numbers in the guide, use the SPICE block headed **Run the experiment**.
+Save the whole block as `lab.cir`, including the first line (the title) and `.END`.
 
-Start here if you want to understand how Kirchhoff's laws become numbers in RAM:
-- **[Lab 1](solver-lab-01-mna-stamps-junior-guide.md)** shows how every resistor drops a 4-corner `+g / −g` conductance stamp into `Y`.
-- **[Lab 2](solver-lab-02-voltage-branch-mna-junior-guide.md)** explains why `0 Ω` voltage sources and DC inductors expand the matrix with extra branch-current rows (`0` on the diagonal!).
-- **[Lab 3](solver-lab-03-controlled-sources-junior-guide.md)** reveals how active devices (`G, E, F, H`) break matrix symmetry (`Y ≠ Yᵀ`) and make negative feedback emerge automatically.
-- **[Lab 4](solver-lab-04-sparse-lu-pivoting-junior-guide.md)** turns sparse `LU` factorization into an interactive graph game where eliminating leaves first beats hub-first fill-in (`0` vs. `+30` new nonzeros!).
+Create a .NET 8 console project. Use matching package versions or add project references
+to the parser and custom components from this checkout.
 
-![Track 1 preview: Beat Markowitz sparse LU fill-in comparison between hub-first elimination and leaf-first minimum-degree elimination.](../../../figures/solver-lab-04-sparse-lu-pivoting-plot.svg)
+```shell
+dotnet new console -n SolverLab -f net8.0
+cd SolverLab
+dotnet add package SpiceSharp-Parser
+dotnet add package SpiceSharpParser.CustomComponents
+```
 
----
+Put `lab.cir` in the project directory and replace `Program.cs` with this file runner.
+It enables the same dialect and custom components used by the lab tests. A successful
+compile builds the model. Running the simulations populates the measurements and print tables.
 
-### Track 2 (Labs 5–7): How Linear Matrices Solve Curved Semiconductors
+```csharp
+using System;
+using SpiceSharpParser;
+using SpiceSharpParser.Common;
+using SpiceSharpParser.CustomComponents;
 
-Once you can solve `A · x = b`, how do you solve $I = I_S(e^{V/V_T} - 1)$?
-- **[Lab 5](solver-lab-05-nonlinear-companion-junior-guide.md)** linearizes any curve at guess $V_k$ into a tangent resistor $G_{\text{eq}}$ (`Y` stamp) in parallel with intercept current $I_{\text{eq}}$ (`b` stamp).
-- **[Lab 6](solver-lab-06-pnjlim-convergence-junior-guide.md)** toggles SPICE's famous `pnjlim` junction limiter ON/OFF (`7` steps vs. $10^{70}\text{ A}$ overflow!) and unpacks dual `|ΔV|` + `|Î − I|` convergence.
-- **[Lab 7](solver-lab-07-homotopy-rescues-junior-guide.md)** animates `SpiceSharp`'s `Gmin` stepping, source stepping (`α: 0% → 100%`), and two-pass `.NODESET` springs on a 3-state latch butterfly diagram.
+if (args.Length != 1)
+    throw new ArgumentException("Supply the path to one netlist.");
 
-![Track 2 preview: pnjlim logarithmic junction clamping converging in 7 steps versus raw Newton overshooting to 5 V.](../../../figures/solver-lab-06-pnjlim-convergence-plot.svg)
+var options = new SpiceCompileOptions
+{
+    Dialect = SpiceDialect.LTspice,
+    ConfigureReader = reader => reader.UseCustomComponents()
+};
+var result = SpiceCompiler.CompileFile(args[0], options);
+if (!result.Success)
+    throw new InvalidOperationException(string.Join(Environment.NewLine, result.Diagnostics));
 
----
+foreach (var simulation in result.Model.Simulations)
+    simulation.Execute(result.Model.Circuit);
 
-### Track 3 (Labs 8–10): Frequency Phasors (`.AC`), Adaptive Time (`.TRAN`) & Conservation Laws
+foreach (var group in result.Model.Measurements.Values)
+{
+    foreach (var measurement in group)
+    {
+        if (!measurement.Success)
+            throw new InvalidOperationException(measurement.Name);
+        Console.WriteLine($"{measurement.Name} = {measurement.Value:G6}");
+    }
+}
 
-- **[Lab 8](solver-lab-08-ac-complex-matrix-junior-guide.md)** traces the hand-off from Stage 1 real `.OP` (`ElementSet<double>`) to Stage 2 `ElementSet<Complex>` ($s = j2\pi f$).
-- **[Lab 9](solver-lab-09-adaptive-lte-timesteps-junior-guide.md)** opens the hood on discrete capacitor companions ($G_{\text{eq}} = 2C/\Delta t$), `LTE` step rejections/rollbacks, `PULSE` breakpoints, and real-time `FixedTrapezoidal`.
-- **[Lab 10](solver-lab-10-charge-flux-conservation-junior-guide.md)** demonstrates the 1978 Ward-Dutton discovery: why integrating state functions `Q(V)` and `Flux(I)` prevents fake perpetual DC drift!
+foreach (var table in result.Model.Prints)
+    foreach (var row in table.Rows)
+        Console.WriteLine(string.Join("\\t", row.Columns));
+```
 
-![Track 3 preview: Exact charge-conserving dQ(V)/dt integration versus naive C(V) dV/dt upward DC voltage ratchet.](../../../figures/solver-lab-10-charge-flux-conservation-plot.svg)
+Run `dotnet run -- lab.cir`. Start with the [verification circuit](#verification-netlist)
+to check your setup. For a guide's separate C# exercise, replace `Program.cs` with its
+entire C# block and run `dotnet run`. Some exercises use smaller circuits to isolate one calculation.
 
----
+## Visual tour of the 7 learning tracks
 
-### Tracks 4 & 5 (Labs 11–13): `SpiceSharp` C# Internals, Auto-Diff ASTs & `SpiceCompiler`
+### 1. Build the equations and solve them
 
-Ready to write your own custom C# models or contribute to `SpiceSharp` and `SpiceSharpParser`?
-- **[Lab 11](solver-lab-11-entity-behavior-lifecycle-junior-guide.md)** steps line-by-line through `Entity`, `IBiasingBehavior`, `ITimeBehavior`, `IFrequencyBehavior`, and cached zero-GC `ElementSet<double>` pointers.
-- **[Lab 12](solver-lab-12-behavioral-autodiff-junior-guide.md)** visualizes how `SpiceSharpBehavioral` symbolically differentiates expression ASTs to 16-digit precision (beating floating-point finite differences) and when native C# CSE wins by `3.1×`.
-- **[Lab 13](solver-lab-13-parser-compiler-pipeline-junior-guide.md)** walks all 5 stages of `SpiceCompiler.CompileText()` from lexing and `.SUBCKT` flattening to Ground-BFS floating-node detection!
+Follow [Lab 1](solver-lab-01-mna-stamps-junior-guide.md) through
+[Lab 4](solver-lab-04-sparse-lu-pivoting-junior-guide.md). Start with current balance,
+add a branch current for a voltage source, then change which node you eliminate first.
+The voltages agree even if the storage cost changes.
 
-![Track 5 preview: 5-stage SpiceCompiler pipeline from raw SPICE text to flattened SpiceSharp.Circuit.](../../../figures/solver-lab-13-parser-compiler-pipeline-plot.svg)
+![Eliminating the hub first adds entries between the leaves.](../../../figures/solver-lab-04-sparse-lu-pivoting-plot.svg)
 
----
+### 2. Find an operating point
 
-### Track 6 (Labs 14–15): Stiff L-Stability (`Gear / BDF2`) & Live Adaptive LTE Streaming
+Use [Lab 5](solver-lab-05-nonlinear-companion-junior-guide.md) to draw one diode tangent.
+[Lab 6](solver-lab-06-pnjlim-convergence-junior-guide.md) limits a large voltage update.
+In [Lab 7](solver-lab-07-homotopy-rescues-junior-guide.md), a latch can settle in two
+different stable states.
 
-Ready to understand how `TubeAudioStudio` runs **all 9 live SPICE `.TRAN` engines** (including pure, unmodified adaptive `SpiceSharp` without DK-MNA!) glitch-free on a `48 kHz` WASAPI audio clock?
-- **[Lab 14](solver-lab-14-bdf2-l-stability-junior-guide.md)** contrasts A-stability vs. **L-stability** (`|R(-∞)| → 0`), demonstrating why `FixedTrapezoidal` rings `+−+−` on stiff switches/chokes while 2nd-order **`Gear / BDF2`** tames ringing without dulling `5 kHz` treble like `FixedEuler`.
-- **[Lab 15](solver-lab-15-live-adaptive-tran-junior-guide.md)** opens the hood on `RealtimeSpiceTranSession`'s **`1`-sample lookahead (`20.8 µs`)**, zero-breakpoint `64`-sample ring buffer, bounded `MaxSubSteps = 24`, and `¼×` Catmull-Rom upsampling!
+![Limited and unrestricted junction voltage estimates during iteration.](../../../figures/solver-lab-06-pnjlim-convergence-plot.svg)
 
-![Track 6 preview: FixedTrapezoidal Nyquist zigzag ringing versus L-stable Gear/BDF2 and FixedEuler on a stiff switch step.](../../../figures/solver-lab-14-bdf2-l-stability-plot.svg)
+### 3. Choose an analysis
 
-![Track 6 preview: Dual timeline showing 1-sample lookahead ring buffer bridging a locked 48 kHz audio clock with adaptive LTE substeps and rollbacks.](../../../figures/solver-lab-15-live-adaptive-tran-plot.svg)
+[Lab 8](solver-lab-08-ac-complex-matrix-junior-guide.md) predicts gain around a bias
+point. [Lab 9](solver-lab-09-adaptive-lte-timesteps-junior-guide.md) follows a pulse
+in time. In [Lab 10](solver-lab-10-charge-flux-conservation-junior-guide.md), check
+how much voltage remains after several cycles of current.
 
----
+![Two numerical treatments of a nonlinear capacitor over repeated cycles.](../../../figures/solver-lab-10-charge-flux-conservation-plot.svg)
 
-### Track 7 (Labs 16–17): `.NOISE` Adjoint Transpose (`Yᵀ · z = e_out`) & Full 5-Behavior Custom Audio Components
+### 4. Describe a device
 
-Ready to understand how `SpiceSharp` computes audio-band hiss across 100+ parts in a single solve — and how to write your own custom C# audio component that runs in every simulation?
-- **[Lab 16](solver-lab-16-noise-adjoint-matrix-junior-guide.md)** shows how `Noise.NzIterate` flips forward signal flow `Y` into backward sensitivity `Yᵀ`, reuses `L · U` via `SolveTransposed`, and reveals why an upstream `10 kΩ` input resistor causes `90.8%` of preamp hiss while the `20 kΩ` plate load causes only `0.1%`!
-- **[Lab 17](solver-lab-17-custom-audio-component-junior-guide.md)** builds a complete **`AudioSoftClipper`** custom `Component<T>` from scratch stacking all 5 behaviors (`ITemperatureBehavior`, `IBiasingBehavior` + `IConvergenceBehavior`, `IFrequencyBehavior`, `ITimeBehavior`, and `INoiseBehavior`) — with live WebAudio preview and "Break It!" unwiring switches!
+Compare [the handwritten C# behavior](solver-lab-11-entity-behavior-lifecycle-junior-guide.md)
+with [a behavioral source](solver-lab-12-behavioral-autodiff-junior-guide.md).
+Identify who supplies the derivative in each case.
 
-![Track 7 preview: Forward matrix Y flipping into adjoint transpose Y^T for one-shot preamp noise calculation alongside 20 Hz to 20 kHz output and input-referred noise density.](../../../figures/solver-lab-16-noise-adjoint-matrix-plot.svg)
+### 5. Inspect a compiled circuit
 
-![Track 7 preview: Five-layer SpiceSharp custom component behavior inheritance stack alongside AudioSoftClipper 27 C versus 85 C clipping waveforms.](../../../figures/solver-lab-17-custom-audio-component-plot.svg)
+[Lab 13](solver-lab-13-parser-compiler-pipeline-junior-guide.md) traces a parameter
+through a subcircuit call. Look for the qualified resistor names before debugging voltages.
 
----
+![Steps from source text to a circuit with expanded subcircuits.](../../../figures/solver-lab-13-parser-compiler-pipeline-plot.svg)
+
+### 6. Compare solver steps with sample times
+
+[Lab 14](solver-lab-14-bdf2-l-stability-junior-guide.md) shows why a large step can
+cause alternating signs in a simple decay. [Lab 15](solver-lab-15-live-adaptive-tran-junior-guide.md)
+samples irregular solution points at regular audio intervals.
+
+![Different integration methods applied to a fast decay.](../../../figures/solver-lab-14-bdf2-l-stability-plot.svg)
+
+![A regular sampling clock aligned with adaptive solver steps.](../../../figures/solver-lab-15-live-adaptive-tran-plot.svg)
+
+### 7. Check noise and implement a custom component
+
+In [Lab 16](solver-lab-16-noise-adjoint-matrix-junior-guide.md), distinguish noise at the
+output from equivalent noise at the input. [Lab 17](solver-lab-17-custom-audio-component-junior-guide.md)
+builds a clipper and shows which behaviors contribute to DC, AC, transient and noise analyses.
+
+![Forward gain and the adjoint calculation used to refer noise to the output.](../../../figures/solver-lab-16-noise-adjoint-matrix-plot.svg)
+
+![Clipper behavior classes and example waveforms at two temperatures.](../../../figures/solver-lab-17-custom-audio-component-plot.svg)
 
 ## Verification netlist
 
-This compact circuit combines an MNA voltage branch (`V1`), a subcircuit (`X1`) with an out-of-order `.PARAM`, a nonlinear silicon diode (`D1` with `pnjlim`), a behavioral `B`-source (`B1` with symbolic auto-diff), and adaptive `.TRAN` integration:
+The input pulse charges a capacitor in `X1`. A diode and parallel resistor connect
+the filtered node to `clp`. The behavioral source `B1` transforms that voltage into `V(out)`.
 
 ```spice
 All-in-One Under-the-Hood Verification Circuit
@@ -128,3 +180,7 @@ C1 b 0 0.22u
 .MEAS TRAN v_out_pk   MAX V(out)
 .END
 ```
+
+Expect **v_clamp_pk ≈ 4.873 V** and **v_out_pk ≈ 3.624 V**. Check the second value
+by substituting the first into `0.5 × V(clp) × (1 + 0.1 × V(clp))`. This function
+increases throughout the input range, so both peaks occur together.

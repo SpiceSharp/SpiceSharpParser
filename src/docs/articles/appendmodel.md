@@ -62,7 +62,9 @@ The preprocessor merges the settings but leaves a top-level
 [SSP3004](../diagnostics.md#ssp3004). Use the single combined
 `.MODEL` line shown above for a top-level device.
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) uses the merged parameters to calculate
+## How the merged parameters affect diode current
+
+[Modified nodal analysis](solver/mna.md) (MNA) uses the merged parameters to calculate
 diode current and conductance. The merge itself adds no equations.

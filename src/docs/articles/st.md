@@ -47,7 +47,9 @@ For an explicit named parameter sweep, use [.STEP](step.md). For example,
 shares its name. The `.ST` form is `.ST LIST gain 1 2 3` and has no `PARAM`
 keyword.
 
-## MNA View
+<a id="mna-view"></a>
 
-For each operating point, modified nodal analysis (MNA) uses the selected
+## Which values the solver uses at each operating point
+
+For each operating point, [modified nodal analysis](solver/mna.md) (MNA) uses the selected
 conductance `1/R` in the equation for node `IN`.

@@ -102,9 +102,11 @@ mode. Without that mode, they remain ordinary unsupported inductor parameters.
 `Flux=<expr>` is separate from parasitic synthesis and still requires
 `UseCustomComponents()`.
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) solves for the current through an inductor,
+## Why the solver keeps track of inductor current
+
+[Modified nodal analysis](solver/mna.md) (MNA) solves for the current through an inductor,
 such as `I(L1)`, alongside the node voltages.
 
 | Analysis | Matrix role |

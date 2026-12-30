@@ -99,7 +99,9 @@ foreach (var print in model.Prints)
 }
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## When the simulator adds a row
 
 At each accepted output point, `.PRINT` reads the solution of the modified
 nodal analysis (MNA) equations. It stores a row without changing the

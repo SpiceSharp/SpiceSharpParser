@@ -241,9 +241,9 @@ namespace SpiceSharpParser.Tests.CustomComponents
                     Assert.Contains(svgName, guideText);
                 }
 
-                Assert.Contains("If You're Still Confused", guideText);
+                Assert.Contains("## Key ideas", guideText);
                 Assert.Contains("<details>", guideText);
-                Assert.Contains("## Visual Summary: How to Read", guideText);
+                Assert.Contains("## Reading the", guideText);
                 Assert.Contains("Try It Yourself", guideText);
                 Assert.Contains("Remember This", guideText);
                 Assert.Contains("Where to Go Next", guideText);

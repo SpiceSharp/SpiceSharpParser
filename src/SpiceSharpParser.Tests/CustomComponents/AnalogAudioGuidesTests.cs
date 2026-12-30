@@ -37,10 +37,10 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.True(File.Exists(path), $"Missing guide: {path}");
                 string text = File.ReadAllText(path);
 
-                Assert.Contains("If You're Still Confused, Start With These Six Sentences", text);
-                Assert.Contains("### What This Guide Is NOT", text);
-                Assert.Contains("## Visual Summary: How to Read", text);
-                Assert.Contains("30-Second Sanity Check", text);
+                Assert.Contains("## Key ideas", text);
+                Assert.Contains("## Model limits", text);
+                Assert.Contains("## Reading the", text);
+                Assert.Contains("## Check your understanding", text);
 
                 foreach (Match match in linkRegex.Matches(text))
                 {
@@ -373,7 +373,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             {
                 string text = File.ReadAllText(Path.Combine(articlesDir, "audio", guide));
                 Assert.Contains("<details>", text);
-                Assert.Contains("(click to expand", text);
+                Assert.Contains("<summary>", text);
             }
         }
 

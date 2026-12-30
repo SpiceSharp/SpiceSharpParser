@@ -290,9 +290,11 @@ discharging. Its minimum is 0 V and its midpoint is approximately 4.59 V.
 - When a threshold crossing is not found in the data, the measurement returns `Success = false` and `Value = NaN` rather than raising an error
 - Missing signals and nonfinite measurement results also produce `Success = false` and `Value = NaN`. Check `ValidationResult` for details about invalid exports.
 
-## MNA View
+<a id="mna-view"></a>
 
-`.MEAS` reads each exported solution of the modified nodal analysis
+## When measurements read the simulated waveform
+
+`.MEAS` reads each exported solution of the [modified nodal analysis](solver/mna.md)
 (MNA) equations. It computes
 the result when the simulation finishes. The independent variable is time in
 seconds for `.TRAN`, frequency in hertz for `.AC` and `.NOISE`, and the innermost

@@ -64,7 +64,9 @@ with `&&` and `||`.
   before selecting branches. A file in an inactive branch must still be
   accessible.
 
-## MNA View
+<a id="mna-view"></a>
+
+## Which components enter the equations
 
 Only devices in the selected branch contribute to the modified nodal
 analysis (MNA) equations. The solver keeps that selection for the run.

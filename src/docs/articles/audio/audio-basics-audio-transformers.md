@@ -1,26 +1,37 @@
-# Audio Transformers for Beginners: Turns Ratio, Impedance & Isolation (Very Easy Audio Basics)
+# Audio transformers and reflected impedance
 
-[All Very Easy Audio Basics](README.md#audio-basics) · [Previous: Microphones & Pickups ←](audio-basics-microphones-pickups.md)
+[Audio basics](README.md#audio-basics) · [Previous: Microphones & Pickups ←](audio-basics-microphones-pickups.md)
 
-> **One idea:** An audio transformer couples AC from one coil to another through a magnetic core, with no wire connection between them. It steps voltage up or down by the **turns ratio**, steps impedance by the **square** of that ratio, and can break a ground loop while passing the audio signal.
+How can an 8 Ω speaker look like a 2.5 kΩ load? Start with a primary winding that has 17.68 times as many turns as the secondary.
+
+## First experiment
+
+Predict the secondary voltage with `1 V / 17.68`. Then compare it with `v_sec` at 1 kHz. [Run the netlist in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
+
+```spice
+* 17.68:1 output transformer driving an 8 Ohm load
+.PARAM n=17.68 lp=100
+VIN in 0 AC 1
+R_SRC in pri 0.01
+L_PRI pri 0 {lp}
+L_SEC out 0 {lp/(n*n)}
+K_XFMR L_PRI L_SEC 1
+R_LOAD out 0 8
+.AC LIN 1 1k 1k
+.MEAS AC v_sec FIND VM(out) AT=1k
+.END
+```
+
+Expect about **56.6 mV**. The secondary current is about 7.07 mA. The load component of primary current is smaller by another factor of 17.68, so the reflected load is `17.68² × 8 Ω ≈ 2.50 kΩ`.
+
+## Key ideas
+
+The two inductors share node `0` in this model. It demonstrates the turns ratio with ideal coupling and finite primary inductance. It cannot test electrical isolation, winding losses or core saturation.
 
 ![Two-panel plot: reflected primary impedance versus transformer turns ratio for an 8 Ohm load, and bass response for 2 H, 10 H and 50 H primary inductance with equal 2.5 kOhm source and reflected load.](../../figures/audio-basics-audio-transformers-plot.svg)
 
----
-
-## If You're Still Confused, Start With These Six Sentences
-
-1. **A transformer couples AC through a magnetic core.** Primary and secondary are not electrically connected, so DC does not pass.
-2. **Voltage ratio equals the turns ratio.** With `n = N_primary / N_secondary`, the secondary voltage is `1/n` of the primary voltage.
-3. **Current ratio is the inverse.** A step-down transformer steps current up by the same factor, so ideal power stays constant.
-4. **Impedance scales by the square of the turns ratio.** An 8 Ω speaker looks like about 2.5 kΩ at the primary of a 17.68:1 transformer.
-5. **Finite primary inductance sets the bass limit.** Low-frequency response rolls off around `(R_source || R_load) / (2π L_primary)`; leakage inductance and winding capacitance limit treble.
-6. **Isolation transformers can break signal ground loops.** They pass audio magnetically, but you must never disconnect the mains safety earth.
-
----
-
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Word | Plain-English meaning | Example in this guide |
 | --- | --- | --- |
@@ -34,8 +45,6 @@
 | **Isolation transformer** | A 1:1 transformer used to pass audio while keeping two ground systems separate. | A DI box's signal-side "ground lift" uses one. |
 
 </details>
-
----
 
 ## 1. Turns Ratio in Three Lines
 
@@ -76,23 +85,9 @@ Z_primary   = 1 V / 0.400 mA = 2,500 Ω
 
 The transformer did not create power. It traded **high voltage and low current** on the primary for **low voltage and high current** on the secondary.
 
----
-
 ## 2. SPICE Check 1: Confirm the Turns Ratio and Reflected Load
 
-```spice
-* 17.68:1 output transformer driving an 8 Ohm load
-.PARAM n=17.68 lp=100
-VIN in 0 AC 1
-R_SRC in pri 0.01
-L_PRI pri 0 {lp}
-L_SEC out 0 {lp/(n*n)}
-K_XFMR L_PRI L_SEC 1
-R_LOAD out 0 8
-.AC LIN 1 1k 1k
-.MEAS AC v_sec FIND VM(out) AT=1k
-.END
-```
+Use the [first experiment](#first-experiment) for the calculations below.
 
 `L_PRI` and `L_SEC` are the winding inductances. The inductance ratio is `L_PRI / L_SEC = n²`, so SPICE's coupled inductors give the same turns ratio. `K_XFMR` couples them with coefficient `1` in this simplified model. `R_SRC = 0.01 Ω` is only a tiny series resistance so an ideal voltage source is not connected directly across an ideal inductor at DC.
 
@@ -104,8 +99,6 @@ SPICE reports:
 | Reflected primary load with 8 Ω secondary | 2,500 Ω | `n² × 8 Ω = 2,500 Ω` |
 
 The secondary voltage is the turns ratio at work. The 8 Ω speaker is what makes the tube see 2.5 kΩ.
-
----
 
 ## 3. Why Real Transformers Have a Bass Limit
 
@@ -147,8 +140,6 @@ The source resistance and reflected load divide the input by two before the turn
 
 A 2 H primary inductance rolls off hard across the bass range. 10 H reaches the −3 dB point right at 20 Hz. 50 H is essentially flat across the audio band. Real output transformers use large, expensive cores and many turns to get enough `L_p`; this is one reason tube amplifiers with output transformers are heavy.
 
----
-
 ## 4. What Else Real Transformers Do
 
 | Real effect | Electrical cause | What you notice |
@@ -168,8 +159,6 @@ A **1:1 isolation transformer** is wired between two audio devices to pass the s
 - Use a transformer rated for the signal level and impedance (for example, a `600 Ω : 600 Ω` line transformer).
 - Never disconnect or "lift" the mains safety earth to solve hum. Follow the [Grounding & Balanced XLR Guide](audio-grounding-balanced-hum-junior-guide.md).
 - Isolation transformers also have a bass limit; a small cheap transformer may have weak low-frequency response even when its turns ratio is 1:1.
-
----
 
 ## 5. Try It Yourself
 

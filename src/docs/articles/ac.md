@@ -125,9 +125,11 @@ sim.EventExportData += (s, args) =>
 sim.Execute(model.Circuit);
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-At each frequency, **modified nodal analysis (MNA)** uses complex numbers
+## Why the solver uses complex voltages
+
+At each frequency, **[modified nodal analysis](solver/mna.md) (MNA)** uses complex numbers
 to represent both magnitude and phase. A device contributes terms to a
 matrix of circuit equations. These terms are called its *stamp*.
 For a frequency $f$ in hertz, $s = j2\pi f$, where $j^2=-1$.

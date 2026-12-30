@@ -14,6 +14,14 @@ namespace SpiceSharpParser.Tests
         private const string HtmlFile = "transistor-amp-speaker-power-lab.html";
         private const string SvgFile = "transistor-amp-speaker-power-plot.svg";
 
+        private static readonly string[] Lessons =
+        {
+            GuideFile,
+            "transistor-amp-coupling.md",
+            "transistor-amp-bridge.md",
+            "transistor-amp-supply.md",
+        };
+
         private readonly ITestOutputHelper output;
 
         public TransistorAmpJuniorGuideTests(ITestOutputHelper output)
@@ -26,7 +34,7 @@ namespace SpiceSharpParser.Tests
             get
             {
                 string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
-                string markdown = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
+                string markdown = string.Join(Environment.NewLine, Lessons.Select(lesson => File.ReadAllText(Path.Combine(articlesDir, lesson))));
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 int index = 0;
@@ -178,9 +186,22 @@ namespace SpiceSharpParser.Tests
             Assert.True(new FileInfo(svgPath).Length > 5000, "SVG plot unexpectedly small.");
 
             string guideText = File.ReadAllText(guidePath);
+            foreach (var lesson in Lessons.Skip(1))
+            {
+                Assert.Contains($"]({lesson})", guideText);
+                string chapter = File.ReadAllText(Path.Combine(articlesDir, lesson));
+                Assert.Contains($"]({GuideFile})", chapter);
+                Assert.Contains(HtmlFile, chapter);
+                Assert.Contains("## Check your understanding", chapter);
+                guideText += Environment.NewLine + chapter;
+            }
+
+            Assert.Equal(Lessons.Length, GuideSpiceSnippets.Count());
             string htmlText = File.ReadAllText(htmlPath);
             Assert.Contains(HtmlFile, guideText);
             Assert.Contains(SvgFile, guideText);
+            Assert.Contains("40.5% of the ideal maximum", guideText);
+            Assert.DoesNotContain("40.5%</code> loudness", htmlText);
             Assert.Contains(GuideFile, htmlText);
 
             foreach (string diag in new[]

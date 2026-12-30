@@ -7,6 +7,10 @@ Follow [one capacitor](#one-component-full-lifecycle-capacitor), then see how
 the [simulation lifecycle](#simulation-lifecycle) and [binding](#binding-and-variable-allocation)
 connect each behavior to the solver.
 
+**Try [Lab 11](labs/solver-lab-11-entity-behavior-lifecycle-junior-guide.md)**
+Follow the cubic resistor from construction to its first current calculation. Find the
+matrix entries that the behavior reuses.
+
 An **entity** stores the component name, pins and parameters. A
 **behavior** supplies the equations needed for one kind of analysis.
 Take `C1 out 0 1u`. The same 1 µF capacitor appears in all three paths.

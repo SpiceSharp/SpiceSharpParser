@@ -7,6 +7,10 @@ Start with [one winding](#l-inductor), then see how [mutual inductance](#k-mutua
 links the equations for two windings. The [stamp notation](stamps.md#stamp-notation)
 explains the matrix indices and signs.
 
+**Try [Lab 2](labs/solver-lab-02-voltage-branch-mna-junior-guide.md)**
+Compare the two voltages on either side of L1 at DC. Use the series resistors to recover
+the current through that winding.
+
 ## L: Inductor
 
 An inductor has:

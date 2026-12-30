@@ -194,12 +194,12 @@ def _draw_power_card(f):
 def _draw_jfet_mosfet_audio_diagram():
     f = Figure(
         "Inside JFET & MOSFET Audio Circuits: High-Z Input, Buffer & Power Stage",
-        "Four cards: a 9 V J201 Fetzer-style common-source stage; a 1 MOhm JFET input buffer for guitar and piezo pickups; a 2N5457 source follower compared with an ECC88 cathode follower; and a complementary Class AB power MOSFET output stage with zero gate current.",
+        "Four cards: a 9 V J201 Fetzer-style common-source stage; a 1 MOhm JFET input buffer for guitar and piezo pickups; a 2N5457 source follower compared with an ECC88 cathode follower; and a complementary Class AB power MOSFET output stage with an insulated gate.",
         560,
     )
     f.text(
         26, 56,
-        "JFETs bring 1 MΩ inputs and square-law H2 warmth; power MOSFETs add zero gate current and stable Class AB output.",
+        "Compare input loading, harmonic levels, buffer current and the bias of a complementary power stage.",
         MUTED, 10.3, "start",
     )
     _draw_fetzer_card(f)
@@ -209,7 +209,7 @@ def _draw_jfet_mosfet_audio_diagram():
     banner(
         f, 504,
         "Solid-State Bridge:  JFET 1 MΩ+ in  ·  Unity buffer ≈ 1/g_m  ·  Power MOSFET AB = 0 gate current, 8.84 W into 8 Ω",
-        "JFET square law favors even H2; push-pull cancels H2; lateral MOSFETs self-limit thermally, while BJTs need emitter ballast and bias tracking.",
+        "The second harmonic depends on bias and drive. Current sensitivity to temperature depends on the operating point.",
     )
     f.diagram("jfet-mosfet-audio")
 

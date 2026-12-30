@@ -46,8 +46,10 @@ input voltage is nonzero.
 - Use [.SPARAM](sparam.md) to evaluate a value once and reuse it.
 - Use `.LET` for an output calculated from the solution at each sample.
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) supplies the node voltages. The reader
+## When the expression reads the solution
+
+[Modified nodal analysis](solver/mna.md) (MNA) supplies the node voltages. The reader
 uses those voltages and the resistor current to calculate gain and
 power after the solve, without adding any circuit equations.

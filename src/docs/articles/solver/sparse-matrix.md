@@ -7,6 +7,10 @@ A circuit with thousands of nodes needs a different storage strategy.
 Follow [one solve pass](#one-solve-pass) or work through a
 [two-equation example](#tiny-numeric-solve-example).
 
+**Try [Lab 4](labs/solver-lab-04-sparse-lu-pivoting-junior-guide.md)**
+Eliminate the center of the star first. Identify the pairs of leaves that now need new
+matrix entries.
+
 A sparse matrix saves space by taking advantage of the circuit's connections.
 
 ```text

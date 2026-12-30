@@ -70,7 +70,9 @@ J1 DRAIN GATE SOURCE J2N3819
 J2 D G S J2N3819 2.0
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## How gate and drain voltages affect the next iteration
 
 The JFET's current depends on both gate and drain voltages. In modified
 nodal analysis (MNA), the solver approximates this nonlinear response

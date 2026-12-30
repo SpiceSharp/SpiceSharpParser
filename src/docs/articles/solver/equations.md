@@ -9,6 +9,10 @@ and each column belongs to one unknown. Start with the
 For the derivation of modified nodal analysis (MNA), see
 [assembling the matrix](mna.md).
 
+**Try [Lab 2](labs/solver-lab-02-voltage-branch-mna-junior-guide.md)**
+Use the supply row to fix the voltage, then use the current balance to explain the
+negative sign of I(V1).
+
 ## Unknowns In The Solution Vector
 
 The solution vector `x` is an ordered list of values the simulator is trying to find.

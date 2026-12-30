@@ -104,9 +104,11 @@ as a number, which prevents the BJT reader from finding the model.
 | `Rc` | Collector resistance |
 | `Re` | Emitter resistance |
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the solver balances currents at each
+## How the solver updates transistor currents
+
+In [modified nodal analysis](solver/mna.md) (MNA), the solver balances currents at each
 terminal. Each Newton iteration approximates the transistor's nonlinear
 response by a straight line near the current voltage estimate.
 

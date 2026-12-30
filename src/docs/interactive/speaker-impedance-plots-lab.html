@@ -72,7 +72,7 @@
   <header>
     <div>
       <h1>Speaker Plots, Impedance <code>Z(f)</code>, Phase, SPL &amp; Crossover Workbench</h1>
-      <p>Sweep real sealed &amp; ported loudspeakers from <code>20 Hz – 20 kHz</code>, flatten voice-coil <code>L_e</code> with an exact Zobel network, test <code>2.5 kHz</code> 2-way crossover polarity &amp; see how sensitivity multiplies amp power!</p>
+      <p>Compare sealed and ported speaker models, add a Zobel network and test crossover polarity. Use sensitivity to estimate power for a target sound pressure level.</p>
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/audio/speaker-impedance-plots-junior-guide.md">Read Speaker Guide</a>
@@ -83,15 +83,15 @@
 
   <div class="stories">
     <div class="story-btns">
-      <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
+      <strong style="font-size:0.88rem; margin-right:4px;">Experiments</strong>
       <button class="btn warn-btn active" data-story="sealed_anatomy">1. Anatomy of an "8 Ω" Woofer (Re, fs &amp; Le)</button>
-      <button class="btn" data-story="ported_hump">2. Ported Bass-Reflex Double-Hump!</button>
-      <button class="btn" data-story="zobel_flat">3. Zobel Network Flattens 20 kHz to 6.4 Ω!</button>
+      <button class="btn" data-story="ported_hump">2. Ported speaker peaks</button>
+      <button class="btn" data-story="zobel_flat">3. Zobel compensation</button>
       <button class="btn warn-btn" data-story="xover_pol">4. 2-Way Crossover Polarity Notch vs. Flat Sum</button>
-      <button class="btn" data-story="sens_watts">5. Sensitivity Magic (+3 dB = 2× Amp Watts!)</button>
+      <button class="btn" data-story="sens_watts">5. Sensitivity and power</button>
     </div>
     <div class="story-note warn" id="storyNote">
-      <strong>Story 1 — Why an "8 Ω" Speaker Isn't 8 Ω:</strong> Notice DC resistance <code>R_e = 6.4 Ω</code>, the tall <code>65 Hz</code> cone-resonance mountain (<code>30.4 Ω</code>) with its sharp <code>+48° → −48°</code> phase S-curve, and the steep voice-coil inductance climb past <code>75 Ω</code> at <code>20 kHz</code>!
+      Compare the 6.4 Ω DC resistance with the 30.4 Ω impedance near 65 Hz. The resonance explains the first peak. Voice-coil inductance causes the rise at high frequencies.
     </div>
   </div>
 
@@ -106,7 +106,7 @@
       <button class="chip" id="btnPorted">Ported (Bass-Reflex)</button>
       <strong style="font-size:0.80rem; color:var(--muted); margin-left:6px;">Zobel:</strong>
       <button class="chip active" id="btnZobOff">OFF</button>
-      <button class="chip orange" id="btnZobOn">ON (Exact Cz = Le/Re²)</button>
+      <button class="chip orange" id="btnZobOn">ON (Cz = Le/Re²)</button>
     </div>
     <div id="xTopBar" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
       <strong style="font-size:0.80rem; color:var(--muted);">Tweeter Polarity (LR2):</strong>
@@ -118,14 +118,14 @@
   <div class="main-grid">
     <div class="card">
       <h2 id="leftTitle">Live Cabinet Physics &amp; Cone/Port Motion</h2>
-      <p class="card-sub" id="leftSub">Top: Sealed vs. Ported air-plug motion · Bottom: Exact Zobel &amp; EPDR load readout</p>
+      <p class="card-sub" id="leftSub">Top: Sealed vs. Ported air-plug motion · Bottom: Current at 1 V RMS</p>
       <canvas id="cvLeft" width="410" height="315"></canvas>
 
       <div class="meters">
         <div class="meter orange" id="boxM1">
           <div class="meter-lbl" id="m1Lbl">Peak |Z| at Resonance</div>
           <div class="meter-val" id="m1Val">30.4 Ω</div>
-          <div class="meter-sub" id="m1Sub">At f_s = 65 Hz (phase = 0°)</div>
+          <div class="meter-sub" id="m1Sub">At f_s = 65 Hz</div>
         </div>
         <div class="meter teal" id="boxM2">
           <div class="meter-lbl" id="m2Lbl">|Z| at 20 kHz (Treble)</div>
@@ -133,14 +133,14 @@
           <div class="meter-sub" id="m2Sub">Voice-coil L_e inductive climb</div>
         </div>
         <div class="meter" id="boxM3">
-          <div class="meter-lbl" id="m3Lbl">Exact Zobel Values</div>
+          <div class="meter-lbl" id="m3Lbl">Voice-coil Zobel values</div>
           <div class="meter-val" id="m3Val">6.4 Ω + 14.7 µF</div>
           <div class="meter-sub" id="m3Sub">R_z = R_e · C_z = L_e / R_e²</div>
         </div>
         <div class="meter" id="boxM4">
-          <div class="meter-lbl" id="m4Lbl">Worst Phase / EPDR</div>
-          <div class="meter-val" id="m4Val">−48° · ~4.1 Ω</div>
-          <div class="meter-sub" id="m4Sub">Tougher on Class AB amps than 8 Ω!</div>
+          <div class="meter-lbl" id="m4Lbl">Maximum RMS current at 1 V</div>
+          <div class="meter-val" id="m4Val">—</div>
+          <div class="meter-sub" id="m4Sub">20 Hz to 20 kHz</div>
         </div>
       </div>
     </div>
@@ -201,7 +201,7 @@
           <div>
             <div class="ctrl-top"><span>Nominal Driver Load R</span><span id="lblXload">6.4 Ω</span></div>
             <input type="range" id="slXload" min="3.2" max="12.8" step="0.4" value="6.4">
-            <div class="ctrl-hint">Used to size exact LR2 crossover L_lp and C_hp</div>
+            <div class="ctrl-hint">Used to size ideal LR2 crossover L_lp and C_hp</div>
           </div>
         </div>
       </div>
@@ -243,27 +243,27 @@
   const STORIES = {
     sealed_anatomy: {
       warn: true,
-      note: "<strong>Story 1 — Why an \"8 Ω\" Speaker Isn't 8 Ω:</strong> Notice DC resistance <code>R_e = 6.4 Ω</code>, the tall <code>65 Hz</code> cone-resonance mountain (<code>30.4 Ω</code>) with its sharp <code>+48° → −48°</code> phase S-curve, and the steep voice-coil inductance climb past <code>75 Ω</code> at <code>20 kHz</code>!",
+      note: "Compare the 6.4 Ω DC resistance with the 30.4 Ω impedance near 65 Hz. The resonance explains the first peak. Voice-coil inductance causes the rise at high frequencies.",
       apply() { st.tab = "z"; st.ported = false; st.zobel = false; st.re = 6.4; st.leMh = 0.60; st.fs = 65; st.res = 24; }
     },
     ported_hump: {
       warn: false,
-      note: "<strong>Story 2 — Ported Bass-Reflex Double-Hump:</strong> Adding a tuned port tube splits the single cone resonance into <strong>two peaks</strong> (<code>~34 Hz</code> &amp; <code>~88 Hz</code>) with a deep <strong>saddle valley</strong> right at the port tuning frequency <code>f_B</code> where the air plug in the port does the heavy lifting!",
+      note: "Two resonant branches create peaks near 34 and 87 Hz, with a dip between them. The animation illustrates motion. The electrical model does not calculate cone excursion.",
       apply() { st.tab = "z"; st.ported = true; st.zobel = false; st.re = 6.4; st.leMh = 0.60; st.fs = 55; st.res = 24; }
     },
     zobel_flat: {
       warn: false,
-      note: "<strong>Story 3 — Exact Zobel Treble Flattening (<code>R_z = R_e</code>, <code>C_z = L_e / R_e²</code>):</strong> Shunting the woofer with <code>6.4 Ω + 14.7 µF</code> cancels <code>0.6 mH</code> voice-coil inductance completely — dropping <code>|Z(20 kHz)|</code> from <code>75.7 Ω</code> straight down to a razor-flat <code>6.40 Ω</code> (phase <code>0°</code>)!",
+      note: "Switch the Zobel off and on. A 6.4 Ω resistor in series with 14.7 µF across the driver reduces the impedance at 20 kHz to about 6.4 Ω. The resonance remains.",
       apply() { st.tab = "z"; st.ported = false; st.zobel = true; st.re = 6.4; st.leMh = 0.60; st.fs = 65; st.res = 24; }
     },
     xover_pol: {
       warn: true,
-      note: "<strong>Story 4 — 2nd-Order Crossover Polarity Trap:</strong> With <strong>Normal (+/+)</strong> tweeter wiring, the <code>−90°</code> low-pass and <code>+90°</code> high-pass sit <code>180°</code> out of phase at <code>2.5 kHz</code> — carving a brutal cancellation notch! Click <strong>Inverted (−/+)</strong> to watch the sum snap flat to <code>0.0 dB</code>!",
+      note: "At 2.5 kHz the two branches have equal amplitudes and opposite phases. Invert one branch to get a flat electrical sum. A real speaker also depends on driver responses and alignment.",
       apply() { st.tab = "x"; st.fx = 2500; st.polInv = false; st.sensDb = 90; st.targetSpl = 105; st.xLoad = 6.4; }
     },
     sens_watts: {
       warn: false,
-      note: "<strong>Story 5 — Sensitivity Magic (<code>+3 dB = 2×</code> Amp Power!):</strong> A <code>99 dB/W/m</code> horn/guitar cab hits <code>105 dB</code> with only <strong>4 W</strong> (an EL84 single-ended amp!) — whereas an <code>87 dB/W/m</code> bookshelf needs <strong>64 W</strong> for the exact same loudness! Drag Sensitivity down to <code>87 dB</code> to compare!",
+      note: "For a target of 105 dB SPL at 1 m, a sensitivity of 99 dB SPL at 1 W and 1 m gives about 4 W. Try 87 dB instead. The estimate rises to 63 W, assuming linear operation.",
       apply() { st.tab = "x"; st.fx = 2500; st.polInv = true; st.sensDb = 99; st.targetSpl = 105; st.xLoad = 6.4; }
     }
   };
@@ -351,35 +351,32 @@
     const czUf = ((st.leMh * 1e-3) / (st.re * st.re)) * 1e6;
     ctxL.fillText(st.zobel ? `Zobel ON: ${st.re.toFixed(1)}Ω + ${czUf.toFixed(1)}µF` : "Zobel OFF (Treble Z rises!)", 228, 134);
     ctxL.fillStyle = INDIGO;
-    ctxL.fillText(st.ported ? "2 Peaks + f_B Saddle!" : "Single f_s Peak (−12 dB/oct)", 228, 154);
+    ctxL.fillText(st.ported ? "Two resonances" : "Single resonance", 228, 154);
 
-    // Bottom EPDR stress gauge (200..308)
+    // Compare current at fixed voltage over the same frequency band as the plot.
+    let minZ = Infinity, atHz, atPhase;
+    for (let i = 0; i <= 300; i++) {
+      const f = 20 * Math.pow(1000, i / 300);
+      const z = zDriver(f);
+      const mag = Math.hypot(z.re, z.im);
+      if (mag < minZ) {
+        minZ = mag;
+        atHz = f;
+        atPhase = Math.atan2(z.im, z.re) * 180 / Math.PI;
+      }
+    }
+    const current = 1000 / minZ;
     ctxL.fillStyle = "#f9fbfd"; ctxL.fillRect(8, 200, w - 16, 108);
     ctxL.strokeStyle = GRID; ctxL.strokeRect(8, 200, w - 16, 108);
     ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
-    ctxL.fillText("Amplifier Load Stress Check (|Z_min| vs. Reactive EPDR)", 18, 220);
-
-    // Compute worst EPDR approximation across 25..500 Hz: Z_mag / (1 + 1.4*|sin(phi)|)
-    let minZ = 999, worstEpdr = 999, worstPhi = 0;
-    for (let i = 0; i <= 100; i++) {
-      const f = 25 * Math.pow(20, i / 100);
-      const z = zDriver(f);
-      const mag = Math.hypot(z.re, z.im);
-      const phi = Math.atan2(z.im, z.re);
-      if (mag < minZ) minZ = mag;
-      const epdr = mag / (1.0 + 1.15 * Math.abs(Math.sin(phi)));
-      if (epdr < worstEpdr) { worstEpdr = epdr; worstPhi = phi * 180 / Math.PI; }
-    }
-    const barW = w - 36;
-    ctxL.fillStyle = "#e8eff4"; ctxL.fillRect(18, 236, barW, 20);
-    const stressFrac = Math.min(1, Math.max(0.1, (10 - worstEpdr) / 8.5));
-    ctxL.fillStyle = worstEpdr < 3.5 ? DANGER : (worstEpdr < 5.0 ? ORANGE : TEAL);
-    ctxL.fillRect(18, 236, barW * stressFrac, 20);
-    ctxL.fillStyle = INK; ctxL.font = "700 9.5px Segoe UI, sans-serif";
-    ctxL.fillText(`Min |Z| = ${minZ.toFixed(1)} Ω  ·  Worst EPDR ≈ ${worstEpdr.toFixed(1)} Ω (at ${worstPhi.toFixed(0)}° phase!)`, 18, 276);
-    ctxL.fillStyle = MUTED; ctxL.font = "400 9.2px Segoe UI, sans-serif";
-    ctxL.fillText(worstEpdr < 3.5 ? "Heavy reactive load — needs high-current 4 Ω-rated amp!" : "Amp-friendly load for both transistor and tube amps!", 18, 294);
-    return { minZ, worstEpdr, worstPhi };
+    ctxL.fillText("Largest current at 1 V RMS, sampled from 20 Hz to 20 kHz", 18, 220);
+    ctxL.fillStyle = TEAL;
+    ctxL.fillText(`${current.toFixed(1)} mA RMS at ${atHz.toFixed(0)} Hz`, 18, 244);
+    ctxL.fillStyle = INK;
+    ctxL.fillText(`Minimum |Z| = ${minZ.toFixed(2)} Ω  ·  Phase there = ${atPhase.toFixed(1)}°`, 18, 266);
+    ctxL.fillStyle = MUTED; ctxL.font = "400 9.5px Segoe UI, sans-serif";
+    ctxL.fillText("At fixed voltage, halving |Z| doubles the current magnitude.", 18, 288);
+    return { minZ, atHz, current };
   }
 
   function drawRightZ() {
@@ -481,13 +478,13 @@
     const lMh = (st.xLoad / (Math.PI * st.fx)) * 1e3;
     const cUf = (1.0 / (4 * Math.PI * st.fx * st.xLoad)) * 1e6;
     ctxL.fillStyle = INK; ctxL.font = "700 10.5px Segoe UI, sans-serif";
-    ctxL.fillText(`Exact 2nd-Order LR2 Crossover @ ${st.fx} Hz (${st.xLoad.toFixed(1)} Ω)`, 18, 216);
+    ctxL.fillText(`Ideal LR2 Crossover @ ${st.fx} Hz (${st.xLoad.toFixed(1)} Ω)`, 18, 216);
     ctxL.fillStyle = ORANGE; ctxL.font = "700 10px Segoe UI, sans-serif";
     ctxL.fillText(`Woofer LPF:  L_lp = ${lMh.toFixed(2)} mH   ·   C_lp = ${cUf.toFixed(2)} µF`, 18, 240);
     ctxL.fillStyle = TEAL;
     ctxL.fillText(`Tweeter HPF: C_hp = ${cUf.toFixed(2)} µF   ·   L_hp = ${lMh.toFixed(2)} mH`, 18, 260);
     ctxL.fillStyle = st.polInv ? TEAL : DANGER;
-    ctxL.fillText(st.polInv ? "Tweeter Inverted (−/+) → Razor-flat 0.0 dB splice!" : "Tweeter Normal (+/+) → Deep cancellation notch at f_x!", 18, 286);
+    ctxL.fillText(st.polInv ? "Tweeter Inverted (−/+) → Flat electrical sum" : "Tweeter Normal (+/+) → Deep cancellation notch at f_x!", 18, 286);
     return { curW, lMh, cUf };
   }
 
@@ -604,8 +601,8 @@
     const czUf = ((st.leMh * 1e-3) / (st.re * st.re)) * 1e6;
 
     if (st.tab === "z") {
-      $("leftTitle").textContent = "Live Cabinet Physics & Reactive EPDR Stress";
-      $("leftSub").textContent = "Top: Sealed vs. Ported air-plug motion · Bottom: Worst-case amp load stress";
+      $("leftTitle").textContent = "Cabinet model and current demand";
+      $("leftSub").textContent = "Top: Sealed vs. Ported air-plug motion · Bottom: Current at 1 V RMS";
       $("rightTitle").textContent = "Live Impedance Magnitude |Z(f)| & Electrical Phase ∠Z(f)";
       $("rightSub").textContent = "Left: |Z(f)| in Ohms (20 Hz – 20 kHz) · Right: Phase angle ∠Z(f) in degrees";
 
@@ -615,41 +612,48 @@
       const z20k = zDriver(20000);
       const ph20k = Math.atan2(z20k.im, z20k.re) * 180 / Math.PI;
 
-      $("m1Lbl").textContent = st.ported ? "Upper Peak / f_B Saddle" : "Peak |Z| at f_s";
+      $("m1Lbl").textContent = st.ported ? "At upper resonance" : "|Z| at f_s";
       $("m1Val").textContent = `${Math.hypot(zPeak.re, zPeak.im).toFixed(1)} Ω`;
-      $("m1Sub").textContent = st.ported ? `f_B saddle at ${st.fs} Hz = ${Math.hypot(zDriver(st.fs).re, zDriver(st.fs).im).toFixed(1)} Ω` : `At f_s = ${st.fs} Hz (phase ≈ 0°)`;
+      $("m1Sub").textContent = st.ported ? `f_B saddle at ${st.fs} Hz = ${Math.hypot(zDriver(st.fs).re, zDriver(st.fs).im).toFixed(1)} Ω` : `At f_s = ${st.fs} Hz`;
 
       $("m2Lbl").textContent = "|Z| at 20 kHz (Treble)";
       $("m2Val").textContent = `${Math.hypot(z20k.re, z20k.im).toFixed(1)} Ω (${ph20k >= 0 ? "+" : ""}${ph20k.toFixed(0)}°)`;
-      $("m2Sub").textContent = st.zobel ? "Flattened cleanly by Zobel!" : "Rising L_e shifts crossovers!";
+      $("m2Sub").textContent = st.zobel ? "With Zobel compensation" : "Inductive reactance rises with frequency";
 
-      $("m3Lbl").textContent = "Exact Zobel Values";
+      $("m3Lbl").textContent = "Voice-coil Zobel values";
       $("m3Val").textContent = `${st.re.toFixed(1)} Ω + ${czUf.toFixed(1)} µF`;
       $("m3Sub").textContent = "R_z = R_e · C_z = L_e / R_e²";
 
-      $("m4Lbl").textContent = "Worst Phase / EPDR";
-      $("m4Val").textContent = `${stats.worstPhi.toFixed(0)}° · ${stats.worstEpdr.toFixed(1)} Ω`;
+      $("m4Lbl").textContent = "Maximum RMS current at 1 V";
+      $("m4Val").textContent = `${stats.current.toFixed(1)} mA at ${stats.atHz.toFixed(0)} Hz`;
       $("m4Sub").textContent = `Min |Z| = ${stats.minZ.toFixed(1)} Ω`;
 
-      const w0 = 2 * Math.PI * st.fs;
-      const lesMh = (st.res / (w0 * 3.0)) * 1e3;
-      const cesUf = (1.0 / (w0 * w0 * (lesMh * 1e-3))) * 1e6;
+      function tankLines(id, first, last, r, f, q) {
+        const omega = 2 * Math.PI * f;
+        const l = r / (omega * q);
+        const c = q / (omega * r);
+        return `RES${id} ${first} ${last} ${r.toFixed(4)}
+LES${id} ${first} ${last} ${(l * 1e3).toFixed(6)}m
+CES${id} ${first} ${last} ${(c * 1e6).toFixed(6)}u`;
+      }
+      const tanks = st.ported
+        ? [tankLines(1, "n2", "n3", st.res * 0.92, st.fs * 0.62, 3.3),
+           tankLines(2, "n3", "0", st.res * 1.08, st.fs * 1.58, 3.0)].join("\n")
+        : tankLines(1, "n2", "0", st.res, st.fs, 3.0);
       $("spiceBox").textContent =
 `Speaker Impedance Sweep (1 A AC -> VM(spk) = |Z(f)| in Ohms!)
 I1 0 spk DC 0 AC 1
 ${st.zobel ? `RZ spk zm ${st.re.toFixed(1)}\nCZ zm 0 ${czUf.toFixed(2)}u` : "* Zobel OFF (add RZ & CZ to flatten 20 kHz rise!)"}
 RE  spk n1 ${st.re.toFixed(1)}
 LE  n1  n2 ${st.leMh.toFixed(2)}m
-RES n2  0  ${st.res}
-LES n2  0  ${lesMh.toFixed(1)}m
-CES n2  0  ${cesUf.toFixed(0)}u
+${tanks}
 .AC DEC 50 20 20k
-.MEAS AC z_peak FIND VM(spk) AT=${st.fs}
+.MEAS AC z_ref FIND VM(spk) AT=${st.fs}
 .MEAS AC z_20k  FIND VM(spk) AT=20k
 .END`;
     } else {
       $("leftTitle").textContent = "Sensitivity Power Multiplier & LR2 Crossover Values";
-      $("leftSub").textContent = "Top: Amp watts required for target SPL · Bottom: Exact 2nd-order crossover L & C";
+      $("leftSub").textContent = "Top: Amp watts required for target SPL · Bottom: Ideal 2nd-order crossover L & C";
       $("rightTitle").textContent = "2-Way Crossover Splice & Enclosure SPL Roll-Off Slopes";
       $("rightSub").textContent = "Left: Woofer LPF + Tweeter HPF + Sum · Right: Sealed vs. Ported vs. Guitar 12\" SPL";
 
@@ -670,7 +674,7 @@ CES n2  0  ${cesUf.toFixed(0)}u
 
       $("m4Lbl").textContent = "Bass Roll-Off Slope";
       $("m4Val").textContent = "−12 vs −24 dB/oct";
-      $("m4Sub").textContent = "Sealed (tight) vs Ported (deep)";
+      $("m4Sub").textContent = "Ideal sealed vs ported";
 
       $("spiceBox").textContent =
 `2-Way Linkwitz-Riley Crossover (${st.fx} Hz, ${st.xLoad.toFixed(1)} Ohm Drivers)
@@ -679,7 +683,7 @@ VAMP amp_in 0 DC 0 AC 1
 L_LP amp_in woof ${x.lMh.toFixed(3)}m
 C_LP woof   0    ${x.cUf.toFixed(2)}u
 RWOOF woof  0    ${st.xLoad.toFixed(1)}
-* Tweeter 2nd-Order High-Pass (${st.polInv ? "invert polarity for flat 0 dB acoustic sum!" : "WARNING: normal polarity nulls at fx!"})
+* Tweeter 2nd-Order High-Pass (${st.polInv ? "invert polarity for flat electrical sum" : "WARNING: normal polarity nulls at fx!"})
 C_HP amp_in twt  ${x.cUf.toFixed(2)}u
 L_HP twt    0    ${x.lMh.toFixed(3)}m
 RTWT twt    0    ${st.xLoad.toFixed(1)}

@@ -7,6 +7,10 @@ start with the [biasing loop](#core-biasing-algorithm), which finds a
 steady operating point. For a frequency sweep, continue to the
 [small-signal matrix](#frequency-domain-matrix).
 
+**Try [Lab 8](labs/solver-lab-08-ac-complex-matrix-junior-guide.md)**
+Reduce the AC magnitude by a factor of 1,000. Which result stays fixed, the DC bias or
+the AC output amplitude?
+
 The links in the first column open runnable netlists for each analysis.
 
 | Analysis | Question it answers |

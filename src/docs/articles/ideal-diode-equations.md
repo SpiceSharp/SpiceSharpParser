@@ -7,7 +7,9 @@ The solver also needs the slope of that current curve. In this example,
 a small increase of 10 mV raises the current by 5 mA, giving a slope of
 0.5 S. See how the slope changes at a threshold or near a current limit.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the solver follows the active part of the curve
 
 The current through the ideal diode depends on its voltage at this
 instant. To include it in [modified nodal analysis](solver/mna.md#modified-nodal-analysis)

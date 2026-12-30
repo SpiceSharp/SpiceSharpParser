@@ -74,7 +74,7 @@
   <header>
     <div>
       <h1>Transistor Audio vs. Tube Audio — Head-to-Head Physics Workbench</h1>
-      <p>Drive a <strong>High-NFB Solid-State Amp (Teal)</strong> side-by-side against a <strong>Tube</strong>, <strong>Warm JFET</strong>, or <strong>Hybrid Amp (Orange)</strong> — compare soft vs. brick-wall clipping, <code>H2–H9</code> harmonics &amp; real resonant speaker damping!</p>
+      <p>Compare a symmetric limiter (teal) with a curved transfer function (orange). These illustrative models run in the browser. The guide uses separate SPICE circuits for harmonic measurements.</p>
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/audio/transistor-vs-tube-audio-junior-guide.md">Read Full Guide</a>
@@ -88,21 +88,21 @@
     <div class="story-btns">
       <strong style="font-size:0.88rem; margin-right:4px;">Guided A/B Stories:</strong>
       <button class="btn active" data-story="clean_flat">1. Clean HiFi on Flat Resistor (Nearly Identical!)</button>
-      <button class="btn warn-btn" data-story="overdrive">2. Pushed Overdrive (Soft H2 vs. Brick-Wall Fizz!)</button>
-      <button class="btn warn-btn" data-story="damping">3. Clean Real Speaker (DF=160 Flat vs. DF=3.2 Warmth!)</button>
-      <button class="btn" data-story="jfet_warm">4. Warm JFET Solid-State (Silicon Copies Tube H2!)</button>
+      <button class="btn warn-btn" data-story="overdrive">2. Pushed Overdrive (Soft and hard clipping)</button>
+      <button class="btn warn-btn" data-story="damping">3. Clean Real Speaker (DF=160 and DF=3.2)</button>
+      <button class="btn" data-story="jfet_warm">4. JFET transfer curve</button>
       <button class="btn" data-story="hybrid">5. Hybrid Amp (Tube Harmonics + Tight OTL Bass!)</button>
     </div>
     <div class="story-note" id="storyNote">
-      <strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistor, both waves track the input closely. The tube shows only a tiny warm curve; the high-NFB transistor is almost a straight line.
+      <strong>Experiment 1.</strong> Compare the two output curves at 30% drive into a fixed 8 Ω resistor.
     </div>
   </div>
 
   <div class="mode-bar">
     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-      <strong style="font-size:0.81rem; color:var(--muted);">Orange Challenger (vs. Teal High-NFB BJT):</strong>
+      <strong style="font-size:0.81rem; color:var(--muted);">Orange Challenger (vs. Teal Symmetric limiter):</strong>
       <button class="chip orange active" data-chal="tube">All-Tube (ECC83 / EL34)</button>
-      <button class="chip orange" data-chal="jfet">Warm JFET (J201 Pedal/Pre)</button>
+      <button class="chip orange" data-chal="jfet">JFET curve</button>
       <button class="chip orange" data-chal="hybrid">Hybrid (Tube Pre + OTL SS Power)</button>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -120,13 +120,13 @@
 
       <div class="meters">
         <div class="meter orange">
-          <div class="meter-lbl" id="m1Lbl">Tube THD / Warm H2</div>
+          <div class="meter-lbl" id="m1Lbl">Tube THD / H2</div>
           <div class="meter-val" id="m1Val">1.3% · H2 1.1%</div>
-          <div class="meter-sub" id="m1Sub">Harsh odd fizz (H5–H9): 0.0%</div>
+          <div class="meter-sub" id="m1Sub">H5, H7, H9 combined: 0.0%</div>
         </div>
         <div class="meter teal">
-          <div class="meter-lbl">High-NFB BJT THD / Fizz</div>
-          <div class="meter-val" id="m2Val">0.0% · Fizz 0.0%</div>
+          <div class="meter-lbl">Symmetric limiter THD / H5, H7, H9</div>
+          <div class="meter-val" id="m2Val">0.0% · Odd 0.0%</div>
           <div class="meter-sub" id="m2Sub">Ultra-clean below rail ceiling!</div>
         </div>
         <div class="meter orange">
@@ -145,7 +145,7 @@
     <div class="right-col">
       <div class="card">
         <h2>Harmonic Spectrum (H2–H9) &amp; Real Speaker Frequency Voicing</h2>
-        <p class="card-sub">Orange = soft/tube-like challenger · Teal = high-NFB solid-state · Left: harmonics (fizz = H5+H7+H9) · Right: speaker response (20 Hz – 20 kHz)</p>
+        <p class="card-sub">Left: harmonics relative to the fundamental. The grouped odd components use √(H5² + H7² + H9²). Right: speaker terminal voltage.</p>
         <canvas id="cvRight" width="680" height="260" role="img" aria-label="Harmonic bar chart and speaker frequency response curves comparing the two amplifiers"></canvas>
       </div>
 
@@ -155,7 +155,7 @@
           <div>
             <div class="ctrl-top"><span>Input Drive (% of Clean Rail Ceiling)</span><span id="lblDrive">30%</span></div>
             <input type="range" id="slDrive" min="15" max="180" step="5" value="30">
-            <div class="ctrl-hint">Push past 100% to compare soft tube knee vs. brick-wall BJT clip!</div>
+            <div class="ctrl-hint">Push past 100% to compare soft tube knee vs. symmetric limiting.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>Challenger Output Impedance Z_out</span><span id="lblZout">2.50 Ω</span></div>
@@ -163,9 +163,9 @@
             <div class="ctrl-hint">Tube OPT ≈ 1–3 Ω (DF 3–8) · Solid-State / Hybrid OTL ≈ 0.05 Ω (DF 160)!</div>
           </div>
           <div>
-            <div class="ctrl-top"><span>Asymmetry / Warm Even-H2 Bias</span><span id="lblAsym">0.08</span></div>
+            <div class="ctrl-top"><span>Transfer asymmetry</span><span id="lblAsym">0.08</span></div>
             <input type="range" id="slAsym" min="0.00" max="0.45" step="0.02" value="0.08">
-            <div class="ctrl-hint">Single-Ended &amp; cold-clipper asymmetry creates octave-warm H2!</div>
+            <div class="ctrl-hint">Move the bias and watch H2 change.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>Solid-State Global NFB Depth</span><span id="lblNfb">40 dB</span></div>
@@ -183,7 +183,7 @@
 
       <div class="card">
         <h2>Live SPICE Netlist for the Speaker Damping Test (Lab B)</h2>
-        <p class="card-sub">Exact two-speaker damping circuit: only <code>Z_out</code> and the load change. Clipping harmonics use the full Lab A netlist in the guide.</p>
+        <p class="card-sub">Change output resistance or speaker impedance. This linear loading model is independent of the clipping curves.</p>
         <pre id="spiceBox"></pre>
       </div>
     </div>
@@ -213,36 +213,36 @@
   const STORIES = {
     clean_flat: {
       warn: false,
-      note: "<strong>Story 1 — Clean Volume Into a Pure <code>8 Ω</code> Resistor (<code>30%</code> Drive):</strong> Below clipping on a flat resistor, both waves track the input closely. The tube shows only a tiny warm curve; the high-NFB transistor is almost a straight line.",
+      note: "<strong>Experiment 1.</strong> Compare the two output curves at 30% drive into a fixed 8 Ω resistor. Below clipping, the different transfer shapes have a smaller effect.",
       task: "Keep the <strong>Flat 8 Ω</strong> load and drive between <code>20–40%</code>. Compare the small H2 number on the tube against the nearly zero solid-state THD.",
       check: () => st.story === "clean_flat" && !st.realSpk && st.drivePct >= 20 && st.drivePct <= 40,
       apply: () => { st.chal = "tube"; st.realSpk = false; st.drivePct = 30; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 40; }
     },
     overdrive: {
       warn: true,
-      note: "<strong>Story 2 — Pushed Overdrive (<code>145%</code> Drive, Flat <code>8 Ω</code> Load):</strong> Now only the clipping shape differs. The Tube rounds softly and adds warm H2; the 45 dB NFB solid-state amp hits its rails flat and lights up odd H3/H5/H7/H9 fizz.",
+      note: "<strong>Experiment 2.</strong> At 145% drive, compare the shape of the peaks. The teal curve is symmetric and emphasizes odd harmonics. The orange curve can also produce a second harmonic.",
       task: "Push <strong>Input Drive</strong> above <code>130%</code> while keeping the Flat 8 Ω load. Watch the orange tube bars fill H2/H3 while the teal bars spike at odd H3/H5/H7/H9.",
       check: () => st.story === "overdrive" && !st.realSpk && st.drivePct >= 130,
       apply: () => { st.chal = "tube"; st.realSpk = false; st.drivePct = 145; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 45; }
     },
     damping: {
       warn: true,
-      note: "<strong>Story 3 — Clean Real Speaker Damping (30% Drive, No Clipping):</strong> Now switch to the real speaker model. The <code>2.5 Ω</code> tube output (<code>DF = 3.2</code>) forms a voltage divider with the 65 Hz impedance peak and adds <strong>+2.15 dB</strong> of bass; the <code>0.05 Ω</code> transistor (<code>DF = 160</code>) stays flat (+0.05 dB).",
+      note: "<strong>Experiment 3.</strong> Two different series resistances cause different voltage losses at the speaker. Compare the changes near 65 Hz with the response at 400 Hz.",
       task: "Use the <strong>Real Speaker</strong> load with drive at or below <code>45%</code> and challenger <code>Z_out ≥ 1.5 Ω</code>. Look at the right-hand frequency plot: the orange curve peaks at 65 Hz, the teal dashed curve stays near 0 dB.",
       check: () => st.story === "damping" && st.realSpk && st.drivePct <= 45 && st.zout >= 1.5,
       apply: () => { st.chal = "tube"; st.realSpk = true; st.drivePct = 30; st.zout = 2.50; st.asym = 0.08; st.nfbDb = 40; }
     },
     jfet_warm: {
       warn: false,
-      note: "<strong>Story 4 — Warm JFET Solid-State (<code>135%</code> Drive, Flat Load):</strong> A JFET's square-law curve is a silicon cousin of a triode: soft clipping with lots of H2 and much less upper odd fizz than a brick-wall rail clamp, all on a low-voltage supply.",
-      task: "Select <strong>Warm JFET</strong> on the <strong>Flat 8 Ω</strong> load and drive above <code>120%</code>. Compare its H2 and fizz bars with the high-NFB transistor.",
+      note: "<strong>Experiment 4.</strong> Adjust the drive and compare the harmonic bars for this JFET approximation and the symmetric limiter. The shape depends on bias as well as device type.",
+      task: "Select <strong>JFET curve</strong> on the <strong>Flat 8 Ω</strong> load and drive above <code>120%</code>. Compare its H2 and higher harmonics with the symmetric limiter.",
       check: () => st.story === "jfet_warm" && st.chal === "jfet" && !st.realSpk && st.drivePct >= 120,
       apply: () => { st.chal = "jfet"; st.realSpk = false; st.drivePct = 135; st.zout = 0.08; st.asym = 0.08; st.nfbDb = 40; }
     },
     hybrid: {
       warn: false,
-      note: "<strong>Story 5 — Hybrid Amp (Tube Preamp + OTL Transistor Power):</strong> Tube soft-knee harmonics up front, then a transformerless solid-state output stage with <code>Z_out = 0.05 Ω</code> (<code>DF = 160</code>). Warm H2 plus tight, flat bass.",
-      task: "Select <strong>Hybrid</strong> on the <strong>Real Speaker</strong> load with <code>Z_out ≤ 0.2 Ω</code>. Check that the harmonic spectrum still has warm H2 while the speaker-response curve is nearly flat.",
+      note: "<strong>Experiment 5.</strong> The hybrid example pairs a curved transfer function with low output resistance. Observe how the clipping spectrum and the speaker response can change independently.",
+      task: "Select <strong>Hybrid</strong> on the <strong>Real Speaker</strong> load with <code>Z_out ≤ 0.2 Ω</code>. Check that the harmonic spectrum still has a second harmonic while the speaker-response curve is nearly flat.",
       check: () => st.story === "hybrid" && st.chal === "hybrid" && st.realSpk && st.zout <= 0.2,
       apply: () => { st.chal = "hybrid"; st.realSpk = true; st.drivePct = 30; st.zout = 0.05; st.asym = 0.08; st.nfbDb = 40; }
     }
@@ -384,7 +384,7 @@
       ctxR.fillText(`H${i + 2}`, cx, ly1 + 14);
     }
     ctxR.fillStyle = DANGER; ctxR.font = "700 9px Segoe UI, sans-serif"; ctxR.textAlign = "center";
-    ctxR.fillText("Harsh Odd Fizz Zone (H5–H9)", (xH5 + lx1) / 2, ly0 + 13);
+    ctxR.fillText("Upper harmonics (H5–H9)", (xH5 + lx1) / 2, ly0 + 13);
     ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
     ctxR.fillText(`${maxH}%`, lx0 - 5, ly0 + 9); ctxR.fillText("0%", lx0 - 5, ly1);
 
@@ -456,11 +456,11 @@
     const bassLiftC = spkRespDb(65, st.zout) - spkRespDb(400, st.zout);
     const bassLiftS = spkRespDb(65, 0.05) - spkRespDb(400, 0.05);
 
-    $("m1Lbl").textContent = `${chalName} THD / Warm H2`;
+    $("m1Lbl").textContent = `${chalName} THD / H2`;
     $("m1Val").textContent = `${cRes.thd.toFixed(1)}% · H2 ${cRes.h2.toFixed(1)}%`;
-    $("m1Sub").textContent = `Harsh odd fizz (H5–H9): ${cRes.fizz.toFixed(1)}%`;
+    $("m1Sub").textContent = `H5, H7, H9 combined: ${cRes.fizz.toFixed(1)}%`;
 
-    $("m2Val").textContent = `${sRes.thd.toFixed(1)}% · Fizz ${sRes.fizz.toFixed(1)}%`;
+    $("m2Val").textContent = `${sRes.thd.toFixed(1)}% · Odd ${sRes.fizz.toFixed(1)}%`;
     $("m2Sub").textContent = st.drivePct > 95 ? "Brick-wall odd harmonics!" : "Ultra-clean below rail ceiling!";
 
     $("m3Val").textContent = `DF = ${dfC.toFixed(1)} (${st.zout.toFixed(2)} Ω)`;

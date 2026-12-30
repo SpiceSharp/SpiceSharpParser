@@ -123,9 +123,11 @@ E6 OUT 0 LAPLACE {V(IN)} {1/(1+s*1u)}
 E7 OUT 0 LAPLACE = {V(IN)} {1/(1+s*1u)}
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) treats the output as a voltage source.
+## Why a controlled voltage adds an unknown current
+
+[Modified nodal analysis](solver/mna.md) (MNA) treats the output as a voltage source.
 The solver determines the current needed to maintain the requested voltage.
 
 For a linear source the relationship is

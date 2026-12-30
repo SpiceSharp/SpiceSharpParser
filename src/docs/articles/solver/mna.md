@@ -7,6 +7,10 @@ analysis (MNA) lets us write the resistor and voltage source equations
 together. Follow the [assembly trace](#matrix-assembly-trace) to see each
 matrix entry appear, then explore [why the matrix needs an extra row](#why-mna-is-modified).
 
+**Try [Lab 1](labs/solver-lab-01-mna-stamps-junior-guide.md)**
+Assemble a three-node ladder with only a current source and resistors. Which unknown in
+the divider disappears?
+
 At each node, the total current entering must equal the total current
 leaving. This is **Kirchhoff's current law**. Writing one such equation
 per non-ground node gives ordinary nodal analysis.

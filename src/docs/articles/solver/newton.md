@@ -7,6 +7,10 @@ Work through [one small calculation](#a-tiny-newton-example), then compare
 [the stopping checks](#when-newton-actually-stops) and
 [common causes of failure](#why-newton-can-fail).
 
+**Try [Lab 6](labs/solver-lab-06-pnjlim-convergence-junior-guide.md)**
+Compare a raw diode voltage update with a limited update. Check that the final load
+current still agrees with Ohm’s law.
+
 One matrix solve gives the mathematical solution to a linear circuit.
 With a nonlinear device, the first solve gives an improved guess.
 **Convergence** means the guesses and device responses agree closely

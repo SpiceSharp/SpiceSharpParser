@@ -95,10 +95,12 @@ foreach (var sim in model.Simulations)
 }
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## When the simulator reads an export
 
 Once the solver finishes a point, `.SAVE` reads the solution of the
-modified nodal analysis (MNA) equations. The choice of exports leaves
+[modified nodal analysis](solver/mna.md) (MNA) equations. The choice of exports leaves
 the equations unchanged.
 
 | Expression | Where it comes from |

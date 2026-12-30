@@ -56,8 +56,10 @@ and scales the heights so the area under the curve equals 1. A curve
 with zero area is invalid. The built-in distributions `uniform` and
 `gauss` are already available.
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the solver uses the sampled `Is` in the
+## How sampled values change a device model
+
+In [modified nodal analysis](solver/mna.md) (MNA), the solver uses the sampled `Is` in the
 diode equation. The reverse current changes with `Is` even though the
 source holds the diode voltage at −1 V throughout the experiment.

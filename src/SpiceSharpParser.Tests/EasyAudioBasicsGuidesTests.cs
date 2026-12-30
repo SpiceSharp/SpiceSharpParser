@@ -225,7 +225,7 @@ namespace SpiceSharpParser.Tests
                     Assert.Contains(figure, guideText);
                 }
 
-                Assert.Contains("If You're Still Confused", guideText);
+                Assert.Contains("## Key ideas", guideText);
                 Assert.Contains("<details>", guideText);
                 Assert.Contains("Try It Yourself", guideText);
                 Assert.Contains("Where to Go Next", guideText);

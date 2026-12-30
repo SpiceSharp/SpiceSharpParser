@@ -25,6 +25,17 @@ A circuit tells the simulator **what is connected**. An analysis tells it
 | Which frequencies pass through a filter? | [`.AC`](ac.md) | [`.PRINT AC VM(OUT)`](print.md) collects magnitudes in a table. |
 | How long does a capacitor take to charge? | [`.TRAN`](tran.md) | [`.MEAS TRAN`](meas.md) reports the time to reach a threshold. |
 
+For a first run, start with the [complete divider](netlist-basics.md). To see a result in C#, choose the output that matches your question.
+
+| I need… | Use | When to read it |
+| --- | --- | --- |
+| A value at each simulation point | [`.SAVE`](save.md) | During the export event or the current iteration of `Run`, while the point is available |
+| A table of sampled values | [`.PRINT`](print.md) | After execution, from `model.Prints` |
+| A peak, delay or average | [`.MEAS`](meas.md) | After execution, checking the individual measurement’s `Success` |
+| The harmonics of a repeating signal | [`.FOUR`](four.md) | After the transient run, from `model.FourierAnalyses` |
+
+Device articles end with a closer look at the solver. If you see a matrix or a reference to modified nodal analysis (MNA), the [worked divider](solver/mna.md) explains how one circuit becomes a set of equations.
+
 ## Analyses and output
 
 | Task | Statements and examples |
@@ -77,7 +88,8 @@ to enable these models.
 | --- | --- |
 | [LTspice A-devices](a-devices.md) | [Runnable examples and pin assignments](../../../circuits/a-devices/README.md) |
 | [Digital components and 555 timer](digital-subcircuits.md) | [Logic and truth tables](digital-logic.md), [C# and 555 examples](digital-examples.md) |
-| [Analog special functions and vacuum tubes](analog-subcircuits.md) | [Tube characteristics, amplifier stages and labs](tubes/README.md) |
+| [Analog special functions and pin order](analog-subcircuits.md) | [Run the modulator](analog-subcircuits.md#run-the-modulator) |
+| [Tube presets and bias checks](analog-tube-models.md) | [Current equations](analog-tube-equations.md), [characteristic curves and amplifier labs](tubes/README.md) |
 | [Ideal diodes](ideal-diode.md) | [Examples and sweeps](ideal-diode-examples.md), [equations](ideal-diode-equations.md), [implementation](ideal-diode-implementation.md) |
 | [Nonlinear passives](nonlinear-passives.md) | [Charge and flux conservation lab](solver/labs/solver-lab-10-charge-flux-conservation-junior-guide.md) |
 

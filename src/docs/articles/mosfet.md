@@ -103,9 +103,11 @@ The built-in models support `LEVEL=1` (Shichman-Hodges), `LEVEL=2` and
 .MODEL my_nmos3 NMOS(LEVEL=3 VTO=0.7 KP=110u)
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), each Newton iteration uses the current
+## How the solver updates the drain current
+
+In [modified nodal analysis](solver/mna.md) (MNA), each Newton iteration uses the current
 estimate of the four terminal voltages to approximate how the device
 currents respond to small voltage changes.
 

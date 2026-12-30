@@ -90,9 +90,11 @@ The core switch model still supplies the controlled `RON` / `ROFF` resistance.
 
 For a current-controlled input, see the [W switch](current-switch.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the control voltage determines the
+## How the control voltage changes conductance
+
+In [modified nodal analysis](solver/mna.md) (MNA), the control voltage determines the
 resistance. The solver then treats the switch like a resistor between
 `node1` and `node2`.
 

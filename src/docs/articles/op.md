@@ -73,7 +73,9 @@ sim.EventExportData += (s, args) =>
 sim.Execute(model.Circuit);
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## Which voltages and currents the solver finds
 
 In **modified nodal analysis (MNA)** the solver finds node voltages and
 selected branch currents together. At steady DC, an ideal capacitor is an

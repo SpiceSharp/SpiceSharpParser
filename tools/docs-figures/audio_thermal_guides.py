@@ -14,13 +14,13 @@ def _draw_class_ab_hump(f):
     p = _Panel(
         f, (72, 128, 372, 276), (0.0, 20.0), (0.0, 26.0),
         [0, 5, 10, 15, 20], [0, 6, 12, 18, 24],
-        "1. Class AB '40% Volume' Heat Trap (±20 V)",
+        "1. Class AB loss vs. drive (±20 V)",
         "Output-stage heat P_heat (W) vs. sine drive V_pk",
         "Input drive amplitude V_pk (V)",
     )
     p.draw_grid()
 
-    # Exact Class AB theoretical + SPICE-anchored curves for 8 Ohm and 4 Ohm on +/-20 V
+    # Approximate Class AB trends for 8 Ohm and 4 Ohm on +/-20 V
     # Push-pull DC power = (2*Vcc*V_eff)/(pi*RL), load power = V_eff^2/(2*RL), plus idle floor 2.88 W
     vcc = 20.0
     for rl, col, dash, k_eff in [(8.0, TEAL, "", 0.945), (4.0, ORANGE, "", 0.905)]:
@@ -35,14 +35,14 @@ def _draw_class_ab_hump(f):
             pts.append((vpk, p_heat))
         p.curve(pts, col, 2.5, dash)
 
-    # Plot verified SPICE dots for 8 Ohm (SPICE Check 2) and 4 Ohm peak (SPICE Check 4)
+    # Plot verified SPICE dots for 8 Ohm (SPICE Check 2) and 4 Ohm sample (SPICE Check 4)
     for vpk, val in [(0.05, 2.88), (6.0, 7.22), (12.7, 10.08), (18.0, 9.42)]:
         p.dot(vpk, val, TEAL, r=3.5)
     p.dot(12.7, 19.85, ORANGE, r=3.8)
 
     p.vline(12.73, MUTED, 1.2, "4 4")
-    _halo_text(f, p.fx(12.2), p.fy(23.6), "4 Ω: 19.9 W (1.97×!)", ORANGE, 7.8, "end", True)
-    _halo_text(f, p.fx(13.2), p.fy(12.6), "8 Ω peak: 10.1 W", TEAL, 7.8, "start", True)
+    _halo_text(f, p.fx(12.2), p.fy(23.6), "4 Ω: 19.9 W (1.97×)", ORANGE, 7.8, "end", True)
+    _halo_text(f, p.fx(13.2), p.fy(12.6), "8 Ω: 10.1 W", TEAL, 7.8, "start", True)
     _halo_text(f, p.fx(19.5), p.fy(6.0), "18 Vpk: 9.4 W", TEAL, 7.5, "end", True)
     return p
 
@@ -52,7 +52,7 @@ def _draw_class_a_vs_ab(f):
         f, (462, 128, 756, 276), (0.0, 14.0), (0.0, 50.0),
         [0, 3.5, 7.0, 10.5, 14.0], [0, 10, 20, 30, 40, 50],
         "2. Class A vs. Class AB Heat (±15 V, 8 Ω)",
-        "Class A cools with music; Class AB idles cool",
+        "Estimated output-stage loss (W)",
         "Input drive amplitude V_pk (V)",
     )
     p.draw_grid()
@@ -86,7 +86,7 @@ def _draw_rc_warmup(f):
 
     # 150 C silicon danger line
     p.hline(150.0, DANGER, 1.4, "5 4")
-    _halo_text(f, p.fx(0.4), p.fy(155.0), "150 °C silicon meltdown limit", DANGER, 7.6, "start", True)
+    _halo_text(f, p.fx(0.4), p.fy(155.0), "150 °C example limit", DANGER, 7.6, "start", True)
 
     # Exact two-pole RC warm-up curves matching SPICE Check 1:
     # Good: T_A=25, P=15, R_die=1.5 (tau~0.75s -> +22.5 C fast), R_sa=1.5, C_hs=120 (tau=180s = 3.0 min -> +22.5 C)
@@ -142,21 +142,21 @@ def _draw_temp_runaway(f):
             p.dot(t, v, col, r=3.5)
 
     f.rect(562, 444, 188, 58, TINT_WARN, "#e7bfa9", 6)
-    f.text(656, 458, "Fixed-V_BE BJT: ×35.2 runaway!", DANGER, 7.4, "middle", True)
+    f.text(656, 458, "Fixed bias BJT: ×35.2 current", DANGER, 7.4, "middle", True)
     f.text(656, 472, "Tracked + 0.33 Ω BJT: ×1.08 steady", TEAL, 7.4, "middle", True)
-    f.text(656, 486, "MOSFET 4 V: −26% self-limiting", INDIGO, 7.4, "middle", True)
+    f.text(656, 486, "MOSFET 4 V: −26% current", INDIGO, 7.4, "middle", True)
     return p
 
 
 def draw():
     f = Figure(
         "Heat in Tube & Transistor Audio Circuits: Four SPICE-Checked Views",
-        "Four SPICE-verified panels: Class AB 40% volume worst-case heat hump into 8 Ohm and 4 Ohm; Class A vs Class AB heat across volume; 20-minute SPICE RC heatsink warm-up comparing paste vs dry mica; and 25 to 125 C thermal runaway comparison.",
+        "Four SPICE-verified panels: Class AB stage losses into 8 Ohm and 4 Ohm; Class A and AB losses by drive level; 20-minute SPICE RC heatsink warm-up comparing paste vs dry mica; and bias current at prescribed temperatures from 25 to 125 C.",
         570,
     )
     f.text(
         26, 56,
-        "Verified SpiceSharpParser thermal checks: Class AB peaks at 64% swing, 4 Ω doubles heat, dry mica cooks silicon, and bias tracking stops runaway.",
+        "Compare drive, load, cooling and bias. In panel 1, dots are SPICE results and curves are estimates.",
         MUTED, 10.3, "start",
     )
     _draw_class_ab_hump(f)

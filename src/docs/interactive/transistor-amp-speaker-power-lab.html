@@ -74,7 +74,7 @@
   <header>
     <div>
       <h1>Transistor Amps, Speakers &amp; Transformerless Power Workbench</h1>
-      <p>Drive <code>4–16 Ω</code> speakers directly with complementary <code>NPN/PNP</code> stages (no <code>OPT</code>!) — compare Cap-Coupled, Split-Rail, <code>BTL</code> (<code>4×</code> power!), Class B vs. AB, linear <code>10,000 µF</code> supplies &amp; isolated <code>SMPS</code> bricks!</p>
+      <p>Compare crossover distortion, output coupling and bridge drive. These simplified models estimate performance. Use the guide for the SPICE netlists and measurements.</p>
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/audio/transistor-amp-speaker-power-junior-guide.md">Read Junior Guide</a>
@@ -88,9 +88,9 @@
       <strong style="font-size:0.88rem; margin-right:4px;">Guided Stories:</strong>
       <button class="btn warn-btn active" data-story="class_b">1. Class B Crossover Notch vs. Class AB</button>
       <button class="btn" data-story="cap_bass">2. Single +12 V + C_out Bass Roll-Off</button>
-      <button class="btn" data-story="btl_24v">3. BTL Magic: 4× Power on ONE 24 V Brick!</button>
+      <button class="btn" data-story="btl_24v">3. Bridge drive on a 24 V supply</button>
       <button class="btn warn-btn" data-story="psu_ripple">4. Why 1,000 µF Buzzes vs. 10,000 µF</button>
-      <button class="btn warn-btn" data-story="heat_40">5. 40.5% Class AB Heat Trap vs. SMPS + Class D</button>
+      <button class="btn warn-btn" data-story="heat_40">5. Peak heating in Class AB</button>
     </div>
     <div class="story-note warn" id="storyNote">
       <strong>Story 1 — Pure Class B Crossover Dead Zone (<code>±15 V</code> Direct OTL):</strong> With bases tied together, both <code>NPN</code> and <code>PNP</code> stay OFF inside the <code>±0.65 V</code> gap — carving flat steps into every zero crossing! Click <strong>Class AB (2-Diode Bias)</strong> below to watch crossover distortion vanish!
@@ -201,9 +201,9 @@
             <div class="ctrl-hint">Determines max speaker power &amp; Class AB worst-case heat</div>
           </div>
           <div>
-            <div class="ctrl-top"><span>Output Loudness (% of Max Clean)</span><span id="lblLoud">41%</span></div>
+            <div class="ctrl-top"><span>Output power (% of clean limit)</span><span id="lblLoud">41%</span></div>
             <input type="range" id="slLoud" min="0" max="100" step="1" value="41">
-            <div class="ctrl-hint">Drag across 40.5% to find the Class AB thermal peak!</div>
+            <div class="ctrl-hint">Compare the heat near the dashed line with the heat at maximum power.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>Filter Cap C_filter (per rail)</span><span id="lblCfilt">1000 µF</span></div>
@@ -290,8 +290,8 @@
     },
     heat_40: {
       warn: true,
-      note: "<strong>Story 5 — The <code>40.5%</code> Class AB Heat Trap vs. SMPS + Class D:</strong> On <code>±24 V / 8 Ω</code>, Class AB transistors do NOT run hottest at 100% volume — they peak at <code>~40.5%</code> loudness (<code>~14.6 W</code> heat!), pushing a small heatsink near redline! Click <strong>Class D (~90% PWM)</strong> + <strong>Isolated SMPS</strong> to slash heat 4×!",
-      apply() { st.tab = "psu"; st.psuMode = "linear"; st.psuV = 24; st.loudPct = 41; st.cfiltUf = 10000; st.rth = 7.5; st.prspk = 8; st.mainsHz = 60; st.ampClass = "AB"; }
+      note: "<strong>5. Peak output-stage dissipation.</strong> For ±24 V into 8 Ω, peak heating occurs near 14.6 W output. This is 40.5% of the ideal 36 W ceiling or about 47% of the 30.8 W clean limit used by this slider. Compare the Class D estimate at the same output power.",
+      apply() { st.tab = "psu"; st.psuMode = "linear"; st.psuV = 24; st.loudPct = 47; st.cfiltUf = 10000; st.rth = 7.5; st.prspk = 8; st.mainsHz = 60; st.ampClass = "AB"; }
     }
   };
 
@@ -841,7 +841,7 @@
     // Left plot: Class AB Heat Hump vs Class D
     const lx0 = 48, ly0 = 32, lx1 = 365, ly1 = 224;
     ctxR.fillStyle = INK; ctxR.font = "700 11.5px Segoe UI, sans-serif";
-    ctxR.fillText(`1. Transistor Heat vs. Loudness (${p.pMaxClean.toFixed(1)} W Max)`, lx0, 18);
+    ctxR.fillText(`1. Transistor Heat vs. output power (${p.pMaxClean.toFixed(1)} W Max)`, lx0, 18);
 
     const pMaxX = Math.max(5, Math.ceil(p.pMaxClean * 1.05));
     const heatPeakRef = Math.max(4, (2 * p.vEffRail * p.vEffRail) / (Math.PI * Math.PI * st.prspk));
@@ -878,18 +878,18 @@
     }
     ctxR.stroke();
 
-    // 40.5% vertical guide
+    // Class B peak relative to the estimated clean limit
     const pw = Math.min(p.pMaxClean, p.pWorstOut);
     ctxR.strokeStyle = "#e7bfa9"; ctxR.setLineDash([4, 3]);
     ctxR.beginPath(); ctxR.moveTo(fx(pw), ly1); ctxR.lineTo(fx(pw), fy(abHeat(pw))); ctxR.stroke(); ctxR.setLineDash([]);
 
-    // Active loudness dot
+    // Active power dot
     ctxR.fillStyle = st.ampClass === "AB" ? ORANGE : TEAL;
     ctxR.beginPath(); ctxR.arc(fx(p.pOut), fy(p.pHeat), 6, 0, Math.PI * 2); ctxR.fill();
     ctxR.strokeStyle = "#fff"; ctxR.lineWidth = 2; ctxR.stroke();
 
     ctxR.font = "700 9.5px Segoe UI, sans-serif";
-    ctxR.fillStyle = ORANGE; ctxR.fillText("Class AB (peaks @ ~40.5%!)", lx0 + 8, ryLabel(ly0 + 16));
+    ctxR.fillStyle = ORANGE; ctxR.fillText("Class AB estimate", lx0 + 8, ryLabel(ly0 + 16));
     ctxR.fillStyle = TEAL; ctxR.fillText("--- Class D (~90% efficient)", lx0 + 8, ryLabel(ly0 + 30));
     ctxR.fillStyle = MUTED; ctxR.font = "400 10px Segoe UI, sans-serif"; ctxR.textAlign = "right";
     ctxR.fillText(`${yCeil}W`, lx0 - 5, ly0 + 9); ctxR.fillText("0W", lx0 - 5, ly1);
@@ -1036,8 +1036,8 @@ RSPK out 0 ${st.rspk}
       const p = calcPsu();
       $("leftTitle").textContent = "Power Architecture, Live Rail Ripple & Junction Temp";
       $("leftSub").textContent = "Top: Isolation & rail block · Middle: DC ripple oscilloscope · Bottom: Silicon junction temp";
-      $("rightPlotTitle").textContent = "Class AB Worst-Case 40.5% Heat Hump vs. Class D & PSU Budget";
-      $("rightPlotSub").textContent = "Left: Heat vs. delivered loudness (notice the hump!) · Right: Live PSU sizing breakdown";
+      $("rightPlotTitle").textContent = "Output-stage heat and supply power";
+      $("rightPlotSub").textContent = "Left: Heat vs. output power · Right: Live PSU sizing breakdown";
       $("m1Lbl").textContent = "Rail Ripple (Vpp)";
       $("m1Val").textContent = `${p.vRipplePp.toFixed(2)} Vpp`;
       $("m1Sub").textContent = st.psuMode === "linear" ? `C = ${st.cfiltUf} µF @ ${2*st.mainsHz} Hz ripple` : (st.psuMode === "vground" ? "Virtual ground collapsing!" : "Regulated / pure DC rail");

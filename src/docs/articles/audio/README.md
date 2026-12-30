@@ -11,6 +11,15 @@ Jump to [audio basics](#audio-basics), [levels and gain](#levels-and-gain),
 [tone and filters](#tone-and-filters), [amplifiers and speakers](#amplifiers-and-speakers)
 or [troubleshooting](#troubleshooting).
 
+## Handbook experiments
+
+[Set up the C# runner](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) once, then use one netlist per lesson.
+
+| Signal path | Lessons |
+| --- | --- |
+| Source and input | [1. Volume](handbook/01-volume.md) · [2. Filters](handbook/02-filters.md) · [3. Loading](handbook/03-loading.md) · [4. Bias](handbook/04-bias.md) |
+| Amplification and output | [5. Preamp](handbook/05-preamp.md) · [6. Clipping](handbook/06-clipping.md) · [7. Output current](handbook/07-output.md) · [8. Complete system](handbook/08-system.md) |
+
 ## Audio basics
 
 Each short guide includes a schematic, a plot and a small SPICE experiment.
@@ -51,6 +60,8 @@ Choose an [amplifier class](audio-amplifier-classes-junior-guide.md), then follo
 | Estimate heat dissipation | [Heat sinks and thermal runaway](audio-thermal-heat-management-junior-guide.md) | [Thermal lab](../../interactive/audio-thermal-heat-lab.html) |
 | Read an impedance curve | [Speaker impedance and crossovers](speaker-impedance-plots-junior-guide.md) | [Crossover lab](../../interactive/speaker-impedance-plots-lab.html) |
 | Compare listening devices | [Speaker and headphone response](speaker-headphone-response-junior-guide.md) | [Response lab](../../interactive/speaker-headphone-response-lab.html) |
+
+After the power stage, choose the output connection. Test [a series coupling capacitor](transistor-amp-coupling.md) or [a bridged load](transistor-amp-bridge.md), then measure [supply sag](transistor-amp-supply.md).
 
 For a complete design, try the [Fetzer Valve preamp](../../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md)
 or the [Class AB power amplifier](../../../../circuits/cookbook/pure-spice/bjt-class-ab-audio-amplifier/README.md).

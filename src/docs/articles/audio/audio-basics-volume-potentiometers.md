@@ -1,26 +1,39 @@
-# Volume Knobs & Potentiometers: Linear vs Audio Taper (Very Easy Audio Basics)
+# Volume controls, taper and cable loading
 
-[All Very Easy Audio Basics](README.md#audio-basics) · [Audio Handbook](audio-circuits-spice-junior-handbook.md) · [Next: Phase, Polarity & Summing →](audio-basics-phase-polarity-summing.md)
+[Audio basics](README.md#audio-basics) · [Audio Handbook](audio-circuits-spice-junior-handbook.md) · [Next: Phase, Polarity & Summing →](audio-basics-phase-polarity-summing.md)
 
-> **One idea:** A volume potentiometer is just two resistors sharing one wiper. A **linear** pot splits resistance evenly with rotation; an **audio-taper** pot puts much less resistance near the bottom so the loudness change feels natural to your ears.
+Halfway round the dial, does a volume control pass half of the input voltage? Compare a linear potentiometer with a simple model of an audio taper.
+
+## First experiment
+
+For a 1 V input and a fractional rotation `x = 0.5`, predict `lin_out` and `log_out`. Both tracks have the same total resistance. [Run the netlist in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
+
+```spice
+* Volume pot: linear vs cube-law audio taper
+.PARAM x=0.5 rpot=10k
+VIN in 0 DC 1
+RTL in out_lin {rpot*(1-x)}
+RBL out_lin 0 {rpot*x}
+RTA in out_log {rpot*(1-x*x*x)}
+RBA out_log 0 {rpot*x*x*x}
+.STEP PARAM x LIST 0.1 0.25 0.5 0.75 0.9
+.OP
+.MEAS OP lin_out MAX V(out_lin)
+.MEAS OP log_out MAX V(out_log)
+.SAVE V(out_lin) V(out_log)
+.END
+```
+
+The linear track passes **0.500 V**. The model labeled `log_out` passes **0.125 V** because `0.5³ = 0.125`. In decibels the voltage ratios are about −6 dB and −18 dB.
+
+## Key ideas
+
+The cube law is a convenient approximation. Check the actual taper curve for a specific part. The first experiment leaves the wiper unloaded. The second connects a cable and an amplifier input.
 
 ![Two-panel plot: volume pot rotation versus output level for linear and audio taper, and treble response at the midpoint of 10 kOhm and 100 kOhm pots driving a 1 nF cable.](../../figures/audio-basics-volume-pot-plot.svg)
 
----
-
-## If You're Still Confused, Start With These Six Sentences
-
-1. **A volume potentiometer is two resistors in one package.** Turning the knob moves the wiper, changing how much resistance sits above and below the output.
-2. **An unloaded pot divides voltage in proportion to the lower resistor.** At half rotation, a linear pot outputs half the input voltage, which is −6 dB.
-3. **Human hearing is roughly logarithmic.** An audio-taper pot gives about −18 dB at half rotation, so the knob feels useful across its whole travel.
-4. **The wiper has its own source resistance.** It peaks near mid-rotation at about `R_pot / 4`: roughly 2.5 kΩ for a 10 kΩ pot or 25 kΩ for a 100 kΩ pot.
-5. **That source resistance forms a low-pass filter with cable capacitance.** A 100 kΩ pot with 1 nF of cable loses about 10 dB at 20 kHz; a 10 kΩ pot loses only 0.4 dB.
-6. **The next stage must not load the pot.** Keep its input impedance at least `10×` the pot value (ideally `100×`), or level and taper both change.
-
----
-
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Word | Plain-English meaning | Why it matters here |
 | --- | --- | --- |
@@ -32,8 +45,6 @@
 | **dB** | A logarithmic ratio: −6 dB is half the voltage. | Volume controls are judged in dB, not in raw resistance. |
 
 </details>
-
----
 
 ## 1. What Is Inside a Volume Pot?
 
@@ -66,25 +77,9 @@ An audio-taper pot therefore has a curve like `R_BOT / R_pot = x³` (real commer
 
 At half rotation the audio taper is 12 dB quieter than the linear pot, even though the knob is in the same physical position.
 
----
-
 ## 2. SPICE Check: Linear vs Audio Taper
 
-```spice
-* Volume pot: linear vs cube-law audio taper
-.PARAM x=0.5 rpot=10k
-VIN in 0 DC 1
-RTL in out_lin {rpot*(1-x)}
-RBL out_lin 0 {rpot*x}
-RTA in out_log {rpot*(1-x*x*x)}
-RBA out_log 0 {rpot*x*x*x}
-.STEP PARAM x LIST 0.1 0.25 0.5 0.75 0.9
-.OP
-.MEAS OP lin_out MAX V(out_lin)
-.MEAS OP log_out MAX V(out_log)
-.SAVE V(out_lin) V(out_log)
-.END
-```
+Use the [first experiment](#first-experiment) for the calculations below.
 
 The `.STEP` runs the same circuit at five knob positions. Because each wiper is unloaded, `lin_out` is exactly `x` and `log_out` is exactly `x³`:
 
@@ -98,9 +93,7 @@ The `.STEP` runs the same circuit at five knob positions. Because each wiper is 
 
 **Read the middle row:** at the same 50% setting, the linear pot gives 0.500 V and the audio-taper pot gives 0.125 V. That is the difference between a volume control that feels "all up front" and one that spreads useful adjustment across the rotation.
 
----
-
-## 3. The Hidden Trap: A Pot Is Also a Resistor Source
+## 3. How the wiper resistance and cable capacitance affect treble
 
 At mid-rotation, a pot has `R_TOP = R_pot / 2` above the wiper and `R_BOT = R_pot / 2` below it. From the wiper's point of view, those two paths to ground are in parallel:
 
@@ -157,8 +150,6 @@ That is **much lower** than the expected 0.500, and the loudness curve gets bent
 - 10 kΩ pot → 100 kΩ or higher input impedance.
 - 100 kΩ pot → 1 MΩ input impedance.
 - For a guitar with a passive 250 kΩ or 500 kΩ volume pot, use a 1 MΩ instrument input.
-
----
 
 ## 4. Try It Yourself
 

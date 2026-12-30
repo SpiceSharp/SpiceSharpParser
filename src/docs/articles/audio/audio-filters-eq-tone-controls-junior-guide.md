@@ -1,101 +1,35 @@
-# Analog Audio Filters, EQ & Tone Controls: Low-Pass, High-Pass, Shelves, Q & Crossovers (Junior Guide)
+# Filters, EQ and tone controls
 
-[Audio circuits](README.md) · [Audio Circuits Handbook](audio-circuits-spice-junior-handbook.md) · [Op-Amps, Active Filters & Baxandall EQ](opamp-audio-junior-guide.md) · [Speaker Impedance `Z(f)` & Crossovers](speaker-impedance-plots-junior-guide.md) · [Guitar Pedals & Diode Clipping](guitar-pedals-clipping-junior-guide.md) · [Audio Specs Decoder](audio-specs-decoder-junior-guide.md)
+[Audio circuits](README.md) · [Active filters](opamp-audio-junior-guide.md) · [Crossovers](speaker-impedance-plots-junior-guide.md)
 
-Every tone knob, graphic EQ, active filter, and speaker crossover answers the
-same question: **how much of each frequency should pass?** A filter is simply a
-frequency-dependent voltage divider built from resistors, capacitors, inductors,
-and (sometimes) op-amps or transistors.
+A filter is specified at 1 kHz. Does it remove everything above 1 kHz? Measure the output at the corner and again one decade higher.
 
-Once you can read its **corner frequency**, **slope in dB/octave**, **`Q`**,
-and **phase**, you can predict what a tone control will do without guessing —
-and you can spot why a "simple" EQ or crossover sometimes makes things sound
-worse.
+## First experiment
 
-![Four-panel figure showing low-pass, high-pass, band-pass and notch curves around 1 kHz; second-order low-pass Q values 0.5, 0.707, 2 and 5; Baxandall-style bass and treble boost/cut shelves; and a 2.5 kHz two-way crossover with flat in-phase sum versus a deep reversed-polarity null.](../../figures/audio-filters-eq-plot.svg)
+Predict the corner using `1 / (2πRC)`. A unit AC input lets you read the voltage gain in decibels directly. [Run the example in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
 
----
+```spice
+* First-order RC low-pass around 1 kHz
+V1 IN 0 AC 1
+R1 IN OUT 1k
+C1 OUT 0 159n
+.AC DEC 20 10 20k
+.PRINT AC VDB(OUT) VP(OUT)
+.END
+```
 
-## If You're Still Confused, Start With These Six Sentences
+At 1 kHz, expect about **−3.01 dB** and **−0.785 radians** (−45°). At 10 kHz, expect about **−20 dB**. Read `VDB(OUT)` for magnitude in dB. The phase export `VP` is in radians.
 
-1. **A filter is a frequency-dependent voltage divider.** Its **corner frequency**
-   (`f_c`) is where a first-order filter is down `−3 dB` (`70.7%` voltage, half
-   power); above or below it, the response rolls off gradually.
-2. **Filter order sets the slope.** A first-order filter rolls off `6 dB per
-   octave`; second-order is `12 dB/oct`, third is `18 dB/oct`, fourth is
-   `24 dB/oct`. Steeper slopes separate bands faster but add phase shift,
-   ringing, and parts.
-3. **`Q` sets sharpness and resonance around the corner.** `Q = 0.707` gives a
-   maximally flat Butterworth response; `Q = 0.5` is critically damped (a soft
-   corner); `Q < 0.5` is overdamped; higher `Q` creates a peak and ringing.
-4. **Filter families have distinct jobs.** Low-pass cuts treble, high-pass cuts
-   bass, band-pass keeps one band, notch rejects a narrow band, shelves boost or
-   cut broad bass/treble regions, and peaking EQ boosts or cuts around one center
-   frequency.
-5. **Tone controls are just filters with user-adjustable gain.** Passive tone
-   stacks usually only cut and interact; active Baxandall-style controls can
-   boost or cut around a flat `0 dB` midpoint because the op-amp buffers and
-   amplifies the filter.
-6. **Crossovers split the spectrum between drivers, and phase decides the
-   sum.** At the crossover frequency, the low-pass and high-pass outputs must
-   arrive in phase; wrong polarity or slope can produce a deep cancellation null
-   instead of a seamless handoff.
+## Key ideas
 
-### What This Guide Is NOT
+Low-pass and high-pass filters select opposite ends of the spectrum. A band-pass selects a range and a notch rejects one. The order determines the eventual slope. In a second-order low-pass, the quality factor `Q` controls the shape near the corner.
 
-- **Not "EQ adds missing detail."** Boosting a frequency raises everything in
-  that band, including noise and distortion; it cannot recover information that
-  was never recorded or was lost by clipping.
-- **Not "steeper is always better."** A `24 dB/oct` crossover separates drivers
-  better but has more phase shift and group delay than `6 dB/oct`; the right
-  slope depends on the drivers, their overlap, and their acoustic response.
-- **Not "flat electrical response = flat sound."** A speaker's acoustic response,
-  room modes, directivity, and driver sensitivity sit after the electrical
-  filter. The [Speaker Plots Guide](speaker-impedance-plots-junior-guide.md)
-  shows what happens acoustically.
-- **Not "Q is always bad."** `Q` is essential for band-pass and notch filters
-  and for alignment choices such as Butterworth, Bessel, and Linkwitz-Riley.
-  High `Q` is only a problem when it creates unwanted ringing or a harsh peak.
-- **Not "boost at the end to fix gain."** Boosting before a stage with limited
-  headroom causes clipping; cutting early and boosting later can be cleaner.
+## Model limits
 
----
+The first circuit has an ideal source and no external load. The crossover examples start with resistive driver models. Measured acoustic output also depends on the driver, enclosure, phase and position.
 
 <details>
-<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
-
-Picture four everyday things that behave like filters:
-
-1. **A springy screen door = capacitor.** A capacitor blocks steady DC (the
-   door held still) but lets fast AC wiggles through (push it back and forth
-   quickly and it moves easily). Put a resistor in series and high frequencies
-   get through while low frequencies are blocked: a **high-pass filter**. Put
-   the capacitor to ground and high frequencies are shunted away while low
-   frequencies pass: a **low-pass filter**.
-2. **A heavy flywheel = inductor.** A coil resists sudden changes in current.
-   Slow bass wiggles pass easily, while fast treble wiggles are choked off. An
-   inductor in series is a natural low-pass element; an inductor to ground
-   shunts bass and makes a high-pass. Speakers use inductors and capacitors
-   together as passive crossovers.
-3. **A playground swing = resonance (`Q`).** Push a swing at its natural rhythm
-   and small pushes build a large motion — that is resonance. If the swing has
-   good damping (`Q ≈ 0.707`), it returns smoothly without overshoot. If the
-   damping is low (`Q = 5`), it rings and overshoots before settling. In a
-   filter, high `Q` gives a peak at the corner and a longer ringing tail.
-4. **Two traffic cops = a crossover.** A low-pass sends slow bass notes to the
-   big woofer; a high-pass sends fast treble notes to the tiny tweeter. If the
-   two cops wave traffic at different times (wrong phase or polarity), the
-   handoff at the crossing point can create a traffic jam — a deep acoustic
-   cancellation null right at the crossover frequency.
-
-Every graph in this guide is just one of those four ideas with axes attached.
-
-</details>
-
----
-
-<details>
-<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -118,9 +52,9 @@ Every graph in this guide is just one of those four ideas with axes attached.
 
 </details>
 
----
+## Reading the plots
 
-## Visual Summary: How to Read the Four-Panel Filter Plot
+![Four-panel figure showing low-pass, high-pass, band-pass and notch curves around 1 kHz; second-order low-pass Q values 0.5, 0.707, 2 and 5; Baxandall-style bass and treble boost/cut shelves; and a 2.5 kHz two-way crossover with flat in-phase sum versus a deep reversed-polarity null.](../../figures/audio-filters-eq-plot.svg)
 
 | Panel | Axes | What it shows | What it means |
 | --- | --- | --- | --- |
@@ -133,8 +67,6 @@ Every graph in this guide is just one of those four ideas with axes attached.
 > ordinary units (`20`, `100`, `1k`, `10k`, `20k` Hz); vertical is gain or
 > attenuation in `dB`. `0 dB` means unchanged; `−3 dB` means half power;
 > `+6 dB` means `2×` voltage.
-
----
 
 ## 1. Frequency Response and the First-Order RC Filter
 
@@ -183,19 +115,11 @@ C = 1 / (2π f_c R)
 
 ### SPICE check: first-order RC low-pass
 
-```spice
-* First-order RC low-pass around 1 kHz
-V1 IN 0 AC 1
-R1 IN OUT 1k
-C1 OUT 0 159n
-.AC DEC 20 10 20k
-.PRINT AC VDB(OUT) VP(OUT)
-.END
-```
+Return to the [first experiment](#first-experiment) to check this result.
 
 `VDB(OUT)` falls by `3 dB` at about `1 kHz` and then rolls off at `6 dB/octave`.
 Swap `R1` and `C1` (put `159n` in series, `1k` to ground) to get a high-pass
-with the same `1 kHz` corner and opposite phase slope.
+with the same `1 kHz` corner and a phase lead of about 45° at that frequency.
 
 **Phase matters too:** a first-order low-pass lags the input by `45°` at `f_c`
 and approaches `90°` at high frequency; a high-pass leads by `45°` at `f_c` and
@@ -203,9 +127,9 @@ approaches `90°`. In a single filter this is usually inaudible, but when two
 filtered signals sum — as in a crossover or parallel EQ path — phase decides
 whether they add or cancel.
 
----
+## 2. Q, resonance and ringing
 
-## 2. Q, Resonance, and Ringing
+For a second-order low-pass with constant numerator, `Q = 0.5` is critically damped. The [Butterworth response](https://www.analog.com/en/resources/technical-articles/a-simple-digitally-tunable-active-rc-filter.html) has `Q = 0.707` approximately. A higher Q can introduce a peak even when the ultimate slope stays the same.
 
 For a second-order filter, the response near the corner is shaped by `Q`:
 
@@ -274,8 +198,6 @@ ring with the driver), parametric EQ (narrow high-Q boosts can ring on
 transients), and resonant sensors. Use high `Q` only when you actually want a
 narrow band or resonance.
 
----
-
 ## 3. Filter Families and What They Are Used For
 
 | Filter type | Shape | Typical audio use | Watch out for |
@@ -329,8 +251,6 @@ for the actual op-amp circuit and interactive workbench.
 > swing — so the `+6 dB` boost clips even though the unboosted signal looked
 > fine. Cutting the opposite band or lowering gain earlier usually sounds
 > cleaner than boosting.
-
----
 
 ## 4. Crossovers: Splitting Bass and Treble Without a Hole
 
@@ -398,8 +318,6 @@ when designing or troubleshooting a crossover.
 | **Passive (speaker-level)** | After the power amp, inside the speaker | Simple, no extra active stages or power rails | Lossy, interacts with speaker impedance, bulky inductors/capacitors, hard to tune |
 | **Active (line-level)** | Before separate power amps per driver | Precise slopes, easy tuning, no speaker-level loss, can include delay/limiting | Needs multiple amps/channels and power supplies |
 
----
-
 ## 5. A Practical Filter Design Checklist
 
 | Goal | Start with | Then check |
@@ -425,8 +343,6 @@ when designing or troubleshooting a crossover.
 - **Passive tone controls interact:** changing one knob changes the load seen by
   the others; active Baxandall or DSP EQ is more predictable.
 
----
-
 ## 6. One-Page Cheat Sheet
 
 | Task | Formula or rule | Quick example |
@@ -439,7 +355,7 @@ when designing or troubleshooting a crossover.
 | Boost headroom | `+6 dB = 2×` voltage; `+12 dB = 4×`; `+20 dB = 10×` | Cut another band before boosting if headroom is tight |
 | Design rule | Cut before boosting; check phase and polarity when signals sum | A `180°` error can turn a flat crossover into a deep null |
 
-## 7. 30-Second Sanity Check (Predict Before Peeking!)
+## Check your understanding
 
 1. **Puzzle 1:** You need a first-order low-pass with `f_c = 2 kHz` using a
    `10 kΩ` resistor. What capacitor do you choose?
@@ -472,9 +388,7 @@ when designing or troubleshooting a crossover.
    crossover the missing midrange is obvious. Correct polarity restores the sum.
    </details>
 
----
-
-## 8. Wait, I'm Still Confused! (FAQ)
+## Common questions
 
 - **What is the difference between a filter and an EQ?** An EQ is a set of
   filters with adjustable gain/frequency/Q; a fixed filter simply has one
@@ -501,8 +415,6 @@ when designing or troubleshooting a crossover.
   drivers well but add phase shift, group delay, and potentially ringing.
   Driver acoustic behavior and time alignment often dominate the decision.
 
----
-
 ## Where to Go Next
 
 - **Build active filters and Baxandall EQ:** [Op-Amps, Active Filters & Baxandall EQ](opamp-audio-junior-guide.md)
@@ -511,3 +423,7 @@ when designing or troubleshooting a crossover.
 - **Use EQ safely in gain staging:** [Decibels, `dBu/dBV/dBFS` & Gain Staging](decibels-gain-staging-junior-guide.md)
 - **Understand clipping and harmonics before boosting:** [Guitar Pedals & Diode Clipping](guitar-pedals-clipping-junior-guide.md)
 - **Hunt noise and distortion after EQ:** [Audio Noise, Hiss, Hum & Distortion Troubleshooter](audio-noise-distortion-troubleshooter-junior-guide.md)
+
+## Related guides
+
+- [Audio Specs Decoder](audio-specs-decoder-junior-guide.md)

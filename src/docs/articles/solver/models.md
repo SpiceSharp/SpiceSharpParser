@@ -7,6 +7,10 @@ Start with a diode model, follow [parameter assignment](#parameter-system)
 and [events](#exports-and-events), or go straight to
 [implementing a custom component](#custom-component-extension-points).
 
+**Try [Lab 17](labs/solver-lab-17-custom-audio-component-junior-guide.md)**
+Change the capacitance of a custom clipper. Predict which part of the DC, AC and
+transient calculations will change.
+
 ## Model System
 
 SPICE distinguishes component instances from models. In a netlist:

@@ -1,76 +1,14 @@
-# Cascode & Grounded-Grid Tube Stages: Beating Miller Capacitance (Easy Tube Circuits)
+# Cascode and grounded-grid stages
 
-[All Easy Tube Circuits](README.md#amplifier-stages) · [Previous: Direct-Coupled Preamp ←](tube-topology-direct-coupled-preamp.md) · [Next: Choke Loading & Parafeed →](tube-topology-choke-parafeed.md)
+[Amplifier stages](README.md#amplifier-stages) · [Previous: Direct-Coupled Preamp ←](tube-topology-direct-coupled-preamp.md) · [Next: Choke Loading & Parafeed →](tube-topology-choke-parafeed.md)
 
-> **One idea:** In a normal triode stage, **Miller capacitance** multiplies the tiny grid-to-plate capacitance (`1.4 pF`) by `(1 + gain)`, creating a hidden low-pass filter that dulls high frequencies. A **cascode** stacks a second triode on top to hold the lower plate still, while a **grounded-grid** stage puts the grid at AC ground so Miller multiplication disappears!
+## First experiment
 
-![Three-column schematic comparing ECC88 common-cathode, stacked two-triode cascode, and grounded-grid stages.](../../figures/tube-topology-cascode-ground-grid-diagram.svg)
+Compare three ECC88 stages. Record each gain at 1 kHz, then divide its 100 kHz reading by that reference. Which configuration retains the largest fraction of its midband gain?
 
----
+[Set up the examples and read the results](README.md#running-the-examples). Use simulation only.
 
-## If You're Still Confused, Start With These Six Sentences
-
-1. **Every triode has a tiny stray capacitor `C_gp` between grid and plate.** In an `ECC88`, `C_gp` is only `1.4 pF` — tiny on paper, until the stage amplifies!
-2. **Because the plate swings in the *opposite* direction of the grid, `C_gp` looks much bigger than it is.** If the grid moves `+1 V` and the plate plunges `−22.7 V`, the voltage across `C_gp` changes by `23.7 V` — making `1.4 pF` act like **`33 pF`** (the **Miller effect**)!
-3. **Combined with a high-impedance source (`100 kΩ`), Miller capacitance kills high frequencies.** Our normal `ECC88` stage drops from `22.7×` at `1 kHz` down to `9.1×` at `100 kHz` and `0.99×` at `1 MHz`.
-4. **A cascode stacks a second triode `V2` (with an AC-grounded grid) right on top of `V1`.** `V2`'s cathode holds `V1`'s plate nearly motionless (`V1` voltage gain ≈ `−1×`), slashing Miller multiplication by more than `10×` while `V2` passes the current up to `RP` for a huge **`80.1×` gain**!
-5. **A grounded-grid stage drives the cathode directly with the grid tied to `0 V`.** The grounded grid acts as an electrostatic shield between input and output, staying **dead-flat at `17.4×` past `1 MHz`**!
-6. **Pick the right topology for your source impedance.** Cascode keeps a **high input impedance** (great for phono cartridges, guitars, and volume pots); grounded-grid has a **low input impedance** (`≈ 1/g_m ≈ 110 Ω`), making it ideal for `50 Ω` RF or low-impedance moving-coil sources.
-
----
-
-<details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
-
-| Word | Plain-English meaning | Why it matters here |
-| --- | --- | --- |
-| **Miller effect** | Apparent multiplication of grid-to-plate capacitance by `(1 + \|A_v\|)`. | Turns `1.4 pF` into `33–160 pF`, rolling off treble when driven from high-impedance sources. |
-| **Cascode** | Two triodes stacked in series: lower common-cathode `V1` feeding upper grounded-grid `V2`. | Delivers pentode-like gain (`80×`) and wide bandwidth with triode low noise! |
-| **Grounded-grid (common-grid)** | Triode with grid tied to AC ground, input applied to cathode, output taken from plate. | Eliminates Miller feedback completely; non-inverting (`0°`), low input impedance (`≈ 1/g_m`). |
-| **Grid-to-plate capacitance (`C_gp`)** | Physical capacitance between the grid wire mesh and the surrounding plate metal (`1.4 pF` in `ECC88`). | The culprit behind Miller roll-off in inverting amplifiers. |
-| **Bypass capacitor (`C_g2`)** | Capacitor tying the upper cascode grid to ground for AC while keeping its `+96 V` DC bias steady. | Anchors `V2`'s grid so `V2` behaves as a grounded-grid shield. |
-| **Partition noise** | Extra noise generated inside a pentode when electrons randomly split between plate and screen grid. | A cascode avoids screen current, giving pentode gain with quieter triode noise! |
-
-</details>
-
----
-
-## Visual Summary: How to Read the Schematic and Plot
-
-- **Schematic (`tube-topology-cascode-ground-grid-diagram.svg`):** Three stages side-by-side, all using `ECC88` and `RP = 10 kΩ`. Column 1 (orange) shows the Miller trap (`C_in ≈ 37 pF`). Column 2 (indigo) stacks `V2` above `V1`, with `C_g2` anchoring `V2`'s grid at AC ground (`+96 V DC`). Column 3 (teal) grounds the grid completely and injects the `50 Ω` signal into the cathode.
-- **SPICE Plot (`tube-topology-cascode-ground-grid-plot.svg`):** Sweeps `1 kHz` to `10 MHz` on a log scale. Orange (common-cathode) rolls off before `100 kHz`; indigo (cascode) starts `3.5×` higher (`80.1×`) and still holds `69.8×` at `100 kHz`; dashed teal (grounded-grid) draws a ruler-flat `17.4×` line all the way to `1 MHz`!
-
-![Frequency-response plot from 1 kHz to 10 MHz comparing ECC88 common-cathode, cascode, and grounded-grid stages.](../../figures/tube-topology-cascode-ground-grid-plot.svg)
-
----
-
-## 1. The Miller Effect in One Line
-
-When an inverting amplifier has gain `-A_v` (`22.7×` here), its effective input capacitance is:
-
-```text
-C_in = C_gk + C_gp × (1 + |A_v|)
-     = 3.3 pF + 1.4 pF × (1 + 22.7)
-     = 3.3 pF + 33.2 pF = 36.5 pF
-```
-
-Driven from a `100 kΩ` source (like a halfway-turned volume pot or pickup), that `36.5 pF` forms a low-pass pole at:
-
-```text
-f_-3dB = 1 / (2π × 100 kΩ × 36.5 pF) ≈ 43.6 kHz
-```
-
-Now look at the **cascode**: `V1`'s plate looks into `V2`'s cathode (`Z ≈ 1 / g_m2 ≈ 100 Ω`), so `V1`'s own voltage gain is only `−g_m1 / g_m2 ≈ −1×`!
-
-```text
-C_in(cascode) = C_gk + C_gp × (1 + 1) = 3.3 pF + 2.8 pF = 6.1 pF   (6× smaller!)
-```
-
-Even better, `V1`'s AC current still flows straight up through `V2` into `RP = 10 kΩ`, while `V2` multiplies the stage's output resistance — pushing midband gain all the way up to **`80.1×`** (almost `4×` higher than the single triode)!
-
----
-
-## 2. SPICE Check 1: ECC88 Common-Cathode (`100 kΩ` Source)
+### ECC88 Common-Cathode driven from 100 kOhm source
 
 ```spice
 * ECC88 Common-Cathode driven from 100 kOhm source
@@ -91,7 +29,13 @@ CK k 0 470u
 .END
 ```
 
-## 3. SPICE Check 2: ECC88 Stacked Cascode (`100 kΩ` Source)
+## Key ideas
+
+A conventional inverting stage can present a substantial input capacitance. A change at the grid causes an opposite change at the plate, so the voltage across the grid-to-plate capacitance changes more than the input voltage alone. An approximate contribution is `Cgp × (1 − Av)`, where `Av` is signed voltage gain.
+
+![Three-column schematic comparing ECC88 common-cathode, stacked two-triode cascode, and grounded-grid stages.](../../figures/tube-topology-cascode-ground-grid-diagram.svg)
+
+### ECC88 Cascode driven from 100 kOhm source
 
 ```spice
 * ECC88 Cascode driven from 100 kOhm source
@@ -119,9 +63,7 @@ CK1 k1 0 470u
 .END
 ```
 
-SPICE reports `V(p1) = 96.7 V` and `V(p2) = 149.6 V` — both triodes sit comfortably in clean Class A inside one dual-triode `ECC88` envelope!
-
-## 4. SPICE Check 3: ECC88 Grounded-Grid (`50 Ω` Source)
+### ECC88 Grounded-Grid driven from 50 Ohm source
 
 ```spice
 * ECC88 Grounded-Grid driven from 50 Ohm source
@@ -145,35 +87,43 @@ X1 p 0 k ECC88
 .END
 ```
 
-### Measured SPICE Comparison (`1 kHz` to `10 MHz`)
-
 | Frequency | Common-Cathode (`100 kΩ` src) | Cascode (`100 kΩ` src) | Grounded-Grid (`50 Ω` src) |
 | ---: | ---: | ---: | ---: |
 | `1 kHz` | 22.7× | **80.1×** | 17.4× |
 | `10 kHz` | 22.1× | **80.0×** | 17.4× |
-| `100 kHz` | **9.06×** (−8.0 dB!) | **69.8×** (−1.2 dB) | **17.4×** (0.0 dB) |
+| `100 kHz` | **9.06×** (−8.0 dB) | **69.8×** (−1.2 dB) | **17.4×** (0.0 dB) |
 | `1 MHz` | 0.99× | **13.9×** | **17.4×** (0.0 dB) |
 | `10 MHz` | 0.10× | 1.17× | **15.3×** (−1.1 dB) |
 
-**Look at `100 kHz` and `1 MHz`:** with the exact same `100 kΩ` source, the cascode has **`7.7×` more gain at `100 kHz`** and **`14×` more gain at `1 MHz`** than the common-cathode stage — and grounded-grid stays ruler-flat all the way through `1 MHz`!
+In the cascode, expect about 96.7 V at `p1` and 149.6 V at `p2`. A DC solution alone cannot determine conduction angle or clipping at a particular input amplitude.
 
----
+## Reading the schematic and plots
 
-## 5. Try It Yourself
+In the cascode, the upper triode holds the lower plate at a smaller AC swing. In the grounded-grid example the input drives the cathode. Pay attention to the source impedance. The first two circuits use 100 kΩ and the third uses 50 Ω.
 
-1. In Check 1, lower `RSRC` from `100k` to `1k`. Watch the common-cathode stage's `100 kHz` gain jump right back up — proving that Miller loss is an `RSRC × C_in` product!
-2. In Check 2, remove `CG2` (leaving `g2` unbypassed). Watch the cascode's high-frequency advantage degrade because `V2`'s grid can now wiggle with the signal.
-3. In Check 3, raise `RSRC` from `50` to `10k`. Watch the grounded-grid gain plummet — proving why grounded-grid stages need a low-impedance source!
+![Frequency-response plot from 1 kHz to 10 MHz comparing ECC88 common-cathode, cascode, and grounded-grid stages.](../../figures/tube-topology-cascode-ground-grid-plot.svg)
 
-## 6. Remember This
+## Try It Yourself
 
-- **Miller capacitance** (`C_gp × (1 + |A_v|)`) is why high-gain triodes lose treble when driven from high-impedance sources.
-- A **cascode** holds the lower plate still (`V1` gain `≈ −1×`), cutting input capacitance by `6×` while boosting gain to **`80×`** with triode low noise.
-- A **grounded-grid** stage puts the grounded grid right between input and output for multi-MHz flatness, at the price of low input impedance (`≈ 110 Ω`).
-- Need a low-noise high-gain phono or preamp input without pentode partition noise? A dual-triode `ECC88` cascode is a classic choice.
+Reduce `RSRC` in the first circuit to 1 kΩ. Compare the gain at 100 kHz before and after the change.
+
+## Check your understanding
+
+Can the gain table alone rank the tubes by bandwidth?
+
+<details>
+<summary>Answer (click to expand)</summary>
+
+No. The three examples use the same device but different circuits and source resistances. Compare normalized responses and report the test conditions.
+
+</details>
+
+## Remember This
+
+The resistance driving the input capacitance matters as much as the capacitance itself.
 
 ## Where to Go Next
 
-- [Choke-Loaded Stages & Parafeed Output Transformers](tube-topology-choke-parafeed.md) — get more gain and double your plate headroom using an anode choke.
-- [Volume Pots & Bright Caps (Lab 9)](tube-volume-bright-cap-junior-guide.md) — see how Miller capacitance interacts with a halfway-turned volume knob.
-- [How Pentodes Work](pentode-junior-guide.md) — compare a pentode's screen grid shield against a two-triode cascode.
+- [Choke-Loaded Stages & Parafeed Output Transformers](tube-topology-choke-parafeed.md)
+- [Volume Pots & Bright Caps (Lab 9)](tube-volume-bright-cap-junior-guide.md)
+- [How Pentodes Work](pentode-junior-guide.md)

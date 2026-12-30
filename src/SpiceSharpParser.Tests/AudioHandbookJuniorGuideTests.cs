@@ -32,7 +32,9 @@ namespace SpiceSharpParser.Tests
             get
             {
                 string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
-                string markdown = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
+                var lessons = Directory.GetFiles(Path.Combine(articlesDir, "handbook"), "*.md")
+                    .OrderBy(path => path, StringComparer.Ordinal);
+                string markdown = string.Join(Environment.NewLine, lessons.Select(File.ReadAllText));
                 var fenceRegex = new Regex(@"```spice\r?\n(.*?)```", RegexOptions.Singleline);
 
                 int index = 0;
@@ -177,6 +179,17 @@ namespace SpiceSharpParser.Tests
             string htmlText = File.ReadAllText(htmlPath);
             Assert.Contains(HtmlFile, guideText);
             Assert.Contains(GuideFile, htmlText);
+
+            string[] lessons = Directory.GetFiles(Path.Combine(articlesDir, "handbook"), "*.md");
+            Assert.Equal(8, lessons.Length);
+            foreach (string lesson in lessons)
+            {
+                Assert.Contains($"](handbook/{Path.GetFileName(lesson)})", guideText);
+                string lessonText = File.ReadAllText(lesson);
+                Assert.Contains("## Change one thing", lessonText);
+                Assert.Single(Regex.Matches(lessonText, @"(?m)^```spice\r?$").Cast<Match>());
+                Assert.Contains($"../{GuideFile}#run-the-labs-in-c", lessonText);
+            }
 
             foreach (string fig in Figures)
             {

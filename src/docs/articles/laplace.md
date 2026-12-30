@@ -355,7 +355,9 @@ For `F` and `H`, use the same spelling variants with current input, such as `{I(
 | `LAPLACE(V(in), H(s), FOO=1)` | Unknown inline option | Use only `M=`, `TD=`, or `DELAY=` |
 | nested `LAPLACE(...)` inside a function input | Dynamic Laplace calls cannot be nested | Lower the inner transfer to a separate source |
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the solver handles each controlled source
 
 SpiceSharp uses [modified nodal analysis](solver/mna.md#modified-nodal-analysis)
 (MNA) to solve the whole circuit. The type of output determines where

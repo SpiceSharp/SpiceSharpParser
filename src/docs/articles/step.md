@@ -111,11 +111,13 @@ name. For example, `.STEP PARAM V1 LIST 1 2` changes the value used by
 
 See [.ST](st.md) for a shorter form that puts `LIST` before the target.
 
-## MNA View
+<a id="mna-view"></a>
+
+## What changes between sweep runs
 
 Each run uses the ordinary equations for its devices. In this example the
 conductance from `OUT` to ground is `1/load`. Changing it alters the
-diagonal entry for `OUT` in the modified nodal analysis (MNA) matrix.
+diagonal entry for `OUT` in the [modified nodal analysis](solver/mna.md) (MNA) matrix.
 
 ---
 

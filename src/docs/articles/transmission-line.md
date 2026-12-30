@@ -62,9 +62,11 @@ T2 A 0 B 0 Z0=75 TD=5e-9
 - Choose a maximum time step small enough to resolve both the line delay and the fastest edge.
 - To copy a voltage after a delay without modeling a return wave, use [BVDelay](voltage-delay.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), each end of the line contributes an
+## How the equations connect the two ports
+
+In [modified nodal analysis](solver/mna.md) (MNA), each end of the line contributes an
 equation relating its voltage and current. During a transient solve, the
 equation uses the wave that left the other end one `TD` earlier.
 

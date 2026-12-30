@@ -82,9 +82,11 @@ that share a model and operate at different currents.
 | `BV` | Reverse breakdown voltage | $\infty$ |
 | `IBV` | Current at breakdown | 1e-3 A |
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the solver needs to relate voltage
+## How the solver approximates the diode curve
+
+In [modified nodal analysis](solver/mna.md) (MNA), the solver needs to relate voltage
 and current. The diode curve is nonlinear, so each Newton iteration
 uses the tangent at the current voltage estimate.
 

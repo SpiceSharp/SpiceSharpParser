@@ -45,8 +45,10 @@ All inputs to a scalar expression must be available when the reader
 evaluates it. For a value that should follow a changing
 [.STEP](step.md) parameter, use a `.PARAM` expression.
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), each resistor contributes its own
+## How the selected values change conductance
+
+In [modified nodal analysis](solver/mna.md) (MNA), each resistor contributes its own
 conductance. The two resistors that share a value both contribute
 `1/shared` between `IN` and ground.

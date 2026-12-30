@@ -352,11 +352,13 @@ directly:
 - Phase uses a cosine reference and may not match other simulators.
 - Accuracy always depends on step size, settling, and capture length.
 
-## MNA View
+<a id="mna-view"></a>
+
+## When Fourier analysis reads the waveform
 
 `.FOUR` collects the requested signals at the output points of each transient
 simulation. The Fourier calculation runs after the final point and leaves
-the modified nodal analysis (MNA) matrix unchanged. A separate `.SAVE` is optional.
+the [modified nodal analysis](solver/mna.md) (MNA) matrix unchanged. A separate `.SAVE` is optional.
 
 For the transient solve path, see [.TRAN](tran.md#mna-view).
 

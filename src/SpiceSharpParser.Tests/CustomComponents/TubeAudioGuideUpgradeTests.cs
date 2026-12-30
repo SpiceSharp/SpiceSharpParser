@@ -57,8 +57,8 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.True(File.Exists(path), $"Missing guide: {path}");
                 string text = File.ReadAllText(path);
 
-                Assert.Contains("If You're Still Confused, Start With These Six Sentences", text);
-                Assert.Contains("## Visual Summary: How to Read", text);
+                Assert.Contains("## Key ideas", text);
+                Assert.Contains("## Reading the", text);
 
                 foreach (Match match in linkRegex.Matches(text))
                 {
@@ -105,7 +105,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.Contains("headroom", text);
             Assert.Contains("+0.05 dB", text);
             Assert.Contains("+2.15 dB", text);
-            Assert.Contains("30-Second Sanity Check", text);
+            Assert.Contains("## Check your understanding", text);
 
             string indexText = File.ReadAllText(Path.Combine(articlesDir, "README.md"));
             Assert.Contains("audio-specs-decoder-junior-guide.md", indexText);
@@ -118,13 +118,13 @@ namespace SpiceSharpParser.Tests.CustomComponents
             string path = Path.Combine(articlesDir, "audio-amplifier-classes-junior-guide.md");
             Assert.True(File.Exists(path));
             string text = File.ReadAllText(path);
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", text);
+            Assert.Contains("## Key ideas", text);
             Assert.Contains("Class A", text);
             Assert.Contains("Class AB", text);
             Assert.Contains("Class D", text);
             Assert.Contains("OTL", text);
             Assert.Contains("BTL", text);
-            Assert.Contains("30-Second Sanity Check", text);
+            Assert.Contains("## Check your understanding", text);
 
             var linkRegex = new Regex(@"!?\[[^\]]*\]\(([^)]+)\)", RegexOptions.Compiled);
             foreach (Match match in linkRegex.Matches(text))

@@ -59,8 +59,10 @@ If the file cannot be found, compare `RequestedPath` with `ResolvedPath`
 in `result.Dependencies`. See [SSP2000](../diagnostics.md#ssp2000)
 for details.
 
-## MNA View
+<a id="mna-view"></a>
 
-For modified nodal analysis (MNA), including the model has the same
+## How an included model affects the circuit
+
+For [modified nodal analysis](solver/mna.md) (MNA), including the model has the same
 effect as placing its definition directly in `diode.cir`. The solver uses
 those parameters for diode current and conductance at each sweep point.

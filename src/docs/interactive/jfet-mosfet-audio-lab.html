@@ -79,7 +79,7 @@
   <header>
     <div>
       <h1>JFET &amp; MOSFET Audio Circuits Workbench</h1>
-      <p>Explore square-law <code>H2</code> warmth in a <code>9 V</code> Fetzer Valve, test <code>V_TO</code> bias trimpots, compare <code>1 MΩ</code> piezo/guitar buffers, eliminate Class B MOSFET crossover notches, and find the MOSFET Zero Temperature Coefficient (ZTC) point.</p>
+      <p>Compare harmonics, input loading, output bias and current sensitivity to temperature. These interactive estimates use simplified equations. Run the accompanying SPICE examples for the device models used in the guide.</p>
     </div>
     <div class="links">
       <a class="pill pill-teal" href="../articles/audio/jfet-mosfet-audio-circuits-junior-guide.md">Read JFET &amp; MOSFET Guide</a>
@@ -96,7 +96,7 @@
       <button class="btn warn-btn" data-story="vto_spread">2. JFET V_TO Spread Trap (Trimpot)</button>
       <button class="btn warn-btn" data-story="piezo_drop">3. Piezo Low-E Collapse (10 kΩ vs 1 MΩ)</button>
       <button class="btn warn-btn" data-story="mosfet_ab">4. Class B Notch → Smooth Class AB</button>
-      <button class="btn" data-story="ztc_thermal">5. BJT Runaway vs. MOSFET Self-Limiting</button>
+      <button class="btn" data-story="ztc_thermal">5. Current vs. temperature</button>
     </div>
     <div class="story-note" id="storyNote">
       <strong>Story 1 — Tube-Like Square-Law Warmth on 9 V:</strong> A bypassed <code>J201</code> Fetzer Valve biased near <code>V_D ≈ 3.9 V</code> boosts a <code>0.10 Vpk</code> guitar note by <code>~16×</code> while bending the bottom half gentler than the top — creating <code>~3.8%</code> warm even-order <code>H2</code> and virtually zero harsh <code>H3</code> (<code>~0.02%</code>)!
@@ -131,8 +131,8 @@
     <div class="chip-row hidden" id="barThermal">
       <strong style="font-size:0.79rem; color:var(--muted);">Quick V_GS:</strong>
       <button class="chip" data-vgs="2.8">2.8 V (Near V_TH)</button>
-      <button class="chip" data-vgs="3.15">3.15 V (ZTC Point)</button>
-      <button class="chip active" data-vgs="4.0">4.0 V (Self-Limiting)</button>
+      <button class="chip" data-vgs="3.45">3.45 V (near ZTC at 25 °C)</button>
+      <button class="chip active" data-vgs="4.0">4.0 V (falling current)</button>
     </div>
   </div>
 
@@ -280,15 +280,15 @@
           <div>
             <div class="ctrl-top"><span>Fixed MOSFET Gate Bias V_GS</span><span id="lblVgsT">4.00 V</span></div>
             <input id="slVgsT" type="range" min="2.65" max="4.50" step="0.05" value="4.00">
-            <div class="ctrl-hint">Below ~3.15 V = +tempco; above ~3.15 V = self-limiting (−tempco)!</div>
+            <div class="ctrl-hint">Move the gate bias and compare the slopes at the selected temperature.</div>
           </div>
           <div>
             <div class="ctrl-top"><span>BJT Emitter Ballast R_E</span><span id="lblReBallast">0.00 Ω</span></div>
             <input id="slReBallast" type="range" min="0.0" max="1.0" step="0.05" value="0.0">
-            <div class="ctrl-hint">0 Ω fixed-V_BE BJT runs away ×1967; 0.22–0.47 Ω helps tame it.</div>
+            <div class="ctrl-hint">Increase the emitter resistance and watch the collector current at fixed base voltage.</div>
           </div>
           <div>
-            <div class="ctrl-top"><span>Fixed BJT Base Bias V_BE</span><span id="lblVbeT">0.68 V</span></div>
+            <div class="ctrl-top"><span>Fixed BJT base voltage</span><span id="lblVbeT">0.68 V</span></div>
             <input id="slVbeT" type="range" min="0.62" max="0.72" step="0.01" value="0.68">
             <div class="ctrl-hint">Without a V_BE thermal multiplier on the heatsink, I_C explodes.</div>
           </div>
@@ -389,39 +389,33 @@
     const rs = state.rs * 1e3;
     const vdd = state.vdd;
 
-    // Solve I_D = beta * (-I_D * R_S - V_TO)^2 for I_D > 0 with -I_D*R_S > V_TO
-    // Let u = -I_D * R_S - V_TO > 0  =>  I_D = (-V_TO - u) / R_S = beta * u^2
-    // beta * R_S * u^2 + u + V_TO = 0  (note V_TO < 0)
-    const a = beta * rs;
-    const disc = 1 - 4 * a * vto;
-    const u = (-1 + Math.sqrt(Math.max(disc, 0))) / (2 * a);
-    let id_sat = beta * u * u;
-    let vgs_q = -id_sat * rs;
-    let vs_q = id_sat * rs;
-    let vd_q = vdd - id_sat * rd;
-
-    // Check if pinched into triode (V_DS < V_GS - V_TO)
-    let triode = false;
-    if (vd_q - vs_q < u) {
-      triode = true;
-      // Solve iteratively for triode region: I_D = beta*(2*u*vds - vds^2)
-      let id = id_sat;
-      for (let i = 0; i < 40; i++) {
-        const vs = id * rs;
-        const vd = Math.max(vs + 0.02, vdd - id * rd);
-        const vds = Math.max(0.01, vd - vs);
-        const vov = Math.max(0.01, -vs - vto);
-        const idNew = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
-        id = 0.5 * id + 0.5 * idNew;
+    // Intersect the device curve with the load line in both operating regions.
+    // The series resistors bound the current even if the device is fully on.
+    function drainCurrent(vg, fixedSource) {
+      let lo = 0;
+      let hi = fixedSource == null ? vdd / (rd + rs) : (vdd - fixedSource) / rd;
+      for (let it = 0; it < 32; it++) {
+        const id = (lo + hi) / 2;
+        const vs = fixedSource ?? id * rs;
+        const vds = Math.max(0, vdd - id * rd - vs);
+        const vgs = vg - vs;
+        const gate = vgs > 0.62 ? 0.62 + 0.1 * (vgs - 0.62) : vgs;
+        const vov = Math.max(0, gate - vto);
+        const channel = Math.min(vds, vov);
+        const current = beta * channel * (2 * vov - channel);
+        if (id < current) lo = id;
+        else hi = id;
       }
-      id_sat = id;
-      vs_q = id * rs;
-      vd_q = vdd - id * rd;
-      vgs_q = -vs_q;
+      return (lo + hi) / 2;
     }
 
+    const id_q = drainCurrent(0, null);
+    const vs_q = id_q * rs;
+    const vd_q = vdd - id_q * rd;
+    const vgs_q = -vs_q;
     const vov_q = Math.max(0, vgs_q - vto);
-    const gm = 2 * beta * vov_q;
+    const triode = vd_q - vs_q < vov_q;
+    const gm = 2 * beta * Math.min(vd_q - vs_q, vov_q);
     const idss = beta * vto * vto;
 
     // Instantaneous waveform over 256 samples (1 cycle of 1 kHz)
@@ -433,43 +427,8 @@
     for (let n = 0; n < N; n++) {
       const vi = state.vin * Math.sin(2 * Math.PI * n / N);
       vinArr.push(vi);
-      let id;
-      if (state.bypass) {
-        // Source held at vs_q by C_S
-        let vgs = vgs_q + vi;
-        if (vgs > 0.62) vgs = 0.62 + 0.1 * (vgs - 0.62); // forward gate diode soft clamp
-        const vov = Math.max(0, vgs - vto);
-        // Solve V_DS with load line V_D = V_DD - I_D * R_D
-        id = beta * vov * vov;
-        let vd = vdd - id * rd;
-        if (vd - vs_q < vov && vov > 0) {
-          // Triode quadratic: id = beta*(2*vov*(vdd - id*rd - vs_q) - (vdd - id*rd - vs_q)^2)
-          let lo = 0, hi = Math.max(0, (vdd - vs_q) / rd);
-          for (let it = 0; it < 20; it++) {
-            const mid = 0.5 * (lo + hi);
-            const vds = vdd - mid * rd - vs_q;
-            const rhs = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
-            if (mid < rhs) lo = mid; else hi = mid;
-          }
-          id = 0.5 * (lo + hi);
-        }
-        vgsArr.push(vgs);
-      } else {
-        // Unbypassed: V_G = vi, solve I_D = beta*(vi - I_D*R_S - V_TO)^2
-        let lo = 0, hi = Math.max(0, vdd / (rd + rs));
-        for (let it = 0; it < 24; it++) {
-          const mid = 0.5 * (lo + hi);
-          const vs = mid * rs;
-          let vgs = vi - vs;
-          if (vgs > 0.62) vgs = 0.62 + 0.1 * (vgs - 0.62);
-          const vov = Math.max(0, vgs - vto);
-          const vds = Math.max(0, vdd - mid * (rd + rs));
-          const rhs = vds < vov ? beta * (2 * vov * vds - vds * vds) : beta * vov * vov;
-          if (mid < rhs) lo = mid; else hi = mid;
-        }
-        id = 0.5 * (lo + hi);
-        vgsArr.push(vi - id * rs);
-      }
+      const id = drainCurrent(vi, state.bypass ? vs_q : null);
+      vgsArr.push(vi - (state.bypass ? vs_q : id * rs));
       idArr.push(id);
       vout.push(vdd - id * rd);
     }
@@ -479,7 +438,7 @@
     const fft = dftHarmonics(acOut);
     const gain = fft.h1 / Math.max(state.vin, 1e-6);
 
-    return { dev, beta, vto, rd, rs, vdd, id_q: id_sat, vs_q, vd_q, vgs_q, gm, idss, triode, acOut, vout, vgsArr, idArr, fft, gain };
+    return { dev, beta, vto, rd, rs, vdd, id_q, vs_q, vd_q, vgs_q, gm, idss, triode, acOut, vout, vgsArr, idArr, fft, gain };
   }
 
   // --- TAB 2 PHYSICS: Hi-Z & Follower ---
@@ -606,9 +565,8 @@
 
   // --- TAB 4 PHYSICS: Thermal Stability & ZTC ---
   function mosfetThermalMa(tempC, vgs) {
-    // Calibrated directly to the SPICE-checked MOSFET thermal curves:
-    // At 25C: V_TH=2.50 V, KP=0.60 A/V^2 -> at 4.0 V: 0.5*0.6*1.5^2 = 675 mA (scaled to match 793 mA @ 25C, 1053 @ -40C, 585 @ 125C)
-    // Threshold drift: -2.0 mV/C, Mobility factor: (T_K / 298.15)^(-1.35)
+    // Illustrative square-law model with temperature-dependent mobility and threshold.
+
     const tk = tempC + 273.15;
     const vthT = 2.50 - 0.0022 * (tempC - 25.0);
     const mob = Math.pow(tk / 298.15, -1.35);
@@ -618,7 +576,7 @@
   }
 
   function bjtThermalMa(tempC, vbeFixed, rBallast) {
-    // Calibrated to SPICE-checked BJT thermal curve (0.276 mA @ -40C, 53.6 mA @ 25C, 312.9 mA @ 85C, 543.2 mA @ 125C at V_BE=0.68 V, R_E=0)
+    // Estimate current at fixed base voltage with emitter degeneration.
     const tk = tempC + 273.15;
     const vt = 8.61733e-5 * tk;
     const eg = 1.12;
@@ -847,8 +805,10 @@ Cout drain out 100n
 Rload out 0 1Meg
 .MODEL ${r.dev.name}_M NJF(VTO=${r.vto.toFixed(2)} BETA=${(r.beta * 1e3).toFixed(3)}m LAMBDA=${r.dev.lambda})
 .OP
-.TRAN 10u 10m 5m
+.PRINT OP V(drain) V(source)
+.TRAN 10u 10m 5m 10u
 .FOUR 1k V(out)
+.SAVE V(out)
 .END`;
   }
 
@@ -1000,6 +960,7 @@ Rload out 0 1Meg
 Vdd vdd 0 DC 24
 Vsrc src 0 AC 1
 ${state.src === "piezo" ? "Cpiezo src in " + state.cpiezo + "n" : "Rpickup src in " + state.rsrc + "k"}
+Rleak in 0 1T
 Cin in gate 1u
 Rg1 vdd gate ${(2 * r.rin / 1e3).toFixed(0)}k
 Rg2 gate 0 ${(2 * r.rin / 1e3).toFixed(0)}k
@@ -1009,6 +970,8 @@ Cout s out 47u
 Rload out 0 ${Math.round(r.rload)}
 .MODEL J2N5457 NJF(VTO=-1.8 BETA=1.3m LAMBDA=2m)
 .AC DEC 40 20 20k
+.PRINT AC VM(gate) VM(out)
+.SAVE VM(out)
 .END`;
   }
 
@@ -1101,7 +1064,7 @@ Rload out 0 ${Math.round(r.rload)}
     });
 
     const crossoverBad = state.pclass !== "A" && r.fft.thd > 3.0;
-    const gateUnsafe = state.rgate < 50;
+    const lowGateResistance = state.rgate < 50;
     $("boxM1").className = "meter teal";
     $("m1Lbl").textContent = "Idle Quiescent Current";
     $("m1Val").textContent = r.iq >= 1 ? r.iq.toFixed(2) + " A" : Math.round(r.iq * 1000) + " mA";
@@ -1117,17 +1080,17 @@ Rload out 0 ${Math.round(r.rload)}
     $("m3Val").textContent = `${r.fft.h2.toFixed(2)}% / ${r.fft.h3.toFixed(2)}%`;
     $("m3Sub").textContent = `THD ${r.fft.thd.toFixed(2)}%` + (crossoverBad ? " · Crossover notch!" : " · Clean handoff");
 
-    $("boxM4").className = "meter " + (gateUnsafe ? "danger" : "indigo");
+    $("boxM4").className = "meter " + (lowGateResistance ? "danger" : "indigo");
     $("m4Lbl").textContent = "Gate Stopper Stability";
     $("m4Val").textContent = state.rgate + " Ω";
-    $("m4Sub").textContent = gateUnsafe ? "Risk: VHF oscillation (>10 MHz)!" : `f_LP ≈ ${(1 / (2 * Math.PI * state.rgate * 1.2e-9) / 1e3).toFixed(0)} kHz · Safe!`;
+    $("m4Sub").textContent = lowGateResistance ? "Low series resistance in this example" : `RC estimate ≈ ${(1 / (2 * Math.PI * state.rgate * 1.2e-9) / 1e3).toFixed(0)} kHz at 1.2 nF`;
 
-    $("leftCallout").className = "callout" + (crossoverBad || gateUnsafe ? " warn" : "");
-    $("leftCallout").innerHTML = gateUnsafe
-      ? `<strong>Hardware Warning — Missing Gate Stopper!</strong> Setting <code>R_g = ${state.rgate} Ω</code> leaves MOSFET input capacitance (<code>~1 nF</code>) undamped against lead inductance, risking <code>10–50 MHz</code> parasitic oscillation! Use <code>100–470 Ω</code> right at the gate pin.`
+    $("leftCallout").className = "callout" + (crossoverBad || lowGateResistance ? " warn" : "");
+    $("leftCallout").innerHTML = lowGateResistance
+      ? `<strong>Gate damping.</strong> The simplified circuit omits wiring inductance. Use the actual driver, device capacitance and layout to evaluate ringing. A single resistance threshold cannot establish stability.`
       : crossoverBad
-      ? `<strong>Class B Crossover Dead-Zone!</strong> With bias below <code>V_TH = 2.5 V</code>, neither MOSFET conducts across <code>±2.5 V</code> near zero crossings, spiking odd-order <code>H3 = ${r.fft.h3.toFixed(1)}%</code>. Raise bias to <code>3.05 V</code> (Class AB) to watch the notch vanish!`
-      : `<strong>${state.pclass === "A" ? "Single-Ended Class A" : "Smooth Class AB Push-Pull"}:</strong> ${state.pclass === "A" ? "Pure even H2 warmth with zero crossover distortion, at the price of low efficiency (" + r.eff.toFixed(1) + "%)." : "Symmetry cancels H2 to 0%, leaving tiny H3 (" + r.fft.h3.toFixed(2) + "%) at " + r.eff.toFixed(1) + "% efficiency and zero DC gate current."}`;
+      ? `<strong>Crossover.</strong> At this bias the two devices can both turn off near zero. Compare H3 (${r.fft.h3.toFixed(1)}%) with the Class AB setting at the same drive.`
+      : `<strong>Power and distortion.</strong> Compare the measured H3 (${r.fft.h3.toFixed(2)}%) and estimated efficiency (${r.eff.toFixed(1)}%) as you vary the bias.`;
 
     $("spiceOut").textContent = state.pclass === "A"
       ? `* Class A Single-Ended Power MOSFET Source Follower (±20 V, ${state.spk} Ohm)
@@ -1135,13 +1098,14 @@ Vpp vpp 0 DC 20
 Vmm vmm 0 DC -20
 Vin in 0 SIN(0 ${(state.pdrive * 0.45).toFixed(1)} 1k)
 Rg in g ${state.rgate}
-M1 vpp g out vpp NMOS_PWR
+M1 vpp g out out NMOS_PWR
 Ibias out vmm DC ${r.iq.toFixed(2)}
 Cout out spk 2200u
 Rload spk 0 ${state.spk}
 .MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6 LAMBDA=0.01)
-.TRAN 10u 10m 5m
+.TRAN 10u 10m 5m 10u
 .FOUR 1k V(spk)
+.SAVE V(spk)
 .END`
       : `* Complementary Class ${state.pclass} Power MOSFET Stage (±20 V, ${state.spk} Ohm)
 Vpp vpp 0 DC 20
@@ -1151,23 +1115,24 @@ VbN gn_in in DC ${state.pclass === "B" ? "0.00" : state.vbias.toFixed(2)}
 VbP gp_in in DC ${state.pclass === "B" ? "0.00" : (-state.vbias).toFixed(2)}
 RgN gn_in gn ${state.rgate}
 RgP gp_in gp ${state.rgate}
-M1 vpp gn sn vpp NMOS_PWR
-M2 vmm gp sp vmm PMOS_PWR
+M1 vpp gn sn sn NMOS_PWR
+M2 vmm gp sp sp PMOS_PWR
 Rsn sn out 0.22
 Rsp sp out 0.22
 Rload out 0 ${state.spk}
 .MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6 LAMBDA=0.01)
 .MODEL PMOS_PWR PMOS(LEVEL=1 VTO=-2.5 KP=0.6 LAMBDA=0.01)
-.TRAN 10u 10m 5m
+.TRAN 10u 10m 5m 10u
 .FOUR 1k V(out)
+.SAVE V(out)
 .END`;
   }
 
   function renderThermal() {
     $("leftTitle").textContent = "Fixed-Bias Current vs. Temperature (Log Scale)";
-    $("leftSub").textContent = "Teal = MOSFET at your V_GS · Orange = BJT at fixed V_BE · Dashed = MOSFET @ 2.8 V";
+    $("leftSub").textContent = "Teal = MOSFET at your V_GS · Orange = BJT at fixed base voltage · Dashed = MOSFET @ 2.8 V";
     $("rightTitle").textContent = "MOSFET Zero Temperature Coefficient (ZTC) Crossing Point";
-    $("rightSub").textContent = "I_D(V_GS) at −40 °C, +25 °C, and +125 °C cross right near V_GS ≈ 3.15 V!";
+    $("rightSub").textContent = "The marker shows the local zero temperature coefficient at 25 °C in this approximation.";
 
     const mosNow = mosfetThermalMa(state.temp, state.vgsT);
     const mos25 = mosfetThermalMa(25, state.vgsT);
@@ -1263,15 +1228,16 @@ Rload out 0 ${state.spk}
     ctxR.beginPath(); ctxR.moveTo(vx, ry0); ctxR.lineTo(vx, ry1); ctxR.stroke();
     ctxR.setLineDash([]);
 
-    // ZTC annotation circle near V_GS ~ 3.15 V
-    const ztcX = gx(3.15), ztcY = gy(mosfetThermalMa(25, 3.15));
+    // Set d(log I_D)/dT = -1.35 / T + 2 * 0.0022 / (V_GS - V_th) to zero at 25 °C.
+    const ztc25 = 2.5 + 2 * 0.0022 * 298.15 / 1.35;
+    const ztcX = gx(ztc25), ztcY = gy(mosfetThermalMa(25, ztc25));
     ctxR.strokeStyle = C.ink;
     ctxR.lineWidth = 1.8;
     ctxR.beginPath(); ctxR.arc(ztcX, ztcY, 7, 0, Math.PI * 2); ctxR.stroke();
     ctxR.fillStyle = C.ink;
     ctxR.font = "700 10.5px -apple-system, Segoe UI, sans-serif";
     ctxR.textAlign = "left";
-    ctxR.fillText("ZTC ≈ 3.15 V", ztcX + 10, ztcY - 10);
+    ctxR.fillText(`25 °C ZTC ≈ ${ztc25.toFixed(2)} V`, ztcX + 10, ztcY - 10);
 
     ctxR.fillStyle = C.muted;
     ctxR.font = "600 9.5px -apple-system, Segoe UI, sans-serif";
@@ -1280,47 +1246,51 @@ Rload out 0 ${state.spk}
     ctxR.textAlign = "right";
     [0, 400, 800, 1200, 1600].forEach(m => ctxR.fillText(String(m), rx0 - 6, gy(m) + 3));
 
-    const selfLimiting = state.vgsT > 3.25;
-    const nearZtc = Math.abs(state.vgsT - 3.15) <= 0.15;
-    const bjtDanger = bjtNow > 250;
+    const slope = (mosfetThermalMa(state.temp + 0.1, state.vgsT) - mosfetThermalMa(state.temp - 0.1, state.vgsT)) / 0.2;
+    const nearZtc = Math.abs(slope) < 0.001;
+    const falling = slope < -0.001;
+    const bjtSlope = (bjtThermalMa(state.temp + 0.1, state.vbeT, state.reBallast) - bjtThermalMa(state.temp - 0.1, state.vbeT, state.reBallast)) / 0.2;
 
     $("boxM1").className = "meter teal";
     $("m1Lbl").textContent = `MOSFET I_D @ ${state.temp} °C`;
     $("m1Val").textContent = mosNow.toFixed(1) + " mA";
     $("m1Sub").textContent = `At V_GS = ${state.vgsT.toFixed(2)} V (25 °C: ${mos25.toFixed(1)} mA)`;
 
-    $("boxM2").className = "meter " + (selfLimiting ? "teal" : nearZtc ? "indigo" : "orange");
-    $("m2Lbl").textContent = "MOSFET Thermal Regime";
+    $("boxM2").className = "meter " + (falling ? "teal" : nearZtc ? "indigo" : "orange");
+    $("m2Lbl").textContent = "MOSFET change from 25 °C";
     $("m2Val").textContent = (mosDriftPct >= 0 ? "+" : "") + mosDriftPct.toFixed(1) + "%";
-    $("m2Sub").textContent = selfLimiting ? "Self-limiting (negative tempco)" : nearZtc ? "Near Zero-Tempco (ZTC)!" : "Positive tempco (near V_TH)";
+    $("m2Sub").textContent = `Local slope ${slope.toFixed(3)} mA/°C`;
 
-    $("boxM3").className = "meter " + (bjtDanger ? "danger" : "orange");
+    $("boxM3").className = "meter orange";
     $("m3Lbl").textContent = `BJT I_C @ ${state.temp} °C`;
     $("m3Val").textContent = bjtNow.toFixed(1) + " mA";
     $("m3Sub").textContent = `×${bjtRatio.toFixed(0)} vs −40 °C (R_E = ${state.reBallast.toFixed(2)} Ω)`;
 
-    $("boxM4").className = "meter " + (bjtDanger ? "danger" : "teal");
-    $("m4Lbl").textContent = "Thermal Safety Verdict";
-    $("m4Val").textContent = bjtDanger ? "BJT Runaway!" : "Controlled";
-    $("m4Sub").textContent = bjtDanger ? "Needs heatsink-coupled V_BE multiplier" : "Emitter ballast + tracking stabilizes BJT";
+    $("boxM4").className = "meter indigo";
+    $("m4Lbl").textContent = "BJT local slope";
+    $("m4Val").textContent = `${bjtSlope.toFixed(3)} mA/°C`;
+    $("m4Sub").textContent = "At fixed base voltage";
 
-    $("leftCallout").className = "callout" + (bjtDanger ? " warn" : "");
-    $("leftCallout").innerHTML = bjtDanger
-      ? `<strong>Why BJTs Need Thermal Bias Tracking:</strong> At <code>${state.temp} °C</code> with fixed <code>V_BE = ${state.vbeT.toFixed(2)} V</code>, BJT collector current surges to <code>${bjtNow.toFixed(0)} mA</code>! Meanwhile at <code>V_GS = 4.0 V</code>, the MOSFET's falling carrier mobility naturally throttles current down as it heats.`
-      : `<strong>ZTC Insight:</strong> Below <code>~3.15 V</code> (low Class AB idle current), MOSFETs still have a gentle <em>positive</em> tempco because <code>V_TH</code> drops with heat — so real Class AB MOSFET amps still use sensible heatsink bias tracking, though far gentler than BJTs.`;
+    $("leftCallout").className = "callout";
+    $("leftCallout").innerHTML = "<strong>Reading the slope.</strong> A positive slope means more current as imposed temperature rises. This sweep omits self-heating. Verify the device’s safe operating area separately.";
+
 
     $("spiceOut").textContent =
-`* Thermal Stability Sweep: MOSFET (V_GS=${state.vgsT.toFixed(2)}V) vs. BJT (V_BE=${state.vbeT.toFixed(2)}V, R_E=${state.reBallast.toFixed(2)} Ohm)
+`* Current vs. temperature: MOSFET (V_GS=${state.vgsT.toFixed(2)}V) vs. BJT (V_B=${state.vbeT.toFixed(2)}V, R_E=${state.reBallast.toFixed(2)} Ohm)
 Vdd vdd 0 DC 12
+VsenseM vdd md 0
+VsenseQ vdd qc 0
 Vgs gm 0 DC ${state.vgsT.toFixed(2)}
-M1 vdd gm 0 0 NMOS_PWR
+M1 md gm 0 0 NMOS_PWR
 Vbe qb 0 DC ${state.vbeT.toFixed(2)}
-Q1 vdd qb qe QPWR
+Q1 qc qb qe QPWR
 Re qe 0 ${Math.max(0.001, state.reBallast).toFixed(3)}
 .MODEL NMOS_PWR NMOS(LEVEL=1 VTO=2.5 KP=0.6)
 .MODEL QPWR NPN(IS=1.7e-13 BF=80)
 .TEMP -40 25 85 125
 .OP
+.PRINT OP I(VsenseM) I(VsenseQ)
+.SAVE I(VsenseM) I(VsenseQ)
 .END`;
   }
 
@@ -1456,7 +1426,7 @@ Re qe 0 ${Math.max(0.001, state.reBallast).toFixed(3)}
     },
     vto_spread: {
       warn: true,
-      note: "<strong>Story 2 — The JFET V_TO Spread Trap:</strong> Real JFETs from the same reel vary wildly in pinch-off voltage! Swapping a <code>−1.2 V</code> J201 for a <code>−1.8 V</code> part with a fixed <code>22 kΩ</code> drain resistor slams <code>V_D</code> straight down into triode clipping! Click <strong>Center V_D ≈ V_DD / 2</strong> below to see how a real hardware drain trimpot rescues the stage.",
+      note: "Change the threshold from −1.2 V to −1.8 V with the same 22 kΩ drain resistor. Notice how little drain-to-source voltage remains. Recenter the bias and compare gain.",
       apply() {
         state.jfet = "j201"; state.bypass = true; state.vto = -1.80; state.rd = 22.0; state.rs = 2.50; state.vin = 0.10; state.vdd = 9.0;
         $("slVto").value = -1.80; $("slRd").value = 22; $("slRs").value = 2.50; $("slVin").value = 0.10; $("slVdd").value = 9;
@@ -1487,7 +1457,7 @@ Re qe 0 ${Math.max(0.001, state.reBallast).toFixed(3)}
     },
     ztc_thermal: {
       warn: false,
-      note: "<strong>Story 5 — Thermal Runaway vs. MOSFET Self-Limiting &amp; ZTC:</strong> At <code>85–125 °C</code>, a fixed-<code>V_BE</code> BJT explodes toward thermal runaway while a MOSFET biased above its <code>~3.15 V</code> ZTC crossing (e.g. <code>4.0 V</code>) gently reduces current as it heats! Slide <code>V_GS</code> down to <code>2.8 V</code> to see the subtle positive-tempco zone near threshold.",
+      note: "Compare current at 2.8 V and 4 V gate bias. The sign of the temperature slope changes. Increase the emitter resistance and check how the BJT current responds.",
       apply() {
         state.temp = 105; state.vgsT = 4.00; state.reBallast = 0.0; state.vbeT = 0.68;
         $("slTemp").value = 105; $("slVgsT").value = 4.00; $("slReBallast").value = 0.0; $("slVbeT").value = 0.68;

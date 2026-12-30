@@ -62,9 +62,11 @@ L4 B 0 100u
 K2 L3 L4 0.5
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), mutual inductance couples the equations
+## How the two winding currents are coupled
+
+In [modified nodal analysis](solver/mna.md) (MNA), mutual inductance couples the equations
 for the two winding currents. Each coupled inductor
 already has a branch-current unknown, such as `I(L1)` and `I(L2)`. The `K`
 statement adds terms that make one branch equation depend on the other branch

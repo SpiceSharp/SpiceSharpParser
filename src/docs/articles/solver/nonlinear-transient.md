@@ -7,6 +7,10 @@ The [worked example](#worked-example-nonlinear-q-capacitor-in-tran)
 shows how [Newton iteration](newton.md) and [transient integration](transient.md)
 use the slope of that curve and the previous charge together.
 
+**Try [Lab 10](labs/solver-lab-10-charge-flux-conservation-junior-guide.md)**
+Integrate the source current over one cycle and compare the resulting charge change with
+the measured voltage drift.
+
 The [ideal diode](../ideal-diode.md) is nonlinear and memoryless. Newton
 needs a local slope `dI/dV` for its current law. A semiconductor diode
 model can also have junction charge and need integration history.

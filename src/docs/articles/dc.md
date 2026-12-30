@@ -109,7 +109,9 @@ sim.EventExportData += (s, args) =>
 sim.Execute(model.Circuit);
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## What the solver recalculates at each sweep point
 
 **Modified nodal analysis (MNA)** solves for the node voltages and selected
 branch currents at each step. For each source value, the circuit matrix

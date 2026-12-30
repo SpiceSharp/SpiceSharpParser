@@ -201,12 +201,13 @@ namespace SpiceSharpParser.Tests.CustomComponents
             string articlesDir = FindRepoDirectory("src", "docs", "articles", "audio");
             string guideText = File.ReadAllText(Path.Combine(articlesDir, GuideFile));
             Assert.Contains("using SpiceSharpParser.Common;", guideText);
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);
-            Assert.Contains("Same Three-Terminal Job, Four Different Machines", guideText);
-            Assert.Contains("Visual Summary: How to Read the Four Graphs", guideText);
-            Assert.Contains("Worked Example 3", guideText);
-            Assert.Contains("Worked Example 4", guideText);
-            Assert.Contains("Scenario 6", guideText);
+            Assert.Contains("## Key ideas", guideText);
+            Assert.Contains("## Reading the plots", guideText);
+            Assert.Contains("## Check your understanding", guideText);
+            Assert.Contains("diode rail clamp", guideText);
+            Assert.Contains("different input amplitudes, bias points and loads", guideText);
+            Assert.Contains("+2.15 dB", guideText);
+            Assert.Contains("D_TOP out_ss vp_c DCLAMP", GetSnippetByTitle("Head-to-Head Overdrive"));
 
             const string netlist = """
                 Damping Factor Speaker Voicing Check

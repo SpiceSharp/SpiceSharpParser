@@ -7,6 +7,10 @@ one operating point from the parser to the solver. If a run fails, start
 with the [symptom table](#reading-solver-failures), then review the
 [solver settings](#parser-configurable-solver-settings).
 
+**Try [Lab 13](labs/solver-lab-13-parser-compiler-pipeline-junior-guide.md)**
+Compile two instances of a divider and inspect the expanded names before checking the
+voltages.
+
 When reading SpiceSharp source code, it helps to separate **what is being
 simulated** from **who is doing the simulation**.
 

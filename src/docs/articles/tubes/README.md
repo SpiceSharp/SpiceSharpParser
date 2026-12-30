@@ -8,6 +8,25 @@ To run the examples that use `standard-analog.lib`, follow the
 [CustomComponents setup](../../../SpiceSharpParser.CustomComponents/README.md)
 and check the [analog library pin order](../analog-subcircuits.md#vacuum-triodes).
 
+## Running the examples
+
+> **Simulation only.** An amplifier can retain dangerous charge after power is disconnected. These examples omit protections and some exceed published device limits. See [OSHA on stored electrical energy](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333).
+
+1. To explore without installing anything, open a linked HTML lab in a browser. Its controls may cover more cases than the short netlist.
+2. To reproduce a SPICE result, copy one complete block into a `.cir` file, keeping the title on the first line. Put [standard-analog.lib](../../../SpiceSharpParser.CustomComponents/Analog/Netlists/standard-analog.lib) beside it if the file uses `.INCLUDE`. Compile with `SpiceCompiler.CompileFile` and run the simulations as in the [project guide](../../../../PROJECT_GUIDE.md#quick-example).
+3. For a C# console example, reference `SpiceSharpParser.CustomComponents`. The `LoadBuiltIn()` examples obtain the models from the package. For `CompileText` examples with `.INCLUDE`, put the library in the working directory.
+
+| Look for | What to read |
+| --- | --- |
+| `.OP` | DC bias before any signal is applied |
+| `.DC` | A new operating point at each source value |
+| `.AC` | Linear response near the bias point. With a 1 V AC test input, the output magnitude equals the magnitude of the voltage gain numerically. |
+| `.TRAN` | Voltages and currents over time, including clipping |
+| `.SAVE` and `.PRINT` | Saved signals and tabular output |
+| `.MEAS` and `.FOUR` | Named values and harmonic analysis at a specified fundamental |
+
+A voltage source delivering current usually has a **negative** branch current. For a source feeding just the plate, read `-I(VP)` as positive plate current. Use `V(p,k)` for plate voltage relative to the cathode. Node `0` is ground. The subcircuit terminals are in **model order**, independent of physical socket numbering.
+
 ## Tube models
 
 | Question | Guide | Explore offline |

@@ -1,71 +1,25 @@
-# Audio Amplifier Classes & Topologies: Class A, AB, B, D, Single-Ended, Push-Pull & OTL (Junior Guide)
+# Amplifier classes and speaker connections
 
-[Audio circuits](README.md) · [Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [Power Tubes Junior Guide](../tubes/power-tubes-junior-guide.md) · [Push-Pull Lab Guide](../tubes/tube-push-pull-junior-guide.md) · [Audio Specs Decoder](audio-specs-decoder-junior-guide.md)
+[Audio circuits](README.md) · [Power stages](transistor-amp-speaker-power-junior-guide.md) · [Push-pull experiment](../tubes/tube-push-pull-junior-guide.md)
 
-"Class A", "Class AB", "Class D", "single-ended", "push-pull", "OTL", and
-"BTL" are often mixed together as if they were the same kind of label. They are
-not: **Class A/AB/B/D describes how long the output devices conduct during one
-cycle**, while **single-ended / push-pull / OTL / BTL describes how the output
-is wired to the load**. An amplifier has one answer from each group — for
-example, "Class AB push-pull transistor OTL" or "Class A single-ended tube with
-an output transformer."
+Class AB and BTL can describe the same amplifier. The first describes how the output devices conduct. The second describes how the load connects. Read those two parts of a specification separately.
 
-This guide connects those labels to waveforms, heat, distortion, and the
-speaker or headphone you are driving.
+## First calculation
 
----
+Compare the two speaker terminals in the [bridge experiment](transistor-amp-bridge.md). If each has a 5 V peak sine and they move in opposite directions, what does the speaker see?
 
-## If You're Still Confused, Start With These Six Sentences
+The differential voltage reaches **10 V peak**. An 8 Ω resistive load draws 1.25 A peak and receives 6.25 W on average. Each channel carries the full load current and operates as if it were driving 4 Ω. Both terminals are active.
 
-1. **The "class" of an amplifier tells you what fraction of the audio cycle each
-   output device conducts.** Class A conducts the whole cycle; Class B conducts
-   half; Class AB conducts a little more than half; Class D switches ON and OFF
-   rapidly and filters the result.
-2. **Class A is the simplest and most linear, but it burns a lot of idle heat.**
-   Its output device is always on, so even with no music it draws current and
-   dissipates power; ideal efficiency is at most `25%` for a resistively loaded
-   stage and around `50%` for a transformer-coupled stage.
-3. **Class B is efficient but has a crossover notch.** Two devices each handle
-   half a cycle; when one hands off to the other, a small dead zone can appear
-   around zero volts. Class AB biases both devices slightly on at idle to close
-   that notch while keeping most of Class B's efficiency.
-4. **Push-pull uses two devices working in opposite phase; single-ended uses one.**
-   Push-pull delivers more power and cancels even harmonics when balanced, but
-   needs a phase splitter (or complementary devices) and careful bias. Single-
-   ended is simpler and gives even-harmonic warmth, but is less efficient and
-   usually needs a transformer or big coupling capacitor.
-5. **"OTL" and "BTL" describe the output connection.** OTL means Output
-   Transformerless (a transistor stage drives the speaker directly, often with
-   a big coupling capacitor or split supply). BTL means Bridge-Tied Load: two
-   amplifiers drive the two speaker terminals in opposite phase for more voltage
-   swing and power.
-6. **Class D is an analog switching amplifier, not "digital audio."** Its output
-   transistors are either fully ON or fully OFF most of the time, so very little
-   power turns into heat; an LC low-pass filter removes the high-frequency
-   switching and leaves the audio waveform.
+## Key ideas
 
-### What This Guide Is NOT
+Class A, B and AB describe the fraction of a cycle for which each output device conducts. A Class D stage switches its output devices. Single-ended, push-pull, output transformerless (OTL) and bridge-tied load (BTL) describe circuit arrangements.
 
-- **Not "Class A is always the best sound."** Class A is simple and linear, but
-  expensive, heavy/hot, and low power per device. Class AB and Class D can be
-  highly transparent with much higher efficiency.
-- **Not "Class D is digital and therefore harsh."** The switching is analog;
-  good Class D designs use high switching frequency, proper output filters, and
-  feedback to achieve very low distortion.
-- **Not "push-pull means tube" or "OTL means transistor."** Both tubes and
-  transistors can be wired single-ended or push-pull; OTL/BTL are output
-  connection choices.
-- **Not "more classes = better."** Class labels are engineering tradeoffs among
-  efficiency, linearity, heat, cost, and output impedance — not a quality
-  ranking.
-- **Not a single answer for every load.** An `8 Ω` speaker, a `300 Ω` headphone,
-  and a `4 Ω` subwoofer need different voltage/current capability and
-  protection.
+## Model limits
 
----
+The efficiency examples assume specific operating conditions. Supply losses, idle power, waveform, output swing and load change the result. For a numerical comparison, [sweep the drive level](audio-thermal-heat-management-junior-guide.md#2-find-the-drive-level-with-the-largest-loss).
 
 <details>
-<summary><strong>Plain-English Decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Term | Plain-English meaning | Why it matters |
 | --- | --- | --- |
@@ -83,27 +37,7 @@ speaker or headphone you are driving.
 
 </details>
 
----
-
-## Comparison Chart: What Each Class/Topology Is Good At
-
-| Class / topology | Typical efficiency | Distortion character | Heat / size | Typical use |
-| --- | ---: | --- | --- | --- |
-| **Class A single-ended tube** | `~20–35%` | Soft asymmetric `H2`; very simple curve | Hot, heavy iron/OPT | Low-power HiFi, guitar tone, headphone OTL |
-| **Class A push-pull** | `~35–50%` | Very linear, lower even harmonics due to cancellation | Hot, more devices | High-end small HiFi, drivers |
-| **Class AB tube push-pull** | `~35–60%` | Smooth until clipping; `OPT` contributes speaker interaction | Warm, heavy | Classic guitar/HiFi tube power amps |
-| **Class AB transistor OTL/BTL** | `~50–70%` | Clean with feedback; sharp rail clipping if overdriven | Moderate heatsink | HiFi receivers, studio monitors, powered speakers |
-| **Class D** | `~80–95%` | Very low THD in good designs; switching artifacts if poorly filtered | Cool, small, SMPS | Subwoofers, PA, compact HiFi, automotive |
-| **Class B (unbiased)** | `~70–78%` ideal | Crossover notch → harsh high-order distortion | Moderate | Rarely used directly for audio; mainly a teaching baseline |
-
-> **Read the efficiency numbers as ranges.** They depend on supply voltage,
-> load impedance, output level, and how close the signal is to clipping. A
-> Class AB amp idling at low volume is much less efficient than its full-power
-> rating; a Class D amp stays relatively efficient over a wide range.
-
----
-
-## Visual Guide: Waveforms and Output Connections
+## Reading the diagrams
 
 ![Push-pull tube schematic showing two EL34 tubes driven out of phase into a center-tapped output transformer.](../../figures/tube-lab-push-pull-diagram.svg)
 
@@ -130,12 +64,7 @@ are driven in opposite phase, nearly doubling voltage swing and giving up to
 
 ![Transistor amplifier output power across topologies and Class AB heat versus Class D efficiency.](../../figures/transistor-amp-speaker-power-plot.svg)
 
-**How to read it:** the left bars compare clean `8 Ω` power for the three
-topologies; BTL is tallest because both outputs swing. The right panel compares
-Class AB's worst-case `40.5%` heat dissipation with Class D's much higher
-efficiency — the reason Class D can use tiny heatsinks and SMPS bricks.
-
----
+Compare the load powers under the stated assumptions. The drive level for greatest heat in a linear output stage differs from the level that delivers the most power to the load.
 
 ## 1. Class A: Always On, Simple and Hot
 
@@ -150,63 +79,25 @@ about `50%` at full swing because the transformer lets the output voltage swing
 above `B+` while reducing DC loss. Real single-ended tube amps often run
 `15–30%`; transistor Class A runs similarly unless carefully optimized.
 
-**Where it shines:** low-power single-ended tube amps (`300B`, `EL84`), guitar
-amps where even-harmonic warmth is musical, Class A headphone stages, and small
-high-linearity preamps/drivers.
-
-**Where it hurts:** battery life, weight, heat, and power per device. A `10 W`
-single-ended Class A amp may dissipate `30–60 W` as heat, requiring a large
-power supply and careful thermal design.
-
----
+A Class A stage can be useful in a small preamp or headphone driver. In a power amplifier the idle current sets a substantial cooling requirement. For example, a stage delivering 10 W at 25% efficiency draws 40 W and dissipates the remaining 30 W.
 
 ## 2. Class B and Class AB: Push-Pull Teamwork
 
-In Class B, two output devices share the job: one conducts on the positive half
-cycle, the other on the negative half (`180°` each). Efficiency is much better,
-but around the `0 V` crossing neither device is fully on, creating a flat
-**crossover notch**.
+In an ideal complementary Class B stage each device conducts for 180° of a sine cycle. Real devices need a control voltage before they pass appreciable current. If both turn off near zero, the output develops a **crossover notch**.
 
-**Class AB** solves that by biasing both devices slightly into conduction at
-idle so they overlap around the crossing. Each device conducts a bit more than
-`180°`, trading a small amount of idle heat for much lower crossover
-distortion. In tube amps, the output transformer combines the opposite-phase
-currents; in transistor amps, complementary `NPN/PNP` emitter followers do the
-same job.
+Class AB uses idle current to overlap conduction around that handoff. Compare the [biased and unbiased MOSFET stages](jfet-mosfet-audio-circuits-junior-guide.md#6-how-output-bias-changes-mosfet-distortion-and-efficiency) at the same input level.
 
-Key design points:
-
-- **Bias stability:** transistor `Vbe` drops with temperature, so Class AB
-  transistor stages need thermal tracking (`Vbe multiplier`) and emitter
-  ballast resistors (`0.33 Ω`) to prevent thermal runaway.
-- **Tube cathode bias or fixed bias:** tubes need a stable idle current; too
-  cold causes crossover notch, too hot shortens tube life and risks red plating.
-- **Balance matters:** mismatched push-pull halves leave even harmonics and DC
-  flux; matched tubes/plate resistors and phase splitters restore cancellation.
-
----
+- **Bias stability.** At a given current a BJT typically needs less base-emitter voltage as temperature rises. Tracking the bias and adding emitter resistance can reduce changes in idle current. [Test the temperature sweep](audio-thermal-heat-management-junior-guide.md#5-measure-bias-sensitivity-to-temperature).
+- **Tube bias.** Check the idle current and the driven plate and screen dissipation. A higher bias can reduce a crossover notch while increasing heat.
+- **Balance.** Unequal drive or mismatched devices can leave even harmonics in the output. In a push-pull transformer, unequal DC currents can also leave a net magnetic field.
 
 ## 3. Class D: Fast Switches and a Filter
 
-Class D output transistors are driven fully ON or fully OFF at a high frequency
-(`200–500 kHz` or more). The duty cycle encodes the audio waveform as pulse
-widths. Because a transistor is either nearly `0 V` (ON) or nearly zero current
-(OFF), very little power is dissipated in the devices: efficiency can reach
-`85–95%`.
+A Class D stage switches between supply levels. With pulse-width modulation, the fraction of time spent high changes with the input. The output filter or load attenuates the switching components. The remaining low-frequency voltage drives the speaker.
 
-An output `LC` low-pass filter removes the high-frequency switching carrier and
-reconstructs the audio sine wave. Modern Class D amps use feedback, good output
-filters, and careful layout to keep distortion low and EMI under control.
+A conducting switch has a small voltage drop. An open switch carries little current. Most losses come from on-resistance, switching transitions, gate drive and the output filter. Efficiency therefore varies with output power.
 
-**Class D is not digital.** The switching is an analog technique; "D" simply
-follows Classes A, B, and C in naming. It still has analog noise, distortion,
-output impedance, and filtering — the numbers just behave differently from
-Class AB.
-
-**Where it shines:** subwoofers, powered PA speakers, compact HiFi, automotive
-audio, battery-powered gear — anywhere efficiency, weight, and heat matter.
-
----
+Class D describes the switching stage. The input and modulation can be analog or digital. [Analog Devices explains Class D topologies and filter choices](https://www.analog.com/en/resources/analog-dialogue/articles/class-d-audio-amplifiers.html).
 
 ## 4. Single-Ended, Push-Pull, OTL and BTL
 
@@ -228,11 +119,9 @@ These labels answer **how the output is wired**, not how long devices conduct:
   channel, with no output coupling capacitor. It requires two matched channels
   and a floating load.
 
----
-
 ## 5. Worked Example — Same `10 W` Into `8 Ω`, Different Heat
 
-Suppose three amplifiers all deliver **`10 W` RMS into `8 Ω`**:
+Assume the efficiencies below at one operating point. Three amplifiers each deliver **`10 W` average into `8 Ω`**:
 
 | Design | Efficiency at `10 W` | DC power drawn | Heat to remove |
 | --- | ---: | ---: | ---: |
@@ -252,8 +141,6 @@ chassis, transformers, and ventilation.
 > Also, a high-efficiency amp can still sound poor if its distortion spectrum,
 > noise, output impedance, or speaker interaction is wrong.
 
----
-
 ## 6. Choosing the Right Class/Topology
 
 | If your goal is... | Start with... | Why |
@@ -270,9 +157,7 @@ There is no universal "best class." The right choice is the one whose
 efficiency, linearity, output impedance, heat, size, and distortion character
 fit the job.
 
----
-
-## 7. Wait, I'm Still Confused! (FAQ)
+## Common questions
 
 - **Does Class A mean "pure tube"?** No — Class A is a bias condition. There are
   Class A transistor amps, Class A tube amps, and Class A op-amp stages.
@@ -283,9 +168,8 @@ fit the job.
   don't?** Tubes are high-voltage/low-current devices with high `rp`; the `OPT`
   transforms the `8 Ω` speaker up to a usable load. Transistors are low-voltage/
   high-current devices and can drive `8 Ω` through an emitter-follower OTL stage.
-- **Is Class D really analog?** Yes — it switches between two analog voltage
-  levels and uses an analog LC filter. "Digital" refers to the audio source or
-  DSP, not the output stage.
+- **Does Class D require a digital source?** An analog input can drive a pulse-width modulator. Check the input interface separately from the output class.
+
 - **What does "biasing into Class AB" actually do?** It keeps both output
   devices slightly conducting at idle so the handoff at zero crossing is smooth
   instead of notched. That idle current is why Class AB amps still get warm with
@@ -293,13 +177,9 @@ fit the job.
 - **Can an amp be Class A and push-pull?** Yes — both tubes conduct all the
   time (`Class A`) while working in opposite phase into a push-pull transformer
   (`push-pull`). The two labels are independent.
-- **Why does BTL give `4×` power?** Each half swings nearly `V_supply` across
-  the load in opposite phase, so peak-to-peak voltage across the speaker is
-  about twice that of a single-ended output. Power scales as `V²`, so `2² = 4`.
+- **When can a bridge give four times the power?** Two opposite outputs can double the voltage across the load. Because `P = V_rms²/R`, this gives four times the power if neither channel hits its current, voltage or thermal limit.
 
----
-
-## 8. 30-Second Sanity Check (Predict Before Peeking!)
+## Check your understanding
 
 1. **Puzzle 1:** Which output device(s) conduct for the full `360°` audio cycle:
    Class A, Class AB, Class B, or Class D?
@@ -332,8 +212,6 @@ fit the job.
    opposite phase, giving up to `4×` the power of a single-ended channel from
    the same supply rails.
    </details>
-
----
 
 ## Where to Go Next
 

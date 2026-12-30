@@ -66,7 +66,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
-        public void ThermalRcNetwork_GoodHeatsinkStaysSafeWhileDryMicaExceedsSiliconLimit()
+        public void ThermalRcNetwork_HigherThermalResistanceRaisesJunctionTemperature()
         {
             var result = CompileAndRun("SPICE Thermal RC Network and Dry Mica Fault");
 
@@ -82,14 +82,14 @@ namespace SpiceSharpParser.Tests.CustomComponents
             Assert.InRange(hsGood, 46.5, 48.5);
             Assert.True(good60 < good300 && good300 < goodFinal);
             Assert.True(bad60 > 90.0, $"Expected dry-mica die to jump past 90 C within 1 min, got {bad60:F1} C.");
-            Assert.True(badFinal > 150.0, $"Expected dry-mica fault to exceed 150 C silicon limit, got {badFinal:F1} C.");
+            Assert.True(badFinal > 150.0, $"Expected dry-mica fault to exceed 150 C in this model, got {badFinal:F1} C.");
             Assert.True(hsBad > 85.0);
         }
 
         [Fact]
         public void ClassAB_WorstCaseHeatPeaksAtModerateDriveNotFullOutput()
         {
-            var result = CompileAndRun("Class AB 40 Percent Volume Worst-Case Heat Peak");
+            var result = CompileAndRun("Class AB heat versus peak output voltage");
 
             double[] vrms = Values(result, "vrms_spk");
             double[] ipos = Values(result, "i_pos_avg");
@@ -106,7 +106,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 this.output.WriteLine($"ClassAB step {i}: Vrms={vrms[i]:F3} V, Pspk={pSpk[i]:F3} W, Psup={pSup:F3} W, Pheat={pHeat[i]:F3} W");
             }
 
-            // Step 2 (12.7 Vpk, ~64% rail) must dissipate MORE heat than both idle (step 0) and full blast (step 3)!
+            // The 12.7 V drive point has a larger estimated loss than near-idle (step 0) and 18 V drive (step 3).
             Assert.True(pHeat[2] > pHeat[0] * 3.0);
             Assert.True(pHeat[2] > pHeat[1]);
             Assert.True(pHeat[2] > pHeat[3], $"Expected peak heat at 12.7 Vpk ({pHeat[2]:F2} W) > full drive 18 Vpk ({pHeat[3]:F2} W).");
@@ -171,9 +171,9 @@ namespace SpiceSharpParser.Tests.CustomComponents
         }
 
         [Fact]
-        public void ThermalRunaway_FixedVbeBjtExplodesWhileTrackedBjtAndMosfetStayControlled()
+        public void TemperatureSweep_FixedVbeCurrentRisesMostAtTheseBiasPoints()
         {
-            var result = CompileAndRun("Thermal Runaway Comparison Across Temperature");
+            var result = CompileAndRun("Bias current versus prescribed temperature");
 
             double[] fix = Values(result, "i_bjt_fix").Select(Math.Abs).ToArray();
             double[] trk = Values(result, "i_bjt_trk").Select(Math.Abs).ToArray();
@@ -220,7 +220,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
 
             Assert.InRange(paOk, 7.0, 11.9);
             Assert.InRange(pg2Ok, 0.4, 2.0);
-            Assert.True(paBad > 14.0, $"Expected leaky-grid EL84 to exceed 12 W red-plating limit, got {paBad:F2} W.");
+            Assert.True(paBad > 14.0, $"Expected leaky-grid EL84 to exceed 12 W plate dissipation limit, got {paBad:F2} W.");
             Assert.True(pg2Bad > 2.0, $"Expected leaky-grid EL84 screen to exceed 2 W limit, got {pg2Bad:F2} W.");
         }
 
@@ -250,9 +250,9 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.Contains(svgName, guideText);
             }
 
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);
+            Assert.Contains("## Key ideas", guideText);
             Assert.Contains("<details>", guideText);
-            Assert.Contains("## Visual Summary: How to Read", guideText);
+            Assert.Contains("## Reading the", guideText);
             Assert.Contains("## Try It Yourself", guideText);
             Assert.Contains("## Remember This", guideText);
             Assert.Contains("## Where to Go Next", guideText);

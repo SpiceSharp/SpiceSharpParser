@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="title description">
 <title id="title">Inside JFET &amp; MOSFET Audio Circuits: High-Z Input, Buffer &amp; Power Stage</title>
-<desc id="description">Four cards: a 9 V J201 Fetzer-style common-source stage; a 1 MOhm JFET input buffer for guitar and piezo pickups; a 2N5457 source follower compared with an ECC88 cathode follower; and a complementary Class AB power MOSFET output stage with zero gate current.</desc>
+<desc id="description">Four cards: a 9 V J201 Fetzer-style common-source stage; a 1 MOhm JFET input buffer for guitar and piezo pickups; a 2N5457 source follower compared with an ECC88 cathode follower; and a complementary Class AB power MOSFET output stage with an insulated gate.</desc>
 <rect width="800" height="560" fill="white"/>
 <g font-family="DejaVu Sans, Arial, sans-serif">
 <text x="26.00" y="34.00" text-anchor="start" font-size="16.2" font-weight="700" fill="#17324d">Inside JFET &amp; MOSFET Audio Circuits: High-Z Input, Buffer &amp; Power Stage</text>
-<text x="26.00" y="56.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">JFETs bring 1 MΩ inputs and square-law H2 warmth; power MOSFETs add zero gate current and stable Class AB output.</text>
+<text x="26.00" y="56.00" text-anchor="start" font-size="10.3" font-weight="400" fill="#425d72">Compare input loading, harmonic levels, buffer current and the bias of a complementary power stage.</text>
 <rect x="26" y="68" width="366" height="194" rx="10" fill="#edf6f7" stroke="#9ecfd4"/>
 <text x="38.00" y="87.00" text-anchor="start" font-size="11.2" font-weight="700" fill="#087e83">1. JFET Common-Source / Fetzer Valve (9 V)</text>
 <text x="38.00" y="101.00" text-anchor="start" font-size="8.3" font-weight="400" fill="#425d72">J201 · 1 MΩ gate · ~16× gain · H2 3.82% / H3 0.02%</text>
@@ -291,6 +291,6 @@
 <text x="420.00" y="460.00" text-anchor="start" font-size="7.6" font-weight="400" fill="#425d72">→ efficiency ≈ 8%</text>
 <rect x="26" y="504" width="748" height="38" rx="7" fill="#edf6f7" stroke="#b9dce0"/>
 <text x="400.00" y="519.00" text-anchor="middle" font-size="10.1" font-weight="700" fill="#087e83">Solid-State Bridge:  JFET 1 MΩ+ in  ·  Unity buffer ≈ 1/g_m  ·  Power MOSFET AB = 0 gate current, 8.84 W into 8 Ω</text>
-<text x="400.00" y="534.00" text-anchor="middle" font-size="8.6" font-weight="400" fill="#17324d">JFET square law favors even H2; push-pull cancels H2; lateral MOSFETs self-limit thermally, while BJTs need emitter ballast and bias tracking.</text>
+<text x="400.00" y="534.00" text-anchor="middle" font-size="9.6" font-weight="400" fill="#17324d">The second harmonic depends on bias and drive. Current sensitivity to temperature depends on the operating point.</text>
 </g>
 </svg>

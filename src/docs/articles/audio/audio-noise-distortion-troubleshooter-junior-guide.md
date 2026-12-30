@@ -1,116 +1,35 @@
-# Audio Noise, Hiss, Hum & Distortion: A Junior Troubleshooting Guide
+# Finding the cause of hiss, hum and distortion
 
-[Audio circuits](README.md) · [Audio Specs Decoder](audio-specs-decoder-junior-guide.md) · [Decibels & Gain Staging](decibels-gain-staging-junior-guide.md) · [Audio Cables, Ground Loops & Balanced XLR](audio-grounding-balanced-hum-junior-guide.md) · [Guitar Pedals & Diode Clipping](guitar-pedals-clipping-junior-guide.md) · [Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md)
+[Audio circuits](README.md) · [Interference and grounding](audio-grounding-balanced-hum-junior-guide.md) · [Gain staging](decibels-gain-staging-junior-guide.md)
 
-You turn up the volume with no music playing and hear **"shhhhhh"**. You plug in
-a guitar and hear **"bzzzzzz"**. You push the amp a little harder and the clean
-vocal turns **fuzzy and harsh**. These are three different problems:
+Start with the symptom. Hiss with the input quiet suggests noise. A narrow line near mains frequency suggests interference. New harmonics that grow with the signal suggest nonlinearity. These clues tell you which measurement to try first.
 
-- **Noise** is unwanted signal added to the music: hiss, hum, buzz, whine, clicks.
-- **Distortion** is the music changing shape because a circuit is nonlinear:
-  new harmonics appear and the waveform squashes or clips.
-- **Interfaces and grounding** determine whether hum enters the signal path in
-  the first place.
+## First experiment
 
-This guide helps you identify each one from its frequency fingerprint, measure
-it with `SNR`, `THD` and `SINAD`, and track it down without swapping parts at
-random.
+Compare input and output noise at 10 Hz, 100 Hz and 1 kHz. Which one falls above the RC corner of about 159 Hz? [Run the example in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
 
-![Four-panel figure showing a noise spectrum with 50/60 Hz hum and 100/120 Hz ripple spikes over a broadband hiss floor; harmonic bar spectra for clean, soft and hard clipping; SINAD versus signal level with a sweet spot; and a symptom-frequency map for hum, ripple, switching whine, hiss and crackle.](../../figures/audio-noise-distortion-plot.svg)
+```spice
+* Thermal noise of a 1 kΩ resistor filtered by 1 µF
+V1 IN 0 AC 1
+R1 IN OUT 1k
+C1 OUT 0 1u
+.NOISE V(OUT) V1 DEC 1 10 1k
+.PRINT NOISE
+.END
+```
 
----
+The input-referred density stays near `1.66 × 10⁻¹⁷ V²/Hz` at room temperature. Take the square root to get about **4.1 nV/√Hz**, consistent with [Analog Devices MT-047](https://www.analog.com/media/en/training-seminars/tutorials/mt-047.pdf). The capacitor reduces the output density at higher frequencies. To get RMS noise, integrate the power density over the measurement band before taking the square root.
 
-## If You're Still Confused, Start With These Six Sentences
+## Key ideas
 
-1. **Noise is anything present when the music should be silent.** Hiss is
-   broadband thermal/amplifier noise; hum is steady `50/60 Hz` mains pickup;
-   buzz is usually `100/120 Hz` rectifier ripple with harmonics; whine is
-   switching-supply or digital interference; crackle is a bad contact or
-   component.
-2. **Thermal noise sets a physical floor.** Every resistor produces white noise
-   with density `e_n = √(4 k T R)` volts per √Hz; a `10 kΩ` resistor in a
-   `20 kHz` bandwidth produces about `1.82 µV RMS` at room temperature. Lower
-   resistance and narrower bandwidth reduce it.
-3. **Distortion is nonlinearity.** A circuit that amplifies `1 V` differently
-   from `2 V` creates harmonics `2f, 3f, 4f...`; `THD` measures their combined
-   RMS level relative to the fundamental, and **harmonic order matters** — `H2`
-   is an octave, `H3` is a twelfth, and high-order odd harmonics sound harsh.
-4. **SINAD combines noise and distortion into one number.** `SINAD` is the
-   signal-to-noise-and-distortion ratio; as signal level rises, SNR improves
-   while distortion eventually explodes at clipping, so SINAD versus level has
-   a **sweet spot** (around `−10 dBFS` in the plotted example).
-5. **Frequency fingerprints narrow the search.** Measure the noise with a
-   spectrum analyzer or FFT: `50/60 Hz` points to ground loops/magnetic hum;
-   `100/120 Hz` points to power-supply ripple; `1–8 kHz+` points to switching
-   supplies or digital noise; a flat floor points to thermal/amplifier hiss.
-6. **Troubleshoot in order:** short the input, isolate stages, swap cables/gear,
-   use star grounding and balanced connections, check supply decoupling, then
-   measure `THD`/`SINAD`. **Never lift the mains safety earth** — fix loops on
-   the signal side with isolation, DI boxes, or proper layout.
+Use [`.NOISE`](../noise.md) for the small-signal contributions of noisy components. Use [`.FOUR`](../four.md) for harmonics of a repeating waveform. Compare noise measurements only at the same bandwidth, weighting and reference level.
 
-### What This Guide Is NOT
+## Model limits
 
-- **Not "all hum is a ground loop."** Hum can come from a transformer's magnetic
-  field, power-supply ripple, heater wiring, a dimmer switch, or a nearby
-  computer; ground loops are only one cause.
-- **Not "lower THD always sounds better."** A `1%` residual made mostly of
-  low-order `H2/H3` sounds very different from `0.1%` of high-order `H7/H9`
-  spray; crossover distortion and intermodulation can be audible even when a
-  single-tone THD number looks small.
-- **Not "noise is only an analog problem."** Digital converters add quantization
-  and aliasing; a noisy USB supply or computer ground can inject whine and buzz
-  right into an analog stage.
-- **Not "a filter fixes every noise problem."** Filtering after a noisy stage
-  cannot remove noise that is already at the same frequencies as the music.
-  Fix the source and gain staging first.
-- **Not a substitute for electrical safety.** Mains wiring, power-supply
-  capacitors, and high-voltage tube amps can be lethal. Work safely and never
-  defeat protective earth.
-
----
+The simulator needs a model for each noise or interference source. A ground loop, nearby transformer or loose connector will not appear by itself. **Never lift the mains safety earth** to diagnose hum. See [balanced connections and grounding](audio-grounding-balanced-hum-junior-guide.md).
 
 <details>
-<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
-
-1. **Hiss = the quiet ocean surf inside every resistor.** Electrons jiggle
-   randomly with heat, creating a tiny broadband fizz called **thermal noise**.
-   It is white (roughly equal energy per Hz), so it sounds like steady
-   `"shhhhhh"`. A high-gain microphone preamp amplifies both the microphone and
-   its own input noise; that is why the first stage's noise matters most.
-2. **Hum = a `50/60 Hz` bass note from the wall.** Mains wiring and transformers
-   radiate a steady magnetic/electric wiggle at `50 Hz` (Europe/Asia) or `60 Hz`
-   (North America). Single-coil guitar pickups and unshielded signal wires act
-   like antennas; a ground loop adds a `50/60 Hz` voltage difference between two
-   chassis grounds. You hear a smooth low hum, often with `100/120 Hz` and higher
-   harmonics on top.
-3. **Buzz = the full-wave rectified version of hum.** A linear power supply
-   charges its filter capacitors at twice the mains frequency: `100 Hz` or
-   `120 Hz`. When those charging pulses leak into the signal ground or through
-   limited power-supply rejection, you hear a raspy buzz at `100/120 Hz` plus
-   harmonics (`200/240`, `300/360` ...).
-4. **Whine = a tiny mosquito switching power supply.** Switch-mode supplies
-   (phone chargers, laptop bricks, LED dimmers, USB power) switch at tens of
-   kilohertz or burst at audible frequencies; their harmonics can fold down into
-   `1–8 kHz` and higher, sounding like a thin whine or chirp that may change
-   with load. Keep switching supplies away from high-impedance audio and use
-   proper filtering/decoupling.
-5. **Distortion = a funhouse mirror for waveforms.** A clean amplifier copies a
-   sine wave faithfully. A soft clipper gently rounds the peak — adding low-order
-   harmonics (`H2`, `H3`) like a warm guitar amp. A hard clipper slices the top
-   flat, adding lots of odd harmonics (`H3`, `H5`, `H7`) and sounding harsh.
-   Crossover distortion creates a tiny flat spot at every zero crossing, adding
-   high-order fizz even at low volume.
-6. **SINAD is a ladder between the floor and the ceiling.** Turn the signal down
-   and it sinks into the fixed hiss floor; turn it up and it hits the clipping
-   ceiling and distortion blooms. The best SINAD is a **sweet spot** where the
-   signal is comfortably above the noise but has not reached clipping.
-
-</details>
-
----
-
-<details>
-<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -132,22 +51,20 @@ random.
 
 </details>
 
----
+## Reading the plots
 
-## Visual Summary: How to Read the Four-Panel Noise & Distortion Plot
+![Four-panel figure showing a noise spectrum with 50/60 Hz hum and 100/120 Hz ripple spikes over a broadband hiss floor; harmonic bar spectra for clean, soft and hard clipping; SINAD versus signal level with a sweet spot; and a symptom-frequency map for hum, ripple, switching whine, hiss and crackle.](../../figures/audio-noise-distortion-plot.svg)
 
 | Panel | Axes | What it shows | What it means |
 | --- | --- | --- | --- |
 | **1. Noise spectrum** | Log frequency (`10 Hz–20 kHz`) vs. relative level (`dB`) | Teal floor with `1/f` rise at low frequency; orange spikes at `50/60 Hz`; red spikes at `100/120 Hz` and harmonics | Read spike frequencies, not just total loudness. `50/60 Hz` = mains hum; `100/120 Hz` = rectified ripple; flat floor = broadband hiss. |
-| **2. Harmonic recipe** | Harmonic number `1–7` (`1 = 1 kHz`) vs. level relative to fundamental (`dB`) | Teal bars (clean), orange bars (soft/asymmetric clipping, mostly `H2/H3`), red bars (hard/symmetric clipping, `H3/H5/H7` strong) | Two amps can share a THD number and sound completely different. Odd high-order harmonics usually sound harsher than low-order `H2`. |
+| **2. Harmonic recipe** | Harmonic number `1–7` (`1 = 1 kHz`) vs. level relative to fundamental (`dB`) | Teal bars (clean), orange bars (soft/asymmetric clipping, mostly `H2/H3`), red bars (hard/symmetric clipping, `H3/H5/H7` strong) | Two amps can share a THD number and sound completely different. Compare individual harmonic amplitudes at the same output level. |
 | **3. SINAD vs. level** | Signal level relative to clipping (`dBFS`) vs. SINAD (`dB`) | Blue curve rises through the noise-limited region, peaks around `≈ 88 dB` near `−10 dBFS`, then falls sharply in the clipping region | This curve is an illustrative amplifier model (`−100 dBFS` noise floor plus a chosen distortion curve), not a universal law. Use the sweet spot concept: hot enough to beat the noise floor, low enough to avoid clipping. Raising gain past the peak makes distortion worse, not better. |
 | **4. Symptom fingerprints** | Log frequency bands (`10 Hz–100 kHz`) vs. symptom category | Rows for `50/60 Hz` hum + harmonics, `100/120 Hz` ripple + harmonics, `1–20 kHz` switching whine, broadband `20 Hz–20 kHz` hiss, and random crackle/pops | Match what you hear/measure to a row. A `50/60 Hz` hum needs grounding/shielding; `100/120 Hz` needs power-supply filtering; `1–8 kHz` whine needs switching/digital-noise control; flat hiss needs low-noise input stages or gain staging. |
 
 > **The key distinction:** noise is *added* even when the signal is zero;
 > distortion appears *because* the signal is present. The first is a floor, the
 > second is a ceiling — and SINAD measures the usable space between them.
-
----
 
 ## 1. Noise: Thermal, Flicker, and Interference
 
@@ -217,15 +134,7 @@ cables, grounds, or supplies:
 
 ### SPICE check: resistor noise through an RC filter
 
-```spice
-* Thermal noise of a 1 kΩ resistor filtered by 1 µF
-V1 IN 0 AC 1
-R1 IN OUT 1k
-C1 OUT 0 1u
-.NOISE V(OUT) V1 DEC 1 10 1k
-.PRINT NOISE
-.END
-```
+Return to the [first experiment](#first-experiment) to check this result.
 
 `.PRINT NOISE` reports output noise density and input-referred noise density in
 `V²/Hz`; take the square root for `V/√Hz`. In this example the input-referred
@@ -233,25 +142,15 @@ density stays flat (the resistor's `4kTR`), while the output density falls at
 high frequency because the capacitor shunts noise to ground. See the
 [`.NOISE` article](../noise.md) for the full output table and C# API.
 
----
-
 ## 2. Distortion: Harmonics, Clipping and IMD
 
-A memoryless nonlinear stage can be written as a power series:
+To understand the first few harmonics, approximate a smooth transfer curve around the bias point with a polynomial.
 
 ```text
-v_out = a1 v_in + a2 v_in² + a3 v_in³ + ...
+v_out ≈ a₀ + a₁ v_in + a₂ v_in² + a₃ v_in³
 ```
 
-- The `a2` (even-order) term creates **even harmonics** (`H2`, `H4`...) and
-  asymmetric waveform shapes. Single-ended triode stages and asymmetric soft
-  clippers often produce significant `H2`.
-- The `a3` (odd-order) term creates **odd harmonics** (`H3`, `H5`...) and
-  symmetric squashing. Push-pull stages cancel much of the even-order term and
-  hard clipping produces strong odd harmonics.
-- Higher-order terms and sharp corners (hard clipping, crossover notches)
-  create high-order harmonics (`H5`, `H7`, `H9`...) that sound harsh and can
-  intermodulate down into the midrange.
+For a single sine centered on zero, the squared term produces DC and a **second harmonic**. The cubic term changes the fundamental and adds a **third harmonic**. Fourth and fifth harmonics require higher orders in this model. A sharp clipping edge can produce many harmonics. A two-tone input can also generate sum and difference frequencies.
 
 **THD** combines the harmonics:
 
@@ -267,27 +166,24 @@ THD = √(H2² + H3² + H4² + ...) / H1 × 100%
 > In dB relative to the fundamental: `20 log10(0.0224) = −33.0 dB`.
 >
 > If instead `H2 = 0.5%` and `H3 = 0.5%`, `THD = √(0.25 + 0.25) = 0.707%`
-> (`−43.0 dB`). The first example has more than three times the distortion
-> energy of the second — and if the `2.24%` were mostly high-order `H7/H9`, it
-> would sound much worse than a `2%` `H2`-dominated tube stage.
+> (`−43.0 dB`). The first example has about 3.16 times as much total harmonic RMS voltage relative to its fundamental. For equal fundamentals into the same resistance, that corresponds to ten times the harmonic power.
 
 ### THD+N and SINAD
 
 `THD+N` includes both harmonics and noise relative to the fundamental. `SINAD`
-is the same ratio expressed as a positive dB number:
+expresses the inverse ratio in dB when both measurements use the same bandwidth and the same fundamental as the signal reference.
 
 ```text
 SINAD (dB) = 20 log10( V_signal / V_noise+distortion )
            = −20 log10( THD+N fraction )
 ```
 
-| THD+N | SINAD | What it sounds like in a clean chain |
-| ---: | ---: | --- |
-| `10%` | `20 dB` | Obviously distorted/rough |
-| `1%` | `40 dB` | Audible fuzz on pure tones; often acceptable on guitar |
-| `0.1%` | `60 dB` | Clean for most listening, but measurable |
-| `0.01%` | `80 dB` | High-fidelity clean |
-| `0.001%` | `100 dB` | Excellent modern converter/amp territory |
+| THD+N | SINAD with a fundamental reference |
+| ---: | ---: |
+| 1% | 40 dB |
+| 0.1% | 60 dB |
+| 0.01% | 80 dB |
+| 0.001% | 100 dB |
 
 At low signal levels, `THD+N` is dominated by **noise**; at high levels it is
 dominated by **clipping distortion**. That is why a single `THD+N` number at one
@@ -315,7 +211,7 @@ V1 IN 0 SIN(0 1 1k)
 R1 IN OUT 1k
 D1 OUT 0 DCLIP
 .MODEL DCLIP D(IS=1e-12 N=1)
-.TRAN 10u 20m 0
+.TRAN 10u 20m 0 10u
 .FOUR 1k V(OUT)
 .END
 ```
@@ -323,11 +219,9 @@ D1 OUT 0 DCLIP
 The diode conducts on positive peaks and leaves negative peaks rounded, so the
 output contains both even and odd harmonics. `.FOUR` reports `H1` plus harmonics
 `H2–H9` and THD over the last complete period. Change `D1` to a pair of
-back-to-back diodes (symmetric clipping) and watch the harmonic recipe shift
+antiparallel diodes (opposite directions across the same nodes) and watch the harmonic recipe shift
 toward odd harmonics. See [`.FOUR`](../four.md) for the full output model and C#
 API.
-
----
 
 ## 3. SINAD vs. Level and Gain Staging
 
@@ -364,36 +258,15 @@ At the same time, do not overdo first-stage gain: a `10 mV` peak signal with
 `80 mV`, it already distorts. Leave `10–20 dB` headroom for musical peaks and
 use a pad/attenuator when a hot source would overdrive the first stage.
 
----
-
 ## 4. Hum, Buzz, Whine and Crackle: A Diagnostic Method
 
-### Start with the input shorted
+### Isolate one stage at a time
 
-Disconnect the source and short the input jack (or turn the source off and
-unplug the cable). Then listen again:
-
-- **Noise disappears:** problem is before the input — source, cable, pickup,
-  or ground loop between gear.
-- **Noise remains:** problem is inside the amplifier/preamp — power supply,
-  grounding, shielding, noisy device, or layout.
-
-### Isolate by stage
-
-1. Turn all gains down and verify the noise is not coming from the power amp's
-   own idle noise (some hiss is normal; excessive hiss may be a noisy input
-   stage).
-2. Swap cables one at a time; wiggle connectors to test intermittent contacts.
-3. Unplug chargers/USB supplies and move cables away from transformers and
-   dimmers. If a `1–8 kHz` whine or buzz changes, you found the interference
-   source.
-4. For `50/60 Hz` hum, check whether it changes when you connect/disconnect a
-   second ground path. Use a balanced/isolated signal path or DI ground-lift
-   (which lifts the *audio* ground only, never the mains safety earth).
-5. For `100/120 Hz` buzz, inspect the power supply: reservoir capacitor ESR and
-   value, regulator stability, decoupling near op-amps, and star-ground returns.
-6. For crackle/pops, test with a known-good cable and clean dirty pots/jacks;
-   inspect solder joints and electrolytic capacitors for bulging/leakage.
+1. Turn the level down before changing connections. Compare the noise with the source muted and with a known-good source at the same gain. An open high-impedance input can pick up extra hum.
+2. Swap one signal cable at a time. If the noise follows a cable or source, test that item first. A change in hum can also indicate a different signal return path.
+3. Move signal cables away from power adapters. If the interference changes, test a balanced connection or an appropriate audio isolation transformer.
+4. For hum at 50/60 Hz and buzz at 100/120 Hz, compare [ground coupling](audio-grounding-balanced-hum-junior-guide.md) and [rectifier ripple](audio-basics-power-supply-ripple.md). Frequency alone does not identify the cause.
+5. Keep protective earth connected. Leave internal inspection or repair of mains-powered equipment to qualified personnel. [OSHA covers stored electrical energy and de-energization](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333).
 
 ### How ground bounce creates hum
 
@@ -435,8 +308,6 @@ unplug the cable). Then listen again:
 | **Distortion only when loud** | Clipping/headroom, speaker/amp power limit | Lower gain, more headroom, check load impedance and supplies |
 | **Distortion at all levels, harsh** | Crossover notch (bad bias), faulty device, oscillation | Check Class AB bias, inspect output stage, scope for oscillation |
 
----
-
 ## 5. Worked Diagnostic Examples
 
 > **Worked Example 6 — SNR Calculation:** A line output delivers `1 V RMS` and
@@ -468,8 +339,6 @@ unplug the cable). Then listen again:
 > `20 log10(0.1 / 0.000532) = 45.5 dB`. Notice that the preamp's `5 µV` noise
 > dominates the resistor's `1.82 µV`; improving the resistor alone would barely
 > help.
-
----
 
 ## 6. Measurement and Troubleshooting Checklist
 
@@ -506,11 +375,9 @@ unplug the cable). Then listen again:
 | Adding a low-pass filter after a noisy gain stage | Noise inside the passband remains; signal also loses treble | Fix first-stage noise/gain staging; filter out-of-band noise only |
 | Using a narrow notch to "fix" hum without finding the ground loop | Hum harmonics drift/change; notch removes music too | Fix grounding/shielding/supply first |
 | Measuring THD at one level/frequency | Misses clipping headroom, IMD, and frequency-dependent behavior | Measure THD/SINAD vs level and frequency; add two-tone IMD |
-| Lifting the mains safety earth to kill hum | Creates a lethal shock hazard and is illegal/dangerous | Use balanced/isolation/DI ground lift on the signal side only |
+| Lifting the mains safety earth to kill hum | Removes fault protection and can expose the user to electric shock | Use balanced/isolation/DI ground lift on the signal side only |
 | Blaming "bad tubes/op-amps" before checking supplies | Ripple, decoupling, and bias cause most noise/distortion | Measure rails and operating points first |
 | Comparing THD numbers without bandwidth/level/load | `THD 0.01%` at `1 kHz, 1 W` ≠ `THD 0.01%` at `20 kHz, full power` | Compare same frequency, level, load, and measurement bandwidth |
-
----
 
 ## 7. One-Page Cheat Sheet
 
@@ -524,7 +391,7 @@ unplug the cable). Then listen again:
 | Power-supply rejection | `V_out,ripple = V_ripple / 10^(PSRR/20)` | `100 mV` ripple, `60 dB` PSRR = `100 µV` |
 | Fingerprint | `50/60 Hz` hum; `100/120 Hz` ripple; `1–8 kHz` whine; flat hiss; crackle | Measure the spectrum before replacing parts |
 
-## 8. 30-Second Sanity Check (Predict Before Peeking!)
+## Check your understanding
 
 1. **Puzzle 1:** You hear a steady `100 Hz` buzz with harmonics `200 Hz`,
    `300 Hz`. Is it most likely a `50 Hz` ground loop or `60 Hz`? What supply
@@ -558,31 +425,19 @@ unplug the cable). Then listen again:
    <details><summary>Peek at the answer</summary>
    It is **crackle/pop** noise from an intermittent cable/jack or dirty contact,
    not thermal hiss or mains hum. Swap the cable, clean/tighten the jack, then
-   inspect solder joints before touching circuit components.
+   have the jack checked if the symptom persists.
    </details>
 
----
-
-## 9. Wait, I'm Still Confused! (FAQ)
+## Common questions
 
 - **Why do I hear hiss even with the volume at zero or no music?** The
   amplifier has its own thermal/device noise floor; with no signal, that noise
   is all you hear. Some hiss is normal; excessive hiss often means a noisy
   first stage or too much gain after it.
-- **Why does hum get louder when I touch the guitar strings?** Your body is
-  coupling mains electric field into the high-impedance pickup/strings; a
-  properly grounded bridge/shielding gives that current a safe path and reduces
-  hum. Reversing the AC plug polarity in some vintage amps (only where safe and
-  legal) or using a DI/isolation transformer can help, but never defeat safety
-  earth.
-- **Why does `THD` improve with negative feedback?** Negative feedback reduces
-  gain error and distortion by the loop gain, but it also reduces gain and can
-  affect stability. At high frequency, loop gain falls and distortion can rise
-  again.
-- **Why does clipping sound different on tubes and transistors?** Tube stages
-  often clip asymmetrically and softly, producing more low-order `H2`; hard
-  transistor rail clipping produces sharp corners and strong odd high-order
-  harmonics. The exact spectrum depends on the circuit, bias, and feedback.
+- **Why does hum change when I touch guitar strings?** A high-impedance input can pick up electric fields. Compare with a known-good cable and instrument. If the strings or chassis give a shock or tingling sensation, stop using the equipment and have it checked by a qualified technician.
+- **Why can feedback reduce THD?** A stable loop can correct errors introduced inside it where sufficient gain remains. Near clipping or at high frequency, the available correction can fall sharply.
+- **Can I identify a device from a clipping spectrum?** Bias, symmetry, feedback and drive can all change the harmonic mix. A spectrum alone cannot identify the device.
+
 - **What is the difference between SNR and SINAD?** SNR includes only noise;
   SINAD includes noise plus distortion. At low signal levels they are close; at
   high levels distortion makes SINAD much worse.
@@ -594,8 +449,6 @@ unplug the cable). Then listen again:
   radiated or conducted interference from a switching supply; changing distance,
   cable routing, filters, or using a linear supply can move the noise outside
   the audio path.
-
----
 
 ## Where to Go Next
 

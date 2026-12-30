@@ -120,7 +120,9 @@ In LTspice mode, viewer settings such as `plotwinsize` and `numdgt` produce
 warnings and are ignored. Unsupported solver options such as `cshunt` and
 `gshunt` produce errors.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the settings affect the solver
 
 These settings affect how the solver builds and checks the equations
 of modified nodal analysis (MNA).

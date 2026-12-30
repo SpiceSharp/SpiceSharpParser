@@ -1,63 +1,25 @@
-# Audio Specs Decoder: Watts, THD, SNR, Frequency Response, Impedance & Damping (Junior Guide)
+# How to compare audio specifications
 
-[Audio circuits](README.md) · [Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md) · [Decibels & Gain Staging](decibels-gain-staging-junior-guide.md) · [Speaker Plots & Impedance](speaker-impedance-plots-junior-guide.md) · [Audio Handbook](audio-circuits-spice-junior-handbook.md) · [Power Tubes Junior Guide](../tubes/power-tubes-junior-guide.md)
+[Audio circuits](README.md) · [Decibels](decibels-gain-staging-junior-guide.md) · [Speaker impedance](speaker-impedance-plots-junior-guide.md)
 
-Audio spec sheets are full of numbers that look objective — until one amplifier
-says **"100 W"**, another says **"100 W RMS, 20 Hz–20 kHz, 0.05% THD"**, and a
-third says **"100 W peak music power"**. They are not the same claim.
+Two amplifiers both claim 100 W. One specifies the load, bandwidth, number of driven channels and allowed distortion. The other gives only a peak value. Which one can you size for an 8 Ω speaker?
 
-This guide teaches you to read the four measurements that explain most audio
-arguments: **frequency response, distortion (THD), signal-to-noise ratio /
-headroom, and output impedance / damping**. You will see what each number
-measures, what conditions it hides, and how to compare two amps or speakers
-fairly.
+## First calculation
 
-![Four-panel audio specification plot showing frequency response flat vs bass/treble roll-off, THD rising past a clipping knee, SNR and headroom bars between noise floor and clipping, and speaker bass lift versus amplifier output impedance.](../../figures/audio-specs-decoder-plot.svg)
+Start with a 10 W sine wave into 8 Ω. What voltage and current must the amplifier deliver?
 
----
+Use `V_rms = √(P × R) = 8.94 V` and `I_rms = V_rms / R = 1.12 A`. An undistorted sine needs 12.65 V peak. Compare this with the [output stage experiment](handbook/07-output.md), then ask whether its peak voltage is sufficient.
 
-## If You're Still Confused, Start With These Six Sentences
+## Key ideas
 
-1. **A clean watt is always `1 V × 1 A`.** What changes between amps is how much
-   clean power they deliver into a stated load impedance, over a stated
-   frequency range, at a stated distortion limit.
-2. **Frequency response tells you how evenly an amp treats bass, mids, and
-   treble.** "Flat from `20 Hz` to `20 kHz` within `±0.5 dB`" means every tone
-   in that range gets almost the same gain; "flat `1 kHz`" says very little.
-3. **THD tells you how much harmonic distortion is present, but not which
-   harmonics.** `6%` dominated by warm `H2` sounds very different from `2%`
-   dominated by high-order odd `H5/H7`.
-4. **SNR and headroom are the two walls around your signal.** SNR is the
-   distance from the music down to the noise floor; headroom is the distance
-   from the music up to clipping. Good gain staging maximizes both margins.
-5. **Output impedance connects the amp to the real speaker.** Low output
-   impedance (`< 0.1 Ω`) gives a flat response and tight damping; a higher tube
-   amp output impedance (`~1–3 Ω`) lets a real speaker's impedance peaks add
-   bass/treble voicing.
-6. **Numbers are only comparable when their test conditions match.** Check the
-   load (`4 Ω` vs. `8 Ω`), frequency range, distortion limit, power level, and
-   whether the spec is per channel or total.
+“RMS power” on an audio specification usually means average power calculated from RMS voltage into a resistive load. Look for the test frequency, distortion threshold and duration. For noise, also check the reference level and measurement bandwidth.
 
-### What This Guide Is NOT
+## Model limits
 
-- **Not "the biggest watt number wins."** Peak, music-power, and "instantaneous"
-  watts are not the same as continuous RMS watts with a distortion limit and
-  bandwidth.
-- **Not "lower THD always sounds better."** Harmonic order, clipping behavior,
-  speaker interaction, and noise can matter more than a single THD percentage.
-- **Not "0.01% THD means it sounds identical to every other 0.01% amp."** The
-  measurement uses one or a few test tones and may not cover all loads, levels,
-  or thermal conditions.
-- **Not a substitute for listening or speaker measurements.** The room,
-  speaker impedance curve, directivity, and listening level determine much of
-  what you hear.
-- **Not "specs are lies."** Good specs are real measurements — the skill is
-  reading the conditions and understanding what was *not* measured.
-
----
+The comparisons use example specifications. A single THD, SNR or power figure cannot establish audibility or predict the result with a different load.
 
 <details>
-<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Term | Plain-English meaning | What to watch for |
 | --- | --- | --- |
@@ -76,9 +38,9 @@ fairly.
 
 </details>
 
----
+## Reading the plots
 
-## Visual Summary: How to Read the Four Specs Graph
+![Four-panel audio specification plot showing frequency response flat vs bass/treble roll-off, THD rising past a clipping knee, SNR and headroom bars between noise floor and clipping, and speaker bass lift versus amplifier output impedance.](../../figures/audio-specs-decoder-plot.svg)
 
 | Panel | Axes | What it shows | What it means |
 | --- | --- | --- | --- |
@@ -92,16 +54,14 @@ fairly.
 > lift depends on the speaker model (`R_e=6.4 Ω`, `L_vc=0.6 mH`, `65 Hz`
 > resonance). A spec without conditions is only a slogan.
 
----
-
 ## 1. Watts and Impedance: What `10 W into 8 Ω` Actually Means
 
-Power is the rate of energy delivery:
+For a resistive load, calculate average power from RMS voltage or current. The peak conversions here assume a sine wave centered on zero.
 
 ```text
 P = V_rms × I_rms = V_rms² / R = I_rms² × R
 
-For 10 W RMS into an 8 Ω speaker:
+For 10 W average into an 8 Ω resistor:
   V_rms = √(P × R) = √80 = 8.94 V RMS
   V_pk  = 8.94 × 1.414 = 12.65 V peak
   I_rms = V_rms / R = 8.94 / 8 = 1.12 A RMS
@@ -116,9 +76,7 @@ V_rms = √(10 × 4) = 6.32 V RMS
 I_rms = 6.32 / 4 = 1.58 A RMS  (√2 times more current than 8 Ω!)
 ```
 
-So a `4 Ω` load demands more current and produces more heat in the output
-devices for the same power. A spec like "100 W into 8 Ω" does **not** guarantee
-"100 W into 4 Ω"; check the amp's minimum-load rating and thermal design.
+A 4 Ω load needs more current for the same power. The effect on heating depends on the output stage and its supply. Check the amplifier’s minimum load, current limit and thermal rating.
 
 > **Worked Example 1 — Compare Two "50 W" Amps:**
 > - **Amp A:** "50 W RMS, 8 Ω, 20 Hz–20 kHz, THD < 0.1%."
@@ -130,8 +88,6 @@ devices for the same power. A spec like "100 W into 8 Ω" does **not** guarantee
 > compare fairly, ask for both amps' **RMS power at the same load, bandwidth,
 > and THD limit**.
 
----
-
 ## 2. THD and the Clipping Knee: Reading Distortion Percentages
 
 `THD` combines the harmonic components created by nonlinearity:
@@ -141,30 +97,11 @@ THD ≈ √(H2² + H3² + H4² + ...) / H1 × 100%
 ```
 
 If a `1 kHz` test tone produces `H2 = 5%` and `H3 = 3%`, the THD is about
-`√(25 + 9) = √34 ≈ 5.8%` of the fundamental. Audio is periodic, so the
-distortion appears at multiples of the input frequency:
+`√(25 + 9) = √34 ≈ 5.8%` of the fundamental. A single sine is periodic. Its harmonics fall at multiples of the test frequency. With a 1 kHz input, look at 2 kHz for `H2` and 3 kHz for `H3`. A signal containing several tones can also create [intermodulation products](audio-noise-distortion-troubleshooter-junior-guide.md).
 
-| Harmonic | Frequency for `1 kHz` input | Musical interval | Typical character |
-| --- | ---: | --- | --- |
-| `H2` | `2 kHz` | Octave | Warm, thick, consonant |
-| `H3` | `3 kHz` | Octave + fifth | Punchy, crunchy; hollow if huge |
-| `H4` | `4 kHz` | Two octaves | Even, can sound sweet or boxy |
-| `H5` | `5 kHz` | Two octaves + major third | Edgy/metallic (fizz) |
-| `H7` / `H9` | `7` / `9 kHz` | Clashing high intervals | Harsh, piercing "bees" |
+In panel 2, the **clipping knee** is where distortion starts rising rapidly as the output approaches a limit. Two amplifiers can both be sold as 50 W models even if one reaches 0.1% THD at 45 W and another reaches 0.1% at 25 W. Compare them at the same distortion threshold.
 
-**The clipping knee:** below clipping, THD is low and roughly constant; as the
-output approaches the supply rails (or a stage's bias limit), the waveform
-flattens and THD rises steeply. Look at Panel 2: the **knee** is the boundary
-between clean headroom and overdrive. Two amps with the same "50 W" rating can
-have different knees: one reaches `0.1%` THD at `45 W`, another at `25 W` and
-only reaches `50 W` at `10%` THD.
-
-**THD is one number, but the spectrum matters.** A `6%` THD built mostly from
-`H2` (octave) sounds warm; `2%` built mostly from `H7/H9` can sound harsher.
-That is why tube/transistor/guitar comparisons need harmonic spectra, not just
-the total percentage.
-
----
+A single THD value cannot identify which harmonics dominate or whether a listener will hear them. For a worked example, [change the drive and inspect the spectrum](handbook/06-clipping.md).
 
 ## 3. SNR, Noise Floor and Headroom: The Two Walls
 
@@ -202,8 +139,6 @@ value, regardless of playback volume. `+4 dBu` is a professional analog line
 reference; `−10 dBV` is a consumer reference. Do not add `dBFS` and `dBu`
 numbers as if they share a zero.
 
----
-
 ## 4. Frequency Response: Flat, Within What Tolerance?
 
 A frequency-response spec has three parts:
@@ -233,8 +168,6 @@ Examples:
 - A high output impedance interacting with a real speaker impedance curve adds
   **frequency-dependent voicing** (see Panel 4).
 
----
-
 ## 5. Output Impedance, Damping Factor and Real Speakers
 
 `Damping factor` is defined against a nominal `8 Ω` load:
@@ -253,19 +186,9 @@ from the [Transistor vs. Tube Audio Guide](transistor-vs-tube-audio-junior-guide
 | `400 Hz` midrange | `≈ 6.47 Ω` | `99.2%` of amp voltage | `72.1%` of amp voltage |
 | `65 Hz` bass resonance | `≈ 30.4 Ω` | `99.8%` (`+0.05 dB`) | `92.4%` (`+2.15 dB`) |
 
-The tube amp's higher `Z_out` forms a larger voltage divider at midrange and
-lets the `65 Hz` peak rise by `+2.15 dB`; the transistor amp stays within
-`+0.05 dB`. That is audible "warmth" produced by Ohm's law — not magic, and
-not visible if you only test into a flat `8 Ω` resistor.
+These numbers approximate the load as resistive at each point. Relative to 400 Hz, the voltage at 65 Hz rises by **+2.15 dB** with the 2.5 Ω source and **+0.05 dB** with the 0.05 Ω source. That difference follows from the divider. For a reactive speaker, use the magnitude of the **complex** ratio `Z_load / (Z_out + Z_load)`. Acoustic response also depends on the driver and enclosure.
 
-- **Low `Z_out`** (solid-state/OTL, high NFB): tight cone damping, flat
-  response, good for subwoofers/studio monitors.
-- **Higher `Z_out`** (tube amps without heavy NFB): speaker-dependent voicing,
-  looser damping, classic bass bloom.
-- **Headphones:** use the `1/8th rule` (`Z_out ≤ Z_headphone / 8`) to avoid
-  frequency-response skew from the headphone's changing impedance.
-
----
+For headphones, `Z_out ≤ Z_headphone / 8` is a starting point for limiting voltage loss. Check the lowest impedance across the band, especially for multi-driver earphones.
 
 ## 6. Classic Spec-Sheet Traps
 
@@ -278,8 +201,6 @@ not visible if you only test into a flat `8 Ω` resistor.
 | **"High damping factor"** | Computed at `8 Ω` nominal; real speaker impedance varies | "What is `Z_out`, and how does it behave with my speaker?" |
 | **"Class D = digital"** | Marketing confusion; Class D is analog switching | "What switching frequency, filter, and distortion at `4 Ω`?" |
 | **"200 W PMPO"** | Peak music power, not continuous power | Ignore for engineering comparisons; use RMS specs. |
-
----
 
 ## 7. Worked Example 2 — Read These Three Amps Side by Side
 
@@ -310,8 +231,6 @@ not visible if you only test into a flat `8 Ω` resistor.
 > hundreds of watts for the same loudness. Sensitivity matters as much as amp
 > watts.
 
----
-
 ## 8. Troubleshooting Checklist: Which Spec Does My Symptom Match?
 
 1. **Hiss at idle:** check SNR, gain staging, noisy first stage, grounding, and
@@ -330,9 +249,7 @@ not visible if you only test into a flat `8 Ω` resistor.
 6. **Hum, not hiss:** look at power-supply ripple (`100/120 Hz`) and ground
    loops (`50/60 Hz` or harmonics) — see [Audio Grounding & Hum Hunting](audio-grounding-balanced-hum-junior-guide.md).
 
----
-
-## 9. Wait, I'm Still Confused! (FAQ)
+## Common questions
 
 - **Why does the same amplifier quote different power into `4 Ω` and `8 Ω`?**
   Power depends on both voltage swing and current limit. Into `4 Ω`, the same
@@ -350,25 +267,20 @@ not visible if you only test into a flat `8 Ω` resistor.
   lower total THD might have high-order odd products or crossover artifacts at
   low levels. Also, at low listening levels neither may be near its THD test
   level.
-- **Is a higher damping factor always better?** It gives tighter bass and less
-  speaker-impedance coloration, which is ideal for subwoofers and studio
-  monitors. Some listeners prefer the looser `DF ≈ 2–8` tube interaction for
-  guitar/vintage speakers; both are valid design goals.
+- **What does a higher damping factor predict?** Lower source impedance generally reduces electrical response variation with load impedance. It cannot predict bass response by itself. Cable resistance, the crossover, driver and enclosure also matter.
+
 - **How does speaker sensitivity change the amp watt I need?** A `3 dB` higher
   sensitivity (`dB/W/m`) is like doubling amplifier power for the same SPL.
   A `95 dB` speaker needs far less power than an `85 dB` speaker for the same
   loudness.
-- **Why does "Class AB" waste so much heat?** The output transistors sit at a
-  nonzero voltage and current simultaneously; worst-case dissipation can be
-  around `40%` of supply power. Class D switches them ON/OFF to cut that loss.
+- **When does a linear output stage get hottest?** In an ideal Class B pair driving a sine into a resistor, maximum loss occurs at about 40.5% of the maximum ideal **load power**. A Class AB stage also draws idle current. [Sweep the drive and compare the results](audio-thermal-heat-management-junior-guide.md#2-find-the-drive-level-with-the-largest-loss).
+
 - **Can I compare headphone specs directly with speaker specs?** No. Headphones
   are measured at the eardrum against ear-gain targets (`dB/mW`, `dB/V`),
   speakers at a distance in SPL (`dB/W/m`); see [Speaker & Headphone Response
   Plots](speaker-headphone-response-junior-guide.md).
 
----
-
-## 10. 30-Second Sanity Check (Predict Before Peeking!)
+## Check your understanding
 
 1. **Puzzle 1 (RMS or peak?):** Amp A says `50 W RMS, 20 Hz–20 kHz, 0.1% THD`;
    Amp B says `100 W peak music power, 1 kHz, 10% THD`. Which is more likely to
@@ -379,13 +291,13 @@ not visible if you only test into a flat `8 Ω` resistor.
    frequency and high distortion.
    </details>
 
-2. **Puzzle 2 (THD order):** Amp X has `5%` THD dominated by `H2`; Amp Y has
-   `2%` THD dominated by `H7/H9`. Which is likely to sound harsher when driven,
-   and why?
-   <details><summary>Peek at the answer</summary>
-   <strong>Amp Y</strong> — `H7/H9` are high-order, clashing harmonics perceived
-   as fizz/harshness; `H2` is an octave above the fundamental and blends
-   consonantly. The total percentage alone does not tell you the character.
+2. **Compare the spectra.** Amp X has 5% THD dominated by `H2`. Amp Y has 2% THD dominated by `H7/H9`. Which has more total harmonic RMS voltage at the same fundamental level? Which will sound harsher?
+
+   <details>
+   <summary>Check your answer</summary>
+
+   Amp X has 2.5 times the total harmonic RMS voltage. The two percentages cannot establish a listening preference. Check the individual harmonics, frequency, level and measurement bandwidth before comparing.
+
    </details>
 
 3. **Puzzle 3 (SNR/headroom):** A digital signal sits at `−18 dBFS`, the noise
@@ -415,8 +327,6 @@ not visible if you only test into a flat `8 Ω` resistor.
    because its output impedance forms a larger divider with the speaker's
    `30.4 Ω` resonance peak.
    </details>
-
----
 
 ## Where to Go Next
 

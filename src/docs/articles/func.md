@@ -65,9 +65,11 @@ These functions accept real arguments in parameter expressions. Angles are in ra
 | `uplim(x, upper, zone)` | Smooth upper limit |
 | `dnlim(x, lower, zone)` | Smooth lower limit |
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), the effect of a function depends on
+## Where a function enters the circuit equations
+
+In [modified nodal analysis](solver/mna.md) (MNA), the effect of a function depends on
 where you use the result. The definition itself adds no equations.
 
 | Use | MNA effect |

@@ -1,57 +1,35 @@
-# Analog Audio Signal Chain, Levels & Impedance: From Microphone to Speaker (Junior Guide)
+# Signal levels from microphone to speaker
 
-[Audio circuits](README.md) · [Audio Circuits Handbook](audio-circuits-spice-junior-handbook.md) · [Decibels & Gain Staging](decibels-gain-staging-junior-guide.md) · [Audio Specs Decoder](audio-specs-decoder-junior-guide.md) · [Audio Cables, Ground Loops & Balanced XLR](audio-grounding-balanced-hum-junior-guide.md) · [Speaker Impedance `Z(f)` & Crossovers](speaker-impedance-plots-junior-guide.md)
+[Audio circuits](README.md) · [Gain staging](decibels-gain-staging-junior-guide.md) · [Reading specifications](audio-specs-decoder-junior-guide.md)
 
-A microphone produces a few **millivolts**, a guitar pickup is a **fragile, high-impedance** source, a studio line signal is about **`1.23 V RMS`**, and a speaker amplifier must deliver **volts and amps** into an `8 Ω` load. They all travel through the same kind of wire, yet every connection obeys the same three questions:
+Why does a guitar lose level when you plug it into a line input? Check one connection at a time. Start by measuring how much voltage reaches the next input.
 
-- **What is the voltage level here?**
-- **What is the source impedance (`Z_out`) and the load impedance (`Z_in`)?**
-- **What happens to bass, treble, and headroom at this interface?**
+## First experiment
 
-This guide connects the whole analog chain — microphone, guitar pickup, preamp, line stage, power amp and speaker — with practical numbers, worked examples, plots and SPICE checks.
+What fraction of 1 V reaches a 1 MΩ input through 10 kΩ? [Run the example in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
 
-![Four-panel figure showing audio signal levels in dBu, voltage bridging loss versus Z_in over Z_out, coupling-capacitor bass corners for 10 kΩ/100 kΩ/1 MΩ inputs, and cable-capacitance treble roll-off for microphone, line and guitar source impedances.](../../figures/audio-signal-chain-levels-plot.svg)
+```spice
+* Compare a 10 kΩ source feeding a 1 MΩ input
+Vsig IN 0 AC 1
+Rsource IN OUT 10k
+Rin OUT 0 1Meg
+.AC DEC 10 20 20k
+.PRINT AC VM(OUT)
+.END
+```
 
----
+Expect `VM(OUT) ≈ 0.9901 V` at every frequency. Replace `1Meg` with `10k` and the reading falls to 0.500 V. Both runs use resistors only, so the ratio is constant across the sweep.
 
-## If You're Still Confused, Start With These Six Sentences
+## Key ideas
 
-1. **Every audio block has an input impedance, an output impedance, a voltage gain, and a maximum clean level.** The source is tiny and often fragile; the preamp raises voltage; the power amp supplies speaker current; the speaker converts current back into air motion.
-2. **Decibels compare levels using a reference.** `0 dBu = 0.775 V RMS`, `0 dBV = 1.000 V RMS`, and pro `+4 dBu` (`1.23 V RMS`) is about `11.8 dB` — nearly `3.9×` — hotter than consumer `−10 dBV` (`0.316 V RMS`).
-3. **Audio voltage transfer uses bridging, not maximum-power matching.** Keep the load much higher than the source: `Z_in ≥ 10 × Z_out`. At `1:1` you lose `6 dB`; at `10:1` you lose only `0.83 dB`; at `100:1` you lose about `0.04 dB`.
-4. **A coupling capacitor blocks DC and forms a high-pass filter with the input impedance.** `f_c = 1 / (2π R C)`; a `100 nF` capacitor into `10 kΩ` turns down bass below `159 Hz`, while the same capacitor into `1 MΩ` stays flat down to `1.6 Hz`.
-5. **Cable capacitance forms a low-pass filter with the source impedance.** `f_c = 1 / (2π R_source C_cable)`. A low-impedance microphone (`150 Ω`) survives long cables; a `10 kΩ` guitar pickup with `100 pF/m` cable reaches a `20 kHz` corner at only about `8 m`.
-6. **Different jobs need different impedance rules.** Line inputs should be high impedance, line outputs low impedance, headphone outputs low enough for the headphone (`Z_out ≤ Z_load / 8`), and speaker amplifiers must have very low output impedance and real current capability.
+Follow the signal from its source to the load. At each connection, compare the available voltage with the voltage the input can accept, then check whether the input loads the source. A practical starting point is `Z_in ≥ 10 × Z_out`. In a resistive divider that still costs 0.83 dB.
 
-### What This Guide Is NOT
+## Model limits
 
-- **Not "impedance matching means equal impedances."** In analog audio we usually want **voltage bridging** (`Z_in ≫ Z_out`). Equal impedances are for maximum *power* transfer, radio/RF, or loudspeaker power matching — not line-level voltage signals.
-- **Not "higher impedance is always better."** High `Z_in` avoids loading a pickup, but extremely high impedances pick up more stray electric field and thermal noise, and require careful layout.
-- **Not only a cable story.** Bad levels, wrong input impedance, too-small coupling capacitors, clipping stages, and power-amp current limits cause just as many problems as the cable itself.
-- **Not "all `8 Ω` speakers look like `8 Ω`."** A speaker's impedance changes with frequency; see the [Speaker Impedance Guide](speaker-impedance-plots-junior-guide.md).
-- **Not a wiring-safety guide.** Never connect a speaker output to a line input, never short speaker terminals, and never defeat mains safety earth. Use proper isolation and fuses.
-
----
+The examples use nominal levels and simplified impedances. A microphone’s level depends on the sound pressure. A pickup, cable or loudspeaker can change impedance with frequency.
 
 <details>
-<summary><strong>Start Here: The Kitchen-Table Story (click to expand the zero-math explanation)</strong></summary>
-
-Imagine passing a whispered message down a relay team inside a house.
-
-1. **The microphone is a shy whisper.** A dynamic microphone makes only about `0.8 mV` for a normal voice (`−60 dBu`). If you connect it to a heavy, low-impedance load, the microphone's tiny voltage collapses before the preamp sees it. The preamp needs a high input impedance so it senses the whisper without draining it, then lifts it by about `1000×` (`+60 dB`) to line level.
-2. **A guitar pickup is a coffee straw feeding a firehose.** The pickup has thousands of ohms of wire resistance plus a big magnetic coil, so its source impedance is high (`~5–10 kΩ` and rising with frequency). Plug it into a `10 kΩ` input and you lose half your voltage (`−6 dB`) and dull the treble. Plug it into a `1 MΩ` input and the pickup barely notices the load — that is why instrument inputs are high impedance.
-3. **A coupling capacitor is a springy one-way door.** It blocks steady DC voltage (so the `+4.5 V` bias of one stage does not fight the next stage) but lets the AC music wiggle through. The door's springiness (`C`) together with the next stage's input impedance (`R`) determines how low a bass note can pass. Too small a capacitor + too low an input impedance = thin, bass-shy sound.
-4. **A cable is a long, skinny sponge.** The center wire and outer shield form a capacitor (`~100 pF` per metre). A strong, low-impedance source (microphone or buffered line output) fills and empties that tiny sponge instantly, so treble survives. A weak, high-impedance guitar pickup cannot refill it fast enough, so high notes leak away and the sound gets dull — especially with a long cable.
-5. **The power amplifier is the moving crew.** It takes a line-level blueprint (`~1 V RMS`) and delivers real current into a heavy `8 Ω` speaker (`10 W` needs `8.9 V RMS` and `1.12 A RMS`). At this end of the chain we do **not** want a high-impedance source: the amplifier's output impedance must be very low (`≪ 8 Ω`) so the speaker receives the voltage the amplifier intends.
-
-The whole guide is just those five ideas, with numbers attached so you can predict what a circuit will do before you build it.
-
-</details>
-
----
-
-<details>
-<summary><strong>Plain-English Symbol &amp; Word Decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Term | Plain-English meaning | Why you care |
 | --- | --- | --- |
@@ -67,13 +45,13 @@ The whole guide is just those five ideas, with numbers attached so you can predi
 | **Cable capacitance** | Capacitance between signal wire and shield, typically `30 pF/ft` (`~100 pF/m`). | Forms a low-pass with `R_source`; matters most for high-impedance pickups. |
 | **Buffer** | Unity-gain (`1×`) stage with very high `Z_in` and low `Z_out`. | Makes a fragile pickup or long cable behave like a strong low-impedance source. |
 | **Line level** | Nominal level between gear: consumer `−10 dBV`, pro `+4 dBu`. | Mismatched levels cause clipping or excess noise if not trimmed. |
-| **Speaker-level signal** | High-current output from a power amplifier, often several volts and amps. | Never plug into a line input; it will destroy the input stage. |
+| **Speaker-level signal** | High-current output from a power amplifier, often several volts and amps. | A speaker output can overload or damage a line input. Use an interface rated for that voltage. |
 
 </details>
 
----
+## Reading the plots
 
-## Visual Summary: How to Read the Four-Panel Plot
+![Four-panel figure showing audio signal levels in dBu, voltage bridging loss versus Z_in over Z_out, coupling-capacitor bass corners for 10 kΩ/100 kΩ/1 MΩ inputs, and cable-capacitance treble roll-off for microphone, line and guitar source impedances.](../../figures/audio-signal-chain-levels-plot.svg)
 
 | Panel | Axes | What it shows | What it means |
 | --- | --- | --- | --- |
@@ -87,11 +65,9 @@ The whole guide is just those five ideas, with numbers attached so you can predi
 > tells you whether treble will survive the cable; and the power-amp numbers
 > tell you why the last stage must deliver current, not just voltage.
 
----
-
 ## 1. The Whole Chain on One Page
 
-Here is a typical practice/theory signal chain:
+Follow one signal path from a microphone to a speaker.
 
 ```text
 microphone / guitar / line source
@@ -162,8 +138,6 @@ may clip unless trimmed or padded.
 > stage must supply the remaining `24 dB` — which also amplifies any noise
 > picked up after the first stage.
 
----
-
 ## 2. Impedance Bridging: Why Inputs Should Be Much Higher Than Sources
 
 When a source with output impedance `Z_out` drives a load `Z_in`, the two form
@@ -219,22 +193,12 @@ So the rules are:
 
 ### SPICE check: loading a source
 
-```spice
-* Compare a 10 kΩ source feeding a 1 MΩ input
-Vsig IN 0 AC 1
-Rsource IN OUT 10k
-Rin OUT 0 1Meg
-.AC DEC 10 20 20k
-.PRINT AC VM(OUT)
-.END
-```
+Return to the [first experiment](#first-experiment) to check this result.
 
 At midband, `VM(OUT) ≈ 0.990` (`−0.086 dB`). Change `Rin` to `10k` and
 `VM(OUT)` drops to `0.500` (`−6.02 dB`). Change `Rin` to `100k` and it becomes
 `0.909` (`−0.83 dB`). This one-line `.AC` sweep is the fastest way to check any
 source/load interface before soldering anything.
-
----
 
 ## 3. Coupling Capacitors and Bass Corners
 
@@ -288,8 +252,6 @@ Look for the `−3 dB` point in `VDB(OUT)`: it lands at about `159 Hz`. Replace
 enough" because it is `100 nF`; it must be chosen against the input impedance it
 drives. This is also why a stage's input impedance and its coupling cap are
 designed together.
-
----
 
 ## 4. Output Impedance, Cables and Treble Loss
 
@@ -355,8 +317,6 @@ the pickup) and low output impedance (so it drives the cable). It turns a
 fragile high-impedance source into a strong low-impedance one without changing
 the voltage.
 
----
-
 ## 5. The Last Interface: Line Level to Speaker Power
 
 At the speaker end, the question changes from "protect the voltage" to "deliver
@@ -381,8 +341,6 @@ For a headphone output, the same impedance-divider idea applies: the headphone
 is the load, so a low output impedance (`Z_out ≤ Z_headphone / 8`) keeps its
 frequency response even. A `30 Ω` laptop jack can dramatically change a
 `16 Ω` multi-driver IEM; a `0.5 Ω` dongle will not.
-
----
 
 ## 6. Building a Clean Chain: Practical Checklist
 
@@ -409,8 +367,6 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
 | Driving an `8 Ω` speaker from a line output | Very low volume, distortion, overheating | Use a power amplifier rated for the speaker load |
 | Assuming `Z_in` higher is always better | More pickup/EMI noise, possible instability | Follow the intended interface; use proper shielding and layout |
 
----
-
 ## 7. One-Page Cheat Sheet
 
 | Task | Formula or rule | Quick example |
@@ -424,7 +380,7 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
 | Interface rule | `Z_in ≥ 10 × Z_out` for voltage bridging; `Z_out ≤ Z_load / 8` for headphones | Mic/line/pickup inputs high-Z, outputs low-Z |
 | Headroom rule | Peak voltage must stay below the next stage's clipping limit | Leave `10–20 dB` for musical peaks |
 
-## 8. 30-Second Sanity Check (Predict Before Peeking!)
+## Check your understanding
 
 1. **Puzzle 1:** A `10 kΩ` microphone-preamp input is fed by a `1 kΩ` source.
    What fraction of the source voltage reaches the input, and what is the loss
@@ -457,9 +413,7 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
    <strong>`2.5 A RMS`</strong>. Peak values are about `28.3 V` and `3.54 A`.
    </details>
 
----
-
-## 9. Wait, I'm Still Confused! (FAQ)
+## Common questions
 
 - **Why do microphones use `150–600 Ω` while line inputs are `10 kΩ` or more?**
   The microphone's low source impedance helps reject hum and drive cables; the
@@ -488,8 +442,6 @@ frequency response even. A `30 Ω` laptop jack can dramatically change a
   amplifier's output impedance forms a divider with the speaker's frequency-
   dependent impedance, and it affects damping of the speaker's mechanical
   resonance. Low `Z_out` keeps voltage delivery flat and controlled.
-
----
 
 ## Where to Go Next
 

@@ -138,7 +138,9 @@ For LAPLACE sources, `M=` is a finite constant multiplier and may be positive, n
 
 For the transfer-function math, DC gain, frequency response, and worked examples, see [LAPLACE Transfer Sources](laplace.md).
 
-## MNA View
+<a id="mna-view"></a>
+
+## How a behavioral current differs from a behavioral voltage
 
 In modified nodal analysis (MNA), the output type determines how the
 solver uses the expression.

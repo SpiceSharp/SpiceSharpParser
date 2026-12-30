@@ -68,9 +68,11 @@ H<name> <out+> <out-> LAPLACE = {I(<Vcontrol>)} {<transfer>} [M=<m>] [TD=<delay>
 - Like the [`F` source](cccs.md), the `H` source reads current through a named [voltage source](voltage-source.md).
 - For LAPLACE sources, the transfer must be a proper rational polynomial in `s` with finite DC gain. See [LAPLACE Transfer Sources](laplace.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) solves for the current through each
+## How a measured current sets the output voltage
+
+[Modified nodal analysis](solver/mna.md) (MNA) solves for the current through each
 voltage source. For `H1` it also enforces a voltage equation.
 
 ```text

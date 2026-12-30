@@ -48,9 +48,11 @@ With the default settings, this example can converge to about 0.633 V at
 both outputs despite the asymmetric guesses. To study startup from a specific
 pair of voltages, use [`.IC`](ic.md) with a [transient analysis](tran.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-In modified nodal analysis (MNA), Newton iteration refines the voltage
+## How the initial guess affects convergence
+
+In [modified nodal analysis](solver/mna.md) (MNA), Newton iteration refines the voltage
 guesses until the circuit equations are satisfied within the solver's
 tolerances. Choose the statement based on when the voltage should apply.
 

@@ -68,9 +68,11 @@ is separate from every other instance's `MID`. Node `0` is shared.
 Use [.GLOBAL](global.md) for other nodes that should be common to all
 instances, such as a supply rail.
 
-## MNA View
+<a id="mna-view"></a>
 
-A definition alone adds no equations to the modified nodal analysis
+## When a definition adds circuit equations
+
+A definition alone adds no equations to the [modified nodal analysis](solver/mna.md)
 (MNA) system. Each instance connects its internal devices to the specified
 pins. The two dividers share the supply and ground, and the solver
 calculates a separate voltage for each tap.

@@ -64,7 +64,9 @@ A file can load successfully while a section lookup fails. Check the
 section spelling and its closing `.ENDL` if you get
 [SSP2000](../diagnostics.md#ssp2000).
 
-## MNA View
+<a id="mna-view"></a>
 
-The modified nodal analysis (MNA) equations for `D1` use the series
+## How the selected library section affects the diode
+
+The [modified nodal analysis](solver/mna.md) (MNA) equations for `D1` use the series
 resistance from the selected section. The other definition has no effect.

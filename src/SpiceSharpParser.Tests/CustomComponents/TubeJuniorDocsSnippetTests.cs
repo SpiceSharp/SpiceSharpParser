@@ -416,6 +416,10 @@ namespace SpiceSharpParser.Tests.CustomComponents
 
                 string guideText = File.ReadAllText(guidePath);
                 string htmlText = File.ReadAllText(htmlPath);
+                Assert.Contains("## First experiment", guideText);
+                Assert.Contains("## Check your understanding", guideText);
+                Assert.Contains("**Expected result**", guideText);
+                Assert.DoesNotContain("SAFE!", guideText);
                 Assert.Contains(html, guideText);
                 Assert.Contains(svg, guideText);
                 Assert.Contains(diagramSvg, guideText);

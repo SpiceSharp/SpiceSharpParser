@@ -1,26 +1,35 @@
-# Microphones & Pickups in SPICE: Dynamic, Condenser, Piezo & Phantom Power (Very Easy Audio Basics)
+# Choosing an input for a microphone or pickup
 
-[All Very Easy Audio Basics](README.md#audio-basics) · [Previous: Clean Power for Audio ←](audio-basics-power-supply-ripple.md) · [Next: Audio Transformers →](audio-basics-audio-transformers.md)
+[Audio basics](README.md#audio-basics) · [Previous: Clean Power for Audio ←](audio-basics-power-supply-ripple.md) · [Next: Audio Transformers →](audio-basics-audio-transformers.md)
 
-> **One idea:** Every microphone or pickup turns motion into a small AC voltage, but they do not look the same to the preamp. A **dynamic mic** is a low-impedance voltage source, a **piezo pickup** is a tiny voltage behind a small capacitance that needs a very high input impedance, and a **condenser mic** needs DC power and an internal impedance converter.
+A microphone loses half its voltage when plugged into one preamp. Another preamp leaves almost all of the signal intact. Which specification explains the difference?
+
+## First experiment
+
+Keep the 600 Ω source fixed. Predict `v_mic` when the input is also 600 Ω, then try the higher input resistances. [Run the netlist in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
+
+```spice
+* Dynamic microphone source resistance versus preamp input impedance
+.PARAM rmic=600 rin=10k
+V_MIC src 0 DC 0 AC 1
+R_MIC src mic {rmic}
+R_IN mic 0 {rin}
+.STEP PARAM rin LIST 600 2k 10k 1Meg
+.AC LIN 1 1k 1k
+.MEAS AC v_mic FIND VM(mic) AT=1k
+.END
+```
+
+The first pair of equal resistances gives **0.500 V**. The next three readings are **0.769 V**, **0.943 V** and **0.999 V**. The 1 V AC source makes each reading numerically equal to the voltage ratio.
+
+## Key ideas
+
+For a resistive source, use `V_in / V_source = R_in / (R_source + R_in)`. A piezo pickup adds a frequency-dependent impedance. Its input resistance also sets how much bass gets through.
 
 ![Three-panel plot: dynamic microphone output versus input impedance ratio, piezo pickup frequency response into 10 kOhm through 1 MOhm loads, and 48 V phantom supply voltage versus total microphone current.](../../figures/audio-basics-microphones-pickups-plot.svg)
 
----
-
-## If You're Still Confused, Start With These Six Sentences
-
-1. **Microphones and pickups turn motion into voltage, but their electrical models differ.** The preamp has to match the source, not just amplify whatever arrives.
-2. **A dynamic mic is a low-impedance voltage source.** Its coil resistance forms a divider with the preamp input, so higher input impedance preserves more of the signal.
-3. **A piezo pickup is a voltage source behind a small capacitance.** Its bass corner is `1 / (2π R_in C)`; a 10 kΩ input can lose over 20 dB at 100 Hz, while a 1 MΩ buffer stays flat.
-4. **A magnetic guitar pickup is high-impedance and inductive.** It also needs a 1 MΩ-class input; a buffer prevents long cables from dulling the treble.
-5. **A condenser microphone needs DC power and an internal buffer.** Studio condensers commonly use 48 V phantom power; electrets need only a small supply for their built-in FET.
-6. **Phantom power arrives through two 6.8 kΩ resistors on pins 2 and 3.** It is common-mode DC, while audio is the difference between the pins; turn phantom off for ribbon microphones.
-
----
-
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Word | Plain-English meaning | Why it matters here |
 | --- | --- | --- |
@@ -35,8 +44,6 @@
 
 </details>
 
----
-
 ## 1. Three Sources, Three Personalities
 
 ![Three-panel schematic comparing electrical models of a 600 ohm dynamic microphone, a 10 nF capacitive piezo pickup into a 1-10 megohm buffer, and 48 V phantom power through matched 6.8 kOhm resistors.](../../figures/audio-basics-microphones-pickups-diagram.svg)
@@ -50,8 +57,6 @@
 
 The rest of this page builds the three most useful SPICE checks: dynamic-mic loading, piezo bass loss, and phantom-power voltage droop.
 
----
-
 ## 2. SPICE Check 1: Loading a Dynamic Microphone
 
 A dynamic microphone is roughly a voltage source in series with its coil resistance. When it drives a preamp input resistance, the two form a voltage divider:
@@ -60,17 +65,7 @@ A dynamic microphone is roughly a voltage source in series with its coil resista
 V_mic,loaded = V_mic,open × R_in / (R_mic + R_in)
 ```
 
-```spice
-* Dynamic microphone source resistance versus preamp input impedance
-.PARAM rmic=600 rin=10k
-V_MIC src 0 DC 0 AC 1
-R_MIC src mic {rmic}
-R_IN mic 0 {rin}
-.STEP PARAM rin LIST 600 2k 10k 1Meg
-.AC LIN 1 1k 1k
-.MEAS AC v_mic FIND VM(mic) AT=1k
-.END
-```
+Use the [first experiment](#first-experiment) for the calculations below.
 
 The `1 V AC` source is only a test signal; real microphones produce a few millivolts. With a 600 Ω source, the `.STEP` sweeps the preamp input impedance:
 
@@ -84,8 +79,6 @@ The `1 V AC` source is only a test signal; real microphones produce a few milliv
 **The `10×` guideline:** raising `R_in` to ten times the source resistance puts the divider at `10/11 = 0.909`, only **−0.8 dB** down. Many real mic preamps use 1–2 kΩ and rely on a little extra gain; a 10 kΩ input is even gentler. A microphone preamp with a 600 Ω input would lose half the mic's open-circuit voltage before the first gain stage, which is a bad start for signal-to-noise ratio.
 
 For a dynamic mic, cable capacitance matters less than it does for a guitar pickup because the microphone's impedance is low. A 150 Ω mic driving a 600 pF cable still reaches a high cutoff (`1 / (2π × 150 Ω × 600 pF) ≈ 1.8 MHz`). That is why microphone cables can be long while passive guitar cables cannot.
-
----
 
 ## 3. SPICE Check 2: Why a Piezo Pickup Loses Bass
 
@@ -121,8 +114,6 @@ R_LOAD out 0 {rin}
 At 10 kΩ the piezo is down about **5.5 dB even at 1 kHz**, and almost 24 dB down at 100 Hz. Plugging a raw piezo straight into a normal 10 kΩ line input destroys its bass and level. The fix is a **high-impedance buffer** (1–10 MΩ input, low output impedance) placed as close to the piezo as possible. This is why acoustic guitar piezo systems have an onboard or belt-pack preamp.
 
 The same idea applies to guitar magnetic pickups, which are inductive rather than capacitive; the [Signal Chain Guide](analog-audio-signal-chain-levels-junior-guide.md) shows their resonance and cable-capacitance roll-off.
-
----
 
 ## 4. SPICE Check 3: How 48 V Phantom Power Works
 
@@ -163,8 +154,6 @@ Two things are worth noticing:
 - **More current means less voltage at the mic.** A typical microphone drawing 2–4 mA sees about 41–34 V. At 7 mA it sees only about 24 V; some microphones stop working or become noisy below their specified minimum voltage.
 
 **Phantom safety:** turn phantom power off for microphones that do not need it — especially ribbon microphones, which can be damaged by DC current through their delicate ribbon. Check the microphone manual before enabling `P48`. Dynamic microphones usually ignore phantom power, but off is the safer default.
-
----
 
 ## 5. Try It Yourself
 

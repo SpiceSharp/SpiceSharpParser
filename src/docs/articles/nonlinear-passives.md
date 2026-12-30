@@ -189,7 +189,9 @@ L_{\text{inc,total}}(I) =
 \frac{N}{M}\left.\frac{d\Phi_{\text{cell}}}{di}\right|_{i=I/M}
 $$
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the solver uses charge and flux
 
 In [modified nodal analysis](solver/mna.md#modified-nodal-analysis)
 (MNA), each device adds its own terms to a shared system of equations.

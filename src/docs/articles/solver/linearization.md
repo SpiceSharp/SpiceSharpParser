@@ -8,6 +8,10 @@ then compare [a diode](#example-diode-linearization) and
 [a behavioral source](#example-behavioral-source-linearization).
 For a solve that stalls, see [continuation methods](#gmin-and-continuation).
 
+**Try [Lab 5](labs/solver-lab-05-nonlinear-companion-junior-guide.md)**
+Draw the tangent at a trial diode voltage and find the current where that line crosses
+the vertical axis.
+
 ## What Linearization Means
 
 Linearization means "replace a curve with a straight line near the current guess."

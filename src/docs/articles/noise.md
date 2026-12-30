@@ -88,10 +88,12 @@ foreach (var row in table.Rows)
 }
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## How the operating point enters the noise calculation
 
 Like [`.AC`](ac.md), noise analysis first finds the DC operating point.
-It uses **modified nodal analysis (MNA)** to calculate the output response
+It uses **[modified nodal analysis](solver/mna.md) (MNA)** to calculate the output response
 to small changes around that point, including each device's noise.
 
 ```text

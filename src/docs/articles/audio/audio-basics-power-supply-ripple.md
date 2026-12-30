@@ -1,30 +1,46 @@
-# Clean Power for Audio: Rectifier, Ripple, Reservoir & PSRR (Very Easy Audio Basics)
+# Power supply ripple and how to reduce it
 
-[All Very Easy Audio Basics](README.md#audio-basics) · [Previous: Negative Feedback ←](audio-basics-negative-feedback.md) · [Next: Microphones & Pickups →](audio-basics-microphones-pickups.md)
+[Audio basics](README.md#audio-basics) · [Previous: Negative Feedback ←](audio-basics-negative-feedback.md) · [Next: Microphones & Pickups →](audio-basics-microphones-pickups.md)
 
-> **One idea:** An audio circuit needs steady DC, but the wall gives AC. A rectifier turns AC into pulses, a reservoir capacitor fills the gaps, and the remaining wiggle — **ripple** — is reduced further by bigger capacitance, filtering, regulation, and the circuit's own **power-supply rejection ratio (PSRR)**.
+A 50 Hz source feeds a full-wave bridge. The output capacitor recharges twice per cycle, leaving about 10 ms between peaks. How far does the output fall between charges?
+
+> **Simulation only.** This example begins at the low-voltage secondary. Keep protective earth connected and leave mains wiring to qualified personnel. See [OSHA’s electrical safety guidance](https://www.osha.gov/etools/construction/electrical-incidents/).
+
+## First experiment
+
+Increase the reservoir capacitance while keeping the 1 kΩ load fixed. Compare `v_avg` with the peak-to-peak ripple `v_pp` over the last 100 ms. [Run the netlist in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
+
+```spice
+* Full-wave bridge rectifier with three reservoir capacitors
+.PARAM cfilter=220u
+V_SEC src sec_b SIN(0 16.97 50)
+R_SEC src sec_a 0.5
+D1 sec_a out DBRIDGE
+D2 sec_b out DBRIDGE
+D3 0 sec_a DBRIDGE
+D4 0 sec_b DBRIDGE
+C_FILT out 0 {cfilter}
+R_LOAD out 0 1k
+.MODEL DBRIDGE D(IS=1e-9 N=1.2 RS=0.05 CJO=10p)
+.STEP PARAM cfilter LIST 47u 220u 1000u
+.OPTIONS reltol=1e-3 method=gear itl4=100
+.TRAN 20u 1.2 0 20u
+.MEAS TRAN v_avg AVG V(out) FROM=1.1 TO=1.2
+.MEAS TRAN v_pp PP V(out) FROM=1.1 TO=1.2
+.SAVE V(out)
+.END
+```
+
+The ripple drops from **2.46 V** at 47 µF to **0.61 V** at 220 µF and **0.14 V** at 1,000 µF. The average voltage rises because the capacitor loses less voltage before each recharge.
+
+## Key ideas
+
+A useful first estimate is `ΔV ≈ I_load / (f_ripple × C)`. Use 100 Hz for this bridge. Later examples separate the effect of an extra RC filter from the amplifier’s own supply rejection.
 
 ![Two-panel plot: full-wave ripple voltage versus reservoir capacitance with SPICE points at 47, 220 and 1000 microfarads, and output ripple after 0, 20, 40 and 60 dB of supply rejection.](../../figures/audio-basics-power-supply-plot.svg)
 
----
-
-## If You're Still Confused, Start With These Six Sentences
-
-1. **An audio circuit runs on steady DC, but the wall gives AC.** A transformer, rectifier, and reservoir capacitor convert AC into DC.
-2. **The bridge rectifier sends both AC halves in the same direction.** The result is a pulse train, not a flat battery voltage.
-3. **The reservoir capacitor fills the gaps between pulses.** The leftover sag is ripple, and it repeats at 100 Hz for 50 Hz mains or 120 Hz for 60 Hz mains.
-4. **Ripple falls as capacitance rises.** Roughly, `V_ripple ≈ I_load / (2 × f_line × C)`: double the capacitance for half the ripple.
-5. **Filtering and PSRR reduce what remains.** A post-filter removes tens of dB, and `PSRR` says how much rail ripple reaches the circuit output.
-6. **Layout and safety still matter.** Keep charging pulses away from sensitive grounds, put small decoupling capacitors near chips, and never disconnect mains safety earth.
-
----
-
-> **Mains safety first:** This article models a low-voltage secondary circuit. Real mains wiring is dangerous. Never work on a live supply, never lift the safety-earth pin to cure hum, and use an enclosed, fused, properly rated transformer or certified power adapter. If you are not trained for mains work, buy a ready-made DC supply.
-
----
-
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Word | Plain-English meaning | Why it matters here |
 | --- | --- | --- |
@@ -38,8 +54,6 @@
 | **Linear regulator** | An active circuit that holds its output at a fixed DC voltage while wasting excess voltage as heat. | Reduces ripple and holds voltage steady, but needs input voltage headroom. |
 
 </details>
-
----
 
 ## 1. From Wall AC to a Quiet DC Rail
 
@@ -63,30 +77,9 @@ V_ripple(peak-to-peak) ≈ I_load / (2 × f_line × C)
 
 where `f_line` is the mains frequency (`50 Hz` or `60 Hz`). At 50 Hz, the ripple repeats at `2 × 50 = 100 Hz`; at 60 Hz it repeats at `120 Hz`.
 
----
-
 ## 2. SPICE Check 1: Does a Bigger Capacitor Help?
 
-```spice
-* Full-wave bridge rectifier with three reservoir capacitors
-.PARAM cfilter=220u
-V_SEC src sec_b SIN(0 16.97 50)
-R_SEC src sec_a 0.5
-D1 sec_a out DBRIDGE
-D2 sec_b out DBRIDGE
-D3 0 sec_a DBRIDGE
-D4 0 sec_b DBRIDGE
-C_FILT out 0 {cfilter}
-R_LOAD out 0 1k
-.MODEL DBRIDGE D(IS=1e-9 N=1.2 RS=0.05 CJO=10p)
-.STEP PARAM cfilter LIST 47u 220u 1000u
-.OPTIONS reltol=1e-3 method=gear itl4=100
-.TRAN 20u 1.2 0 20u
-.MEAS TRAN v_avg AVG V(out) FROM=1.1 TO=1.2
-.MEAS TRAN v_pp PP V(out) FROM=1.1 TO=1.2
-.SAVE V(out)
-.END
-```
+Use the [first experiment](#first-experiment) for the calculations below.
 
 The `.STEP` changes only the reservoir capacitor. `R_SEC` and `RS` represent small winding and diode resistances, which keep the model realistic and help the simulator converge during the brief charging pulses.
 
@@ -104,8 +97,6 @@ The estimate is conservative at 47 µF because the load current and capacitor di
 - **Lighter load** → less ripple for the same capacitor.
 - **Higher mains frequency / full-wave rectification** → ripple repeats at 100 Hz or 120 Hz instead of 50 Hz or 60 Hz.
 - **More diode drop** → slightly lower DC output and more heat under heavy load.
-
----
 
 ## 3. SPICE Check 2: Filtering the Ripple After the Rectifier
 
@@ -132,8 +123,6 @@ X_C = 1 / (2π × 100 Hz × 1000 µF) ≈ 1.59 Ω
 Together with the 100 Ω resistor, the AC divider gives `ripple_out / ripple_in ≈ 0.0159`, or **−36 dB**. SPICE reports `0.015913 V` at `clean` for a `1 V` AC test on `dirty`.
 
 The DC drop is the price: about 10.9 mA flowing through 100 Ω loses about **1.09 V** of DC headroom. This works well for a preamp drawing a few milliamps; a power amplifier drawing amps would waste far too much power and heat in a 100 Ω resistor. Real high-current supplies use a regulator, capacitance multiplier, or switching converter after the bulk capacitor.
-
----
 
 ## 4. SPICE Check 3: PSRR — How Much Ripple Reaches the Output?
 
@@ -171,8 +160,6 @@ The `0.1 V AC` source on `rail` represents **100 mV of 100 Hz ripple**. The `.ST
 
 A circuit with 60 dB PSRR does not need a perfect rail: `100 mV` of ripple becomes `0.1 mV` at the output. A circuit with only 20 dB PSRR can turn a tolerable supply into audible 100 Hz hum. Modern audio op-amps and regulators often provide strong PSRR, but it falls with frequency, so local decoupling still matters.
 
----
-
 ## 5. Bulk vs Local Decoupling
 
 A power supply is not finished at the reservoir capacitor. Real audio circuits need **both** slow energy storage and fast local charge:
@@ -188,8 +175,6 @@ Without local decoupling, a high-speed op-amp can see a long, inductive path bac
 ### Grounding Still Counts
 
 A big charging pulse returns to the transformer through the rectifier and reservoir capacitor. If a sensitive preamp shares that same ground wire, the pulse voltage drop becomes hum even if the capacitors are huge. Route charging-current returns separately and join them at one reference point — the **star ground** described in the [Grounding & Balanced XLR Guide](audio-grounding-balanced-hum-junior-guide.md). Never fix hum by disconnecting the mains safety earth.
-
----
 
 ## 6. Try It Yourself
 

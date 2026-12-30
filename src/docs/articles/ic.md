@@ -50,10 +50,12 @@ and there is no charging curve.
 - For an initial guess to help DC convergence, use [`.NODESET`](nodeset.md).
 - With `UIC`, a device can also specify its own initial condition, as in `C1 1 0 1u IC=5`.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How UIC changes the initial solution
 
 The `UIC` option changes how the solver initializes the other node
-voltages in the modified nodal analysis (MNA) equations.
+voltages in the [modified nodal analysis](solver/mna.md) (MNA) equations.
 
 | Transient startup | What SpiceSharp does |
 |---|---|

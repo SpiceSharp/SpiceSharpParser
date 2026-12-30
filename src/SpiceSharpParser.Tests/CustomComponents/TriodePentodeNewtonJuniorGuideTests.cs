@@ -22,25 +22,25 @@ namespace SpiceSharpParser.Tests.CustomComponents
             string pentode = File.ReadAllText(Path.Combine(articlesDir, "pentode-junior-guide.md"));
             string newton = File.ReadAllText(Path.Combine(articlesDir, "tube-newton-koren-junior-guide.md"));
 
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", triode);
-            Assert.Contains("What a Triode Is NOT", triode);
-            Assert.Contains("Visual Summary: How to Read the Triode Graphs", triode);
+            Assert.Contains("## Key ideas", triode);
+            Assert.Contains("## First experiment", triode);
+            Assert.Contains("## Reading the", triode);
             Assert.Contains("Worked Example 3", triode);
             Assert.Contains("Worked Example 4", triode);
             Assert.Contains("Guided Exercises in the Animated Triode Lab", triode);
             Assert.Contains("triode-junior-animation.html", triode);
 
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", pentode);
-            Assert.Contains("What a Pentode Is NOT", pentode);
-            Assert.Contains("Visual Summary: How to Read the Pentode Graphs", pentode);
+            Assert.Contains("## Key ideas", pentode);
+            Assert.Contains("## First experiment", pentode);
+            Assert.Contains("## Reading the", pentode);
             Assert.Contains("Worked Example 3", pentode);
             Assert.Contains("Worked Example 4", pentode);
             Assert.Contains("Guided Exercises in the Animated Pentode Lab", pentode);
             Assert.Contains("pentode-junior-animation.html", pentode);
 
-            Assert.Contains("If You're Still Confused, Start With These Six Sentences", newton);
-            Assert.Contains("What This Lab Is NOT", newton);
-            Assert.Contains("Visual Summary: How to Read the Lab 13 Graphs", newton);
+            Assert.Contains("## Key ideas", newton);
+            Assert.Contains("using SpiceSharpParser.Common;", newton);
+            Assert.Contains("## Reading the", newton);
             Assert.Contains("Guided Exercises in Interactive Lab 13", newton);
             Assert.Contains("?story=three", newton);
             Assert.Contains("tube-newton-koren-lab.html", newton);

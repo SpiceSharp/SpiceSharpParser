@@ -50,7 +50,7 @@ def _draw_thermal_stack_card(f):
 
     # Dry mica fault warning bar
     f.rect(38, 160, 340, 22, TINT_WARN, "#e7bfa9", 5)
-    f.text(208, 174, "Dry mica (2.8 °C/W) + small fin (4.5 °C/W) → T_J = 151.7 °C (> 150 °C limit!)", DANGER, 7.5, "middle", True)
+    f.text(208, 174, "Dry mica (2.8 °C/W) + small fin (4.5 °C/W) → T_J = 151.7 °C after 20 min", DANGER, 7.5, "middle", True)
 
     # Bottom row: Vacuum tube radiative cooling comparison
     f.rect(38, 194, 108, 60, "white", "#c2d4e0", 8)
@@ -73,7 +73,7 @@ def _draw_class_heat_card(f):
     _card(
         f, 408, 68, 366, 200,
         "2. Where Heat Happens: Class A vs. Class AB",
-        "P_heat = P_supply − P_speaker  ·  Class AB peaks at ~40% power",
+        "P_heat = P_supply − P_speaker  ·  Estimated stage loss",
         TINT_ORANGE, "#e7bfa9", ORANGE,
     )
 
@@ -99,21 +99,21 @@ def _draw_class_heat_card(f):
 def _draw_runaway_card(f):
     _card(
         f, 26, 282, 366, 206,
-        "3. Stopping BJT Thermal Runaway (Tracking + Ballast)",
+        "3. Bias current vs. temperature",
         "Fixed V_BE climbs ×35 (25→125 °C); tracked + 0.33 Ω holds ×1.08",
         TINT_SLATE, "#c2d4e0", INDIGO,
     )
 
     # Left: Runaway feedback loop box
     f.rect(38, 326, 134, 146, TINT_DANGER, "#e2a29d", 8)
-    f.text(105, 343, "Fixed-V_BE Trap", DANGER, 8.6, "middle", True)
+    f.text(105, 343, "Fixed base bias", DANGER, 8.6, "middle", True)
     f.text(105, 362, "1. Temp rises +ΔT", INK, 7.8, "middle")
     f.text(105, 378, "↓  V_BE drops −2 mV/°C", DANGER, 7.4, "middle", True)
     f.text(105, 394, "2. Collector I_C surges", INK, 7.8, "middle")
     f.text(105, 410, "↓  P = V_CE × I_C jumps", DANGER, 7.4, "middle", True)
     f.text(105, 426, "3. Even hotter!", INK, 7.8, "middle")
     f.text(105, 447, "21.6 mA → 762 mA", DANGER, 8.2, "middle", True)
-    f.text(105, 461, "(×35.2 runaway!)", MUTED, 7.4, "middle")
+    f.text(105, 461, "(×35.2 current)", MUTED, 7.4, "middle")
 
     # Right: Stabilized schematic with thermal coupling on shared heatsink
     rail(f, 288, 338, "+20 V", ORANGE)
@@ -142,8 +142,8 @@ def _draw_runaway_card(f):
 def _draw_limits_card(f):
     _card(
         f, 408, 282, 366, 206,
-        "4. Two Failure Modes: Silicon Die vs. Tube Red-Plating",
-        "Silicon fails silently past 150 °C; tubes glow cherry-red past P_a,max",
+        "4. Compare the operating point with the rating",
+        "Example junction limit and EL84 plate dissipation rating",
         TINT_TEAL, "#9ecfd4", TEAL,
     )
 
@@ -155,7 +155,7 @@ def _draw_limits_card(f):
     f.text(476, 399, "110 °C", ORANGE, 8.2, "middle", True)
     f.rect(448, 414, 56, 46, TINT_TEAL, TEAL, 4)
     f.text(476, 440, "70 °C", TEAL, 8.2, "middle", True)
-    f.text(512, 362, "Dead (silent)", DANGER, 7.6, "start", True)
+    f.text(512, 362, "Over limit", DANGER, 7.6, "start", True)
     f.text(512, 398, "Audio target", ORANGE, 7.6, "start", True)
     f.text(512, 439, "Healthy fin", TEAL, 7.6, "start", True)
 
@@ -167,23 +167,23 @@ def _draw_limits_card(f):
     f.text(643, 399, "12.0 W", ORANGE, 8.2, "middle", True)
     f.rect(612, 414, 62, 46, TINT_TEAL, TEAL, 4)
     f.text(643, 440, "10.4 W", TEAL, 8.2, "middle", True)
-    f.text(682, 358, "RED-PLATE!", DANGER, 7.6, "start", True)
+    f.text(682, 358, "Over limit", DANGER, 7.6, "start", True)
     f.text(682, 370, "(+10 V leak)", MUTED, 7.1, "start")
     f.text(682, 398, "100% limit", ORANGE, 7.6, "start", True)
     f.text(682, 439, "86% Class A", TEAL, 7.6, "start", True)
 
-    f.text(591, 476, "Rule: bias tubes ≤ 70% (AB) / ≤ 90% (A) · keep silicon T_J ≤ 110 °C", INK, 7.7, "middle", True)
+    f.text(591, 476, "Check device ratings at idle and under signal", INK, 7.7, "middle", True)
 
 
 def draw():
     f = Figure(
         "Heat in Tube & Transistor Audio Circuits: Dissipation, Heatsinks & Runaway",
-        "Four cards showing thermal Ohm's law for a transistor on a heatsink beside a radiating vacuum tube, Class A vs Class AB heat vs volume, BJT thermal runaway vs diode-tracked emitter ballast stability, and silicon 150 C junction limits vs EL84 red-plating.",
+        "Four cards showing thermal Ohm's law for a transistor on a heatsink beside a radiating vacuum tube, Class A vs Class AB loss vs drive, BJT bias current with and without tracking, and an example junction limit and the EL84 plate rating.",
         560,
     )
     f.text(
         26, 55,
-        "Every supply watt that misses the speaker becomes heat: size heatsinks for Class AB's 40% hump, track BJT V_BE, and guard tube anodes.",
+        "Estimate the loss at each drive level, then calculate the temperature rise along the heat path.",
         MUTED, 10.2, "start",
     )
     _draw_thermal_stack_card(f)
@@ -192,8 +192,8 @@ def draw():
     _draw_limits_card(f)
     banner(
         f, 502,
-        "Thermal Engineering Summary:  T_J = T_A + P·R_θJA  ·  Class AB peaks @ 64% swing  ·  4 Ω = 2× heat",
-        "Good paste + vertical fins keep silicon cool; heatsink-mounted V_BE tracking stops BJT runaway; check tube bias & leaky coupling caps.",
+        "Single heat path:  T_J = T_A + P · (R_θJC + R_θCS + R_θSA)",
+        "A temperature sweep shows current sensitivity. Predicting self-heating requires thermal feedback.",
     )
     f.diagram("audio-thermal-heat-management")
 

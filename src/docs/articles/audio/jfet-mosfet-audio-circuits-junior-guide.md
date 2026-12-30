@@ -1,90 +1,59 @@
-# JFET & MOSFET Audio Circuits: Tube-Like Solid-State Stages, Hi-Z Buffers & Power MOSFETs (Junior Guide)
+# JFET preamps and MOSFET output stages
 
-[All Audio Guides](README.md) · [JFET & MOSFET Audio Circuits path](README.md#amplifiers-and-speakers) · [Interactive JFET & MOSFET Workbench](../../interactive/jfet-mosfet-audio-lab.html) · [Fetzer Valve Cookbook Recipe](../../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md) · [Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md) · [Transistor Preamps](transistor-preamp-junior-guide.md) · [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) · [Tube Cathode Follower](../tubes/tube-topology-cathode-follower.md) · [Microphones & Pickups](audio-basics-microphones-pickups.md)
+[Audio circuits](README.md) · [Interactive FET workbench](../../interactive/jfet-mosfet-audio-lab.html) · [Transistor preamps](transistor-preamp-junior-guide.md)
 
-> **Hands-on shortcut:** Open the offline [JFET & MOSFET Audio Workbench](../../interactive/jfet-mosfet-audio-lab.html) to slide `V_TO` spread, toggle source bypass `C_S`, test `10 kΩ–1 MΩ` piezo loading, watch the MOSFET Class B crossover notch vanish in Class AB, and locate the Zero Temperature Coefficient (ZTC) point live.
+A passive pickup needs a light load. A speaker needs current. Use the JFET examples to see how the input and its bias affect the signal. Then compare the power and distortion of MOSFET output stages.
 
-> **One idea:** A JFET is a voltage-controlled, depletion-mode silicon channel whose **square-law** current curve produces tube-like **second-harmonic (`H2`) warmth** and a **`1 MΩ+` input impedance** with almost zero gate current. A MOSFET adds an insulated gate (**zero DC gate current**, fast switching), making it ideal for **Class A/AB power stages** — provided its temperature coefficient is understood and biased safely.
+## First experiment
 
-![Four-card diagram of a 9 V J201 Fetzer-valve stage, a 1 MOhm JFET guitar/piezo input buffer, a 2N5457 source follower beside an ECC88 cathode follower, and a complementary Class AB power MOSFET stage driving an 8 Ohm speaker.](../../figures/jfet-mosfet-audio-diagram.svg)
+Start with the J201 and ECC83 circuit in [section 2](#2-where-the-second-harmonic-comes-from). Follow the [tube library setup](../tubes/README.md#running-the-examples) for blocks that include `standard-analog.lib`. The [handbook runner](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) prints the measurements and total harmonic distortion.
 
----
+Compare `pp_jfet` and `pp_tube`. The J201 has only 0.10 V peak of drive and gives about **3.13 V peak to peak**. The ECC83 receives 1.00 V peak and delivers about **111 V peak to peak**. To compare gains, use peak-to-peak voltage for **both** input and output.
 
-## If You're Still Confused, Start With These Six Sentences
+## Key ideas
 
-1. **Tubes and FETs are both voltage-controlled valves.** A triode uses a grid; a JFET or MOSFET uses a gate. In both, the input voltage controls the output current without needing a steady input current.
-2. **A JFET follows a square law above pinch-off.** `I_D = BETA × (V_GS − V_TO)²`. That curved, one-sided transfer characteristic generates mostly **second harmonic (`H2`)** when gently overdriven — the same *even* harmonic family that makes a single-ended triode sound warm.
-3. **A JFET gate draws essentially zero DC current.** Its input impedance is set by the external gate resistor (`1 MΩ` or more), so it barely loads a `10 kΩ` guitar pickup or a `10 nF` piezo pickup. A bipolar transistor input divider (`15 kΩ`) can knock a guitar signal down by more than `4 dB`.
-4. **A JFET source follower is the solid-state cousin of a tube cathode follower.** Both have gain just under `1×`, non-inverting phase, high input impedance, and output impedance around `1 / g_m`. Because a small JFET runs at a few milliamps instead of `10+ mA` at high voltage, its output impedance is higher (`~252 Ω` here versus `~104 Ω` for an `ECC88`).
-5. **A MOSFET gate is insulated by oxide, so it draws zero DC current and switches fast.** A power MOSFET Class AB stage drove `8.84 W` into `8 Ω` at `0.54%` THD with **zero gate current**, while a BJT power stage needs continuous base current and suffers charge-storage turn-off delay.
-6. **Thermal stability is a bias decision, not a silicon-versus-glass myth.** A fixed-`V_BE` BJT runs away with temperature (our check: `×1967` current increase); a high-current MOSFET's mobility drops faster than its threshold, so its current **falls** with temperature (`−44%`) and self-limits. Near-threshold MOSFETs and vertical power MOSFETs can still have positive tempco — they need source ballast and bias tracking.
-
----
+The gate bias sets the operating point. The slope at that point determines the small-signal gain. Larger signals explore more of the curve and can introduce harmonics. The examples below use simplified models and deliberately different operating points.
 
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Three quantities to check before a simulation</summary>
 
-| Word | Plain-English meaning | Why it matters here |
-| --- | --- | --- |
-| **JFET** | Junction Field-Effect Transistor; a voltage on the reverse-biased gate junction controls a silicon channel. | Normally-on at `V_GS = 0`; needs a negative gate voltage to reduce current. `2N5457` and `J201` are classic audio JFETs. |
-| **MOSFET** | Metal-Oxide-Semiconductor FET; an insulated gate controls the channel through an oxide layer. | Zero DC gate current, very high input impedance, fast switching. Power types drive speakers in Class A/AB. |
-| **Depletion / enhancement mode** | Depletion: channel conducts at `V_GS = 0` (JFETs). Enhancement: channel is off until `V_GS` exceeds threshold (power MOSFETs). | Explains why a JFET self-biases with a source resistor while a MOSFET needs a positive gate-to-source bias. |
-| **Pinch-off (`V_TO` / `V_P`)** | Gate voltage where a JFET channel is nearly off (negative for N-channel). | `J201` model here: `−1.2 V`; `2N5457`: `−1.8 V`. Also sets the square-law scale. |
-| **`BETA` / `I_DSS`** | JFET transconductance scale; `I_DSS = BETA × V_TO²` is the drain current at `V_GS = 0`. | `BETA = 0.6 mA/V²` and `V_TO = −1.2 V` give `I_DSS ≈ 0.86 mA` for our `J201`. |
-| **Square law** | `I_D = BETA × (V_GS − V_TO)²` in saturation. | A parabolic curve has unequal positive/negative excursions; gently overdriving it produces mostly `H2`. |
-| **Transconductance (`g_m`)** | How much drain current changes per volt of gate-to-source change: `ΔI_D / ΔV_GS`. | Sets follower output impedance (`Z_out ≈ 1 / g_m`) and common-source voltage gain (`≈ g_m × R_D`). |
-| **Source follower** | JFET with drain tied to the supply and output taken from the source. | Gain `< 1×`, non-inverting, low output impedance — the JFET twin of a cathode follower. |
-| **Fetzer Valve** | A `9 V` JFET preamp stage trimmed to mimic a tube gain stage's bias, gain, and soft square-law clipping. | Uses a `1 MΩ` gate, drain load, bypassed source resistor, and (in hardware) trimpots to absorb JFET spread. |
-| **`H2` / `H3` / `THD`** | Second harmonic / third harmonic / total harmonic distortion, as `%` of the `1 kHz` fundamental. | `H2` is the warm octave; `H3` is the odd harmonic that becomes harsh when both sides of a stage clip. |
-| **Class A / AB / B** | Output-stage bias methods. A: device conducts all cycle. B: each half conducts half a cycle. AB: small idle bias eliminates the crossover dead zone. | Class A is linear but hot; Class AB is efficient and cancels `H2`; Class B is efficient but adds severe crossover distortion. |
-| **Thermal runaway** | A device heats up → conducts more → dissipates more → heats further. | Fixed-`V_BE` BJTs do this; high-current MOSFETs self-limit via falling mobility. |
-| **Lateral / vertical MOSFET** | Lateral: gate/source/drain along the chip surface (audio MOSFETs like `2SK1058`). Vertical: current flows vertically (switching MOSFETs like `IRFP240`). | Lateral audio parts are optimized for linear operation and negative tempco; vertical parts have low `R_DS(on)` and huge gate charge but often positive tempco at audio bias. |
+- `V_GS` is the gate voltage relative to the source. A source resistor changes this voltage as current rises.
+- `g_m` is the change in drain current per volt of gate-source voltage at the bias point.
+- `I_DSS` is the drain current of a JFET at zero gate-source voltage in saturation. Real devices of one type can vary substantially.
 
 </details>
 
----
+## Reading the diagrams
 
-## Visual Summary: How to Read the Diagram and Four Graphs
+![Four-card diagram of a 9 V J201 Fetzer-valve stage, a 1 MOhm JFET guitar/piezo input buffer, a 2N5457 source follower beside an ECC88 cathode follower, and a complementary Class AB power MOSFET stage driving an 8 Ohm speaker.](../../figures/jfet-mosfet-audio-diagram.svg)
 
-- **Diagram (`jfet-mosfet-audio-diagram.svg`):**
-  1. **Top-left — JFET common-source / Fetzer Valve:** a `J201` at `9 V` with a `1 MΩ` gate, `22 kΩ` drain, `2.5 kΩ` bypassed source resistor, and `100 nF` input/output coupling. It idles at `V_D = 3.89 V`, `I_D = 0.23 mA`, gives `~15.7×` gain, and produces `H2 = 3.82%` with `H3 = 0.02%` at `0.10 Vpk` drive.
-  2. **Top-right — High-Z input buffer:** a `2N5457` source follower with a `1 MΩ` gate resistor. The gate draws essentially no current, so a `10 kΩ` guitar pickup retains `0.990×` of its signal. A `10 nF` piezo sees `0.982×` at `82 Hz` when the input resistance is `1 MΩ`.
-  3. **Bottom-left — JFET vs. tube follower:** the same unity-gain buffer role in two technologies. The `2N5457` runs from `+24 V` at `2.6 mA` and holds `0.945×` unloaded (`0.665×` into `600 Ω`); the `ECC88` cathode follower runs from `+220 V` at `10.7 mA` and holds `0.958×` unloaded (`0.816×` into `600 Ω`).
-  4. **Bottom-right — Class AB power MOSFET stage:** complementary `NMOS`/`PMOS` source followers on `±20 V` rails with `0.22 Ω` source ballast. It idles at `98 mA`, draws **zero gate current**, and delivers `8.84 W` into `8 Ω` at `0.54%` THD. The inset compares the hotter, lower-efficiency Class A stage.
-
-- **Plot (`jfet-mosfet-audio-plot.svg`):** four SPICE-verified panels:
-  1. **Overdrive harmonics:** bars compare `H2` (teal) and `H3` (orange) for the `J201` stage, `ECC83` triode stage, single-ended MOSFET Class A, and push-pull MOSFET Class AB. Single-ended square-law and triode stages favor `H2`; push-pull cancels `H2` and leaves `H3`.
-  2. **High-Z loading:** piezo response curves for `10 kΩ`, `100 kΩ`, and `1 MΩ` input resistance. At `82 Hz`, the `1 MΩ` input reaches `0.982` while `10 kΩ` reaches only `0.051`; the inset shows the guitar-pickup comparison.
-  3. **Buffer gain into real loads:** source-follower gain from `600 Ω` to `1 MΩ`. The `ECC88` holds up better into heavy loads because its higher current gives lower `Z_out`; both stay near unity into `10 kΩ` and above.
-  4. **Thermal stability:** `log10` current vs. temperature. The fixed-`V_BE` BJT climbs `×1967` (orange), the high-current MOSFET falls `−44%` (teal), and the near-threshold MOSFET rises `+29%` (dashed indigo).
+Follow the DC path from the supply through each transistor. Capacitors open that path at DC. Then trace the AC signal and identify the load at each output.
 
 ![Four-panel SPICE plot: H2/H3 overdrive harmonics for J201, ECC83, and MOSFET Class A/AB stages; piezo and pickup loading into 1 MOhm; JFET source follower vs. ECC88 cathode follower gain from 600 Ohm to 1 MOhm; and MOSFET vs. BJT current across temperature.](../../figures/jfet-mosfet-audio-plot.svg)
 
----
+Read the harmonic bars at the indicated drive. For the temperature plot, compare each curve with its own starting current. The temperature sweep changes the device models externally.
 
-## 1. The Solid-State Bridge: Triode → JFET → MOSFET
+## 1. Compare control terminals
 
-All three devices are **transconductance** devices: an input voltage controls an output current. The difference is how the control terminal behaves and how current scales with voltage.
+In each of these four devices, a change in control voltage produces a change in output current. The local slope is the **transconductance**. The difference is how the control terminal behaves and how current scales with voltage.
 
 | Property | Vacuum triode (`ECC83`) | N-channel JFET (`J201`, `2N5457`) | Power MOSFET (`NMOS` / `PMOS`) | NPN / PNP BJT |
 | --- | --- | --- | --- | --- |
 | Control terminal | Grid | Gate (reverse-biased junction) | Gate (insulated oxide) | Base (forward-biased junction) |
 | DC control current | Nearly zero | Nearly zero (pA–nA leakage) | **Essentially zero** | `µA–mA` (sets bias) |
 | Typical audio supply | `200–400 V` | `9–24 V` | `±15–60 V` | `±5–60 V` |
-| Transfer law (saturation) | `3/2` power law | **Square law** | **Square law** (above threshold) | Exponential (`e^(V_BE/V_T)`) |
-| Normally | Depletion (on at `0 V` grid) | **Depletion** (on at `V_GS = 0`) | **Enhancement** (off below `V_TO`) | Off below `0.6–0.7 V` |
+| Simplified transfer law in the amplifying region | `3/2` power law | **Square law** | **Square law** (above threshold) | Exponential (`e^(V_BE/V_T)`) |
+| Normally | Depletion (on at `0 V` grid) | **Depletion** (on at `V_GS = 0`) | **Enhancement** (off below `V_TO`) | Current increases continuously with forward bias |
 | Input impedance | High (`MΩ` with grid leak) | **High** (`R_G`, typically `1 MΩ+`) | **Very high** (gate resistors) | Moderate (set by bias divider) |
-| Best audio role | Voltage gain, power | Hi-Z input, warm overdrive, Fetzer preamp | Class A/AB power, Class D switching | Voltage gain, current buffers |
+| Example use | Voltage gain, power | High-impedance input, clipping, Fetzer preamp | Class A/AB power, Class D switching | Voltage gain, current buffers |
 
 Roughly speaking, a triode and a JFET are both "depletion-like" voltage valves with a curved, one-sided transfer characteristic — but the JFET does it at `9–24 V` and milliamps, with no heater and no output transformer. That is why `J201` and `2N5457` show up in guitar pedals, piezo buffers, and solid-state "tube" preamps.
 
 For full device syntax, see [J — JFET](../jfet.md) and [M — MOSFET](../mosfet.md).
 
----
+## 2. Where the second harmonic comes from
 
-## 2. Why a JFET Sounds Triode-Like: Square Law = Warm `H2`
-
-In saturation, a JFET's drain current follows:
+For this simplified n-channel JFET model in saturation, ignoring channel-length modulation and gate current, the equations are
 
 ```text
 I_D = BETA × (V_GS − V_TO)² = I_DSS × (1 − V_GS / V_P)²
@@ -94,7 +63,7 @@ g_m   = 2 × √(BETA × I_D) = 2 × I_DSS / |V_P| × (1 − V_GS / V_P)
 
 With `I_DSS = BETA × V_TO²`: our `J201` model (`VTO = −1.2 V`, `BETA = 0.6 mA/V²`) has `I_DSS = 0.864 mA`; our `2N5457` model (`VTO = −1.8 V`, `BETA = 1.3 mA/V²`) has `I_DSS = 4.21 mA`.
 
-Why does a square law sound "warm"? If you bias near the middle of the curve and push the gate positive, `I_D` increases faster and faster (`quadratic`). Push the gate negative and current compresses toward cutoff. The positive and negative half-cycles are **not symmetric**, so the waveform gains a strong second harmonic (`H2`, one octave above the fundamental). Compare that with a symmetrical rail-to-rail clipper, which flattens both peaks equally and produces odd harmonics (`H3`, `H5`, `H7`).
+A squared sine contains a DC term and a component at twice the input frequency. This explains why a curved transfer characteristic can add a second harmonic (`H2`). Symmetric clipping of a centered sine instead tends to emphasize odd harmonics. The spectrum alone cannot tell you what a listener will prefer.
 
 ### SPICE Check 1: J201 JFET vs. ECC83 Triode at About `4%` THD
 
@@ -140,17 +109,15 @@ RL_T out_tube 0 1MEG
 | `J201` JFET common-source | `0.10 Vpk` | `3.13 Vpp` | **`3.82%`** | **`0.02%`** | **`3.82%`** |
 | `ECC83` triode common-cathode | `1.00 Vpk` | `111.1 Vpp` | **`3.82%`** | **`1.41%`** | **`4.07%`** |
 
-**Read the table:** both stages produce essentially the same `H2` at about `4%` THD, but the JFET's square law is remarkably free of harsh `H3`. The tube still wins on voltage swing (`111 Vpp` vs. `3.13 Vpp`) because it runs at `250 V`; the JFET wins on safety and simplicity at `9 V`.
+At these **different input levels**, the stages have nearly equal second-harmonic percentages. Their voltage swings and third harmonics differ. Compare results at matched output levels if you want to separate the effect of drive from the choice of device.
 
-> **Don't overdo it:** Push the same `J201` stage to `0.30 Vpk` and `THD` climbs to `14.67%`, with `H3 = 11.74%` overtaking `H2 = 7.75%`. The gate starts conducting on positive peaks while the channel cuts off on negative peaks — both sides clip and odd harmonics dominate. Warmth lives at *moderate* overdrive, not maximum drive.
-
----
+Increasing the J201 drive to 0.30 V peak gives about 14.67% THD in this model. The third harmonic reaches 11.74%, above the second at 7.75%. Inspect both waveform peaks before assuming that one harmonic will dominate at every drive level.
 
 ## 3. `1 MΩ+` Input Impedance: Guitar & Piezo Pickups
 
 A magnetic guitar pickup is a high-impedance source: roughly `5–10 kΩ` of winding resistance plus `2–4 H` of inductance. A piezo pickup behaves like a small capacitor (`5–20 nF`) in series with a voltage source. Both are easily damaged by a low input impedance:
 
-- **Resistive pickup loading:** `V_in = R_in / (R_s + R_in)`. With `R_s = 10 kΩ`, a `1 MΩ` JFET gate keeps `1 M / (10 k + 1 M) = 0.990` (`−0.09 dB`). A `15 kΩ` BJT bias divider keeps only `15 k / (10 k + 15 k) = 0.600` (`−4.4 dB`) — a big level and tone loss.
+- **Resistive pickup loading:** `V_in / V_source = R_in / (R_s + R_in)`. With `R_s = 10 kΩ`, a `1 MΩ` JFET gate keeps `1 M / (10 k + 1 M) = 0.990` (`−0.09 dB`). A `15 kΩ` BJT bias divider keeps only `15 k / (10 k + 15 k) = 0.600` (`−4.4 dB`) — a big level and tone loss.
 - **Piezo high-pass loading:** `f_c = 1 / (2π R_in C_s)`, response `|V_out / V_s| = 1 / √(1 + (f_c / f)²)`. With `C_s = 10 nF`, `R_in = 1 MΩ` gives `f_c = 15.9 Hz` (flat across the audio band), while `10 kΩ` gives `f_c = 1.59 kHz` (thin, bass-shy).
 
 ### SPICE Check 2: Guitar Pickup Into JFET Gate vs. BJT Divider
@@ -201,8 +168,6 @@ RIN pz 0 {rin}
 
 **Design rule:** Give JFET audio inputs a `1 MΩ` or larger gate resistor (or a high-value bias divider whose parallel combination stays above `1 MΩ`). With a `1 MΩ` gate resistor, noise stays low and the pickup sees almost no loading.
 
----
-
 ## 4. The Fetzer Valve: A `9 V` JFET Preamp That Mimics a Triode Stage
 
 The **Fetzer Valve** (popularized by Runoff Groove) adapts a `J201` common-source stage to behave like a `12AX7` gain stage: high input impedance, soft square-law clipping, and a bias point adjusted by trimpots to compensate for JFET spread. A typical topology is:
@@ -212,7 +177,7 @@ The **Fetzer Valve** (popularized by Runoff Groove) adapts a `J201` common-sourc
 - Source resistor `R_S` (`2.5 kΩ`) sets DC self-bias; a bypass capacitor `C_S` (`1 µF`) restores AC gain.
 - In hardware, `R_D` and/or `R_S` often include trimpots so each `J201` lands near `V_D ≈ 4.0–4.5 V`.
 
-### SPICE Check 4: Bias, Gain, and `H2` Warmth
+### SPICE Check 4: Bias, gain and the second harmonic
 
 ```spice
 Fetzer Valve J201 Preamp
@@ -248,7 +213,7 @@ RLOAD out 0 1MEG
 | Output swing at `0.10 Vpk` | **`3.134 Vpp`** | Slight compression from the square law |
 | `H2` / `H3` / `THD` | **`3.82%` / `0.02%` / `3.82%`** | Square-law curvature plus gate-bias asymmetry |
 
-That `3.82%` second harmonic with almost no third harmonic is the JFET's version of tube warmth. If you want a cleaner stage, lower the input drive (or add source degeneration); if you want more grit, raise the drive — but watch `H3` climb as both peaks clip.
+The second harmonic dominates at this drive level. Raising the drive changes both the output swing and the relative harmonic amplitudes.
 
 ### Slow-Motion Freeze-Frame: One `1 kHz` Guitar Note Inside the `9 V` Fetzer Valve
 
@@ -289,15 +254,13 @@ RLOAD out 0 1MEG
 .END
 ```
 
-| Sample `V_TO` | Drain bias `V_D` (fixed `22 kΩ`) | Source `V_S` | `1 kHz` gain | What happens on a real pedalboard |
+| Sample `V_TO` | Drain bias `V_D` (fixed `22 kΩ`) | Source `V_S` | `1 kHz` gain | Effect in this model |
 | ---: | ---: | ---: | ---: | --- |
 | `−0.8 V` *(low-`I_DSS` part)* | **`6.08 V`** | `0.332 V` | `12.0×` | Biased high toward `+9 V`; lower gain, early positive-peak clipping |
-| `−1.2 V` *(nominal target)* | **`3.89 V`** | `0.580 V` | **`15.7×`** | Sweet spot near mid-supply (`43%` of `9 V`) |
-| `−1.8 V` *(high-`I_DSS` part)* | **`1.28 V`** | `0.877 V` | **`0.73×`** | **Crushed into triode!** `V_DS ≈ 0.41 V`, gain collapses below unity |
+| `−1.2 V` *(nominal target)* | **`3.89 V`** | `0.580 V` | **`15.7×`** | Near mid-supply (`43%` of `9 V`) |
+| `−1.8 V` *(high-`I_DSS` part)* | **`1.28 V`** | `0.877 V` | **`0.73×`** | Linear region with little headroom. `V_DS ≈ 0.41 V`, gain collapses below unity |
 
-**Practical takeaway:** Never hard-solder a fixed `R_D` into a discrete JFET preamp unless you pre-measure every transistor's `V_P` and `I_DSS`. Real Fetzer Valve PCBs put a **`25 kΩ–50 kΩ` trimpot** in place of `R_D` and dial each transistor until a multimeter reads `V_D ≈ 4.5 V` (`V_DD / 2`). Try it interactively in Tab 1 of the [JFET & MOSFET Audio Workbench](../../interactive/jfet-mosfet-audio-lab.html) or run the full standalone [Fetzer Valve Cookbook Recipe](../../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md).
-
----
+A fixed `R_D` works if the expected range of parts stays within the required headroom. Otherwise, a trimmer lets you adjust the drain bias. Half the supply is a useful starting point. Check both waveform peaks under load. Try it interactively in Tab 1 of the [JFET & MOSFET Audio Workbench](../../interactive/jfet-mosfet-audio-lab.html) or run the full standalone [Fetzer Valve Cookbook Recipe](../../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md).
 
 ## 5. JFET Source Follower vs. Tube Cathode Follower
 
@@ -369,9 +332,7 @@ RLOADT outt 0 {rload}
 
 For a deeper tube-only walkthrough, see [Tube Cathode Follower](../tubes/tube-topology-cathode-follower.md).
 
----
-
-## 6. Power MOSFETs: Zero Gate Current, Class A/AB Stages, and Efficiency
+## 6. How output bias changes MOSFET distortion and efficiency
 
 An enhancement-mode power MOSFET turns on when `V_GS` exceeds its threshold `V_TO`. In saturation:
 
@@ -380,7 +341,7 @@ I_D = ½ × KP × (V_GS − V_TO)²
 g_m = KP × (V_GS − V_TO) = √(2 × KP × I_D)
 ```
 
-Because the gate is insulated by oxide, **DC gate current is zero**. Input impedance is set entirely by external gate-bias resistors, and the gate looks like a small capacitance at audio frequencies. That is ideal for a power output stage: the driver only has to swing a voltage into a gate capacitor.
+The insulated gate draws very little DC current. A real gate leaks, and the driver supplies current to charge and discharge its capacitance. For a switching transition, `I_avg ≈ Q_g / Δt` gives the average current needed during the transition. The bias network also draws current.
 
 ### Class A vs. Class AB vs. Class B
 
@@ -402,7 +363,7 @@ VCC_B vcc_b 0 20
 VEE_B 0 vee_b 20
 VIN drive 0 DC 0 AC 1 SIN(0 14 1k)
 
-* --- Class AB: gates biased 3.05 V apart from the drive node ---
+* --- Class AB: gate voltages offset by +3.05 V and -3.05 V from the drive node ---
 VGN_AB drive gn_ab DC -3.05
 VGP_AB drive gp_ab DC 3.05
 M_NA vcc_ab gn_ab sn_a sn_a MN
@@ -459,16 +420,16 @@ RL_B out_b 0 8
 | `THD` at `1 kHz` | **`0.544%`** | **`13.80%`** |
 | `H2` / `H3` / `H5` | `0.00%` / `0.54%` / `0.08%` | `0.00%` / `12.02%` / `5.74%` |
 
-**Read the table:**
+Both stages receive the same 14 V peak input. The biased pair follows the signal through zero more closely. The unbiased pair loses more of each small excursion, reducing load power and increasing distortion. The comparison uses the same drive, so the two output powers differ.
 
-- **Zero gate current** is confirmed by `ig_ab_n = ig_ab_p = 0`: the driver sees only gate capacitance, not a DC load.
+- The zero gate currents here come from the idealized gate model. They cannot establish the peak current needed to drive a particular part.
 - **Push-pull cancels even harmonics.** Both stages are symmetric, so `H2 ≈ 0`; any distortion appears as odd `H3` (`0.54%` for AB vs. `12.0%` for B).
 - **Class B has a crossover dead zone.** With no idle bias, both devices are off near `0 V`, so the output refuses to follow small signals and the `14 Vpk` waveform gets a flat notch on every zero crossing (`13.8%` THD).
 - **The efficiency formula uses both rails:** `P_DC = V_CC × I_CC,avg + |V_EE| × I_EE,avg = 2 × 20 V × 0.4776 A ≈ 19.1 W`. The `8.84 W` output is `46%` of that — sensible for a `±20 V` stage swinging to `±12 Vpk`, well below the `±20 V` rail limit.
 
-> **Hardware Rule — Always Fit Gate Stopper Resistors (`100–470 Ω`):**
-> In an ideal SPICE schematic you can wire a driver straight to a MOSFET gate, but on a real PCB a power MOSFET has high transconductance (`g_m`), large input capacitance (`C_iss ≈ 0.5–3 nF`), and drain-to-gate feedback capacitance (`C_rss`). Together with just a few centimeters of PCB trace inductance (`20–50 nH`), an undamped gate forms a textbook **VHF parasitic oscillator (`10–50 MHz`)** that can overheat or destroy the output stage even with no audio playing!
-> Solder a non-inductive **`100–470 Ω` gate stopper resistor** *directly at each MOSFET's gate lead* (`f_LP = 1 / (2π · 220 Ω · 1.2 nF) ≈ 600 kHz` — invisible to `20 Hz–20 kHz` audio, lethal to `20 MHz` oscillation).
+### What a gate resistor changes
+
+A gate resistor can damp ringing from lead inductance and gate capacitance. A first estimate with 220 Ω and 1.2 nF gives `1 / (2πRC) ≈ 603 kHz`. This single-pole calculation omits the driver’s output resistance, voltage-dependent capacitance and layout. Choose the value from the actual response. [TI’s gate resistor selection guide](https://www.ti.com/lit/ab/slla385a/slla385a.pdf) explains the damping tradeoff.
 
 ### SPICE Check 7: Class A Single-Ended MOSFET Source Follower
 
@@ -510,18 +471,16 @@ RLOAD load 0 8
 
 **The trade is dramatic:** Class A gives a clean, `H2`-dominant waveform with no crossover notch, but the `1.2 A` idle current burns `23.9 W` to deliver `1.83 W` to the speaker (`7.7%` efficiency). Class AB delivered `8.84 W` (`46%` efficiency) with only `0.54%` THD and a `98 mA` idle. That is why loudspeaker amplifiers use Class AB (or Class D), while Class A is reserved for low-power, low-distortion stages.
 
----
+## 7. Compare current at four temperatures
 
-## 7. Thermal Stability: Why Lateral Audio MOSFETs Don't Run Away (and BJTs Do)
-
-A BJT's collector current depends exponentially on `V_BE`, and `V_BE` for a given current falls by about `−2 mV/°C`. If `V_BE` is fixed by a bias network, a hotter transistor draws **more** current, which makes it hotter still: **thermal runaway**. Emitter ballast resistors (`0.22 Ω` here) add local negative feedback, but fixed-`V_BE` bias still climbs steeply.
+At fixed base voltage a BJT can draw more collector current as temperature rises. In the example the emitter resistor provides local feedback. As current rises the emitter voltage also rises, reducing the actual base-emitter voltage.
 
 A MOSFET's temperature behavior is a competition between two effects:
 
 - **Threshold `V_TO` falls with temperature** → tends to increase drain current (positive tempco).
 - **Carrier mobility falls with temperature (`KP` drops)** → tends to reduce drain current (negative tempco).
 
-At low gate overdrive (near threshold), the threshold effect dominates: current **rises** with temperature. At high gate overdrive, mobility dominates: current **falls** with temperature. The crossing point is the **zero-temperature-coefficient (ZTC) bias point**. Lateral audio MOSFETs (`2SK1058`/`2SJ162`) are designed and biased so their operating current sits in the negative-tempco region. Vertical switching MOSFETs (`IRFP240`/`IRFP9240`) have very high current density and low `R_DS(on)`, which often puts typical audio bias in the positive-tempco region; they need source ballast and thermal bias tracking.
+The two effects can cancel at a zero-temperature-coefficient (ZTC) operating point. Its location depends on the device and operating conditions. The next sweep compares two biases on the **same Level 1 model**. It contains no manufacturer model of a lateral or vertical power MOSFET.
 
 ### SPICE Check 8: Fixed-Bias Current Across `−40 °C` to `125 °C`
 
@@ -535,7 +494,7 @@ M1 vccm1 gate1 0 0 MN
 VCCM2 vccm2 0 20
 VG2 gate2 0 2.8
 M2 vccm2 gate2 0 0 MN
-* --- 3. Fixed-VBE BJT with 0.22 Ohm emitter ballast ---
+* --- 3. Fixed base voltage BJT with 0.22 Ohm emitter ballast ---
 VCCQ vccq 0 20
 VB base 0 0.65
 Q1 vccq base e QN
@@ -552,17 +511,13 @@ RE e 0 0.22
 
 | Device / bias | `−40 °C` | `25 °C` | `85 °C` | `125 °C` | Change |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| MOSFET, `V_GS = 4.0 V` (high current) | `1.053 A` | `0.793 A` | `0.652 A` | `0.585 A` | **`−44%` (self-limiting)** |
+| MOSFET, `V_GS = 4.0 V` (high current) | `1.053 A` | `0.793 A` | `0.652 A` | `0.585 A` | **`−44%` (falling current)** |
 | MOSFET, `V_GS = 2.8 V` (near threshold) | `28.2 mA` | `31.4 mA` | `34.4 mA` | `36.4 mA` | **`+29%` (positive tempco)** |
-| BJT, fixed `V_BE = 0.65 V` + `0.22 Ω` ballast | `0.276 mA` | `53.6 mA` | `312.9 mA` | `543.2 mA` | **`×1967` (runaway)** |
+| BJT, fixed `V_B = 0.65 V` + `0.22 Ω` ballast | `0.276 mA` | `53.6 mA` | `312.9 mA` | `543.2 mA` | **`×1967` (rising current)** |
 
-**What the numbers mean:**
+The table reports magnitudes because supply currents are negative in the source convention. At 4 V the MOSFET current falls by 44%. At 2.8 V it rises by 29%. The BJT starts close to cutoff, so its large ratio comes partly from the very small initial current.
 
-- The high-current MOSFET is **self-limiting**: when it gets hot, its current drops from `1.05 A` to `0.59 A`, reducing dissipation. That is why lateral audio MOSFETs can be paralleled with simple source resistors (and why a proper thermal design still checks the SOA).
-- The near-threshold MOSFET rises only `+29%` over `165 °C` — mild in this model, but proof that "MOSFET" does not automatically mean "negative tempco." Moving the gate bias higher (more current) crosses through the ZTC point (around `V_GS ≈ 2.9 V`, `~56 mA` in this model) into the safe region.
-- The BJT with fixed `V_BE` multiplies its current by nearly **2000×** across the same temperature span. Real designs use `V_BE`-tracking bias diodes/transistors plus emitter ballast to prevent this; never tie a power BJT base to a fixed voltage without thermal feedback.
-
----
+`.TEMP` sets each temperature externally. The simulation has no feedback from device power to junction temperature. To assess self-heating, use an electrothermal model and the part’s linear-mode safe operating area. [Infineon’s application note](https://www.infineon.com/assets/row/public/documents/24/42/infineon-applicationnote-linear-mode-operation-safe-operation-diagram-mosfets-applicationnotes-en.pdf#page=9) covers local hot spots and temperature sensitivity.
 
 ## 8. Switching Speed: Gate Charge vs. Base Storage
 
@@ -608,8 +563,6 @@ RL_Q vdd out_q 10
 - For **Class D / switching audio** and SMPS work, vertical MOSFETs are the default for their low `R_DS(on)` and fast switching. For **linear Class A/AB audio**, lateral MOSFETs trade some `R_DS(on)` and speed for lower transconductance and better negative tempco linearity.
 - The gate's zero DC current does **not** mean zero AC drive requirement: at `100 kHz–1 MHz`, charging and discharging `Q_g` still takes real peak current from the driver. Datasheets specify `Q_g`, `C_iss`, `C_rss`, and `R_g` for this reason.
 
----
-
 ## 9. Practical Design Rules & Datasheet Decoder
 
 | Design goal | Recommended choice | Key rules |
@@ -618,8 +571,8 @@ RL_Q vdd out_q 10
 | Warm JFET overdrive | `J201` common-source / Fetzer Valve | Bias drain near mid-supply; `1 MΩ` gate; `100 nF–1 µF` coupling; expect `H2` warmth at moderate drive and `H3` if slammed. |
 | JFET source follower driving `600 Ω` | Higher idle current or parallel JFETs; follow with BJT/MOSFET/op-amp buffer | `Z_out ≈ 1 / g_m`; at `2.6 mA` it is `~250 Ω`, giving `~0.67×` into `600 Ω`. |
 | Low-power Class A speaker stage | MOSFET source follower with current-source/choke load | Expect low efficiency (`~8–20%`), strong `H2` from single-ended asymmetry, and high idle heat. |
-| Class AB speaker stage | Complementary lateral MOSFETs (`2SK1058`/`2SJ162`) or vertical parts with thermal tracking | Set idle current to eliminate crossover (`~50–150 mA`); use `0.22–0.47 Ω` source ballast; check `V_GS` tempco and SOA. |
-| High-efficiency switching / Class D | Vertical MOSFETs (`IRFP240`/`IRFP9240`, logic-level types) | Drive gate hard (`Q_g`, `C_iss`); keep gate loop short; use gate resistor and bootstrap/high-side driver; account for switching losses. |
+| Class AB speaker stage | Complementary MOSFETs rated for linear operation | Check distortion, idle current and dissipation over temperature. Verify the safe operating area for the load. |
+| Class D output | Switching MOSFET pair | Check gate charge, driver current, dead time, conduction loss and switching loss. |
 | Thermal design | BJTs: emitter ballast + `V_BE` sensor; MOSFETs: verify ZTC region | Measure/check current at cold and hot extremes; a fixed-`V_BE` BJT and a near-threshold vertical MOSFET can both run away. |
 
 ### Reading a JFET or MOSFET Datasheet
@@ -633,8 +586,6 @@ RL_Q vdd out_q 10
 | `R_DS(on)` | Drain-source on-resistance at a specified `V_GS` | Lower is better for switching/Class D; less critical for linear Class A/AB (use transconductance and SOA instead). |
 | `P_D`, `SOA`, derating curve | Safe thermal limits | Always check at the worst-case ambient and signal crest factor; MOSFETs can still fail thermally despite negative tempco if the heatsink is undersized. |
 
----
-
 ## Try It Yourself
 
 1. **Change the JFET model in the Fetzer Valve.** Replace `J201` with `2N5457` (`VTO = −1.8 V`, `BETA = 1.3 mA/V²`) and find a new `R_S`/`R_D` pair that lands `V_D` near `4.0 V`. What happens to the gain and `H2`?
@@ -644,25 +595,18 @@ RL_Q vdd out_q 10
 5. **Find the zero-tempco point.** In SPICE Check 8, step `VG2` through `2.8 V`, `2.9 V`, `3.0 V`, and `4.0 V`; which gate voltage gives nearly equal current at `−40 °C` and `125 °C`?
 6. **Make a `600 Ω`-capable JFET buffer.** Parallel two `2N5457` source followers (they share the gate input) and halve `R_S` to keep bias. How much does `Z_out` drop, and how much does the `600 Ω` gain recover?
 
----
-
 ## Remember This
 
-- **Square-law = `H2` warmth.** JFETs (`2N5457`, `J201`) and triodes both produce mostly even second harmonic at moderate overdrive; both can produce odd `H3` when pushed into symmetric clipping.
-- **High input impedance is a JFET/MOSFET superpower.** Set `R_G` to `1 MΩ+` for guitar and piezo; a `15 kΩ` BJT divider loses `4.5 dB` from a `10 kΩ` pickup.
-- **A source follower is a cathode follower's solid-state twin.** Gain `< 1×`, non-inverting, high `Z_in`, and `Z_out ≈ 1/g_m`; higher current buys lower output impedance. Our `2N5457` ran at `2.6 mA` (`Z_out ≈ 252 Ω`); an `ECC88` at `10.7 mA` reached `≈ 104 Ω`.
-- **The Fetzer Valve is a `9 V` triode impression.** `J201` + `1 MΩ` gate + `22 kΩ` drain + `2.5 kΩ` bypassed source gave `15.7×` gain and `3.82%` `H2` with only `0.02%` `H3` at `0.10 Vpk`; don't overdrive it into `H3`.
-- **MOSFET gates draw zero DC current and switch fast.** Complementary Class AB MOSFETs delivered `8.84 W` into `8 Ω` at `0.54%` THD and `46%` efficiency; Class B suffered `13.8%` crossover THD, and Class A burned `1.2 A` idle for only `1.83 W` (`7.7%` efficiency).
-- **Thermal stability depends on bias.** Fixed-`V_BE` BJTs run away (`×1967` over `−40…125 °C`); high-current MOSFETs self-limit (`−44%`), but near-threshold MOSFETs rise (`+29%`). Use emitter/source ballast and thermal bias tracking.
-- **Vertical MOSFETs for switching, lateral MOSFETs for linear audio.** Check `Q_g`, `C_iss`, `R_DS(on)`, `SOA`, and the zero-tempco point before choosing a part.
-
----
+- Compare harmonics at a stated bias, frequency and level. The same J201 stage changes from predominantly second to predominantly third harmonic as the drive rises.
+- Check both input resistance and capacitance. A high DC resistance can still load a pickup at high frequencies.
+- A MOSFET driver must supply charge during transitions. Check the actual gate-charge curve and linear safe operating area for the intended service.
+- A temperature sweep shows current sensitivity. The direction of that change depends on bias.
 
 ## Where to Go Next
 
 - [Interactive JFET & MOSFET Audio Workbench](../../interactive/jfet-mosfet-audio-lab.html) — offline 4-tab simulator for Fetzer Valve `V_TO` spread & `H2`, piezo/pickup loading, Class A/AB/B power MOSFETs, and thermal ZTC curves.
 - [JFET Fetzer Valve 9 V Preamp Cookbook Recipe](../../../../circuits/cookbook/pure-spice/jfet-fetzer-valve-preamp/README.md) — standalone pure-SPICE `.cir`, SchemDraw schematic, verified measurements, and response plot.
-- [Heat in Tube & Transistor Audio Circuits](audio-thermal-heat-management-junior-guide.md) ([interactive thermal lab](../../interactive/audio-thermal-heat-lab.html)) — heatsink sizing (`T_J = T_A + P·R_θJA`), Class AB's `40%` heat trap, red-plating, and thermal runaway.
+- [Heat in Tube & Transistor Audio Circuits](audio-thermal-heat-management-junior-guide.md) ([interactive thermal lab](../../interactive/audio-thermal-heat-lab.html)) — heatsink sizing (`T_J = T_A + P·R_θJA`), Class AB loss versus drive, plate ratings and temperature sensitivity.
 - [Transistor vs. Tube Audio](transistor-vs-tube-audio-junior-guide.md) — compare triode, JFET, and BJT clipping, harmonics, and speaker damping in one guide.
 - [Transistor Preamps](transistor-preamp-junior-guide.md) — BJT and JFET input stages, impedance matching, and emitter/source followers.
 - [Transistor Power Amps & Speakers](transistor-amp-speaker-power-junior-guide.md) — Class AB output stages, thermal stability, and `8 Ω` speaker drive.

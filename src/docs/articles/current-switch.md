@@ -82,9 +82,11 @@ The core switch model still supplies the controlled `RON` / `ROFF` resistance.
 
 For a voltage-controlled input, see the [S switch](voltage-switch.md).
 
-## MNA View
+<a id="mna-view"></a>
 
-Modified nodal analysis (MNA) already solves for the current through
+## How the sensed current sets the switch resistance
+
+[Modified nodal analysis](solver/mna.md) (MNA) already solves for the current through
 the named voltage source. The switch uses that current to choose its
 resistance.
 

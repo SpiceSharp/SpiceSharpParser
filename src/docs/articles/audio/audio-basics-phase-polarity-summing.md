@@ -1,26 +1,38 @@
-# Phase, Polarity & Summing: Why Two Signals Can Cancel (Very Easy Audio Basics)
+# Adding audio signals with polarity and delay
 
-[All Very Easy Audio Basics](README.md#audio-basics) · [Previous: Volume Potentiometers ←](audio-basics-volume-potentiometers.md) · [Next: Negative Feedback →](audio-basics-negative-feedback.md)
+[Audio basics](README.md#audio-basics) · [Previous: Volume Potentiometers ←](audio-basics-volume-potentiometers.md) · [Next: Negative Feedback →](audio-basics-negative-feedback.md)
 
-> **One idea:** When two audio signals are added, their peaks either line up and add, or oppose and cancel. A **polarity flip** is a 180° reversal at every frequency. A **time delay** produces a different phase shift at every frequency, creating a comb of peaks and notches.
+Two identical signals add to twice the voltage. Invert one and the sum falls to zero. What changes if you delay a signal instead?
+
+## First experiment
+
+Start with no delay. `E_INV` multiplies the second signal by −1. Compare `in_phase` and `inverted`. [Run the netlist in C#](audio-circuits-spice-junior-handbook.md#run-the-labs-in-c) with the title line included.
+
+```spice
+* In-phase vs inverted sum
+V1 A 0 AC 1
+V2 B 0 AC 1
+E_INV C 0 B 0 -1
+E_SUM1 sum_in 0 VALUE={V(A)+V(B)}
+E_SUM2 sum_out 0 VALUE={V(A)+V(C)}
+R1 sum_in 0 1Meg
+R2 sum_out 0 1Meg
+.AC LIN 1 1k 1k
+.MEAS AC in_phase FIND VM(sum_in) AT=1k
+.MEAS AC inverted FIND VM(sum_out) AT=1k
+.END
+```
+
+The AC magnitudes are **2 V** and **0 V**. Both sources have unit amplitude and the same phase. Exact cancellation requires equal amplitudes at the summing point.
+
+## Key ideas
+
+Polarity inversion changes the sign of every sample. A fixed delay changes the phase by an amount proportional to frequency. A 1 ms delay is half a cycle at 500 Hz and a whole cycle at 1 kHz.
 
 ![Two-panel plot: comb response for a direct signal plus a copy delayed by 1 ms, and summed RMS voltages of 1.000 V, 0.000 V and 1.414 V at 250 Hz, 500 Hz and 1 kHz.](../../figures/audio-basics-phase-summing-plot.svg)
 
----
-
-## If You're Still Confused, Start With These Six Sentences
-
-1. **Phase tells you where one wave sits in its cycle relative to another.** Two waves with peaks at the same time are in phase.
-2. **A polarity flip multiplies a signal by −1.** It is a 180° reversal at every frequency.
-3. **Equal copies add or cancel depending on their relative sign.** In phase they double (+6 dB); one inverted copy cancels the other.
-4. **A time delay gives a different phase shift at every frequency.** The shift is `360° × frequency × delay`; 1 ms is 180° at 500 Hz but 360° at 1 kHz.
-5. **Direct plus delayed creates a comb filter.** With 1 ms delay, the first null is 500 Hz and the first peak is 1 kHz.
-6. **Check relative polarity in stereo and parallel paths.** A single inverted track usually sounds normal by itself, but summing it with its twin can erase the sound.
-
----
-
 <details>
-<summary><strong>Plain-English word decoder (click to expand)</strong></summary>
+<summary>Terms and symbols</summary>
 
 | Word | Plain-English meaning | Example in this guide |
 | --- | --- | --- |
@@ -33,8 +45,6 @@
 | **Comb filter** | A sum of a signal and a delayed copy; peaks and notches repeat like the teeth of a comb. | 1 ms delay gives a null at 500 Hz and peaks at 1 kHz, 2 kHz, and so on. |
 
 </details>
-
----
 
 ## 1. Adding Signals: The Two Extreme Cases
 
@@ -57,24 +67,9 @@ In real circuits the cancellation is never perfect to infinite decimal places, b
 
 A single inverted waveform by itself usually sounds the same to a listener. The cancellation only matters when it is summed with another copy of the same signal.
 
----
-
 ## 2. SPICE Check: In Phase vs Inverted
 
-```spice
-* In-phase vs inverted sum
-V1 A 0 AC 1
-V2 B 0 AC 1
-E_INV C 0 B 0 -1
-E_SUM1 sum_in 0 VALUE={V(A)+V(B)}
-E_SUM2 sum_out 0 VALUE={V(A)+V(C)}
-R1 sum_in 0 1Meg
-R2 sum_out 0 1Meg
-.AC LIN 1 1k 1k
-.MEAS AC in_phase FIND VM(sum_in) AT=1k
-.MEAS AC inverted FIND VM(sum_out) AT=1k
-.END
-```
+Use the [first experiment](#first-experiment) for the calculations below.
 
 `E_INV` copies `B` with a gain of `−1`. The results are exact:
 
@@ -82,8 +77,6 @@ R2 sum_out 0 1Meg
 | --- | ---: | --- |
 | `in_phase` | 2.000 V | Two 1 V AC sources add |
 | `inverted` | 0.000 V | Equal and opposite signals cancel |
-
----
 
 ## 3. Delay Is Not the Same as Polarity
 
@@ -95,7 +88,7 @@ phase shift = 360° × f × T
 
 With `T = 1 ms`:
 
-| Frequency | Phase shift from 1 ms delay | `cos(phase / 2)` | Sum of direct + delayed amplitude |
+| Frequency | Phase shift from 1 ms delay | `abs(cos(phase / 2))` | Sum of direct + delayed amplitude |
 | ---: | ---: | ---: | ---: |
 | 250 Hz | 90° | 0.707 | 1.414 V peak |
 | 500 Hz | 180° | 0.000 | 0.000 V peak |
@@ -148,8 +141,6 @@ A single 1 V-peak sine has `0.707 V RMS`; two in phase have `2.000 V peak` = `1.
 ### Why the Plot Looks Like a Comb
 
 The figure on this page plots `2 × |cos(π f T)|` for `T = 1 ms`. The notches at 500 Hz, 1.5 kHz, and 2.5 kHz are as deep as the ideal model allows, while the peaks at 1 kHz, 2 kHz, and 3 kHz are +6 dB above one source. In a real room, a reflection arrives later and weaker than the direct sound, so its notches are shallower and may shift with listener position.
-
----
 
 ## 4. Try It Yourself
 

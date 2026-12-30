@@ -54,7 +54,9 @@ using parameters measured at 25 °C, use `.TEMP 85` and `.OPTIONS TNOM=25`.
   [`.STEP TEMP -40 80 20`](step.md). This requests seven temperatures in
   20 °C increments. A `.STEP TEMP` sweep replaces the `.TEMP` list.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How temperature changes the device equations
 
 The solver uses the device parameters at the requested temperature
 when it assembles the modified nodal analysis (MNA) equations.

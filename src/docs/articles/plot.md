@@ -95,9 +95,11 @@ foreach (var plot in model.XyPlots)
 }
 ```
 
-## MNA View
+<a id="mna-view"></a>
 
-The simulator solves the modified nodal analysis (MNA) equations before
+## Where the plotted values come from
+
+The simulator solves the [modified nodal analysis](solver/mna.md) (MNA) equations before
 recording each point. Adding `.PLOT` leaves the timestep and convergence
 settings unchanged. For more points along a fast edge, reduce the maximum
 step in [`.TRAN`](tran.md#syntax).

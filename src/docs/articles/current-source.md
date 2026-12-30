@@ -83,7 +83,9 @@ expression. Here `V(CTRL) = 1 V` draws 1 mA from `OUT` to ground.
 I1 OUT 0 VALUE={V(CTRL)*1m}
 ```
 
-## MNA View
+<a id="mna-view"></a>
+
+## Where a known current enters the equations
 
 In modified nodal analysis (MNA), the current is already known. The
 solver puts it on the right-hand side (RHS) of the two current balance

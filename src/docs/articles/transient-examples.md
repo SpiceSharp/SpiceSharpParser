@@ -159,7 +159,7 @@ changes rapidly and the solver may need shorter steps.
 
 Replace the fixed 1 µF capacitor in Example 1 with a capacitor whose
 capacitance increases with voltage. Enable the custom component mappings
-with `UseCustomComponents()`.
+with [`UseCustomComponents()`](nonlinear-passives.md). The core parser alone rejects `Q=` here.
 
 ```spice
 Nonlinear charge-defined capacitor
@@ -203,7 +203,7 @@ Use these exports to follow the charge, capacitance and current separately.
 ## Worked Example 7: Nonlinear Inductor `Flux=...`
 
 Keep the 10 Ω resistor from Example 2 and replace the fixed 10 mH
-inductor with a flux model. This also requires `UseCustomComponents()`.
+inductor with a flux model. Use the same [custom reader setup](nonlinear-passives.md) as in Example 6 so that `Flux=` is interpreted as a function of current.
 
 ```spice
 Nonlinear flux-defined inductor

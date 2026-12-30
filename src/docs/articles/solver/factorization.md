@@ -7,6 +7,10 @@ the solver must find all the voltages and currents. Start with
 [factorization](#factorization), then see how [pivoting](#pivoting-example)
 helps and why a [singular matrix](#singular-matrix-causes) can still stop a run.
 
+**Try [Lab 4](labs/solver-lab-04-sparse-lu-pivoting-junior-guide.md)**
+Compare two elimination orders for a star network. Count the new entries before
+comparing the solutions.
+
 ## Solver State
 
 `ISolverSimulationState<T>` is the simulation state that owns the solver and solution

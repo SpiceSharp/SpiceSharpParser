@@ -105,7 +105,9 @@ adds a resistor across the original resistor terminals, and `Cpar=<value>` adds
 a capacitor across the original resistor terminals. The core resistor model is
 not changed.
 
-## MNA View
+<a id="mna-view"></a>
+
+## How resistance becomes conductance in the matrix
 
 In modified nodal analysis (MNA), the solver balances the currents at each
 node. It converts the resistance to conductance, measured in siemens.

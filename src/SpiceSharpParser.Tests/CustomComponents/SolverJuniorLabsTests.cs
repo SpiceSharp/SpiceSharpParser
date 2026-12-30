@@ -118,6 +118,45 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 }
             }
 
+            // Check what readers should see, including the sign and units of branch current.
+            // Adaptive step locations can change slightly with solver versions.
+            string lab = fileName == "README.md" ? "index" : fileName.Substring("solver-lab-".Length, 2);
+            (string key, double expected) = (lab, snippetIndex) switch
+            {
+                ("index", 1) => ("v_out_pk", 3.624),
+                ("01", 1) => ("v_n1", 25.0 / 3),
+                ("02", 1) => ("i_v1", -0.002),
+                ("03", 1) => ("v_out", 4.995),
+                ("04", 1) => ("v_n3", 9),
+                ("05", 1) => ("v_diode", 0.6884),
+                ("06", 1) => ("i_loop", 0.02326),
+                ("07", 1) => ("v_q", 5),
+                ("08", 1) => ("gain_10k", 166.84),
+                ("09", 1) => ("v_peak", 3.844),
+                ("10", 1) => ("v_peak", 0.5202),
+                ("11", 1) => ("v_high", 0.640),
+                ("12", 1) => ("v_out", -20.1953),
+                ("13", 1) => ("v_out_3m", 4.897),
+                ("14", 1) => ("v_ring_step2", -1.0 / 9),
+                ("14", 2) => ("v_clean_step1", 1.0993e-5),
+                ("14", 3) => ("v_peak_euler", 1.311),
+                ("15", 1) => ("v_before", -1.140),
+                ("16", 1) => ("vout_100", 19993),
+                ("17", 1) => ("v_clip_pk", 0.5293),
+                _ => throw new InvalidOperationException($"Missing expected result for {fileName} #{snippetIndex}."),
+            };
+            double tolerance = Math.Abs(expected) * 0.01;
+            Assert.InRange(result.Model.Measurements[key][0].Value, expected - tolerance, expected + tolerance);
+
+            if (lab == "16")
+            {
+                // V(out) is an adjoint entry. The default .PRINT NOISE columns carry power densities.
+                var row = result.Model.Prints.Single().Rows.First().Columns;
+                Assert.Equal(20.0, row[0], 5);
+                Assert.InRange(row[1], 2.40e-13, 2.43e-13);
+                Assert.InRange(row[2], 1.81e-16, 1.84e-16);
+            }
+
             this.output.WriteLine("PASS: {0} #{1} — {2}", fileName, snippetIndex, title);
         }
 
@@ -132,6 +171,7 @@ namespace SpiceSharpParser.Tests.CustomComponents
             string hubPath = Path.Combine(articlesDir, "README.md");
             Assert.True(File.Exists(hubPath), "Missing solver labs master hub.");
             string hubContent = File.ReadAllText(hubPath);
+            Assert.Contains("## Run a netlist", hubContent);
 
             string archContent = File.ReadAllText(Path.Combine(docsDir, "articles", "spicesharp-architecture.md"));
             string indexContent = File.ReadAllText(Path.Combine(docsDir, "index.md"));
@@ -153,7 +193,6 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.True(File.Exists(svgPath), $"Missing solver SVG figure: {svgPath}");
                 Assert.True(File.Exists(diagramSvgPath), $"Missing solver SVG diagram: {diagramSvgPath}");
 
-                Assert.True(new FileInfo(guidePath).Length > 18000, $"Guide unexpectedly small: {guide}");
                 Assert.True(new FileInfo(htmlPath).Length > 8000, $"Interactive HTML lab unexpectedly small: {html}");
                 Assert.True(new FileInfo(svgPath).Length > 4000, $"SVG plot unexpectedly small: {svg}");
                 Assert.True(new FileInfo(diagramSvgPath).Length > 4000, $"SVG diagram unexpectedly small: {diagramSvg}");
@@ -162,10 +201,12 @@ namespace SpiceSharpParser.Tests.CustomComponents
                 Assert.Contains(html, guideText);
                 Assert.Contains(svg, guideText);
                 Assert.Contains(diagramSvg, guideText);
-                Assert.Contains("If You're Still Confused, Start With These Six Sentences", guideText);
-                Assert.Contains("Start Here: The Kitchen-Table Story", guideText);
-                Assert.Contains("Plain-English Symbol", guideText);
-                Assert.Contains("30-Second Sanity Check", guideText);
+                Assert.Matches(@"(?ms)^## Run the experiment\r?\n\r?\n```spice\r?\n.*?^\.END\r?\n```", guideText);
+                Assert.Contains("## Key ideas", guideText);
+                Assert.Contains("## Reading the ", guideText);
+                Assert.Contains("## Try one change", guideText);
+                Assert.Contains("```csharp", guideText);
+                Assert.Contains("](README.md#run-a-netlist)", guideText);
                 Assert.Contains("](README.md)", guideText);
 
                 Assert.Contains(guide, hubContent);

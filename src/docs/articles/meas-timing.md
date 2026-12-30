@@ -224,7 +224,9 @@ R1 OUT 0 1k
 .END
 ```
 
-**Result:** `Success = false`, `Value = NaN`.
+The simulation completes, but `impossible` reports `Success = false` and `Value = NaN`. Test the measurement’s own `Success` flag before using its value in another calculation. A successful compilation alone cannot tell you whether the crossing occurred.
+
+For a positive control, replace `V1 OUT 0 5.0` with `V1 OUT 0 PWL(0 0 10u 20)`. The ramp crosses 10 V halfway through the run, at 5 µs.
 
 ---
 

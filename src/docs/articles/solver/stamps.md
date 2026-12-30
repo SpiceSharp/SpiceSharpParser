@@ -5,6 +5,10 @@
 A *stamp* is the set of entries a component adds to the circuit
 equations. Start with the [notation](#stamp-notation), then pick a device.
 
+**Try [Lab 1](labs/solver-lab-01-mna-stamps-junior-guide.md)**
+Compare R1 and R2 in the resistor ladder. Explain why one contributes a single matrix
+entry while the other touches four.
+
 | Device family | Stamp examples |
 | --- | --- |
 | Basic components | [Resistor](#r-resistor), [current source](#i-independent-current-source), [voltage source](#v-independent-voltage-source), [capacitor](#c-capacitor) |

@@ -7,6 +7,10 @@ then solves for the circuit at that time. Follow [startup](#before-the-first-tra
 [time settings](#what-the-tran-parameters-control) and
 [the two nested loops](#the-two-loops-in-tran).
 
+**Try [Lab 14](labs/solver-lab-14-bdf2-l-stability-junior-guide.md)**
+Check the sign of a capacitor voltage at 40 and 60 µs. Change the integration method and
+compare the results.
+
 Transient analysis turns differential equations into algebraic equations for
 [modified nodal analysis (MNA)](mna.md) at each time point. The integration method is the rule that performs that conversion.
 
