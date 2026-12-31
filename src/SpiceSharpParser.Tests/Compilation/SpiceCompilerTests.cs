@@ -198,6 +198,46 @@ namespace SpiceSharpParser.Tests.Compilation
             Assert.Null(result.TranslatedModel);
         }
 
+        [Theory]
+        [InlineData("V1 in 0 DC 1 FOO(1 2 3)")]
+        [InlineData("V1 in 0 DC 1 PULSE(0 1 0 1u 1u 1m 2m) FOO(1 2 3)")]
+        [InlineData("V1 in 0 PWL(0 1 1m 2) FOO(1 2 3)")]
+        [InlineData("I1 in 0 PULSE(0 1 0 1u 1u 1m 2m) M=2 FOO(1 2 3)")]
+        public void CompileText_WhenSourceHasUnsupportedWaveform_ReportsItsLocation(string sourceLine)
+        {
+            string source = Lines(
+                "unsupported source waveform",
+                sourceLine,
+                "R1 in 0 1k",
+                ".op",
+                ".tran 1u 2m",
+                ".end");
+
+            SpiceCompilationResult result = SpiceCompiler.CompileText(source);
+
+            SpiceDiagnostic diagnostic = Assert.Single(
+                result.Diagnostics,
+                d => d.Code == SpiceDiagnosticCodes.UnsupportedWaveform);
+            Assert.False(result.Success);
+            Assert.Equal(DiagnosticStage.Reader, diagnostic.Stage);
+            Assert.Contains("FOO", diagnostic.Message);
+            Assert.Equal(2, diagnostic.Span.Start.Line);
+            Assert.Equal(sourceLine.IndexOf("FOO", StringComparison.Ordinal) + 1, diagnostic.Span.Start.Column);
+        }
+
+        [Fact]
+        public void CompileText_WhenCurrentSourceHasMultiplierAfterWaveform_Succeeds()
+        {
+            string source = Lines(
+                "current source with multiplier",
+                "I1 in 0 PULSE(0 1 0 1u 1u 1m 2m) M=2",
+                "R1 in 0 1k",
+                ".tran 1u 2m",
+                ".end");
+
+            Assert.True(SpiceCompiler.CompileText(source).Success);
+        }
+
         [Fact]
         public void CompileText_WhenReaderFindsMultipleErrors_ReturnsAllReaderDiagnostics()
         {
