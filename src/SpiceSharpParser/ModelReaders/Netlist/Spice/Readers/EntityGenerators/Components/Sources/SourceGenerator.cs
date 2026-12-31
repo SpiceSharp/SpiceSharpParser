@@ -90,8 +90,9 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                 {
                     if (context.WaveformReader.Supports(bp.Name, context))
                     {
-                        var misplacedPwlScaleFactor = context.ReaderSettings.Compatibility.IsLTspice
-                            && string.Equals(bp.Name, "pwl", StringComparison.OrdinalIgnoreCase)
+                        bool isLtspicePwl = context.ReaderSettings.Compatibility.IsLTspice
+                            && string.Equals(bp.Name, "pwl", StringComparison.OrdinalIgnoreCase);
+                        var misplacedPwlScaleFactor = isLtspicePwl
                             ? parameters.Skip(1).FirstOrDefault(parameter =>
                                 parameter is AssignmentParameter assignment
                                 && (string.Equals(assignment.Name, "time_scale_factor", StringComparison.OrdinalIgnoreCase)
@@ -104,6 +105,26 @@ namespace SpiceSharpParser.ModelReaders.Netlist.Spice.Readers.EntityGenerators.C
                                 "LTspice PWL TIME_SCALE_FACTOR and VALUE_SCALE_FACTOR must precede all PWL specifications.",
                                 misplacedPwlScaleFactor.LineInfo);
                             return;
+                        }
+
+                        for (int i = 1; i < parameters.Count; i++)
+                        {
+                            if (parameters[i] is BracketParameter trailing
+                                && !context.WaveformReader.Supports(trailing.Name, context))
+                            {
+                                // LTspice parses REPEAT FOREVER (...) as a word followed by a bracket parameter.
+                                if (isLtspicePwl
+                                    && string.Equals(trailing.Name, "forever", StringComparison.OrdinalIgnoreCase)
+                                    && string.Equals(parameters[i - 1].Value, "repeat", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    continue;
+                                }
+
+                                context.Result.ValidationResult.AddError(
+                                    ValidationEntrySource.Reader,
+                                    $"Unsupported waveform: {trailing.Name}",
+                                    trailing.LineInfo);
+                            }
                         }
 
                         var waveform = context.WaveformReader.Generate(bp.Name, bp.Parameters, context);
